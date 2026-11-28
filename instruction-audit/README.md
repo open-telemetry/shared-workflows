@@ -59,6 +59,6 @@ PR titles start with `Instruction audit:` and describe what the proposed patch c
 
 Copilot cannot access the checkout or publication credentials. The prepare job uses a read-only GitHub App token to count open audit PRs. The publisher checks capacity again before creating each fix branch with the caller's `GITHUB_TOKEN`. It opens the PR with a caller-scoped App token with **Pull requests: write**, so eligible PR checks can start without the `GITHUB_TOKEN` approval gate. Each repository can have up to five open audit PRs, whether draft or ready for review.
 
-The Java instrumentation pilot temporarily allows ten open audit PRs instead of five. Approval status does not affect the count.
+The Java instrumentation pilot temporarily allows 15 open audit PRs instead of five. Approval status does not affect the count.
 
 After editing `.github/workflows/instruction-audit-worker.md`, run `gh aw compile instruction-audit-worker` with GHAW v1.2.2 and commit the generated lockfile.
