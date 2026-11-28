@@ -18,6 +18,8 @@ from rules import INSTRUCTIONS, ITEM, remaining_rules
 STATE = "otelbot/instruction-audit-state"
 FIX_PREFIX = "otelbot/instruction-audit-"
 OPEN_AUDIT_PR_LIMIT = 5
+JAVA_PILOT_REPO = "open-telemetry/opentelemetry-java-instrumentation"
+JAVA_PILOT_UNAPPROVED_LIMIT = 3
 NAME = re.compile(r"[a-z0-9][a-z0-9_.-]{0,99}")
 REF = re.compile(r"[A-Za-z0-9_-]+(?:[./][A-Za-z0-9_-]+)*")
 SHA = re.compile(r"[0-9a-f]{40}")
@@ -42,8 +44,8 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 
 
-def api(repo, path="", *, method="GET", body=None, missing=False, token=None):
-    request = Request(f"https://api.github.com/repos/{repo}{path}", method=method, headers={
+def github_request(path, *, method="GET", body=None, missing=False, token=None):
+    request = Request(f"https://api.github.com{path}", method=method, headers={
         "Accept": "application/vnd.github+json",
         "X-GitHub-Api-Version": "2022-11-28",
     }, data=None if body is None else json.dumps(body).encode())
@@ -57,7 +59,11 @@ def api(repo, path="", *, method="GET", body=None, missing=False, token=None):
         if missing and error.code == 404:
             return None
         # Do not log upstream response bodies, which may contain model or repository text.
-        raise ValueError(f"GitHub API {method} {repo}{path.split('?')[0]} returned HTTP {error.code}") from None
+        raise ValueError(f"GitHub API {method} {path.split('?')[0]} returned HTTP {error.code}") from None
+
+
+def api(repo, path="", *, method="GET", body=None, missing=False, token=None):
+    return github_request(f"/repos/{repo}{path}", method=method, body=body, missing=missing, token=token)
 
 
 def target():
@@ -423,22 +429,51 @@ def fix_commit_message(result):
     return title
 
 
-def create_branch(result):
-    repo = result["repo"]
+def java_pilot_pr_needs_approval(number, token):
+    response = github_request("/graphql", method="POST", token=token, body={
+        "query": """
+query($number: Int!) {
+  repository(owner: "open-telemetry", name: "opentelemetry-java-instrumentation") {
+    pullRequest(number: $number) { number state reviewDecision }
+  }
+}
+""",
+        "variables": {"number": number},
+    })
+    pr = ((response.get("data") or {}).get("repository") or {}).get("pullRequest")
+    if (response.get("errors") or not pr or pr.get("number") != number
+            or pr.get("state") not in ("OPEN", "CLOSED", "MERGED")
+            or "reviewDecision" not in pr
+            or pr["reviewDecision"] not in (None, "APPROVED", "CHANGES_REQUESTED", "REVIEW_REQUIRED")):
+        raise ValueError(f"Could not verify review status for Java audit PR {number}. No PR opened.")
+    return pr["state"] == "OPEN" and pr["reviewDecision"] != "APPROVED"
+
+
+def check_publication_limit(repo):
+    java_pilot = repo == JAVA_PILOT_REPO
+    limit = JAVA_PILOT_UNAPPROVED_LIMIT if java_pilot else OPEN_AUDIT_PR_LIMIT
+    label = "Unapproved audit PR" if java_pilot else "Open audit PR"
+    token = os.environ["PR_TOKEN"]
     query = "/pulls?" + urlencode({"state": "open", "per_page": 100})
-    open_audit_prs = 0
+    count = 0
     for page in range(1, 21):
-        prs = api(repo, query + f"&page={page}", token=os.environ["PR_TOKEN"])
+        prs = api(repo, query + f"&page={page}", token=token)
         for pr in prs:
             head = pr["head"]
             if (head.get("repo") or {}).get("full_name", "").lower() == repo and head["ref"].startswith(FIX_PREFIX):
-                open_audit_prs += 1
-                if open_audit_prs == OPEN_AUDIT_PR_LIMIT:
-                    raise ValueError(f"Open audit PR limit reached ({OPEN_AUDIT_PR_LIMIT}). No PR opened.")
+                if java_pilot and not java_pilot_pr_needs_approval(pr["number"], token):
+                    continue
+                count += 1
+                if count == limit:
+                    raise ValueError(f"{label} limit reached ({limit}). No PR opened.")
         if len(prs) < 100:
-            break
-    else:
-        raise ValueError("Could not check every open PR against the audit PR limit")
+            return
+    raise ValueError("Could not check every open PR against the audit PR limit")
+
+
+def create_branch(result):
+    repo = result["repo"]
+    check_publication_limit(repo)
     tree = api(repo, "/git/trees", method="POST", body={
         "base_tree": result["tree"],
         "tree": result["fix"],
