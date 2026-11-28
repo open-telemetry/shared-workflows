@@ -1,18 +1,16 @@
 import base64
-import hashlib
 import html
 import json
 import os
 import re
 import subprocess
-import sys
 import tempfile
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import quote, urlencode
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
-from rules import INSTRUCTIONS, ITEM, remaining_rules
+from rules import INSTRUCTIONS, ITEM
 
 
 STATE = "otelbot/instruction-audit-state"
@@ -22,11 +20,8 @@ JAVA_PILOT_OPEN_AUDIT_PR_LIMIT = 10
 NAME = re.compile(r"[a-z0-9][a-z0-9_.-]{0,99}")
 REF = re.compile(r"[A-Za-z0-9_-]+(?:[./][A-Za-z0-9_-]+)*")
 SHA = re.compile(r"[0-9a-f]{40}")
+RULE_ID = re.compile(r"[0-9a-f]{64}")
 FILE_MODES = ("100644", "100755")
-RESULT = Path("audit-result.json")
-PLAN = Path("audit-plan.json")
-PROMPT = Path("audit-prompt.txt")
-JUDGMENT = Path("instruction-audit.json")
 LIMIT = 128 * 1024
 RESULT_LIMIT = 4 * 1024 * 1024
 PROPOSAL_LIMIT = RESULT_LIMIT // 2
@@ -35,6 +30,14 @@ TITLE_LIMIT = 100
 
 
 class UnsupportedPatch(ValueError):
+    pass
+
+
+class GitHubAPIError(ValueError):
+    pass
+
+
+class CapacityReached(ValueError):
     pass
 
 
@@ -58,7 +61,7 @@ def api(repo, path="", *, method="GET", body=None, missing=False, token=None):
         if missing and error.code == 404:
             return None
         # Do not log upstream response bodies, which may contain model or repository text.
-        raise ValueError(f"GitHub API {method} {repo}{path.split('?')[0]} returned HTTP {error.code}") from None
+        raise GitHubAPIError(f"GitHub API {method} {repo}{path.split('?')[0]} returned HTTP {error.code}") from None
 
 
 def target():
@@ -111,23 +114,37 @@ def validate_anchor(anchor):
     text(anchor["text"], LIMIT)
 
 
-def read_cursor(repo):
+def read_state(repo):
     head = state_head(repo)
     if head is None:
         return head, None, None
     data = api(repo, "/contents/" + state_path(repo) + "?ref=" + head, missing=True)
     if data is None:
         return head, None, None
-    if data["type"] != "file" or data["encoding"] != "base64" or data["size"] > LIMIT * 2:
-        raise ValueError("Invalid cursor file")
-    anchor = json.loads(base64.b64decode(data["content"]))
-    validate_anchor(anchor)
-    return head, text(data["sha"], 40, SHA), anchor
+    if data["type"] != "file" or data["encoding"] != "base64" or data["size"] > LIMIT * 4:
+        raise ValueError("Invalid audit state file")
+    saved = json.loads(base64.b64decode(data["content"]))
+    if isinstance(saved, dict) and "version" in saved:
+        fields(saved, "version", "pass", "anchor", "rules")
+        if type(saved["version"]) is not int or saved["version"] != 1:
+            raise ValueError("Unsupported audit state version")
+        text(saved["pass"], 40, re.compile(r"initial|[0-9a-f]{40}"))
+        if saved["anchor"] is not None:
+            validate_anchor(saved["anchor"])
+        if not isinstance(saved["rules"], dict) or any(
+            not RULE_ID.fullmatch(key) or value not in ("done", "retry", "unresolved")
+            for key, value in saved["rules"].items()
+        ):
+            raise ValueError("Invalid audit rule progress")
+    else:
+        validate_anchor(saved)
+        saved = {"version": 1, "pass": head, "anchor": saved, "rules": {}}
+    return head, text(data["sha"], 40, SHA), saved
 
 
 def git(root, *args, index=None, data=None, http_token=None):
     env = {key: value for key, value in os.environ.items()
-           if key not in {"GH_TOKEN", "COPILOT_GITHUB_TOKEN", "GIT_CURL_VERBOSE"}
+           if key not in {"GH_TOKEN", "PR_TOKEN", "COPILOT_GITHUB_TOKEN", "GIT_CURL_VERBOSE"}
            and not key.startswith(("GIT_CONFIG", "GIT_TRACE"))}
     if index is not None:
         env["GIT_INDEX_FILE"] = str(index)
@@ -247,26 +264,17 @@ def validate_explanation(value):
 
 
 def validate_result(result):
-    fields(result, "repo", "base", "sha", "tree", "head", "cursor", "completed", "rule", "status", "reason",
-           "fix", "title", "explanation")
+    fields(result, "repo", "base", "sha", "tree", "rule", "status", "reason", "fix", "title", "explanation")
     if result["repo"] != target():
         raise ValueError("Result is for a different repository")
     text(result["base"], 180, REF)
     for key in ("sha", "tree"):
         text(result[key], 40, SHA)
-    for key in ("head", "cursor"):
-        optional_sha(result[key])
     status = result["status"]
-    if status not in ("complete", "finding", "continue"):
+    if status not in ("clean", "not_auditable", "finding"):
         raise ValueError("Unknown audit outcome")
     text(result["reason"], REASON_LIMIT)
-    if result["completed"] is not None:
-        validate_anchor(result["completed"])
-    if status == "complete":
-        if result["rule"] is not None:
-            raise ValueError("A completed pass has no rule")
-    else:
-        validate_anchor(result["rule"])
+    validate_anchor(result["rule"])
     if (fix := result["fix"]) is not None:
         if status != "finding":
             raise ValueError("Only a finding can supply a fix")
@@ -276,41 +284,6 @@ def validate_result(result):
     elif result["title"] is not None or result["explanation"] is not None:
         raise ValueError("Only a fix can supply a PR title or explanation")
     return result
-
-
-def prepare(repo, checkout, *, publish_fixes=False, continuation=""):
-    pinned, expected_head, offset = None, None, 0
-    if continuation:
-        parsed = re.fullmatch(r"([0-9a-f]{40}):([0-9a-f]{40}|none):([1-9][0-9]{0,5})", continuation)
-        if not parsed:
-            raise ValueError("Invalid audit continuation")
-        pinned, expected_head, ordinal = parsed.groups()
-        offset = int(ordinal)
-    head, cursor, anchor = read_cursor(repo)
-    if continuation and (head or "none") != expected_head:
-        raise ValueError("Cursor changed since the previous audit run")
-    base, sha, tree, entries = snapshot(repo, checkout, pinned)
-    documents = {}
-    for path, (_, oid) in entries.items():
-        if INSTRUCTIONS.fullmatch(path):
-            documents[path] = read_blob(checkout, oid)
-    result = dict(repo=repo, base=base, sha=sha, tree=tree, head=head, cursor=cursor,
-                  completed=None, rule=None, status="complete",
-                  reason="No more rules. The next dispatch starts at the beginning.",
-                  fix=None, title=None, explanation=None)
-    rules = list(remaining_rules(documents, anchor))
-    if continuation and offset >= len(rules):
-        raise ValueError("Continuation does not select a remaining rule")
-    plan = {"result": result, "rule": None, "next": "", "publish": publish_fixes}
-    if not rules:
-        return plan, None
-    rule, _ = rules[offset]
-    result["completed"] = next((previous.anchor for previous, unique in reversed(rules[:offset]) if unique), None)
-    plan["rule"] = rule.anchor
-    if offset + 1 < len(rules):
-        plan["next"] = f"{sha}:{head or 'none'}:{offset + 1}"
-    summary(f"Checking `{rule.path}:{rule.first_line}-{rule.last_line}` on `{sha}`.")
-    return plan, audit_prompt(rule, documents[rule.path], publish_fixes=publish_fixes)
 
 
 def audit_prompt(rule, document, *, publish_fixes):
@@ -365,9 +338,8 @@ Set "patch", "title", and "explanation" to null if there is no finding or you ca
     return context + response
 
 
-def assess(plan, judgment, checkout):
-    result = plan["result"]
-    fields(judgment, "status", "reason", *(("patch", "title", "explanation") if plan["publish"] else ()))
+def assess(snapshot_info, rule, judgment, checkout, *, publish_fixes):
+    fields(judgment, "status", "reason", *(("patch", "title", "explanation") if publish_fixes else ()))
     if judgment["status"] not in ("clean", "not_auditable", "finding"):
         raise ValueError("Invalid Copilot judgment")
     status = judgment["status"]
@@ -385,34 +357,16 @@ def assess(plan, judgment, checkout):
         raise ValueError("Invalid Copilot judgment reason") from None
     fix = None
     if proposal is not None:
-        _, sha, tree, _ = snapshot(result["repo"], checkout, result["sha"])
-        if tree != result["tree"]:
+        _, sha, tree, _ = snapshot(snapshot_info["repo"], checkout, snapshot_info["sha"])
+        if tree != snapshot_info["tree"]:
             raise ValueError("Validation snapshot does not match the audit plan")
         try:
             fix = patch_changes(checkout, sha, proposal)
         except UnsupportedPatch as error:
             summary(f"Proposed patch not published: {error}.")
-    if status == "finding" and (not plan["publish"] or fix is not None):
-        result.update(rule=plan["rule"], status="finding", reason=reason, fix=fix, title=title,
-                      explanation=explanation)
-    else:
-        summary(f"Rule outcome: `{status}`.\n\n<pre>{html.escape(reason)}</pre>")
-        if plan["next"]:
-            result.update(rule=plan["rule"], status="continue", reason=reason)
-    return validate_result(result)
-
-
-def load_result():
-    if RESULT.stat().st_size > RESULT_LIMIT or RESULT.is_symlink():
-        raise ValueError("Invalid audit artifact")
-    data = RESULT.read_bytes()
-    if hashlib.sha256(data).hexdigest() != os.environ["RESULT_DIGEST"]:
-        raise ValueError("Audit artifact digest mismatch")
-    return validate_result(json.loads(data))
-
-
-def fix_branch():
-    return FIX_PREFIX + str(int(os.environ["GITHUB_RUN_ID"]))
+    return validate_result(dict(snapshot_info, rule=rule, status=status, reason=reason, fix=fix,
+                                title=title if fix is not None else None,
+                                explanation=explanation if fix is not None else None))
 
 
 def fix_commit_message(result):
@@ -424,8 +378,7 @@ def fix_commit_message(result):
     return title
 
 
-def create_branch(result):
-    repo = result["repo"]
+def pr_slots(repo):
     limit = (JAVA_PILOT_OPEN_AUDIT_PR_LIMIT if repo == "open-telemetry/opentelemetry-java-instrumentation"
              else OPEN_AUDIT_PR_LIMIT)
     query = "/pulls?" + urlencode({"state": "open", "per_page": 100})
@@ -437,11 +390,18 @@ def create_branch(result):
             if (head.get("repo") or {}).get("full_name", "").lower() == repo and head["ref"].startswith(FIX_PREFIX):
                 open_audit_prs += 1
                 if open_audit_prs == limit:
-                    raise ValueError(f"Open audit PR limit reached ({limit}). No PR opened.")
+                    return 0
         if len(prs) < 100:
             break
     else:
         raise ValueError("Could not check every open PR against the audit PR limit")
+    return limit - open_audit_prs
+
+
+def create_branch(result, branch):
+    repo = result["repo"]
+    if not pr_slots(repo):
+        raise CapacityReached("Open audit PR limit reached. No PR opened.")
     tree = api(repo, "/git/trees", method="POST", body={
         "base_tree": result["tree"],
         "tree": result["fix"],
@@ -451,7 +411,7 @@ def create_branch(result):
         "tree": text(tree["sha"], 40, SHA),
         "parents": [result["sha"]],
     })
-    api(repo, "/git/refs", method="POST", body={"ref": "refs/heads/" + fix_branch(),
+    api(repo, "/git/refs", method="POST", body={"ref": "refs/heads/" + branch,
                                                "sha": text(commit["sha"], 40, SHA)})
 
 
@@ -568,9 +528,8 @@ def pull_request_body(result):
     return body
 
 
-def publish(result):
+def publish(result, branch):
     repo = result["repo"]
-    branch = fix_branch()
     body = pull_request_body(result)
     try:
         pr = api(repo, "/pulls", method="POST", body={
@@ -578,101 +537,38 @@ def publish(result):
             "body": body,
             "base": result["base"], "head": branch, "draft": False,
             "maintainer_can_modify": False,
-        })
+        }, token=os.environ["PR_TOKEN"])
     except ValueError:
         summary(f"PR creation was not confirmed. Inspect `{branch}` in `{repo}` before another dispatch.")
         raise
     if pr["draft"] is not False:
         raise ValueError("GitHub did not confirm a ready-for-review pull request")
-    output("handled", "true")
     summary(f"PR: https://github.com/{repo}/pull/{int(pr['number'])}")
 
 
-def save_state(result, *, published=False):
-    if result["status"] == "continue":
-        raise ValueError("Cannot save the cursor before the pass stops")
-    repo = result["repo"]
-    complete = result["status"] == "complete"
-    anchor = result["rule"] if published else result["completed"]
-    if not complete and anchor is None:
-        return
-    if state_head(repo) != result["head"]:
-        raise ValueError("Cursor branch changed while the audit ran")
+def write_state(repo, head, blob, saved):
+    if state_head(repo) != head:
+        raise ValueError("Audit state branch changed while the audit ran")
     path = "/contents/" + state_path(repo)
     message = "Advance instruction audit for " + repo
-    if complete:
-        if result["cursor"]:
+    if saved is None:
+        if blob:
             api(repo, path, method="DELETE",
-                body={"message": message, "branch": STATE, "sha": result["cursor"]})
-        summary("Pass complete. Cursor reset.")
+                body={"message": message, "branch": STATE, "sha": blob})
         return
-    content = json.dumps(anchor, ensure_ascii=False) + "\n"
-    if result["head"] is None:
+    content = json.dumps(saved, ensure_ascii=False, separators=(",", ":")) + "\n"
+    if len(content.encode()) > LIMIT * 4:
+        raise ValueError("Audit rule progress exceeds the size limit")
+    if head is None:
         tree = api(repo, "/git/trees", method="POST", body={"tree": [{
             "path": state_path(repo), "mode": "100644", "type": "blob", "content": content,
         }]})
         commit = api(repo, "/git/commits", method="POST",
                      body={"message": message, "tree": text(tree["sha"], 40, SHA), "parents": []})
-        api(repo, "/git/refs", method="POST",
-            body={"ref": "refs/heads/" + STATE, "sha": text(commit["sha"], 40, SHA)})
-    else:
-        body = {"message": message, "branch": STATE, "content": base64.b64encode(content.encode()).decode()}
-        if result["cursor"]:
-            body["sha"] = result["cursor"]
-        api(repo, path, method="PUT", body=body)
-    summary("Cursor advanced." if published else "Cursor advanced through completed checks; finding remains pending.")
-
-
-def main(command):
-    if command == "prepare":
-        with tempfile.TemporaryDirectory(prefix="instruction-audit-snapshot-", dir=os.environ["RUNNER_TEMP"]) as folder:
-            plan, prompt = prepare(target(), Path(folder), publish_fixes=os.environ["AUDIT_PUBLISH"] == "true",
-                                   continuation=os.environ["AUDIT_CONTINUATION"])
-        PLAN.write_text(json.dumps(plan, ensure_ascii=False), encoding="utf-8")
-        if prompt is not None:
-            PROMPT.write_text(prompt, encoding="utf-8")
-        output("snapshot", plan["result"]["sha"])
-        output("work", str(prompt is not None).lower())
-    elif command == "assess":
-        plan = json.loads(PLAN.read_bytes())
-        result = validate_result(plan["result"])
-        if plan["rule"] is not None:
-            if not JUDGMENT.is_file() or JUDGMENT.is_symlink() or JUDGMENT.stat().st_size > RESULT_LIMIT:
-                raise ValueError("GHAW judgment is missing or too large")
-            with tempfile.TemporaryDirectory(prefix="instruction-audit-validation-", dir=os.environ["RUNNER_TEMP"]) as folder:
-                result = assess(plan, json.loads(JUDGMENT.read_bytes()), Path(folder))
-        data = json.dumps(result, ensure_ascii=False).encode()
-        if len(data) > RESULT_LIMIT:
-            raise ValueError("Audit artifact exceeds the size limit")
-        RESULT.write_bytes(data)
-        output("digest", hashlib.sha256(data).hexdigest())
-        output("repository", result["repo"].split("/")[1])
-        output("fix", str(result["fix"] is not None).lower())
-        output("save_cursor", str(result["status"] != "continue" and
-                                  (result["status"] == "complete" or result["completed"] is not None)).lower())
-        output("next", plan["next"] if result["status"] == "continue" else "")
-        rule = result["rule"]
-        summary(f"Snapshot: `{result['repo']}@{result['sha']}`\n\n"
-                f"Outcome: `{result['status']}`\n\n"
-                + (f"<pre>{html.escape(rule['path'] + chr(10) + rule['text'])}</pre>\n\n" if rule else "")
-                + f"<pre>{html.escape(result['reason'])}</pre>")
-    else:
-        result = load_result()
-        if command in ("validate-publish", "create-branch", "publish") and result["fix"] is None:
-            raise ValueError("No publishable fix in the audit artifact")
-        if command == "validate-publish":
-            pull_request_body(result)
-        elif command == "create-branch":
-            create_branch(result)
-        elif command == "publish":
-            publish(result)
-        elif command == "save":
-            save_state(result, published=os.environ["AUDIT_PUBLISHED"] == "true")
-
-
-if __name__ == "__main__":
-    try:
-        main(sys.argv[1])
-    except (ValueError, KeyError) as error:
-        # JSON parsing exceptions can include a model-supplied key or value.
-        raise SystemExit(str(error) if type(error) is ValueError else "Malformed model or GitHub response") from None
+        commit_sha = text(commit["sha"], 40, SHA)
+        api(repo, "/git/refs", method="POST", body={"ref": "refs/heads/" + STATE, "sha": commit_sha})
+        return commit_sha
+    body = {"message": message, "branch": STATE, "content": base64.b64encode(content.encode()).decode()}
+    if blob:
+        body["sha"] = blob
+    return text(api(repo, path, method="PUT", body=body)["commit"]["sha"], 40, SHA)

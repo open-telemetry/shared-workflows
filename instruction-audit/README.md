@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: Allow one ready-for-review PR for a publishable finding
+        description: Allow ready-for-review PRs for publishable findings
         type: boolean
         default: false
       continuation:
@@ -31,17 +31,19 @@ jobs:
       otelbot_private_key: ${{ secrets.OTELBOT_PRIVATE_KEY }}
 ```
 
-Anyone with write access to the caller can dispatch it there. Report-only is the default. Set `publish=true` to allow a ready-for-review PR. For publication, supply credentials for a GitHub App installed on the caller repository. The inputs are named `otelbot_*`, but any App with the required permissions works.
+Anyone with write access to the caller can dispatch it there. Report-only is the default. Set `publish=true` to allow ready-for-review PRs. Publish mode requires credentials for a GitHub App installed on the caller repository. The inputs are named `otelbot_*`, but any App with the required permissions works.
 
-The first run resolves the caller's default-branch commit with the caller's read token. Every run in the pass checks that same commit, even if the default branch moves. The token isn't saved in the checkout. For private repositories, enable the workflow only where the repository's source is approved for Copilot use.
+Each batch resolves the caller's default-branch commit with the caller's read token. All workers in that batch check the same commit, even if the default branch moves. The token isn't saved in the checkout. For private repositories, enable the workflow only where the repository's source is approved for Copilot use.
 
 The audit reads `.github/copilot-instructions.md` and `.instructions.md` files under `.github/instructions/`, including nested files. It visits paths in lexical order and list items or prose paragraphs in document order. If the file begins with a `#` title, the optional plain paragraph immediately below it provides scope and is not audited on its own. The full file stays available as context. Rules for new or changed code are not applied retroactively.
 
-## What advances the cursor
+## How batches resume
 
-The `otelbot/instruction-audit-state` branch in the caller repository keeps a JSON file with the last completed rule's path and exact text. An older cursor pointing at an unchanged opening scope paragraph resumes after that paragraph. If the saved text no longer matches exactly once, or the file is gone, the next run starts in the next instruction file. At the end of the pass, the run reports completion and clears the cursor. The following dispatch starts at the beginning.
+The `otelbot/instruction-audit-state` branch in the caller repository records outcomes by rule path, exact text, and occurrence. An existing cursor provides the starting point for the current pass. If it points at an unchanged scope paragraph, the audit resumes after that paragraph. If the saved text no longer matches exactly once, or the file is gone, the audit resumes in the next instruction file.
 
-Each run checks one rule with a fresh GHAW agent. A separate job uses the caller's `GITHUB_TOKEN` with `actions: write` to dispatch the next rule on the same workflow branch. Report-only passes stop after the first rule with a verified violation. With publication enabled, the workflow reports findings it can't fix and keeps going until it opens a PR or reaches the end of the pass. If publishing is blocked or fails, the run fails and leaves that finding pending. Whenever a finding remains pending, the workflow saves progress through the last preceding rule whose text is unique in its file. An audit failure or timeout stops the chain without saving progress. Start a new dispatch instead of rerunning jobs.
+A publish-mode batch starts at most four workers and never starts more than the number of open PR slots. Each checks one rule independently. After the workers finish, a single job publishes fixes and saves results, even if a worker fails. Failed checks and unpublishable findings get one retry in a later batch, after first attempts. A second failure sets the rule aside as unresolved for the rest of the pass. If a worker cannot start, the chain pauses without spending that rule's retry. A finding blocked by the PR limit stays pending.
+
+A separate job uses the caller's `GITHUB_TOKEN` with `actions: write` to dispatch the next batch on the same branch. Publish mode continues until the PR limit or end of the pass. Report-only mode checks one rule per run and stops at the first verified violation. At the end of a pass, the run reports unresolved rules and clears the saved progress. The next manual dispatch starts at the beginning. To resume a paused pass, dispatch again with a blank continuation instead of rerunning jobs.
 
 ## What the workflow can publish
 
@@ -55,7 +57,7 @@ Audit PRs open ready for review and can trigger the caller's PR workflows. Enabl
 
 PR titles start with `Instruction audit:` and describe what the proposed patch changes. PR descriptions link to the audit run and the source of the selected rule, quote the full rule with inline code, fenced examples, and tables, and explain what changes and why under **Explanation**. Straightforward fixes get a brief explanation; more complex fixes can include the context reviewers need. Search details and coverage limits stay in the run summary.
 
-Copilot cannot access the checkout or publication credentials. When a proposed fix passes validation and publishing is enabled, the publication job uses the caller's `GITHUB_TOKEN` to create a fix branch from the audited commit. It uses a caller-scoped GitHub App token with **Pull requests: write** to count existing audit PRs and open the PR, so eligible PR checks can start without the `GITHUB_TOKEN` approval gate. Each run can open at most one PR, and each repository can have up to five open audit PRs, whether draft or ready for review. If GitHub denies the app token request or the limit is reached, no new fix branch is created.
+Copilot cannot access the checkout or publication credentials. The prepare job uses a read-only GitHub App token to count open audit PRs. The publisher checks capacity again before creating each fix branch with the caller's `GITHUB_TOKEN`. It opens the PR with a caller-scoped App token with **Pull requests: write**, so eligible PR checks can start without the `GITHUB_TOKEN` approval gate. Each repository can have up to five open audit PRs, whether draft or ready for review.
 
 The Java instrumentation pilot temporarily allows ten open audit PRs instead of five. Approval status does not affect the count.
 

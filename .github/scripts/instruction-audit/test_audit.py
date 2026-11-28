@@ -8,6 +8,7 @@ from subprocess import CompletedProcess
 from unittest.mock import patch
 
 import audit
+import batch
 from rules import blocks, remaining_rules
 
 
@@ -163,67 +164,131 @@ deleted file mode 100644
 
 @patch.dict(os.environ, {"GITHUB_REPOSITORY": "open-telemetry/example"})
 @patch.object(audit, "summary")
-@patch.object(audit, "read_blob")
-@patch.object(audit, "read_cursor")
-@patch.object(audit, "snapshot")
-class PassTest(unittest.TestCase):
-    def test_chain_stays_on_pinned_snapshot_and_stops_at_reported_finding(
-        self, snapshot, read_cursor, read_blob, _summary
+class BatchTest(unittest.TestCase):
+    @patch.object(audit, "pr_slots")
+    @patch.object(audit, "read_blob")
+    @patch.object(audit, "read_state")
+    @patch.object(audit, "snapshot")
+    def test_selects_distinct_rules_after_legacy_anchor_and_obeys_capacity(
+        self, snapshot, read_state, read_blob, slots, _summary
     ):
         repo = audit.target()
         snapshot.return_value = ("main", "a" * 40, "b" * 40, {
             ROOT: ("100644", "root"), NESTED: ("100644", "nested"),
         })
-        read_cursor.return_value = ("c" * 40, "d" * 40, {"path": ROOT, "text": FIRST})
+        read_state.return_value = ("c" * 40, "d" * 40, {
+            "version": 1, "pass": "c" * 40, "anchor": {"path": ROOT, "text": FIRST}, "rules": {},
+        })
         read_blob.side_effect = lambda _checkout, oid: (
-            f"# Rules\n\nApply only to public settings.\n\n{FIRST}\n- Clean rule.\n" if oid == "root"
-            else "- Finding rule.\n- Final rule.\n"
+            f"# Rules\n\nApply only to public settings.\n\n{FIRST}\n- Repeat.\n- Repeat.\n" if oid == "root"
+            else "- Rule C.\n- Rule D.\n- Rule E.\n"
         )
-        plan, prompt = audit.prepare(repo, "snapshot")
-        self.assertEqual(plan["rule"]["text"], "- Clean rule.")
-        self.assertIn("Apply only to public settings.", prompt)
-        self.assertNotIn('"patch"', prompt)
-        self.assertEqual(audit.assess(plan, {"status": "clean", "reason": "Looks good."}, "snapshot")["status"],
-                         "continue")
-        plan, _ = audit.prepare(repo, "snapshot", continuation=plan["next"])
-        snapshot.assert_called_with(repo, "snapshot", "a" * 40)
-        result = audit.assess(plan, {"status": "finding", "reason": "Use the new value."}, "snapshot")
-        self.assertEqual(result["status"], "finding")
-        self.assertEqual(result["rule"], {"path": NESTED, "text": "- Finding rule."})
-        self.assertEqual(result["completed"], {"path": ROOT, "text": "- Clean rule."})
+        slots.return_value = 0
+        plan, prompts = batch.prepare(repo, "snapshot", publish=True, continuation="")
+        self.assertTrue(plan["capacity"])
+        self.assertEqual(prompts, {})
+        snapshot.assert_not_called()
+        for capacity, expected in ((2, 2), (10, 4)):
+            slots.return_value = capacity
+            plan, prompts = batch.prepare(repo, "snapshot", publish=True, continuation="batch:" + "c" * 40)
+            self.assertEqual(len(prompts), expected)
+            self.assertIn("Apply only to public settings.", prompts["1"])
+            self.assertEqual([item["rule"]["text"] for item in plan["work"][:2]], ["- Repeat.", "- Repeat."])
+            self.assertEqual(len({item["key"] for item in plan["work"]}), expected)
+        first, retry, third, fourth = (item["key"] for item in plan["work"])
+        plan["state"]["rules"].update({first: "done", retry: "retry", third: "done", fourth: "unresolved"})
+        resumed, _ = batch.prepare(repo, "snapshot", publish=True, continuation="")
+        self.assertEqual([item["rule"]["text"] for item in resumed["work"]], ["- Rule E.", "- Repeat."])
+        self.assertEqual(resumed["work"][1]["key"], retry)
 
-    def test_stale_continuation_stops_before_checkout(self, snapshot, read_cursor, _read_blob, _summary):
-        read_cursor.return_value = ("c" * 40, "d" * 40, None)
-        with self.assertRaisesRegex(ValueError, "Cursor changed"):
-            audit.prepare(audit.target(), "snapshot", continuation=f"{'a' * 40}:{'b' * 40}:1")
+    @patch.object(audit, "read_state", return_value=("c" * 40, "d" * 40, None))
+    @patch.object(audit, "snapshot")
+    def test_stale_continuation_stops_before_checkout(self, snapshot, _state, _summary):
+        with self.assertRaisesRegex(ValueError, "Audit state changed"):
+            batch.prepare(audit.target(), "snapshot", publish=True, continuation="batch:" + "a" * 40)
         snapshot.assert_not_called()
 
-    def test_last_rule_completes_the_pass_without_dispatching_again(self, snapshot, read_cursor, read_blob, _summary):
+    @patch.object(audit, "write_state", return_value="b" * 40)
+    @patch.object(audit, "state_head", return_value="a" * 40)
+    def test_keeps_other_results_and_parks_failed_rule_after_its_retry(self, _head, write_state, summary):
         repo = audit.target()
-        snapshot.return_value = ("main", "a" * 40, "b" * 40, {ROOT: ("100644", "root")})
-        read_cursor.return_value = (None, None, None)
-        read_blob.return_value = "- Only rule.\n"
-        plan, _ = audit.prepare(repo, "snapshot")
-        self.assertEqual(plan["next"], "")
-        with self.assertRaisesRegex(ValueError, "Unexpected JSON fields"):
-            audit.assess(plan, {}, "snapshot")
-        result = audit.assess(plan, {"status": "not_auditable", "reason": "Only applies to changes."}, "snapshot")
-        self.assertEqual(result["status"], "complete")
+        saved = {"version": 1, "pass": "a" * 40, "anchor": None, "rules": {}}
+        plan = dict(repo=repo, state=saved, head="a" * 40, blob="d" * 40, more=False, capacity=False, publish=True,
+                    work=[{"key": key, "rule": {"path": ROOT}, "line": line}
+                          for line, key in enumerate("abcd", 1)])
+        ok = {"status": "accepted", "result": {"status": "clean"}}
+        failed = {"status": "failed", "result": None}
+        self.assertEqual(batch.finalize(plan, [ok, failed, ok, ok]), "batch:" + "b" * 40)
+        checkpoint = write_state.call_args.args[-1]
+        self.assertEqual(checkpoint["rules"], {"a": "done", "b": "retry", "c": "done", "d": "done"})
+        self.assertIsNone(batch.finalize(plan | {"state": checkpoint, "work": [plan["work"][1]]}, [failed]))
+        write_state.assert_called_with(repo, plan["head"], plan["blob"], None)
+        self.assertIn("Unresolved rules set aside: 1", summary.call_args.args[0])
 
+    @patch.object(batch, "publish_once", side_effect=[None, audit.CapacityReached()])
+    @patch.object(audit, "write_state", return_value="b" * 40)
+    @patch.object(audit, "state_head", return_value="a" * 40)
+    def test_saves_published_and_clean_results_when_last_slot_disappears(self, _head, write_state, publish, _summary):
+        repo = audit.target()
+        saved = {"version": 1, "pass": "a" * 40, "anchor": None, "rules": {}}
+        plan = dict(repo=repo, state=saved, head="a" * 40, blob="d" * 40, more=False, capacity=False, publish=True,
+                    work=[{"key": key} for key in "abc"])
+        finding = {"status": "accepted", "result": {"status": "finding", "fix": [{"content": "fix"}]}}
+        clean = {"status": "accepted", "result": {"status": "clean"}}
+        self.assertIsNone(batch.finalize(plan, [finding, finding, clean]))
+        self.assertEqual(publish.call_count, 2)
+        self.assertEqual(write_state.call_args.args[-1]["rules"], {"a": "done", "c": "done"})
+
+    @patch.object(audit, "write_state", return_value="b" * 40)
+    @patch.object(audit, "state_head", return_value="a" * 40)
+    def test_worker_outage_pauses_without_spending_retry_and_preserves_success(self, _head, write_state, _summary):
+        saved = {"version": 1, "pass": "a" * 40, "anchor": None, "rules": {"a": "retry"}}
+        plan = dict(repo=audit.target(), state=saved, head="a" * 40, blob="d" * 40,
+                    more=True, capacity=False, publish=True, work=[{"key": "a"}, {"key": "b"}])
+        self.assertIsNone(batch.finalize(plan, [
+            {"status": "unavailable", "result": None},
+            {"status": "accepted", "result": {"status": "clean"}},
+        ]))
+        self.assertEqual(write_state.call_args.args[-1]["rules"], {"a": "retry", "b": "done"})
+
+    @patch.object(audit, "assess")
+    def test_raw_judgment_without_detection_acceptance_is_not_used(self, assess, _summary):
+        plan = {"work": [{"slot": "1", "rule": {"path": ROOT}, "line": 1}]}
+        with tempfile.TemporaryDirectory() as folder:
+            directory = Path(folder)
+            marker = directory / "instruction-audit-worker-status-1" / "worker-status.txt"
+            marker.parent.mkdir()
+            marker.write_text("available", encoding="utf-8")
+            judgment = directory / "instruction-audit-judgment-1" / "instruction-audit.json"
+            judgment.parent.mkdir()
+            judgment.write_text("{}", encoding="utf-8")
+            self.assertEqual(batch.worker_results(plan, directory), [{"status": "failed", "result": None}])
+        assess.assert_not_called()
+
+    @patch.dict(os.environ, {"PR_TOKEN": "pull-token"})
+    @patch.object(audit, "create_branch")
+    @patch.object(audit, "publish")
+    @patch.object(audit, "api")
+    def test_recovers_already_opened_pr_without_recreating_it(self, api, publish, create_branch, summary):
+        repo, branch = audit.target(), audit.FIX_PREFIX + "known-rule"
+        api.return_value = [{"head": {"ref": branch, "repo": {"full_name": repo}}, "number": 123}]
+        batch.publish_once({"repo": repo}, branch)
+        create_branch.assert_not_called()
+        publish.assert_not_called()
+        summary.assert_called_once_with(f"Previously opened PR: https://github.com/{repo}/pull/123")
+
+    @patch.object(audit, "snapshot")
     @patch.object(audit, "patch_changes")
-    def test_publish_continues_past_unfixable_finding_and_stops_at_valid_patch(
-        self, patch_changes, snapshot, read_cursor, read_blob, _summary
-    ):
-        read_cursor.return_value = (None, None, None)
-        snapshot.return_value = ("main", "a" * 40, "b" * 40, {ROOT: ("100644", "root")})
-        read_blob.return_value = "- First rule.\n- Second rule.\n- Third rule.\n"
+    def test_assesses_valid_patch_and_retains_unfixable_findings(self, patch_changes, snapshot, _summary):
+        info = dict(repo=audit.target(), base="main", sha="a" * 40, tree="b" * 40)
+        rule = {"path": ROOT, "text": FIRST}
+        snapshot.return_value = ("main", "a" * 40, "b" * 40, {})
         patch_changes.return_value = [{"path": "src/Settings.java", "mode": "100644",
                                        "type": "blob", "content": "newValue();\n"}]
-        plan, _ = audit.prepare(audit.target(), "snapshot", publish_fixes=True)
-        result = audit.assess(plan, {"status": "finding", "reason": "First finding.", "patch": None, "title": None,
-                                    "explanation": None}, "snapshot")
-        self.assertEqual(result["status"], "continue")
-        plan, _ = audit.prepare(audit.target(), "snapshot", publish_fixes=True, continuation=plan["next"])
+        result = audit.assess(info, rule, {"status": "finding", "reason": "First finding.", "patch": None,
+                                          "title": None, "explanation": None}, "snapshot", publish_fixes=True)
+        self.assertEqual(result["status"], "finding")
+        self.assertIsNone(result["fix"])
         title = "Default the timeout at the configuration read"
         explanation = (
             "Explicit timeouts were ignored when the setting came from an environment variable. "
@@ -237,14 +302,13 @@ class PassTest(unittest.TestCase):
         for invalid in (None, "", "\u00e9" * 51, "Fix timeout\nNew line", "Fix timeout for @someone",
                         "Fix timeout in #42", "Fix timeout in GH-42", "Fix timeout at https://example.com"):
             with self.subTest(title=invalid), self.assertRaisesRegex(ValueError, "plain-text PR title"):
-                audit.assess(plan, judgment | {"title": invalid}, "snapshot")
+                audit.assess(info, rule, judgment | {"title": invalid}, "snapshot", publish_fixes=True)
         for invalid in (None, " \n", "Fix\0 the timeout."):
             with self.subTest(explanation=invalid), self.assertRaisesRegex(ValueError, "non-empty PR explanation"):
-                audit.assess(plan, judgment | {"explanation": invalid}, "snapshot")
-        result = audit.assess(plan, judgment, "snapshot")
+                audit.assess(info, rule, judgment | {"explanation": invalid}, "snapshot", publish_fixes=True)
+        result = audit.assess(info, rule, judgment, "snapshot", publish_fixes=True)
         self.assertEqual(result["status"], "finding")
-        self.assertEqual(result["rule"]["text"], "- Second rule.")
-        self.assertEqual(result["completed"]["text"], "- First rule.")
+        self.assertEqual(result["rule"], rule)
         self.assertEqual(result["fix"], patch_changes.return_value)
         self.assertEqual(result["title"], title)
         self.assertEqual(result["reason"], "Checked Java sources only.")
@@ -254,41 +318,38 @@ class PassTest(unittest.TestCase):
 
 class StateTest(unittest.TestCase):
     @patch.dict(os.environ, {"GITHUB_REPOSITORY": "open-telemetry/example"})
-    @patch.object(audit, "summary")
     @patch.object(audit, "api")
-    def test_end_of_pass_removes_cursor_and_detects_concurrent_changes(self, api, _summary):
-        result = {"status": "complete", "repo": audit.target(), "head": "b" * 40, "cursor": "c" * 40,
-                  "rule": None, "completed": {"path": ROOT, "text": FIRST}}
+    def test_end_of_pass_removes_state_and_detects_concurrent_changes(self, api):
+        repo, head, blob = audit.target(), "b" * 40, "c" * 40
         api.return_value = {"object": {"sha": "a" * 40}}
         with self.assertRaises(ValueError):
-            audit.save_state(result)
+            audit.write_state(repo, head, blob, None)
         self.assertEqual(api.call_count, 1)
-        api.return_value = {"object": {"sha": result["head"]}}
-        audit.save_state(result)
+        api.return_value = {"object": {"sha": head}}
+        audit.write_state(repo, head, blob, None)
         api.assert_called_with(
             "open-telemetry/example", "/contents/example.json", method="DELETE",
             body={"message": "Advance instruction audit for open-telemetry/example",
-                  "branch": audit.STATE, "sha": result["cursor"]},
+                  "branch": audit.STATE, "sha": blob},
         )
 
-    @patch.object(audit, "summary")
     @patch.object(audit, "api")
-    def test_saves_preceding_rule_until_finding_is_published(self, api, _summary):
+    def test_migrates_exact_legacy_cursor_and_rejects_unknown_state_version(self, api):
         repo = "open-telemetry/example"
-        completed = {"path": ROOT, "text": FIRST}
-        finding = {"path": NESTED, "text": "- Finding rule."}
-        result = {"status": "finding", "repo": repo, "head": "a" * 40, "cursor": "b" * 40,
-                  "rule": finding, "completed": completed}
-        api.return_value = {"object": {"sha": result["head"]}}
-        audit.save_state(result | {"completed": None})
-        api.assert_not_called()
-        for published, expected in ((False, completed), (True, finding)):
-            with self.subTest(published=published):
-                audit.save_state(result, published=published)
-                self.assertEqual(api.call_args.args, (repo, "/contents/example.json"))
-                body = api.call_args.kwargs["body"]
-                self.assertEqual(body["sha"], result["cursor"])
-                self.assertEqual(json.loads(base64.b64decode(body["content"])), expected)
+        head, blob = "a" * 40, "b" * 40
+        anchor = {"path": ROOT, "text": FIRST}
+        saved = {"version": 1, "pass": head, "anchor": anchor, "rules": {}}
+        for value in (anchor, saved, saved | {"version": 2}):
+            raw = json.dumps(value).encode()
+            api.side_effect = [{"object": {"sha": head}}, {
+                "type": "file", "encoding": "base64", "size": len(raw), "sha": blob,
+                "content": base64.b64encode(raw).decode(),
+            }]
+            if value.get("version") == 2:
+                with self.assertRaisesRegex(ValueError, "Unsupported audit state version"):
+                    audit.read_state(repo)
+            else:
+                self.assertEqual(audit.read_state(repo), (head, blob, saved))
 
     @patch.dict(os.environ, {"PR_TOKEN": "pull-token"})
     @patch.object(audit, "api")
@@ -299,7 +360,7 @@ class StateTest(unittest.TestCase):
         other_pr = {"head": {"repo": {"full_name": repo}, "ref": "unrelated"}}
         api.side_effect = [audit_prs[:4] + [other_pr] * 96, audit_prs[4:]]
         with self.assertRaisesRegex(ValueError, "Open audit PR limit reached"):
-            audit.create_branch({"repo": repo})
+            audit.create_branch({"repo": repo}, audit.FIX_PREFIX + "42")
         self.assertEqual([request.args for request in api.call_args_list], [
             (repo, "/pulls?state=open&per_page=100&page=1"),
             (repo, "/pulls?state=open&per_page=100&page=2"),
@@ -313,20 +374,19 @@ class StateTest(unittest.TestCase):
                for number in range(10)]
         result = {"repo": repo, "tree": "a" * 40, "sha": "b" * 40, "fix": []}
         api.side_effect = [prs[:9], {"sha": "c" * 40}, {"sha": "d" * 40}, {}]
-        audit.create_branch(result)
+        audit.create_branch(result, audit.FIX_PREFIX + "42")
         self.assertEqual(api.call_args.args, (repo, "/git/refs"))
 
         api.reset_mock()
         api.side_effect = [prs]
-        with self.assertRaisesRegex(ValueError, r"Open audit PR limit reached \(10\)"):
-            audit.create_branch(result)
+        with self.assertRaisesRegex(ValueError, "Open audit PR limit reached"):
+            audit.create_branch(result, audit.FIX_PREFIX + "42")
         api.assert_called_once_with(repo, "/pulls?state=open&per_page=100&page=1", token="pull-token")
 
     @patch.dict(os.environ, {"GITHUB_RUN_ID": "42", "PR_TOKEN": "pull-token"})
-    @patch.object(audit, "output")
     @patch.object(audit, "summary")
     @patch.object(audit, "api")
-    def test_branch_and_ready_for_review_requests_are_separate(self, api, _summary, output):
+    def test_branch_and_ready_for_review_requests_are_separate(self, api, summary):
         repo = "open-telemetry/example"
         result = {
             "repo": repo, "tree": "a" * 40, "sha": "b" * 40, "base": "main",
@@ -346,7 +406,7 @@ class StateTest(unittest.TestCase):
                     for run in range(4)]
         open_prs.append({"head": {"repo": {"full_name": "someone/example"}, "ref": audit.FIX_PREFIX + "4"}})
         api.side_effect = [open_prs, {"sha": "c" * 40}, {"sha": "d" * 40}, {}]
-        audit.create_branch(result)
+        audit.create_branch(result, audit.FIX_PREFIX + "42")
         self.assertEqual([request.args for request in api.call_args_list], [
             (repo, "/pulls?state=open&per_page=100&page=1"),
             (repo, "/git/trees"), (repo, "/git/commits"), (repo, "/git/refs"),
@@ -358,9 +418,10 @@ class StateTest(unittest.TestCase):
         self.assertEqual(api.call_args.kwargs["body"]["ref"], "refs/heads/otelbot/instruction-audit-42")
         api.reset_mock(side_effect=True)
         api.return_value = {"number": 123, "draft": False}
-        audit.publish(result)
+        audit.publish(result, audit.FIX_PREFIX + "42")
         self.assertEqual(api.call_count, 1)
         self.assertEqual(api.call_args.args, (repo, "/pulls"))
+        self.assertEqual(api.call_args.kwargs["token"], "pull-token")
         body = api.call_args.kwargs["body"]
         self.assertEqual(body["title"], "Instruction audit: Document the ten-second timeout")
         self.assertEqual((body["base"], body["head"], body["draft"]), ("main", "otelbot/instruction-audit-42", False))
@@ -372,16 +433,17 @@ class StateTest(unittest.TestCase):
                          "### Explanation\n\nThe docs disagree with the default. "
                          "Record the ten&#45;second value in `README.md`.\n\n"
                          "Existing timeout settings still work.")
-        output.assert_called_once_with("handled", "true")
+        summary.assert_called_once_with(f"PR: https://github.com/{repo}/pull/123")
 
-    @patch.dict(os.environ, {"GITHUB_RUN_ID": "42"})
+    @patch.dict(os.environ, {"PR_TOKEN": "pull-token"})
     @patch.object(audit, "pull_request_body", return_value="Fix the finding.")
-    @patch.object(audit, "output")
+    @patch.object(audit, "summary")
     @patch.object(audit, "api", return_value={"number": 123, "draft": True})
-    def test_unexpected_draft_does_not_confirm_publication(self, _api, output, _body):
+    def test_unexpected_draft_does_not_confirm_publication(self, _api, summary, _body):
         with self.assertRaisesRegex(ValueError, "ready-for-review pull request"):
-            audit.publish({"repo": "open-telemetry/example", "base": "main", "title": "Fix the finding"})
-        output.assert_not_called()
+            audit.publish({"repo": "open-telemetry/example", "base": "main", "title": "Fix the finding"},
+                          audit.FIX_PREFIX + "42")
+        summary.assert_not_called()
 
     def test_inline_markdown_does_not_render_model_supplied_links_mentions_or_html(self):
         self.assertEqual(
