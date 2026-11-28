@@ -305,44 +305,22 @@ class StateTest(unittest.TestCase):
             (repo, "/pulls?state=open&per_page=100&page=2"),
         ])
 
-    @patch.dict(os.environ, {"PR_TOKEN": "pull-token", "GITHUB_RUN_ID": "42"})
-    @patch.object(audit, "github_request")
+    @patch.dict(os.environ, {"GITHUB_RUN_ID": "42", "PR_TOKEN": "pull-token"})
     @patch.object(audit, "api")
-    def test_java_pilot_caps_only_open_unapproved_audit_prs(self, api, request):
+    def test_java_pilot_can_publish_with_nine_open_audit_prs_but_not_ten(self, api):
         repo = "open-telemetry/opentelemetry-java-instrumentation"
-        prs = [{"number": number, "head": {"repo": {"full_name": repo},
-                                           "ref": audit.FIX_PREFIX + str(number)}}
-               for number in range(1, 8)]
-        prs.append({"number": 8, "head": {"repo": {"full_name": repo}, "ref": "unrelated"}})
-
-        def decision(number, status, state="OPEN"):
-            return {"data": {"repository": {"pullRequest": {
-                "number": number, "state": state, "reviewDecision": status,
-            }}}}
-
-        decisions = [decision(n, "APPROVED") for n in range(1, 5)] + [
-            decision(5, None), decision(6, "CHANGES_REQUESTED"), decision(7, None, "MERGED"),
-        ]
+        prs = [{"head": {"repo": {"full_name": repo}, "ref": audit.FIX_PREFIX + str(number)}}
+               for number in range(10)]
         result = {"repo": repo, "tree": "a" * 40, "sha": "b" * 40, "fix": []}
-        api.side_effect = [prs, {"sha": "c" * 40}, {"sha": "d" * 40}, {}]
-        request.side_effect = decisions
+        api.side_effect = [prs[:9], {"sha": "c" * 40}, {"sha": "d" * 40}, {}]
         audit.create_branch(result)
         self.assertEqual(api.call_args.args, (repo, "/git/refs"))
-        self.assertEqual([call.kwargs["body"]["variables"]["number"] for call in request.call_args_list],
-                         list(range(1, 8)))
 
         api.reset_mock()
         api.side_effect = [prs]
-        request.side_effect = decisions[:-1] + [decision(7, "REVIEW_REQUIRED")]
-        with self.assertRaisesRegex(ValueError, "Unapproved audit PR limit reached \\(3\\)"):
+        with self.assertRaisesRegex(ValueError, r"Open audit PR limit reached \(10\)"):
             audit.create_branch(result)
         api.assert_called_once_with(repo, "/pulls?state=open&per_page=100&page=1", token="pull-token")
-
-    @patch.object(audit, "github_request", return_value={"errors": [{"message": "Access denied"}]})
-    def test_java_pilot_does_not_ignore_review_lookup_errors(self, request):
-        with self.assertRaisesRegex(ValueError, "Could not verify review status"):
-            audit.java_pilot_pr_needs_approval(123, "pull-token")
-        self.assertEqual(request.call_args.kwargs["token"], "pull-token")
 
     @patch.dict(os.environ, {"GITHUB_RUN_ID": "42", "PR_TOKEN": "pull-token"})
     @patch.object(audit, "output")
