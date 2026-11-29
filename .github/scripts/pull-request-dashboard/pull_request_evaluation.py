@@ -5,6 +5,7 @@ from __future__ import annotations
 import sys
 import traceback
 import uuid
+from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from typing import Any
 
@@ -389,7 +390,7 @@ async def _classify_discussions(
     number: int,
     prepared: PreparedDiscussions,
     classifier_model: str,
-    previous_top_level_history: dict[str, dict[str, Any]],
+    previous_top_level_history: Mapping[str, Any],
     classification_service: ClassificationOperation,
     *,
     preserve_cache: bool,
@@ -501,6 +502,7 @@ async def evaluate_pull_request(
         prepared_discussions = prepare_discussions(
             discussion_input,
             top_level_feedback_cutoff=facts.dashboard_top_level_feedback_cutoff,
+            previous_history=previous_top_level_history,
         )
         if reviewer_handoff_active(facts):
             # Old discussions cannot block a break-glass handoff. Only newer
@@ -510,6 +512,7 @@ async def evaluate_pull_request(
                 discussion_input,
                 facts.handoff.since,
                 author,
+                previous_history=previous_top_level_history,
             )
             has_handoff_feedback = bool(
                 handoff_feedback.review_threads

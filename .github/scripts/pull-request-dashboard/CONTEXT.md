@@ -266,9 +266,8 @@ Copilot review state.
 
 ### Top-level history
 
-The durable evidence that a specific author reply closed a top-level feedback
-item. It lets later refreshes preserve that outcome when the reply does not
-need classification again.
+Durable evidence that an author reply or confirmed conflict clearance closed
+a top-level feedback item. It preserves the outcome across later refreshes.
 
 ## Routing decision
 

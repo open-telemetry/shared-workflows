@@ -17,6 +17,7 @@ from classification_policy import (
     ClassificationFailure,
     ClassificationSuccess,
     DiscussionAction,
+    DiscussionClassifications,
     DiscussionIdentity,
     DiscussionKind,
 )
@@ -26,6 +27,7 @@ from dashboard_test_support import (
     check_source,
     commit_source,
     dashboard_facts,
+    issue_comment,
     pull_request_metadata,
     pull_request_source,
     review_source,
@@ -145,6 +147,68 @@ class PullRequestEvaluationContractTest(unittest.IsolatedAsyncioTestCase):
                 else:
                     self.assertNotIn("merge conflicts", body)
                 self.assertEqual(bool(checks), "required status check failures" in body)
+
+    @patch("pull_request_evaluation.fetch_pull_request_source")
+    async def test_cleared_conflict_feedback_stays_retired_when_conflicts_return(
+        self,
+        fetch_source,
+    ) -> None:
+        pr = pull_request_metadata(base_branch="feature", merge_state_status="")
+        original = issue_comment(
+            actor=actor("reviewer"),
+            body="Please merge the latest main and resolve the formatting conflicts.",
+        )
+        fresh = replace(original, database_id=2, url="https://example.test/comment/2")
+        edited = replace(original, body="There are new conflicts. Please resolve them.")
+        previous = None
+        for mergeable, comments, action_urls in (
+            ("CONFLICTING", (original,), (original.url,)),
+            ("UNKNOWN", (original,), (original.url,)),
+            ("MERGEABLE", (original,), ()),
+            ("CONFLICTING", (original,), ()),
+            ("CONFLICTING", (original, fresh), (fresh.url,)),
+            ("CONFLICTING", (edited, fresh), (edited.url, fresh.url)),
+        ):
+            with self.subTest(mergeable=mergeable, action_urls=action_urls):
+                fetch_source.return_value = pull_request_source(
+                    pull_request=replace(pr, mergeable=mergeable),
+                    issue_comments=comments,
+                    reviews=(review_source(state="APPROVED"),),
+                )
+                classifier = FakeClassificationOperation(DiscussionClassifications(
+                    (),
+                    tuple(
+                        ClassificationSuccess(
+                            DiscussionIdentity(
+                                f"pr-issue-comment-{comment.database_id}",
+                                DiscussionKind.TOP_LEVEL_FEEDBACK,
+                            ),
+                            ActionDecision(DiscussionAction.AUTHOR, "Resolve conflicts."),
+                        )
+                        for comment in comments
+                    ),
+                    (),
+                ))
+                result = await evaluate_pull_request(
+                    evaluation_config(),
+                    PullRequestEvaluationInput(7, previous),
+                    classifier,
+                )
+
+                assert isinstance(result, EvaluationSuccess)
+                previous = decode_stored_result(
+                    encode_stored_result(stored_result(result)),
+                )
+                self.assertEqual(
+                    action_urls, previous.facts.author_action_top_level_feedback_urls,
+                )
+                self.assertEqual(
+                    DashboardRoute.AUTHOR if action_urls else DashboardRoute.MAINTAINER,
+                    previous.route,
+                )
+                self.assertEqual(
+                    "no" if mergeable == "MERGEABLE" else "yes", previous.facts.conflicts,
+                )
 
     @patch("pull_request_evaluation.fetch_pull_request_source")
     async def test_unknown_does_not_inherit_a_conflict_without_matching_refs(
