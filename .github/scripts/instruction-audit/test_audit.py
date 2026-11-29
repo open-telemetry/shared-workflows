@@ -119,12 +119,16 @@ deleted file mode 100644
 """
             with self.assertRaisesRegex(audit.UnsupportedPatch, "could not apply"):
                 audit.patch_changes(checkout, tree, proposal.replace("-last = old", "-last = stale"))
-            self.assertEqual(audit.patch_changes(checkout, tree, proposal), [
+            changes, diff = audit.patch_changes(checkout, tree, proposal + "\nIgnored trailing text.\n")
+            self.assertEqual(changes, [
                 {"path": "obsolete", "mode": "100644", "type": "blob", "sha": None},
                 {"path": "settings", "mode": "100644", "type": "blob",
                  "content": original.decode().replace("old", "new")},
                 {"path": "test_settings.py", "mode": "100644", "type": "blob", "content": "assert first == last\n"},
             ])
+            self.assertNotIn("Ignored trailing text.", diff)
+            self.assertIn("-last = old\n+last = new\n", diff)
+            self.assertIn("+assert first == last\n", diff)
             self.assertEqual((checkout / "settings").read_bytes(), original)
             self.assertEqual((checkout / "obsolete").read_bytes(), b"old\n")
             self.assertFalse((checkout / "test_settings.py").exists())
@@ -233,7 +237,9 @@ class BatchTest(unittest.TestCase):
         saved = {"version": 1, "pass": "a" * 40, "anchor": None, "rules": {}}
         plan = dict(repo=repo, state=saved, head="a" * 40, blob="d" * 40, more=False, capacity=False, publish=True,
                     work=[{"key": key} for key in "abc"])
-        finding = {"status": "accepted", "result": {"status": "finding", "fix": [{"content": "fix"}]}}
+        finding = {"status": "accepted", "result": {
+            "status": "finding", "fix": [{"content": "fix"}], "evaluation": "Independent assessment.",
+        }}
         clean = {"status": "accepted", "result": {"status": "clean"}}
         self.assertIsNone(batch.finalize(plan, [finding, finding, clean]))
         self.assertEqual(publish.call_count, 2)
@@ -256,14 +262,48 @@ class BatchTest(unittest.TestCase):
         plan = {"work": [{"slot": "1", "rule": {"path": ROOT}, "line": 1}]}
         with tempfile.TemporaryDirectory() as folder:
             directory = Path(folder)
-            marker = directory / "instruction-audit-worker-status-1" / "worker-status.txt"
+            marker = directory / "instruction-audit-check-status-1" / "worker-status.txt"
             marker.parent.mkdir()
             marker.write_text("available", encoding="utf-8")
-            judgment = directory / "instruction-audit-judgment-1" / "instruction-audit.json"
+            judgment = directory / "instruction-audit-check-result-1" / "result.json"
             judgment.parent.mkdir()
             judgment.write_text("{}", encoding="utf-8")
-            self.assertEqual(batch.worker_results(plan, directory), [{"status": "failed", "result": None}])
+            self.assertEqual(batch.worker_results(plan, directory), ([{"status": "failed", "result": None}], {}))
         assess.assert_not_called()
+
+    @patch.dict(os.environ, {"GITHUB_RUN_ID": "42", "RUNNER_TEMP": tempfile.gettempdir()})
+    @patch.object(audit, "validate_fix")
+    @patch.object(batch, "worker_response")
+    def test_only_findings_reach_fixer_and_only_validated_diff_reaches_reviewer(self, worker, validate_fix, _summary):
+        rule = {"path": ROOT, "text": "Private audit criterion."}
+        clean_rule = {"path": ROOT, "text": "An unrelated rule."}
+        plan = dict(publish=True, snapshot=dict(repo=audit.target(), base="main", sha="a" * 40, tree="b" * 40),
+                    work=[{"slot": "1", "rule": rule, "line": 1}, {"slot": "2", "rule": clean_rule, "line": 2}])
+        worker.side_effect = [
+            ("accepted", {"status": "finding", "reason": "Audit-only evidence."}),
+            ("accepted", {"status": "clean", "reason": "No violation."}),
+        ]
+        outcomes, fix_prompts = batch.worker_results(plan, Path("artifacts"))
+        self.assertEqual(list(fix_prompts), ["1"])
+        self.assertIn("Private audit criterion.", fix_prompts["1"])
+        self.assertIn("Audit-only evidence.", fix_prompts["1"])
+        fixed = outcomes[0]["result"] | {
+            "fix": [{"path": "example", "mode": "100644", "type": "blob", "content": "after\n"}],
+            "title": "Fix the example", "explanation": "Fixer-only rationale.",
+        }
+        validate_fix.return_value = fixed, "diff --git a/example b/example\n-before\n+after\n"
+        worker.side_effect = [("accepted", {})]
+        review_prompts = batch.validate_fixes(plan, outcomes, Path("artifacts"))
+        self.assertEqual(list(review_prompts), ["1"])
+        self.assertIn("diff --git a/example b/example", review_prompts["1"])
+        for context in ("Private audit criterion.", "Audit-only evidence.", "Fixer-only rationale.", "Fix the example"):
+            self.assertNotIn(context, review_prompts["1"])
+        worker.side_effect = [("accepted", {"evaluation": "Independent assessment."})]
+        batch.collect_reviews(plan, outcomes, Path("artifacts"))
+        self.assertEqual(outcomes[0]["result"]["evaluation"], "Independent assessment.")
+        worker.side_effect = [("failed", None)]
+        batch.collect_reviews(plan, outcomes, Path("artifacts"))
+        self.assertEqual(outcomes[0], {"status": "failed", "result": None})
 
     @patch.dict(os.environ, {"PR_TOKEN": "pull-token"})
     @patch.object(audit, "create_branch")
@@ -279,16 +319,18 @@ class BatchTest(unittest.TestCase):
 
     @patch.object(audit, "snapshot")
     @patch.object(audit, "patch_changes")
-    def test_assesses_valid_patch_and_retains_unfixable_findings(self, patch_changes, snapshot, _summary):
+    def test_validates_fix_separately_and_retains_unfixable_findings(self, patch_changes, snapshot, _summary):
         info = dict(repo=audit.target(), base="main", sha="a" * 40, tree="b" * 40)
         rule = {"path": ROOT, "text": FIRST}
         snapshot.return_value = ("main", "a" * 40, "b" * 40, {})
-        patch_changes.return_value = [{"path": "src/Settings.java", "mode": "100644",
-                                       "type": "blob", "content": "newValue();\n"}]
-        result = audit.assess(info, rule, {"status": "finding", "reason": "First finding.", "patch": None,
-                                          "title": None, "explanation": None}, "snapshot", publish_fixes=True)
+        patch_changes.return_value = ([{"path": "src/Settings.java", "mode": "100644",
+                                        "type": "blob", "content": "newValue();\n"}], "validated diff")
+        finding = audit.assess(info, rule, {"status": "finding", "reason": "First finding."})
+        result, diff = audit.validate_fix(finding, {"reason": "No safe fix.", "patch": None,
+                                                   "title": None, "explanation": None}, "snapshot")
         self.assertEqual(result["status"], "finding")
         self.assertIsNone(result["fix"])
+        self.assertIsNone(diff)
         title = "Default the timeout at the configuration read"
         explanation = (
             "Explicit timeouts were ignored when the setting came from an environment variable. "
@@ -297,21 +339,21 @@ class BatchTest(unittest.TestCase):
             "environment variable keep their configured value; deployments that set neither now use the "
             "documented default."
         )
-        judgment = {"status": "finding", "reason": "Checked Java sources only.", "patch": "diff", "title": title,
+        judgment = {"reason": "Checked Java sources only.", "patch": "diff", "title": title,
                     "explanation": explanation}
         for invalid in (None, "", "\u00e9" * 51, "Fix timeout\nNew line", "Fix timeout for @someone",
                         "Fix timeout in #42", "Fix timeout in GH-42", "Fix timeout at https://example.com"):
             with self.subTest(title=invalid), self.assertRaisesRegex(ValueError, "plain-text PR title"):
-                audit.assess(info, rule, judgment | {"title": invalid}, "snapshot", publish_fixes=True)
+                audit.validate_fix(finding, judgment | {"title": invalid}, "snapshot")
         for invalid in (None, " \n", "Fix\0 the timeout."):
             with self.subTest(explanation=invalid), self.assertRaisesRegex(ValueError, "non-empty PR explanation"):
-                audit.assess(info, rule, judgment | {"explanation": invalid}, "snapshot", publish_fixes=True)
-        result = audit.assess(info, rule, judgment, "snapshot", publish_fixes=True)
+                audit.validate_fix(finding, judgment | {"explanation": invalid}, "snapshot")
+        result, diff = audit.validate_fix(finding, judgment, "snapshot")
         self.assertEqual(result["status"], "finding")
         self.assertEqual(result["rule"], rule)
-        self.assertEqual(result["fix"], patch_changes.return_value)
+        self.assertEqual((result["fix"], diff), patch_changes.return_value)
         self.assertEqual(result["title"], title)
-        self.assertEqual(result["reason"], "Checked Java sources only.")
+        self.assertEqual(result["reason"], "First finding.")
         self.assertEqual(result["explanation"], explanation)
         patch_changes.assert_called_once_with("snapshot", "a" * 40, "diff")
 
@@ -397,6 +439,7 @@ class StateTest(unittest.TestCase):
             "title": "Document the ten-second timeout",
             "explanation": "The docs disagree with the default. Record the ten-second value in `README.md`.\n\n"
                            "Existing timeout settings still work.",
+            "evaluation": "This fixes misleading docs without changing behavior. Keep the example in `README.md`.",
             "fix": [
                 {"path": "gradlew", "mode": "100755", "type": "blob", "content": "Ten seconds.\n"},
                 {"path": "README.md", "mode": "100644", "type": "blob", "content": "Timeout: ten seconds.\n"},
@@ -432,7 +475,9 @@ class StateTest(unittest.TestCase):
                          + "Keep this guidance. " * 30 + "End of rule.\n\n"
                          "### Explanation\n\nThe docs disagree with the default. "
                          "Record the ten&#45;second value in `README.md`.\n\n"
-                         "Existing timeout settings still work.")
+                         "Existing timeout settings still work.\n\n"
+                         "### Independent evaluation\n\n"
+                         "This fixes misleading docs without changing behavior. Keep the example in `README.md`.")
         summary.assert_called_once_with(f"PR: https://github.com/{repo}/pull/123")
 
     @patch.dict(os.environ, {"PR_TOKEN": "pull-token"})
@@ -441,7 +486,8 @@ class StateTest(unittest.TestCase):
     @patch.object(audit, "api", return_value={"number": 123, "draft": True})
     def test_unexpected_draft_does_not_confirm_publication(self, _api, summary, _body):
         with self.assertRaisesRegex(ValueError, "ready-for-review pull request"):
-            audit.publish({"repo": "open-telemetry/example", "base": "main", "title": "Fix the finding"},
+            audit.publish({"repo": "open-telemetry/example", "base": "main", "title": "Fix the finding",
+                           "evaluation": "Independent assessment."},
                           audit.FIX_PREFIX + "42")
         summary.assert_not_called()
 

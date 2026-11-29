@@ -49,16 +49,18 @@ A separate job uses the caller's `GITHUB_TOKEN` with `actions: write` to dispatc
 
 The audit asks Copilot to search the selected rule's applicable scope, keep looking after the first verified violation, and report what it checked and any coverage limits.
 
-In publish mode, Copilot fixes what it can in the checkout, formats the changed code, and runs the narrowest relevant build and tests before generating one Git patch. The run summary records which checks ran, their results, and why any relevant checks could not run or violations remain unfixed. A separate job checks that the patch applies to the original snapshot. Findings without a publishable patch also appear in the run summary.
+The auditor does not load the repository's agent instructions automatically. In publish mode, a separate Copilot invocation receives each finding and follows the repository's development instructions for the fix, including formatting and focused builds and tests. The run summary records the commands, results, blockers, and any verified violations the fix leaves open.
+
+A separate job applies each proposed patch to the audited snapshot for validation. A GPT-6.1 Sol reviewer at max reasoning receives the resulting diff without the rule, the audit finding, or the fixer's explanation. It assesses whether the change is worth making on its own merits. The publisher requires an evaluation, but the evaluation is not an approval gate.
 
 GitHub Agentic Workflows runs Copilot in the firewall with shell access. Network access includes `defaults`, `github`, `opentelemetry.io`, and the ecosystem bundles for OpenTelemetry projects: `bazel` for C++, `dart`, `dotnet`, `elixir`, `go`, `java`, `kotlin`, `node`, `php`, `python`, `ruby`, `rust`, and `swift`.
 
 Audit PRs open ready for review and can trigger the caller's PR workflows. Enable publication only if those workflows can safely handle unreviewed changes from a same-repository branch. GitHub's repository rules and token permissions still apply to the proposed changes.
 
-PR titles start with `Instruction audit:` and describe what the proposed patch changes. PR descriptions link to the audit run and the source of the selected rule, quote the full rule with inline code, fenced examples, and tables, and explain what changes and why under **Explanation**. Straightforward fixes get a brief explanation; more complex fixes can include the context reviewers need. Search details and coverage limits stay in the run summary.
+PR titles start with `Instruction audit:` and describe what the proposed patch changes. PR descriptions link to the audit run and the source of the selected rule, quote the full rule, and explain what changes and why. They end with **Independent evaluation**. Search details and coverage limits stay in the run summary.
 
 Copilot cannot access the checkout or publication credentials. The prepare job uses a read-only GitHub App token to count open audit PRs. The publisher checks capacity again before creating each fix branch with the caller's `GITHUB_TOKEN`. It opens the PR with a caller-scoped App token with **Pull requests: write**, so eligible PR checks can start without the `GITHUB_TOKEN` approval gate. Each repository can have up to five open audit PRs, whether draft or ready for review.
 
 The Java instrumentation pilot temporarily allows 15 open audit PRs instead of five. Approval status does not affect the count.
 
-After editing `.github/workflows/instruction-audit-worker.md`, run `gh aw compile instruction-audit-worker` with GHAW v1.2.2 and commit the generated lockfile.
+After editing the worker Markdown or its shared import, run `gh aw compile instruction-audit-worker instruction-audit-fixer instruction-audit-reviewer` with GHAW v1.2.2 and commit the generated lockfiles.

@@ -70,7 +70,7 @@ jobs:
       - if: steps.plan.outputs.work == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: instruction-audit-prompt
+          name: instruction-audit-check-task
           path: audit-prompts/
           if-no-files-found: error
           retention-days: 1
@@ -91,6 +91,7 @@ jobs:
     with:
       snapshot: ${{ needs.prepare.outputs.snapshot }}
       slot: ${{ matrix.slot }}
+      phase: check
 
   audit:
     needs: [prepare, worker]
@@ -101,7 +102,8 @@ jobs:
       contents: read
     outputs:
       digest: ${{ steps.audit.outputs.digest }}
-      fix: ${{ steps.audit.outputs.fix }}
+      slots: ${{ steps.audit.outputs.slots }}
+      work: ${{ steps.audit.outputs.work }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -114,7 +116,7 @@ jobs:
       - if: needs.prepare.outputs.work == 'true'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: instruction-audit-{worker-status,worker-accepted,judgment}-*
+          pattern: instruction-audit-check-{status,accepted,result}-*
           path: audit-workers
       - name: Validate worker outcomes
         id: audit
@@ -123,14 +125,137 @@ jobs:
         run: python3 .github/scripts/instruction-audit/batch.py assess
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
+          name: instruction-audit-findings
+          path: audit-findings.json
+          if-no-files-found: error
+          retention-days: 7
+      - if: steps.audit.outputs.work == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: instruction-audit-fix-task
+          path: fix-prompts/
+          if-no-files-found: error
+          retention-days: 1
+
+  fix:
+    needs: [prepare, audit]
+    if: ${{ !cancelled() && needs.audit.result == 'success' && needs.audit.outputs.work == 'true' }}
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        slot: ${{ fromJSON(needs.audit.outputs.slots) }}
+    permissions:
+      actions: read
+      contents: read
+      copilot-requests: write
+    uses: ./.github/workflows/instruction-audit-fixer.lock.yml
+    with:
+      snapshot: ${{ needs.prepare.outputs.snapshot }}
+      slot: ${{ matrix.slot }}
+      phase: fix
+
+  validate:
+    needs: [audit, fix]
+    if: ${{ !cancelled() && needs.audit.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      digest: ${{ steps.validate.outputs.digest }}
+      slots: ${{ steps.validate.outputs.slots }}
+      work: ${{ steps.validate.outputs.work }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: instruction-audit-findings
+      - if: needs.audit.outputs.work == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: instruction-audit-fix-{status,accepted,result}-*
+          path: audit-workers
+      - name: Validate fix patches and prepare independent review
+        id: validate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESULT_DIGEST: ${{ needs.audit.outputs.digest }}
+        run: python3 .github/scripts/instruction-audit/batch.py validate
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: instruction-audit-fixes
+          path: audit-fixes.json
+          if-no-files-found: error
+          retention-days: 1
+      - if: steps.validate.outputs.work == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: instruction-audit-review-task
+          path: review-prompts/
+          if-no-files-found: error
+          retention-days: 1
+
+  review:
+    needs: validate
+    if: ${{ !cancelled() && needs.validate.result == 'success' && needs.validate.outputs.work == 'true' }}
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        slot: ${{ fromJSON(needs.validate.outputs.slots) }}
+    permissions:
+      actions: read
+      contents: read
+      copilot-requests: write
+    uses: ./.github/workflows/instruction-audit-reviewer.lock.yml
+    with:
+      slot: ${{ matrix.slot }}
+      phase: review
+
+  evaluate:
+    needs: [validate, review]
+    if: ${{ !cancelled() && needs.validate.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      digest: ${{ steps.evaluate.outputs.digest }}
+      fix: ${{ steps.evaluate.outputs.fix }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: instruction-audit-fixes
+      - if: needs.validate.outputs.work == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: instruction-audit-review-{status,accepted,result}-*
+          path: audit-workers
+      - name: Validate independent evaluations
+        id: evaluate
+        env:
+          RESULT_DIGEST: ${{ needs.validate.outputs.digest }}
+        run: python3 .github/scripts/instruction-audit/batch.py evaluate
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
           name: instruction-audit
           path: audit-results.json
           if-no-files-found: error
           retention-days: 7
 
   publish:
-    needs: audit
-    if: ${{ !cancelled() && needs.audit.result == 'success' && github.run_attempt == 1 }}
+    needs: evaluate
+    if: ${{ !cancelled() && needs.evaluate.result == 'success' && github.run_attempt == 1 }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -138,7 +263,7 @@ jobs:
     outputs:
       next: ${{ steps.publish.outputs.next }}
     env:
-      RESULT_DIGEST: ${{ needs.audit.outputs.digest }}
+      RESULT_DIGEST: ${{ needs.evaluate.outputs.digest }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -148,7 +273,7 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: instruction-audit
-      - if: inputs.publish && needs.audit.outputs.fix == 'true'
+      - if: inputs.publish && needs.evaluate.outputs.fix == 'true'
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         id: otelbot
         with:
