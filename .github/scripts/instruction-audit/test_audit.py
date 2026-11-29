@@ -417,7 +417,8 @@ class StateTest(unittest.TestCase):
                          "Record the ten&#45;second value in `README.md`.\n\n"
                          "Existing timeout settings still work.\n\n"
                          "### Independent evaluation\n\n"
-                         "This fixes misleading docs without changing behavior. Keep the example in `README.md`.")
+                         "A separate AI reviewer assessed the original fix on its own merits, "
+                         "using the audit rule only as context. No changes recommended.")
         summary.assert_called_once_with(f"PR: https://github.com/{repo}/pull/123")
 
     @patch.dict(os.environ, {"PR_TOKEN": "pull-token"})

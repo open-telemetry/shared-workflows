@@ -112,26 +112,32 @@ class DeliberationTest(unittest.TestCase):
             proposal = dict(changes="Add units.", instruction="Require units.", reason="Units matter.")
             response = dict(patch="diff --git a/example b/example\n--- a/example\n+++ b/example\n"
                                   "@@ -1 +1 @@\n-10\n+10 seconds\n",
-                            replacement="- Include units.", explanation="Add the unit.", reason="Checked the example.")
+                            replacement="- Include units.", explanation="adds the unit", reason="Checked the example.")
             implementation = deliberation.validate_implementation(result, proposal, response)
             outcome = dict(result=result, implementation=implementation,
                            replacement="- Explain timeouts and include units.", status="accepted",
                            decisions={"suggestions": "agreement", "wording": "opus"})
             deliberation.finalize_followups(plan, [outcome])
             final = outcome["result"]
-            api.side_effect = [[], {"sha": "b" * 40}, {"sha": "c" * 40}, {"sha": "d" * 40}, {"sha": "e" * 40}, {}]
-            audit.create_branch(final, "otelbot/instruction-audit-test")
+            api.side_effect = [[], [], {"sha": "b" * 40}, {"sha": "c" * 40}, {"sha": "d" * 40},
+                               {"sha": "e" * 40}, {}, {"number": 123, "draft": False}]
+            batch.publish_once(final, "otelbot/instruction-audit-test")
 
         calls = [call.kwargs.get("body") for call in api.call_args_list]
-        self.assertEqual(calls[2]["parents"], ["a" * 40])
-        self.assertEqual(calls[3]["base_tree"], "b" * 40)
-        self.assertEqual([(entry["path"], entry["content"]) for entry in calls[3]["tree"]], [
+        self.assertEqual(calls[3]["parents"], ["a" * 40])
+        self.assertEqual(calls[4]["base_tree"], "b" * 40)
+        self.assertEqual([(entry["path"], entry["content"]) for entry in calls[4]["tree"]], [
             ("example", "10 seconds\n"),
             (ROOT, "- Explain timeouts and include units.\n- Keep examples runnable.\n"),
         ])
-        self.assertEqual(calls[4]["parents"], ["c" * 40])
-        self.assertEqual(calls[5]["sha"], "e" * 40)
-        body = audit.pull_request_body(final)
-        self.assertIn("Rule wording: the models did not agree in three rounds.", body)
-        self.assertTrue(body.endswith("This evaluation covers the original fix, before the follow-up commit.\n\n"
-                                      "The original change omits units."))
+        self.assertEqual(calls[5]["parents"], ["c" * 40])
+        self.assertEqual(calls[6]["sha"], "e" * 40)
+        body = calls[7]["body"]
+        self.assertNotIn("### Follow-up", body)
+        self.assertNotIn("The original change omits units.", body)
+        self.assertTrue(body.endswith(
+            "### Independent evaluation\n\n"
+            "A separate AI reviewer assessed the original fix on its own merits, using the audit rule only as context. "
+            f"The [follow-up commit](https://github.com/{REPO}/commit/{'e' * 40}) adds the unit and updates the rule. "
+            "Where the models disagreed, the workflow used Opus's final recommendation."
+        ))

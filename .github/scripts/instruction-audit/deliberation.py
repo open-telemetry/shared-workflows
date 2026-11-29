@@ -147,7 +147,7 @@ def implementation_tasks(plan, outcomes):
         proposal = outcome["proposal"]
         if proposal["changes"] is None and proposal["instruction"] is None:
             continue
-        prompts[item["slot"]] = encode_prompt("""
+        prompts[item["slot"]] = encode_prompt(f"""
 Implement the selected recommendations and nothing else. Stage the original fix with
 `git apply --index /tmp/gh-aw/agent/base.patch`, then record the baseline with `git write-tree`. For code edits,
 follow the repository's development guidance, format the changes, and run focused checks.
@@ -159,10 +159,12 @@ Return exactly these keys:
 - "replacement": the complete replacement for the selected Markdown rule block, with the
   same list marker/indentation where applicable, or "" to remove it. Use null if no rule
   edit was recommended.
-- "explanation": short plain text for the PR describing the implemented code changes, or
-  null if there are no code edits. Use backticks for identifiers but no other markup.
+- "explanation": a plain-text phrase for what the follow-up commit does to the code, or null
+  if there are no code edits. Start with a verb, for example "narrows the fix to synchronous
+  tests". Do not add a subject, terminal punctuation, or rule changes. Use backticks for
+  identifiers but no other markup. Limit the phrase to {audit.FOLLOWUP_SUMMARY_LIMIT} UTF-8 bytes.
 - "reason": commands and their results, or the reason you could not implement the recommendations.
-The explanation and reason are limited to 4096 UTF-8 bytes each.
+The reason is limited to {audit.REASON_LIMIT} UTF-8 bytes.
 """, {"recommendations": proposal, "selected_rule": outcome["result"]["rule"]})
     return prompts
 
@@ -201,7 +203,7 @@ def validate_implementation(result, proposal, response):
         raise ValueError("The proposed replacement leaves the rule unchanged")
     changes, diff, empty = [], "", False
     if patch is not None:
-        audit.validate_explanation(audit.text(explanation, audit.REASON_LIMIT))
+        audit.validate_followup_summary(explanation)
         with tempfile.TemporaryDirectory(prefix="instruction-audit-followup-", dir=os.environ["RUNNER_TEMP"]) as folder:
             checkout = Path(folder)
             _, _, tree, _ = audit.snapshot(result["repo"], checkout, result["sha"])
@@ -268,8 +270,8 @@ def finalize_followups(plan, outcomes):
                     updated = revised_document(result["rule"], item["line"], document, replacement)
                     if updated != document:
                         changes.append(dict(path=path, mode=mode, type="blob", content=updated))
-                        note = "Update the selected rule." if replacement else "Remove the selected rule."
-                        explanation = f"{explanation}\n\n{note}" if explanation else note
+                        note = "updates the rule" if replacement else "removes the rule"
+                        explanation = f"{explanation} and {note}" if explanation else note
             if implementation.get("empty") and len(changes) == len(implementation["changes"]):
                 raise ValueError("Follow-up leaves no change against the audited snapshot")
             followup = dict(changes=changes, explanation=explanation, decisions=decisions)

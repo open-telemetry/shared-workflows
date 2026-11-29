@@ -57,13 +57,13 @@ A separate job applies each proposed patch to the audited snapshot for validatio
 
 After the evaluation, GPT-6.1 Sol Max proposes improvements to the PR and the selected rule. It negotiates those recommendations with Opus 5.5 High. GPT-6.1 Sol High implements the selected recommendations against the original fix. If the implementation changes the rule, GPT-6.1 Sol Max and Opus 5.5 High review the exact wording in a second negotiation. Each negotiation stops at agreement or after three rounds. If they still disagree, the workflow uses Opus's final recommendation. An unavailable worker pauses the pass; an invalid follow-up is not published.
 
-The workflow validates the implementation against the original fix and applies any final wording only to the selected Markdown block. When there are changes, the publisher adds them in a follow-up commit on the same PR. The PR notes when it uses an Opus recommendation without agreement. The independent evaluation remains at the end and is labeled as an assessment of the original fix.
+The workflow validates the implementation against the original fix and applies any final wording only to the selected Markdown block. When there are changes, the publisher adds them in a follow-up commit on the same PR.
 
 GitHub Agentic Workflows runs Copilot in the firewall with shell access. Network access includes `defaults`, `github`, `opentelemetry.io`, and the ecosystem bundles for OpenTelemetry projects: `bazel` for C++, `dart`, `dotnet`, `elixir`, `go`, `java`, `kotlin`, `node`, `php`, `python`, `ruby`, `rust`, and `swift`.
 
 Audit PRs open ready for review and can trigger the caller's PR workflows. Enable publication only if those workflows can safely handle unreviewed changes from a same-repository branch. GitHub's repository rules and token permissions still apply to the proposed changes.
 
-PR titles start with `Instruction audit:` and describe what the proposed patch changes. PR descriptions link to the audit run and the source of the selected rule, quote the full rule, and explain what changes and why. They end with **Independent evaluation**. Search details and coverage limits stay in the run summary.
+PR titles start with `Instruction audit:` and describe what the proposed patch changes. PR descriptions link to the audit run and the source of the selected rule, quote the full rule, and explain what changes and why. They end with a short **Independent evaluation** section that says no changes were recommended or links to the follow-up commit and summarizes it. The PR notes when it uses Opus's recommendation without agreement. The full evaluation, search details, and coverage limits stay in the run summary.
 
 Copilot cannot access the checkout or publication credentials. The prepare job uses a read-only GitHub App token to count open audit PRs. The publisher checks capacity again before creating each fix branch with the caller's `GITHUB_TOKEN`. It opens the PR with a caller-scoped App token with **Pull requests: write**, so eligible PR checks can start without the `GITHUB_TOKEN` approval gate. Each repository can have up to five open audit PRs, whether draft or ready for review.
 

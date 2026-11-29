@@ -32,6 +32,7 @@ PROPOSAL_LIMIT = RESULT_LIMIT // 2
 REASON_LIMIT = 4096
 TITLE_LIMIT = 100
 EVALUATION_LIMIT = 2000
+FOLLOWUP_SUMMARY_LIMIT = 160
 
 
 class UnsupportedPatch(ValueError):
@@ -315,6 +316,12 @@ def validate_explanation(value):
         raise ValueError("Expected a non-empty PR explanation in plain text")
 
 
+def validate_followup_summary(value, limit=FOLLOWUP_SUMMARY_LIMIT):
+    text(value, limit)
+    if not value.isprintable() or value != value.strip() or value.endswith((".", "!", "?")):
+        raise ValueError("Expected a single-line follow-up phrase without terminal punctuation")
+
+
 def validate_result(result):
     optional_fields = ("followup",) if "followup" in result else ()
     fields(result, "repo", "base", "sha", "tree", "rule", "status", "reason", "fix", "title", "explanation",
@@ -346,7 +353,7 @@ def validate_result(result):
             raise ValueError("A follow-up requires an evaluated fix")
         if followup["changes"]:
             validate_changes(followup["changes"])
-            validate_explanation(text(followup["explanation"], REASON_LIMIT))
+            validate_followup_summary(followup["explanation"], FOLLOWUP_SUMMARY_LIMIT + len(" and removes the rule"))
         elif followup["explanation"] is not None:
             raise ValueError("A follow-up explanation requires changes")
         if (not isinstance(followup["decisions"], dict)
@@ -512,8 +519,11 @@ def create_branch(result, branch):
             "tree": text(final_tree["sha"], 40, SHA),
             "parents": [text(commit["sha"], 40, SHA)],
         })
-    api(repo, "/git/refs", method="POST", body={"ref": "refs/heads/" + branch,
-                                               "sha": text(commit["sha"], 40, SHA)})
+    head = text(commit["sha"], 40, SHA)
+    if followup and followup["changes"]:
+        pull_request_body(result, followup_commit=head)
+    api(repo, "/git/refs", method="POST", body={"ref": "refs/heads/" + branch, "sha": head})
+    return head
 
 
 def inline_markdown(value, *, table_cell=False):
@@ -616,7 +626,7 @@ def rule_quote(rule):
     return "\n".join(quoted)
 
 
-def pull_request_body(result):
+def pull_request_body(result, *, followup_commit=None):
     repo = result["repo"]
     run_url = f"https://github.com/{repo}/actions/runs/{int(os.environ['GITHUB_RUN_ID'])}"
     rule_url = f"https://github.com/{repo}/blob/{result['sha']}/{quote(result['rule']['path'])}"
@@ -624,28 +634,33 @@ def pull_request_body(result):
             f"that checked the following [repository rule]({rule_url}):\n\n"
             f"{rule_quote(result['rule']['text'])}\n\n"
             f"### Explanation\n\n{explanation_markdown(result['explanation'])}")
-    followup = result.get("followup")
-    if followup and followup["changes"]:
-        body += "\n\n### Follow-up\n\n" + explanation_markdown(followup["explanation"])
-    if followup:
-        for phase, label in (("suggestions", "PR and rule suggestions"), ("wording", "Rule wording")):
-            if followup["decisions"].get(phase) == "opus":
-                body += f"\n\n{label}: the models did not agree in three rounds. The PR follows Opus's final recommendation."
     if result.get("evaluation") is not None:
-        body += "\n\n### Independent evaluation\n\n"
+        body += ("\n\n### Independent evaluation\n\n"
+                 "A separate AI reviewer assessed the original fix on its own merits, using the audit rule only as context.")
+        followup = result.get("followup")
+        opus_decided = followup and "opus" in followup["decisions"].values()
         if followup and followup["changes"]:
-            body += "This evaluation covers the original fix, before the follow-up commit.\n\n"
-        body += explanation_markdown(result["evaluation"])
+            label = "follow-up commit"
+            if followup_commit is not None:
+                sha = text(followup_commit, 40, SHA)
+                label = f"[{label}](https://github.com/{repo}/commit/{sha})"
+            body += f" The {label} {inline_markdown(followup['explanation'])}."
+            if opus_decided:
+                body += " Where the models disagreed, the workflow used Opus's final recommendation."
+        else:
+            body += " Opus recommended no changes." if opus_decided else " No changes recommended."
     if len(body) > 65_536:
         raise ValueError("The complete rule and explanation exceed GitHub's PR description limit")
     return body
 
 
-def publish(result, branch):
+def publish(result, branch, *, followup_commit=None):
     repo = result["repo"]
     if not result.get("evaluation"):
         raise ValueError("A fix needs an independent evaluation before publication")
-    body = pull_request_body(result)
+    if (followup := result.get("followup")) and followup["changes"]:
+        text(followup_commit, 40, SHA)
+    body = pull_request_body(result, followup_commit=followup_commit)
     try:
         pr = api(repo, "/pulls", method="POST", body={
             "title": f"Instruction audit: {result['title']}",

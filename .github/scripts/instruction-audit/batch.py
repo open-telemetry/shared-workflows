@@ -131,6 +131,7 @@ def collect_reviews(plan, outcomes, directory):
             if status == "accepted":
                 reviewed = audit.attach_evaluation(result, response)
                 audit.pull_request_body(reviewed)
+                audit.summary(f"Independent evaluation:\n\n<pre>{html.escape(reviewed['evaluation'])}</pre>")
                 outcome["result"] = reviewed
                 continue
         except ValueError:
@@ -149,8 +150,8 @@ def publish_once(result, branch):
             raise ValueError("Could not verify the previously published audit PR")
         audit.summary(f"Previously opened PR: https://github.com/{repo}/pull/{int(prs[0]['number'])}")
         return
-    audit.create_branch(result, branch)
-    audit.publish(result, branch)
+    head = audit.create_branch(result, branch)
+    audit.publish(result, branch, followup_commit=head)
 
 
 def write_tasks(directory, prompts):
