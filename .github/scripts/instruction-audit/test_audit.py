@@ -372,7 +372,7 @@ class StateTest(unittest.TestCase):
             "title": "Document the ten-second timeout",
             "explanation": "The docs disagree with the default. Record the ten-second value in `README.md`.\n\n"
                            "Existing timeout settings still work.",
-            "followup": dict(changes=[], explanation=None, decisions={"suggestions": "agreement"}),
+            "followup": dict(changes=[], explanation=None, decisions={"suggestions": "agreement"}, drop_fix=False),
             "fix": [
                 {"path": "gradlew", "mode": "100755", "type": "blob", "content": "Ten seconds.\n"},
                 {"path": "README.md", "mode": "100644", "type": "blob", "content": "Timeout: ten seconds.\n"},
@@ -414,6 +414,27 @@ class StateTest(unittest.TestCase):
                          "using the audit rule only as context. No changes recommended.")
         summary.assert_called_once_with(f"PR: https://github.com/{repo}/pull/123")
 
+    @patch.dict(os.environ, {"GITHUB_RUN_ID": "42", "PR_TOKEN": "pull-token"})
+    @patch.object(audit, "api")
+    def test_rule_only_publication_never_commits_the_discarded_fix(self, api):
+        repo = "open-telemetry/example"
+        rule_edit = dict(path=ROOT, mode="100644", type="blob", content="- Document non-default values.\n")
+        result = dict(repo=repo, tree="a" * 40, sha="b" * 40, base="main", title="Revise audited rule",
+                      explanation="The test already checks its default.",
+                      rule={"path": ROOT, "text": "- Document the timeout."},
+                      fix=[dict(path="example", mode="100644", type="blob", content="10\n")],
+                      followup=dict(changes=[rule_edit], explanation="updates the rule",
+                                    decisions={"suggestions": "agreement"}, drop_fix=True))
+        api.side_effect = [[], {"sha": "c" * 40}, {"sha": "d" * 40}, {}]
+        head = audit.create_branch(result, audit.FIX_PREFIX + "42")
+        self.assertEqual([request.args[1] for request in api.call_args_list],
+                         ["/pulls?state=open&per_page=100&page=1", "/git/trees", "/git/commits", "/git/refs"])
+        self.assertEqual(api.call_args_list[1].kwargs["body"], {"base_tree": result["tree"], "tree": [rule_edit]})
+        self.assertEqual(api.call_args_list[2].kwargs["body"]["parents"], [result["sha"]])
+        body = audit.pull_request_body(result, followup_commit=head)
+        self.assertIn("The review discarded the original patch.", body)
+        self.assertNotIn("follow-up commit", body)
+
     @patch.dict(os.environ, {"PR_TOKEN": "pull-token"})
     @patch.object(audit, "pull_request_body", return_value="Fix the finding.")
     @patch.object(audit, "summary")
@@ -421,7 +442,8 @@ class StateTest(unittest.TestCase):
     def test_unexpected_draft_does_not_confirm_publication(self, _api, summary, _body):
         with self.assertRaisesRegex(ValueError, "ready-for-review pull request"):
             audit.publish({"repo": "open-telemetry/example", "base": "main", "title": "Fix the finding",
-                           "followup": dict(changes=[], explanation=None, decisions={"suggestions": "agreement"})},
+                           "followup": dict(changes=[], explanation=None, decisions={"suggestions": "agreement"},
+                                            drop_fix=False)},
                           audit.FIX_PREFIX + "42")
         summary.assert_not_called()
 

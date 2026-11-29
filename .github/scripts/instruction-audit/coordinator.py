@@ -138,7 +138,7 @@ def settle(repo, *, ticket, run, now, plan=None, outcome=None):
     if status == "unavailable":
         saved["paused"] = True
         audit.summary("Paused: this worker could not finish. Its retry allowance was not used.")
-    elif result is not None and result["status"] in ("clean", "not_auditable"):
+    elif status == "discarded" or (result is not None and result["status"] in ("clean", "not_auditable")):
         saved["rules"][key] = "done"
     elif result is not None and not saved["publish"]:
         saved["paused"] = True

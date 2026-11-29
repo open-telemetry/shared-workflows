@@ -20,7 +20,9 @@ def encode_prompt(task, data):
 
 
 def validate_proposal(value):
-    audit.fields(value, "changes", "replacement", "reason")
+    audit.fields(value, "drop_fix", "changes", "replacement", "reason")
+    if type(value["drop_fix"]) is not bool or (value["drop_fix"] and value["changes"] is not None):
+        raise ValueError("Dropping the original fix cannot include code recommendations")
     if value["changes"] is not None:
         audit.validate_explanation(audit.text(value["changes"], audit.REASON_LIMIT))
     if value["replacement"] not in (None, ""):
@@ -32,16 +34,23 @@ def validate_proposal(value):
 def negotiation_prompt(result, outcome, round_number, *, proposal=None):
     state = outcome.get("dialogue", {})
     task = f"""
-These changes were proposed after auditing the selected
-rule below. Review the staged changes (`git diff --cached`)
-and suggest any improvements, including to the rule itself.
-If you recommend no changes, say so.
+Review the staged patch (`git diff --cached`) as if the selected
+rule did not exist. Explain what the changes improve or break.
+Recommend dropping changes justified only by rule compliance.
+
+Use the evidence to decide whether to keep, revise, or remove the
+rule. Before proposing or accepting a rule rewrite, read
+`.github/instructions/instruction-authoring.instructions.md` if present.
+Check the rewrite against affected cases and look for a counterexample
+in the checkout.
 
 A proposal has exactly these keys:
-- "changes": code recommendations or null (max {audit.REASON_LIMIT} UTF-8 bytes).
+- "drop_fix": true to discard the entire staged patch, otherwise false.
+- "changes": code recommendations (max {audit.REASON_LIMIT} UTF-8 bytes) or
+  null for no edits to the patch. Must be null when dropping the fix.
 - "replacement": the exact replacement Markdown rule block
   (max {RULE_LIMIT} UTF-8 bytes), "" to remove it, or null to keep it.
-- "reason": why (max {audit.REASON_LIMIT} UTF-8 bytes).
+- "reason": the concrete evidence for your decisions (max {audit.REASON_LIMIT} UTF-8 bytes).
 """
     data = {"selected_rule": result["rule"], "round": round_number, "previous_opus_proposal": state.get("opus")}
     if proposal is None:
@@ -229,15 +238,25 @@ def finalize_followups(plan, outcomes):
             if "suggestions" not in decisions:
                 raise ValueError("Missing negotiation decision")
             proposal = outcome["proposal"]
+            if proposal["drop_fix"] and proposal["replacement"] is None:
+                audit.summary(f"`{batch.rule_label(item)}`: reviewers discarded the original fix "
+                              "and kept the rule. No PR will be opened.")
+                outcome.clear()
+                outcome.update(result=None, status="discarded", decisions=decisions, reason=proposal["reason"])
+                continue
             response = response_for(item, outcome, "implement") if proposal["changes"] is not None else None
             if outcome["result"] is None:
                 continue
             changes, explanation = followup_changes(result, item["line"], proposal, response)
-            followup = dict(changes=changes, explanation=explanation, decisions=decisions)
+            followup = dict(changes=changes, explanation=explanation, decisions=decisions,
+                            drop_fix=proposal["drop_fix"])
+            if proposal["drop_fix"]:
+                title = "Revise audited rule" if proposal["replacement"] else "Remove audited rule"
+                result = result | dict(title=title, explanation=proposal["reason"])
             result = audit.validate_result(result | {"followup": followup})
             audit.pull_request_body(result)
             outcome.clear()
-            outcome.update(result=result, status="accepted")
+            outcome.update(result=result, status="accepted", reason=proposal["reason"])
         except audit.GitHubAPIError:
             raise
         except ValueError as error:

@@ -148,12 +148,13 @@ def write_batch(path, plan, outcomes):
     audit.output("digest", hashlib.sha256(data).hexdigest())
 
 
-def load_batch(path):
+def read_batch(path):
     if path.is_symlink() or path.stat().st_size > MAX_BATCH_BYTES:
         raise ValueError("Invalid batch artifact")
-    data = path.read_bytes()
-    if hashlib.sha256(data).hexdigest() != os.environ["RESULT_DIGEST"]:
-        raise ValueError("Batch artifact digest mismatch")
+    return path.read_bytes()
+
+
+def decode_batch(data):
     batch = json.loads(data)
     if batch["plan"]["repo"] != audit.target():
         raise ValueError("Audit plan is for a different repository")
@@ -161,6 +162,13 @@ def load_batch(path):
         if outcome["result"] is not None:
             audit.validate_result(outcome["result"])
     return batch["plan"], batch["outcomes"]
+
+
+def load_batch(path):
+    data = read_batch(path)
+    if hashlib.sha256(data).hexdigest() != os.environ["RESULT_DIGEST"]:
+        raise ValueError("Batch artifact digest mismatch")
+    return decode_batch(data)
 
 
 def main(command):
@@ -171,6 +179,7 @@ def main(command):
         write_batch(FINDINGS, plan, outcomes)
     elif command == "validate":
         plan, outcomes = load_batch(FINDINGS)
+        audit.output("snapshot", plan["snapshot"]["sha"])
         audit.output("work", str(validate_fixes(plan, outcomes, WORKERS)).lower())
         write_batch(RESULTS, plan, outcomes)
     else:

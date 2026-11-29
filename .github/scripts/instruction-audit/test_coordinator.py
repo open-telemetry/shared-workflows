@@ -15,7 +15,7 @@ CLEAN = {"status": "accepted", "result": {"status": "clean"}}
 FAILED = {"status": "failed", "result": None}
 FIX = {"status": "accepted", "result": {
     "status": "finding", "fix": [{"content": "fix"}],
-    "followup": dict(changes=[], explanation=None, decisions={"suggestions": "agreement"}),
+    "followup": dict(changes=[], explanation=None, decisions={"suggestions": "agreement"}, drop_fix=False),
 }}
 
 
@@ -139,6 +139,12 @@ class CoordinatorTest(unittest.TestCase):
         self.assertIn("Unresolved rules set aside: 1", self.summary.call_args.args[0])
         self.assertFalse(self.start(4, ticket)[0]["work"])
         self.assertIsNone(self.saved)
+
+    def test_discarded_fix_finishes_the_rule_without_publishing(self):
+        first, _ = self.start(1)
+        self.settle(1, first, {"status": "discarded", "result": None})
+        self.assertEqual(self.saved["rules"], {first["work"][0]["key"]: "done"})
+        self.assertFalse(self.published)
 
     def test_canceled_worker_is_recoverable_without_reusing_old_reservations(self):
         first, launch = self.start(1)

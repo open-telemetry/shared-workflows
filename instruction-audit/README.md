@@ -15,6 +15,10 @@ on:
         description: Internal use; leave blank when starting an audit
         type: string
         default: ''
+      replay_run:
+        description: Run ID whose validated fix to review without publishing
+        type: string
+        default: ''
 permissions: {}
 jobs:
   audit:
@@ -26,6 +30,7 @@ jobs:
     with:
       publish: ${{ inputs.publish }}
       continuation: ${{ inputs.continuation }}
+      replay_run: ${{ inputs.replay_run }}
       otelbot_client_id: ${{ vars.OTELBOT_CLIENT_ID }}
     secrets:
       otelbot_private_key: ${{ secrets.OTELBOT_PRIVATE_KEY }}
@@ -53,18 +58,26 @@ The audit asks Copilot to search the selected rule's applicable scope, keep look
 
 The auditor does not load the repository's agent instructions automatically. In publish mode, a separate Copilot invocation receives each finding and follows the repository's development instructions for the fix, including formatting and focused builds and tests. The run summary records the commands, results, blockers, and any verified violations the fix leaves open.
 
-A separate job applies each proposed patch to the audited snapshot for validation. GPT-6.1 Sol Max and Opus 5.5 High each get that snapshot with the validated patch applied and the selected rule that prompted the audit. They can inspect the repository without relying on the auditor's findings or the fixer's explanation. GPT proposes any code recommendations and the exact text of any rule edit. Opus agrees or offers an alternative. The review stops at agreement or after three rounds, when the workflow uses Opus's final recommendation. A decision is required to publish; recommending no changes is valid.
+A separate job applies each proposed patch to the audited snapshot for validation. GPT-6.1 Sol Max and Opus 5.5 High each get that snapshot with the validated patch applied and the selected rule that prompted the audit. They can inspect the repository without relying on the auditor's findings or the fixer's explanation.
 
-GPT-6.1 Sol High implements any selected code recommendations against the original fix. The workflow validates its patch and applies the exact wording selected by the reviewers to the selected Markdown block. A wording-only recommendation needs no implementer. The publisher adds any follow-up changes in a separate commit on the same PR. An unavailable worker pauses the pass; an invalid follow-up is not published.
+Both models judge the patch on its own merits, then use affected cases and counterexamples to assess the rule. They read `.github/instructions/instruction-authoring.instructions.md` if present before proposing or accepting a rule rewrite. GPT proposes what to do with the code and the exact text of any rule edit. Opus agrees or offers an alternative. The review stops at agreement or after three rounds, when the workflow uses Opus's final recommendation.
+
+GPT-6.1 Sol High implements any selected code recommendations against the original fix. The workflow validates its patch and applies the exact wording selected by the reviewers to the selected Markdown block. The publisher adds follow-up changes in a separate commit. If the reviewers discard the original fix, the workflow publishes only the rule edit in one commit, or marks the rule done without a PR if there is no edit. An unavailable worker pauses the pass; an invalid follow-up is not published.
 
 GitHub Agentic Workflows runs Copilot in the firewall with shell access. Network access includes `defaults`, `github`, `opentelemetry.io`, and the ecosystem bundles for OpenTelemetry projects: `bazel` for C++, `dart`, `dotnet`, `elixir`, `go`, `java`, `kotlin`, `node`, `php`, `python`, `ruby`, `rust`, and `swift`.
 
 Audit PRs open ready for review and can trigger the caller's PR workflows. Enable publication only if those workflows can safely handle unreviewed changes from a same-repository branch. GitHub's repository rules and token permissions still apply to the proposed changes.
 
-PR titles start with `Instruction audit:` and describe what the proposed patch changes. PR descriptions link to the audit run and the source of the selected rule, quote the full rule, and explain what changes and why. They end with a short **Independent evaluation** section that says no changes were recommended or links to the follow-up commit and summarizes it. The PR notes when it uses Opus's recommendation without agreement. Review rationale, search details, and coverage limits stay in the run summary.
+PR titles start with `Instruction audit:` and describe what the proposed patch changes. PR descriptions link to the audit run and the source of the selected rule, quote the full rule, and explain what changes and why. The **Independent evaluation** section summarizes the review outcome. The PR notes when it uses Opus's recommendation without agreement. Search details and coverage limits stay in the run summary.
 
 Copilot cannot access credentials used to check out code or publish PRs. The prepare job uses a read-only GitHub App token to count open audit PRs. The publisher checks capacity again before creating each fix branch with the caller's `GITHUB_TOKEN`. It opens the PR with a caller-scoped App token with **Pull requests: write**, so eligible PR checks can start without the `GITHUB_TOKEN` approval gate. Each repository can have up to five open audit PRs, whether draft or ready for review.
 
 The Java instrumentation pilot temporarily allows 15 open audit PRs instead of five. Approval status does not affect the count.
+
+## Replay a review
+
+Set `replay_run` to a successful run ID from the same caller workflow and branch while its `instruction-audit-fixes` artifact is still available. Leave `publish` false and `continuation` blank. The replay uses the original pinned commit and validated patch, without rerunning the auditor or fixer. It never writes audit state, opens a PR, or dispatches continuations.
+
+The `instruction-audit-final` artifact records the decision. If it leaves a change, `instruction-audit-replay-patch` contains the final diff against the original pinned commit.
 
 After editing the worker Markdown or its shared imports, run `gh aw compile instruction-audit-worker instruction-audit-fixer instruction-audit-reviewer instruction-audit-opus instruction-audit-implementer` with GHAW v1.2.2 and commit the generated lockfiles.

@@ -22,9 +22,9 @@ class DeliberationTest(unittest.TestCase):
         plan = {"work": [{"slot": str(slot), "rule": rule, "line": 1} for slot in (1, 2)]}
         outcomes = [{"result": {"fix": [{"path": "example"}], "rule": rule},
                      "diff": "Original diff"} for _ in plan["work"]]
-        gpt = dict(changes="Fix the example.", replacement="- Explain timeouts in examples.",
+        gpt = dict(drop_fix=False, changes="Fix the example.", replacement="- Explain timeouts in examples.",
                    reason="The current example is wrong.")
-        opus = dict(changes=None, replacement="- Explain non-default timeouts.",
+        opus = dict(drop_fix=True, changes=None, replacement="- Explain non-default timeouts.",
                     reason="The example is intentionally simplified.")
         agree = dict(agree=True, proposal=None)
         disagree = dict(agree=False, proposal=opus)
@@ -63,27 +63,40 @@ class DeliberationTest(unittest.TestCase):
     @patch.object(batch, "worker_response")
     @patch.object(audit, "snapshot")
     @patch.object(audit, "read_blob", return_value="- Explain the timeout.\n- Keep examples runnable.\n")
-    def test_rule_only_removal_and_no_changes_do_not_need_an_implementer(self, _read, snapshot, worker):
+    def test_discarding_the_fix_with_or_without_a_rule_edit_needs_no_implementer(self, _read, snapshot, worker):
         rule = {"path": ROOT, "text": "- Explain the timeout."}
         result = dict(repo=REPO, base="main", sha="a" * 40, tree="b" * 40, status="finding", reason="Mismatch.",
                       rule=rule, title="Explain the timeout", explanation="Document the timeout.",
                       fix=[dict(path="example", mode="100644", type="blob", content="10\n")])
-        plan = {"work": [{"slot": str(slot), "rule": rule, "line": 1} for slot in (1, 2)]}
+        plan = {"work": [{"slot": str(slot), "rule": rule, "line": 1} for slot in range(1, 5)]}
         outcomes = [
             dict(result=result, diff="Original diff", decisions={"suggestions": "agreement"},
-                 proposal=dict(changes=None, replacement=replacement, reason="Code is already fixed."))
-            for replacement in ("", None)
+                 proposal=dict(drop_fix=drop_fix, changes=None, replacement=replacement, reason="No code fix needed."))
+            for drop_fix, replacement in ((False, ""), (False, None), (True, "- Explain non-default timeouts."),
+                                          (True, None))
         ]
         snapshot.return_value = ("main", result["sha"], result["tree"], {ROOT: ("100644", "c" * 40)})
         self.assertEqual(deliberation.implementation_tasks(plan, outcomes), {})
-        with tempfile.TemporaryDirectory() as folder, patch.dict(os.environ, {"RUNNER_TEMP": folder}):
+        with tempfile.TemporaryDirectory() as folder, patch.dict(os.environ, {
+            "RUNNER_TEMP": folder, "GITHUB_STEP_SUMMARY": str(Path(folder) / "summary"),
+        }):
             deliberation.finalize_followups(plan, outcomes)
+            self.assertIn("No PR will be opened.", (Path(folder) / "summary").read_text(encoding="utf-8"))
         worker.assert_not_called()
-        snapshot.assert_called_once()
+        self.assertEqual(snapshot.call_count, 2)
         self.assertEqual(outcomes[0]["result"]["followup"]["changes"],
                          [dict(path=ROOT, type="blob", mode="100644", content="- Keep examples runnable.\n")])
         self.assertEqual(outcomes[0]["result"]["followup"]["explanation"], "removes the rule")
         self.assertEqual(outcomes[1]["result"]["followup"]["changes"], [])
+        self.assertTrue(outcomes[2]["result"]["followup"]["drop_fix"])
+        self.assertEqual(outcomes[2]["result"]["explanation"], "No code fix needed.")
+        self.assertEqual(outcomes[3], dict(status="discarded", result=None,
+                                           decisions={"suggestions": "agreement"}, reason="No code fix needed."))
+
+    def test_discard_decision_cannot_include_code_recommendations(self):
+        with self.assertRaisesRegex(ValueError, "cannot include code recommendations"):
+            deliberation.validate_proposal(dict(drop_fix=True, changes="Change the example.",
+                                                replacement=None, reason="The example is wrong."))
 
     def test_final_wording_targets_the_exact_occurrence_without_changing_neighbors(self):
         scope = "# Rules\r\n\r\nThese apply to examples.\r\n\r\n"
@@ -127,7 +140,7 @@ class DeliberationTest(unittest.TestCase):
                           explanation="Document the timeout.",
                           fix=[dict(path="example", mode="100644", type="blob", content="10\n")])
             plan = {"work": [{"slot": "1", "rule": result["rule"], "line": 1}]}
-            proposal = dict(changes="Add units.", replacement="- Explain timeouts and include units.",
+            proposal = dict(drop_fix=False, changes="Add units.", replacement="- Explain timeouts and include units.",
                             reason="Units matter.")
             worker.return_value = ("accepted", dict(patch="diff --git a/example b/example\n--- a/example\n"
                                                            "+++ b/example\n@@ -1 +1 @@\n-10\n+10 seconds\n",
@@ -157,13 +170,13 @@ class DeliberationTest(unittest.TestCase):
             "Where the models disagreed, the workflow used Opus's final recommendation."
         ))
 
-    @patch.object(batch, "worker_response", return_value=("accepted", dict(changes=None, replacement=None,
+    @patch.object(batch, "worker_response", return_value=("accepted", dict(drop_fix=False, changes=None, replacement=None,
                                                                           reason="No changes.")))
     @patch.object(batch, "validate_fixes", return_value=True)
     @patch.dict(os.environ, {"AUDIT_ROUND": "1", "GITHUB_REPOSITORY": REPO})
     def test_both_reviewers_get_the_validated_patch_and_rule_without_the_fixer_rationale(self, _validate, _worker):
         rule = {"path": ROOT, "text": "- Explain the timeout."}
-        plan = {"repo": REPO, "work": [{"slot": "1", "rule": rule, "line": 1}]}
+        plan = {"repo": REPO, "snapshot": {"sha": "a" * 40}, "work": [{"slot": "1", "rule": rule, "line": 1}]}
         diff = "diff --git a/example b/example\n--- a/example\n+++ b/example\n@@ -1 +1 @@\n-old\n+new\n"
         result = dict(repo=REPO, base="main", sha="a" * 40, tree="b" * 40, status="finding",
                       rule=rule, title="Explain the timeout", reason="Auditor rationale.", explanation="Fixer rationale.",
@@ -185,7 +198,9 @@ class DeliberationTest(unittest.TestCase):
                     deliberation.main(step)
                 self.assertEqual((directory / "1.patch").read_bytes(), diff.encode())
                 prompt = (directory / "1.txt").read_text(encoding="utf-8")
-                self.assertIn("These changes were proposed after auditing the selected", prompt)
+                self.assertIn("rule did not exist", prompt)
+                self.assertIn("`.github/instructions/instruction-authoring.instructions.md` if present.", prompt)
+                self.assertIn("look for a counterexample", prompt)
                 self.assertIn(rule["text"], prompt)
                 self.assertNotIn(result["reason"], prompt)
                 self.assertNotIn(result["explanation"], prompt)
