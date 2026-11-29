@@ -20,6 +20,14 @@ function reviewPrompt(model) {
   return `${name}, what do you think? If you have no changes to suggest, end with \`${AGREEMENT}\` on its own line.`;
 }
 
+function responseText(model, data, failed) {
+  if (failed || !data?.content?.trim() || data.toolRequests?.length) {
+    throw new Error(`The ${model} review turn did not complete`);
+  }
+  if (Buffer.byteLength(data.content) > 32_000) throw new Error(`The ${model} review response is too large`);
+  return data.content;
+}
+
 async function review({ context, send, stage, onFirstOpus }) {
   let candidate = stage();
   const originalTree = candidate.tree;
@@ -113,12 +121,12 @@ async function main() {
     require(path.join(actionsDir, "copilot_sdk_permissions.cjs"));
   const { parseCopilotSDKToolConfig, buildCopilotSDKSessionToolConfig } =
     require(path.join(actionsDir, "copilot_sdk_tool_config.cjs"));
-  const { runSafeOutputsCLI } = require(path.join(actionsDir, "safeoutputs_cli.cjs"));
+  const { hasTerminalSafeOutput, runSafeOutputsCLI } = require(path.join(actionsDir, "safeoutputs_cli.cjs"));
 
   const tmp = "/tmp/gh-aw";
   const task = JSON.parse(fs.readFileSync(path.join(tmp, "agent", "task.txt"), "utf8"));
-  const workflowPrompt = fs.readFileSync(required("GH_AW_PROMPT"), "utf8");
-  const context = `${workflowPrompt}\n\nPR: ${task.title}\n\n${task.explanation}\n\n` +
+  const workflowPrompt = fs.readFileSync(path.join(path.dirname(required("GH_AW_PROMPT")), "user.txt"), "utf8");
+  const context = `PR: ${task.title}\n\n${task.explanation}\n\n` +
     `Selected rule (${task.path}:${task.line}):\n\n${task.rule}`;
   const workspace = required("GITHUB_WORKSPACE");
   const config = parseMultiProviderJson(process.env.GH_AW_COPILOT_SDK_MULTI_PROVIDER_JSON);
@@ -129,6 +137,11 @@ async function main() {
   }
 
   const toolConfig = parseCopilotSDKToolConfig(required("GH_AW_COPILOT_SDK_TOOL_CONFIG"));
+  const permissions = { allowedTools: toolConfig.permissions.allowedTools.filter(tool => tool !== "safeoutputs") };
+  if (!permissions.allowedTools.length) throw new Error("Missing review tool permissions");
+  const reviewTools = buildCopilotSDKSessionToolConfig({
+    ...toolConfig, capabilities: { ...toolConfig.capabilities, mcp: false },
+  }, sdk);
   const maxDenials = parseMaxToolDenialsLimit(process.env.GH_AW_MAX_TOOL_DENIALS);
   const timeout = getEnvPositiveIntOrDefault("COPILOT_SDK_SEND_TIMEOUT_MS", 600_000);
   const levels = ["none", "error", "warning", "info", "debug", "all"];
@@ -149,16 +162,17 @@ async function main() {
       reasoningEffort: EFFORT[firstModel],
       ...(config ? { providers: config.providers, models: config.models } : {}),
       workingDirectory: directory,
+      systemMessage: { mode: "append", content: workflowPrompt },
       skipCustomInstructions: true,
       enableConfigDiscovery: false,
       mcpServers: {},
-      onPermissionRequest: buildCopilotSDKPermissionHandler(toolConfig.permissions, sdk.approveAll, {
+      onPermissionRequest: buildCopilotSDKPermissionHandler(permissions, sdk.approveAll, {
         workspaceRoot: directory,
         onDenied: () => {
           if (++denials >= maxDenials) rejectTurn?.(new Error("The review exceeded the tool-denial limit"));
         },
       }),
-      ...buildCopilotSDKSessionToolConfig(toolConfig, sdk),
+      ...reviewTools,
     });
 
     let activeModel = firstModel;
@@ -169,8 +183,10 @@ async function main() {
       const context = copilotSessionContext(event);
       if (context.agentId !== undefined || context.parentToolUseId ||
           (context.sessionId !== undefined && context.sessionId !== session.sessionId)) return;
-      if (event.type === "session.error" || (event.type === "assistant.usage" &&
-          ["length", "content_filter", "refusal"].includes(event.data.finishReason))) failed = true;
+      if (event.type === "session.error" || (event.type === "session.idle" && event.data.aborted) ||
+          (event.type === "assistant.usage" && ["length", "content_filter", "refusal"].includes(event.data.finishReason))) {
+        failed = true;
+      }
       if (event.type === "assistant.message" || event.type === "assistant.usage") {
         if (typeof event.data?.model === "string" && event.data.model) observed.add(event.data.model);
       }
@@ -191,17 +207,14 @@ async function main() {
         rejectTurn = undefined;
       }
       const data = message?.data;
-      if (failed || !data?.content?.trim() || data.rte || data.toolRequests?.length || getCopilotMessageRefusal(data)) {
-        throw new Error(`The ${model} review turn did not complete`);
-      }
-      if (Buffer.byteLength(data.content) > 32_000) throw new Error(`The ${model} review response is too large`);
+      const text = responseText(model, data, failed || getCopilotMessageRefusal(data));
       if (data.model) observed.add(data.model);
       if (!observed.size || [...observed].some(actual => qualify(actual) !== models[model])) {
         throw new Error(`Could not verify inference on ${model}`);
       }
       observed = undefined;
       console.log(`Completed instruction audit turn on ${model} in session ${session.sessionId}`);
-      return data.content;
+      return text;
     }
 
     try {
@@ -234,14 +247,17 @@ async function main() {
     await client.stop();
   }
 
+  if (hasTerminalSafeOutput(required("GH_AW_SAFE_OUTPUTS"), { includeReportIncomplete: true })) {
+    throw new Error("A review turn signaled completion before the driver selected a result");
+  }
   const payload = JSON.stringify(result);
   if (Buffer.byteLength(payload) > 4 * 1024 * 1024) throw new Error("Review result exceeds the worker limit");
   if (result.patch) {
     // GH-AW forwards aw-*.patch to its detection job.
     fs.writeFileSync(path.join(tmp, "aw-instruction-audit-review.patch"), result.patch, { flag: "wx" });
   }
-  runSafeOutputsCLI("noop", { message: "Review complete. The caller validates and handles the selected patch." });
   fs.writeFileSync(path.join(tmp, "agent", "result.json"), payload, { flag: "wx" });
+  runSafeOutputsCLI("noop", { message: "Review complete. The caller validates and handles the selected patch." });
 }
 
 if (require.main === module) {
@@ -251,4 +267,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { review };
+module.exports = { review, responseText };

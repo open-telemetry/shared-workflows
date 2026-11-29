@@ -2,7 +2,7 @@
 
 const assert = require("node:assert/strict");
 const { test } = require("node:test");
-const { review } = require("./review.cjs");
+const { review, responseText } = require("./review.cjs");
 
 const SOL = "gpt-6.1-sol";
 const OPUS = "claude-opus-5.5";
@@ -95,4 +95,11 @@ test("an incomplete Opus turn cannot select an earlier candidate", async () => {
   ]);
   await assert.rejects(f.run(), /session closed/);
   assert.equal(f.prompts.length, 3);
+});
+
+test("the API treatment flag does not make a completed response a refusal", () => {
+  const message = { content: AGREE, rte: true };
+  assert.equal(responseText(SOL, message, false), AGREE);
+  assert.throws(() => responseText(SOL, message, true), /did not complete/);
+  assert.throws(() => responseText(SOL, { ...message, toolRequests: [{}] }, false), /did not complete/);
 });
