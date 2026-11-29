@@ -21,6 +21,10 @@ NAME = re.compile(r"[a-z0-9][a-z0-9_.-]{0,99}")
 REF = re.compile(r"[A-Za-z0-9_-]+(?:[./][A-Za-z0-9_-]+)*")
 SHA = re.compile(r"[0-9a-f]{40}")
 RULE_ID = re.compile(r"[0-9a-f]{64}")
+WORKER_ID = re.compile(r"[0-9a-f]{32}")
+RUN_ID = re.compile(r"[1-9][0-9]{0,19}")
+STATE_VERSION = 2
+MAX_WORKERS = 4
 FILE_MODES = ("100644", "100755")
 LIMIT = 128 * 1024
 RESULT_LIMIT = 4 * 1024 * 1024
@@ -57,7 +61,7 @@ def api(repo, path="", *, method="GET", body=None, missing=False, token=None):
         request.add_header("Content-Type", "application/json")
     try:
         with build_opener(NoRedirect()).open(request, timeout=30) as reply:
-            return json.load(reply)
+            return None if reply.status == 204 else json.load(reply)
     except HTTPError as error:
         if missing and error.code == 404:
             return None
@@ -115,6 +119,29 @@ def validate_anchor(anchor):
     text(anchor["text"], LIMIT)
 
 
+def validate_workers(saved):
+    workers = saved["workers"]
+    if type(saved["publish"]) is not bool or type(saved["paused"]) is not bool:
+        raise ValueError("Invalid audit run mode")
+    if type(workers) is not dict or len(workers) > (MAX_WORKERS if saved["publish"] else 1):
+        raise ValueError("Invalid audit worker reservations")
+    keys, runs = set(), set()
+    for ticket, worker in workers.items():
+        text(ticket, 32, WORKER_ID)
+        fields(worker, "run", "key", "issued")
+        if type(worker["issued"]) is not int or worker["issued"] <= 0:
+            raise ValueError("Invalid audit reservation time")
+        run, key = worker["run"], worker["key"]
+        if run is None and key is None:
+            continue
+        text(run, 20, RUN_ID)
+        text(key, 64, RULE_ID)
+        if run in runs or key in keys or saved["rules"].get(key) in ("done", "unresolved"):
+            raise ValueError("Invalid or duplicate audit claim")
+        keys.add(key)
+        runs.add(run)
+
+
 def read_state(repo):
     head = state_head(repo)
     if head is None:
@@ -126,9 +153,10 @@ def read_state(repo):
         raise ValueError("Invalid audit state file")
     saved = json.loads(base64.b64decode(data["content"]))
     if isinstance(saved, dict) and "version" in saved:
-        fields(saved, "version", "pass", "anchor", "rules")
-        if type(saved["version"]) is not int or saved["version"] != 1:
+        if type(saved["version"]) is not int or saved["version"] not in (1, STATE_VERSION):
             raise ValueError("Unsupported audit state version")
+        extra = ("publish", "paused", "workers") if saved["version"] == STATE_VERSION else ()
+        fields(saved, "version", "pass", "anchor", "rules", *extra)
         text(saved["pass"], 40, re.compile(r"initial|[0-9a-f]{40}"))
         if saved["anchor"] is not None:
             validate_anchor(saved["anchor"])
@@ -137,6 +165,8 @@ def read_state(repo):
             for key, value in saved["rules"].items()
         ):
             raise ValueError("Invalid audit rule progress")
+        if saved["version"] == STATE_VERSION:
+            validate_workers(saved)
     else:
         validate_anchor(saved)
         saved = {"version": 1, "pass": head, "anchor": saved, "rules": {}}

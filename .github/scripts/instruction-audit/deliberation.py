@@ -307,7 +307,6 @@ def main(command):
         audit.output("work", str(any(ready_for_discussion("wording", outcome) for outcome in outcomes)).lower())
     elif command == "finish":
         finalize_followups(plan, outcomes)
-        audit.output("fix", str(any((outcome["result"] or {}).get("evaluation") for outcome in outcomes)).lower())
     else:
         raise ValueError("Unknown deliberation command")
     batch.write_batch(batch.RESULTS, plan, outcomes)

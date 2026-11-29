@@ -2,6 +2,9 @@ paths:
   .github/workflows/*.{yml,yaml}:
     ignore:
       - 'unknown permission scope "copilot-requests"'
-  .github/workflows/instruction-audit{,-round}.yml:
+  .github/workflows/instruction-audit{,-dispatch,-round}.yml:
     ignore:
       - 'property "workflow_(repository|sha)" is not defined'
+  .github/workflows/instruction-audit.yml:
+    ignore:
+      - 'unexpected key "queue" for "concurrency" section'

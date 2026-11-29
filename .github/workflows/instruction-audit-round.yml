@@ -31,7 +31,6 @@ jobs:
     outputs:
       digest: ${{ steps.prepare.outputs.digest }}
       work: ${{ steps.prepare.outputs.work }}
-      slots: ${{ steps.prepare.outputs.slots }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -52,18 +51,13 @@ jobs:
   gpt:
     needs: prepare
     if: needs.prepare.outputs.work == 'true'
-    strategy:
-      fail-fast: false
-      max-parallel: 4
-      matrix:
-        slot: ${{ fromJSON(needs.prepare.outputs.slots) }}
     permissions:
       actions: read
       contents: read
       copilot-requests: write
     uses: ./.github/workflows/instruction-audit-reviewer.lock.yml
     with:
-      slot: ${{ matrix.slot }}
+      slot: '1'
       phase: ${{ inputs.phase }}-${{ inputs.round }}-gpt
 
   respond:
@@ -76,7 +70,6 @@ jobs:
     outputs:
       digest: ${{ steps.respond.outputs.digest }}
       work: ${{ steps.respond.outputs.work }}
-      slots: ${{ steps.respond.outputs.slots }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -98,18 +91,13 @@ jobs:
   opus:
     needs: respond
     if: ${{ !cancelled() && needs.respond.result == 'success' && needs.respond.outputs.work == 'true' }}
-    strategy:
-      fail-fast: false
-      max-parallel: 4
-      matrix:
-        slot: ${{ fromJSON(needs.respond.outputs.slots) }}
     permissions:
       actions: read
       contents: read
       copilot-requests: write
     uses: ./.github/workflows/instruction-audit-opus.lock.yml
     with:
-      slot: ${{ matrix.slot }}
+      slot: '1'
       phase: ${{ inputs.phase }}-${{ inputs.round }}-opus
 
   select:

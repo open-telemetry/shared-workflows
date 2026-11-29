@@ -22,10 +22,6 @@ outputs:
     value: ${{ steps.handoff.outputs.digest }}
   work:
     value: ${{ steps.handoff.outputs.work }}
-  slots:
-    value: ${{ steps.handoff.outputs.slots }}
-  fix:
-    value: ${{ steps.handoff.outputs.fix }}
 runs:
   using: composite
   steps:

@@ -33,17 +33,19 @@ jobs:
 
 Anyone with write access to the caller can dispatch it there. Report-only is the default. Set `publish=true` to allow ready-for-review PRs. Publish mode requires credentials for a GitHub App installed on the caller repository. The inputs are named `otelbot_*`, but any App with the required permissions works.
 
-Each batch resolves the caller's default-branch commit with the caller's read token. All workers in that batch check the same commit, even if the default branch moves. The token isn't saved in the checkout. For private repositories, enable the workflow only where the repository's source is approved for Copilot use.
+Each worker resolves the caller's default-branch commit and checks one rule. The audit, fix, and evaluation for that rule use the same pinned snapshot, even if the default branch moves. The token isn't saved in the checkout. For private repositories, enable the workflow only where the repository's source is approved for Copilot use.
 
 The audit reads `.github/copilot-instructions.md` and `.instructions.md` files under `.github/instructions/`, including nested files. It visits paths in lexical order and list items or prose paragraphs in document order. If the file begins with a `#` title, the optional plain paragraph immediately below it provides scope and is not audited on its own. The full file stays available as context. Rules for new or changed code are not applied retroactively.
 
-## How batches resume
+## How workers continue
 
 The `otelbot/instruction-audit-state` branch in the caller repository records outcomes by rule path, exact text, and occurrence. An existing cursor provides the starting point for the current pass. If it points at an unchanged scope paragraph, the audit resumes after that paragraph. If the saved text no longer matches exactly once, or the file is gone, the audit resumes in the next instruction file.
 
-A publish-mode batch starts at most four workers and never starts more than the number of open PR slots. Each checks one rule independently. After the workers finish, a single job publishes fixes and saves results, even if a worker fails. Failed checks and unpublishable findings get one retry in a later batch, after first attempts. A second failure sets the rule aside as unresolved for the rest of the pass. If a worker cannot start, the chain pauses without spending that rule's retry. A finding blocked by the PR limit stays pending.
+A manual dispatch starts a worker and reserves up to three more, limited by available PR slots and unclaimed rules. Each worker publishes as soon as its result is ready. Short coordinator jobs share a queue so they can claim work, publish, and save outcomes without racing. Model jobs in other runs do not wait for that queue. A finished worker releases its reservation and the coordinator dispatches replacements to fill available slots.
 
-A separate job uses the caller's `GITHUB_TOKEN` with `actions: write` to dispatch the next batch on the same branch. Publish mode continues until the PR limit or end of the pass. Report-only mode checks one rule per run and stops at the first verified violation. At the end of a pass, the run reports unresolved rules and clears the saved progress. The next manual dispatch starts at the beginning. To resume a paused pass, dispatch again with a blank continuation instead of rerunning jobs.
+Failed checks and unpublishable findings get one retry, after unattempted rules. A second failure sets the rule aside as unresolved for the rest of the pass. If a worker is unavailable, the workflow stops starting replacements without spending that rule's retry. Active workers can still finish. A finding blocked by the PR limit stays pending.
+
+A separate job uses the caller's `GITHUB_TOKEN` with `actions: write` to dispatch reserved workers on the same branch. Publish mode stops at the PR cap or the end of the pass. Report-only mode uses one worker at a time and stops at the first verified violation. At the end of a pass, the run reports unresolved rules and clears progress. There is no scheduled restart. To resume a paused pass, dispatch again with a blank continuation instead of rerunning jobs. A manual resume after active workers finish recovers abandoned claims and replaces unclaimed launches.
 
 ## What the workflow can publish
 

@@ -1,0 +1,35 @@
+name: Dispatch reserved audit workers
+
+on:
+  workflow_call:
+    inputs:
+      tickets:
+        type: string
+        required: true
+      publish:
+        type: boolean
+        required: true
+
+permissions: {}
+
+jobs:
+  dispatch:
+    if: github.event_name == 'workflow_dispatch' && github.run_attempt == 1 && github.ref_type == 'branch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          persist-credentials: false
+      - name: Dispatch the saved launch reservations on the same caller branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AUDIT_PUBLISH: ${{ inputs.publish }}
+          AUDIT_TICKETS: ${{ inputs.tickets }}
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python3 .github/scripts/instruction-audit/coordinator.py dispatch

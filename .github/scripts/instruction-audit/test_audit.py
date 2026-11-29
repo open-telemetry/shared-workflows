@@ -169,93 +169,31 @@ deleted file mode 100644
 @patch.dict(os.environ, {"GITHUB_REPOSITORY": "open-telemetry/example"})
 @patch.object(audit, "summary")
 class BatchTest(unittest.TestCase):
-    @patch.object(audit, "pr_slots")
     @patch.object(audit, "read_blob")
-    @patch.object(audit, "read_state")
     @patch.object(audit, "snapshot")
-    def test_selects_distinct_rules_after_legacy_anchor_and_obeys_capacity(
-        self, snapshot, read_state, read_blob, slots, _summary
-    ):
+    def test_selects_distinct_rules_after_legacy_anchor_and_defers_retries(self, snapshot, read_blob, _summary):
         repo = audit.target()
         snapshot.return_value = ("main", "a" * 40, "b" * 40, {
             ROOT: ("100644", "root"), NESTED: ("100644", "nested"),
-        })
-        read_state.return_value = ("c" * 40, "d" * 40, {
-            "version": 1, "pass": "c" * 40, "anchor": {"path": ROOT, "text": FIRST}, "rules": {},
         })
         read_blob.side_effect = lambda _checkout, oid: (
             f"# Rules\n\nApply only to public settings.\n\n{FIRST}\n- Repeat.\n- Repeat.\n" if oid == "root"
             else "- Rule C.\n- Rule D.\n- Rule E.\n"
         )
-        slots.return_value = 0
-        plan, prompts = batch.prepare(repo, "snapshot", publish=True, continuation="")
-        self.assertTrue(plan["capacity"])
-        self.assertEqual(prompts, {})
-        snapshot.assert_not_called()
-        for capacity, expected in ((2, 2), (10, 4)):
-            slots.return_value = capacity
-            plan, prompts = batch.prepare(repo, "snapshot", publish=True, continuation="batch:" + "c" * 40)
-            self.assertEqual(len(prompts), expected)
-            self.assertIn("Apply only to public settings.", prompts["1"])
-            self.assertEqual([item["rule"]["text"] for item in plan["work"][:2]], ["- Repeat.", "- Repeat."])
-            self.assertEqual(len({item["key"] for item in plan["work"]}), expected)
-        first, retry, third, fourth = (item["key"] for item in plan["work"])
-        plan["state"]["rules"].update({first: "done", retry: "retry", third: "done", fourth: "unresolved"})
-        resumed, _ = batch.prepare(repo, "snapshot", publish=True, continuation="")
-        self.assertEqual([item["rule"]["text"] for item in resumed["work"]], ["- Rule E.", "- Repeat."])
-        self.assertEqual(resumed["work"][1]["key"], retry)
-
-    @patch.object(audit, "read_state", return_value=("c" * 40, "d" * 40, None))
-    @patch.object(audit, "snapshot")
-    def test_stale_continuation_stops_before_checkout(self, snapshot, _state, _summary):
-        with self.assertRaisesRegex(ValueError, "Audit state changed"):
-            batch.prepare(audit.target(), "snapshot", publish=True, continuation="batch:" + "a" * 40)
-        snapshot.assert_not_called()
-
-    @patch.object(audit, "write_state", return_value="b" * 40)
-    @patch.object(audit, "state_head", return_value="a" * 40)
-    def test_keeps_other_results_and_parks_failed_rule_after_its_retry(self, _head, write_state, summary):
-        repo = audit.target()
-        saved = {"version": 1, "pass": "a" * 40, "anchor": None, "rules": {}}
-        plan = dict(repo=repo, state=saved, head="a" * 40, blob="d" * 40, more=False, capacity=False, publish=True,
-                    work=[{"key": key, "rule": {"path": ROOT}, "line": line}
-                          for line, key in enumerate("abcd", 1)])
-        ok = {"status": "accepted", "result": {"status": "clean"}}
-        failed = {"status": "failed", "result": None}
-        self.assertEqual(batch.finalize(plan, [ok, failed, ok, ok]), "batch:" + "b" * 40)
-        checkpoint = write_state.call_args.args[-1]
-        self.assertEqual(checkpoint["rules"], {"a": "done", "b": "retry", "c": "done", "d": "done"})
-        self.assertIsNone(batch.finalize(plan | {"state": checkpoint, "work": [plan["work"][1]]}, [failed]))
-        write_state.assert_called_with(repo, plan["head"], plan["blob"], None)
-        self.assertIn("Unresolved rules set aside: 1", summary.call_args.args[0])
-
-    @patch.object(batch, "publish_once", side_effect=[None, audit.CapacityReached()])
-    @patch.object(audit, "write_state", return_value="b" * 40)
-    @patch.object(audit, "state_head", return_value="a" * 40)
-    def test_saves_published_and_clean_results_when_last_slot_disappears(self, _head, write_state, publish, _summary):
-        repo = audit.target()
-        saved = {"version": 1, "pass": "a" * 40, "anchor": None, "rules": {}}
-        plan = dict(repo=repo, state=saved, head="a" * 40, blob="d" * 40, more=False, capacity=False, publish=True,
-                    work=[{"key": key} for key in "abc"])
-        finding = {"status": "accepted", "result": {
-            "status": "finding", "fix": [{"content": "fix"}], "evaluation": "Independent assessment.",
-        }}
-        clean = {"status": "accepted", "result": {"status": "clean"}}
-        self.assertIsNone(batch.finalize(plan, [finding, finding, clean]))
-        self.assertEqual(publish.call_count, 2)
-        self.assertEqual(write_state.call_args.args[-1]["rules"], {"a": "done", "c": "done"})
-
-    @patch.object(audit, "write_state", return_value="b" * 40)
-    @patch.object(audit, "state_head", return_value="a" * 40)
-    def test_worker_outage_pauses_without_spending_retry_and_preserves_success(self, _head, write_state, _summary):
-        saved = {"version": 1, "pass": "a" * 40, "anchor": None, "rules": {"a": "retry"}}
-        plan = dict(repo=audit.target(), state=saved, head="a" * 40, blob="d" * 40,
-                    more=True, capacity=False, publish=True, work=[{"key": "a"}, {"key": "b"}])
-        self.assertIsNone(batch.finalize(plan, [
-            {"status": "unavailable", "result": None},
-            {"status": "accepted", "result": {"status": "clean"}},
-        ]))
-        self.assertEqual(write_state.call_args.args[-1]["rules"], {"a": "retry", "b": "done"})
+        saved = {"anchor": {"path": ROOT, "text": FIRST}, "rules": {}, "workers": {}}
+        _, first, prompt, remaining = batch.select_rule(repo, "snapshot", saved)
+        self.assertIn("Apply only to public settings.", prompt)
+        self.assertEqual(remaining, 4)
+        saved["workers"]["one"] = {"key": first["key"]}
+        _, second, _, _ = batch.select_rule(repo, "snapshot", saved)
+        self.assertEqual(first["rule"]["text"], second["rule"]["text"])
+        self.assertNotEqual(first["key"], second["key"])
+        saved["workers"].clear()
+        saved["rules"].update({first["key"]: "done", second["key"]: "retry"})
+        for expected in ("- Rule C.", "- Rule D.", "- Rule E.", "- Repeat."):
+            _, selected, _, _ = batch.select_rule(repo, "snapshot", saved)
+            self.assertEqual(selected["rule"]["text"], expected)
+            saved["rules"][selected["key"]] = "done"
 
     @patch.object(audit, "assess")
     def test_raw_judgment_without_detection_acceptance_is_not_used(self, assess, _summary):
@@ -382,17 +320,18 @@ class StateTest(unittest.TestCase):
         head, blob = "a" * 40, "b" * 40
         anchor = {"path": ROOT, "text": FIRST}
         saved = {"version": 1, "pass": head, "anchor": anchor, "rules": {}}
-        for value in (anchor, saved, saved | {"version": 2}):
+        rolling = saved | {"version": 2, "workers": {}, "paused": False, "publish": True}
+        for value in (anchor, saved, rolling, saved | {"version": 3}):
             raw = json.dumps(value).encode()
             api.side_effect = [{"object": {"sha": head}}, {
                 "type": "file", "encoding": "base64", "size": len(raw), "sha": blob,
                 "content": base64.b64encode(raw).decode(),
             }]
-            if value.get("version") == 2:
+            if value.get("version") == 3:
                 with self.assertRaisesRegex(ValueError, "Unsupported audit state version"):
                     audit.read_state(repo)
             else:
-                self.assertEqual(audit.read_state(repo), (head, blob, saved))
+                self.assertEqual(audit.read_state(repo), (head, blob, rolling if value is rolling else saved))
 
     @patch.dict(os.environ, {"PR_TOKEN": "pull-token"})
     @patch.object(audit, "api")
