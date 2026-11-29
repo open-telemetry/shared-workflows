@@ -30,6 +30,8 @@ engine:
   driver: .instruction-audit-review.cjs
 checkout: false
 pre-agent-steps:
+  - name: Preserve the installed SDK outside the checkout
+    run: mv -T -- "$GITHUB_WORKSPACE/node_modules" "$RUNNER_TEMP/gh-aw/node_modules"
   - name: Check out the trusted review driver
     uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     with:
