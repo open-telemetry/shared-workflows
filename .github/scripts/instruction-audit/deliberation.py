@@ -184,14 +184,22 @@ def revised_document(anchor, line, document, replacement):
         return document
     lines = document.splitlines(keepends=True)
     newline = "\r\n" if lines[line - 1].endswith("\r\n") else "\n"
+    replacements = []
     if replacement:
-        if replacement != replacement.strip("\r\n"):
+        replacement_lines = replacement.splitlines()
+        if (replacement.endswith(("\r", "\n"))
+                or not replacement_lines[0].strip() or not replacement_lines[-1].strip()):
             raise ValueError("Replacement cannot start or end with a blank line")
-        replacement = newline.join(replacement.splitlines())
+        replacement = newline.join(replacement_lines)
+        replacements = [block.text for block in blocks(path, replacement)]
+        if [line for line in replacement_lines if line.strip()] != [
+            line for block in replacements for line in block.splitlines() if line.strip()
+        ]:
+            raise ValueError("Replacement may contain rules but not headings or other surrounding content")
     suffix = lines[old.last_line - 1][len(lines[old.last_line - 1].rstrip("\r\n")):] if replacement else ""
     updated = "".join(lines[:line - 1]) + replacement + suffix + "".join(lines[old.last_line:])
     expected = [block.text for block in original_blocks]
-    expected[index:index + 1] = [replacement] if replacement else []
+    expected[index:index + 1] = replacements
     actual = [block.text for block in blocks(path, updated)]
     if actual != expected or len(updated.encode()) > audit.LIMIT:
         raise ValueError("Replacement changes the boundaries of the selected rule or surrounding rules")

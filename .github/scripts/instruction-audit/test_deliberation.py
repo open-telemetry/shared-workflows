@@ -109,8 +109,12 @@ class DeliberationTest(unittest.TestCase):
                          "  Skip internal examples.\r\n- Preserve the example.\r\n")
         self.assertEqual(deliberation.revised_document(anchor, 7, document, ""),
                          scope + f"{rule}\r\n\r\n- Preserve the example.\r\n")
+        self.assertEqual(deliberation.revised_document(anchor, 7, document, "- Explain timeouts.\n\n- Use seconds."),
+                         scope + f"{rule}\r\n\r\n- Explain timeouts.\r\n\r\n- Use seconds.\r\n- Preserve the example.\r\n")
+        with self.assertRaisesRegex(ValueError, "headings"):
+            deliberation.revised_document(anchor, 7, document, "- First rule.\n## New heading\n- A different rule.")
         with self.assertRaisesRegex(ValueError, "boundaries"):
-            deliberation.revised_document(anchor, 7, document, "- First rule.\n- A different rule.")
+            deliberation.revised_document(anchor, 2, f"- Preserve the example.\n{rule}\n", "Explain non-default timeouts.")
 
     @patch.dict(os.environ, {"GITHUB_REPOSITORY": REPO, "GITHUB_RUN_ID": "42", "PR_TOKEN": "pull-token"})
     @patch.object(audit, "summary")
