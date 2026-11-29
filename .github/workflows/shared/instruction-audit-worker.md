@@ -3,6 +3,23 @@ tools:
   github: false
   edit:
   bash: [":*"]
+network:
+  allowed:
+    - defaults
+    - github
+    - bazel
+    - dart
+    - dotnet
+    - elixir
+    - go
+    - java
+    - kotlin
+    - node
+    - php
+    - python
+    - rust
+    - swift
+    - https://opentelemetry.io
 safe-outputs:
   create-issue: false
   report-failure-as-issue: false

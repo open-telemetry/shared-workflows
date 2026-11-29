@@ -64,7 +64,7 @@ Both models judge the patch on its own merits, then use affected cases and count
 
 GPT-6.1 Sol High implements any selected code recommendations against the original fix. The workflow validates its patch and replaces only the selected Markdown block. Reviewers can split its requirements into separate bullets without changing the surrounding rules. The publisher adds follow-up changes in a separate commit. If the reviewers discard the original fix, the workflow publishes only the rule edit in one commit, or marks the rule done without a PR if there is no edit. An unavailable worker pauses the pass; an invalid follow-up is not published.
 
-GitHub Agentic Workflows runs Copilot in the firewall with shell access. Network access includes `defaults`, `github`, `opentelemetry.io`, and the ecosystem bundles for OpenTelemetry projects: `bazel` for C++, `dart`, `dotnet`, `elixir`, `go`, `java`, `kotlin`, `node`, `php`, `python`, `ruby`, `rust`, and `swift`.
+The auditor, fixer, both reviewers, and follow-up implementer run in the GitHub Agentic Workflows firewall with the same [network allowlist](../.github/workflows/shared/instruction-audit-worker.md). It allows public dependency sources such as GitHub raw and Maven Central. Threat detection uses a separate network policy.
 
 Audit PRs open ready for review and can trigger the caller's PR workflows. Enable publication only if those workflows can safely handle unreviewed changes from a same-repository branch. GitHub's repository rules and token permissions still apply to the proposed changes.
 
