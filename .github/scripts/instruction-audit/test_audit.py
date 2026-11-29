@@ -212,7 +212,7 @@ class BatchTest(unittest.TestCase):
     @patch.dict(os.environ, {"GITHUB_RUN_ID": "42", "RUNNER_TEMP": tempfile.gettempdir()})
     @patch.object(audit, "validate_fix")
     @patch.object(batch, "worker_response")
-    def test_only_findings_reach_fixer_and_reviewer_gets_diff_and_selected_rule(self, worker, validate_fix, _summary):
+    def test_only_findings_reach_fixer_and_validated_fixes_keep_their_diff(self, worker, validate_fix, _summary):
         rule = {"path": ROOT, "text": "Use the same timeout convention in examples."}
         clean_rule = {"path": ROOT, "text": "An unrelated rule."}
         plan = dict(publish=True, snapshot=dict(repo=audit.target(), base="main", sha="a" * 40, tree="b" * 40),
@@ -231,18 +231,11 @@ class BatchTest(unittest.TestCase):
         }
         validate_fix.return_value = fixed, "diff --git a/example b/example\n-before\n+after\n"
         worker.side_effect = [("accepted", {})]
-        review_prompts = batch.validate_fixes(plan, outcomes, Path("artifacts"))
-        self.assertEqual(list(review_prompts), ["1"])
-        self.assertIn("diff --git a/example b/example", review_prompts["1"])
-        self.assertIn(rule["text"], review_prompts["1"])
-        for context in (clean_rule["text"], "Audit-only evidence.", "Fixer-only rationale.", "Fix the example"):
-            self.assertNotIn(context, review_prompts["1"])
-        worker.side_effect = [("accepted", {"evaluation": "Independent assessment."})]
-        batch.collect_reviews(plan, outcomes, Path("artifacts"))
-        self.assertEqual(outcomes[0]["result"]["evaluation"], "Independent assessment.")
-        worker.side_effect = [("failed", None)]
-        batch.collect_reviews(plan, outcomes, Path("artifacts"))
-        self.assertEqual(outcomes[0], {"status": "failed", "result": None})
+        self.assertTrue(batch.validate_fixes(plan, outcomes, Path("artifacts")))
+        validate_fix.assert_called_once()
+        self.assertEqual(outcomes[0]["result"], fixed)
+        self.assertEqual(outcomes[0]["diff"], "diff --git a/example b/example\n-before\n+after\n")
+        self.assertNotIn("diff", outcomes[1])
 
     @patch.dict(os.environ, {"PR_TOKEN": "pull-token"})
     @patch.object(audit, "create_branch")
@@ -379,7 +372,7 @@ class StateTest(unittest.TestCase):
             "title": "Document the ten-second timeout",
             "explanation": "The docs disagree with the default. Record the ten-second value in `README.md`.\n\n"
                            "Existing timeout settings still work.",
-            "evaluation": "This fixes misleading docs without changing behavior. Keep the example in `README.md`.",
+            "followup": dict(changes=[], explanation=None, decisions={"suggestions": "agreement"}),
             "fix": [
                 {"path": "gradlew", "mode": "100755", "type": "blob", "content": "Ten seconds.\n"},
                 {"path": "README.md", "mode": "100644", "type": "blob", "content": "Timeout: ten seconds.\n"},
@@ -417,7 +410,7 @@ class StateTest(unittest.TestCase):
                          "Record the ten&#45;second value in `README.md`.\n\n"
                          "Existing timeout settings still work.\n\n"
                          "### Independent evaluation\n\n"
-                         "A separate AI reviewer assessed the original fix on its own merits, "
+                         "Separate AI reviewers assessed the original fix in the checkout, "
                          "using the audit rule only as context. No changes recommended.")
         summary.assert_called_once_with(f"PR: https://github.com/{repo}/pull/123")
 
@@ -428,9 +421,15 @@ class StateTest(unittest.TestCase):
     def test_unexpected_draft_does_not_confirm_publication(self, _api, summary, _body):
         with self.assertRaisesRegex(ValueError, "ready-for-review pull request"):
             audit.publish({"repo": "open-telemetry/example", "base": "main", "title": "Fix the finding",
-                           "evaluation": "Independent assessment."},
+                           "followup": dict(changes=[], explanation=None, decisions={"suggestions": "agreement"})},
                           audit.FIX_PREFIX + "42")
         summary.assert_not_called()
+
+    @patch.object(audit, "api")
+    def test_publication_requires_a_completed_review(self, api):
+        with self.assertRaisesRegex(ValueError, "completed review"):
+            audit.publish({"repo": "open-telemetry/example", "fix": [{"path": "example"}]}, audit.FIX_PREFIX + "42")
+        api.assert_not_called()
 
     def test_inline_markdown_does_not_render_model_supplied_links_mentions_or_html(self):
         self.assertEqual(

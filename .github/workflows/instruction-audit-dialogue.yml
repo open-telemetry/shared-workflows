@@ -2,13 +2,10 @@ name: Instruction audit negotiation
 on:
   workflow_call:
     inputs:
-      phase:
-        type: string
-        required: true
-      source:
-        type: string
-        required: true
       digest:
+        type: string
+        required: true
+      snapshot:
         type: string
         required: true
     outputs:
@@ -27,10 +24,10 @@ jobs:
       copilot-requests: write
     uses: ./.github/workflows/instruction-audit-round.yml
     with:
-      phase: ${{ inputs.phase }}
       round: 1
-      source: ${{ inputs.source }}
+      source: fixes
       digest: ${{ inputs.digest }}
+      snapshot: ${{ inputs.snapshot }}
 
   second:
     needs: first
@@ -41,10 +38,10 @@ jobs:
       copilot-requests: write
     uses: ./.github/workflows/instruction-audit-round.yml
     with:
-      phase: ${{ inputs.phase }}
       round: 2
-      source: ${{ inputs.phase }}-1-selected
+      source: suggestions-1-selected
       digest: ${{ needs.first.outputs.digest }}
+      snapshot: ${{ inputs.snapshot }}
 
   third:
     needs: second
@@ -55,10 +52,10 @@ jobs:
       copilot-requests: write
     uses: ./.github/workflows/instruction-audit-round.yml
     with:
-      phase: ${{ inputs.phase }}
       round: 3
-      source: ${{ inputs.phase }}-2-selected
+      source: suggestions-2-selected
       digest: ${{ needs.second.outputs.digest }}
+      snapshot: ${{ inputs.snapshot }}
 
   complete:
     needs: [first, second, third]
@@ -74,9 +71,8 @@ jobs:
     steps:
       - id: complete
         env:
-          PHASE: ${{ inputs.phase }}
           ROUND: ${{ needs.third.outputs.digest != '' && '3' || needs.second.outputs.digest != '' && '2' || '1' }}
           DIGEST: ${{ needs.third.outputs.digest || needs.second.outputs.digest || needs.first.outputs.digest }}
         run: |
-          echo "source=$PHASE-$ROUND-selected" >> "$GITHUB_OUTPUT"
+          echo "source=suggestions-$ROUND-selected" >> "$GITHUB_OUTPUT"
           echo "digest=$DIGEST" >> "$GITHUB_OUTPUT"

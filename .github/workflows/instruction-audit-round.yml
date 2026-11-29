@@ -2,9 +2,6 @@ name: Instruction audit negotiation round
 on:
   workflow_call:
     inputs:
-      phase:
-        type: string
-        required: true
       round:
         type: number
         required: true
@@ -12,6 +9,9 @@ on:
         type: string
         required: true
       digest:
+        type: string
+        required: true
+      snapshot:
         type: string
         required: true
     outputs:
@@ -41,12 +41,11 @@ jobs:
         id: prepare
         with:
           command: gpt
-          phase: ${{ inputs.phase }}
           round: ${{ inputs.round }}
           source: ${{ inputs.source }}
           digest: ${{ inputs.digest }}
-          destination: ${{ inputs.phase }}-${{ inputs.round }}-prepared
-          tasks: ${{ inputs.phase }}-${{ inputs.round }}-gpt
+          destination: suggestions-${{ inputs.round }}-prepared
+          tasks: suggestions-${{ inputs.round }}-gpt
 
   gpt:
     needs: prepare
@@ -58,7 +57,8 @@ jobs:
     uses: ./.github/workflows/instruction-audit-reviewer.lock.yml
     with:
       slot: '1'
-      phase: ${{ inputs.phase }}-${{ inputs.round }}-gpt
+      phase: suggestions-${{ inputs.round }}-gpt
+      snapshot: ${{ inputs.snapshot }}
 
   respond:
     needs: [prepare, gpt]
@@ -80,13 +80,12 @@ jobs:
         id: respond
         with:
           command: opus
-          phase: ${{ inputs.phase }}
           round: ${{ inputs.round }}
-          source: ${{ inputs.phase }}-${{ inputs.round }}-prepared
+          source: suggestions-${{ inputs.round }}-prepared
           digest: ${{ needs.prepare.outputs.digest }}
-          destination: ${{ inputs.phase }}-${{ inputs.round }}-proposed
-          worker: ${{ needs.prepare.outputs.work == 'true' && format('{0}-{1}-gpt', inputs.phase, inputs.round) || '' }}
-          tasks: ${{ inputs.phase }}-${{ inputs.round }}-opus
+          destination: suggestions-${{ inputs.round }}-proposed
+          worker: ${{ needs.prepare.outputs.work == 'true' && format('suggestions-{0}-gpt', inputs.round) || '' }}
+          tasks: suggestions-${{ inputs.round }}-opus
 
   opus:
     needs: respond
@@ -98,7 +97,8 @@ jobs:
     uses: ./.github/workflows/instruction-audit-opus.lock.yml
     with:
       slot: '1'
-      phase: ${{ inputs.phase }}-${{ inputs.round }}-opus
+      phase: suggestions-${{ inputs.round }}-opus
+      snapshot: ${{ inputs.snapshot }}
 
   select:
     needs: [respond, opus]
@@ -120,9 +120,8 @@ jobs:
         id: select
         with:
           command: select
-          phase: ${{ inputs.phase }}
           round: ${{ inputs.round }}
-          source: ${{ inputs.phase }}-${{ inputs.round }}-proposed
+          source: suggestions-${{ inputs.round }}-proposed
           digest: ${{ needs.respond.outputs.digest }}
-          destination: ${{ inputs.phase }}-${{ inputs.round }}-selected
-          worker: ${{ needs.respond.outputs.work == 'true' && format('{0}-{1}-opus', inputs.phase, inputs.round) || '' }}
+          destination: suggestions-${{ inputs.round }}-selected
+          worker: ${{ needs.respond.outputs.work == 'true' && format('suggestions-{0}-opus', inputs.round) || '' }}

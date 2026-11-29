@@ -143,7 +143,7 @@ def settle(repo, *, ticket, run, now, plan=None, outcome=None):
     elif result is not None and not saved["publish"]:
         saved["paused"] = True
         audit.summary("Report-only audit stopped at a verified finding.")
-    elif result is not None and result["fix"] is not None and result.get("evaluation"):
+    elif result is not None and result["fix"] is not None and result.get("followup"):
         branch = f"{audit.FIX_PREFIX}{saved['pass']}-{key}"
         try:
             batch.publish_once(result, branch)

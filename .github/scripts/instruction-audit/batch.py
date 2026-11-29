@@ -17,7 +17,6 @@ PLAN = Path("audit-plan.json")
 PROMPTS = Path("audit-prompts")
 WORKERS = Path("audit-workers")
 FINDINGS = Path("audit-findings.json")
-FIXES = Path("audit-fixes.json")
 RESULTS = Path("audit-results.json")
 
 
@@ -91,9 +90,9 @@ def worker_results(plan, directory):
 
 
 def validate_fixes(plan, outcomes, directory):
-    prompts = {}
     if not plan["publish"]:
-        return prompts
+        return False
+    has_fix = False
     for item, outcome in zip(plan["work"], outcomes, strict=True):
         result = outcome["result"]
         if result is None or result["status"] != "finding":
@@ -108,7 +107,7 @@ def validate_fixes(plan, outcomes, directory):
                 if diff is not None:
                     outcome["result"] = fixed
                     outcome["diff"] = diff
-                    prompts[slot] = audit.review_prompt(diff, fixed["rule"])
+                    has_fix = True
             else:
                 outcome.update(status=status, result=None)
                 audit.summary(f"`{rule_label(item)}`: fixer {status}.")
@@ -118,27 +117,7 @@ def validate_fixes(plan, outcomes, directory):
             audit.summary(f"`{rule_label(item)}`: proposed patch not published: {error}.")
         except ValueError:
             audit.summary(f"`{rule_label(item)}`: invalid proposed fix.")
-    return prompts
-
-
-def collect_reviews(plan, outcomes, directory):
-    for item, outcome in zip(plan["work"], outcomes, strict=True):
-        result = outcome["result"]
-        if result is None or result["fix"] is None:
-            continue
-        try:
-            status, response = worker_response(directory, "review", item["slot"])
-            if status == "accepted":
-                reviewed = audit.attach_evaluation(result, response)
-                audit.pull_request_body(reviewed)
-                audit.summary(f"Independent evaluation:\n\n<pre>{html.escape(reviewed['evaluation'])}</pre>")
-                outcome["result"] = reviewed
-                continue
-        except ValueError:
-            status = "failed"
-        outcome.update(status=status, result=None)
-        outcome.pop("diff", None)
-        audit.summary(f"`{rule_label(item)}`: independent evaluation {status}; no PR opened for this rule.")
+    return has_fix
 
 
 def publish_once(result, branch):
@@ -192,14 +171,8 @@ def main(command):
         write_batch(FINDINGS, plan, outcomes)
     elif command == "validate":
         plan, outcomes = load_batch(FINDINGS)
-        prompts = validate_fixes(plan, outcomes, WORKERS)
-        write_tasks(Path("review-prompts"), prompts)
-        write_batch(FIXES, plan, outcomes)
-    elif command == "evaluate":
-        plan, outcomes = load_batch(FIXES)
-        collect_reviews(plan, outcomes, WORKERS)
+        audit.output("work", str(validate_fixes(plan, outcomes, WORKERS)).lower())
         write_batch(RESULTS, plan, outcomes)
-        audit.output("fix", str(any((outcome["result"] or {}).get("evaluation") for outcome in outcomes)).lower())
     else:
         raise ValueError("Unknown audit phase")
 

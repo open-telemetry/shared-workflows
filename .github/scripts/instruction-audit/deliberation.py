@@ -19,70 +19,54 @@ def encode_prompt(task, data):
     return f"{task.strip()}\n\nInput, encoded as data:\n{json.dumps(data, ensure_ascii=False)}\n"
 
 
-def validate_proposal(phase, value):
-    if phase == "suggestions":
-        audit.fields(value, "changes", "instruction", "reason")
-        for key in ("changes", "instruction"):
-            if value[key] is not None:
-                audit.validate_explanation(audit.text(value[key], audit.REASON_LIMIT))
-    else:
-        audit.fields(value, "replacement", "reason")
-        if value["replacement"] not in (None, ""):
-            audit.validate_explanation(audit.text(value["replacement"], RULE_LIMIT))
+def validate_proposal(value):
+    audit.fields(value, "changes", "replacement", "reason")
+    if value["changes"] is not None:
+        audit.validate_explanation(audit.text(value["changes"], audit.REASON_LIMIT))
+    if value["replacement"] not in (None, ""):
+        audit.validate_explanation(audit.text(value["replacement"], RULE_LIMIT))
     audit.validate_explanation(audit.text(value["reason"], audit.REASON_LIMIT))
     return value
 
 
-def negotiation_prompt(phase, result, outcome, round_number, *, proposal=None):
+def negotiation_prompt(result, outcome, round_number, *, proposal=None):
     state = outcome.get("dialogue", {})
-    if phase == "suggestions":
-        task = """
-Recommend changes that make the PR worth merging on its own merits and improve the selected
-instruction if the audit exposed a problem with it. Treat the independent evaluation as evidence,
-not a directive. Recommend no change in either area when there is no concrete improvement.
-Do not recommend security probes, vulnerability exploitation, or unrelated changes.
-Return a proposal with exactly "changes" (concrete edits to the PR diff or null), "instruction" (concrete
-guidance on revising this rule, or null), and "reason" (why). Each field is at most 4096 UTF-8 bytes.
-Do not include instruction wording changes in "changes".
+    task = f"""
+These changes were proposed after auditing the selected
+rule below. Review the staged changes (`git diff --cached`)
+and suggest any improvements, including to the rule itself.
+If you recommend no changes, say so.
+
+A proposal has exactly these keys:
+- "changes": code recommendations or null (max {audit.REASON_LIMIT} UTF-8 bytes).
+- "replacement": the exact replacement Markdown rule block
+  (max {RULE_LIMIT} UTF-8 bytes), "" to remove it, or null to keep it.
+- "reason": why (max {audit.REASON_LIMIT} UTF-8 bytes).
 """
-        data = {"diff": outcome["diff"], "evaluation": result["evaluation"], "selected_rule": result["rule"]}
-    else:
-        task = f"""
-Evaluate the exact wording of the updated instruction. Check that it is useful and auditable,
-and does not broaden its scope or remove necessary exceptions. Use the actual implementation
-and agreed or selected recommendations as context. Do not recommend further code changes here.
-Return a proposal with exactly "replacement" (the full replacement for the selected Markdown
-block, at most {RULE_LIMIT} UTF-8 bytes, null to keep the original, or "" to remove the block)
-and "reason" (at most 4096 UTF-8 bytes). Preserve the surrounding Markdown structure.
-"""
-        data = {"original_rule": result["rule"], "implemented_replacement": outcome["implementation"]["replacement"],
-                "implemented_code_diff": outcome["implementation"]["diff"], "recommendations": outcome["proposal"]}
-    data.update(round=round_number, previous_opus_proposal=state.get("opus"))
+    data = {"selected_rule": result["rule"], "round": round_number, "previous_opus_proposal": state.get("opus")}
     if proposal is None:
         turn = "Return the proposal directly as a JSON object. If Opus has responded, address its recommendation."
     else:
         data["gpt_proposal"] = proposal
         turn = """Respond to GPT's specific proposal. Agree only if you would implement it unchanged.
 Return exactly {"agree": true, "proposal": null} if you agree. Otherwise return
-{"agree": false, "proposal": {...}} with your complete alternative in the schema above.
-If this is round three, the workflow uses your alternative if you still disagree."""
+{"agree": false, "proposal": {...}} with your complete alternative in the schema above."""
     return encode_prompt(task + "\n" + turn, data)
 
 
-def select_response(phase, gpt, response, round_number):
+def select_response(gpt, response, round_number):
     audit.fields(response, "agree", "proposal")
     if response["agree"] is True and response["proposal"] is None:
         return "agreement", gpt
     if response["agree"] is not False:
         raise ValueError("Invalid Opus decision")
-    proposal = validate_proposal(phase, response["proposal"])
+    proposal = validate_proposal(response["proposal"])
     return ("opus" if round_number == MAX_ROUNDS else None), proposal
 
 
-def ready_for_discussion(phase, outcome):
+def ready_for_discussion(outcome):
     result = outcome["result"]
-    return (result is not None and result["evaluation"] is not None and phase not in outcome.get("decisions", {})
-            and (phase == "suggestions" or outcome.get("implementation", {}).get("replacement") is not None))
+    return result is not None and result["fix"] is not None and "suggestions" not in outcome.get("decisions", {})
 
 
 def response_for(item, outcome, phase):
@@ -102,119 +86,81 @@ def fail(item, outcome, message, *, status="failed"):
     outcome.update(result=None, status=status)
 
 
-def round_step(plan, outcomes, phase, number, step):
+def round_step(plan, outcomes, number, step):
     prompts = {}
     for item, outcome in zip(plan["work"], outcomes, strict=True):
-        if not ready_for_discussion(phase, outcome):
+        if not ready_for_discussion(outcome):
             continue
         slot = item["slot"]
         if step == "gpt":
-            prompts[slot] = negotiation_prompt(phase, outcome["result"], outcome, number)
+            prompts[slot] = negotiation_prompt(outcome["result"], outcome, number)
             continue
-        response = response_for(item, outcome, f"{phase}-{number}-{'gpt' if step == 'opus' else 'opus'}")
+        response = response_for(item, outcome, f"suggestions-{number}-{'gpt' if step == 'opus' else 'opus'}")
         if outcome["result"] is None:
             continue
         try:
             state = outcome.setdefault("dialogue", {})
             if step == "opus":
-                state["gpt"] = validate_proposal(phase, response)
-                prompts[slot] = negotiation_prompt(phase, outcome["result"], outcome, number, proposal=state["gpt"])
+                state["gpt"] = validate_proposal(response)
+                prompts[slot] = negotiation_prompt(outcome["result"], outcome, number, proposal=state["gpt"])
             else:
-                decision, proposal = select_response(phase, state.pop("gpt"), response, number)
+                decision, proposal = select_response(state.pop("gpt"), response, number)
                 if decision is None:
                     state["opus"] = proposal
                     continue
                 outcome.pop("dialogue")
-                outcome.setdefault("decisions", {})[phase] = decision
-                if phase == "suggestions":
-                    outcome["proposal"] = proposal
-                else:
-                    outcome["replacement"] = proposal["replacement"]
+                outcome["decisions"] = {"suggestions": decision}
+                outcome["proposal"] = proposal
                 label = "agreement" if decision == "agreement" else "Opus's final recommendation"
-                audit.summary(f"`{batch.rule_label(item)}`: {phase} selected after {number} round(s) by {label}."
+                audit.summary(f"`{batch.rule_label(item)}`: suggestions selected after {number} round(s) by {label}."
                               f"\n\n<pre>{html.escape(proposal['reason'])}</pre>")
         except ValueError:
-            fail(item, outcome, f"invalid {phase} proposal")
-    work = any(ready_for_discussion(phase, outcome) for outcome in outcomes)
+            fail(item, outcome, "invalid suggestions proposal")
+    work = any(ready_for_discussion(outcome) for outcome in outcomes)
     return prompts, work
 
 
 def implementation_tasks(plan, outcomes):
     prompts = {}
     for item, outcome in zip(plan["work"], outcomes, strict=True):
-        if not outcome["result"] or not outcome["result"]["evaluation"]:
+        if not outcome["result"] or not outcome["result"]["fix"]:
             continue
         proposal = outcome["proposal"]
-        if proposal["changes"] is None and proposal["instruction"] is None:
+        if proposal["changes"] is None:
             continue
         prompts[item["slot"]] = encode_prompt(f"""
-Implement the selected recommendations and nothing else. Stage the original fix with
-`git apply --index /tmp/gh-aw/agent/base.patch`, then record the baseline with `git write-tree`. For code edits,
-follow the repository's development guidance, format the changes, and run focused checks.
-Do not probe for security vulnerabilities or develop exploits. Do not edit the selected
-instruction file. Return the rule change separately so its exact wording can be reviewed.
-Return exactly these keys:
-- "patch": a Git unified diff from the recorded baseline tree to the final staged edits,
-  or null if no code edits were recommended. Stage new files too, and use no Markdown fences.
-- "replacement": the complete replacement for the selected Markdown rule block, with the
-  same list marker/indentation where applicable, or "" to remove it. Use null if no rule
-  edit was recommended.
-- "explanation": a plain-text phrase for what the follow-up commit does to the code, or null
-  if there are no code edits. Start with a verb, for example "narrows the fix to synchronous
-  tests". Do not add a subject, terminal punctuation, or rule changes. Use backticks for
-  identifiers but no other markup. Limit the phrase to {audit.FOLLOWUP_SUMMARY_LIMIT} UTF-8 bytes.
-- "reason": commands and their results, or the reason you could not implement the recommendations.
-The reason is limited to {audit.REASON_LIMIT} UTF-8 bytes.
-""", {"recommendations": proposal, "selected_rule": outcome["result"]["rule"]})
+Implement only the selected code recommendations.
+Apply the original fix with
+`git apply --index /tmp/gh-aw/agent/base.patch`
+and record its tree with `git write-tree`.
+Stage your code changes. Leave the instruction file untouched.
+The workflow applies the selected rule wording separately.
+
+Return JSON with exactly these keys:
+- patch: Raw Git diff from the recorded tree to the staged
+  changes.
+- explanation: A one-line verb phrase describing the code
+  change, without final punctuation. Max {audit.FOLLOWUP_SUMMARY_LIMIT} UTF-8 bytes.
+- reason: What you did or what blocked you.
+  Max {audit.REASON_LIMIT} UTF-8 bytes.
+If blocked, set patch and explanation to null.
+""", {"recommendations": proposal["changes"], "selected_rule": outcome["result"]["rule"],
+      "selected_replacement": proposal["replacement"]})
     return prompts
 
 
-def collect_implementation(plan, outcomes):
-    for item, outcome in zip(plan["work"], outcomes, strict=True):
-        result = outcome["result"]
-        if not result or not result["evaluation"]:
-            continue
-        outcome.pop("diff")
-        proposal = outcome["proposal"]
-        if proposal["changes"] is None and proposal["instruction"] is None:
-            continue
-        response = response_for(item, outcome, "implement")
-        if outcome["result"] is None:
-            continue
-        try:
-            outcome["implementation"] = validate_implementation(result, proposal, response)
-        except audit.GitHubAPIError:
-            raise
-        except ValueError as error:
-            fail(item, outcome, f"rejected follow-up implementation: {error}")
-
-
-def validate_implementation(result, proposal, response):
-    audit.fields(response, "patch", "replacement", "explanation", "reason")
+def validate_implementation(checkout, original_fix, rule_path, response):
+    audit.fields(response, "patch", "explanation", "reason")
     reason = audit.text(response["reason"], audit.REASON_LIMIT)
     audit.summary(f"Follow-up implementation:\n\n<pre>{html.escape(reason)}</pre>")
-    patch, replacement, explanation = (response[key] for key in ("patch", "replacement", "explanation"))
-    if ((patch is None) != (proposal["changes"] is None)
-            or (replacement is None) != (proposal["instruction"] is None)
-            or (explanation is None) != (patch is None)):
-        raise ValueError("Response did not implement the selected recommendations")
-    validate_proposal("wording", {"replacement": replacement, "reason": reason})
-    if replacement == result["rule"]["text"]:
-        raise ValueError("The proposed replacement leaves the rule unchanged")
-    changes, diff, empty = [], "", False
-    if patch is not None:
-        audit.validate_followup_summary(explanation)
-        with tempfile.TemporaryDirectory(prefix="instruction-audit-followup-", dir=os.environ["RUNNER_TEMP"]) as folder:
-            checkout = Path(folder)
-            _, _, tree, _ = audit.snapshot(result["repo"], checkout, result["sha"])
-            if tree != result["tree"]:
-                raise ValueError("Implementation snapshot does not match the audit plan")
-            original_fix = audit.tree_with_changes(checkout, tree, result["fix"])
-            changes, diff = audit.patch_changes(checkout, original_fix, patch)
-            if any(change["path"] == result["rule"]["path"] for change in changes):
-                raise ValueError("Code patch changes the selected instruction file")
-            empty = audit.tree_with_changes(checkout, original_fix, changes) == tree
-    return dict(changes=changes, diff=diff, replacement=replacement, explanation=explanation, empty=empty)
+    if response["patch"] is None:
+        raise ValueError("Response did not implement the selected code recommendations")
+    explanation = response["explanation"]
+    audit.validate_followup_summary(explanation)
+    changes, _ = audit.patch_changes(checkout, original_fix, response["patch"])
+    if any(change["path"] == rule_path for change in changes):
+        raise ValueError("Code patch changes the selected instruction file")
+    return changes, explanation
 
 
 def revised_document(anchor, line, document, replacement):
@@ -243,37 +189,50 @@ def revised_document(anchor, line, document, replacement):
     return updated
 
 
+def followup_changes(result, line, proposal, response):
+    replacement = proposal["replacement"]
+    has_code = proposal["changes"] is not None
+    changes, explanation = [], None
+    if not has_code and replacement is None:
+        return changes, explanation
+    rule = result["rule"]
+    with tempfile.TemporaryDirectory(prefix="instruction-audit-followup-", dir=os.environ["RUNNER_TEMP"]) as folder:
+        checkout = Path(folder)
+        _, _, tree, entries = audit.snapshot(result["repo"], checkout, result["sha"])
+        if tree != result["tree"]:
+            raise ValueError("Follow-up snapshot does not match the audit plan")
+        if has_code:
+            original_fix = audit.tree_with_changes(checkout, tree, result["fix"])
+            changes, explanation = validate_implementation(checkout, original_fix, rule["path"], response)
+            if replacement is None and audit.tree_with_changes(checkout, original_fix, changes) == tree:
+                raise ValueError("Follow-up leaves no change against the audited snapshot")
+        if replacement is not None:
+            path = rule["path"]
+            mode, oid = entries[path]
+            document = audit.read_blob(checkout, oid)
+            updated = revised_document(rule, line, document, replacement)
+            if updated == document:
+                raise ValueError("The selected replacement leaves the rule unchanged")
+            changes.append(dict(path=path, mode=mode, type="blob", content=updated))
+            note = "updates the rule" if replacement else "removes the rule"
+            explanation = f"{explanation} and {note}" if explanation else note
+    return changes, explanation
+
+
 def finalize_followups(plan, outcomes):
     for item, outcome in zip(plan["work"], outcomes, strict=True):
         result = outcome["result"]
-        if not result or not result["evaluation"]:
+        if not result or not result["fix"]:
             continue
-        implementation = outcome.get("implementation", {})
-        changes = implementation.get("changes", []).copy()
-        explanation = implementation.get("explanation")
         try:
             decisions = outcome.get("decisions", {})
-            if "suggestions" not in decisions or (
-                implementation.get("replacement") is not None and "wording" not in decisions
-            ):
+            if "suggestions" not in decisions:
                 raise ValueError("Missing negotiation decision")
-            replacement = outcome.get("replacement")
-            if replacement is not None:
-                with tempfile.TemporaryDirectory(prefix="instruction-audit-wording-", dir=os.environ["RUNNER_TEMP"]) as folder:
-                    checkout = Path(folder)
-                    _, _, tree, entries = audit.snapshot(result["repo"], checkout, result["sha"])
-                    if tree != result["tree"]:
-                        raise ValueError("Rule snapshot does not match the audit plan")
-                    path = result["rule"]["path"]
-                    mode, oid = entries[path]
-                    document = audit.read_blob(checkout, oid)
-                    updated = revised_document(result["rule"], item["line"], document, replacement)
-                    if updated != document:
-                        changes.append(dict(path=path, mode=mode, type="blob", content=updated))
-                        note = "updates the rule" if replacement else "removes the rule"
-                        explanation = f"{explanation} and {note}" if explanation else note
-            if implementation.get("empty") and len(changes) == len(implementation["changes"]):
-                raise ValueError("Follow-up leaves no change against the audited snapshot")
+            proposal = outcome["proposal"]
+            response = response_for(item, outcome, "implement") if proposal["changes"] is not None else None
+            if outcome["result"] is None:
+                continue
+            changes, explanation = followup_changes(result, item["line"], proposal, response)
             followup = dict(changes=changes, explanation=explanation, decisions=decisions)
             result = audit.validate_result(result | {"followup": followup})
             audit.pull_request_body(result)
@@ -288,15 +247,17 @@ def finalize_followups(plan, outcomes):
 def main(command):
     plan, outcomes = batch.load_batch(batch.RESULTS)
     if command in ("gpt", "opus", "select"):
-        phase = os.environ["AUDIT_PHASE"]
         number = int(os.environ["AUDIT_ROUND"])
-        if phase not in ("suggestions", "wording") or not 1 <= number <= MAX_ROUNDS:
-            raise ValueError("Invalid deliberation phase or round")
-        prompts, work = round_step(plan, outcomes, phase, number, command)
+        if not 1 <= number <= MAX_ROUNDS:
+            raise ValueError("Invalid deliberation round")
+        prompts, work = round_step(plan, outcomes, number, command)
         if command == "select":
             audit.output("work", str(work).lower())
         else:
             batch.write_tasks(TASKS, prompts)
+            for item, outcome in zip(plan["work"], outcomes, strict=True):
+                if (slot := item["slot"]) in prompts:
+                    (TASKS / f"{slot}.patch").write_bytes(outcome["diff"].encode())
     elif command == "implement":
         prompts = implementation_tasks(plan, outcomes)
         batch.write_tasks(TASKS, prompts)
@@ -304,9 +265,6 @@ def main(command):
             outcome = next(outcome for item, outcome in zip(plan["work"], outcomes, strict=True)
                            if item["slot"] == slot)
             (TASKS / f"{slot}.patch").write_bytes(outcome["diff"].encode())
-    elif command == "collect":
-        collect_implementation(plan, outcomes)
-        audit.output("work", str(any(ready_for_discussion("wording", outcome) for outcome in outcomes)).lower())
     elif command == "finish":
         finalize_followups(plan, outcomes)
     else:

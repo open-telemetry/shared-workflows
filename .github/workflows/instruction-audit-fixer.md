@@ -29,6 +29,6 @@ engine:
   model: gpt-6.1-sol
 ---
 
-Read `/tmp/gh-aw/agent/task.txt`. Fix the reported finding only. Follow the repository's normal development instructions for editing, formatting, building, and testing. Read any guides they reference for the affected paths.
-
-Write the requested JSON to `/tmp/gh-aw/agent/result.json`, then call the `noop` safe output. Do not use credentials or interact with GitHub.
+Follow the task in `/tmp/gh-aw/agent/task.txt`.
+Write the requested JSON to `/tmp/gh-aw/agent/result.json`, then call `noop`.
+Do not write to GitHub.

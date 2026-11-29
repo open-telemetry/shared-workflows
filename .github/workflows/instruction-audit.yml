@@ -189,77 +189,21 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: instruction-audit-fixes
-          path: audit-fixes.json
-          if-no-files-found: error
-          retention-days: 1
-      - if: steps.validate.outputs.work == 'true'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: instruction-audit-review-task
-          path: review-prompts/
-          if-no-files-found: error
-          retention-days: 1
-
-  review:
-    needs: validate
-    if: ${{ !cancelled() && needs.validate.result == 'success' && needs.validate.outputs.work == 'true' }}
-    permissions:
-      actions: read
-      contents: read
-      copilot-requests: write
-    uses: ./.github/workflows/instruction-audit-reviewer.lock.yml
-    with:
-      slot: '1'
-      phase: review
-
-  evaluate:
-    needs: [validate, review]
-    if: ${{ !cancelled() && needs.validate.result == 'success' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: read
-    outputs:
-      digest: ${{ steps.evaluate.outputs.digest }}
-      fix: ${{ steps.evaluate.outputs.fix }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: ${{ job.workflow_repository }}
-          ref: ${{ job.workflow_sha }}
-          persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: instruction-audit-fixes
-      - if: needs.validate.outputs.work == 'true'
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          pattern: instruction-audit-review-{status,accepted,result}-*
-          path: audit-workers
-      - name: Validate independent evaluations
-        id: evaluate
-        env:
-          RESULT_DIGEST: ${{ needs.validate.outputs.digest }}
-        run: python3 .github/scripts/instruction-audit/batch.py evaluate
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: instruction-audit-evaluated
           path: audit-results.json
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 1
 
   suggestions:
-    needs: evaluate
-    if: ${{ !cancelled() && needs.evaluate.result == 'success' && needs.evaluate.outputs.fix == 'true' }}
+    needs: [prepare, validate]
+    if: ${{ !cancelled() && needs.validate.result == 'success' && needs.validate.outputs.work == 'true' }}
     permissions:
       actions: read
       contents: read
       copilot-requests: write
     uses: ./.github/workflows/instruction-audit-dialogue.yml
     with:
-      phase: suggestions
-      source: evaluated
-      digest: ${{ needs.evaluate.outputs.digest }}
+      digest: ${{ needs.validate.outputs.digest }}
+      snapshot: ${{ needs.prepare.outputs.snapshot }}
 
   implementation_plan:
     needs: suggestions
@@ -301,51 +245,11 @@ jobs:
       slot: '1'
       phase: implement
 
-  implementation:
-    needs: [implementation_plan, implement]
-    if: ${{ !cancelled() && needs.implementation_plan.result == 'success' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    permissions:
-      contents: read
-    outputs:
-      digest: ${{ steps.implementation.outputs.digest }}
-      work: ${{ steps.implementation.outputs.work }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: ${{ job.workflow_repository }}
-          ref: ${{ job.workflow_sha }}
-          persist-credentials: false
-      - uses: ./.github/actions/instruction-audit-handoff
-        id: implementation
-        with:
-          command: collect
-          source: implementation-plan
-          digest: ${{ needs.implementation_plan.outputs.digest }}
-          destination: implemented
-          worker: ${{ needs.implementation_plan.outputs.work == 'true' && 'implement' || '' }}
-
-  wording:
-    needs: implementation
-    if: ${{ !cancelled() && needs.implementation.result == 'success' && needs.implementation.outputs.work == 'true' }}
-    permissions:
-      actions: read
-      contents: read
-      copilot-requests: write
-    uses: ./.github/workflows/instruction-audit-dialogue.yml
-    with:
-      phase: wording
-      source: implemented
-      digest: ${{ needs.implementation.outputs.digest }}
-
   complete:
-    needs: [evaluate, implementation, wording]
+    needs: [validate, implementation_plan, implement]
     if: >-
-      ${{ !cancelled() && needs.evaluate.result == 'success' &&
-          (needs.evaluate.outputs.fix != 'true' ||
-          (needs.implementation.result == 'success' &&
-           (needs.implementation.outputs.work != 'true' || needs.wording.outputs.digest != ''))) }}
+      ${{ !cancelled() && needs.validate.result == 'success' &&
+          (needs.validate.outputs.work != 'true' || needs.implementation_plan.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -362,9 +266,10 @@ jobs:
         id: complete
         with:
           command: finish
-          source: ${{ needs.wording.outputs.source || (needs.implementation.outputs.digest != '' && 'implemented' || 'evaluated') }}
-          digest: ${{ needs.wording.outputs.digest || needs.implementation.outputs.digest || needs.evaluate.outputs.digest }}
+          source: ${{ needs.validate.outputs.work == 'true' && 'implementation-plan' || 'fixes' }}
+          digest: ${{ needs.implementation_plan.outputs.digest || needs.validate.outputs.digest }}
           destination: final
+          worker: ${{ needs.implementation_plan.outputs.work == 'true' && 'implement' || '' }}
 
   publish:
     needs: [prepare, complete]

@@ -9,8 +9,6 @@ inputs:
     required: true
   destination:
     required: true
-  phase:
-    default: ''
   round:
     default: ''
   worker:
@@ -37,7 +35,6 @@ runs:
       shell: bash
       env:
         AUDIT_COMMAND: ${{ inputs.command }}
-        AUDIT_PHASE: ${{ inputs.phase }}
         AUDIT_ROUND: ${{ inputs.round }}
         RESULT_DIGEST: ${{ inputs.digest }}
         GH_TOKEN: ${{ github.token }}

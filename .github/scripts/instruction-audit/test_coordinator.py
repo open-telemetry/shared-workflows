@@ -14,7 +14,8 @@ NOW = 10_000
 CLEAN = {"status": "accepted", "result": {"status": "clean"}}
 FAILED = {"status": "failed", "result": None}
 FIX = {"status": "accepted", "result": {
-    "status": "finding", "fix": [{"content": "fix"}], "evaluation": "Independent assessment.",
+    "status": "finding", "fix": [{"content": "fix"}],
+    "followup": dict(changes=[], explanation=None, decisions={"suggestions": "agreement"}),
 }}
 
 
