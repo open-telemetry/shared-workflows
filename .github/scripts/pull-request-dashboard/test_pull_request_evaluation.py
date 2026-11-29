@@ -5,8 +5,10 @@ from datetime import datetime, timezone
 import unittest
 from unittest.mock import patch
 
+from dashboard import build_dashboard_update_for_pr
 from dashboard_contracts import (
     DashboardRoute,
+    DashboardState,
     EvaluationDraft,
     EvaluationFailure,
     EvaluationSuccess,
@@ -22,6 +24,7 @@ from classification_policy import (
     DiscussionKind,
 )
 from classification_test_support import FakeClassificationOperation
+from dashboard_state_update import accept_dashboard_update
 from dashboard_test_support import (
     actor,
     check_source,
@@ -45,7 +48,13 @@ from pull_request_evaluation import (
     _is_maintenance_bot_author,
     evaluate_pull_request,
 )
-from state import decode_stored_result, encode_stored_result, stored_result
+from state import (
+    decode_dashboard_state,
+    decode_stored_result,
+    encode_dashboard_state,
+    encode_stored_result,
+    stored_result,
+)
 
 
 def evaluation_config() -> PullRequestEvaluationConfig:
@@ -160,18 +169,20 @@ class PullRequestEvaluationContractTest(unittest.IsolatedAsyncioTestCase):
         )
         fresh = replace(original, database_id=2, url="https://example.test/comment/2")
         edited = replace(original, body="There are new conflicts. Please resolve them.")
-        previous = None
-        for mergeable, comments, action_urls in (
-            ("CONFLICTING", (original,), (original.url,)),
-            ("UNKNOWN", (original,), (original.url,)),
-            ("MERGEABLE", (original,), ()),
-            ("CONFLICTING", (original,), ()),
-            ("CONFLICTING", (original, fresh), (fresh.url,)),
-            ("CONFLICTING", (edited, fresh), (edited.url, fresh.url)),
+        state = DashboardState()
+        for mergeable, draft, comments, action_urls in (
+            ("CONFLICTING", False, (original,), (original.url,)),
+            ("UNKNOWN", False, (original,), (original.url,)),
+            ("MERGEABLE", False, (original,), ()),
+            ("CONFLICTING", False, (original,), ()),
+            ("CONFLICTING", True, (original,), ()),
+            ("CONFLICTING", False, (original,), ()),
+            ("CONFLICTING", False, (original, fresh), (fresh.url,)),
+            ("CONFLICTING", False, (edited, fresh), (edited.url, fresh.url)),
         ):
-            with self.subTest(mergeable=mergeable, action_urls=action_urls):
+            with self.subTest(mergeable=mergeable, draft=draft, action_urls=action_urls):
                 fetch_source.return_value = pull_request_source(
-                    pull_request=replace(pr, mergeable=mergeable),
+                    pull_request=replace(pr, mergeable=mergeable, is_draft=draft),
                     issue_comments=comments,
                     reviews=(review_source(state="APPROVED"),),
                 )
@@ -189,25 +200,31 @@ class PullRequestEvaluationContractTest(unittest.IsolatedAsyncioTestCase):
                     ),
                     (),
                 ))
-                result = await evaluate_pull_request(
-                    evaluation_config(),
-                    PullRequestEvaluationInput(7, previous),
-                    classifier,
+                update = await build_dashboard_update_for_pr(
+                    "owner/repo", "owner", "repo", {7}, {"reviewer"},
+                    7, "model", 1, [], state,
+                    classification_service=classifier,
                 )
 
-                assert isinstance(result, EvaluationSuccess)
-                previous = decode_stored_result(
-                    encode_stored_result(stored_result(result)),
+                state = decode_dashboard_state(
+                    encode_dashboard_state(accept_dashboard_update(update, state).dashboard_state),
                 )
+                self.assertEqual(draft, state.is_draft(7))
+                result = state.result_for(7)
+                if draft:
+                    self.assertIsNone(result)
+                    self.assertEqual([], classifier.requests)
+                    continue
+                assert result is not None
                 self.assertEqual(
-                    action_urls, previous.facts.author_action_top_level_feedback_urls,
+                    action_urls, result.facts.author_action_top_level_feedback_urls,
                 )
                 self.assertEqual(
                     DashboardRoute.AUTHOR if action_urls else DashboardRoute.MAINTAINER,
-                    previous.route,
+                    result.route,
                 )
                 self.assertEqual(
-                    "no" if mergeable == "MERGEABLE" else "yes", previous.facts.conflicts,
+                    "no" if mergeable == "MERGEABLE" else "yes", result.facts.conflicts,
                 )
 
     @patch("pull_request_evaluation.fetch_pull_request_source")

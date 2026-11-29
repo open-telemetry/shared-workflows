@@ -372,6 +372,7 @@ async def build_dashboard_update_for_pr(
         PullRequestEvaluationInput(
             pr_number=pr_number,
             previous_result=prepared_update.starting_result,
+            draft_conflict_clearances=prepared_update.starting_draft_conflict_clearances,
         ),
         classification_service,
     )

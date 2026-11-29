@@ -12,6 +12,9 @@ if TYPE_CHECKING:
     from classification_policy import ClassificationResult
 
 
+CONFLICT_CLEARED_REVISION = "conflict_cleared_revision"
+
+
 class DashboardRoute(str, Enum):
     MAINTAINER = "maintainer"
     APPROVER = "approver"
@@ -378,6 +381,9 @@ class DashboardState:
     initial_backfill_complete: bool = False
     results: tuple[StoredDashboardResult, ...] = ()
     draft_pr_numbers: frozenset[int] = frozenset()
+    draft_conflict_clearances: Mapping[int, Mapping[str, str]] = field(
+        default_factory=dict,
+    )
 
     def __post_init__(self) -> None:
         results = tuple(sorted(self.results, key=lambda result: result.pr_number))
@@ -394,8 +400,18 @@ class DashboardState:
             raise ValueError("dashboard state draft PR numbers must be positive integers")
         if draft_pr_numbers.intersection(numbers):
             raise ValueError("dashboard state cannot route a draft pull request")
+        if not draft_pr_numbers.issuperset(self.draft_conflict_clearances):
+            raise ValueError("draft conflict clearances require a tracked draft PR")
         object.__setattr__(self, "results", results)
         object.__setattr__(self, "draft_pr_numbers", draft_pr_numbers)
+        object.__setattr__(
+            self,
+            "draft_conflict_clearances",
+            MappingProxyType({
+                number: MappingProxyType(dict(revisions))
+                for number, revisions in self.draft_conflict_clearances.items()
+            }),
+        )
 
     @property
     def pr_numbers(self) -> frozenset[int]:
@@ -440,11 +456,27 @@ class DashboardState:
             self,
             results=retained + ((result,) if result is not None else ()),
             draft_pr_numbers=self.draft_pr_numbers - {pr_number},
+            draft_conflict_clearances={
+                number: revisions
+                for number, revisions in self.draft_conflict_clearances.items()
+                if number != pr_number
+            },
         )
 
     def with_draft(self, pr_number: int) -> DashboardState:
         if pr_number <= 0:
             raise ValueError("draft pull request number must be positive")
+        clearances = dict(self.draft_conflict_clearances)
+        if (previous := self.result_for(pr_number)) is not None:
+            revisions = {
+                feedback_id: revision
+                for feedback_id, entry in previous.top_level_history.items()
+                if isinstance(entry, Mapping)
+                and isinstance(revision := entry.get(CONFLICT_CLEARED_REVISION), str)
+                and revision
+            }
+            if revisions:
+                clearances[pr_number] = revisions
         return replace(
             self,
             results=tuple(
@@ -453,6 +485,7 @@ class DashboardState:
                 if result.pr_number != pr_number
             ),
             draft_pr_numbers=self.draft_pr_numbers | {pr_number},
+            draft_conflict_clearances=clearances,
         )
 
     def with_initial_backfill_complete(self) -> DashboardState:

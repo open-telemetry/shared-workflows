@@ -18,6 +18,7 @@ from classification_policy import (
     is_automation_command_comment,
     is_conflict_resolution_comment,
 )
+from dashboard_contracts import CONFLICT_CLEARED_REVISION
 from pull_request_activity import (
     is_substantive_activity,
     reviewer_actor_login,
@@ -421,8 +422,8 @@ def _partition_conflict_feedback(
                 f"{_top_level_feedback_timestamp(item)}\n{body}".encode("utf-8")
             ).hexdigest()
             entry = previous_history.get(discussion_id) or {}
-            if conflicts == "no" or entry.get("conflict_cleared_revision") == revision:
-                clearances[discussion_id] = {"conflict_cleared_revision": revision}
+            if conflicts == "no" or entry.get(CONFLICT_CLEARED_REVISION) == revision:
+                clearances[discussion_id] = {CONFLICT_CLEARED_REVISION: revision}
                 continue
         active.append(item)
     return active, clearances

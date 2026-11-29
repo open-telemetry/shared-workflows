@@ -655,7 +655,8 @@ the implementation understandable and operationally cheap.
 - Once GitHub confirms the PR has no merge conflicts, the dashboard retires
   recognized top-level conflict-resolution requests except formal requests
   for changes. It records which version of each comment was cleared. A later
-  conflict still blocks merging but does not reopen an unchanged request.
+  conflict still blocks merging but does not reopen an unchanged request,
+  even if the PR went through draft in between.
 - Each model call classifies up to ten uncached top-level feedback items
   independently, while retaining a separate cache entry for every item. A
   refresh processes at most 200 such items per PR. Exceeding that cap means the
