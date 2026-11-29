@@ -17,6 +17,13 @@ FIX_DIFF = ("diff --git a/example b/example\n--- a/example\n+++ b/example\n@@ -1
 
 @patch.dict(os.environ, {"GITHUB_REPOSITORY": REPO})
 class ReplayTest(unittest.TestCase):
+    def test_fresh_control_is_an_opt_in_on_a_replay_run_id(self):
+        self.assertEqual(replay.replay_input("42"), ("42", False))
+        self.assertEqual(replay.replay_input("42:opus-control"), ("42", True))
+        for value in (":opus-control", "42:opus-control:other"):
+            with self.assertRaises(ValueError):
+                replay.replay_input(value)
+
     @patch.dict(os.environ, {"GITHUB_WORKFLOW_REF": f"{REPO}/.github/workflows/audit.yml@refs/heads/pilot"})
     @patch.object(audit, "api")
     def test_replay_source_must_be_the_same_caller_and_cannot_publish_or_continue(self, api):
@@ -64,14 +71,16 @@ class ReplayTest(unittest.TestCase):
             self.assertListEqual(replay_outcomes, [outcome])
             self.assertFalse(replay_plan["publish"])
             self.assertNotIn("ticket", replay_plan)
+            self.assertNotIn("opus_control", replay_plan)
 
             outcome["diff"] = FIX_DIFF.replace("+new", "+different")
             with self.assertRaisesRegex(ValueError, "patch does not match"):
                 replay.prepare_replay(payload(), "42", checkout)
 
             rule_edit = dict(path=RULE["path"], mode="100644", type="blob", content="- Explain non-default timeouts.\n")
+            selected = audit.tree_with_changes(checkout, tree, [rule_edit])
             result["followup"] = dict(drop_fix=True, changes=[rule_edit], explanation="updates the rule",
-                                      decisions={"suggestions": "agreement"})
+                                      decisions={"suggestions": "agreement"}, tree=selected)
             final = replay.final_patch(replay_plan, dict(result=result, status="accepted"), checkout)
             self.assertNotIn(b"diff --git a/example", final)
             self.assertIn(b"+- Explain non-default timeouts.", final)

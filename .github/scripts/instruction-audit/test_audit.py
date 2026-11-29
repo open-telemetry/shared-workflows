@@ -372,7 +372,8 @@ class StateTest(unittest.TestCase):
             "title": "Document the ten-second timeout",
             "explanation": "The docs disagree with the default. Record the ten-second value in `README.md`.\n\n"
                            "Existing timeout settings still work.",
-            "followup": dict(changes=[], explanation=None, decisions={"suggestions": "agreement"}, drop_fix=False),
+            "followup": dict(changes=[], explanation=None, decisions={"suggestions": "agreement"},
+                             drop_fix=False, tree="c" * 40),
             "fix": [
                 {"path": "gradlew", "mode": "100755", "type": "blob", "content": "Ten seconds.\n"},
                 {"path": "README.md", "mode": "100644", "type": "blob", "content": "Timeout: ten seconds.\n"},
@@ -410,8 +411,8 @@ class StateTest(unittest.TestCase):
                          "Record the ten&#45;second value in `README.md`.\n\n"
                          "Existing timeout settings still work.\n\n"
                          "### Independent evaluation\n\n"
-                         "Separate AI reviewers assessed the original fix in the checkout, "
-                         "using the audit rule only as context. No changes recommended.")
+                         "Sol and Opus reviewed the fix and the instructions in the same checkout. "
+                         "The original patch is unchanged.")
         summary.assert_called_once_with(f"PR: https://github.com/{repo}/pull/123")
 
     @patch.dict(os.environ, {"GITHUB_RUN_ID": "42", "PR_TOKEN": "pull-token"})
@@ -424,7 +425,7 @@ class StateTest(unittest.TestCase):
                       rule={"path": ROOT, "text": "- Document the timeout."},
                       fix=[dict(path="example", mode="100644", type="blob", content="10\n")],
                       followup=dict(changes=[rule_edit], explanation="updates the rule",
-                                    decisions={"suggestions": "agreement"}, drop_fix=True))
+                                    decisions={"suggestions": "agreement"}, drop_fix=True, tree="c" * 40))
         api.side_effect = [[], {"sha": "c" * 40}, {"sha": "d" * 40}, {}]
         head = audit.create_branch(result, audit.FIX_PREFIX + "42")
         self.assertEqual([request.args[1] for request in api.call_args_list],
@@ -434,6 +435,15 @@ class StateTest(unittest.TestCase):
         body = audit.pull_request_body(result, followup_commit=head)
         self.assertIn("The review discarded the original patch.", body)
         self.assertNotIn("follow-up commit", body)
+
+    @patch.dict(os.environ, {"PR_TOKEN": "pull-token"})
+    @patch.object(audit, "api", side_effect=[[], {"sha": "c" * 40}])
+    def test_publication_stops_before_creating_a_branch_for_a_different_tree(self, api):
+        result = dict(repo="open-telemetry/example", tree="a" * 40, fix=[{"path": "example"}],
+                      followup=dict(changes=[], drop_fix=False, tree="d" * 40))
+        with self.assertRaisesRegex(ValueError, "does not match the reviewed tree"):
+            audit.create_branch(result, audit.FIX_PREFIX + "42")
+        self.assertEqual(api.call_count, 2)
 
     @patch.dict(os.environ, {"PR_TOKEN": "pull-token"})
     @patch.object(audit, "pull_request_body", return_value="Fix the finding.")

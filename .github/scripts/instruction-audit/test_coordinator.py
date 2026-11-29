@@ -15,7 +15,8 @@ CLEAN = {"status": "accepted", "result": {"status": "clean"}}
 FAILED = {"status": "failed", "result": None}
 FIX = {"status": "accepted", "result": {
     "status": "finding", "fix": [{"content": "fix"}],
-    "followup": dict(changes=[], explanation=None, decisions={"suggestions": "agreement"}, drop_fix=False),
+    "followup": dict(changes=[], explanation=None, decisions={"suggestions": "agreement"},
+                     drop_fix=False, tree="d" * 40),
 }}
 
 

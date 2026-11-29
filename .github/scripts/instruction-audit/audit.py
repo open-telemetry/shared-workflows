@@ -345,7 +345,8 @@ def validate_result(result):
         raise ValueError("Only a fix can supply a PR title or explanation")
     if "followup" in result:
         followup = result["followup"]
-        fields(followup, "changes", "explanation", "decisions", "drop_fix")
+        fields(followup, "changes", "explanation", "decisions", "drop_fix", "tree")
+        text(followup["tree"], 40, SHA)
         if not fix or not isinstance(followup["changes"], list):
             raise ValueError("A follow-up requires a fix")
         if followup["changes"]:
@@ -355,12 +356,10 @@ def validate_result(result):
             raise ValueError("A follow-up explanation requires changes")
         if type(followup["drop_fix"]) is not bool:
             raise ValueError("The original fix decision must be a boolean")
-        if followup["drop_fix"] and (
-            len(followup["changes"]) != 1
-            or followup["changes"][0]["path"] != result["rule"]["path"]
-            or "content" not in followup["changes"][0]
-        ):
-            raise ValueError("Only a rule edit may be published after discarding the fix")
+        if followup["drop_fix"] and (not followup["changes"] or any(
+            not INSTRUCTIONS.fullmatch(change["path"]) for change in followup["changes"]
+        )):
+            raise ValueError("Only instruction changes may be published after discarding the fix")
         fields(followup["decisions"], "suggestions")
         if followup["decisions"]["suggestions"] not in ("agreement", "opus"):
             raise ValueError("Invalid negotiation decision")
@@ -476,19 +475,24 @@ def create_branch(result, branch):
         "base_tree": result["tree"],
         "tree": followup["changes"] if rule_only else result["fix"],
     })
+    tree_sha = text(tree["sha"], 40, SHA)
+    if followup and (rule_only or not followup["changes"]) and tree_sha != followup["tree"]:
+        raise ValueError("GitHub tree does not match the reviewed tree")
     commit = api(repo, "/git/commits", method="POST", body={
         "message": result["title"] if rule_only else fix_commit_message(result),
-        "tree": text(tree["sha"], 40, SHA),
+        "tree": tree_sha,
         "parents": [result["sha"]],
     })
     if not rule_only and followup and followup["changes"]:
         final_tree = api(repo, "/git/trees", method="POST", body={
-            "base_tree": text(tree["sha"], 40, SHA),
+            "base_tree": tree_sha,
             "tree": followup["changes"],
         })
+        if text(final_tree["sha"], 40, SHA) != followup["tree"]:
+            raise ValueError("GitHub tree does not match the reviewed tree")
         commit = api(repo, "/git/commits", method="POST", body={
             "message": "Apply instruction audit evaluation follow-up",
-            "tree": text(final_tree["sha"], 40, SHA),
+            "tree": followup["tree"],
             "parents": [text(commit["sha"], 40, SHA)],
         })
     head = text(commit["sha"], 40, SHA)
@@ -604,14 +608,14 @@ def pull_request_body(result, *, followup_commit=None):
     rule_url = f"https://github.com/{repo}/blob/{result['sha']}/{quote(result['rule']['path'])}"
     followup = result.get("followup")
     rule_only = followup is not None and followup["drop_fix"]
-    intro = ("This PR changes only the rule reviewed by an" if rule_only else "This PR fixes a finding from an")
+    intro = ("This PR updates repository instructions following an" if rule_only else "This PR fixes a finding from an")
     body = (f"{intro} [instruction audit run]({run_url}) "
             f"that checked the following [repository rule]({rule_url}):\n\n"
             f"{rule_quote(result['rule']['text'])}\n\n"
             f"### Explanation\n\n{explanation_markdown(result['explanation'])}")
     if followup is not None:
         body += ("\n\n### Independent evaluation\n\n"
-                 "Separate AI reviewers assessed the original fix in the checkout, using the audit rule only as context.")
+                 "Sol and Opus reviewed the fix and the instructions in the same checkout.")
         opus_decided = followup["decisions"]["suggestions"] == "opus"
         if rule_only:
             body += " The review discarded the original patch."
@@ -622,9 +626,9 @@ def pull_request_body(result, *, followup_commit=None):
                 label = f"[{label}](https://github.com/{repo}/commit/{sha})"
             body += f" The {label} {inline_markdown(followup['explanation'])}."
         else:
-            body += " Opus recommended no changes." if opus_decided else " No changes recommended."
-        if opus_decided and followup["changes"]:
-            body += " Where the models disagreed, the workflow used Opus's final recommendation."
+            body += " The original patch is unchanged."
+        if opus_decided:
+            body += " The workflow used Opus's final staged diff after three rounds without agreement."
     if len(body) > 65_536:
         raise ValueError("The complete rule and explanation exceed GitHub's PR description limit")
     return body

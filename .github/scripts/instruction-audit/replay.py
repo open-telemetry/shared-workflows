@@ -9,6 +9,13 @@ import batch
 from rules import blocks
 
 
+def replay_input(value):
+    run, separator, extra = value.partition(":")
+    if separator and extra != "opus-control":
+        raise ValueError("Invalid replay option")
+    return audit.text(run, 20, audit.RUN_ID), bool(separator)
+
+
 def verify_source(run, *, publish, continuation):
     if publish or continuation:
         raise ValueError("A replay cannot publish or continue an audit pass")
@@ -24,7 +31,7 @@ def verify_source(run, *, publish, continuation):
         raise ValueError("Replay source must be a successful first attempt of this caller workflow and branch")
 
 
-def prepare_replay(data, run, checkout):
+def prepare_replay(data, run, checkout, *, opus_control=False):
     plan, outcomes = batch.decode_batch(data)
     item, = plan["work"]
     outcome, = outcomes
@@ -55,7 +62,10 @@ def prepare_replay(data, run, checkout):
     audit.summary(f"Replaying the validated patch for `{batch.rule_label(item)}` from "
                   f"[run {run}](https://github.com/{repo}/actions/runs/{run}) at `{sha}`. "
                   f"Staged patch SHA-256: `{digest}`. This run does not publish or update audit state.")
-    return dict(repo=repo, publish=False, snapshot=snapshot, work=[item], replay_run=run), outcomes
+    replay_plan = dict(repo=repo, publish=False, snapshot=snapshot, work=[item], replay_run=run)
+    if opus_control:
+        replay_plan["opus_control"] = True
+    return replay_plan, outcomes
 
 
 def final_patch(plan, outcome, checkout):
@@ -74,6 +84,8 @@ def final_patch(plan, outcome, checkout):
     followup = result["followup"]
     start = tree if followup["drop_fix"] else audit.tree_with_changes(checkout, tree, result["fix"])
     end = audit.tree_with_changes(checkout, start, followup["changes"]) if followup["changes"] else start
+    if end != followup["tree"]:
+        raise ValueError("Replay output does not match the reviewed tree")
     diff = audit.git(checkout, "diff-tree", "--no-commit-id", "-r", "-p", "--text", "--no-renames",
                      "--no-color", "--no-ext-diff", "--no-textconv", tree, end)
     if not diff:
@@ -84,16 +96,18 @@ def final_patch(plan, outcome, checkout):
 
 def main(command):
     if command == "verify":
-        run = os.environ["AUDIT_REPLAY_RUN"]
+        run, control = replay_input(os.environ["AUDIT_REPLAY_RUN"])
         verify_source(run, publish=os.environ["AUDIT_PUBLISH"] == "true", continuation=os.environ["AUDIT_CONTINUATION"])
         audit.output("run", run)
+        audit.output("opus_control", str(control).lower())
         return
     with tempfile.TemporaryDirectory(prefix="instruction-audit-replay-", dir=os.environ["RUNNER_TEMP"]) as folder:
         checkout = Path(folder)
         if command == "prepare":
             source = Path(os.environ["RUNNER_TEMP"]) / "instruction-audit-replay" / batch.RESULTS
             run = audit.text(os.environ["AUDIT_REPLAY_RUN"], 20, audit.RUN_ID)
-            plan, outcomes = prepare_replay(batch.read_batch(source), run, checkout)
+            plan, outcomes = prepare_replay(batch.read_batch(source), run, checkout,
+                                            opus_control=os.environ["AUDIT_REPLAY_OPUS_CONTROL"] == "true")
             batch.write_batch(batch.RESULTS, plan, outcomes)
             audit.output("snapshot", plan["snapshot"]["sha"])
             audit.output("work", "true")

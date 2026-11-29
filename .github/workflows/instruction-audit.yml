@@ -214,6 +214,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RESULT_DIGEST: ${{ needs.audit.outputs.digest }}
           AUDIT_REPLAY_RUN: ${{ steps.replay_source.outputs.run }}
+          AUDIT_REPLAY_OPUS_CONTROL: ${{ steps.replay_source.outputs.opus_control }}
         run: |
           if [[ -n "$AUDIT_REPLAY_RUN" ]]; then
             python3 .github/scripts/instruction-audit/replay.py prepare
@@ -226,64 +227,35 @@ jobs:
           path: audit-results.json
           if-no-files-found: error
           retention-days: 1
+      - if: steps.validate.outputs.work == 'true'
+        name: Prepare review context
+        env:
+          RESULT_DIGEST: ${{ steps.validate.outputs.digest }}
+        run: python3 .github/scripts/instruction-audit/review.py prepare
+      - if: steps.validate.outputs.work == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: instruction-audit-review-task
+          path: review-tasks/
+          if-no-files-found: error
+          retention-days: 1
 
-  suggestions:
+  review:
     needs: validate
     if: ${{ !cancelled() && needs.validate.result == 'success' && needs.validate.outputs.work == 'true' }}
     permissions:
       actions: read
       contents: read
       copilot-requests: write
-    uses: ./.github/workflows/instruction-audit-dialogue.yml
-    with:
-      digest: ${{ needs.validate.outputs.digest }}
-      snapshot: ${{ needs.validate.outputs.snapshot }}
-
-  implementation_plan:
-    needs: suggestions
-    if: ${{ !cancelled() && needs.suggestions.outputs.digest != '' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: read
-    outputs:
-      digest: ${{ steps.plan.outputs.digest }}
-      work: ${{ steps.plan.outputs.work }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: ${{ job.workflow_repository }}
-          ref: ${{ job.workflow_sha }}
-          persist-credentials: false
-      - uses: ./.github/actions/instruction-audit-handoff
-        id: plan
-        with:
-          command: implement
-          source: ${{ needs.suggestions.outputs.source }}
-          digest: ${{ needs.suggestions.outputs.digest }}
-          destination: implementation-plan
-          tasks: implement
-
-  implement:
-    needs: [validate, implementation_plan]
-    if: >-
-      ${{ !cancelled() && needs.implementation_plan.result == 'success' &&
-          needs.implementation_plan.outputs.work == 'true' }}
-    permissions:
-      actions: read
-      contents: read
-      copilot-requests: write
-    uses: ./.github/workflows/instruction-audit-implementer.lock.yml
+    uses: ./.github/workflows/instruction-audit-reviewer.lock.yml
     with:
       snapshot: ${{ needs.validate.outputs.snapshot }}
       slot: '1'
-      phase: implement
+      phase: review
 
   complete:
-    needs: [validate, implementation_plan, implement]
-    if: >-
-      ${{ !cancelled() && needs.validate.result == 'success' &&
-          (needs.validate.outputs.work != 'true' || needs.implementation_plan.result == 'success') }}
+    needs: [validate, review]
+    if: ${{ !cancelled() && needs.validate.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -296,14 +268,26 @@ jobs:
           repository: ${{ job.workflow_repository }}
           ref: ${{ job.workflow_sha }}
           persist-credentials: false
-      - uses: ./.github/actions/instruction-audit-handoff
-        id: complete
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          command: finish
-          source: ${{ needs.validate.outputs.work == 'true' && 'implementation-plan' || 'fixes' }}
-          digest: ${{ needs.implementation_plan.outputs.digest || needs.validate.outputs.digest }}
-          destination: final
-          worker: ${{ needs.implementation_plan.outputs.work == 'true' && 'implement' || '' }}
+          name: instruction-audit-fixes
+      - if: needs.validate.outputs.work == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: instruction-audit-review-{status,accepted,result}-*
+          path: audit-workers
+      - name: Validate the selected review patch
+        id: complete
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESULT_DIGEST: ${{ needs.validate.outputs.digest }}
+        run: python3 .github/scripts/instruction-audit/review.py complete
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: instruction-audit-final
+          path: audit-results.json
+          if-no-files-found: error
+          retention-days: 7
       - if: inputs.replay_run != ''
         name: Write the final replay patch against the original snapshot
         id: replay
