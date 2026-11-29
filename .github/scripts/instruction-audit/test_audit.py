@@ -274,8 +274,8 @@ class BatchTest(unittest.TestCase):
     @patch.dict(os.environ, {"GITHUB_RUN_ID": "42", "RUNNER_TEMP": tempfile.gettempdir()})
     @patch.object(audit, "validate_fix")
     @patch.object(batch, "worker_response")
-    def test_only_findings_reach_fixer_and_only_validated_diff_reaches_reviewer(self, worker, validate_fix, _summary):
-        rule = {"path": ROOT, "text": "Private audit criterion."}
+    def test_only_findings_reach_fixer_and_reviewer_gets_diff_and_selected_rule(self, worker, validate_fix, _summary):
+        rule = {"path": ROOT, "text": "Use the same timeout convention in examples."}
         clean_rule = {"path": ROOT, "text": "An unrelated rule."}
         plan = dict(publish=True, snapshot=dict(repo=audit.target(), base="main", sha="a" * 40, tree="b" * 40),
                     work=[{"slot": "1", "rule": rule, "line": 1}, {"slot": "2", "rule": clean_rule, "line": 2}])
@@ -285,7 +285,7 @@ class BatchTest(unittest.TestCase):
         ]
         outcomes, fix_prompts = batch.worker_results(plan, Path("artifacts"))
         self.assertEqual(list(fix_prompts), ["1"])
-        self.assertIn("Private audit criterion.", fix_prompts["1"])
+        self.assertIn(rule["text"], fix_prompts["1"])
         self.assertIn("Audit-only evidence.", fix_prompts["1"])
         fixed = outcomes[0]["result"] | {
             "fix": [{"path": "example", "mode": "100644", "type": "blob", "content": "after\n"}],
@@ -296,7 +296,8 @@ class BatchTest(unittest.TestCase):
         review_prompts = batch.validate_fixes(plan, outcomes, Path("artifacts"))
         self.assertEqual(list(review_prompts), ["1"])
         self.assertIn("diff --git a/example b/example", review_prompts["1"])
-        for context in ("Private audit criterion.", "Audit-only evidence.", "Fixer-only rationale.", "Fix the example"):
+        self.assertIn(rule["text"], review_prompts["1"])
+        for context in (clean_rule["text"], "Audit-only evidence.", "Fixer-only rationale.", "Fix the example"):
             self.assertNotIn(context, review_prompts["1"])
         worker.side_effect = [("accepted", {"evaluation": "Independent assessment."})]
         batch.collect_reviews(plan, outcomes, Path("artifacts"))

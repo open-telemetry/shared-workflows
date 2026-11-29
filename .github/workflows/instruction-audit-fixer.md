@@ -20,32 +20,13 @@ concurrency:
   job-discriminator: ${{ inputs.slot }}
 imports:
   - shared/instruction-audit-worker.md
+  - shared/instruction-audit-development.md
 permissions:
   contents: read
   copilot-requests: write
 engine:
   id: copilot
   model: gpt-6.1-sol
-checkout:
-  ref: ${{ inputs.snapshot }}
-  pull-request: false
-network:
-  allowed:
-    - defaults
-    - github
-    - bazel
-    - dart
-    - dotnet
-    - elixir
-    - go
-    - java
-    - kotlin
-    - node
-    - php
-    - python
-    - rust
-    - swift
-    - https://opentelemetry.io
 ---
 
 Read `/tmp/gh-aw/agent/task.txt`. Fix the reported finding only. Follow the repository's normal development instructions for editing, formatting, building, and testing. Read any guides they reference for the affected paths.

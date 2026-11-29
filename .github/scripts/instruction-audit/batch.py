@@ -13,6 +13,7 @@ from rules import INSTRUCTIONS, remaining_rules
 
 
 MAX_WORKERS = 4
+MAX_BATCH_BYTES = (2 * MAX_WORKERS + 1) * audit.RESULT_LIMIT
 PLAN = Path("audit-plan.json")
 PROMPTS = Path("audit-prompts")
 WORKERS = Path("audit-workers")
@@ -118,7 +119,8 @@ def validate_fixes(plan, outcomes, directory):
                     fixed, diff = audit.validate_fix(result, response, Path(folder))
                 if diff is not None:
                     outcome["result"] = fixed
-                    prompts[slot] = audit.review_prompt(diff)
+                    outcome["diff"] = diff
+                    prompts[slot] = audit.review_prompt(diff, fixed["rule"])
             else:
                 outcome.update(status=status, result=None)
                 audit.summary(f"`{rule_label(item)}`: fixer {status}.")
@@ -146,6 +148,7 @@ def collect_reviews(plan, outcomes, directory):
         except ValueError:
             status = "failed"
         outcome.update(status=status, result=None)
+        outcome.pop("diff", None)
         audit.summary(f"`{rule_label(item)}`: independent evaluation {status}; no PR opened for this rule.")
 
 
@@ -232,14 +235,14 @@ def write_tasks(directory, prompts):
 
 def write_batch(path, plan, outcomes):
     data = json.dumps({"plan": plan, "outcomes": outcomes}, ensure_ascii=False).encode()
-    if len(data) > (MAX_WORKERS + 1) * audit.RESULT_LIMIT:
+    if len(data) > MAX_BATCH_BYTES:
         raise ValueError("Batch artifact exceeds the size limit")
     path.write_bytes(data)
     audit.output("digest", hashlib.sha256(data).hexdigest())
 
 
 def load_batch(path):
-    if path.is_symlink() or path.stat().st_size > (MAX_WORKERS + 1) * audit.RESULT_LIMIT:
+    if path.is_symlink() or path.stat().st_size > MAX_BATCH_BYTES:
         raise ValueError("Invalid batch artifact")
     data = path.read_bytes()
     if hashlib.sha256(data).hexdigest() != os.environ["RESULT_DIGEST"]:

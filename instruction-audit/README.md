@@ -51,7 +51,11 @@ The audit asks Copilot to search the selected rule's applicable scope, keep look
 
 The auditor does not load the repository's agent instructions automatically. In publish mode, a separate Copilot invocation receives each finding and follows the repository's development instructions for the fix, including formatting and focused builds and tests. The run summary records the commands, results, blockers, and any verified violations the fix leaves open.
 
-A separate job applies each proposed patch to the audited snapshot for validation. A GPT-6.1 Sol reviewer at max reasoning receives the resulting diff without the rule, the audit finding, or the fixer's explanation. It assesses whether the change is worth making on its own merits. The publisher requires an evaluation, but the evaluation is not an approval gate.
+A separate job applies each proposed patch to the audited snapshot for validation. A GPT-6.1 Sol reviewer at max reasoning receives the resulting diff and the selected rule, but not the audit finding or the fixer's explanation. The rule explains why the change was proposed; the reviewer judges whether the change is useful regardless of compliance. The publisher requires an evaluation, but the evaluation is not an approval gate.
+
+After the evaluation, GPT-6.1 Sol Max proposes improvements to the PR and the selected rule. It negotiates those recommendations with Opus 5.5 High. GPT-6.1 Sol High implements the selected recommendations against the original fix. If the implementation changes the rule, GPT-6.1 Sol Max and Opus 5.5 High review the exact wording in a second negotiation. Each negotiation stops at agreement or after three rounds. If they still disagree, the workflow uses Opus's final recommendation. An unavailable worker pauses the pass; an invalid follow-up is not published.
+
+The workflow validates the implementation against the original fix and applies any final wording only to the selected Markdown block. When there are changes, the publisher adds them in a follow-up commit on the same PR. The PR notes when it uses an Opus recommendation without agreement. The independent evaluation remains at the end and is labeled as an assessment of the original fix.
 
 GitHub Agentic Workflows runs Copilot in the firewall with shell access. Network access includes `defaults`, `github`, `opentelemetry.io`, and the ecosystem bundles for OpenTelemetry projects: `bazel` for C++, `dart`, `dotnet`, `elixir`, `go`, `java`, `kotlin`, `node`, `php`, `python`, `ruby`, `rust`, and `swift`.
 
@@ -63,4 +67,4 @@ Copilot cannot access the checkout or publication credentials. The prepare job u
 
 The Java instrumentation pilot temporarily allows 15 open audit PRs instead of five. Approval status does not affect the count.
 
-After editing the worker Markdown or its shared import, run `gh aw compile instruction-audit-worker instruction-audit-fixer instruction-audit-reviewer` with GHAW v1.2.2 and commit the generated lockfiles.
+After editing the worker Markdown or its shared imports, run `gh aw compile instruction-audit-worker instruction-audit-fixer instruction-audit-reviewer instruction-audit-opus instruction-audit-implementer` with GHAW v1.2.2 and commit the generated lockfiles.

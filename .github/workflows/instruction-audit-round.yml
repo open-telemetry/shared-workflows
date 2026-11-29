@@ -1,0 +1,140 @@
+name: Instruction audit negotiation round
+on:
+  workflow_call:
+    inputs:
+      phase:
+        type: string
+        required: true
+      round:
+        type: number
+        required: true
+      source:
+        type: string
+        required: true
+      digest:
+        type: string
+        required: true
+    outputs:
+      digest:
+        value: ${{ jobs.select.outputs.digest }}
+      work:
+        value: ${{ jobs.select.outputs.work }}
+
+permissions: {}
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      digest: ${{ steps.prepare.outputs.digest }}
+      work: ${{ steps.prepare.outputs.work }}
+      slots: ${{ steps.prepare.outputs.slots }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          persist-credentials: false
+      - uses: ./.github/actions/instruction-audit-handoff
+        id: prepare
+        with:
+          command: gpt
+          phase: ${{ inputs.phase }}
+          round: ${{ inputs.round }}
+          source: ${{ inputs.source }}
+          digest: ${{ inputs.digest }}
+          destination: ${{ inputs.phase }}-${{ inputs.round }}-prepared
+          tasks: ${{ inputs.phase }}-${{ inputs.round }}-gpt
+
+  gpt:
+    needs: prepare
+    if: needs.prepare.outputs.work == 'true'
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        slot: ${{ fromJSON(needs.prepare.outputs.slots) }}
+    permissions:
+      actions: read
+      contents: read
+      copilot-requests: write
+    uses: ./.github/workflows/instruction-audit-reviewer.lock.yml
+    with:
+      slot: ${{ matrix.slot }}
+      phase: ${{ inputs.phase }}-${{ inputs.round }}-gpt
+
+  respond:
+    needs: [prepare, gpt]
+    if: ${{ !cancelled() && needs.prepare.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      digest: ${{ steps.respond.outputs.digest }}
+      work: ${{ steps.respond.outputs.work }}
+      slots: ${{ steps.respond.outputs.slots }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          persist-credentials: false
+      - uses: ./.github/actions/instruction-audit-handoff
+        id: respond
+        with:
+          command: opus
+          phase: ${{ inputs.phase }}
+          round: ${{ inputs.round }}
+          source: ${{ inputs.phase }}-${{ inputs.round }}-prepared
+          digest: ${{ needs.prepare.outputs.digest }}
+          destination: ${{ inputs.phase }}-${{ inputs.round }}-proposed
+          worker: ${{ needs.prepare.outputs.work == 'true' && format('{0}-{1}-gpt', inputs.phase, inputs.round) || '' }}
+          tasks: ${{ inputs.phase }}-${{ inputs.round }}-opus
+
+  opus:
+    needs: respond
+    if: ${{ !cancelled() && needs.respond.result == 'success' && needs.respond.outputs.work == 'true' }}
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        slot: ${{ fromJSON(needs.respond.outputs.slots) }}
+    permissions:
+      actions: read
+      contents: read
+      copilot-requests: write
+    uses: ./.github/workflows/instruction-audit-opus.lock.yml
+    with:
+      slot: ${{ matrix.slot }}
+      phase: ${{ inputs.phase }}-${{ inputs.round }}-opus
+
+  select:
+    needs: [respond, opus]
+    if: ${{ !cancelled() && needs.respond.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      digest: ${{ steps.select.outputs.digest }}
+      work: ${{ steps.select.outputs.work }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          persist-credentials: false
+      - uses: ./.github/actions/instruction-audit-handoff
+        id: select
+        with:
+          command: select
+          phase: ${{ inputs.phase }}
+          round: ${{ inputs.round }}
+          source: ${{ inputs.phase }}-${{ inputs.round }}-proposed
+          digest: ${{ needs.respond.outputs.digest }}
+          destination: ${{ inputs.phase }}-${{ inputs.round }}-selected
+          worker: ${{ needs.respond.outputs.work == 'true' && format('{0}-{1}-opus', inputs.phase, inputs.round) || '' }}

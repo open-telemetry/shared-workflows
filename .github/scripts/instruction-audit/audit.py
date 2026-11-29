@@ -256,6 +256,22 @@ def patch_changes(checkout, sha, patch):
     return changes, review_diff
 
 
+def tree_with_changes(checkout, base_tree, changes):
+    with tempfile.TemporaryDirectory(prefix="instruction-audit-index-") as folder:
+        index = Path(folder) / "index"
+        git(checkout, "read-tree", base_tree, index=index)
+        records = []
+        for change in changes:
+            path = change["path"].encode()
+            if "sha" in change:
+                records.append(b"0 " + b"0" * 40 + b"\t" + path + b"\0")
+            else:
+                oid = git(checkout, "hash-object", "-w", "--stdin", data=change["content"].encode()).strip()
+                records.append(change["mode"].encode() + b" " + oid + b"\t" + path + b"\0")
+        git(checkout, "update-index", "-z", "--index-info", index=index, data=b"".join(records))
+        return git(checkout, "write-tree", index=index).decode().strip()
+
+
 def validate_title(value):
     if (not isinstance(value, str) or not value or value != value.strip() or not value.isprintable()
             or len(value.encode()) > TITLE_LIMIT
@@ -270,8 +286,9 @@ def validate_explanation(value):
 
 
 def validate_result(result):
+    optional_fields = ("followup",) if "followup" in result else ()
     fields(result, "repo", "base", "sha", "tree", "rule", "status", "reason", "fix", "title", "explanation",
-           "evaluation")
+           "evaluation", *optional_fields)
     if result["repo"] != target():
         raise ValueError("Result is for a different repository")
     text(result["base"], 180, REF)
@@ -292,6 +309,20 @@ def validate_result(result):
             validate_explanation(text(result["evaluation"], EVALUATION_LIMIT))
     elif any(result[key] is not None for key in ("title", "explanation", "evaluation")):
         raise ValueError("Only a fix can supply a PR title or explanation")
+    if "followup" in result:
+        followup = result["followup"]
+        fields(followup, "changes", "explanation", "decisions")
+        if not result["evaluation"] or not isinstance(followup["changes"], list):
+            raise ValueError("A follow-up requires an evaluated fix")
+        if followup["changes"]:
+            validate_changes(followup["changes"])
+            validate_explanation(text(followup["explanation"], REASON_LIMIT))
+        elif followup["explanation"] is not None:
+            raise ValueError("A follow-up explanation requires changes")
+        if (not isinstance(followup["decisions"], dict)
+                or set(followup["decisions"]) - {"suggestions", "wording"}
+                or any(decision not in ("agreement", "opus") for decision in followup["decisions"].values())):
+            raise ValueError("Invalid negotiation decisions")
     return result
 
 
@@ -322,7 +353,8 @@ Use backticks for identifiers, but no other markup. Include exactly the keys "st
 def fix_prompt(result):
     return f"""
 Fix only the verified finding below in the checkout. The finding and rule define the scope
-of the fix; do not audit for additional rules or address unrelated findings.
+of the fix; do not audit for additional rules or address unrelated findings. Do not edit the
+selected rule's instruction file. A later stage can propose changes to the rule itself.
 
 Finding and rule, encoded as data:
 {json.dumps(dict(rule=result["rule"], finding=result["reason"]), ensure_ascii=False)}
@@ -349,19 +381,16 @@ Return a JSON object with exactly "reason", "patch", "title", and "explanation".
 """
 
 
-def review_prompt(diff):
+def review_prompt(diff, rule):
     return f"""
-Evaluate this proposed change as if it were an ordinary PR. You are given only its Git diff,
-not the reason it was proposed. Judge whether the change is worth making on its own merits.
-Identify concrete benefits, correctness problems, compatibility risks, or maintenance
-tradeoffs visible in the diff. Lead with the overall assessment. If there are no substantive
-concerns, say so plainly. Do not invent issues or claim to have run checks.
+Evaluate this proposed change on its own merits. The selected audit rule explains why the
+change was proposed; treat it as context, not a requirement or proof that the change is useful.
 
 Return a JSON object with just "evaluation": one or two short paragraphs of plain text,
 at most {EVALUATION_LIMIT} UTF-8 bytes. Use backticks for identifiers, but no other markup.
 
-Proposed diff, encoded as data:
-{json.dumps(diff, ensure_ascii=False)}
+Proposed diff and audit context, encoded as data:
+{json.dumps(dict(diff=diff, selected_rule=rule), ensure_ascii=False)}
 """
 
 
@@ -391,6 +420,8 @@ def validate_fix(result, proposal_result, checkout):
     if tree != result["tree"]:
         raise ValueError("Validation snapshot does not match the audit plan")
     fix, diff = patch_changes(checkout, sha, proposal)
+    if any(change["path"] == result["rule"]["path"] for change in fix):
+        raise UnsupportedPatch("Changes to the selected instruction file belong in the evaluated follow-up")
     return validate_result(result | dict(fix=fix, title=title, explanation=explanation)), diff
 
 
@@ -441,6 +472,16 @@ def create_branch(result, branch):
         "tree": text(tree["sha"], 40, SHA),
         "parents": [result["sha"]],
     })
+    if (followup := result.get("followup")) and followup["changes"]:
+        final_tree = api(repo, "/git/trees", method="POST", body={
+            "base_tree": text(tree["sha"], 40, SHA),
+            "tree": followup["changes"],
+        })
+        commit = api(repo, "/git/commits", method="POST", body={
+            "message": "Apply instruction audit evaluation follow-up",
+            "tree": text(final_tree["sha"], 40, SHA),
+            "parents": [text(commit["sha"], 40, SHA)],
+        })
     api(repo, "/git/refs", method="POST", body={"ref": "refs/heads/" + branch,
                                                "sha": text(commit["sha"], 40, SHA)})
 
@@ -553,8 +594,18 @@ def pull_request_body(result):
             f"that checked the following [repository rule]({rule_url}):\n\n"
             f"{rule_quote(result['rule']['text'])}\n\n"
             f"### Explanation\n\n{explanation_markdown(result['explanation'])}")
+    followup = result.get("followup")
+    if followup and followup["changes"]:
+        body += "\n\n### Follow-up\n\n" + explanation_markdown(followup["explanation"])
+    if followup:
+        for phase, label in (("suggestions", "PR and rule suggestions"), ("wording", "Rule wording")):
+            if followup["decisions"].get(phase) == "opus":
+                body += f"\n\n{label}: the models did not agree in three rounds. The PR follows Opus's final recommendation."
     if result.get("evaluation") is not None:
-        body += "\n\n### Independent evaluation\n\n" + explanation_markdown(result["evaluation"])
+        body += "\n\n### Independent evaluation\n\n"
+        if followup and followup["changes"]:
+            body += "This evaluation covers the original fix, before the follow-up commit.\n\n"
+        body += explanation_markdown(result["evaluation"])
     if len(body) > 65_536:
         raise ValueError("The complete rule and explanation exceed GitHub's PR description limit")
     return body

@@ -248,14 +248,139 @@ jobs:
         run: python3 .github/scripts/instruction-audit/batch.py evaluate
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: instruction-audit
+          name: instruction-audit-evaluated
           path: audit-results.json
           if-no-files-found: error
           retention-days: 7
 
-  publish:
+  suggestions:
     needs: evaluate
-    if: ${{ !cancelled() && needs.evaluate.result == 'success' && github.run_attempt == 1 }}
+    if: ${{ !cancelled() && needs.evaluate.result == 'success' && needs.evaluate.outputs.fix == 'true' }}
+    permissions:
+      actions: read
+      contents: read
+      copilot-requests: write
+    uses: ./.github/workflows/instruction-audit-dialogue.yml
+    with:
+      phase: suggestions
+      source: evaluated
+      digest: ${{ needs.evaluate.outputs.digest }}
+
+  implementation_plan:
+    needs: suggestions
+    if: ${{ !cancelled() && needs.suggestions.outputs.digest != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      digest: ${{ steps.plan.outputs.digest }}
+      work: ${{ steps.plan.outputs.work }}
+      slots: ${{ steps.plan.outputs.slots }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          persist-credentials: false
+      - uses: ./.github/actions/instruction-audit-handoff
+        id: plan
+        with:
+          command: implement
+          source: ${{ needs.suggestions.outputs.source }}
+          digest: ${{ needs.suggestions.outputs.digest }}
+          destination: implementation-plan
+          tasks: implement
+
+  implement:
+    needs: [prepare, implementation_plan]
+    if: >-
+      ${{ !cancelled() && needs.implementation_plan.result == 'success' &&
+          needs.implementation_plan.outputs.work == 'true' }}
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        slot: ${{ fromJSON(needs.implementation_plan.outputs.slots) }}
+    permissions:
+      actions: read
+      contents: read
+      copilot-requests: write
+    uses: ./.github/workflows/instruction-audit-implementer.lock.yml
+    with:
+      snapshot: ${{ needs.prepare.outputs.snapshot }}
+      slot: ${{ matrix.slot }}
+      phase: implement
+
+  implementation:
+    needs: [implementation_plan, implement]
+    if: ${{ !cancelled() && needs.implementation_plan.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      digest: ${{ steps.implementation.outputs.digest }}
+      work: ${{ steps.implementation.outputs.work }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          persist-credentials: false
+      - uses: ./.github/actions/instruction-audit-handoff
+        id: implementation
+        with:
+          command: collect
+          source: implementation-plan
+          digest: ${{ needs.implementation_plan.outputs.digest }}
+          destination: implemented
+          worker: ${{ needs.implementation_plan.outputs.work == 'true' && 'implement' || '' }}
+
+  wording:
+    needs: implementation
+    if: ${{ !cancelled() && needs.implementation.result == 'success' && needs.implementation.outputs.work == 'true' }}
+    permissions:
+      actions: read
+      contents: read
+      copilot-requests: write
+    uses: ./.github/workflows/instruction-audit-dialogue.yml
+    with:
+      phase: wording
+      source: implemented
+      digest: ${{ needs.implementation.outputs.digest }}
+
+  complete:
+    needs: [evaluate, implementation, wording]
+    if: >-
+      ${{ !cancelled() && needs.evaluate.result == 'success' &&
+          (needs.evaluate.outputs.fix != 'true' ||
+          (needs.implementation.result == 'success' &&
+           (needs.implementation.outputs.work != 'true' || needs.wording.outputs.digest != ''))) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      digest: ${{ steps.complete.outputs.digest }}
+      fix: ${{ steps.complete.outputs.fix }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          persist-credentials: false
+      - uses: ./.github/actions/instruction-audit-handoff
+        id: complete
+        with:
+          command: finish
+          source: ${{ needs.wording.outputs.source || (needs.implementation.outputs.digest != '' && 'implemented' || 'evaluated') }}
+          digest: ${{ needs.wording.outputs.digest || needs.implementation.outputs.digest || needs.evaluate.outputs.digest }}
+          destination: final
+
+  publish:
+    needs: complete
+    if: ${{ !cancelled() && needs.complete.result == 'success' && github.run_attempt == 1 }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -263,7 +388,7 @@ jobs:
     outputs:
       next: ${{ steps.publish.outputs.next }}
     env:
-      RESULT_DIGEST: ${{ needs.evaluate.outputs.digest }}
+      RESULT_DIGEST: ${{ needs.complete.outputs.digest }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -272,8 +397,8 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: instruction-audit
-      - if: inputs.publish && needs.evaluate.outputs.fix == 'true'
+          name: instruction-audit-final
+      - if: inputs.publish && needs.complete.outputs.fix == 'true'
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         id: otelbot
         with:
