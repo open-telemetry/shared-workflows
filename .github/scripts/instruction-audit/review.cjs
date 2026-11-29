@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 "use strict";
 
 const { execFileSync } = require("node:child_process");
@@ -67,7 +66,7 @@ function stagedCandidate(workspace, snapshot) {
   if (command("rev-parse", "HEAD").toString().trim() !== snapshot) {
     throw new Error("Review checkout is no longer at the audited commit");
   }
-  command("add", "-A", "--", ".");
+  command("add", "-A", "--", ".", ":(exclude,top).instruction-audit-review.cjs");
   const entries = command("diff-index", "--cached", "--raw", "--no-renames", "-z", snapshot).toString().split("\0");
   for (let i = 0; i < entries.length - 1; i += 2) {
     if (!/^:(?:000000|100644|100755) (?:000000|100644|100755) /.test(entries[i])) {
@@ -227,7 +226,7 @@ async function main() {
       try {
         result.control = await freshOpus({ workspace, snapshot: task.snapshot, candidate: firstOpus, context, withSession });
       } catch (error) {
-        console.error(`Fresh Opus control failed: ${error.message}`);
+        console.error(`Fresh Opus control failed: ${error.message.split(/\r?\n/)[0]}`);
         result.control = { status: "failed" };
       }
     }
@@ -247,7 +246,7 @@ async function main() {
 
 if (require.main === module) {
   main().catch(error => {
-    console.error(`Instruction audit review failed: ${error.message}`);
+    console.error(`Instruction audit review failed: ${error.message.split(/\r?\n/)[0]}`);
     process.exitCode = 1;
   });
 }

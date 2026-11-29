@@ -27,7 +27,7 @@ engine:
   id: copilot
   model: gpt-6.1-sol
   args: [--no-custom-instructions, --reasoning-effort, max]
-  driver: instruction-audit-review
+  driver: .instruction-audit-review.cjs
 checkout: false
 pre-agent-steps:
   - name: Check out the trusted review driver
@@ -38,9 +38,7 @@ pre-agent-steps:
       persist-credentials: false
   - name: Stage the review driver outside the audited checkout
     run: |
-      install -D -m 755 .github/scripts/instruction-audit/review.cjs \
-        "$RUNNER_TEMP/gh-aw/audit-bin/instruction-audit-review"
-      echo "$RUNNER_TEMP/gh-aw/audit-bin" >> "$GITHUB_PATH"
+      install -D .github/scripts/instruction-audit/review.cjs "$RUNNER_TEMP/gh-aw/instruction-audit-review.cjs"
       rm -f /tmp/gh-aw/base/snapshot.tar
   - name: Check out the audited commit
     uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -54,6 +52,7 @@ pre-agent-steps:
     run: |
       [[ "$AUDIT_SLOT" =~ ^[1-4]$ && "$AUDIT_SNAPSHOT" =~ ^[0-9a-f]{40}$ ]]
       [[ "$(git rev-parse HEAD)" == "$AUDIT_SNAPSHOT" ]]
+      ln -sT "$RUNNER_TEMP/gh-aw/instruction-audit-review.cjs" .instruction-audit-review.cjs
       git apply --index "$RUNNER_TEMP/instruction-audit-tasks/$AUDIT_SLOT.patch"
 post-steps:
   - name: Verify the selected patch is the detection input

@@ -49,7 +49,7 @@ def validate_review(response):
         audit.text(turn["tree"], 40, audit.SHA)
         audit.text(turn["response"], 32_000)
         number, model, phase = turn["round"], turn["model"], turn["phase"]
-        last_line = next(line for line in reversed(turn["response"].split("\n")) if line.strip()).removesuffix("\r")
+        last_line = next(line for line in reversed(re.split(r"\r?\n", turn["response"])) if line.strip())
         accepted = phase == "review" and last_line == "No changes suggested"
         if type(number) is not int or (number, model, phase) != expected or turn["accepted"] is not accepted:
             raise ValueError("Invalid review turn sequence")
