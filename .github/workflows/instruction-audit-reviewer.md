@@ -79,7 +79,7 @@ post-steps:
 
 Moderate one instruction-audit candidate. You have the base commit, the saved pre-review code diff, and the original rule text and path. Do not act as a third reviewer or publish anything yourself.
 
-Start two general-purpose subagents in parallel, one using GPT-6.2 Sol and one using Claude Opus 5.5. Both can edit and test in their own worktrees. If Sol 6.2 cannot start, try Sol 6.1 and record the fallback. If either reviewer cannot complete the review, report the blocker.
+Start two general-purpose subagents in parallel, one using GPT-6.2 Sol and one using Claude Opus 5.5. Both can edit and test in their own worktrees. If the Sol reviewer cannot start on 6.2, try Sol 6.1 and record the fallback. If either reviewer cannot complete the review, report the blocker.
 
 Round 1: Give both reviewers identical starting trees and include the original rule verbatim in a separate "Rule under review" block. Do not show them previous verdicts or each other's work. Ask both:
 

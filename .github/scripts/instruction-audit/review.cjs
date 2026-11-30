@@ -178,8 +178,8 @@ async function main() {
   const config = parseMultiProviderJson(process.env.GH_AW_COPILOT_SDK_MULTI_PROVIDER_JSON);
   const qualify = id => config ? qualifyModelForMultiProvider(id, config) : id;
   const models = { [SOL]: qualify(SOL), [SOL_FALLBACK]: qualify(SOL_FALLBACK), [OPUS]: qualify(OPUS) };
-  if (!models[SOL_FALLBACK] || !models[OPUS] || qualify(required("COPILOT_MODEL")) !== models[SOL_FALLBACK]) {
-    throw new Error("The review requires the pinned moderator and Opus models");
+  if (!models[SOL] || !models[OPUS]) {
+    throw new Error(`The review requires ${SOL} for the moderator and ${OPUS} for review`);
   }
 
   const toolConfig = parseCopilotSDKToolConfig(required("GH_AW_COPILOT_SDK_TOOL_CONFIG"));
@@ -264,7 +264,7 @@ async function main() {
         throw new Error(`Could not verify inference on ${model}`);
       }
       observed = undefined;
-      console.log(`Completed instruction audit turn on ${model} in session ${session.sessionId}`);
+      console.log(`Completed instruction audit turn on ${model} in ${moderator ? "moderator" : "reviewer"} session ${session.sessionId}`);
       return text;
     }
 
@@ -321,7 +321,7 @@ async function main() {
     }
     const sol = newReviewer(SOL);
     const opus = newReviewer(OPUS);
-    const moderator = await openSession(workspace, SOL_FALLBACK, true);
+    const moderator = await openSession(workspace, SOL, true);
     try {
       async function request(action, status) {
         const reply = await moderator.send(`${status}\n\n` +
