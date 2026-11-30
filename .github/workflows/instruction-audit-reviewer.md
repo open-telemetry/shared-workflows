@@ -26,7 +26,7 @@ permissions:
 engine:
   id: copilot
   model: gpt-6.1-sol
-  args: [--no-custom-instructions, --reasoning-effort, max]
+  args: [--reasoning-effort, max]
   driver: .instruction-audit-review.cjs
 checkout: false
 pre-agent-steps:
