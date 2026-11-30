@@ -157,6 +157,9 @@ export async function handleQueueWorkerRequest(
         ),
         workerId: workerId(body.workerId),
         outcome: acknowledgmentOutcome(body.outcome),
+        ...(body.continueStatusComments === undefined
+          ? {}
+          : { continueStatusComments: body.continueStatusComments }),
         error: typeof body.error === "string" ? body.error : "",
         retryAfterMs: optionalNonNegativeInteger(
           body.retryAfterMs,

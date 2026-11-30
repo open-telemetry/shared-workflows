@@ -35,10 +35,12 @@ from state import (
     DELIVERY_STATE_FILE,
     DELIVERY_VERSIONS_FILE,
     STATUS_COMMENT_ROLLOUT_STATE_FILE,
+    STATUS_COMMENT_REVISION,
     author_nudge_state_path,
     claim_delivery_versions,
     full_publish_delivered_path,
     full_publish_needed_path,
+    load_status_comment_rollout_state,
     notification_state_path,
     read_full_publish_generation,
     record_full_publish_delivered,
@@ -124,6 +126,7 @@ def deliver_from_state(
     pr_number: int | None = None,
     *,
     priority_pr_number: int | None = None,
+    on_status_comment_progress: Callable[[], None] | None = None,
 ) -> list[str]:
     now = utc_now()
     errors: list[str] = []
@@ -200,6 +203,7 @@ def deliver_from_state(
                     pr["number"] for pr in open_prs if pr.get("isDraft")
                 },
                 priority_pr_number=priority_pr_number,
+                on_progress=on_status_comment_progress,
             ),
             errors,
         )
@@ -227,6 +231,20 @@ def deliver_from_state(
     return errors
 
 
+def continue_status_comments_from_state(
+    repo: str, on_progress: Callable[[], None]
+) -> list[str]:
+    rollout = load_status_comment_rollout_state()
+    if rollout["target_revision"] != STATUS_COMMENT_REVISION or not rollout["pending_pr_numbers"]:
+        return []
+    return update_status_comments_from_state(
+        repo,
+        set(rollout["pending_pr_numbers"]),
+        on_progress=on_progress,
+        defer_unacknowledged_commands=True,
+    )
+
+
 def deliver_with_state(
     repo: str,
     state_branch_name: str,
@@ -236,6 +254,7 @@ def deliver_with_state(
     *,
     delivery_state_branch_name: str | None = None,
     accepted_repo_dir: Path | None = None,
+    status_comments_only: bool = False,
 ) -> int:
     repo_key = repo_state_key(repo)
     author_retry = runner_temp_path("prior-author-nudge-state.json")
@@ -243,9 +262,15 @@ def deliver_with_state(
     errors: list[str] = []
     active_versions = False
     pending_generation = 0
+    status_comment_progress = False
+
+    def record_status_comment_progress() -> None:
+        nonlocal status_comment_progress
+        status_comment_progress = True
 
     def deliver() -> int:
-        nonlocal active_versions, pending_generation
+        nonlocal active_versions, pending_generation, status_comment_progress
+        status_comment_progress = False
         if accepted_repo_dir is not None:
             initialize_delivery_state(accepted_repo_dir)
         active_versions = claim_delivery_versions()
@@ -253,6 +278,14 @@ def deliver_with_state(
             errors.clear()
             pending_generation = 0
             print("newer dashboard delivery versions are active; skipping", file=sys.stderr)
+            return 0
+        if status_comments_only:
+            errors.clear()
+            run_delivery_action(
+                "status comments",
+                lambda: continue_status_comments_from_state(repo, record_status_comment_progress),
+                errors,
+            )
             return 0
         record_copilot_review_cycle_observations()
         needed = read_full_publish_generation(full_publish_needed_path())
@@ -269,6 +302,7 @@ def deliver_with_state(
             notification_retry,
             None if pending_generation else pr_number,
             priority_pr_number=pr_number if pending_generation else None,
+            on_status_comment_progress=record_status_comment_progress,
         )
         return 0
 
@@ -282,14 +316,14 @@ def deliver_with_state(
         deliver,
         state_branch=delivery_branch,
         add_paths=[repo_key],
-        retry_snapshots=[
+        retry_snapshots=None if status_comments_only else [
             (author_nudge_state_path(), author_retry),
             (notification_state_path(), notification_retry),
         ],
     )
     if status != 0:
         return status
-    if active_versions:
+    if active_versions and not status_comments_only:
         def commit_copilot_state(update: Callable[[], int]) -> None:
             def guarded_update() -> int:
                 nonlocal active_versions
@@ -317,6 +351,8 @@ def deliver_with_state(
         with github_output.open("a", encoding="utf-8") as output:
             output.write(f"active={'true' if active_versions else 'false'}\n")
             output.write(f"full_publish_generation={pending_generation}\n")
+            if status_comment_progress and not errors:
+                output.write("continue_status_comments=true\n")
     if not errors:
         return 0
     print("Dashboard delivery failed:", file=sys.stderr)
@@ -347,7 +383,7 @@ def complete_full_publish(
         )
 
 
-def main() -> int:
+def main(*, status_comments_only: bool = False) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", help="target repository name")
     parser.add_argument("--pr-number", type=int, help="target pull request number")
@@ -364,6 +400,10 @@ def main() -> int:
         help="acknowledge a full delivery after the dashboard issue was published",
     )
     args = parser.parse_args()
+    if status_comments_only and (
+        args.pr_number is not None or args.complete_full_publish_generation is not None
+    ):
+        parser.error("status comment continuation cannot target a PR or complete full publication")
     repo = normalize_repo(args.repo) if args.repo else detect_repo()
     if args.complete_full_publish_generation is not None:
         if args.complete_full_publish_generation < 1:
@@ -393,6 +433,7 @@ def main() -> int:
                 github_output=args.github_output,
                 delivery_state_branch_name=args.delivery_state_branch,
                 accepted_repo_dir=accepted_repo_dir,
+                status_comments_only=status_comments_only,
             )
 
 

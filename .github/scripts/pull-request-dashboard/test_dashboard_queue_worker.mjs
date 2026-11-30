@@ -234,6 +234,24 @@ test("acknowledgment accepts the non-failure requeue outcome", async () => {
   }]]);
 });
 
+test("backfill acknowledgment forwards the status comment continuation", async () => {
+  const { calls, queue } = fixture();
+  const response = await handleQueueWorkerRequest(request({
+    action: "acknowledge",
+    lane: "maintenance",
+    generation: 1,
+    itemKey: "example#backfill",
+    claimGeneration: 2,
+    workerId: "worker",
+    outcome: "continue",
+    continueStatusComments: true,
+  }), { queue, verifyRequest });
+
+  assert.equal(response.status, 200);
+  assert.equal(calls[0][1].outcome, "continue");
+  assert.equal(calls[0][1].continueStatusComments, true);
+});
+
 test("paused workers can heartbeat, acknowledge, and finish without claiming or dispatching", async () => {
   const previous = process.env.PR_DASHBOARD_EXECUTION_MODE;
   process.env.PR_DASHBOARD_EXECUTION_MODE = "paused";

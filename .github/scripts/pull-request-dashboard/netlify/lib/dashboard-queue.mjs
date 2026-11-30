@@ -181,9 +181,19 @@ export class DashboardQueue {
       validateItem(itemKey, existing);
       const assignedRequestId = !existing.requestId;
       existing.requestId ||= this.randomId();
+      const supersedesContinuation = Boolean(existing.statusCommentQueuedAt);
+      if (supersedesContinuation) {
+        delete existing.statusCommentQueuedAt;
+        if (existing.phase === "queued") {
+          existing.notBefore = null;
+          existing.attempts = 0;
+          existing.lastError = "";
+        }
+      }
       if (existing.phase === "queued") {
         const events = mergeTriggerEvents(existing.triggerEvents, event);
-        const changed = assignedRequestId || JSON.stringify(events) !== JSON.stringify(existing.triggerEvents);
+        const changed = assignedRequestId || supersedesContinuation ||
+          JSON.stringify(events) !== JSON.stringify(existing.triggerEvents);
         existing.triggerEvents = events;
         return {
           changed,
@@ -447,7 +457,8 @@ export class DashboardQueue {
             itemKey,
             shardKey,
             repository: item.repository,
-            firstSeenAt: item.firstSeenAt,
+            readySince: item.statusCommentQueuedAt || item.firstSeenAt,
+            continuation: Boolean(item.statusCommentQueuedAt),
           });
         }
       }
@@ -457,7 +468,8 @@ export class DashboardQueue {
       candidates.push(...found);
     }
     candidates.sort((left, right) => (
-      left.firstSeenAt.localeCompare(right.firstSeenAt) ||
+      left.readySince.localeCompare(right.readySince) ||
+      Number(left.continuation) - Number(right.continuation) ||
       left.itemKey.localeCompare(right.itemKey)
     ));
 
@@ -513,6 +525,9 @@ export class DashboardQueue {
             claimGeneration: item.claimedGeneration,
             repository: item.repository,
             ...(item.kind ? { kind: item.kind } : {}),
+            ...(item.kind === "backfill"
+              ? { statusCommentContinuation: Boolean(item.statusCommentQueuedAt) }
+              : {}),
             prNumber: item.prNumber,
             headSha: item.headSha,
             triggerEvents: [...item.triggerEvents],
@@ -539,6 +554,7 @@ export class DashboardQueue {
     error = "",
     retryAfterMs = 0,
     operationId = "",
+    continueStatusComments = false,
   }) {
     validateWorkerId(workerId);
     if (queueItemLane(itemKey) !== this.lane) {
@@ -546,6 +562,10 @@ export class DashboardQueue {
     }
     if (!["success", "retry", "dead", "continue", "requeue"].includes(outcome)) {
       throw new Error(`unsupported acknowledgment outcome ${outcome}`);
+    }
+    if (typeof continueStatusComments !== "boolean" ||
+        (continueStatusComments && (outcome !== "continue" || !itemKey.endsWith("#backfill")))) {
+      throw new Error("status comment continuation requires a backfill continuation");
     }
     const ownership = await this.assertDispatcher({ generation, workerId });
     const shardKey = queueShardKey(itemKey, this.shardCount);
@@ -557,6 +577,7 @@ export class DashboardQueue {
       outcome,
       error,
       retryAfterMs,
+      ...(continueStatusComments ? [true] : []),
     ]);
     const mutation = await this.#mutate(shardKey, emptyShard, (shard) => {
       validateShard(shard);
@@ -635,6 +656,12 @@ export class DashboardQueue {
       }
 
       const hasFollowUp = item.dirty || item.generation !== claimGeneration;
+      if (continueStatusComments && !hasFollowUp) {
+        item.statusCommentQueuedAt = this.#isoNow();
+        item.generation += 1;
+      } else if (hasFollowUp || outcome === "continue") {
+        delete item.statusCommentQueuedAt;
+      }
       item.phase = "queued";
       item.dirty = false;
       item.leaseOwner = null;
@@ -1313,7 +1340,10 @@ function validateItem(itemKey, item) {
     item.generation < 1 ||
     typeof item.dirty !== "boolean" ||
     !Number.isInteger(item.attempts) ||
-    item.attempts < 0
+    item.attempts < 0 ||
+    (item.statusCommentQueuedAt !== undefined &&
+      (item.kind !== "backfill" || typeof item.statusCommentQueuedAt !== "string" ||
+        !Number.isFinite(Date.parse(item.statusCommentQueuedAt))))
   ) {
     throw new Error(`queue item ${itemKey} has an unsupported schema`);
   }

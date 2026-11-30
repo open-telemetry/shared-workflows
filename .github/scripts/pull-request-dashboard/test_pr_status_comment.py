@@ -4,18 +4,19 @@ import tempfile
 import unittest
 from datetime import datetime, timezone
 from pathlib import Path
-from unittest.mock import Mock, patch
+from unittest.mock import Mock, call, patch
 from urllib.parse import parse_qs, urlparse
 
 import pr_status_comment
 from dashboard_contracts import (
+    DashboardCommandReply,
     DashboardRoute,
     HandoffTarget,
     RoutingHandoff,
     EvaluationFailure,
     StoredDashboardResult,
 )
-from dashboard_override import DashboardOverrideInput, dashboard_override_facts
+from dashboard_override import DashboardOverrideInput, command_reply_marker, dashboard_override_facts
 from dashboard_test_support import (
     dashboard_facts,
     dashboard_state,
@@ -1344,6 +1345,43 @@ class ManagedStatusCommentsTest(unittest.TestCase):
 
 
 class RolloutStateTest(unittest.TestCase):
+    def test_continuation_defers_a_pr_until_the_dashboard_acknowledges_its_command(self) -> None:
+        repo = "open-telemetry/example"
+        result = stored_dashboard_result(
+            pr_number=1,
+            facts=dashboard_facts(dashboard_command_replies=(
+                DashboardCommandReply(comment_id=7, kind="routed", route=DashboardRoute.APPROVER),
+            )),
+        )
+        reply = {"id": 8, "body": command_reply_marker(7)}
+        rollout = {
+            "target_revision": pr_status_comment.STATUS_COMMENT_REVISION,
+            "pending_pr_numbers": [1],
+        }
+        with (
+            patch.object(pr_status_comment, "load_dashboard_state_cache", return_value=dashboard_state(result)),
+            patch.object(pr_status_comment, "load_status_comment_rollout_state", return_value=rollout),
+            patch.object(pr_status_comment, "save_status_comment_rollout_state") as save,
+            patch.object(pr_status_comment, "run_gh") as write,
+            patch.object(pr_status_comment, "gh_api", side_effect=[
+                {"state": "open"}, [reply],
+                {"state": "open"}, [{**reply, "performed_via_github_app": {"slug": "opentelemetry-pr-dashboard"}}],
+            ]),
+        ):
+            errors = pr_status_comment.update_status_comments_from_state(
+                repo, {1}, defer_unacknowledged_commands=True,
+            )
+            self.assertEqual([], errors)
+            self.assertEqual([1], save.call_args.args[0]["pending_pr_numbers"])
+            write.assert_not_called()
+
+            errors = pr_status_comment.update_status_comments_from_state(
+                repo, {1}, defer_unacknowledged_commands=True,
+            )
+            self.assertEqual([], errors)
+            self.assertEqual([], save.call_args.args[0]["pending_pr_numbers"])
+            write.assert_called_once()
+
     def test_bookkeeping_only_rollout_completes_without_editing_comments(self) -> None:
         repo = "open-telemetry/example"
         pulls = {
@@ -1801,10 +1839,13 @@ class RolloutStateTest(unittest.TestCase):
         save_rollout: Mock,
     ) -> None:
         open_pr_numbers = set(range(1, 56))
+        order = Mock()
+        order.attach_mock(save_rollout, "save")
 
         status = pr_status_comment.update_status_comments_from_state(
             "open-telemetry/example",
             open_pr_numbers,
+            on_progress=order.resume,
         )
 
         self.assertEqual([], status)
@@ -1815,6 +1856,29 @@ class RolloutStateTest(unittest.TestCase):
         saved_state = save_rollout.call_args.args[0]
         self.assertEqual([51, 52, 53, 54, 55], saved_state["pending_pr_numbers"])
         self.assertEqual(0, saved_state["completed_revision"])
+        self.assertEqual([call.save(saved_state), call.resume()], order.mock_calls)
+
+    def test_rollout_does_not_continue_if_all_comments_are_deferred(self) -> None:
+        progress = Mock()
+        with (
+            patch.object(pr_status_comment, "load_dashboard_state_cache", return_value=dashboard_state()),
+            patch.object(pr_status_comment, "load_status_comment_rollout_state", return_value={
+                "target_revision": pr_status_comment.STATUS_COMMENT_REVISION,
+                "pending_pr_numbers": [1, 2],
+            }),
+            patch.object(pr_status_comment, "save_status_comment_rollout_state") as save,
+            patch.object(
+                pr_status_comment, "publish_pr_status",
+                side_effect=pr_status_comment.StatusCommentDeferred("PR is locked"),
+            ),
+        ):
+            errors = pr_status_comment.update_status_comments_from_state(
+                "open-telemetry/example", {1, 2}, on_progress=progress,
+            )
+
+        self.assertEqual([], errors)
+        self.assertEqual([1, 2], save.call_args.args[0]["pending_pr_numbers"])
+        progress.assert_not_called()
 
     @patch.object(pr_status_comment, "save_status_comment_rollout_state")
     @patch.object(pr_status_comment, "publish_pr_status")

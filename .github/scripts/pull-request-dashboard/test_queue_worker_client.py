@@ -441,6 +441,21 @@ class AcknowledgeTest(unittest.TestCase):
         )
         self.assertEqual([call["itemKey"] for call in client.calls], ["example#pr:1", "example#pr:2"])
 
+    def test_forwards_status_comment_continuation(self) -> None:
+        client = RecordingClient()
+        acknowledge_results(
+            client,
+            [{
+                "itemKey": "example#backfill",
+                "claimGeneration": 2,
+                "outcome": "continue",
+                "continueStatusComments": True,
+            }],
+            {"generation": 3, "workerId": "w"},
+        )
+        self.assertIs(client.calls[0]["continueStatusComments"], True)
+        self.assertEqual("continue", client.calls[0]["outcome"])
+
     def test_one_rejected_item_does_not_strand_the_rest(self) -> None:
         client = RecordingClient(failures={"example#pr:1"})
         self.write_results(["example#pr:1", "example#pr:2", "example#pr:3"])
