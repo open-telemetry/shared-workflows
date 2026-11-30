@@ -17,13 +17,16 @@ FIX = [{"path": "example", "mode": "100644", "type": "blob", "content": "new\n"}
 
 
 def agreement(original, end, diff):
-    rows = [(1, review.SOL, "assessment", original, False, "Reconsider the wording."),
-            (1, review.SOL, "apply", end, False, "Applied."),
-            (1, review.OPUS, "review", end, True, "No changes suggested"),
-            (2, review.SOL, "review", end, True, "No changes suggested")]
-    turns = [dict(zip(("round", "model", "phase", "tree", "accepted", "response"), row, strict=True))
+    sol = review.SOL[0]
+    rows = [(1, sol, "sol-session", original, end, False, "Reconsider the wording."),
+            (1, review.OPUS, "opus-session", original, original, False, "Keep evaluating."),
+            (2, sol, "sol-session", original, end, True, "No changes suggested"),
+            (2, review.OPUS, "opus-session", end, end, True, "No changes suggested")]
+    turns = [dict(zip(("round", "model", "session", "inputTree", "tree", "accepted", "response"), row, strict=True))
              for row in rows]
-    return dict(patch=diff, tree=end, originalTree=original, decision="agreement", turns=turns, session="test-session")
+    drafts = [dict(tree=end, model=sol, patch=diff), dict(tree=original, model=review.OPUS, patch="original patch")]
+    return dict(patch=diff, tree=end, originalTree=original, decision="agreement", reason=None, turns=turns,
+                session="moderator-session", messaging="relay", drafts=drafts)
 
 
 @patch.dict(os.environ, {"GITHUB_REPOSITORY": REPO, "GITHUB_RUN_ID": "42"})
@@ -44,13 +47,29 @@ class ReviewTest(unittest.TestCase):
                              dict(snapshot=result["sha"], title=result["title"], explanation=result["explanation"],
                                   path=ROOT, rule=RULE["text"], line=2))
 
-    def test_rejects_an_early_stop_or_a_missing_final_apply(self):
+    def test_rejects_consensus_without_both_approvals_or_independent_contexts(self):
         response = agreement("a" * 40, "b" * 40, "patch")
+        review.validate_review(response)
         response["turns"].pop()
-        with self.assertRaisesRegex(ValueError, "complete review"):
+        with self.assertRaisesRegex(ValueError, "support the recorded decision"):
             review.validate_review(response)
-        response["turns"][-1].update(accepted=False, response="Change the rule.")
-        with self.assertRaisesRegex(ValueError, "complete review"):
+        response = agreement("a" * 40, "b" * 40, "patch")
+        for i in (1, 3):
+            response["turns"][i]["session"] = "sol-session"
+        with self.assertRaisesRegex(ValueError, "distinct sessions"):
+            review.validate_review(response)
+
+    def test_rejects_a_tie_break_without_an_explicit_final_selection(self):
+        response = agreement("a" * 40, "b" * 40, "patch")
+        sol, opus = response["turns"][-2:]
+        opus.update(accepted=False, response="Change the rule.")
+        final_sol = sol | dict(round=3, inputTree="b" * 40, accepted=False, response="No agreement.")
+        final_opus = opus | dict(round=3, response="Final decision: Keep the rule.")
+        response["turns"].extend([final_sol, final_opus])
+        response.update(decision="opus", reason="Keep the rule.")
+        review.validate_review(response)
+        final_opus["response"] = "Kept the rule."
+        with self.assertRaisesRegex(ValueError, "explicitly select"):
             review.validate_review(response)
 
     @patch.object(audit, "snapshot")

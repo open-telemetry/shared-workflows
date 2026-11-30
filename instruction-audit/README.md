@@ -58,11 +58,9 @@ The audit asks Copilot to search the selected rule's applicable scope, keep look
 
 The auditor does not load the repository's agent instructions automatically. In publish mode, a separate Copilot invocation receives each finding and follows the repository's development instructions for the fix, including formatting and focused builds and tests. The run summary records the commands, results, blockers, and any verified violations the fix leaves open.
 
-A separate job validates the patch against the audited snapshot. Sol then assesses the staged fix on its merits and evaluates the rule that prompted it. It sees the selected rule and the fixer's title and explanation. A separate turn asks Sol to apply its suggestions.
+A separate job validates the patch against the audited snapshot. A moderator starts GPT-6.2 Sol and Claude Opus 5.5 in independent sessions and worktrees. If Sol 6.2 is not available, it records the fallback to Sol 6.1. Both reviewers see the same staged fix, the original rule, and the fixer's title and explanation. They can edit code and instructions and run focused tests. Neither sees the other draft until both first passes are saved.
 
-Sol and Opus switch models in the same Copilot session and checkout. Opus always reviews after the first Sol turn, even if Sol discarded the fix. Both models can consult other files and edit code or instructions. They read `.github/instructions/instruction-authoring.instructions.md` if present before proposing or accepting new wording.
-
-The workflow stages each model's edits before the next turn. `No changes suggested` on its own final line counts as approval of that staged diff. Otherwise, the same model gets a separate turn to apply its suggestions. A no-op apply does not count as approval. The review ends when both models approve the same staged diff, or after three Sol-to-Opus rounds with Opus's final version.
+The first passes count as round one. In rounds two and three, the runner relays messages verbatim between those same sessions and stages the exact peer patch for each turn. `No changes suggested` on its own final line counts as approval of the resulting staged diff. The review stops when both approve the same tree. Otherwise, Opus must explicitly select a final patch or discard it on its last turn, and give a reason. An incomplete review or invalid patch cannot publish.
 
 The workflow sends the selected patch to threat detection and verifies it against the audited snapshot. The publisher adds review changes in a separate commit, or uses one commit if the reviewers drop the fix and keep only instruction changes. An empty diff completes the rule without a PR. An unavailable worker pauses the pass, and an incomplete or invalid review cannot publish.
 
@@ -78,10 +76,12 @@ The Java instrumentation pilot temporarily allows 15 open audit PRs instead of f
 
 ## Replay a review
 
-Set `replay_run` to a successful run ID from the same caller workflow and branch while its `instruction-audit-fixes` artifact is still available. Leave `publish` false and `continuation` blank. The replay uses the original pinned commit and validated patch, without rerunning the auditor or fixer. It never writes audit state, opens a PR, or dispatches continuations.
+Set `replay_run` to a successful run ID from the same caller workflow and branch while its `instruction-audit-fixes` artifact is still available. Leave `publish` false and `continuation` blank. This reuses the original commit and validated patch without rerunning the auditor or fixer.
 
-The `instruction-audit-final` artifact records the decision, the shared session ID, and the models, responses, and staged trees for each turn. If the review leaves a change, `instruction-audit-replay-patch` contains the final diff against the original pinned commit.
+To open one draft PR for the reviewed result, set `replay_run` to `<run-id>:draft` and `publish` to `true`. `continuation` must still be blank. A replay never writes audit state or dispatches continuations. Draft publication respects the five-open-PR limit and verifies any existing draft or branch for that source run before reusing it.
 
-For a comparison without conversation history, append `:opus-control` to the replay run ID. The control asks Opus to review the same tree it saw on its first shared turn, in a fresh session and checkout. Its response is recorded alongside the review but does not affect the selected patch.
+The `instruction-audit-final` artifact records the decision, the moderator session, and each reviewer's model, session, response, and staged trees. The worker's `instruction-audit-review-result-1` artifact includes the two first-pass diffs. If the review leaves a change, `instruction-audit-replay-patch` contains the final diff against the original pinned commit.
+
+For an additional independent comparison, append `:opus-control` to the run ID with `publish` false. The control asks Opus to assess the original staged fix in a fresh session and worktree. Its response does not affect the selected patch.
 
 After editing the worker Markdown or its shared imports, run `gh aw compile instruction-audit-worker instruction-audit-fixer instruction-audit-reviewer` with GH-AW v1.2.2 and commit the generated lockfiles.

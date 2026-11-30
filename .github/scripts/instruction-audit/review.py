@@ -11,9 +11,12 @@ import batch
 from rules import INSTRUCTIONS
 
 
-SOL = "gpt-6.1-sol"
+SOL = ("gpt-6.2-sol", "gpt-6.1-sol")
 OPUS = "claude-opus-5.5"
 TASKS = Path("review-tasks")
+SESSION_ID = re.compile(r"[a-zA-Z0-9_-]+")
+AGREEMENT = "No changes suggested"
+TIE_BREAK = "Final decision: "
 
 
 def prepare(plan, outcomes):
@@ -34,46 +37,66 @@ def prepare(plan, outcomes):
 
 def validate_review(response):
     optional = ("control",) if "control" in response else ()
-    audit.fields(response, "patch", "tree", "originalTree", "decision", "turns", "session", *optional)
+    audit.fields(response, "patch", "tree", "originalTree", "decision", "reason",
+                 "drafts", "turns", "session", "messaging", *optional)
     for key in ("tree", "originalTree"):
         audit.text(response[key], 40, audit.SHA)
-    audit.text(response["session"], 64, re.compile(r"[a-zA-Z0-9_-]+"))
+    audit.text(response["session"], 64, SESSION_ID)
+    if response["patch"] != "":
+        audit.text(response["patch"], audit.PROPOSAL_LIMIT)
+    if response["messaging"] != "relay":
+        raise ValueError("Invalid reviewer message delivery")
     turns = response["turns"]
-    if not isinstance(turns, list) or not 3 <= len(turns) <= 12:
+    if not isinstance(turns, list) or not 2 <= len(turns) <= 6:
         raise ValueError("Expected a complete review from both models")
-    approvals = set()
-    tree = response["originalTree"]
-    expected = (1, SOL, "assessment")
-    for turn in turns:
-        audit.fields(turn, "round", "model", "phase", "tree", "accepted", "response")
+    drafts = response["drafts"]
+    if not isinstance(drafts, list) or len(drafts) != 2:
+        raise ValueError("Expected both independent first drafts")
+    sessions = []
+    initial_model = None
+    latest = [None, None]
+    agreed = False
+    for i, turn in enumerate(turns):
+        side = i % 2
+        audit.fields(turn, "round", "model", "session", "inputTree", "tree", "accepted", "response")
         audit.text(turn["tree"], 40, audit.SHA)
         audit.text(turn["response"], 32_000)
-        number, model, phase = turn["round"], turn["model"], turn["phase"]
+        audit.text(turn["session"], 64, SESSION_ID)
+        if i < 2:
+            sessions.append(turn["session"])
+            if i == 0:
+                initial_model = turn["model"]
+                if initial_model not in SOL:
+                    raise ValueError("Unexpected Sol reviewer model")
+            draft = drafts[i]
+            audit.fields(draft, "model", "tree", "patch")
+            if (draft["model"], draft["tree"]) != (turn["model"], turn["tree"]):
+                raise ValueError("First draft does not match the independent review turn")
+            if draft["patch"] != "":
+                audit.text(draft["patch"], audit.PROPOSAL_LIMIT)
+        expected_input = response["originalTree"] if i < 2 else turns[i - 1]["tree"]
         last_line = next(line for line in reversed(re.split(r"\r?\n", turn["response"])) if line.strip())
-        accepted = phase == "review" and last_line == "No changes suggested"
-        if type(number) is not int or (number, model, phase) != expected or turn["accepted"] is not accepted:
+        accepted = last_line == AGREEMENT
+        if (agreed or type(turn["round"]) is not int or turn["round"] != i // 2 + 1
+                or turn["model"] != (OPUS if side else initial_model)
+                or turn["session"] != sessions[side] or turn["inputTree"] != expected_input
+                or turn["accepted"] is not accepted):
             raise ValueError("Invalid review turn sequence")
-        if turn["tree"] != tree:
-            approvals.clear()
-            tree = turn["tree"]
-        if phase == "review":
-            approvals.discard(model)
-            if accepted:
-                approvals.add(model)
-        if phase != "apply" and not accepted:
-            expected = (number, model, "apply")
-        elif approvals == {SOL, OPUS}:
-            expected = None
-        elif model == SOL:
-            expected = (number, OPUS, "review")
-        else:
-            expected = (number + 1, SOL, "review") if number < 3 else None
-    if expected is not None:
-        raise ValueError("Expected a complete review from both models")
-    if tree != response["tree"]:
+        latest[side] = turn["tree"] if accepted else None
+        agreed = latest[0] is not None and latest[0] == latest[1]
+    if len(set(sessions + [response["session"]])) != 3:
+        raise ValueError("The moderator and reviewers must have distinct sessions")
+    if turns[-1]["tree"] != response["tree"]:
         raise ValueError("The selected tree is not the final staged candidate")
-    if response["decision"] != ("agreement" if approvals == {SOL, OPUS} else "opus"):
+    if response["decision"] != ("agreement" if agreed else "opus"):
         raise ValueError("The review turns do not support the recorded decision")
+    if agreed:
+        if response["reason"] is not None:
+            raise ValueError("An agreement must not report an Opus tie-break")
+    else:
+        reason = audit.text(response["reason"], 512)
+        if len(turns) != 6 or not reason.isprintable() or reason != reason.strip() or last_line != TIE_BREAK + reason:
+            raise ValueError("Opus did not explicitly select the final staged diff after three rounds")
 
 
 def patch_between(checkout, start, end):
@@ -117,7 +140,10 @@ def finalize(result, response, checkout):
             explanation = "revises the fix and updates the repository instructions"
         else:
             explanation = "revises the fix"
-    followup = dict(changes=changes, explanation=explanation, decisions={"suggestions": response["decision"]},
+    decisions = {"suggestions": response["decision"]}
+    if response["decision"] == "opus":
+        decisions["reason"] = response["reason"]
+    followup = dict(changes=changes, explanation=explanation, decisions=decisions,
                     drop_fix=drop_fix, tree=end)
     result = audit.validate_result(result | {"followup": followup})
     audit.pull_request_body(result)
@@ -149,23 +175,26 @@ def complete(plan, outcomes):
 
         outcome.clear()
         outcome.update(status="accepted" if final else "discarded", result=final,
-                       review={key: value for key, value in response.items() if key not in ("patch", "control")})
+                       review={key: value for key, value in response.items()
+                               if key not in ("patch", "control", "drafts")})
         decision = "Sol and Opus accepted the same staged diff" if response["decision"] == "agreement" else (
             "Opus selected the final diff after three rounds")
-        audit.summary(f"{label}: {decision}. Session `{response['session']}`, tree `{response['tree']}`."
+        audit.summary(f"{label}: {decision}. Moderator `{response['session']}`, tree `{response['tree']}`. "
+                      "Reviewer messages were relayed verbatim between independent sessions."
                       + ("" if final else " No changes remain. No PR will be opened."))
         for turn in response["turns"]:
-            audit.summary(f"\n**Round {turn['round']}, {turn['model']} {turn['phase']}** "
+            audit.summary(f"\n**Round {turn['round']}, {turn['model']}** (session `{turn['session']}`) "
                           f"(`{turn['tree']}`)\n\n<pre>{html.escape(turn['response'])}</pre>")
         if plan.get("opus_control") is True:
             control = response.get("control")
             try:
                 audit.fields(control, "status", "session", "tree", "model", "response")
-                audit.text(control["session"], 64, re.compile(r"[a-zA-Z0-9_-]+"))
+                audit.text(control["session"], 64, SESSION_ID)
                 audit.text(control["response"], 32_000)
                 if (control["status"] != "completed" or control["session"] == response["session"]
-                        or control["model"] != OPUS or control["tree"] != response["turns"][1]["tree"]):
-                    raise ValueError("The control did not review the first Opus tree in a fresh session")
+                        or control["session"] in {turn["session"] for turn in response["turns"]}
+                        or control["model"] != OPUS or control["tree"] != response["originalTree"]):
+                    raise ValueError("The control did not review the original tree in a fresh session")
             except ValueError:
                 outcome["control"] = {"status": "failed"}
                 audit.summary("The fresh Opus control did not produce a verified response.")

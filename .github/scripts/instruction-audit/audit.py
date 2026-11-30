@@ -360,9 +360,15 @@ def validate_result(result):
             not INSTRUCTIONS.fullmatch(change["path"]) for change in followup["changes"]
         )):
             raise ValueError("Only instruction changes may be published after discarding the fix")
-        fields(followup["decisions"], "suggestions")
-        if followup["decisions"]["suggestions"] not in ("agreement", "opus"):
+        decisions = followup["decisions"]
+        details = ("reason",) if isinstance(decisions, dict) and "reason" in decisions else ()
+        fields(decisions, "suggestions", *details)
+        if decisions["suggestions"] not in ("agreement", "opus"):
             raise ValueError("Invalid negotiation decision")
+        if details:
+            reason = text(decisions["reason"], 512)
+            if decisions["suggestions"] != "opus" or not reason.isprintable() or reason != reason.strip():
+                raise ValueError("Invalid Opus tie-break reason")
     return result
 
 
@@ -445,9 +451,10 @@ def fix_commit_message(result):
     return title
 
 
-def pr_slots(repo):
-    limit = (JAVA_PILOT_OPEN_AUDIT_PR_LIMIT if repo == "open-telemetry/opentelemetry-java-instrumentation"
-             else OPEN_AUDIT_PR_LIMIT)
+def pr_slots(repo, *, limit=None):
+    if limit is None:
+        limit = (JAVA_PILOT_OPEN_AUDIT_PR_LIMIT if repo == "open-telemetry/opentelemetry-java-instrumentation"
+                 else OPEN_AUDIT_PR_LIMIT)
     query = "/pulls?" + urlencode({"state": "open", "per_page": 100})
     open_audit_prs = 0
     for page in range(1, 21):
@@ -615,7 +622,7 @@ def pull_request_body(result, *, followup_commit=None):
             f"### Explanation\n\n{explanation_markdown(result['explanation'])}")
     if followup is not None:
         body += ("\n\n### Independent evaluation\n\n"
-                 "Sol and Opus reviewed the fix and the instructions in the same checkout.")
+                 "Sol and Opus reviewed the fix and the instructions in separate worktrees.")
         opus_decided = followup["decisions"]["suggestions"] == "opus"
         if rule_only:
             body += " The review discarded the original patch."
@@ -628,13 +635,15 @@ def pull_request_body(result, *, followup_commit=None):
         else:
             body += " The original patch is unchanged."
         if opus_decided:
-            body += " The workflow used Opus's final staged diff after three rounds without agreement."
+            body += " Opus selected the final diff after three rounds without agreement."
+            if reason := followup["decisions"].get("reason"):
+                body += "\n\n" + explanation_markdown(reason)
     if len(body) > 65_536:
         raise ValueError("The complete rule and explanation exceed GitHub's PR description limit")
     return body
 
 
-def publish(result, branch, *, followup_commit=None):
+def publish(result, branch, *, followup_commit=None, draft=False):
     repo = result["repo"]
     if not (followup := result.get("followup")):
         raise ValueError("A fix needs a completed review before publication")
@@ -645,14 +654,15 @@ def publish(result, branch, *, followup_commit=None):
         pr = api(repo, "/pulls", method="POST", body={
             "title": f"Instruction audit: {result['title']}",
             "body": body,
-            "base": result["base"], "head": branch, "draft": False,
+            "base": result["base"], "head": branch, "draft": draft,
             "maintainer_can_modify": False,
         }, token=os.environ["PR_TOKEN"])
     except ValueError:
         summary(f"PR creation was not confirmed. Inspect `{branch}` in `{repo}` before another dispatch.")
         raise
-    if pr["draft"] is not False:
-        raise ValueError("GitHub did not confirm a ready-for-review pull request")
+    if pr["draft"] is not draft:
+        expected = "draft" if draft else "ready-for-review"
+        raise ValueError(f"GitHub did not confirm a {expected} pull request")
     summary(f"PR: https://github.com/{repo}/pull/{int(pr['number'])}")
 
 

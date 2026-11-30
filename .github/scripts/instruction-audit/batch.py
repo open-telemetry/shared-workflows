@@ -120,17 +120,45 @@ def validate_fixes(plan, outcomes, directory):
     return has_fix
 
 
-def publish_once(result, branch):
+def verify_draft_head(result, head):
+    repo = result["repo"]
+    commit = audit.api(repo, f"/git/commits/{audit.text(head, 40, audit.SHA)}")
+    if commit["tree"]["sha"] != result["followup"]["tree"]:
+        raise ValueError("The existing pilot branch does not match the reviewed tree")
+    parents = commit["parents"]
+    if len(parents) == 1 and parents[0]["sha"] != result["sha"]:
+        previous = audit.text(parents[0]["sha"], 40, audit.SHA)
+        parents = audit.api(repo, f"/git/commits/{previous}")["parents"]
+    if len(parents) != 1 or parents[0]["sha"] != result["sha"]:
+        raise ValueError("The existing pilot branch does not start at the audit snapshot")
+
+
+def publish_once(result, branch, *, draft=False):
     repo = result["repo"]
     query = urlencode({"state": "all", "head": f"{repo.split('/')[0]}:{branch}"})
     prs = audit.api(repo, f"/pulls?{query}", token=os.environ["PR_TOKEN"])
     if prs:
         if len(prs) != 1 or prs[0]["head"]["ref"] != branch or prs[0]["head"]["repo"]["full_name"].lower() != repo:
             raise ValueError("Could not verify the previously published audit PR")
+        if draft:
+            pr = prs[0]
+            if pr["state"] != "open" or pr["draft"] is not True or pr["base"]["ref"] != result["base"]:
+                raise ValueError("The pilot already opened a PR that is no longer an open draft on the expected base")
+            verify_draft_head(result, pr["head"]["sha"])
         audit.summary(f"Previously opened PR: https://github.com/{repo}/pull/{int(prs[0]['number'])}")
         return
-    head = audit.create_branch(result, branch)
-    audit.publish(result, branch, followup_commit=head)
+    if draft:
+        if not audit.pr_slots(repo, limit=audit.OPEN_AUDIT_PR_LIMIT):
+            raise audit.CapacityReached("Open audit PR limit reached. No draft opened.")
+        if ref := audit.api(repo, f"/git/ref/heads/{branch}", missing=True):
+            head = ref["object"]["sha"]
+            verify_draft_head(result, head)
+        else:
+            head = audit.create_branch(result, branch)
+        audit.publish(result, branch, followup_commit=head, draft=True)
+    else:
+        head = audit.create_branch(result, branch)
+        audit.publish(result, branch, followup_commit=head)
 
 
 def write_tasks(directory, prompts):

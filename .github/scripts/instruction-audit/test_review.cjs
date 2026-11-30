@@ -2,99 +2,100 @@
 
 const assert = require("node:assert/strict");
 const { test } = require("node:test");
-const { review, responseText } = require("./review.cjs");
+const { review, responseText, modelUnavailable } = require("./review.cjs");
 
-const SOL = "gpt-6.1-sol";
+const SOL = "gpt-6.2-sol";
 const OPUS = "claude-opus-5.5";
 const AGREE = "No changes suggested";
-const APPLY = "Apply your suggestions to the code and the instructions. If you didn\u2019t suggest changes, leave the diff unchanged.";
 
-function fixture(steps) {
-  let candidate = { tree: "original", patch: "original patch" };
-  let index = 0;
+function fixture(solSteps, opusSteps) {
   const prompts = [];
-  return {
-    prompts,
-    run: () => review({
-      context: "PR context",
-      stage: () => candidate,
-      send: async (model, prompt) => {
+  const actions = [];
+  let started = 0;
+  let bothStarted;
+  const ready = new Promise(resolve => { bothStarted = resolve; });
+
+  function reviewer(model, steps) {
+    let tree;
+    let index = 0;
+    return {
+      checkout: value => { tree = value; },
+      stage: () => ({ tree, patch: tree === "base" ? "" : `${tree} patch` }),
+      async send(prompt) {
         prompts.push(prompt);
-        const [expectedModel, expectedTree, reply, edit] = steps[index++];
-        assert.equal(model, expectedModel);
-        assert.equal(candidate.tree, expectedTree);
-        if (reply instanceof Error) throw reply;
-        if (edit) candidate = { tree: edit, patch: edit === "base" ? "" : `${edit} patch` };
-        return reply;
+        const [input, response, edited] = steps[index++];
+        assert.equal(tree, input);
+        if (index === 1) {
+          if (++started === 2) bothStarted();
+          await ready;
+        }
+        if (response instanceof Error) throw response;
+        tree = edited ?? tree;
+        return { model, session: `session-${model}`, response };
       },
+    };
+  }
+
+  return {
+    prompts, actions,
+    run: () => review({
+      context: "Original rule",
+      original: { tree: "original", patch: "original patch" },
+      sol: reviewer(SOL, solSteps),
+      opus: reviewer(OPUS, opusSteps),
+      request: async action => actions.push(action),
     }),
   };
 }
 
-test("Opus still reviews after Sol applies a suggestion that clears the patch", async () => {
-  const f = fixture([
-    [SOL, "original", "Drop the fix."],
-    [SOL, "original", "Removed the fix.", "base"],
-    [OPUS, "base", `Leave it empty.\r\n${AGREE}\r\n\r\n`],
-    [SOL, "base", AGREE],
-  ]);
+test("the first reviewers start in parallel on an identical fix before relaying replies", async () => {
+  const initialOpus = `Keep the original.\r\n${AGREE}\r\n\r\n`;
+  const f = fixture([["original", AGREE, "base"], ["original", AGREE, "base"]],
+    [["original", initialOpus], ["base", AGREE]]);
   const result = await f.run();
   assert.equal(result.decision, "agreement");
   assert.equal(result.patch, "");
-  assert.deepEqual(f.prompts, [
-    "PR context\n\nWe\u2019re applying this rule in part to evaluate the rule itself. Is this a good change overall? What, if anything, would you change?",
-    APPLY,
-    `Opus, what do you think? If you have no changes to suggest, end with \`${AGREE}\` on its own line.`,
-    `Sol, what do you think? If you have no changes to suggest, end with \`${AGREE}\` on its own line.`,
-  ]);
+  assert.equal(f.prompts[0], f.prompts[1]);
+  assert.ok(f.prompts[0].startsWith("Original rule\n\n"));
+  assert.ok(f.prompts[2].includes(initialOpus));
+  assert.deepEqual(result.drafts.map(draft => [draft.model, draft.patch]), [[SOL, ""], [OPUS, "original patch"]]);
+  assert.deepEqual(f.actions, ["Start reviewers", "Exchange reviews"]);
 });
 
-test("approval is exact and applies only to the same staged diff", async () => {
-  const f = fixture([
-    [SOL, "original", "Keep the fix."],
-    [SOL, "original", "Left it unchanged."],
-    [OPUS, "original", `${AGREE}.`],
-    [OPUS, "original", AGREE],
-    [SOL, "original", AGREE],
-    [OPUS, "original", "Edit the rule."],
-    [OPUS, "original", "Edited the rule.", "revised"],
-    [SOL, "revised", AGREE],
-    [OPUS, "revised", AGREE],
-  ]);
+test("both reviewers must approve the same exact tree", async () => {
+  const f = fixture([["original", `${AGREE}.`], ["original", AGREE, "sol-2"], ["opus-2", AGREE]],
+    [["original", AGREE], ["sol-2", AGREE, "opus-2"]]);
   const result = await f.run();
   assert.equal(result.decision, "agreement");
-  assert.equal(result.tree, "revised");
-  assert.equal(f.prompts[3], APPLY);
+  assert.equal(result.tree, "opus-2");
   assert.deepEqual(result.turns.filter(t => t.accepted).map(t => [t.model, t.tree]), [
-    [SOL, "original"], [SOL, "revised"], [OPUS, "revised"],
+    [OPUS, "original"], [SOL, "sol-2"], [OPUS, "opus-2"], [SOL, "opus-2"],
   ]);
 });
 
-test("after three rounds the last Opus apply determines the patch", async () => {
-  const steps = [];
-  for (let round = 1; round <= 3; round++) {
-    const previous = round === 1 ? "original" : `opus-${round - 1}`;
-    steps.push(
-      [SOL, previous, "Change this."],
-      [SOL, previous, "Applied.", `sol-${round}`],
-      [OPUS, `sol-${round}`, "Change it again."],
-      [OPUS, `sol-${round}`, "Applied.", `opus-${round}`],
-    );
-  }
-  const result = await fixture(steps).run();
-  assert.equal(result.turns.length, 12);
+test("the last Opus edit requires an explicit tie-break to select its tree", async () => {
+  const sol = [["original", "Change this.", "sol-1"], ["opus-1", "Change this.", "sol-2"],
+    ["opus-2", "Change this.", "sol-3"]];
+  const opus = reply => [["original", "Change it again.", "opus-1"], ["sol-2", "Change it again.", "opus-2"],
+    ["sol-3", reply, "opus-3"]];
+  const result = await fixture(sol, opus("Final decision: Preserve the existing cleanup.")).run();
+  assert.equal(result.turns.length, 6);
   assert.equal(result.decision, "opus");
+  assert.equal(result.reason, "Preserve the existing cleanup.");
   assert.equal(result.patch, "opus-3 patch");
+  await assert.rejects(fixture(sol, opus(AGREE)).run(), /did not explicitly select/);
 });
 
 test("an incomplete Opus turn cannot select an earlier candidate", async () => {
-  const f = fixture([
-    [SOL, "original", "Keep the fix."],
-    [SOL, "original", "Left it unchanged."],
-    [OPUS, "original", new Error("session closed")],
-  ]);
+  const f = fixture([["original", AGREE]], [["original", new Error("session closed")]]);
   await assert.rejects(f.run(), /session closed/);
-  assert.equal(f.prompts.length, 3);
+  assert.deepEqual(f.actions, ["Start reviewers"]);
+});
+
+test("only explicit model availability errors permit a fallback", () => {
+  assert.ok(modelUnavailable(new Error(`Model ${SOL} is not available in the runner catalog`), SOL));
+  assert.ok(!modelUnavailable(new Error(`A ${SOL} review tool is unavailable`), SOL));
+  assert.ok(!modelUnavailable(new Error(`${SOL} review timed out`), SOL));
 });
 
 test("the API treatment flag does not make a completed response a refusal", () => {

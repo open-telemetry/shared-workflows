@@ -11,14 +11,16 @@ from rules import blocks
 
 def replay_input(value):
     run, separator, extra = value.partition(":")
-    if separator and extra != "opus-control":
+    if separator and extra not in ("opus-control", "draft"):
         raise ValueError("Invalid replay option")
-    return audit.text(run, 20, audit.RUN_ID), bool(separator)
+    return audit.text(run, 20, audit.RUN_ID), extra
 
 
-def verify_source(run, *, publish, continuation):
-    if publish or continuation:
-        raise ValueError("A replay cannot publish or continue an audit pass")
+def verify_source(run, *, publish, continuation, option=""):
+    if continuation:
+        raise ValueError("A replay cannot continue an audit pass")
+    if publish != (option == "draft"):
+        raise ValueError("Draft replay publication requires both :draft and publish=true")
     audit.text(run, 20, audit.RUN_ID)
     repo = audit.target()
     workflow, _, ref = os.environ["GITHUB_WORKFLOW_REF"].partition("@")
@@ -31,7 +33,7 @@ def verify_source(run, *, publish, continuation):
         raise ValueError("Replay source must be a successful first attempt of this caller workflow and branch")
 
 
-def prepare_replay(data, run, checkout, *, opus_control=False):
+def prepare_replay(data, run, checkout, *, option=""):
     plan, outcomes = batch.decode_batch(data)
     item, = plan["work"]
     outcome, = outcomes
@@ -59,18 +61,21 @@ def prepare_replay(data, run, checkout, *, opus_control=False):
         raise ValueError("Replay patch does not match the original validated fix")
 
     digest = hashlib.sha256(outcome["diff"].encode()).hexdigest()
+    publication = "may open one draft but does not update" if option == "draft" else "does not publish or update"
     audit.summary(f"Replaying the validated patch for `{batch.rule_label(item)}` from "
                   f"[run {run}](https://github.com/{repo}/actions/runs/{run}) at `{sha}`. "
-                  f"Staged patch SHA-256: `{digest}`. This run does not publish or update audit state.")
+                  f"Staged patch SHA-256: `{digest}`. This run {publication} audit state.")
     replay_plan = dict(repo=repo, publish=False, snapshot=snapshot, work=[item], replay_run=run)
-    if opus_control:
+    if option == "opus-control":
         replay_plan["opus_control"] = True
+    elif option == "draft":
+        replay_plan["draft"] = True
     return replay_plan, outcomes
 
 
 def final_patch(plan, outcome, checkout):
     if "replay_run" not in plan or plan["publish"] is not False:
-        raise ValueError("Expected a read-only replay outcome")
+        raise ValueError("Expected a replay outcome without a live audit claim")
     if outcome["status"] == "discarded":
         audit.summary("The reviewers discarded the original fix and kept the rule. No patch.")
         return None
@@ -94,12 +99,32 @@ def final_patch(plan, outcome, checkout):
     return diff
 
 
+def publish_draft(plan, outcome):
+    run = audit.text(plan.get("replay_run"), 20, audit.RUN_ID)
+    if plan.get("draft") is not True or plan["publish"] is not False or "ticket" in plan:
+        raise ValueError("Expected an explicitly enabled draft replay without a live audit claim")
+    if outcome["status"] == "discarded":
+        audit.summary("The selected review produced no patch. No draft PR was opened.")
+        return
+    result = outcome["result"]
+    if outcome["status"] != "accepted" or result is None or "followup" not in result:
+        raise ValueError("No validated review is available for draft publication")
+    if plan["snapshot"] != {key: result[key] for key in ("repo", "base", "sha", "tree")}:
+        raise ValueError("The draft result does not match its replay snapshot")
+    batch.publish_once(result, f"{audit.FIX_PREFIX}replay-{run}", draft=True)
+
+
 def main(command):
     if command == "verify":
-        run, control = replay_input(os.environ["AUDIT_REPLAY_RUN"])
-        verify_source(run, publish=os.environ["AUDIT_PUBLISH"] == "true", continuation=os.environ["AUDIT_CONTINUATION"])
+        run, option = replay_input(os.environ["AUDIT_REPLAY_RUN"])
+        verify_source(run, publish=os.environ["AUDIT_PUBLISH"] == "true",
+                      continuation=os.environ["AUDIT_CONTINUATION"], option=option)
         audit.output("run", run)
-        audit.output("opus_control", str(control).lower())
+        audit.output("option", option)
+        return
+    if command == "publish-draft":
+        plan, (outcome,) = batch.load_batch(batch.RESULTS)
+        publish_draft(plan, outcome)
         return
     with tempfile.TemporaryDirectory(prefix="instruction-audit-replay-", dir=os.environ["RUNNER_TEMP"]) as folder:
         checkout = Path(folder)
@@ -107,7 +132,7 @@ def main(command):
             source = Path(os.environ["RUNNER_TEMP"]) / "instruction-audit-replay" / batch.RESULTS
             run = audit.text(os.environ["AUDIT_REPLAY_RUN"], 20, audit.RUN_ID)
             plan, outcomes = prepare_replay(batch.read_batch(source), run, checkout,
-                                            opus_control=os.environ["AUDIT_REPLAY_OPUS_CONTROL"] == "true")
+                                            option=os.environ["AUDIT_REPLAY_OPTION"])
             batch.write_batch(batch.RESULTS, plan, outcomes)
             audit.output("snapshot", plan["snapshot"]["sha"])
             audit.output("work", "true")

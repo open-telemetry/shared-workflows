@@ -411,7 +411,7 @@ class StateTest(unittest.TestCase):
                          "Record the ten&#45;second value in `README.md`.\n\n"
                          "Existing timeout settings still work.\n\n"
                          "### Independent evaluation\n\n"
-                         "Sol and Opus reviewed the fix and the instructions in the same checkout. "
+                         "Sol and Opus reviewed the fix and the instructions in separate worktrees. "
                          "The original patch is unchanged.")
         summary.assert_called_once_with(f"PR: https://github.com/{repo}/pull/123")
 

@@ -12,7 +12,7 @@ on:
         type: string
         default: ''
       replay_run:
-        description: Run ID whose validated fix to review without publishing or continuing the audit
+        description: Run ID whose validated fix to review; append :draft with publish enabled to open one draft
         type: string
         default: ''
       otelbot_client_id:
@@ -214,7 +214,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RESULT_DIGEST: ${{ needs.audit.outputs.digest }}
           AUDIT_REPLAY_RUN: ${{ steps.replay_source.outputs.run }}
-          AUDIT_REPLAY_OPUS_CONTROL: ${{ steps.replay_source.outputs.opus_control }}
+          AUDIT_REPLAY_OPTION: ${{ steps.replay_source.outputs.option }}
         run: |
           if [[ -n "$AUDIT_REPLAY_RUN" ]]; then
             python3 .github/scripts/instruction-audit/replay.py prepare
@@ -302,6 +302,43 @@ jobs:
           path: review.patch
           if-no-files-found: error
           retention-days: 7
+
+  publish-replay:
+    needs: complete
+    if: >-
+      ${{ !cancelled() && inputs.publish && endsWith(inputs.replay_run, ':draft') &&
+          needs.complete.result == 'success' && github.run_attempt == 1 }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: instruction-audit
+      queue: max
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: instruction-audit-final
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        id: otelbot
+        with:
+          client-id: ${{ inputs.otelbot_client_id }}
+          private-key: ${{ secrets.otelbot_private_key }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+          permission-pull-requests: write
+      - name: Publish the validated replay as a draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_TOKEN: ${{ steps.otelbot.outputs.token }}
+          RESULT_DIGEST: ${{ needs.complete.outputs.digest }}
+        run: python3 .github/scripts/instruction-audit/replay.py publish-draft
 
   publish:
     needs: [prepare, complete]
