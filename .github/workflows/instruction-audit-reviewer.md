@@ -14,10 +14,10 @@ on:
         required: true
         type: string
 inlined-imports: true
-timeout-minutes: 60
+timeout-minutes: 120
 concurrency:
   group: instruction-audit-worker-${{ github.run_id }}-${{ inputs.phase }}-${{ inputs.slot }}
-  job-discriminator: ${{ inputs.slot }}
+  job-discriminator: ${{ format('{0}-{1}', github.run_id, inputs.slot) }}
 imports:
   - shared/instruction-audit-worker.md
 permissions:

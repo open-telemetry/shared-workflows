@@ -78,7 +78,7 @@ The Java instrumentation pilot temporarily allows 15 open audit PRs instead of f
 
 Set `replay_run` to a successful run ID from the same caller workflow and branch while its `instruction-audit-fixes` artifact is still available. Leave `publish` false and `continuation` blank. This reuses the original commit and validated patch without rerunning the auditor or fixer.
 
-To open one draft PR for the reviewed result, set `replay_run` to `<run-id>:draft` and `publish` to `true`. `continuation` must still be blank. A replay never writes audit state or dispatches continuations. Draft publication respects the five-open-PR limit and verifies any existing draft or branch for that source run before reusing it.
+To open one draft PR for the reviewed result, set `replay_run` to `<run-id>:draft` and `publish` to `true`. `continuation` must still be blank. A replay never writes audit state or dispatches continuations. Replays can review concurrently, with up to two hours per review job. Draft publication runs one at a time to enforce the five-open-PR limit and verifies any existing draft or branch for that source run before reusing it.
 
 The `instruction-audit-final` artifact records the decision, the moderator session, and each reviewer's model, session, response, and staged trees. The worker's `instruction-audit-review-result-1` artifact includes the two first-pass diffs. If the review leaves a change, `instruction-audit-replay-patch` contains the final diff against the original pinned commit.
 
