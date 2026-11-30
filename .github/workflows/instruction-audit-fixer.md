@@ -31,6 +31,8 @@ sandbox:
 engine:
   id: copilot
   model: gpt-6.1-sol
+  env:
+    BASH_ENV: ${{ env.INSTRUCTION_AUDIT_SHELL_INIT }}
 ---
 
 Follow the task in `/tmp/gh-aw/agent/task.txt`.

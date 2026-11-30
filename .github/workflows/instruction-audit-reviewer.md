@@ -32,6 +32,8 @@ engine:
   model: gpt-6.1-sol
   args: [--reasoning-effort, max]
   driver: .instruction-audit-review.cjs
+  env:
+    BASH_ENV: ${{ env.INSTRUCTION_AUDIT_SHELL_INIT }}
 checkout: false
 pre-agent-steps:
   - name: Preserve the installed SDK outside the checkout

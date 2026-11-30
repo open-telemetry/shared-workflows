@@ -70,6 +70,8 @@ The workflow verifies each revision against the audited snapshot and sends each 
 
 The auditor, fixer, and both review models run in the GitHub Agentic Workflows firewall with the same [network allowlist](../.github/workflows/shared/instruction-audit-worker.md). It allows public dependency sources such as GitHub raw and Maven Central. Threat detection uses a separate network policy.
 
+For repositories with a root `gradlew`, fix and review jobs use a temporary Gradle home when the firewall's default Gradle home contains proxy settings but isn't writable. They copy the existing settings and leave any explicitly configured `GRADLE_USER_HOME` alone.
+
 Audit PRs open ready for review and can trigger the caller's PR workflows. Enable publication only if those workflows can safely handle unreviewed changes from a same-repository branch. GitHub's repository rules and token permissions still apply to the proposed changes.
 
 PR titles start with `Instruction audit:` and summarize the audited rule rather than the specific violations in the patch. PR descriptions lead with what the final patch changes. If review changes or removes any of the fixer's code, the summary must come from a review turn on the exact final tree. Otherwise the description uses the fixer's summary.
