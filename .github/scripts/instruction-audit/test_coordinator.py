@@ -88,8 +88,8 @@ class CoordinatorTest(unittest.TestCase):
         self.assertFalse(launch)
         self.assertNotIn(plan["work"][0]["key"], original_keys)
 
-    def test_only_one_worker_runs_at_nine_and_the_tenth_pr_stops_replacement(self):
-        self.open_prs = 9
+    def test_only_one_worker_runs_at_fourteen_and_the_fifteenth_pr_stops_replacement(self):
+        self.open_prs = 14
         first, launch = self.start(1)
         self.assertFalse(launch)
         replacement = self.settle(1, first, CLEAN)
@@ -97,20 +97,20 @@ class CoordinatorTest(unittest.TestCase):
         second, launch = self.start(2, replacement[0])
         self.assertFalse(launch)
         self.assertFalse(self.settle(2, second, FIX))
-        self.assertEqual(self.open_prs, 10)
+        self.assertEqual(self.open_prs, 15)
         self.assertFalse(self.saved["workers"])
         self.assertFalse(self.start(3)[0]["work"])
         self.assertEqual(list(self.saved["rules"].values()), ["done", "done"])
 
     def test_external_pr_can_use_the_last_slot_without_losing_the_pending_rule(self):
-        self.open_prs = 9
+        self.open_prs = 14
         first, _ = self.start(1)
         key = first["work"][0]["key"]
-        self.open_prs = 10
+        self.open_prs = 15
         self.assertFalse(self.settle(1, first, FIX))
         self.assertNotIn(key, self.saved["rules"])
         self.assertFalse(self.published)
-        self.open_prs = 9
+        self.open_prs = 14
         self.assertEqual(self.start(2)[0]["work"][0]["key"], key)
 
     def test_unavailable_worker_releases_its_claim_without_pausing_other_workers(self):
