@@ -52,6 +52,10 @@ Failed checks, unpublishable findings, and unavailable workers share one retry p
 
 A separate job uses the caller's `GITHUB_TOKEN` with `actions: write` to dispatch reserved workers on the same branch. Publish mode stops at the PR cap or the end of the pass. Report-only mode uses one worker at a time and stops at the first verified violation. At the end of a pass, the run reports unresolved rules and clears progress. There is no scheduled restart. To resume a paused pass, dispatch again with a blank continuation instead of rerunning jobs. A manual resume after active workers finish recovers abandoned claims and replaces unclaimed launches.
 
+To refill a publish-mode pass when PR slots reopen, dispatch the caller with `publish=true` and `continuation=refill`. This uses the same serialized coordinator as worker starts and settlements. It reserves only free slots with work available and can refill a pool of zero. It does nothing before a pass starts, after it finishes, or while it is explicitly paused. Expired reservations and completed worker claims are released before checking capacity.
+
+The Java pilot's default-branch trigger dispatches that refill when a same-repository audit PR closes and once an hour as a fallback. GitHub only runs the scheduled trigger from the default branch. The trigger does not run Copilot itself.
+
 ## What the workflow can publish
 
 The audit asks Copilot to search the selected rule's applicable scope, keep looking after the first verified violation, and report what it checked and any coverage limits.

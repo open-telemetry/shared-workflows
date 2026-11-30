@@ -82,6 +82,15 @@ class CoordinatorTest(unittest.TestCase):
         return coordinator.settle(REPO, ticket=plan["ticket"], run=str(run), plan=plan, outcome=outcome, now=now,
                                   workflow_sha=WORKFLOW_SHA)
 
+    def refill(self, *, publish=True, now=NOW):
+        plan, prompts, launch = coordinator.start(
+            REPO, "snapshot", publish=publish, continuation="refill", run="100", now=now,
+            workflow_sha=WORKFLOW_SHA,
+        )
+        self.assertFalse(plan["work"])
+        self.assertFalse(prompts)
+        return launch
+
     def test_fast_worker_publishes_and_refills_while_seven_other_rules_are_still_running(self):
         seed, launch = self.start(1)
         self.assertEqual(len(launch), 7)
@@ -118,6 +127,63 @@ class CoordinatorTest(unittest.TestCase):
         _, expansion = self.start(5, replacement[0])
         self.assertEqual(len(expansion), 4)
         self.assertEqual(len(self.saved["workers"]), 8)
+
+    def test_refill_adds_only_missing_workers_without_waiting_for_the_active_one(self):
+        self.open_prs = 14
+        first, _ = self.start(1)
+        self.open_prs = 7
+        launch = self.refill()
+        self.assertEqual(len(launch), 7)
+        self.assertEqual(set(self.saved["workers"]), {first["ticket"], *launch})
+        self.assertEqual(self.saved["workers"][first["ticket"]]["run"], "1")
+        self.assertEqual(self.saved["pass"], "a" * 40)
+        writes = self.write_count
+        self.assertFalse(self.refill())
+        self.assertEqual(self.write_count, writes)
+
+    def test_refill_revives_an_empty_pool_once_pr_slots_reopen(self):
+        self.open_prs = 14
+        first, _ = self.start(1)
+        self.assertFalse(self.settle(1, first, FIX))
+        self.assertFalse(self.saved["workers"])
+        self.assertFalse(self.refill())
+        self.open_prs = 12
+        self.assertEqual(len(self.refill()), 3)
+        self.assertEqual(self.saved["rules"], {first["work"][0]["key"]: "done"})
+        self.assertEqual(len(self.published), 1)
+
+    def test_refill_leaves_missing_legacy_paused_and_report_only_passes_alone(self):
+        legacy = self.saved
+        current = legacy | dict(version=2, paused=False, publish=True, workers={})
+        for saved in (None, legacy, current | {"paused": True}, current | {"publish": False}):
+            with self.subTest(saved=saved):
+                self.saved = saved
+                self.assertFalse(self.refill())
+                self.assertEqual(self.saved, saved)
+        self.saved = current
+        self.assertFalse(self.refill(publish=False))
+        self.assertEqual(self.write_count, 0)
+        audit.pr_slots.assert_not_called()
+        audit.snapshot.assert_not_called()
+
+    def test_refill_recovers_completed_workers_and_expired_reservations(self):
+        first, old = self.start(1)
+        self.completed_runs.add("1")
+        launch = self.refill(now=NOW + coordinator.RESERVATION_SECONDS)
+        self.assertEqual(len(launch), 8)
+        self.assertEqual(set(self.saved["workers"]), set(launch))
+        self.assertNotIn(first["ticket"], launch)
+        self.assertTrue(set(old).isdisjoint(launch))
+
+    def test_refill_finishes_an_exhausted_pass_without_dispatching_workers(self):
+        self.document = "- One rule.\n"
+        self.open_prs = 14
+        first, _ = self.start(1)
+        self.assertFalse(self.settle(1, first, FIX))
+        self.open_prs = 14
+        self.assertFalse(self.refill())
+        self.assertIsNone(self.saved)
+        self.assertIn("Pass complete.", self.summary.call_args.args[0])
 
     def test_only_one_worker_runs_at_fourteen_and_the_fifteenth_pr_stops_replacement(self):
         self.open_prs = 14

@@ -46,27 +46,63 @@ def active_workers(repo, workers, now, workflow_sha):
     return active, prior_revision_active
 
 
-def reserve(saved, limit, now, available, *, prior_revision_active):
+def launch_limit(saved, limit, prior_revision_active):
     if saved["paused"]:
-        return []
+        return 0
     workers = saved["workers"]
-    queued = sum(worker["run"] is None for worker in workers.values())
     # Older workers reject state with more than four reservations. Before expanding
     # the pool, wait for their claims and any reservations of unknown revision to clear.
-    if prior_revision_active or (queued and len(workers) <= PREVIOUS_MAX_WORKERS):
-        limit = min(limit, PREVIOUS_MAX_WORKERS)
+    if prior_revision_active or (len(workers) <= PREVIOUS_MAX_WORKERS
+                                 and any(worker["run"] is None for worker in workers.values())):
+        return min(limit, PREVIOUS_MAX_WORKERS)
+    return limit
+
+
+def reserve(saved, limit, now, available):
+    workers = saved["workers"]
+    queued = sum(worker["run"] is None for worker in workers.values())
     needed = max(0, min(limit - len(workers), available - queued))
     tickets = [new_ticket() for _ in range(needed)]
     workers.update((ticket, dict(run=None, key=None, issued=now)) for ticket in tickets)
     return tickets
 
 
+def finish_pass(repo, head, blob, saved):
+    audit.write_state(repo, head, blob, None)
+    unresolved = sum(status == "unresolved" for status in saved["rules"].values())
+    audit.summary(f"Pass complete. Unresolved rules set aside: {unresolved}. "
+                  "The next manual dispatch starts at the beginning.")
+
+
+def refill(repo, checkout, head, blob, saved, *, now, workflow_sha):
+    workers, prior_revision_active = active_workers(repo, saved["workers"], now, workflow_sha)
+    pruned = workers != saved["workers"]
+    saved["workers"] = workers
+    limit = launch_limit(saved, capacity(repo, publish=True), prior_revision_active)
+    tickets = []
+    if len(workers) < limit:
+        _, rule, _, remaining = batch.select_rule(repo, checkout, saved)
+        if rule is None and not workers:
+            finish_pass(repo, head, blob, saved)
+            return []
+        tickets = reserve(saved, limit, now, remaining + 1 if rule is not None else 0)
+    if pruned or tickets:
+        audit.write_state(repo, head, blob, saved)
+    audit.summary(f"Refill reserved {len(tickets)} replacement workers.")
+    return tickets
+
+
 def start(repo, checkout, *, publish, continuation, run, now, workflow_sha):
     head, blob, original = audit.read_state(repo)
     rolling = original and original["version"] == audit.STATE_VERSION
+    empty = dict(repo=repo, publish=publish, snapshot=None, work=[])
+    if continuation == "refill":
+        if not publish or not rolling or not original["publish"] or original["paused"]:
+            audit.summary("No resumable publish-mode audit pass. Nothing to refill.")
+            return empty, {}, []
+        return empty, {}, refill(repo, checkout, head, blob, original, now=now, workflow_sha=workflow_sha)
     internal = continuation.startswith("worker:")
     ticket = continuation.removeprefix("worker:") if internal else new_ticket()
-    empty = dict(repo=repo, publish=publish, snapshot=None, work=[])
     if internal:
         audit.text(ticket, 32, audit.WORKER_ID)
         if not rolling or ticket not in original["workers"]:
@@ -115,17 +151,15 @@ def start(repo, checkout, *, publish, continuation, run, now, workflow_sha):
     snapshot, rule, prompt, remaining = batch.select_rule(repo, checkout, saved)
     if rule is None:
         workers.pop(ticket, None)
-        audit.write_state(repo, head, blob, saved if workers else None)
         if workers:
+            audit.write_state(repo, head, blob, saved)
             audit.summary("No unclaimed rules remain. Other audit workers are still active.")
         else:
-            unresolved = sum(status == "unresolved" for status in saved["rules"].values())
-            audit.summary(f"Pass complete. Unresolved rules set aside: {unresolved}. "
-                          "The next manual dispatch starts at the beginning.")
+            finish_pass(repo, head, blob, saved)
         return empty, {}, []
 
     workers[ticket] = dict(run=run, key=rule["key"], issued=now)
-    tickets = reserve(saved, limit, now, remaining, prior_revision_active=prior_revision_active)
+    tickets = reserve(saved, launch_limit(saved, limit, prior_revision_active), now, remaining)
     audit.write_state(repo, head, blob, saved)
     audit.summary(f"Claimed `{batch.rule_label(rule)}` on `{snapshot['sha']}`.")
     return empty | dict(ticket=ticket, snapshot=snapshot, work=[rule], remaining=remaining), {"1": prompt}, tickets
@@ -185,8 +219,8 @@ def settle(repo, *, ticket, run, now, workflow_sha, plan=None, outcome=None):
         if not limit:
             audit.summary("Open audit PR limit reached. No replacement worker started.")
         # A picker can resume without a result artifact and confirm exhaustion against the current snapshot.
-        tickets = reserve(saved, limit, now, max(1, plan["remaining"]) if plan is not None else 1,
-                          prior_revision_active=prior_revision_active)
+        tickets = reserve(saved, launch_limit(saved, limit, prior_revision_active), now,
+                          max(1, plan["remaining"]) if plan is not None else 1)
     audit.write_state(repo, head, blob, saved)
     return tickets
 
