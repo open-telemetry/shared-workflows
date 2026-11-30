@@ -32,6 +32,7 @@ PROPOSAL_LIMIT = RESULT_LIMIT // 2
 REASON_LIMIT = 4096
 TITLE_LIMIT = 100
 FOLLOWUP_SUMMARY_LIMIT = 160
+RULE_RATIONALE_LIMIT = 1024
 
 
 class UnsupportedPatch(ValueError):
@@ -321,6 +322,13 @@ def validate_followup_summary(value, limit=FOLLOWUP_SUMMARY_LIMIT):
         raise ValueError("Expected a single-line follow-up phrase without terminal punctuation")
 
 
+def validate_rule_rationale(value):
+    text(value, RULE_RATIONALE_LIMIT)
+    if not value.isprintable() or value != value.strip():
+        raise ValueError("Expected a single-line rule change rationale")
+    return value
+
+
 def validate_result(result):
     optional_fields = ("followup",) if "followup" in result else ()
     fields(result, "repo", "base", "sha", "tree", "rule", "status", "reason", "fix", "title", "explanation",
@@ -345,8 +353,10 @@ def validate_result(result):
         raise ValueError("Only a fix can supply a PR title or explanation")
     if "followup" in result:
         followup = result["followup"]
-        optional = ("sol",) if isinstance(followup, dict) and "sol" in followup else ()
+        optional = tuple(key for key in ("sol", "rule_rationale") if isinstance(followup, dict) and key in followup)
         fields(followup, "changes", "explanation", "decisions", "drop_fix", "tree", *optional)
+        if "rule_rationale" in followup:
+            validate_rule_rationale(followup["rule_rationale"])
         text(followup["tree"], 40, SHA)
         if not fix or not isinstance(followup["changes"], list):
             raise ValueError("A follow-up requires a fix")
@@ -413,7 +423,8 @@ Return only JSON with exactly these keys:
   snapshot, with a trailing newline and no fences.
 - "title": one line of plain text ({TITLE_LIMIT} UTF-8 bytes max),
   with no mentions, issue references, or links.
-- "explanation": briefly say what changed and why.
+- "explanation": briefly say what the audit found and what the fix changes.
+  Leave the instruction wording and whether it changes to the review.
 
 If you can't propose a fix, explain why in "reason" and
 set the other three fields to null.
@@ -656,8 +667,10 @@ def pull_request_body(result, *, followup_commit=None):
     body = (f"{intro} [instruction audit run]({run_url}) "
             f"that checked the following [repository rule]({rule_url}):\n\n"
             f"{rule_quote(result['rule']['text'])}\n\n"
-            f"### Explanation\n\n{explanation_markdown(result['explanation'])}")
+            f"{explanation_markdown(result['explanation'])}")
     if followup is not None:
+        if "rule_rationale" in followup:
+            body += "\n\n### Why the rule changed\n\n" + explanation_markdown(followup["rule_rationale"])
         body += ("\n\n### Independent evaluation\n\n"
                  "Sol and Opus reviewed the fix and the instructions in separate worktrees.")
         opus_decided = followup["decisions"]["suggestions"] == "opus"

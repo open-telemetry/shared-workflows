@@ -407,7 +407,7 @@ class StateTest(unittest.TestCase):
                          f"that checked the following [repository rule](https://github.com/{repo}/blob/{result['sha']}/{ROOT}):\n\n"
                          "> Document the `timeout` setting.\n>\n> Include the compatibility exception. "
                          + "Keep this guidance. " * 30 + "End of rule.\n\n"
-                         "### Explanation\n\nThe docs disagree with the default. "
+                         "The docs disagree with the default. "
                          "Record the ten&#45;second value in `README.md`.\n\n"
                          "Existing timeout settings still work.\n\n"
                          "### Independent evaluation\n\n"

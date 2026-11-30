@@ -17,6 +17,7 @@ TASKS = Path("review-tasks")
 SESSION_ID = re.compile(r"[a-zA-Z0-9_-]+")
 AGREEMENT = "No changes suggested"
 TIE_BREAK = "Final decision: "
+RULE_RATIONALE = "Rule change rationale: "
 
 
 def prepare(plan, outcomes):
@@ -115,6 +116,19 @@ def patch_between(checkout, start, end):
                      "--no-color", "--no-ext-diff", "--no-textconv", start, end).decode("utf-8")
 
 
+def rule_change_rationale(response):
+    for turn in reversed(response["turns"]):
+        if turn["tree"] != response["tree"]:
+            continue
+        lines = [line.removeprefix(RULE_RATIONALE) for line in turn["response"].splitlines()
+                 if line.startswith(RULE_RATIONALE)]
+        if lines:
+            if len(lines) != 1:
+                raise ValueError("Expected one rule change rationale for the selected tree")
+            return audit.validate_rule_rationale(lines[0])
+    raise ValueError("No rule change rationale for the selected tree")
+
+
 def finalize(result, response, checkout):
     validate_review(response)
     _, sha, base, _ = audit.snapshot(result["repo"], checkout, result["sha"])
@@ -130,6 +144,8 @@ def finalize(result, response, checkout):
     if not changes:
         return None
 
+    rationale = (rule_change_rationale(response)
+                 if any(INSTRUCTIONS.fullmatch(change["path"]) for change in changes) else None)
     drop_fix = end != original and all(INSTRUCTIONS.fullmatch(change["path"]) for change in changes)
     if drop_fix:
         result = result | dict(title="Revise audited instructions",
@@ -156,6 +172,8 @@ def finalize(result, response, checkout):
         decisions["reason"] = response["reason"]
     followup = dict(changes=changes, explanation=explanation, decisions=decisions,
                     drop_fix=drop_fix, tree=end)
+    if rationale is not None:
+        followup["rule_rationale"] = rationale
     if "sol" in response:
         sol = response["sol"]
         sol_changes, _ = audit.patch_changes(checkout, sha, sol["patch"]) if sol["patch"] else ([], "")

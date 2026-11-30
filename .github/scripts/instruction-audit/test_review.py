@@ -122,20 +122,31 @@ class ReviewTest(unittest.TestCase):
                 (ROOT, "- Explain non-default timeouts.\n"), (NESTED, "- Check the elapsed time.\n"))]
             selected = audit.tree_with_changes(checkout, base, changes)
             response = agreement(original, selected, review.patch_between(checkout, base, selected))
+            rationale = "In `example:1`, the implicit timeout was mistaken for a custom value. Document only overrides."
+            response["turns"][1]["response"] = f"Rule change rationale: {rationale}"
+            with self.assertRaisesRegex(ValueError, "No rule change rationale for the selected tree"):
+                review.finalize(result, response, checkout)
+            response["turns"][0]["response"] = f"Rule change rationale: {rationale}"
             final = review.finalize(result, response, checkout)
             self.assertTrue(final["followup"]["drop_fix"])
             self.assertEqual(final["followup"]["tree"], selected)
             self.assertCountEqual(final["followup"]["changes"], changes)
+            self.assertEqual(final["followup"]["rule_rationale"], rationale)
+            self.assertIn(f"\n\n### Why the rule changed\n\n{rationale}\n\n", audit.pull_request_body(final))
 
             edited = audit.tree_with_changes(checkout, original, changes)
-            final = review.finalize(result, agreement(original, edited, review.patch_between(checkout, base, edited)),
-                                    checkout)
+            mixed = agreement(original, edited, review.patch_between(checkout, base, edited))
+            mixed["turns"][-1]["response"] = f"Rule change rationale: {rationale}\nNo changes suggested"
+            final = review.finalize(result, mixed, checkout)
             self.assertFalse(final["followup"]["drop_fix"])
             self.assertEqual(final["followup"]["tree"], edited)
             self.assertCountEqual(final["followup"]["changes"], changes)
+            self.assertIn(f"\n\nMatch the default.\n\n### Why the rule changed\n\n{rationale}\n\n",
+                          audit.pull_request_body(final))
 
             tie = tie_break(original, edited, review.patch_between(checkout, base, edited),
                             selected, review.patch_between(checkout, base, selected))
+            tie["turns"][-1]["response"] = f"Rule change rationale: {rationale}\nFinal decision: {tie['reason']}"
             final = review.finalize(result, tie, checkout)
             self.assertTrue(final["followup"]["drop_fix"])
             self.assertEqual(final["followup"]["tree"], selected)
