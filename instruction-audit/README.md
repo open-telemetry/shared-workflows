@@ -74,7 +74,7 @@ Audit PRs open ready for review and can trigger the caller's PR workflows. Enabl
 
 PR titles start with `Instruction audit:` and summarize the audited rule rather than the specific violations in the patch. PR descriptions lead with what the final patch changes. If review changes or removes any of the fixer's code, the summary must come from a review turn on the exact final tree. Otherwise the description uses the fixer's summary.
 
-**Rule audited** quotes the full original rule and links to the audited commit. GitHub wraps prose while preserving paragraph breaks, tables, and fenced code. If the final patch changes instructions, **Why the rule changed** cites a concrete example for that exact patch, explains what following the new guidance would change, and distinguishes observed failures from expected consequences.
+**Rule audited** quotes the full original rule and links to the audited commit. GitHub wraps prose while preserving paragraph breaks, tables, and fenced code. If the final patch changes instructions, **Why the rule changed** cites a concrete example for that exact patch, explains what following the new guidance would change, and distinguishes observed failures from expected consequences. For a new paragraph or standalone rule, reviewers must explain why a shorter edit would not cover the case.
 
 When Sol and Opus agree, one line links to the audit run and any review follow-up commit. **Independent evaluation** appears only when Opus breaks a tie and includes the reason for the decision. Search details and coverage limits stay in the run summary.
 
