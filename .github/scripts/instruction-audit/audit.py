@@ -16,7 +16,7 @@ from rules import INSTRUCTIONS, ITEM
 STATE = "otelbot/instruction-audit-state"
 FIX_PREFIX = "otelbot/instruction-audit-"
 OPEN_AUDIT_PR_LIMIT = 5
-JAVA_PILOT_OPEN_AUDIT_PR_LIMIT = 15
+JAVA_PILOT_OPEN_AUDIT_PR_LIMIT = 10
 NAME = re.compile(r"[a-z0-9][a-z0-9_.-]{0,99}")
 REF = re.compile(r"[A-Za-z0-9_-]+(?:[./][A-Za-z0-9_-]+)*")
 SHA = re.compile(r"[0-9a-f]{40}")

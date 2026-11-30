@@ -343,12 +343,12 @@ class StateTest(unittest.TestCase):
 
     @patch.dict(os.environ, {"GITHUB_RUN_ID": "42", "PR_TOKEN": "pull-token"})
     @patch.object(audit, "api")
-    def test_java_pilot_can_publish_with_fourteen_open_audit_prs_but_not_fifteen(self, api):
+    def test_java_pilot_can_publish_with_nine_open_audit_prs_but_not_ten(self, api):
         repo = "open-telemetry/opentelemetry-java-instrumentation"
         prs = [{"head": {"repo": {"full_name": repo}, "ref": audit.FIX_PREFIX + str(number)}}
-               for number in range(15)]
+               for number in range(10)]
         result = {"repo": repo, "tree": "a" * 40, "sha": "b" * 40, "fix": []}
-        api.side_effect = [prs[:14], {"sha": "c" * 40}, {"sha": "d" * 40}, {}]
+        api.side_effect = [prs[:9], {"sha": "c" * 40}, {"sha": "d" * 40}, {}]
         audit.create_branch(result, audit.FIX_PREFIX + "42")
         self.assertEqual(api.call_args.args, (repo, "/git/refs"))
 

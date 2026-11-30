@@ -26,12 +26,12 @@ class CoordinatorTest(unittest.TestCase):
         self.write_count = 0
         self.head = "b" * 40
         self.completed_runs = set()
-        self.open_prs = 9
+        self.open_prs = 4
         self.document = "".join(f"- Rule {n}.\n" for n in range(1, 10))
         self.published = []
         self.mock(audit, "read_state", side_effect=lambda _: (self.head, "c" * 40, deepcopy(self.saved)))
         self.mock(audit, "write_state", side_effect=self.write_state)
-        self.mock(audit, "pr_slots", side_effect=lambda _: 15 - self.open_prs)
+        self.mock(audit, "pr_slots", side_effect=lambda _: audit.JAVA_PILOT_OPEN_AUDIT_PR_LIMIT - self.open_prs)
         self.mock(audit, "snapshot", return_value=("main", "d" * 40, "e" * 40, {ROOT: ("100644", "f" * 40)}))
         self.mock(audit, "read_blob", side_effect=lambda *_: self.document)
         self.mock(audit, "api", side_effect=lambda _, url: {
@@ -55,7 +55,7 @@ class CoordinatorTest(unittest.TestCase):
         return self.head
 
     def publish(self, _result, branch):
-        if self.open_prs >= 15:
+        if self.open_prs >= audit.JAVA_PILOT_OPEN_AUDIT_PR_LIMIT:
             raise audit.CapacityReached()
         self.open_prs += 1
         self.published.append(branch)
@@ -88,8 +88,8 @@ class CoordinatorTest(unittest.TestCase):
         self.assertFalse(launch)
         self.assertNotIn(plan["work"][0]["key"], original_keys)
 
-    def test_only_one_worker_runs_at_fourteen_and_the_fifteenth_pr_stops_replacement(self):
-        self.open_prs = 14
+    def test_only_one_worker_runs_at_nine_and_the_tenth_pr_stops_replacement(self):
+        self.open_prs = 9
         first, launch = self.start(1)
         self.assertFalse(launch)
         replacement = self.settle(1, first, CLEAN)
@@ -97,20 +97,20 @@ class CoordinatorTest(unittest.TestCase):
         second, launch = self.start(2, replacement[0])
         self.assertFalse(launch)
         self.assertFalse(self.settle(2, second, FIX))
-        self.assertEqual(self.open_prs, 15)
+        self.assertEqual(self.open_prs, 10)
         self.assertFalse(self.saved["workers"])
         self.assertFalse(self.start(3)[0]["work"])
         self.assertEqual(list(self.saved["rules"].values()), ["done", "done"])
 
     def test_external_pr_can_use_the_last_slot_without_losing_the_pending_rule(self):
-        self.open_prs = 14
+        self.open_prs = 9
         first, _ = self.start(1)
         key = first["work"][0]["key"]
-        self.open_prs = 15
+        self.open_prs = 10
         self.assertFalse(self.settle(1, first, FIX))
         self.assertNotIn(key, self.saved["rules"])
         self.assertFalse(self.published)
-        self.open_prs = 14
+        self.open_prs = 9
         self.assertEqual(self.start(2)[0]["work"][0]["key"], key)
 
     def test_outage_stops_refills_but_does_not_prevent_other_workers_publishing(self):
