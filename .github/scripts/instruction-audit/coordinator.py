@@ -134,11 +134,12 @@ def settle(repo, *, ticket, run, now, plan=None, outcome=None):
         raise ValueError("An audit outcome requires a matching plan")
 
     status, result = (outcome["status"], outcome["result"]) if outcome is not None else ("unavailable", None)
-    blocked = False
     if status == "unavailable":
-        saved["paused"] = True
-        audit.summary("Paused: this worker could not finish. Its retry allowance was not used.")
-    elif status == "discarded" or (result is not None and result["status"] in ("clean", "not_auditable")):
+        if result is not None:
+            raise ValueError("An unavailable worker cannot supply a result")
+        audit.summary("This worker could not finish. Its attempt counts against the rule's retry allowance.")
+    blocked = False
+    if status == "discarded" or (result is not None and result["status"] in ("clean", "not_auditable")):
         saved["rules"][key] = "done"
     elif result is not None and not saved["publish"]:
         saved["paused"] = True
@@ -153,7 +154,7 @@ def settle(repo, *, ticket, run, now, plan=None, outcome=None):
         else:
             saved["rules"][key] = "done"
     else:
-        label = batch.rule_label(plan["work"][0])
+        label = batch.rule_label(plan["work"][0]) if plan is not None else key
         if saved["rules"].get(key) == "retry":
             saved["rules"][key] = "unresolved"
             audit.summary(f"`{label}`: unresolved after two attempts; set aside for this pass.")
@@ -170,8 +171,8 @@ def settle(repo, *, ticket, run, now, plan=None, outcome=None):
         limit = capacity(repo, saved["publish"])
         if not limit:
             audit.summary("Open audit PR limit reached. No replacement worker started.")
-        # A final picker confirms exhaustion against the current snapshot.
-        tickets = reserve(saved, limit, now, max(1, plan["remaining"]))
+        # A picker can resume without a result artifact and confirm exhaustion against the current snapshot.
+        tickets = reserve(saved, limit, now, max(1, plan["remaining"]) if plan is not None else 1)
     audit.write_state(repo, head, blob, saved)
     return tickets
 

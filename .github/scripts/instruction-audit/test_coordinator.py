@@ -113,17 +113,30 @@ class CoordinatorTest(unittest.TestCase):
         self.open_prs = 9
         self.assertEqual(self.start(2)[0]["work"][0]["key"], key)
 
-    def test_outage_stops_refills_but_does_not_prevent_other_workers_publishing(self):
+    def test_unavailable_worker_releases_its_claim_without_pausing_other_workers(self):
         first, launch = self.start(1)
         second, _ = self.start(2, launch[0])
-        self.assertFalse(self.settle(1, first, {"status": "unavailable", "result": None}))
-        self.assertFalse(self.start(3, launch[1])[0]["work"])
-        self.assertFalse(self.settle(2, second, FIX))
-        self.assertTrue(self.saved["paused"])
-        self.assertEqual(self.saved["rules"], {second["work"][0]["key"]: "done"})
+        replacement, = self.settle(1, first, {"status": "unavailable", "result": None})
+        third, _ = self.start(3, replacement)
+        self.assertNotEqual(third["work"], first["work"])
+        self.settle(2, second, FIX)
+        self.assertFalse(self.saved["paused"])
+        self.assertEqual(self.saved["rules"], {first["work"][0]["key"]: "retry", second["work"][0]["key"]: "done"})
         self.assertEqual(len(self.published), 1)
-        self.assertEqual(self.start(4)[0]["work"][0]["key"], first["work"][0]["key"])
-        self.assertFalse(self.start(5, launch[2])[0]["work"])
+
+    def test_missing_result_can_retry_in_a_fresh_run_and_use_up_the_same_budget(self):
+        self.document = "- One rule.\n"
+        first, _ = self.start(1)
+        key = first["work"][0]["key"]
+        ticket, = coordinator.settle(REPO, ticket=first["ticket"], run="1", now=NOW)
+        self.assertEqual(self.saved["rules"], {key: "retry"})
+        second, _ = self.start(2, ticket)
+        self.assertEqual(second["work"], first["work"])
+        ticket, = self.settle(2, second, FAILED)
+        self.assertEqual(self.saved["rules"], {key: "unresolved"})
+        self.assertFalse(self.saved["paused"])
+        self.assertFalse(self.start(3, ticket)[0]["work"])
+        self.assertIsNone(self.saved)
 
     def test_one_failed_attempt_retries_then_pass_completes_without_restarting(self):
         self.document = "- One rule.\n"
