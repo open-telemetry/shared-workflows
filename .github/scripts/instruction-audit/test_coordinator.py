@@ -11,6 +11,7 @@ import coordinator
 REPO = "open-telemetry/opentelemetry-java-instrumentation"
 ROOT = ".github/copilot-instructions.md"
 NOW = 10_000
+WORKFLOW_SHA = "1" * 40
 CLEAN = {"status": "accepted", "result": {"status": "clean"}}
 FAILED = {"status": "failed", "result": None}
 FIX = {"status": "accepted", "result": {
@@ -26,6 +27,7 @@ class CoordinatorTest(unittest.TestCase):
         self.write_count = 0
         self.head = "b" * 40
         self.completed_runs = set()
+        self.previous_revision_runs = set()
         self.open_prs = 4
         self.document = "".join(f"- Rule {n}.\n" for n in range(1, 10))
         self.published = []
@@ -34,9 +36,7 @@ class CoordinatorTest(unittest.TestCase):
         self.mock(audit, "pr_slots", side_effect=lambda _: audit.JAVA_PILOT_OPEN_AUDIT_PR_LIMIT - self.open_prs)
         self.mock(audit, "snapshot", return_value=("main", "d" * 40, "e" * 40, {ROOT: ("100644", "f" * 40)}))
         self.mock(audit, "read_blob", side_effect=lambda *_: self.document)
-        self.mock(audit, "api", side_effect=lambda _, url: {
-            "status": "completed" if url.split("/")[-1] in self.completed_runs else "in_progress",
-        })
+        self.mock(audit, "api", side_effect=lambda _, url: self.run_details(url.split("/")[-1]))
         self.mock(batch, "publish_once", side_effect=self.publish)
         self.summary = self.mock(audit, "summary")
 
@@ -44,6 +44,15 @@ class CoordinatorTest(unittest.TestCase):
         mock = patch.object(module, name, **kwargs)
         self.addCleanup(mock.stop)
         return mock.start()
+
+    def run_details(self, run):
+        return {
+            "status": "completed" if run in self.completed_runs else "in_progress",
+            "referenced_workflows": [{
+                "path": "open-telemetry/shared-workflows/.github/workflows/instruction-audit.yml@refs/heads/pilot",
+                "sha": "2" * 40 if run in self.previous_revision_runs else WORKFLOW_SHA,
+            }],
+        }
 
     def write_state(self, repo, head, _blob, saved):
         self.assertEqual((repo, head), (REPO, self.head))
@@ -64,29 +73,51 @@ class CoordinatorTest(unittest.TestCase):
         continuation = f"worker:{ticket}" if ticket else ""
         plan, prompts, launch = coordinator.start(
             REPO, "snapshot", publish=publish, continuation=continuation, run=str(run), now=now,
+            workflow_sha=WORKFLOW_SHA,
         )
         self.assertEqual(len(plan["work"]), len(prompts))
         return plan, launch
 
     def settle(self, run, plan, outcome, *, now=NOW):
-        return coordinator.settle(REPO, ticket=plan["ticket"], run=str(run), plan=plan, outcome=outcome, now=now)
+        return coordinator.settle(REPO, ticket=plan["ticket"], run=str(run), plan=plan, outcome=outcome, now=now,
+                                  workflow_sha=WORKFLOW_SHA)
 
-    def test_fast_worker_publishes_and_refills_while_three_other_rules_are_still_running(self):
+    def test_fast_worker_publishes_and_refills_while_seven_other_rules_are_still_running(self):
         seed, launch = self.start(1)
-        self.assertEqual(len(launch), 3)
+        self.assertEqual(len(launch), 7)
         workers = [self.start(n, ticket)[0] for n, ticket in enumerate(launch, 2)]
         original_keys = {p["work"][0]["key"] for p in (seed, *workers)}
-        self.assertEqual(len(original_keys), 4)
-        self.assertFalse(self.start(5)[0]["work"])
-        self.assertFalse(self.start(6, launch[0])[0]["work"])
+        self.assertEqual(len(original_keys), 8)
+        self.assertFalse(self.start(9)[0]["work"])
+        self.assertFalse(self.start(10, launch[0])[0]["work"])
 
-        replacement = self.settle(4, workers[2], FIX)
-        self.assertEqual(self.published, [f"{audit.FIX_PREFIX}{'a' * 40}-{workers[2]['work'][0]['key']}"])
+        replacement = self.settle(8, workers[-1], FIX)
+        self.assertEqual(self.published, [f"{audit.FIX_PREFIX}{'a' * 40}-{workers[-1]['work'][0]['key']}"])
         self.assertEqual(len(replacement), 1)
-        self.assertEqual({w["run"] for w in self.saved["workers"].values()}, {"1", "2", "3", None})
-        plan, launch = self.start(7, replacement[0])
+        self.assertEqual({w["run"] for w in self.saved["workers"].values()},
+                         {"1", "2", "3", "4", "5", "6", "7", None})
+        plan, launch = self.start(11, replacement[0])
         self.assertFalse(launch)
         self.assertNotIn(plan["work"][0]["key"], original_keys)
+
+    def test_pool_expands_only_after_older_claims_and_unclaimed_launches_clear(self):
+        self.open_prs = 13
+        _, launch = self.start(1)
+        self.assertEqual(len(launch), 1)
+        self.previous_revision_runs.add("1")
+        self.open_prs = 4
+        _, fill = self.start(2, launch[0])
+        self.assertEqual(len(fill), 2)
+        self.assertEqual(len(self.saved["workers"]), 4)
+
+        self.completed_runs.add("1")
+        _, replacement = self.start(3, fill[0])
+        self.assertEqual(len(replacement), 1)
+        self.assertEqual(len(self.saved["workers"]), 4)
+        self.assertFalse(self.start(4, fill[1])[1])
+        _, expansion = self.start(5, replacement[0])
+        self.assertEqual(len(expansion), 4)
+        self.assertEqual(len(self.saved["workers"]), 8)
 
     def test_only_one_worker_runs_at_fourteen_and_the_fifteenth_pr_stops_replacement(self):
         self.open_prs = 14
@@ -128,7 +159,7 @@ class CoordinatorTest(unittest.TestCase):
         self.document = "- One rule.\n"
         first, _ = self.start(1)
         key = first["work"][0]["key"]
-        ticket, = coordinator.settle(REPO, ticket=first["ticket"], run="1", now=NOW)
+        ticket, = coordinator.settle(REPO, ticket=first["ticket"], run="1", now=NOW, workflow_sha=WORKFLOW_SHA)
         self.assertEqual(self.saved["rules"], {key: "retry"})
         second, _ = self.start(2, ticket)
         self.assertEqual(second["work"], first["work"])
@@ -165,19 +196,19 @@ class CoordinatorTest(unittest.TestCase):
         self.completed_runs.add("1")
         resumed, new_launch = self.start(2)
         self.assertEqual(resumed["work"], first["work"])
-        self.assertEqual(len(new_launch), 3)
+        self.assertEqual(len(new_launch), 7)
         self.assertFalse(self.start(3, launch[0])[0]["work"])
         with self.assertRaisesRegex(ValueError, "no longer owns"):
             self.settle(1, first, FIX)
         self.assertFalse(self.published)
 
     def test_only_current_legacy_continuation_can_migrate_the_state(self):
-        options = dict(publish=True, run="1", now=NOW)
+        options = dict(publish=True, run="1", now=NOW, workflow_sha=WORKFLOW_SHA)
         with self.assertRaisesRegex(ValueError, "state changed"):
             coordinator.start(REPO, "snapshot", continuation=f"batch:{'a' * 40}", **options)
         plan, _, launch = coordinator.start(REPO, "snapshot", continuation=f"batch:{self.head}", **options)
         self.assertEqual(len(plan["work"]), 1)
-        self.assertEqual(len(launch), 3)
+        self.assertEqual(len(launch), 7)
         self.assertEqual(self.saved["version"], 2)
 
     def test_report_only_stops_at_finding_without_creating_a_pr(self):
@@ -195,6 +226,7 @@ class CoordinatorTest(unittest.TestCase):
     @patch.dict(os.environ, {"GITHUB_WORKFLOW_REF": f"{REPO}/.github/workflows/instruction-audit.yml@refs/heads/pilot",
                              "GITHUB_REF_NAME": "pilot"})
     def test_dispatch_does_not_retry_an_ambiguous_request(self):
+        self.open_prs = 11
         first, launch = self.start(1)
         audit.api.side_effect = [audit.GitHubAPIError("Dispatch not confirmed"),
                                  {"workflow_run_id": 42, "run_url": "", "html_url": ""}, None]

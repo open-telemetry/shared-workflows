@@ -12,6 +12,7 @@ import batch
 
 
 RESERVATION_SECONDS = 30 * 60
+PREVIOUS_MAX_WORKERS = 4
 
 
 def new_ticket():
@@ -22,33 +23,45 @@ def capacity(repo, publish):
     return min(audit.MAX_WORKERS, audit.pr_slots(repo)) if publish else 1
 
 
-def active_workers(repo, workers, now):
+def active_workers(repo, workers, now, workflow_sha):
     active = {}
+    prior_revision_active = False
     for ticket, worker in workers.items():
         if worker["run"] is None:
             if now - worker["issued"] < RESERVATION_SECONDS:
                 active[ticket] = worker
             else:
                 audit.summary(f"Released an expired launch reservation `{ticket}`.")
-        elif audit.api(repo, f"/actions/runs/{worker['run']}")["status"] != "completed":
-            active[ticket] = worker
         else:
-            audit.summary(f"Released the unfinished claim from run `{worker['run']}`.")
-    return active
+            run = audit.api(repo, f"/actions/runs/{worker['run']}")
+            if run["status"] == "completed":
+                audit.summary(f"Released the unfinished claim from run `{worker['run']}`.")
+            else:
+                active[ticket] = worker
+                prior_revision_active |= not any(
+                    workflow.get("sha") == workflow_sha
+                    and workflow.get("path", "").split("@", 1)[0].endswith("/.github/workflows/instruction-audit.yml")
+                    for workflow in run.get("referenced_workflows") or ()
+                )
+    return active, prior_revision_active
 
 
-def reserve(saved, limit, now, available):
+def reserve(saved, limit, now, available, *, prior_revision_active):
     if saved["paused"]:
         return []
     workers = saved["workers"]
     queued = sum(worker["run"] is None for worker in workers.values())
+    # Older workers reject state with more than four reservations. Before expanding
+    # the pool, wait for their claims and any reservations of unknown revision to clear.
+    if prior_revision_active or (queued and len(workers) <= PREVIOUS_MAX_WORKERS):
+        limit = min(limit, PREVIOUS_MAX_WORKERS)
     needed = max(0, min(limit - len(workers), available - queued))
     tickets = [new_ticket() for _ in range(needed)]
     workers.update((ticket, dict(run=None, key=None, issued=now)) for ticket in tickets)
     return tickets
 
 
-def start(repo, checkout, *, publish, continuation, run, now):
+def start(repo, checkout, *, publish, continuation, run, now, workflow_sha):
     head, blob, original = audit.read_state(repo)
     rolling = original and original["version"] == audit.STATE_VERSION
     internal = continuation.startswith("worker:")
@@ -70,7 +83,7 @@ def start(repo, checkout, *, publish, continuation, run, now):
         raise ValueError("Audit state changed since the preceding batch")
 
     saved = original or {"pass": head or "initial", "anchor": None, "rules": {}}
-    workers = active_workers(repo, saved.get("workers", {}), now)
+    workers, prior_revision_active = active_workers(repo, saved.get("workers", {}), now, workflow_sha)
     if not internal:
         if any(worker["run"] for worker in workers.values()):
             audit.summary("An instruction audit pass is already active. No rule started.")
@@ -112,13 +125,13 @@ def start(repo, checkout, *, publish, continuation, run, now):
         return empty, {}, []
 
     workers[ticket] = dict(run=run, key=rule["key"], issued=now)
-    tickets = reserve(saved, limit, now, remaining)
+    tickets = reserve(saved, limit, now, remaining, prior_revision_active=prior_revision_active)
     audit.write_state(repo, head, blob, saved)
     audit.summary(f"Claimed `{batch.rule_label(rule)}` on `{snapshot['sha']}`.")
     return empty | dict(ticket=ticket, snapshot=snapshot, work=[rule], remaining=remaining), {"1": prompt}, tickets
 
 
-def settle(repo, *, ticket, run, now, plan=None, outcome=None):
+def settle(repo, *, ticket, run, now, workflow_sha, plan=None, outcome=None):
     head, blob, saved = audit.read_state(repo)
     if not saved or saved["version"] != audit.STATE_VERSION:
         raise ValueError("The audit worker's state version changed")
@@ -164,7 +177,7 @@ def settle(repo, *, ticket, run, now, plan=None, outcome=None):
 
     workers = saved["workers"]
     del workers[ticket]
-    saved["workers"] = active_workers(repo, workers, now)
+    saved["workers"], prior_revision_active = active_workers(repo, workers, now, workflow_sha)
     if blocked or saved["paused"]:
         tickets = []
     else:
@@ -172,7 +185,8 @@ def settle(repo, *, ticket, run, now, plan=None, outcome=None):
         if not limit:
             audit.summary("Open audit PR limit reached. No replacement worker started.")
         # A picker can resume without a result artifact and confirm exhaustion against the current snapshot.
-        tickets = reserve(saved, limit, now, max(1, plan["remaining"]) if plan is not None else 1)
+        tickets = reserve(saved, limit, now, max(1, plan["remaining"]) if plan is not None else 1,
+                          prior_revision_active=prior_revision_active)
     audit.write_state(repo, head, blob, saved)
     return tickets
 
@@ -218,15 +232,18 @@ def main(command):
     now = int(time.time())
     if command == "start":
         publish = os.environ["AUDIT_PUBLISH"] == "true"
+        workflow_sha = audit.text(os.environ["AUDIT_WORKFLOW_SHA"], 40, audit.SHA)
         with tempfile.TemporaryDirectory(prefix="instruction-audit-snapshot-", dir=os.environ["RUNNER_TEMP"]) as folder:
             plan, prompts, tickets = start(repo, Path(folder), publish=publish,
-                                            continuation=os.environ["AUDIT_CONTINUATION"], run=run, now=now)
+                                            continuation=os.environ["AUDIT_CONTINUATION"], run=run, now=now,
+                                            workflow_sha=workflow_sha)
         batch.PLAN.write_text(json.dumps(plan, ensure_ascii=False), encoding="utf-8")
         batch.write_tasks(batch.PROMPTS, prompts)
         audit.output("snapshot", (plan["snapshot"] or {}).get("sha", ""))
         audit.output("ticket", plan.get("ticket", ""))
         audit.output("continuations", json.dumps(tickets))
     elif command == "settle":
+        workflow_sha = audit.text(os.environ["AUDIT_WORKFLOW_SHA"], 40, audit.SHA)
         plan = outcome = None
         if os.environ["RESULT_DIGEST"]:
             plan, outcomes = batch.load_batch(batch.RESULTS)
@@ -234,7 +251,7 @@ def main(command):
                 raise ValueError("An audit worker must produce exactly one outcome")
             outcome = outcomes[0]
         ticket = audit.text(os.environ["AUDIT_TICKET"], 32, audit.WORKER_ID)
-        tickets = settle(repo, ticket=ticket, run=run, now=now, plan=plan, outcome=outcome)
+        tickets = settle(repo, ticket=ticket, run=run, now=now, workflow_sha=workflow_sha, plan=plan, outcome=outcome)
         audit.output("continuations", json.dumps(tickets))
     elif command == "dispatch":
         tickets = json.loads(os.environ["AUDIT_TICKETS"])

@@ -17,7 +17,8 @@ TASKS = Path("review-tasks")
 SESSION_ID = re.compile(r"[a-zA-Z0-9_-]+")
 AGREEMENT = "No changes suggested"
 TIE_BREAK = "Final decision: "
-RULE_RATIONALE = "Rule change rationale: "
+RULE_RATIONALE = "Rule change rationale"
+PR_SUMMARY = "PR summary"
 
 
 def prepare(plan, outcomes):
@@ -116,17 +117,17 @@ def patch_between(checkout, start, end):
                      "--no-color", "--no-ext-diff", "--no-textconv", start, end).decode("utf-8")
 
 
-def rule_change_rationale(response):
+def final_tree_note(response, label):
+    prefix = f"{label}: "
     for turn in reversed(response["turns"]):
         if turn["tree"] != response["tree"]:
             continue
-        lines = [line.removeprefix(RULE_RATIONALE) for line in turn["response"].splitlines()
-                 if line.startswith(RULE_RATIONALE)]
+        lines = [line.removeprefix(prefix) for line in turn["response"].splitlines() if line.startswith(prefix)]
         if lines:
             if len(lines) != 1:
-                raise ValueError("Expected one rule change rationale for the selected tree")
-            return audit.validate_rule_rationale(lines[0])
-    raise ValueError("No rule change rationale for the selected tree")
+                raise ValueError(f"Expected one {label.lower()} for the selected tree")
+            return audit.validate_review_pr_text(lines[0], label.lower())
+    raise ValueError(f"No {label.lower()} for the selected tree")
 
 
 def finalize(result, response, checkout):
@@ -144,19 +145,17 @@ def finalize(result, response, checkout):
     if not changes:
         return None
 
-    rationale = (rule_change_rationale(response)
+    rationale = (final_tree_note(response, RULE_RATIONALE)
                  if any(INSTRUCTIONS.fullmatch(change["path"]) for change in changes) else None)
     drop_fix = end != original and all(INSTRUCTIONS.fullmatch(change["path"]) for change in changes)
-    if drop_fix:
-        result = result | dict(title="Revise audited instructions",
-                               explanation="The reviewers kept only changes to the repository instructions. "
-                                           "See the audit run for their reasoning.")
-    elif end == original:
+    if end == original:
         changes = []
-    else:
+    elif not drop_fix:
         changes, _ = audit.patch_changes(checkout, original, patch_between(checkout, original, end))
         if audit.tree_with_changes(checkout, original, changes) != end:
             raise ValueError("The follow-up does not reproduce the selected tree")
+    if drop_fix or any(not INSTRUCTIONS.fullmatch(change["path"]) for change in changes):
+        result = result | dict(explanation=final_tree_note(response, PR_SUMMARY))
 
     explanation = None
     if changes:

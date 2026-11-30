@@ -24,7 +24,7 @@ RULE_ID = re.compile(r"[0-9a-f]{64}")
 WORKER_ID = re.compile(r"[0-9a-f]{32}")
 RUN_ID = re.compile(r"[1-9][0-9]{0,19}")
 STATE_VERSION = 2
-MAX_WORKERS = 4
+MAX_WORKERS = 8
 FILE_MODES = ("100644", "100755")
 LIMIT = 128 * 1024
 RESULT_LIMIT = 4 * 1024 * 1024
@@ -32,7 +32,7 @@ PROPOSAL_LIMIT = RESULT_LIMIT // 2
 REASON_LIMIT = 4096
 TITLE_LIMIT = 100
 FOLLOWUP_SUMMARY_LIMIT = 160
-RULE_RATIONALE_LIMIT = 1024
+REVIEW_PR_TEXT_LIMIT = 1024
 
 
 class UnsupportedPatch(ValueError):
@@ -322,10 +322,10 @@ def validate_followup_summary(value, limit=FOLLOWUP_SUMMARY_LIMIT):
         raise ValueError("Expected a single-line follow-up phrase without terminal punctuation")
 
 
-def validate_rule_rationale(value):
-    text(value, RULE_RATIONALE_LIMIT)
+def validate_review_pr_text(value, label):
+    text(value, REVIEW_PR_TEXT_LIMIT)
     if not value.isprintable() or value != value.strip():
-        raise ValueError("Expected a single-line rule change rationale")
+        raise ValueError(f"Expected a single-line {label}")
     return value
 
 
@@ -356,7 +356,7 @@ def validate_result(result):
         optional = tuple(key for key in ("sol", "rule_rationale") if isinstance(followup, dict) and key in followup)
         fields(followup, "changes", "explanation", "decisions", "drop_fix", "tree", *optional)
         if "rule_rationale" in followup:
-            validate_rule_rationale(followup["rule_rationale"])
+            validate_review_pr_text(followup["rule_rationale"], "rule change rationale")
         text(followup["tree"], 40, SHA)
         if not fix or not isinstance(followup["changes"], list):
             raise ValueError("A follow-up requires a fix")
@@ -422,9 +422,12 @@ Return only JSON with exactly these keys:
 - "patch": final Git unified diff against the audited
   snapshot, with a trailing newline and no fences.
 - "title": one line of plain text ({TITLE_LIMIT} UTF-8 bytes max),
-  with no mentions, issue references, or links.
-- "explanation": briefly say what the audit found and what the fix changes.
-  Leave the instruction wording and whether it changes to the review.
+  with no mentions, issue references, or links. Summarize the audited rule as
+  an instruction that makes sense even without this patch. Don't name the
+  files, libraries, or call sites fixed unless the rule itself is scoped to them.
+- "explanation": write one or two PR-ready sentences about what the audit found
+  and what the fix changes. Put code identifiers in backticks. Use exact counts
+  only if they help explain the change. Leave instruction changes to the review.
 
 If you can't propose a fix, explain why in "reason" and
 set the other three fields to null.
@@ -662,34 +665,31 @@ def pull_request_body(result, *, followup_commit=None):
     run_url = f"https://github.com/{repo}/actions/runs/{int(os.environ['GITHUB_RUN_ID'])}"
     rule_url = f"https://github.com/{repo}/blob/{result['sha']}/{quote(result['rule']['path'])}"
     followup = result.get("followup")
-    rule_only = followup is not None and followup["drop_fix"]
-    intro = ("This PR updates repository instructions following an" if rule_only else "This PR fixes a finding from an")
-    body = (f"{intro} [instruction audit run]({run_url}) "
-            f"that checked the following [repository rule]({rule_url}):\n\n"
+    body = (f"{explanation_markdown(result['explanation'])}\n\n"
+            "### Rule audited\n\n"
             f"{rule_quote(result['rule']['text'])}\n\n"
-            f"{explanation_markdown(result['explanation'])}")
+            f"[Rule at the audited commit]({rule_url})")
+    audit_link = f"[audit run]({run_url})"
     if followup is not None:
         if "rule_rationale" in followup:
             body += "\n\n### Why the rule changed\n\n" + explanation_markdown(followup["rule_rationale"])
-        body += ("\n\n### Independent evaluation\n\n"
-                 "Sol and Opus reviewed the fix and the instructions in separate worktrees.")
         opus_decided = followup["decisions"]["suggestions"] == "opus"
-        if followup["changes"] or opus_decided:
-            label = "Opus's final decision" if opus_decided else "follow-up commit"
-            if followup_commit is not None:
-                sha = text(followup_commit, 40, SHA)
-                label = f"[{label}](https://github.com/{repo}/commit/{sha})"
-            if opus_decided:
-                body += (" After three rounds without agreement, the commit history shows Sol's last proposal"
-                         f" followed by {label}.")
-            else:
-                explanation = ("backs out the original fix and keeps only instruction changes" if rule_only
-                               else inline_markdown(followup["explanation"]))
-                body += f" The {label} {explanation}."
+        label = "Opus's final decision" if opus_decided else "review follow-up commit"
+        commit_link = None
+        if followup_commit is not None and (followup["changes"] or opus_decided):
+            sha = text(followup_commit, 40, SHA)
+            commit_link = f"[{label}](https://github.com/{repo}/commit/{sha})"
+        if opus_decided:
+            body += ("\n\n### Independent evaluation\n\n"
+                     "After three rounds without agreement, the commit history shows Sol's last proposal"
+                     f" followed by {commit_link or label}. See the {audit_link}.")
+            if reason := followup["decisions"].get("reason"):
+                body += "\n\n" + explanation_markdown(reason)
         else:
-            body += " The original patch is unchanged."
-        if opus_decided and (reason := followup["decisions"].get("reason")):
-            body += "\n\n" + explanation_markdown(reason)
+            links = f"{audit_link} and {commit_link}" if commit_link else audit_link
+            body += f"\n\nSol and Opus agreed on the final patch. See the {links}."
+    else:
+        body += f"\n\nSee the {audit_link}."
     if len(body) > 65_536:
         raise ValueError("The complete rule and explanation exceed GitHub's PR description limit")
     return body

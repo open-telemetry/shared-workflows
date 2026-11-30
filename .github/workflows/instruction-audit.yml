@@ -67,6 +67,7 @@ jobs:
           PR_TOKEN: ${{ steps.otelbot.outputs.token }}
           AUDIT_PUBLISH: ${{ inputs.publish }}
           AUDIT_CONTINUATION: ${{ inputs.continuation }}
+          AUDIT_WORKFLOW_SHA: ${{ job.workflow_sha }}
         run: python3 .github/scripts/instruction-audit/coordinator.py start
       - if: steps.plan.outputs.work == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -380,6 +381,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR_TOKEN: ${{ steps.otelbot.outputs.token }}
           AUDIT_TICKET: ${{ needs.prepare.outputs.ticket }}
+          AUDIT_WORKFLOW_SHA: ${{ job.workflow_sha }}
           RESULT_DIGEST: ${{ needs.complete.result == 'success' && needs.complete.outputs.digest || '' }}
         run: python3 .github/scripts/instruction-audit/coordinator.py settle
 

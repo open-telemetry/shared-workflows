@@ -126,13 +126,17 @@ class ReviewTest(unittest.TestCase):
             response["turns"][1]["response"] = f"Rule change rationale: {rationale}"
             with self.assertRaisesRegex(ValueError, "No rule change rationale for the selected tree"):
                 review.finalize(result, response, checkout)
-            response["turns"][0]["response"] = f"Rule change rationale: {rationale}"
+            summary = "Clarify that the timeout rule only applies to overrides."
+            response["turns"][0]["response"] = f"Rule change rationale: {rationale}\nPR summary: {summary}"
             final = review.finalize(result, response, checkout)
             self.assertTrue(final["followup"]["drop_fix"])
+            self.assertEqual(final["title"], "Explain timeouts")
             self.assertEqual(final["followup"]["tree"], selected)
             self.assertCountEqual(final["followup"]["changes"], changes)
             self.assertEqual(final["followup"]["rule_rationale"], rationale)
-            self.assertIn(f"\n\n### Why the rule changed\n\n{rationale}\n\n", audit.pull_request_body(final))
+            body = audit.pull_request_body(final)
+            self.assertTrue(body.startswith(f"{summary}\n\n### Rule audited\n\n"))
+            self.assertIn(f"\n\n### Why the rule changed\n\n{rationale}\n\n", body)
 
             edited = audit.tree_with_changes(checkout, original, changes)
             mixed = agreement(original, edited, review.patch_between(checkout, base, edited))
@@ -141,12 +145,24 @@ class ReviewTest(unittest.TestCase):
             self.assertFalse(final["followup"]["drop_fix"])
             self.assertEqual(final["followup"]["tree"], edited)
             self.assertCountEqual(final["followup"]["changes"], changes)
-            self.assertIn(f"\n\nMatch the default.\n\n### Why the rule changed\n\n{rationale}\n\n",
-                          audit.pull_request_body(final))
+            self.assertTrue(audit.pull_request_body(final).startswith("Match the default.\n\n### Rule audited\n\n"))
+
+            revised = audit.tree_with_changes(checkout, edited, [FIX[0] | {"content": "custom\n"}])
+            changed = agreement(original, revised, review.patch_between(checkout, base, revised))
+            changed["turns"][0]["response"] = f"Rule change rationale: {rationale}"
+            changed["turns"][1]["response"] = "PR summary: Describe the original fixer tree."
+            with self.assertRaisesRegex(ValueError, "No pr summary for the selected tree"):
+                review.finalize(result, changed, checkout)
+            changed["turns"][0]["response"] += "\nPR summary: Document the override in `example`."
+            final = review.finalize(result, changed, checkout)
+            self.assertTrue(audit.pull_request_body(final).startswith(
+                "Document the override in `example`.\n\n### Rule audited\n\n"))
 
             tie = tie_break(original, edited, review.patch_between(checkout, base, edited),
                             selected, review.patch_between(checkout, base, selected))
-            tie["turns"][-1]["response"] = f"Rule change rationale: {rationale}\nFinal decision: {tie['reason']}"
+            tie["turns"][-1]["response"] = (
+                f"Rule change rationale: {rationale}\nPR summary: {summary}\nFinal decision: {tie['reason']}"
+            )
             final = review.finalize(result, tie, checkout)
             self.assertTrue(final["followup"]["drop_fix"])
             self.assertEqual(final["followup"]["tree"], selected)

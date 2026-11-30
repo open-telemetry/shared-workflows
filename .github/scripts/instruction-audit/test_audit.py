@@ -369,7 +369,7 @@ class StateTest(unittest.TestCase):
                                           "Include the compatibility exception.\n"
                                           + "Keep this guidance. " * 30 + "End of rule."},
             "reason": "Searched configuration and tests.\n\nCoverage is limited to the defaults.",
-            "title": "Document the ten-second timeout",
+            "title": "Document timeout settings",
             "explanation": "The docs disagree with the default. Record the ten-second value in `README.md`.\n\n"
                            "Existing timeout settings still work.",
             "followup": dict(changes=[], explanation=None, decisions={"suggestions": "agreement"},
@@ -400,19 +400,17 @@ class StateTest(unittest.TestCase):
         self.assertEqual(api.call_args.args, (repo, "/pulls"))
         self.assertEqual(api.call_args.kwargs["token"], "pull-token")
         body = api.call_args.kwargs["body"]
-        self.assertEqual(body["title"], "Instruction audit: Document the ten-second timeout")
+        self.assertEqual(body["title"], "Instruction audit: Document timeout settings")
         self.assertEqual((body["base"], body["head"], body["draft"]), ("main", "otelbot/instruction-audit-42", False))
         self.assertEqual(body["body"],
-                         f"This PR fixes a finding from an [instruction audit run](https://github.com/{repo}/actions/runs/42) "
-                         f"that checked the following [repository rule](https://github.com/{repo}/blob/{result['sha']}/{ROOT}):\n\n"
-                         "> Document the `timeout` setting.\n>\n> Include the compatibility exception. "
-                         + "Keep this guidance. " * 30 + "End of rule.\n\n"
                          "The docs disagree with the default. "
                          "Record the ten&#45;second value in `README.md`.\n\n"
                          "Existing timeout settings still work.\n\n"
-                         "### Independent evaluation\n\n"
-                         "Sol and Opus reviewed the fix and the instructions in separate worktrees. "
-                         "The original patch is unchanged.")
+                         "### Rule audited\n\n"
+                         "> Document the `timeout` setting.\n>\n> Include the compatibility exception. "
+                         + "Keep this guidance. " * 30 + "End of rule.\n\n"
+                         f"[Rule at the audited commit](https://github.com/{repo}/blob/{result['sha']}/{ROOT})\n\n"
+                         f"Sol and Opus agreed on the final patch. See the [audit run](https://github.com/{repo}/actions/runs/42).")
         summary.assert_called_once_with(f"PR: https://github.com/{repo}/pull/123")
 
     @patch.dict(os.environ, {"GITHUB_RUN_ID": "42", "PR_TOKEN": "pull-token"})
@@ -441,8 +439,9 @@ class StateTest(unittest.TestCase):
         api.assert_called_with(repo, "/git/refs", method="POST",
                                body={"ref": f"refs/heads/{branch}", "sha": final_commit})
         body = audit.pull_request_body(result, followup_commit=head)
-        self.assertIn(f"[follow-up commit](https://github.com/{repo}/commit/{head}) "
-                      "backs out the original fix and keeps only instruction changes.", body)
+        self.assertTrue(body.endswith(
+            f"Sol and Opus agreed on the final patch. See the [audit run](https://github.com/{repo}/actions/runs/42) "
+            f"and [review follow-up commit](https://github.com/{repo}/commit/{head})."))
 
         api.reset_mock()
         api.side_effect = [[], {"sha": first_tree}, {"sha": first_tree}]
@@ -473,8 +472,10 @@ class StateTest(unittest.TestCase):
         api.assert_called_with(repo, "/git/refs", method="POST",
                                body={"ref": f"refs/heads/{branch}", "sha": opus_commit})
         body = audit.pull_request_body(result, followup_commit=opus_commit)
-        self.assertIn("Sol's last proposal followed by "
-                      f"[Opus's final decision](https://github.com/{repo}/commit/{opus_commit})", body)
+        self.assertTrue(body.endswith(
+            "\n\n### Independent evaluation\n\nAfter three rounds without agreement, the commit history shows "
+            f"Sol's last proposal followed by [Opus's final decision](https://github.com/{repo}/commit/{opus_commit}). "
+            f"See the [audit run](https://github.com/{repo}/actions/runs/42).\n\nKeep the original fix."))
 
         api.reset_mock()
         api.side_effect = [[], {"sha": original_tree}, {"sha": original_tree}]
