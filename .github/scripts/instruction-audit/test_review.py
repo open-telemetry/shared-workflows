@@ -59,6 +59,19 @@ class ReviewTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "distinct sessions"):
             review.validate_review(response)
 
+    def test_accepts_an_unchanged_peer_proposal_without_a_second_approval_marker(self):
+        response = agreement("a" * 40, "b" * 40, "patch")
+        sol = response["turns"][-2]
+        sol.update(accepted=False, response="Recommend this cleanup.")
+        review.validate_review(response)
+
+        with self.assertRaisesRegex(ValueError, "Invalid review turn sequence"):
+            review.validate_review(response | {"turns": response["turns"] + [sol | dict(round=3, inputTree="b" * 40)]})
+
+        sol["response"] = "Review blocked: A required check failed."
+        with self.assertRaisesRegex(ValueError, "Invalid review turn sequence"):
+            review.validate_review(response)
+
     def test_rejects_a_tie_break_without_an_explicit_final_selection(self):
         response = agreement("a" * 40, "b" * 40, "patch")
         sol, opus = response["turns"][-2:]

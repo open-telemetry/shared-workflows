@@ -76,19 +76,22 @@ async function review({ context, original, sol, opus, request }) {
   let [left, right] = firstPasses.map(pass => pass.value);
   turns.push(left.record, right.record);
   const drafts = [left, right].map(({ candidate, record }) => ({ ...candidate, model: record.model }));
-  const agreed = () => left.record.accepted && right.record.accepted && left.candidate.tree === right.candidate.tree;
   const result = (candidate, decision, reason = null) => ({
     ...candidate, originalTree: original.tree, decision, reason, drafts, turns, messaging: "relay",
   });
-  if (agreed()) return result(right.candidate, "agreement");
+  if (left.record.accepted && right.record.accepted && left.candidate.tree === right.candidate.tree) {
+    return result(right.candidate, "agreement");
+  }
+
+  const acceptsPeer = ({ record }) => record.accepted && record.tree === record.inputTree;
+  const peerSignoff = `If you accept the staged peer patch unchanged, end with \`${AGREEMENT}\` on its own line.`;
 
   function peerPrompt(peer, own, final = false) {
     const next = final
-      ? `This is Opus's final turn. If Sol approved this exact input, you can accept it unchanged with \`${AGREEMENT}\`. Otherwise explicitly choose or make the final patch, or discard it (empty diff). Test the final changes and end with \`${FINAL}<short reason>\` on its own line, using at most 512 bytes for the reason. Do not use the agreement marker if Sol has not approved the result.`
-      : SIGNOFF;
+      ? `This is Opus's final turn. ${peerSignoff} Otherwise choose or make the final patch, or discard it (empty diff). Test the final changes and end with \`${FINAL}<short reason>\` on its own line, using at most 512 bytes for the reason. Use only one of these endings.`
+      : peerSignoff;
     return `The staged diff is your peer's candidate (${peer.candidate.tree}). ` +
-      `Your saved candidate is ${own.candidate.tree}; you can compare the trees with git diff. ` +
-      `Your peer ${peer.record.accepted ? "approved" : "did not approve"} the staged candidate.\n\n` +
+      `Your saved candidate is ${own.candidate.tree}; you can compare the trees with git diff.\n\n` +
       `Peer message (verbatim):\n\n${peer.record.response}\n\n` +
       `Address concrete disagreements. Keep, combine, or revise the code and rule as justified; ask for a focused check if it would settle a claim. ${work}\n\n${next}`;
   }
@@ -97,10 +100,10 @@ async function review({ context, original, sol, opus, request }) {
     await request("Exchange reviews", `Round ${round}: the drafts are saved and the reviewers have not approved the same tree. The driver relays verbatim between the same two sessions.`);
     left = await turn(round, sol, right.candidate, peerPrompt(right, left));
     turns.push(left.record);
-    if (agreed()) return result(left.candidate, "agreement");
+    if (acceptsPeer(left)) return result(left.candidate, "agreement");
     right = await turn(round, opus, left.candidate, peerPrompt(left, right, round === MAX_ROUNDS));
     turns.push(right.record);
-    if (agreed()) return result(right.candidate, "agreement");
+    if (acceptsPeer(right)) return result(right.candidate, "agreement");
   }
   const reason = decisionReason(right.record.response);
   if (!reason) throw new Error("Opus did not explicitly select the final staged diff");

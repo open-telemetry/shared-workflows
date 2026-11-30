@@ -54,7 +54,6 @@ def validate_review(response):
         raise ValueError("Expected both independent first drafts")
     sessions = []
     initial_model = None
-    latest = [None, None]
     agreed = False
     for i, turn in enumerate(turns):
         side = i % 2
@@ -77,13 +76,16 @@ def validate_review(response):
         expected_input = response["originalTree"] if i < 2 else turns[i - 1]["tree"]
         last_line = next(line for line in reversed(re.split(r"\r?\n", turn["response"])) if line.strip())
         accepted = last_line == AGREEMENT
-        if (agreed or type(turn["round"]) is not int or turn["round"] != i // 2 + 1
+        if (agreed or last_line.startswith("Review blocked:")
+                or type(turn["round"]) is not int or turn["round"] != i // 2 + 1
                 or turn["model"] != (OPUS if side else initial_model)
                 or turn["session"] != sessions[side] or turn["inputTree"] != expected_input
                 or turn["accepted"] is not accepted):
             raise ValueError("Invalid review turn sequence")
-        latest[side] = turn["tree"] if accepted else None
-        agreed = latest[0] is not None and latest[0] == latest[1]
+        if i == 1:
+            agreed = accepted and turns[0]["accepted"] and turns[0]["tree"] == turn["tree"]
+        elif i >= 2:
+            agreed = accepted and turn["tree"] == expected_input
     if len(set(sessions + [response["session"]])) != 3:
         raise ValueError("The moderator and reviewers must have distinct sessions")
     if turns[-1]["tree"] != response["tree"]:

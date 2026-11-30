@@ -89,6 +89,6 @@ Have each reviewer make the code and rule changes it recommends, run focused tes
 
 Rounds 2 and 3: Give the same reviewers each other's drafts. Have Sol start the conversation. They can accept a change, try a counterpatch, or ask for a test that would settle a claim. Let them message each other directly. If direct messaging is unavailable, relay their messages verbatim and report that you did.
 
-Stop early if both approve the exact same code and rule diff. If they agree on a combination, have one reviewer assemble and test it and the other review that exact revision. If they still disagree on Opus's last turn in round 3, have Opus explicitly select or produce the final patch, or decide that nothing should ship. Record why. Do not treat the last edit as a decision.
+Stop after the first passes if both approve the same diff. In later turns, stop as soon as one reviewer accepts the peer's proposed diff unchanged. If they agree on a combination, have one reviewer assemble and test it and the other review that exact revision. If they still disagree on Opus's last turn in round 3, have Opus explicitly select or produce the final patch, or decide that nothing should ship. Record why. Do not treat the last edit as a decision.
 
 Return the selected revision, how it was chosen, and the checks run on it. If the patch is empty, the review is incomplete, or a required check fails, return the reason instead of a publishable patch.

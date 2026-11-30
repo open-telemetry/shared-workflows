@@ -23,6 +23,7 @@ function fixture(solSteps, opusSteps) {
       stage: () => ({ tree, patch: tree === "base" ? "" : `${tree} patch` }),
       async send(prompt) {
         prompts.push(prompt);
+        assert.ok(index < steps.length, `Unexpected extra turn for ${model}`);
         const [input, response, edited] = steps[index++];
         assert.equal(tree, input);
         if (index === 1) {
@@ -73,6 +74,16 @@ test("both reviewers must approve the same exact tree", async () => {
   ]);
 });
 
+test("Sol's unchanged approval of an Opus proposal ends round three without another Opus turn", async () => {
+  const f = fixture([["original", AGREE], ["original", "Keep my first draft."], ["opus-2", AGREE]],
+    [["original", "Keep evaluating."], ["original", "Revise cleanup ownership.", "opus-2"]]);
+  const result = await f.run();
+  assert.equal(result.decision, "agreement");
+  assert.equal(result.tree, "opus-2");
+  assert.equal(result.turns.length, 5);
+  assert.equal(result.turns[3].accepted, false);
+});
+
 test("the last Opus edit requires an explicit tie-break to select its tree", async () => {
   const sol = [["original", "Change this.", "sol-1"], ["opus-1", "Change this.", "sol-2"],
     ["opus-2", "Change this.", "sol-3"]];
@@ -84,6 +95,12 @@ test("the last Opus edit requires an explicit tie-break to select its tree", asy
   assert.equal(result.reason, "Preserve the existing cleanup.");
   assert.equal(result.patch, "opus-3 patch");
   await assert.rejects(fixture(sol, opus(AGREE)).run(), /did not explicitly select/);
+
+  const acceptsSol = opus(AGREE);
+  acceptsSol[2] = ["sol-3", AGREE];
+  const agreed = await fixture(sol, acceptsSol).run();
+  assert.equal(agreed.decision, "agreement");
+  assert.equal(agreed.tree, "sol-3");
 });
 
 test("an incomplete Opus turn cannot select an earlier candidate", async () => {
