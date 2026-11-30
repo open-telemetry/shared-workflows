@@ -23,6 +23,10 @@ imports:
 permissions:
   contents: read
   copilot-requests: write
+sandbox:
+  agent:
+    version: v0.29.21
+    checksums-sha256: 322c4b494c42174384f2879ab536c62e1291500396b0f16e3400105e4b4c770d
 engine:
   id: copilot
   model: gpt-6.1-sol

@@ -92,4 +92,6 @@ The `instruction-audit-final` artifact records the decision, the moderator sessi
 
 For an additional independent comparison, append `:opus-control` to the run ID with `publish` false. The control asks Opus to assess the original staged fix in a fresh session and worktree. Its response does not affect the selected patch.
 
+Keep the firewall version and release checksum in sync across the worker, fixer, and reviewer workflow sources. GH-AW v1.2.2 does not apply these pins from a shared import. When changing the version, record the matching release image digests in `.github/aw/actions-lock.json`.
+
 After editing the worker Markdown or its shared imports, run `gh aw compile instruction-audit-worker instruction-audit-fixer instruction-audit-reviewer` with GH-AW v1.2.2 and commit the generated lockfiles.
