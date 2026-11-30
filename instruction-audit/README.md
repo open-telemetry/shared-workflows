@@ -46,7 +46,7 @@ The audit reads `.github/copilot-instructions.md` and `.instructions.md` files u
 
 The `otelbot/instruction-audit-state` branch in the caller repository records outcomes by rule path, exact text, and occurrence. An existing cursor provides the starting point for the current pass. If it points at an unchanged scope paragraph, the audit resumes after that paragraph. If the saved text no longer matches exactly once, or the file is gone, the audit resumes in the next instruction file.
 
-A manual dispatch starts a worker and reserves up to three more, limited by available PR slots and unclaimed rules. Each worker publishes as soon as its result is ready. Short coordinator jobs share a queue so they can claim work, publish, and save outcomes without racing. Model jobs in other runs do not wait for that queue. A finished worker releases its reservation and the coordinator dispatches replacements to fill available slots.
+A manual dispatch starts a worker and reserves up to three more, limited by available PR slots and unclaimed rules. Each worker publishes as soon as its result is ready. Short coordinator jobs share a queue so they can claim work, publish, and save outcomes without racing. Audit, fix, and review jobs can run in parallel across workers. A finished worker releases its reservation and the coordinator dispatches replacements to fill available slots.
 
 Failed checks, unpublishable findings, and unavailable workers share one retry per rule, after unattempted rules. A second failure sets the rule aside as unresolved for the rest of the pass. An unavailable worker does not pause the other rules. A finding blocked by the PR limit stays pending.
 
