@@ -77,7 +77,8 @@ post-steps:
       patch = root / "aw-instruction-audit-review.patch"
       if result.resolve() != result or patch.is_symlink() or result.stat().st_size > 4194304:
           raise SystemExit("Invalid review output paths or size")
-      expected = json.loads(result.read_bytes())["patch"].encode()
+      review = json.loads(result.read_bytes())
+      expected = review["patch"].encode()
       if expected:
           if not patch.is_file() or patch.stat().st_size != len(expected) or patch.read_bytes() != expected:
               raise SystemExit("Selected review patch does not match the detection input")
@@ -90,6 +91,13 @@ post-steps:
           if fix != expected:
               with (root / "aw-instruction-audit-fix.patch").open("xb") as output:
                   output.write(fix)
+          if "sol" in review:
+              sol = review["sol"]["patch"].encode()
+              if len(sol) > 2097152:
+                  raise SystemExit("Sol's proposal exceeds the patch size limit")
+              if sol and sol not in (fix, expected):
+                  with (root / "aw-instruction-audit-sol.patch").open("xb") as output:
+                      output.write(sol)
       elif patch.exists():
           raise SystemExit("Empty review unexpectedly produced a detection patch")
       PY
@@ -109,4 +117,4 @@ Rounds 2 and 3: Give the same reviewers each other's drafts. Have Sol start the 
 
 Stop after the first passes if both approve the same diff. In later turns, stop as soon as one reviewer accepts the peer's proposed diff unchanged. If they agree on a combination, have one reviewer assemble and test it and the other review that exact revision. If they still disagree on Opus's last turn in round 3, have Opus explicitly select or produce the final patch, or decide that nothing should ship. Record why. Do not treat the last edit as a decision.
 
-Return the selected revision, how it was chosen, and the checks run on it. If the patch is empty, the review is incomplete, or a required check fails, return the reason instead of a publishable patch.
+Return the selected revision, how it was chosen, and the checks run on it. For a nonempty Opus tie-break, also save the exact Sol proposal that Opus received in round 3. If the patch is empty, the review is incomplete, or a required check fails, return the reason instead of a publishable patch.

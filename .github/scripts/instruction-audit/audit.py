@@ -345,7 +345,8 @@ def validate_result(result):
         raise ValueError("Only a fix can supply a PR title or explanation")
     if "followup" in result:
         followup = result["followup"]
-        fields(followup, "changes", "explanation", "decisions", "drop_fix", "tree")
+        optional = ("sol",) if isinstance(followup, dict) and "sol" in followup else ()
+        fields(followup, "changes", "explanation", "decisions", "drop_fix", "tree", *optional)
         text(followup["tree"], 40, SHA)
         if not fix or not isinstance(followup["changes"], list):
             raise ValueError("A follow-up requires a fix")
@@ -369,6 +370,14 @@ def validate_result(result):
             reason = text(decisions["reason"], 512)
             if decisions["suggestions"] != "opus" or not reason.isprintable() or reason != reason.strip():
                 raise ValueError("Invalid Opus tie-break reason")
+        if ("sol" in followup) != (decisions["suggestions"] == "opus"):
+            raise ValueError("An Opus tie-break requires Sol's last proposal")
+        if "sol" in followup:
+            sol = followup["sol"]
+            fields(sol, "changes", "tree")
+            text(sol["tree"], 40, SHA)
+            if sol["changes"] != []:
+                validate_changes(sol["changes"])
     return result
 
 
@@ -477,35 +486,43 @@ def create_branch(result, branch):
     if not pr_slots(repo):
         raise CapacityReached("Open audit PR limit reached. No PR opened.")
     followup = result.get("followup")
-    rule_only = followup is not None and followup["drop_fix"]
+
+    def reviewed_tree(base, revision):
+        tree = base
+        if revision["changes"]:
+            response = api(repo, "/git/trees", method="POST",
+                           body={"base_tree": base, "tree": revision["changes"]})
+            tree = text(response["sha"], 40, SHA)
+        if tree != revision["tree"]:
+            raise ValueError("GitHub tree does not match the reviewed tree")
+        return tree
+
+    def commit_tree(tree, parent, message):
+        commit = api(repo, "/git/commits", method="POST",
+                     body={"message": message, "tree": tree, "parents": [parent]})
+        return text(commit["sha"], 40, SHA)
+
     tree = api(repo, "/git/trees", method="POST", body={
         "base_tree": result["tree"],
         "tree": result["fix"],
     })
     tree_sha = text(tree["sha"], 40, SHA)
-    if followup and not followup["changes"] and tree_sha != followup["tree"]:
-        raise ValueError("GitHub tree does not match the reviewed tree")
-    commit = api(repo, "/git/commits", method="POST", body={
-        "message": fix_commit_message(result),
-        "tree": tree_sha,
-        "parents": [result["sha"]],
-    })
-    if followup and followup["changes"]:
-        final_tree = api(repo, "/git/trees", method="POST", body={
-            "base_tree": result["tree"] if rule_only else tree_sha,
-            "tree": followup["changes"],
-        })
-        if text(final_tree["sha"], 40, SHA) != followup["tree"]:
-            raise ValueError("GitHub tree does not match the reviewed tree")
-        commit = api(repo, "/git/commits", method="POST", body={
-            "message": ("Replace audit fix with instruction changes" if rule_only
-                        else "Apply instruction audit evaluation follow-up"),
-            "tree": followup["tree"],
-            "parents": [text(commit["sha"], 40, SHA)],
-        })
-    head = text(commit["sha"], 40, SHA)
-    if followup and followup["changes"]:
-        pull_request_body(result, followup_commit=head)
+    if followup:
+        rule_only = followup["drop_fix"]
+        final_tree = reviewed_tree(result["tree"] if rule_only else tree_sha, followup)
+        sol = followup.get("sol")
+        if sol is not None:
+            sol_tree = reviewed_tree(result["tree"], sol)
+    head = commit_tree(tree_sha, result["sha"], fix_commit_message(result))
+    if followup:
+        if sol is not None:
+            head = commit_tree(sol_tree, head, "Apply Sol's final instruction audit proposal")
+            head = commit_tree(final_tree, head, "Apply Opus's instruction audit tie-break decision")
+        elif followup["changes"]:
+            head = commit_tree(final_tree, head, "Replace audit fix with instruction changes" if rule_only
+                               else "Apply instruction audit evaluation follow-up")
+        if sol is not None or followup["changes"]:
+            pull_request_body(result, followup_commit=head)
     api(repo, "/git/refs", method="POST", body={"ref": "refs/heads/" + branch, "sha": head})
     return head
 
@@ -625,20 +642,22 @@ def pull_request_body(result, *, followup_commit=None):
         body += ("\n\n### Independent evaluation\n\n"
                  "Sol and Opus reviewed the fix and the instructions in separate worktrees.")
         opus_decided = followup["decisions"]["suggestions"] == "opus"
-        if followup["changes"]:
-            label = "follow-up commit"
+        if followup["changes"] or opus_decided:
+            label = "Opus's final decision" if opus_decided else "follow-up commit"
             if followup_commit is not None:
                 sha = text(followup_commit, 40, SHA)
                 label = f"[{label}](https://github.com/{repo}/commit/{sha})"
-            explanation = ("backs out the original fix and keeps only instruction changes" if rule_only
-                           else inline_markdown(followup["explanation"]))
-            body += f" The {label} {explanation}."
+            if opus_decided:
+                body += (" After three rounds without agreement, the commit history shows Sol's last proposal"
+                         f" followed by {label}.")
+            else:
+                explanation = ("backs out the original fix and keeps only instruction changes" if rule_only
+                               else inline_markdown(followup["explanation"]))
+                body += f" The {label} {explanation}."
         else:
             body += " The original patch is unchanged."
-        if opus_decided:
-            body += " Opus selected the final diff after three rounds without agreement."
-            if reason := followup["decisions"].get("reason"):
-                body += "\n\n" + explanation_markdown(reason)
+        if opus_decided and (reason := followup["decisions"].get("reason")):
+            body += "\n\n" + explanation_markdown(reason)
     if len(body) > 65_536:
         raise ValueError("The complete rule and explanation exceed GitHub's PR description limit")
     return body
@@ -648,7 +667,7 @@ def publish(result, branch, *, followup_commit=None, draft=False):
     repo = result["repo"]
     if not (followup := result.get("followup")):
         raise ValueError("A fix needs a completed review before publication")
-    if followup["changes"]:
+    if followup["changes"] or "sol" in followup:
         text(followup_commit, 40, SHA)
     body = pull_request_body(result, followup_commit=followup_commit)
     try:

@@ -56,6 +56,7 @@ test("the first reviewers start in parallel on an identical fix before relaying 
   const result = await f.run();
   assert.equal(result.decision, "agreement");
   assert.equal(result.patch, "");
+  assert.equal(result.sol, undefined);
   assert.equal(f.prompts[0], f.prompts[1]);
   assert.ok(f.prompts[0].startsWith("Original rule\n\n"));
   assert.ok(f.prompts[2].includes(initialOpus));
@@ -94,13 +95,21 @@ test("the last Opus edit requires an explicit tie-break to select its tree", asy
   assert.equal(result.decision, "opus");
   assert.equal(result.reason, "Preserve the existing cleanup.");
   assert.equal(result.patch, "opus-3 patch");
+  assert.deepEqual(result.sol, { tree: "sol-3", patch: "sol-3 patch" });
   await assert.rejects(fixture(sol, opus(AGREE)).run(), /did not explicitly select/);
+
+  const discard = opus("Final decision: Discard the patch.");
+  discard[2][2] = "base";
+  const discarded = await fixture(sol, discard).run();
+  assert.equal(discarded.patch, "");
+  assert.equal(discarded.sol, undefined);
 
   const acceptsSol = opus(AGREE);
   acceptsSol[2] = ["sol-3", AGREE];
   const agreed = await fixture(sol, acceptsSol).run();
   assert.equal(agreed.decision, "agreement");
   assert.equal(agreed.tree, "sol-3");
+  assert.equal(agreed.sol, undefined);
 });
 
 test("an incomplete Opus turn cannot select an earlier candidate", async () => {

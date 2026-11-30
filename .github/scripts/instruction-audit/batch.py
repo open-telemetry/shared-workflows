@@ -122,14 +122,31 @@ def validate_fixes(plan, outcomes, directory):
 
 def verify_draft_head(result, head):
     repo = result["repo"]
-    commit = audit.api(repo, f"/git/commits/{audit.text(head, 40, audit.SHA)}")
-    if commit["tree"]["sha"] != result["followup"]["tree"]:
+    snapshot = result["sha"]
+    followup = result["followup"]
+
+    def get_commit(sha):
+        return audit.api(repo, f"/git/commits/{audit.text(sha, 40, audit.SHA)}")
+
+    def parent(commit):
+        if len(commit["parents"]) != 1:
+            raise ValueError("The existing pilot branch does not start at the audit snapshot")
+        return commit["parents"][0]["sha"]
+
+    commit = get_commit(head)
+    if commit["tree"]["sha"] != followup["tree"]:
         raise ValueError("The existing pilot branch does not match the reviewed tree")
-    parents = commit["parents"]
-    if len(parents) == 1 and parents[0]["sha"] != result["sha"]:
-        previous = audit.text(parents[0]["sha"], 40, audit.SHA)
-        parents = audit.api(repo, f"/git/commits/{previous}")["parents"]
-    if len(parents) != 1 or parents[0]["sha"] != result["sha"]:
+    previous = parent(commit)
+    if sol := followup.get("sol"):
+        proposal = get_commit(previous)
+        if proposal["tree"]["sha"] != sol["tree"]:
+            raise ValueError("The existing pilot branch does not match Sol's last proposal")
+        previous = parent(proposal)
+        if previous == snapshot:
+            raise ValueError("The existing pilot branch is missing the original fix commit")
+    if previous != snapshot:
+        previous = parent(get_commit(previous))
+    if previous != snapshot:
         raise ValueError("The existing pilot branch does not start at the audit snapshot")
 
 

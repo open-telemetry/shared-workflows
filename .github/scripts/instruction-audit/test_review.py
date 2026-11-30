@@ -29,6 +29,21 @@ def agreement(original, end, diff):
                 session="moderator-session", messaging="relay", drafts=drafts)
 
 
+def tie_break(original, sol_tree, sol_patch, end, diff):
+    response = agreement(original, end, diff)
+    sol, opus = response["turns"][-2:]
+    opus.update(accepted=False, response="Change the rule.")
+    reason = "Keep the rule."
+    response["turns"].extend([
+        sol | dict(round=3, inputTree=end, tree=sol_tree, accepted=False, response="No agreement."),
+        opus | dict(round=3, inputTree=sol_tree, response=f"Final decision: {reason}"),
+    ])
+    response.update(decision="opus", reason=reason)
+    if diff:
+        response["sol"] = dict(tree=sol_tree, patch=sol_patch)
+    return response
+
+
 @patch.dict(os.environ, {"GITHUB_REPOSITORY": REPO, "GITHUB_RUN_ID": "42"})
 class ReviewTest(unittest.TestCase):
     def test_prepare_passes_the_original_patch_title_explanation_and_rule(self):
@@ -73,17 +88,19 @@ class ReviewTest(unittest.TestCase):
             review.validate_review(response)
 
     def test_rejects_a_tie_break_without_an_explicit_final_selection(self):
-        response = agreement("a" * 40, "b" * 40, "patch")
-        sol, opus = response["turns"][-2:]
-        opus.update(accepted=False, response="Change the rule.")
-        final_sol = sol | dict(round=3, inputTree="b" * 40, accepted=False, response="No agreement.")
-        final_opus = opus | dict(round=3, response="Final decision: Keep the rule.")
-        response["turns"].extend([final_sol, final_opus])
-        response.update(decision="opus", reason="Keep the rule.")
+        response = tie_break("a" * 40, "c" * 40, "sol patch", "b" * 40, "opus patch")
         review.validate_review(response)
-        final_opus["response"] = "Kept the rule."
+        response["turns"][-1]["response"] = "Kept the rule."
         with self.assertRaisesRegex(ValueError, "explicitly select"):
             review.validate_review(response)
+
+    def test_requires_the_sol_proposal_opus_actually_received(self):
+        response = tie_break("a" * 40, "c" * 40, "sol patch", "b" * 40, "opus patch")
+        sol = response.pop("sol")
+        with self.assertRaisesRegex(ValueError, "requires Sol's last proposal"):
+            review.validate_review(response)
+        with self.assertRaisesRegex(ValueError, "does not match the final Opus input"):
+            review.validate_review(response | {"sol": sol | {"tree": "b" * 40}})
 
     @patch.object(audit, "snapshot")
     def test_validates_the_full_patch_and_keeps_multiple_instruction_edits_without_the_fix(self, snapshot):
@@ -117,6 +134,17 @@ class ReviewTest(unittest.TestCase):
             self.assertEqual(final["followup"]["tree"], edited)
             self.assertCountEqual(final["followup"]["changes"], changes)
 
+            tie = tie_break(original, edited, review.patch_between(checkout, base, edited),
+                            selected, review.patch_between(checkout, base, selected))
+            final = review.finalize(result, tie, checkout)
+            self.assertTrue(final["followup"]["drop_fix"])
+            self.assertEqual(final["followup"]["tree"], selected)
+            self.assertEqual(final["followup"]["sol"]["tree"], edited)
+            self.assertCountEqual(final["followup"]["sol"]["changes"], FIX + changes)
+            with self.assertRaisesRegex(ValueError, "does not reproduce Sol's last proposal"):
+                review.finalize(result, tie | {"sol": dict(tree=edited, patch=tie["patch"])}, checkout)
+
             self.assertIsNone(review.finalize(result, agreement(original, base, ""), checkout))
+            self.assertIsNone(review.finalize(result, tie_break(original, edited, "", base, ""), checkout))
             with self.assertRaisesRegex(ValueError, "does not reproduce"):
                 review.finalize(result, response | {"patch": ""}, checkout)

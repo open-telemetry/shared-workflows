@@ -428,7 +428,7 @@ class StateTest(unittest.TestCase):
                                     decisions={"suggestions": "agreement"}, drop_fix=True, tree="c" * 40))
         first_tree, first_commit, final_commit = "d" * 40, "e" * 40, "f" * 40
         branch = audit.FIX_PREFIX + "42"
-        api.side_effect = [[], {"sha": first_tree}, {"sha": first_commit}, {"sha": "c" * 40},
+        api.side_effect = [[], {"sha": first_tree}, {"sha": "c" * 40}, {"sha": first_commit},
                            {"sha": final_commit}, {}]
         head = audit.create_branch(result, branch)
         self.assertEqual(head, final_commit)
@@ -445,7 +445,39 @@ class StateTest(unittest.TestCase):
                       "backs out the original fix and keeps only instruction changes.", body)
 
         api.reset_mock()
-        api.side_effect = [[], {"sha": first_tree}, {"sha": first_commit}, {"sha": first_tree}]
+        api.side_effect = [[], {"sha": first_tree}, {"sha": first_tree}]
+        with self.assertRaisesRegex(ValueError, "does not match the reviewed tree"):
+            audit.create_branch(result, branch)
+        self.assertNotIn((repo, "/git/refs"), [request.args for request in api.call_args_list])
+
+    @patch.dict(os.environ, {"GITHUB_RUN_ID": "42", "PR_TOKEN": "pull-token"})
+    @patch.object(audit, "api")
+    def test_opus_can_restore_the_original_fix_on_top_of_sols_proposal(self, api):
+        repo = "open-telemetry/example"
+        branch = audit.FIX_PREFIX + "42"
+        original_tree, sol_tree = "c" * 40, "d" * 40
+        original_commit, sol_commit, opus_commit = "e" * 40, "f" * 40, "0" * 40
+        fix = dict(path="example", mode="100644", type="blob", content="10\n")
+        sol_edit = dict(fix, content="5\n")
+        result = dict(repo=repo, tree="a" * 40, sha="b" * 40, base="main", title="Fix the timeout",
+                      explanation="Use the documented default.", rule={"path": ROOT, "text": "- Set the timeout."},
+                      fix=[fix], followup=dict(changes=[], explanation=None, drop_fix=False, tree=original_tree,
+                                               decisions={"suggestions": "opus", "reason": "Keep the original fix."},
+                                               sol=dict(changes=[sol_edit], tree=sol_tree)))
+        api.side_effect = [[], {"sha": original_tree}, {"sha": sol_tree},
+                           {"sha": original_commit}, {"sha": sol_commit}, {"sha": opus_commit}, {}]
+        self.assertEqual(audit.create_branch(result, branch), opus_commit)
+        commits = [request.kwargs["body"] for request in api.call_args_list if request.args[1] == "/git/commits"]
+        self.assertEqual([(commit["tree"], commit["parents"]) for commit in commits],
+                         [(original_tree, [result["sha"]]), (sol_tree, [original_commit]), (original_tree, [sol_commit])])
+        api.assert_called_with(repo, "/git/refs", method="POST",
+                               body={"ref": f"refs/heads/{branch}", "sha": opus_commit})
+        body = audit.pull_request_body(result, followup_commit=opus_commit)
+        self.assertIn("Sol's last proposal followed by "
+                      f"[Opus's final decision](https://github.com/{repo}/commit/{opus_commit})", body)
+
+        api.reset_mock()
+        api.side_effect = [[], {"sha": original_tree}, {"sha": original_tree}]
         with self.assertRaisesRegex(ValueError, "does not match the reviewed tree"):
             audit.create_branch(result, branch)
         self.assertNotIn((repo, "/git/refs"), [request.args for request in api.call_args_list])

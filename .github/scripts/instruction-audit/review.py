@@ -36,7 +36,7 @@ def prepare(plan, outcomes):
 
 
 def validate_review(response):
-    optional = ("control",) if "control" in response else ()
+    optional = [key for key in ("control", "sol") if key in response]
     audit.fields(response, "patch", "tree", "originalTree", "decision", "reason",
                  "drafts", "turns", "session", "messaging", *optional)
     for key in ("tree", "originalTree"):
@@ -99,6 +99,15 @@ def validate_review(response):
         reason = audit.text(response["reason"], 512)
         if len(turns) != 6 or not reason.isprintable() or reason != reason.strip() or last_line != TIE_BREAK + reason:
             raise ValueError("Opus did not explicitly select the final staged diff after three rounds")
+    if ("sol" in response) != (not agreed and response["patch"] != ""):
+        raise ValueError("A publishable Opus decision requires Sol's last proposal")
+    if "sol" in response:
+        sol = response["sol"]
+        audit.fields(sol, "patch", "tree")
+        if sol["tree"] != turns[-1]["inputTree"]:
+            raise ValueError("The saved Sol proposal does not match the final Opus input")
+        if sol["patch"] != "":
+            audit.text(sol["patch"], audit.PROPOSAL_LIMIT)
 
 
 def patch_between(checkout, start, end):
@@ -147,6 +156,12 @@ def finalize(result, response, checkout):
         decisions["reason"] = response["reason"]
     followup = dict(changes=changes, explanation=explanation, decisions=decisions,
                     drop_fix=drop_fix, tree=end)
+    if "sol" in response:
+        sol = response["sol"]
+        sol_changes, _ = audit.patch_changes(checkout, sha, sol["patch"]) if sol["patch"] else ([], "")
+        if audit.tree_with_changes(checkout, base, sol_changes) != sol["tree"]:
+            raise ValueError("The patch does not reproduce Sol's last proposal")
+        followup["sol"] = dict(changes=sol_changes, tree=sol["tree"])
     result = audit.validate_result(result | {"followup": followup})
     audit.pull_request_body(result)
     return result
@@ -178,7 +193,7 @@ def complete(plan, outcomes):
         outcome.clear()
         outcome.update(status="accepted" if final else "discarded", result=final,
                        review={key: value for key, value in response.items()
-                               if key not in ("patch", "control", "drafts")})
+                               if key not in ("patch", "control", "drafts", "sol")})
         decision = "Sol and Opus accepted the same staged diff" if response["decision"] == "agreement" else (
             "Opus selected the final diff after three rounds")
         audit.summary(f"{label}: {decision}. Moderator `{response['session']}`, tree `{response['tree']}`. "

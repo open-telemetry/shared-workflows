@@ -131,3 +131,19 @@ class ReplayTest(unittest.TestCase):
             batch.publish_once(result, branch, draft=True)
         create_branch.assert_not_called()
         publish.assert_called_once()
+
+    @patch.object(audit, "api")
+    def test_tie_break_draft_retries_require_sols_exact_tree_after_the_original_fix(self, api):
+        snapshot, fixer, sol, opus = ("a" * 40, "b" * 40, "c" * 40, "d" * 40)
+        sol_tree, opus_tree = "e" * 40, "f" * 40
+        result = dict(repo=REPO, sha=snapshot, followup={"tree": opus_tree, "sol": {"tree": sol_tree}})
+        head = {"tree": {"sha": opus_tree}, "parents": [{"sha": sol}]}
+        proposal = {"tree": {"sha": sol_tree}, "parents": [{"sha": fixer}]}
+        api.side_effect = [head, proposal, {"parents": [{"sha": snapshot}]}]
+        batch.verify_draft_head(result, opus)
+        api.side_effect = [head, proposal | {"tree": {"sha": opus_tree}}]
+        with self.assertRaisesRegex(ValueError, "does not match Sol's last proposal"):
+            batch.verify_draft_head(result, opus)
+        api.side_effect = [head, proposal | {"parents": [{"sha": snapshot}]}]
+        with self.assertRaisesRegex(ValueError, "missing the original fix commit"):
+            batch.verify_draft_head(result, opus)

@@ -107,7 +107,10 @@ async function review({ context, original, sol, opus, request }) {
   }
   const reason = decisionReason(right.record.response);
   if (!reason) throw new Error("Opus did not explicitly select the final staged diff");
-  return result(right.candidate, "opus", reason);
+  return {
+    ...result(right.candidate, "opus", reason),
+    ...(right.candidate.patch ? { sol: left.candidate } : {}),
+  };
 }
 
 function git(workspace, args, input) {
