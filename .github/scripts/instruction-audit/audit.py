@@ -10,7 +10,7 @@ from urllib.error import HTTPError
 from urllib.parse import quote, urlencode
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
-from rules import INSTRUCTIONS, ITEM
+from rules import FENCE, HEADING, INSTRUCTIONS, ITEM, NON_PROSE
 
 
 STATE = "otelbot/instruction-audit-state"
@@ -595,6 +595,10 @@ def rule_quote(rule):
     def quote_line(line):
         return f"> {line}" if line else ">"
 
+    def is_prose(line):
+        return (line.strip() and not (NON_PROSE.match(line) or ITEM.match(line)
+                                     or HEADING.match(line) or FENCE.match(line)))
+
     i = 0
     while i < len(lines):
         line = lines[i]
@@ -620,10 +624,25 @@ def rule_quote(rule):
             quoted.extend(quote_line(row) for row in table)
             i += len(table)
             continue
-        content = line.lstrip(" \t")
-        indent = line[:len(line) - len(content)].translate({ord(" "): "&#32;", ord("\t"): "&#9;"})
-        quoted.append(quote_line(indent + inline_markdown(content)))
         i += 1
+        if not line.strip():
+            quoted.append(quote_line(""))
+            continue
+        content = line.lstrip(" \t")
+        indent = line[:len(line) - len(content)]
+        if is_prose(line):
+            paragraph = [content]
+            while i < len(lines) and not paragraph[-1].endswith("  "):
+                continuation = lines[i].lstrip(" \t")
+                if (not is_prose(lines[i]) or lines[i][:len(lines[i]) - len(continuation)] != indent
+                        or rule_table(lines, i)):
+                    break
+                paragraph[-1] = paragraph[-1].rstrip(" \t")
+                paragraph.append(continuation)
+                i += 1
+            content = " ".join(paragraph)
+        indent = indent.translate({ord(" "): "&#32;", ord("\t"): "&#9;"})
+        quoted.append(quote_line(indent + inline_markdown(content)))
     return "\n".join(quoted)
 
 

@@ -405,7 +405,7 @@ class StateTest(unittest.TestCase):
         self.assertEqual(body["body"],
                          f"This PR fixes a finding from an [instruction audit run](https://github.com/{repo}/actions/runs/42) "
                          f"that checked the following [repository rule](https://github.com/{repo}/blob/{result['sha']}/{ROOT}):\n\n"
-                         "> Document the `timeout` setting.\n>\n> Include the compatibility exception.\n> "
+                         "> Document the `timeout` setting.\n>\n> Include the compatibility exception. "
                          + "Keep this guidance. " * 30 + "End of rule.\n\n"
                          "### Explanation\n\nThe docs disagree with the default. "
                          "Record the ten&#45;second value in `README.md`.\n\n"
@@ -526,6 +526,21 @@ class StateTest(unittest.TestCase):
             audit.rule_quote("- Use `timeout`.\r\n    Except @team.\r\n\r\n> Keep the exception."),
             "> Use `timeout`.\n> &#32;&#32;Except &#64;&#8203;team.\n>\n"
             "> &#62; Keep the exception.",
+        )
+
+    def test_rule_quote_reflows_wrapped_prose_without_flattening_paragraphs_or_lists(self):
+        self.assertEqual(
+            audit.rule_quote("- In test assertions, including expected\r\n"
+                             "  `Attributes`, use an exact constant.\r\n"
+                             "  If none matches, keep the factory call inline.\r\n  \r\n"
+                             "  Keep these exceptions separate:\r\n"
+                             "  - The first exception.\r\n"
+                             "  - The second exception."),
+            "> In test assertions, including expected `Attributes`, use an exact constant. "
+            "If none matches, keep the factory call inline.\n>\n"
+            "> Keep these exceptions separate&#58;\n"
+            "> &#45; The first exception.\n"
+            "> &#45; The second exception.",
         )
 
     def test_rule_quote_renders_table_without_activating_cell_markup(self):

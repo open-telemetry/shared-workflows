@@ -68,7 +68,7 @@ The auditor, fixer, and both review models run in the GitHub Agentic Workflows f
 
 Audit PRs open ready for review and can trigger the caller's PR workflows. Enable publication only if those workflows can safely handle unreviewed changes from a same-repository branch. GitHub's repository rules and token permissions still apply to the proposed changes.
 
-PR titles start with `Instruction audit:` and describe what the proposed patch changes. PR descriptions link to the audit run and the source of the selected rule, quote the full rule, and explain what changes and why. The **Independent evaluation** section summarizes the review outcome and notes when the workflow uses Opus's version without agreement. Search details and coverage limits stay in the run summary.
+PR titles start with `Instruction audit:` and describe what the proposed patch changes. PR descriptions link to the audit run and the source of the selected rule, quote the full rule, and explain what changes and why. The quote lets GitHub wrap prose while preserving paragraph breaks, tables, and fenced code. The **Independent evaluation** section summarizes the review outcome and notes when the workflow uses Opus's version without agreement. Search details and coverage limits stay in the run summary.
 
 Copilot cannot access credentials used to check out code or publish PRs. The prepare job uses a read-only GitHub App token to count open audit PRs. The publisher checks capacity again before creating each fix branch with the caller's `GITHUB_TOKEN`. It opens the PR with a caller-scoped App token with **Pull requests: write**, so eligible PR checks can start without the `GITHUB_TOKEN` approval gate. Each repository can have up to five open audit PRs, whether draft or ready for review.
 
