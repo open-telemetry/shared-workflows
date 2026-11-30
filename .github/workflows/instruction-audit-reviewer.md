@@ -48,6 +48,7 @@ pre-agent-steps:
       ref: ${{ inputs.snapshot }}
       persist-credentials: false
   - name: Stage the validated fix
+    id: stage_fix
     env:
       AUDIT_SLOT: ${{ inputs.slot }}
       AUDIT_SNAPSHOT: ${{ inputs.snapshot }}
@@ -55,12 +56,20 @@ pre-agent-steps:
       [[ "$AUDIT_SLOT" =~ ^[1-4]$ && "$AUDIT_SNAPSHOT" =~ ^[0-9a-f]{40}$ ]]
       [[ "$(git rev-parse HEAD)" == "$AUDIT_SNAPSHOT" ]]
       ln -sT "$RUNNER_TEMP/gh-aw/instruction-audit-review.cjs" .instruction-audit-review.cjs
-      git apply --index "$RUNNER_TEMP/instruction-audit-tasks/$AUDIT_SLOT.patch"
+      patch="$RUNNER_TEMP/instruction-audit-tasks/$AUDIT_SLOT.patch"
+      git apply --index "$patch"
+      read -r digest _ < <(sha256sum -- "$patch")
+      echo "sha256=$digest" >> "$GITHUB_OUTPUT"
 post-steps:
-  - name: Verify the selected patch is the detection input
+  - name: Verify the patches sent to threat detection
+    env:
+      AUDIT_SLOT: ${{ inputs.slot }}
+      FIX_SHA256: ${{ steps.stage_fix.outputs.sha256 }}
     run: |
       python3 - <<'PY'
+      import hashlib
       import json
+      import os
       from pathlib import Path
 
       root = Path("/tmp/gh-aw")
@@ -72,6 +81,15 @@ post-steps:
       if expected:
           if not patch.is_file() or patch.stat().st_size != len(expected) or patch.read_bytes() != expected:
               raise SystemExit("Selected review patch does not match the detection input")
+          original = Path(os.environ["RUNNER_TEMP"]) / "instruction-audit-tasks" / (os.environ["AUDIT_SLOT"] + ".patch")
+          if original.resolve() != original or not original.is_file() or original.stat().st_size > 2097152:
+              raise SystemExit("Invalid original fix patch")
+          fix = original.read_bytes()
+          if hashlib.sha256(fix).hexdigest() != os.environ["FIX_SHA256"]:
+              raise SystemExit("Original fix patch changed during review")
+          if fix != expected:
+              with (root / "aw-instruction-audit-fix.patch").open("xb") as output:
+                  output.write(fix)
       elif patch.exists():
           raise SystemExit("Empty review unexpectedly produced a detection patch")
       PY

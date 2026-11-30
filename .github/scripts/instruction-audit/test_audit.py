@@ -417,7 +417,7 @@ class StateTest(unittest.TestCase):
 
     @patch.dict(os.environ, {"GITHUB_RUN_ID": "42", "PR_TOKEN": "pull-token"})
     @patch.object(audit, "api")
-    def test_rule_only_publication_never_commits_the_discarded_fix(self, api):
+    def test_rule_only_publication_keeps_the_fix_in_history_but_not_in_the_final_tree(self, api):
         repo = "open-telemetry/example"
         rule_edit = dict(path=ROOT, mode="100644", type="blob", content="- Document non-default values.\n")
         result = dict(repo=repo, tree="a" * 40, sha="b" * 40, base="main", title="Revise audited rule",
@@ -426,15 +426,29 @@ class StateTest(unittest.TestCase):
                       fix=[dict(path="example", mode="100644", type="blob", content="10\n")],
                       followup=dict(changes=[rule_edit], explanation="updates the rule",
                                     decisions={"suggestions": "agreement"}, drop_fix=True, tree="c" * 40))
-        api.side_effect = [[], {"sha": "c" * 40}, {"sha": "d" * 40}, {}]
-        head = audit.create_branch(result, audit.FIX_PREFIX + "42")
-        self.assertEqual([request.args[1] for request in api.call_args_list],
-                         ["/pulls?state=open&per_page=100&page=1", "/git/trees", "/git/commits", "/git/refs"])
-        self.assertEqual(api.call_args_list[1].kwargs["body"], {"base_tree": result["tree"], "tree": [rule_edit]})
-        self.assertEqual(api.call_args_list[2].kwargs["body"]["parents"], [result["sha"]])
+        first_tree, first_commit, final_commit = "d" * 40, "e" * 40, "f" * 40
+        branch = audit.FIX_PREFIX + "42"
+        api.side_effect = [[], {"sha": first_tree}, {"sha": first_commit}, {"sha": "c" * 40},
+                           {"sha": final_commit}, {}]
+        head = audit.create_branch(result, branch)
+        self.assertEqual(head, final_commit)
+        first, second = [request.kwargs["body"] for request in api.call_args_list if request.args[1] == "/git/trees"]
+        self.assertEqual(first, {"base_tree": result["tree"], "tree": result["fix"]})
+        self.assertEqual(second, {"base_tree": result["tree"], "tree": [rule_edit]})
+        commits = [request.kwargs["body"] for request in api.call_args_list if request.args[1] == "/git/commits"]
+        self.assertEqual([(commit["tree"], commit["parents"]) for commit in commits],
+                         [(first_tree, [result["sha"]]), (result["followup"]["tree"], [first_commit])])
+        api.assert_called_with(repo, "/git/refs", method="POST",
+                               body={"ref": f"refs/heads/{branch}", "sha": final_commit})
         body = audit.pull_request_body(result, followup_commit=head)
-        self.assertIn("The review discarded the original patch.", body)
-        self.assertNotIn("follow-up commit", body)
+        self.assertIn(f"[follow-up commit](https://github.com/{repo}/commit/{head}) "
+                      "backs out the original fix and keeps only instruction changes.", body)
+
+        api.reset_mock()
+        api.side_effect = [[], {"sha": first_tree}, {"sha": first_commit}, {"sha": first_tree}]
+        with self.assertRaisesRegex(ValueError, "does not match the reviewed tree"):
+            audit.create_branch(result, branch)
+        self.assertNotIn((repo, "/git/refs"), [request.args for request in api.call_args_list])
 
     @patch.dict(os.environ, {"PR_TOKEN": "pull-token"})
     @patch.object(audit, "api", side_effect=[[], {"sha": "c" * 40}])

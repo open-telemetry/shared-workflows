@@ -480,25 +480,26 @@ def create_branch(result, branch):
     rule_only = followup is not None and followup["drop_fix"]
     tree = api(repo, "/git/trees", method="POST", body={
         "base_tree": result["tree"],
-        "tree": followup["changes"] if rule_only else result["fix"],
+        "tree": result["fix"],
     })
     tree_sha = text(tree["sha"], 40, SHA)
-    if followup and (rule_only or not followup["changes"]) and tree_sha != followup["tree"]:
+    if followup and not followup["changes"] and tree_sha != followup["tree"]:
         raise ValueError("GitHub tree does not match the reviewed tree")
     commit = api(repo, "/git/commits", method="POST", body={
-        "message": result["title"] if rule_only else fix_commit_message(result),
+        "message": fix_commit_message(result),
         "tree": tree_sha,
         "parents": [result["sha"]],
     })
-    if not rule_only and followup and followup["changes"]:
+    if followup and followup["changes"]:
         final_tree = api(repo, "/git/trees", method="POST", body={
-            "base_tree": tree_sha,
+            "base_tree": result["tree"] if rule_only else tree_sha,
             "tree": followup["changes"],
         })
         if text(final_tree["sha"], 40, SHA) != followup["tree"]:
             raise ValueError("GitHub tree does not match the reviewed tree")
         commit = api(repo, "/git/commits", method="POST", body={
-            "message": "Apply instruction audit evaluation follow-up",
+            "message": ("Replace audit fix with instruction changes" if rule_only
+                        else "Apply instruction audit evaluation follow-up"),
             "tree": followup["tree"],
             "parents": [text(commit["sha"], 40, SHA)],
         })
@@ -624,14 +625,14 @@ def pull_request_body(result, *, followup_commit=None):
         body += ("\n\n### Independent evaluation\n\n"
                  "Sol and Opus reviewed the fix and the instructions in separate worktrees.")
         opus_decided = followup["decisions"]["suggestions"] == "opus"
-        if rule_only:
-            body += " The review discarded the original patch."
-        elif followup["changes"]:
+        if followup["changes"]:
             label = "follow-up commit"
             if followup_commit is not None:
                 sha = text(followup_commit, 40, SHA)
                 label = f"[{label}](https://github.com/{repo}/commit/{sha})"
-            body += f" The {label} {inline_markdown(followup['explanation'])}."
+            explanation = ("backs out the original fix and keeps only instruction changes" if rule_only
+                           else inline_markdown(followup["explanation"]))
+            body += f" The {label} {explanation}."
         else:
             body += " The original patch is unchanged."
         if opus_decided:
