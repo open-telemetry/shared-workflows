@@ -46,7 +46,7 @@ The audit reads `.github/copilot-instructions.md` and `.instructions.md` files u
 
 The `otelbot/instruction-audit-state` branch in the caller repository records outcomes by rule path, exact text, and occurrence. An existing cursor provides the starting point for the current pass. If it points at an unchanged scope paragraph, the audit resumes after that paragraph. If the saved text no longer matches exactly once, or the file is gone, the audit resumes in the next instruction file.
 
-A manual dispatch starts a worker and reserves up to seven more, limited by available PR slots and unclaimed rules. When upgrading from a four-worker revision, the pool stays at four until older claims and launch reservations clear. Each worker publishes as soon as its result is ready. Short coordinator jobs share a queue so they can claim work, publish, and save outcomes without racing. Audit, fix, and review jobs can run in parallel across workers. A finished worker releases its reservation and the coordinator dispatches replacements to fill available slots.
+A manual dispatch starts a worker and reserves up to nine more, limited by available PR slots and unclaimed rules. During the rollout, the pool stays at or below eight until claims from the previous revision and launch reservations of unknown revision clear. Each worker publishes as soon as its result is ready. Short coordinator jobs share a queue so they can claim work, publish, and save outcomes without racing. Audit, fix, and review jobs can run in parallel across workers. A finished worker releases its reservation and the coordinator dispatches replacements to fill available slots.
 
 Failed checks, unpublishable findings, and unavailable workers share one retry per rule, after unattempted rules. A second failure sets the rule aside as unresolved for the rest of the pass. An unavailable worker does not pause the other rules. A finding blocked by the PR limit stays pending.
 
@@ -82,7 +82,7 @@ When Sol and Opus agree, one line links to the audit run and any review follow-u
 
 Copilot cannot access credentials used to check out code or publish PRs. The prepare job uses a read-only GitHub App token to count open audit PRs. The publisher checks capacity again before creating each fix branch with the caller's `GITHUB_TOKEN`. It opens the PR with a caller-scoped App token with **Pull requests: write**, so eligible PR checks can start without the `GITHUB_TOKEN` approval gate. Each repository can have up to five open audit PRs, whether draft or ready for review.
 
-The Java instrumentation live audit temporarily allows 15 open audit PRs instead of five. Approval status does not affect the count.
+The Java instrumentation live audit temporarily allows 20 open audit PRs instead of five. Approval status does not affect the count.
 
 ## Replay a review
 

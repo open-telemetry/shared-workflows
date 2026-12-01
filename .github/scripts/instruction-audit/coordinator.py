@@ -12,7 +12,7 @@ import batch
 
 
 RESERVATION_SECONDS = 30 * 60
-PREVIOUS_MAX_WORKERS = 4
+PREVIOUS_MAX_WORKERS = 8
 
 
 def new_ticket():
@@ -50,8 +50,8 @@ def launch_limit(saved, limit, prior_revision_active):
     if saved["paused"]:
         return 0
     workers = saved["workers"]
-    # Older workers reject state with more than four reservations. Before expanding
-    # the pool, wait for their claims and any reservations of unknown revision to clear.
+    # Workers on the previous revision cannot read a larger pool. Treat unclaimed
+    # reservations as potentially belonging to that revision until they are claimed or expire.
     if prior_revision_active or (len(workers) <= PREVIOUS_MAX_WORKERS
                                  and any(worker["run"] is None for worker in workers.values())):
         return min(limit, PREVIOUS_MAX_WORKERS)

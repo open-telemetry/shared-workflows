@@ -16,7 +16,7 @@ from rules import FENCE, HEADING, INSTRUCTIONS, ITEM, NON_PROSE
 STATE = "otelbot/instruction-audit-state"
 FIX_PREFIX = "otelbot/instruction-audit-"
 OPEN_AUDIT_PR_LIMIT = 5
-JAVA_PILOT_OPEN_AUDIT_PR_LIMIT = 15
+JAVA_PILOT_OPEN_AUDIT_PR_LIMIT = 20
 NAME = re.compile(r"[a-z0-9][a-z0-9_.-]{0,99}")
 REF = re.compile(r"[A-Za-z0-9_-]+(?:[./][A-Za-z0-9_-]+)*")
 SHA = re.compile(r"[0-9a-f]{40}")
@@ -24,7 +24,7 @@ RULE_ID = re.compile(r"[0-9a-f]{64}")
 WORKER_ID = re.compile(r"[0-9a-f]{32}")
 RUN_ID = re.compile(r"[1-9][0-9]{0,19}")
 STATE_VERSION = 2
-MAX_WORKERS = 8
+MAX_WORKERS = 10
 FILE_MODES = ("100644", "100755")
 LIMIT = 128 * 1024
 RESULT_LIMIT = 4 * 1024 * 1024
