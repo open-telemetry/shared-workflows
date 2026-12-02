@@ -26,7 +26,7 @@ sandbox:
     checksums-sha256: 322c4b494c42174384f2879ab536c62e1291500396b0f16e3400105e4b4c770d
 engine:
   id: copilot
-  model: gpt-6.1-sol
+  model: gpt-6.2-sol
   args: [--reasoning-effort, max]
   driver: .instruction-audit-review.cjs
   env:
@@ -107,7 +107,7 @@ post-steps:
 
 Moderate one instruction-audit candidate. You have the base commit, the saved pre-review code diff, and the original rule text and path. Do not act as a third reviewer or publish anything yourself.
 
-Start two general-purpose subagents in parallel, one using GPT-6.2 Sol and one using Claude Opus 5.5. Both can edit and test in their own worktrees. If the Sol reviewer cannot start on 6.2, try Sol 6.1 and record the fallback. If either reviewer cannot complete the review, report the blocker.
+Start two general-purpose subagents in parallel, one using GPT-6.2 Sol and one using Claude Opus 5.5. Both can edit and test in their own worktrees. If either required model cannot complete the review, report the blocker. Do not substitute another model.
 
 Round 1: Give both reviewers identical starting trees and include the original rule verbatim in a separate "Rule under review" block. Do not show them previous verdicts or each other's work. Ask both:
 

@@ -16,7 +16,7 @@ FIX = [{"path": "example", "mode": "100644", "type": "blob", "content": "new\n"}
 
 
 def agreement(original, end, diff):
-    sol = review.SOL[0]
+    sol = review.SOL
     rows = [(1, sol, "sol-session", original, end, False, "Reconsider the wording."),
             (1, review.OPUS, "opus-session", original, original, False, "Keep evaluating."),
             (2, sol, "sol-session", original, end, False, "Recommend this change."),
@@ -62,6 +62,14 @@ class ReviewTest(unittest.TestCase):
         for i in (1, 3):
             response["turns"][i]["session"] = "sol-session"
         with self.assertRaisesRegex(ValueError, "distinct sessions"):
+            review.validate_review(response)
+
+    def test_rejects_review_completed_on_sol_6_1(self):
+        response = agreement("a" * 40, "b" * 40, "patch")
+        for turn in response["turns"][::2]:
+            turn["model"] = "gpt-6.1-sol"
+        response["drafts"][0]["model"] = "gpt-6.1-sol"
+        with self.assertRaisesRegex(ValueError, "Invalid review turn sequence"):
             review.validate_review(response)
 
     def test_tie_break_requires_explicit_selection_and_exact_sol_proposal(self):

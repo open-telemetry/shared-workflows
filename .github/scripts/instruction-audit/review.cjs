@@ -6,9 +6,8 @@ const { createRequire } = require("node:module");
 const path = require("node:path");
 
 const SOL = "gpt-6.2-sol";
-const SOL_FALLBACK = "gpt-6.1-sol";
 const OPUS = "claude-opus-5.5";
-const EFFORT = { [SOL]: "max", [SOL_FALLBACK]: "max", [OPUS]: "high" };
+const EFFORT = { [SOL]: "max", [OPUS]: "high" };
 const AGREEMENT = "No changes suggested";
 const FINAL = "Final decision: ";
 const ASSESS = "We\u2019re applying this rule in part to evaluate the rule itself. Is this a good change overall? What, if anything, would you change?";
@@ -30,17 +29,6 @@ function decisionReason(response) {
   const reason = line.slice(FINAL.length);
   return reason && reason.trim() === reason && Buffer.byteLength(reason) <= 512 &&
     !/[\p{C}\u2028\u2029]/u.test(reason) ? reason : null;
-}
-
-function modelUnavailable(error, model) {
-  // A failed review or tool call is not a reason to change models.
-  const line = (error instanceof Error ? error.message : String(error)).split(/\r?\n/)[0];
-  const index = line.indexOf(model);
-  return index !== -1 && (
-    /^["'`]?\s*(?:is\s+)?(?:not (?:available|supported|allowed|found|enabled)|unavailable|unsupported|unknown|does not exist)\b/i
-      .test(line.slice(index + model.length)) ||
-    /\b(?:unknown|unsupported|unavailable|no access to)(?: the)? model[:\s'"/\w-]*$/i.test(line.slice(0, index))
-  );
 }
 
 function responseText(model, data, failed) {
@@ -171,9 +159,9 @@ async function main() {
   const workspace = required("GITHUB_WORKSPACE");
   const config = parseMultiProviderJson(process.env.GH_AW_COPILOT_SDK_MULTI_PROVIDER_JSON);
   const qualify = id => config ? qualifyModelForMultiProvider(id, config) : id;
-  const models = { [SOL]: qualify(SOL), [SOL_FALLBACK]: qualify(SOL_FALLBACK), [OPUS]: qualify(OPUS) };
+  const models = { [SOL]: qualify(SOL), [OPUS]: qualify(OPUS) };
   if (!models[SOL] || !models[OPUS]) {
-    throw new Error(`The review requires ${SOL} for the moderator and ${OPUS} for review`);
+    throw new Error(`The review requires ${SOL} for moderation and review, and ${OPUS} for review`);
   }
 
   const toolConfig = parseCopilotSDKToolConfig(required("GH_AW_COPILOT_SDK_TOOL_CONFIG"));
@@ -248,13 +236,13 @@ async function main() {
       try {
         message = await Promise.race([session.sendAndWait({ prompt }, turnTimeout), guard]);
       } catch (error) {
-        if (!observed.size && sessionError && modelUnavailable(sessionError, model)) throw new Error(sessionError);
+        if (sessionError) throw new Error(sessionError, { cause: error });
         throw error;
       } finally {
         rejectTurn = undefined;
       }
       const data = message?.data;
-      if (!observed.size && sessionError && modelUnavailable(sessionError, model)) throw new Error(sessionError);
+      if (sessionError) throw new Error(sessionError);
       const text = responseText(model, data, failed || getCopilotMessageRefusal(data));
       if (data.model) observed.add(data.model);
       if (!observed.size || [...observed].some(actual => qualify(actual) !== models[model])) {
@@ -268,8 +256,7 @@ async function main() {
     return { id: session.sessionId, send, close: () => session.disconnect() };
   }
 
-  function reviewer(directory, preferred) {
-    let model = preferred;
+  function reviewer(directory, model) {
     let session;
     const stage = () => stagedCandidate(directory, task.snapshot);
     return {
@@ -279,18 +266,8 @@ async function main() {
         if (stage().tree !== tree) throw new Error("Could not reproduce the peer's exact staged tree");
       },
       async send(prompt) {
-        if (session) return { model, session: session.id, response: await session.send(prompt) };
-        try {
-          session = await openSession(directory, model);
-          return { model, session: session.id, response: await session.send(prompt) };
-        } catch (error) {
-          if (model !== SOL || !modelUnavailable(error, SOL)) throw error;
-          await session?.close();
-          model = SOL_FALLBACK;
-          console.log(`Model ${SOL} is unavailable; trying ${model} in a fresh reviewer session.`);
-          session = await openSession(directory, model);
-          return { model, session: session.id, response: await session.send(prompt) };
-        }
+        session ??= await openSession(directory, model);
+        return { model, session: session.id, response: await session.send(prompt) };
       },
       close: () => session?.close(),
     };
@@ -353,4 +330,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { review, responseText, decisionReason, modelUnavailable };
+module.exports = { review, responseText, decisionReason };

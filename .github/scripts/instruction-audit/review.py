@@ -6,7 +6,7 @@ import audit
 from rules import INSTRUCTIONS
 
 
-SOL = ("gpt-6.2-sol", "gpt-6.1-sol")
+SOL = "gpt-6.2-sol"
 OPUS = "claude-opus-5.5"
 TASKS = Path("review-tasks")
 SESSION_ID = re.compile(r"[a-zA-Z0-9_-]+")
@@ -42,7 +42,6 @@ def validate_review(response):
     if not isinstance(drafts, list) or len(drafts) != 2:
         raise ValueError("Expected both independent first drafts")
     sessions = []
-    initial_model = None
     agreed = False
     for i, turn in enumerate(turns):
         side = i % 2
@@ -52,10 +51,6 @@ def validate_review(response):
         audit.text(turn["session"], 64, SESSION_ID)
         if i < 2:
             sessions.append(turn["session"])
-            if i == 0:
-                initial_model = turn["model"]
-                if initial_model not in SOL:
-                    raise ValueError("Unexpected Sol reviewer model")
             draft = drafts[i]
             audit.fields(draft, "model", "tree", "patch")
             if (draft["model"], draft["tree"]) != (turn["model"], turn["tree"]):
@@ -67,7 +62,7 @@ def validate_review(response):
         accepted = last_line == AGREEMENT
         if (agreed or last_line.startswith("Review blocked:")
                 or type(turn["round"]) is not int or turn["round"] != i // 2 + 1
-                or turn["model"] != (OPUS if side else initial_model)
+                or turn["model"] != (OPUS if side else SOL)
                 or turn["session"] != sessions[side] or turn["inputTree"] != expected_input
                 or turn["accepted"] is not accepted):
             raise ValueError("Invalid review turn sequence")

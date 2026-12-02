@@ -2,7 +2,7 @@
 
 const assert = require("node:assert/strict");
 const { test } = require("node:test");
-const { review, responseText, modelUnavailable } = require("./review.cjs");
+const { review, responseText } = require("./review.cjs");
 
 const SOL = "gpt-6.2-sol";
 const OPUS = "claude-opus-5.5";
@@ -116,12 +116,6 @@ test("an incomplete Opus turn cannot select an earlier candidate", async () => {
   const f = fixture([["original", AGREE]], [["original", new Error("session closed")]]);
   await assert.rejects(f.run(), /session closed/);
   assert.deepEqual(f.actions, ["Start reviewers"]);
-});
-
-test("only explicit model availability errors permit a fallback", () => {
-  assert.ok(modelUnavailable(new Error(`Model ${SOL} is not available in the runner catalog`), SOL));
-  assert.ok(!modelUnavailable(new Error(`A ${SOL} review tool is unavailable`), SOL));
-  assert.ok(!modelUnavailable(new Error(`${SOL} review timed out`), SOL));
 });
 
 test("the API treatment flag does not make a completed response a refusal", () => {

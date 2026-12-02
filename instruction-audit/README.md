@@ -31,7 +31,9 @@ The workflow pins each pass to the target's default-branch commit before startin
 
 Audit-only mode runs one worker at a time and stops at the first finding. Publish mode defaults to five workers per target. Even with a higher `max_audit_workers`, free PR slots and unclaimed rule occurrences still limit how many workers can start. As workers settle, eligible rules can start without waiting for the slowest worker.
 
-A check reports the verified violations of its selected rule. A separate fixer proposes a patch, formats it, and runs focused checks. GPT-6.2 Sol (with GPT-6.1 Sol as a fallback) and Claude Opus 5.5 review the validated patch independently before seeing each other's suggestions. The review stops on agreement, or Opus must explicitly select the final patch after three rounds. The PR history keeps the original fixer commit, records Sol's last proposal if Opus breaks a tie, and ends at the reviewed tree. If review discards the entire patch, no PR opens.
+A check reports the verified violations of its selected rule. A separate fixer proposes a patch, formats it, and runs focused checks. Review requires GPT-6.2 Sol for moderation and one independent reviewer, and Claude Opus 5.5 for the other. If either model is unavailable, the review fails without switching models.
+
+The reviewers work independently before seeing each other's suggestions. The review stops on agreement, or Opus must explicitly select the final patch after three rounds. The PR history keeps the original fixer commit, records Sol's last proposal if Opus breaks a tie, and ends at the reviewed tree. If review discards the entire patch, no PR opens.
 
 An unavailable worker or a finding without a publishable patch gets one retry after unattempted rules. A second failure sets the rule aside for the rest of the pass. The run summaries show the result and retry decision. A publication blocked by the cap or an uncertain publication result does not spend the rule's retry. It leaves the rule pending for a manual resume.
 
