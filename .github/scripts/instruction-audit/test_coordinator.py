@@ -28,12 +28,12 @@ class CoordinatorTest(unittest.TestCase):
         self.head = "b" * 40
         self.completed_runs = set()
         self.previous_revision_runs = set()
-        self.open_prs = 4
+        self.open_prs = 0
         self.document = "".join(f"- Rule {n}.\n" for n in range(1, 13))
         self.published = []
         self.mock(audit, "read_state", side_effect=lambda _: (self.head, "c" * 40, deepcopy(self.saved)))
         self.mock(audit, "write_state", side_effect=self.write_state)
-        self.mock(audit, "pr_slots", side_effect=lambda _: audit.JAVA_PILOT_OPEN_AUDIT_PR_LIMIT - self.open_prs)
+        self.mock(audit, "pr_slots", side_effect=lambda _: max(0, audit.JAVA_PILOT_OPEN_AUDIT_PR_LIMIT - self.open_prs))
         self.mock(audit, "snapshot", return_value=("main", "d" * 40, "e" * 40, {ROOT: ("100644", "f" * 40)}))
         self.mock(audit, "read_blob", side_effect=lambda *_: self.document)
         self.mock(audit, "api", side_effect=lambda _, url: self.run_details(url.split("/")[-1]))
@@ -91,7 +91,7 @@ class CoordinatorTest(unittest.TestCase):
         self.assertFalse(prompts)
         return launch
 
-    def test_fast_worker_publishes_and_refills_while_nine_other_rules_are_still_running(self):
+    def test_clean_worker_refills_while_nine_other_rules_are_still_running(self):
         seed, launch = self.start(1)
         self.assertEqual(len(launch), 9)
         workers = [self.start(n, ticket)[0] for n, ticket in enumerate(launch, 2)]
@@ -100,8 +100,9 @@ class CoordinatorTest(unittest.TestCase):
         self.assertFalse(self.start(11)[0]["work"])
         self.assertFalse(self.start(12, launch[0])[0]["work"])
 
-        replacement = self.settle(10, workers[-1], FIX)
-        self.assertEqual(self.published, [f"{audit.FIX_PREFIX}{'a' * 40}-{workers[-1]['work'][0]['key']}"])
+        replacement = self.settle(10, workers[-1], CLEAN)
+        self.assertEqual(self.saved["rules"], {workers[-1]["work"][0]["key"]: "done"})
+        self.assertFalse(self.published)
         self.assertEqual(len(replacement), 1)
         self.assertEqual({w["run"] for w in self.saved["workers"].values()},
                          {*(str(n) for n in range(1, 10)), None})
@@ -110,11 +111,11 @@ class CoordinatorTest(unittest.TestCase):
         self.assertNotIn(plan["work"][0]["key"], original_keys)
 
     def test_pool_expands_only_after_older_claims_and_unclaimed_launches_clear(self):
-        self.open_prs = 18
+        self.open_prs = 8
         _, launch = self.start(1)
         self.assertEqual(len(launch), 1)
         self.previous_revision_runs.add("1")
-        self.open_prs = 4
+        self.open_prs = 0
         _, fill = self.start(2, launch[0])
         self.assertEqual(len(fill), 6)
         self.assertEqual(len(self.saved["workers"]), 8)
@@ -130,9 +131,9 @@ class CoordinatorTest(unittest.TestCase):
         self.assertEqual(len(self.saved["workers"]), 10)
 
     def test_refill_adds_only_missing_workers_without_waiting_for_the_active_one(self):
-        self.open_prs = 19
+        self.open_prs = 9
         first, _ = self.start(1)
-        self.open_prs = 7
+        self.open_prs = 0
         launch = self.refill()
         self.assertEqual(len(launch), 9)
         self.assertEqual(set(self.saved["workers"]), {first["ticket"], *launch})
@@ -143,12 +144,12 @@ class CoordinatorTest(unittest.TestCase):
         self.assertEqual(self.write_count, writes)
 
     def test_refill_revives_an_empty_pool_once_pr_slots_reopen(self):
-        self.open_prs = 19
+        self.open_prs = 9
         first, _ = self.start(1)
         self.assertFalse(self.settle(1, first, FIX))
         self.assertFalse(self.saved["workers"])
         self.assertFalse(self.refill())
-        self.open_prs = 17
+        self.open_prs = 7
         self.assertEqual(len(self.refill()), 3)
         self.assertEqual(self.saved["rules"], {first["work"][0]["key"]: "done"})
         self.assertEqual(len(self.published), 1)
@@ -178,16 +179,16 @@ class CoordinatorTest(unittest.TestCase):
 
     def test_refill_finishes_an_exhausted_pass_without_dispatching_workers(self):
         self.document = "- One rule.\n"
-        self.open_prs = 19
+        self.open_prs = 9
         first, _ = self.start(1)
         self.assertFalse(self.settle(1, first, FIX))
-        self.open_prs = 19
+        self.open_prs = 9
         self.assertFalse(self.refill())
         self.assertIsNone(self.saved)
         self.assertIn("Pass complete.", self.summary.call_args.args[0])
 
-    def test_only_one_worker_runs_at_nineteen_and_the_twentieth_pr_stops_replacement(self):
-        self.open_prs = 19
+    def test_only_one_worker_runs_at_nine_and_the_tenth_pr_stops_replacement(self):
+        self.open_prs = 9
         first, launch = self.start(1)
         self.assertFalse(launch)
         replacement = self.settle(1, first, CLEAN)
@@ -195,20 +196,20 @@ class CoordinatorTest(unittest.TestCase):
         second, launch = self.start(2, replacement[0])
         self.assertFalse(launch)
         self.assertFalse(self.settle(2, second, FIX))
-        self.assertEqual(self.open_prs, 20)
+        self.assertEqual(self.open_prs, 10)
         self.assertFalse(self.saved["workers"])
         self.assertFalse(self.start(3)[0]["work"])
         self.assertEqual(list(self.saved["rules"].values()), ["done", "done"])
 
     def test_external_pr_can_use_the_last_slot_without_losing_the_pending_rule(self):
-        self.open_prs = 19
+        self.open_prs = 9
         first, _ = self.start(1)
         key = first["work"][0]["key"]
-        self.open_prs = 20
+        self.open_prs = 11
         self.assertFalse(self.settle(1, first, FIX))
         self.assertNotIn(key, self.saved["rules"])
         self.assertFalse(self.published)
-        self.open_prs = 19
+        self.open_prs = 9
         self.assertEqual(self.start(2)[0]["work"][0]["key"], key)
 
     def test_unavailable_worker_releases_its_claim_without_pausing_other_workers(self):
@@ -293,7 +294,7 @@ class CoordinatorTest(unittest.TestCase):
     @patch.dict(os.environ, {"GITHUB_WORKFLOW_REF": f"{REPO}/.github/workflows/instruction-audit.yml@refs/heads/pilot",
                              "GITHUB_REF_NAME": "pilot"})
     def test_dispatch_does_not_retry_an_ambiguous_request(self):
-        self.open_prs = 17
+        self.open_prs = 7
         first, launch = self.start(1)
         audit.api.side_effect = [audit.GitHubAPIError("Dispatch not confirmed"),
                                  {"workflow_run_id": 42, "run_url": "", "html_url": ""}, None]

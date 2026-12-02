@@ -82,7 +82,7 @@ When Sol and Opus agree, one line links to the audit run and any review follow-u
 
 Copilot cannot access credentials used to check out code or publish PRs. The prepare job uses a read-only GitHub App token to count open audit PRs. The publisher checks capacity again before creating each fix branch with the caller's `GITHUB_TOKEN`. It opens the PR with a caller-scoped App token with **Pull requests: write**, so eligible PR checks can start without the `GITHUB_TOKEN` approval gate. Each repository can have up to five open audit PRs, whether draft or ready for review.
 
-The Java instrumentation live audit temporarily allows 20 open audit PRs instead of five. Approval status does not affect the count.
+The Java instrumentation pilot allows 10 open audit PRs instead of five. Approval status does not affect the count.
 
 ## Replay a review
 

@@ -343,20 +343,22 @@ class StateTest(unittest.TestCase):
 
     @patch.dict(os.environ, {"GITHUB_RUN_ID": "42", "PR_TOKEN": "pull-token"})
     @patch.object(audit, "api")
-    def test_java_pilot_can_publish_with_nineteen_open_audit_prs_but_not_twenty(self, api):
+    def test_java_pilot_can_publish_with_nine_open_audit_prs_but_not_ten_or_more(self, api):
         repo = "open-telemetry/opentelemetry-java-instrumentation"
         prs = [{"head": {"repo": {"full_name": repo}, "ref": audit.FIX_PREFIX + str(number)}}
-               for number in range(20)]
+               for number in range(11)]
         result = {"repo": repo, "tree": "a" * 40, "sha": "b" * 40, "fix": []}
-        api.side_effect = [prs[:19], {"sha": "c" * 40}, {"sha": "d" * 40}, {}]
+        api.side_effect = [prs[:9], {"sha": "c" * 40}, {"sha": "d" * 40}, {}]
         audit.create_branch(result, audit.FIX_PREFIX + "42")
         self.assertEqual(api.call_args.args, (repo, "/git/refs"))
 
-        api.reset_mock()
-        api.side_effect = [prs]
-        with self.assertRaisesRegex(ValueError, "Open audit PR limit reached"):
-            audit.create_branch(result, audit.FIX_PREFIX + "42")
-        api.assert_called_once_with(repo, "/pulls?state=open&per_page=100&page=1", token="pull-token")
+        for count in (10, 11):
+            with self.subTest(count=count):
+                api.reset_mock()
+                api.side_effect = [prs[:count]]
+                with self.assertRaisesRegex(ValueError, "Open audit PR limit reached"):
+                    audit.create_branch(result, audit.FIX_PREFIX + "42")
+                api.assert_called_once_with(repo, "/pulls?state=open&per_page=100&page=1", token="pull-token")
 
     @patch.dict(os.environ, {"GITHUB_RUN_ID": "42", "PR_TOKEN": "pull-token"})
     @patch.object(audit, "summary")
