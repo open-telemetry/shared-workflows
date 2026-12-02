@@ -25,9 +25,11 @@ class CapacityReached(ValueError):
     pass
 
 
-def settings(name, path=CONFIG):
-    audit.text(name, 100, audit.NAME)
+def enrollment(path=CONFIG):
     repositories = json.loads(path.read_text(encoding="utf-8"))["repositories"]
+    if type(repositories) is not dict:
+        raise ValueError("Invalid instruction audit enrollment")
+    configs = {}
     for repository, entry in repositories.items():
         audit.text(repository, 100, audit.NAME)
         if type(entry) is not dict or entry.keys() - DEFAULT_SETTINGS.keys():
@@ -37,9 +39,16 @@ def settings(name, path=CONFIG):
                 or type(config["max_open_audit_prs"]) is not int or config["max_open_audit_prs"] < 1
                 or type(config["max_audit_workers"]) is not int or not 1 <= config["max_audit_workers"] <= MAX_WORKERS):
             raise ValueError("Invalid instruction audit enrollment")
-    if name not in repositories:
+        configs[repository] = config
+    return configs
+
+
+def settings(name, path=CONFIG):
+    audit.text(name, 100, audit.NAME)
+    configs = enrollment(path)
+    if name not in configs:
         raise ValueError("Repository is not enrolled in instruction audits")
-    return DEFAULT_SETTINGS | repositories[name]
+    return configs[name]
 
 
 def target():

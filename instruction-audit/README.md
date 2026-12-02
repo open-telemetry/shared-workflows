@@ -35,7 +35,7 @@ A check reports the verified violations of its selected rule. A separate fixer p
 
 The reviewers work independently before seeing each other's suggestions. The review stops on agreement, or Opus must explicitly select the final patch after three rounds. The PR history keeps the original fixer commit, records Sol's last proposal if Opus breaks a tie, and ends at the reviewed tree. If review discards the entire patch, no PR opens.
 
-An unavailable worker or a finding without a publishable patch gets one retry after unattempted rules. A second failure sets the rule aside for the rest of the pass. The run summaries show the result and retry decision. A publication blocked by the cap or an uncertain publication result does not spend the rule's retry. It leaves the rule pending for a manual resume.
+An unavailable worker or a finding without a publishable patch gets one retry after unattempted rules. A second failure sets the rule aside for the rest of the pass. The run summaries show the result and retry decision. Hitting the PR cap leaves the rule eligible without spending its retry. If publication might have succeeded but wasn't confirmed, the rule waits for a manual resume instead.
 
 Each target has a state branch in **shared-workflows**, named `otelbot/instruction-audit-state-<repository>`. This does not collide with the pilot's `otelbot/instruction-audit-state` ref. An idle `cursor.json` looks like this:
 
@@ -52,7 +52,9 @@ Each target has a state branch in **shared-workflows**, named `otelbot/instructi
 
 `anchor` is the saved position between passes. The workflow resumes an older active cursor using its exact `sha` and `offset`. During a rolling pass, the versioned cursor also tracks worker reservations and rule outcomes by position in that pinned snapshot. This lets two rules with identical text finish independently. Audit-only findings retain the last preceding rule that can uniquely identify a position. A complete pass clears the anchor.
 
-The workflow saves reservations before dispatching. Only one run can claim each reservation. If a launch was not confirmed, a reservation expires after 30 minutes. A claimed run is only released when GitHub reports that it finished. To refill free slots or resume after cancellation, dispatch again with the same repository and leave `continuation` blank. Rerunning jobs is intentionally disabled. To abandon a pass, stop and wait for its central runs first, then replace the cursor with the idle shape above, retaining its original anchor. Do the same before rolling back to a revision that cannot read the versioned cursor.
+The hourly check fills free worker slots in saved publish-mode passes that have eligible rules. It does not start a new pass or run audit-only repositories. To refill sooner or resume a rule held for manual inspection, dispatch again with the same repository and leave `continuation` blank.
+
+The workflow saves reservations before dispatching. Only one run can claim each reservation. If a launch was not confirmed, a reservation expires after 30 minutes. A claimed run is only released when GitHub reports that it finished. Rerunning jobs is intentionally disabled. To abandon a pass, stop and wait for its central runs first, then replace the cursor with the idle shape above, retaining its original anchor. Do the same before rolling back to a revision that cannot read the versioned cursor.
 
 Publication uses a deterministic branch per snapshot and rule occurrence, identified by its path, text, and source line range. Identical rules at different locations get separate PRs; retries of the same occurrence reuse its PR. Cursor anchors remain `{path, text}`.
 
@@ -64,7 +66,7 @@ Preparation, cursor writes, and continuation dispatch use narrowly scoped centra
 
 Only the `protected` publication job receives `OPENTELEMETRYBOT_GITHUB_TOKEN`, following the instruction generator's identity and fork-parent checks. Git trees, commits, and branches are written to the bot fork, never the target. Only opening the PR writes to the target. The bot account needs access to its own forks and permission to propose public PRs, not membership or repository write access.
 
-Claiming, publishing, and settling share a per-target job queue. The publisher checks the cap after preparing the Git objects, immediately before creating the fork branch and PR. It counts both same-repository pilot heads and bot-fork heads whose branch starts with `otelbot/instruction-audit-`. Other forks and unrelated PRs do not count. At capacity, no worker starts and a late cap failure leaves no new audit branch. A concurrently publishing pilot is outside the central lock; pause it before cutover.
+Claiming, publishing, settling, and hourly refill share a per-target job queue. The publisher checks the cap after preparing the Git objects, immediately before creating the fork branch and PR. It counts both same-repository pilot heads and bot-fork heads whose branch starts with `otelbot/instruction-audit-`. Other forks and unrelated PRs do not count. At capacity, no worker starts and a late cap failure leaves no new audit branch. A concurrently publishing pilot is outside the central lock; pause it before cutover.
 
 Generated fixes are ready for review. The workflow does not approve, merge, or post review comments. Run summaries hold coverage and validation details. Generated PRs explain the final diff, quote the rule with a link to its audited lines, and explain any change to the instructions.
 

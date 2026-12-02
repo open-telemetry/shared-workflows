@@ -79,6 +79,21 @@ def save(repo, head, state):
     hosted.write_state(repo, head, state)
 
 
+def refill(repo, config, *, now):
+    if not config["publish_audit_fixes"]:
+        return []
+    head, state = hosted.read_state(repo)
+    if not state.get("publish"):
+        return []
+    before = len(state["workers"])
+    reap(state, now)
+    eligible = available(state)
+    tickets = reserve(state, capacity(repo, config), now, len(eligible)) if eligible else []
+    if tickets or len(state["workers"]) != before:
+        save(repo, head, state)
+    return tickets
+
+
 def start(repo, checkout, config, *, ticket, run, now):
     head, state = hosted.read_state(repo)
     publish = config["publish_audit_fixes"]
@@ -105,15 +120,9 @@ def start(repo, checkout, config, *, ticket, run, now):
                 audit.summary("Publication settings changed. Resume manually after active workers finish.")
                 return None, None, []
             state["publish"] = publish
-        if not internal:
-            if not active:
-                # Delayed dispatches with these tickets cannot start a second worker.
-                workers.clear()
-            for ordinal, outcome in list(state["outcomes"].items()):
-                if outcome == "blocked":
-                    del state["outcomes"][ordinal]
-                elif outcome == "blocked_retry":
-                    state["outcomes"][ordinal] = "retry"
+        if not internal and not active:
+            # Delayed dispatches with these tickets cannot start a second worker.
+            workers.clear()
     else:
         workers = {}
 
@@ -135,6 +144,12 @@ def start(repo, checkout, config, *, ticket, run, now):
     if rolling:
         if (state["base"], state["count"]) != (snapshot["base"], len(rules)):
             raise ValueError("The pinned audit rule list or default branch changed; inspect the saved pass")
+        if not internal:
+            for ordinal, outcome in list(state["outcomes"].items()):
+                if outcome == "blocked":
+                    del state["outcomes"][ordinal]
+                elif outcome == "blocked_retry":
+                    state["outcomes"][ordinal] = "retry"
     else:
         if state["offset"] > len(rules) or (state["offset"] and state["offset"] == len(rules)):
             raise ValueError("Legacy offset does not select a rule on the pinned snapshot")
@@ -202,6 +217,8 @@ def settle(repo, config, plan, *, run, now, outcome):
         return []
     if outcome in ("clean", "not_auditable", "published", "discarded"):
         state["outcomes"][key] = "done"
+    elif outcome == "capacity" and plan["publish"]:
+        audit.summary("The rule remains eligible when an audit PR slot opens.")
     elif outcome == "blocked":
         block(state, plan["ordinal"])
         audit.summary("Publication was not confirmed. The rule is held for a manual resume.")
@@ -256,13 +273,21 @@ def dispatch(repo, tickets):
 
 
 def main(command):
+    if command == "refill-targets":
+        audit.output("repositories", json.dumps([name for name, config in hosted.enrollment().items()
+                                                 if config["publish_audit_fixes"]]))
+        return
     repo = hosted.target()
     config = hosted.settings(repo.split("/")[1])
     os.environ["AUDIT_ORCHESTRATOR"] = hosted.CENTRAL
     os.environ["GITHUB_REPOSITORY"] = repo
     run = audit.text(os.environ["GITHUB_RUN_ID"], 20, hosted.RUN)
     now = int(time.time())
-    if command == "start":
+    if command == "refill":
+        tickets = refill(repo, config, now=now)
+        audit.summary(f"Hourly refill reserved {len(tickets)} workers.")
+        dispatch(repo, tickets)
+    elif command == "start":
         ticket = os.environ.get("AUDIT_CONTINUATION", "")
         if ticket:
             audit.text(ticket, 32, hosted.TICKET)
@@ -293,6 +318,7 @@ def main(command):
             hosted.publish(repo, result)
         except hosted.CapacityReached as error:
             audit.summary(str(error))
+            audit.output("at_capacity", "true")
     elif command == "dispatch":
         dispatch(repo, json.loads(os.environ["AUDIT_TICKETS"]))
     else:

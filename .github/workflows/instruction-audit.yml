@@ -1,6 +1,8 @@
 name: Central instruction audit
 
 on:
+  schedule:
+    - cron: '17 * * * *'
   workflow_dispatch:
     inputs:
       repository:
@@ -19,8 +21,49 @@ env:
   TARGET_REPOSITORY: ${{ inputs.repository }}
 
 jobs:
+  refill-targets:
+    if: github.event_name == 'schedule' && github.repository == 'open-telemetry/shared-workflows' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      repositories: ${{ steps.targets.outputs.repositories }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Select repositories enrolled in audit publication
+        id: targets
+        run: python3 .github/scripts/instruction-audit/coordinator.py refill-targets
+
+  refill:
+    needs: refill-targets
+    if: needs.refill-targets.outputs.repositories != '' && needs.refill-targets.outputs.repositories != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        repository: ${{ fromJSON(needs.refill-targets.outputs.repositories) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: instruction-audit-${{ matrix.repository }}
+      queue: max
+    permissions:
+      actions: write
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Reserve and dispatch workers for the saved pass
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET_REPOSITORY: ${{ matrix.repository }}
+        run: python3 .github/scripts/instruction-audit/coordinator.py refill
+
   prepare:
-    if: github.repository == 'open-telemetry/shared-workflows' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'open-telemetry/shared-workflows' && github.ref == 'refs/heads/main' && github.run_attempt == 1
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # Match the group held by the previous workflow for its entire run.
@@ -249,6 +292,7 @@ jobs:
       contents: read
     outputs:
       handled: ${{ steps.publish.outputs.handled }}
+      at_capacity: ${{ steps.publish.outputs.at_capacity }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -296,8 +340,9 @@ jobs:
                 (needs.validate.result == 'success' && needs.validate.outputs.outcome) ||
                 (needs.complete.result == 'success' && needs.complete.outputs.outcome) ||
                 (needs.complete.result == 'success' && needs.complete.outputs.work == 'true' &&
-                  (needs.publish.result == 'success' && needs.publish.outputs.handled == 'true' &&
-                   'published' || 'blocked')) || 'unavailable' }}
+                  (needs.publish.result == 'success' &&
+                   (needs.publish.outputs.handled == 'true' && 'published' ||
+                    needs.publish.outputs.at_capacity == 'true' && 'capacity') || 'blocked')) || 'unavailable' }}
         run: python3 .github/scripts/instruction-audit/coordinator.py settle
 
   continue:

@@ -52,6 +52,15 @@ class EnrollmentTest(unittest.TestCase):
             self.assertEqual(hosted.settings("prs", path),
                              {"publish_audit_fixes": False, "max_open_audit_prs": 8, "max_audit_workers": 5})
 
+    @patch.object(audit, "output")
+    def test_hourly_targets_include_only_repositories_enrolled_for_publication(self, output):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "repositories.json"
+            path.write_text('{"repositories":{"manual":{},"scheduled":{"publish_audit_fixes":true}}}', encoding="utf-8")
+            with patch.object(hosted, "enrollment", return_value=hosted.enrollment(path)):
+                coordinator.main("refill-targets")
+        output.assert_called_once_with("repositories", '["scheduled"]')
+
     @patch.dict(os.environ, {"GITHUB_REPOSITORY": hosted.CENTRAL, "TARGET_REPOSITORY": "../example"})
     def test_dispatch_cannot_escape_the_enrollment(self):
         with self.assertRaises(ValueError):
@@ -133,6 +142,9 @@ class RollingTest(unittest.TestCase):
     def settle(self, plan, run, outcome):
         return coordinator.settle(REPO, self.config, plan, run=run, now=101, outcome=outcome)
 
+    def refill(self, now=102):
+        return coordinator.refill(REPO, self.config, now=now)
+
     def test_legacy_snapshot_offset_keeps_duplicate_occurrences_distinct(self):
         self.state = dict(anchor=RULE, sha="a" * 40, offset=1)
         self.source = RULE["text"] + "\n- Duplicate.\n- Duplicate.\n- Later.\n"
@@ -194,7 +206,8 @@ class RollingTest(unittest.TestCase):
         self.assertEqual(self.settle(second, "2", "clean"), [])
         self.assertEqual(self.state, coordinator.stopped())
 
-    def test_cap_block_and_completed_claim_require_manual_resume_without_using_retry(self):
+    def test_uncertain_publication_and_completed_claim_require_manual_resume_without_using_retry(self):
+        self.source = RULE["text"] + "\n"
         self.slots.return_value = 1
         first, _, _ = self.start("1")
         self.slots.return_value = 0
@@ -202,13 +215,50 @@ class RollingTest(unittest.TestCase):
         self.assertEqual(self.state["outcomes"], {"0": "blocked"})
         self.assertEqual(self.start("2"), (None, None, []))
         self.slots.return_value = 1
+        self.assertEqual(self.refill(), [])
         resumed, _, _ = self.start("3")
         self.assertEqual(resumed["ordinal"], first["ordinal"])
         self.completed.add("3")
+        self.assertEqual(self.refill(), [])
+        self.assertEqual(self.state["outcomes"], {"0": "blocked"})
         newer, _, _ = self.start("4")
         self.assertEqual(newer["ordinal"], first["ordinal"])
         with self.assertRaisesRegex(ValueError, "no longer owns"):
             self.settle(resumed, "3", "published")
+
+    def test_hourly_refill_resumes_known_cap_stop_without_replacing_reservations_or_spending_retry(self):
+        self.source = RULE["text"] + "\n"
+        self.slots.return_value = 1
+        first, _, _ = self.start("1")
+        (retry_ticket,) = self.settle(first, "1", "unavailable")
+        retry, _, _ = self.start("2", retry_ticket)
+        self.slots.return_value = 0
+        self.assertEqual(self.settle(retry, "2", "capacity"), [])
+        self.assertEqual(self.refill(), [])
+        self.slots.return_value = 2
+        (refill_ticket,) = self.refill()
+        self.assertEqual(self.refill(), [])
+        resumed, _, _ = self.start("3", refill_ticket, now=103)
+        self.assertEqual(resumed["ordinal"], first["ordinal"])
+        self.assertEqual(self.state["outcomes"], {"0": "retry"})
+
+    def test_hourly_refill_replaces_expired_launch_but_not_an_active_claim(self):
+        self.slots.return_value = 2
+        active, _, (expired,) = self.start("1")
+        (replacement,) = self.refill(now=100 + coordinator.RESERVATION_SECONDS)
+        self.assertNotEqual(replacement, expired)
+        self.assertEqual(set(self.state["workers"]), {active["ticket"], replacement})
+        self.assertEqual(self.start("2", expired, now=101 + coordinator.RESERVATION_SECONDS), (None, None, []))
+
+    def test_hourly_refill_never_starts_an_idle_or_audit_only_pass(self):
+        self.assertEqual(self.refill(), [])
+        self.assertIsNone(self.head)
+        self.config["publish_audit_fixes"] = False
+        self.start("1")
+        self.assertEqual(self.refill(), [])
+        self.config["publish_audit_fixes"] = True
+        self.assertEqual(self.refill(), [])
+        self.slots.assert_not_called()
 
     def test_duplicate_and_expired_dispatches_never_claim_a_second_rule(self):
         _, _, tickets = self.start("1")
