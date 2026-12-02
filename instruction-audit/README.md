@@ -62,7 +62,7 @@ An ownership marker contains the published commit. If PR creation succeeded but 
 
 ## Publication boundary
 
-Preparation, cursor writes, and continuation dispatch use narrowly scoped central `GITHUB_TOKEN` permissions. The GH-AW stages receive no bot credential and have no GitHub tools. They run with read-only repository access and `copilot-requests: write`. Separate jobs accept responses only after GH-AW threat detection succeeds, apply patches to a fresh copy of the pinned snapshot, and reproduce the reviewed Git tree before publication.
+Preparation, cursor writes, and continuation dispatch use narrowly scoped central `GITHUB_TOKEN` permissions. The GH-AW stages receive no bot credential and have no GitHub tools. They run with read-only repository access and `copilot-requests: write`. GH-AW threat detection checks out the pinned target commit to inspect patches in context. Separate jobs accept responses only after detection succeeds, apply patches to a fresh copy of the pinned snapshot, and reproduce the reviewed Git tree before publication.
 
 Only the `protected` publication job receives `OPENTELEMETRYBOT_GITHUB_TOKEN`, following the instruction generator's identity and fork-parent checks. Git trees, commits, and branches are written to the bot fork, never the target. Only opening the PR writes to the target. The bot account needs access to its own forks and permission to propose public PRs, not membership or repository write access.
 
