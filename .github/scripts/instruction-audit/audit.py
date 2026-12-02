@@ -11,7 +11,7 @@ from urllib.error import HTTPError
 from urllib.parse import quote
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
-from rules import FENCE, HEADING, INSTRUCTIONS, ITEM, NON_PROSE, remaining_rules
+from rules import FENCE, HEADING, INSTRUCTIONS, ITEM, NON_PROSE, identified_rules
 
 
 STATE = "otelbot/instruction-audit-state"
@@ -99,10 +99,10 @@ def summary(message):
         file.write(message + "\n")
 
 
-def validate_anchor(anchor):
-    fields(anchor, "path", "text")
-    text(anchor["path"], 512, INSTRUCTIONS)
-    text(anchor["text"], LIMIT)
+def validate_rule(rule):
+    fields(rule, "path", "text")
+    text(rule["path"], 512, INSTRUCTIONS)
+    text(rule["text"], LIMIT)
 
 
 def git(root, *args, index=None, data=None, http_token=None):
@@ -236,11 +236,11 @@ def tree_with_changes(checkout, base_tree, changes):
         return git(checkout, "write-tree", index=index).decode().strip()
 
 
-def read_rules(repo, checkout, pinned, anchor):
+def read_rules(repo, checkout, pinned=None):
     base, sha, tree, entries = snapshot(repo, checkout, pinned)
     documents = {path: read_blob(checkout, oid) for path, (_, oid) in entries.items()
                  if INSTRUCTIONS.fullmatch(path)}
-    return dict(repo=repo, base=base, sha=sha, tree=tree), documents, list(remaining_rules(documents, anchor))
+    return dict(repo=repo, base=base, sha=sha, tree=tree), documents, dict(identified_rules(documents))
 
 
 def validate_title(value):
@@ -276,7 +276,7 @@ def validate_result(result):
     if status not in ("clean", "not_auditable", "finding"):
         raise ValueError("Unknown audit outcome")
     text(result["reason"], REASON_LIMIT)
-    validate_anchor(result["rule"])
+    validate_rule(result["rule"])
     if (type(result["first_line"]) is not int or type(result["last_line"]) is not int
             or not 1 <= result["first_line"] <= result["last_line"]):
         raise ValueError("Invalid selected rule source line range")

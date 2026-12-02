@@ -13,11 +13,12 @@ import audit
 CENTRAL = "open-telemetry/shared-workflows"
 BOT = "opentelemetrybot"
 CONFIG = Path(__file__).with_name("repositories.json")
-STATE_VERSION = 2
+STATE_VERSION = 3
 MAX_WORKERS = 10
 DEFAULT_SETTINGS = {"publish_audit_fixes": False, "max_open_audit_prs": 5, "max_audit_workers": 5}
 TICKET = re.compile(r"[0-9a-f]{32}")
 RUN = re.compile(r"[1-9][0-9]{0,19}")
+RULE_ID = re.compile(r"[0-9a-f]{64}")
 STATE_LIMIT = audit.LIMIT * 2
 
 
@@ -67,7 +68,7 @@ def read_state(repo):
     branch = state_branch(repo)
     ref = audit.api(CENTRAL, "/git/ref/heads/" + branch, missing=True)
     if ref is None:
-        return None, {"anchor": None, "sha": None, "offset": 0}
+        return None, {}
     head = audit.text(ref["object"]["sha"], 40, audit.SHA)
     data = audit.api(CENTRAL, "/contents/cursor.json?ref=" + head)
     if data["type"] != "file" or data["encoding"] != "base64" or data["size"] > STATE_LIMIT:
@@ -77,47 +78,65 @@ def read_state(repo):
     return head, state
 
 
+def validate_rule_id(value):
+    audit.text(value, 64, RULE_ID)
+
+
+def validate_worker_snapshot(snapshot):
+    audit.fields(snapshot, "base", "sha", "tree")
+    audit.text(snapshot["base"], 180, audit.REF)
+    for field in ("sha", "tree"):
+        audit.text(snapshot[field], 40, audit.SHA)
+
+
 def validate_state(state):
-    rolling = isinstance(state, dict) and "version" in state
-    legacy = ("anchor", "sha", "offset")
-    audit.fields(state, *legacy, *(("version", "base", "count", "workers", "outcomes", "unresolved", "publish")
-                                  if rolling else ()))
-    if state["anchor"] is not None:
-        audit.validate_anchor(state["anchor"])
-    audit.optional_sha(state["sha"])
-    if (type(state["offset"]) is not int or not 0 <= state["offset"] <= 999999
-            or (state["sha"] is None and state["offset"] != 0)):
-        raise ValueError("Invalid central audit offset")
-    if not rolling:
+    if state == {}:
         return
-    count, workers, outcomes = (state[key] for key in ("count", "workers", "outcomes"))
-    if (type(state["version"]) is not int or state["version"] != STATE_VERSION or state["sha"] is None
-            or type(count) is not int or not state["offset"] <= count <= 999999
-            or type(state["unresolved"]) is not int or not 0 <= state["unresolved"] <= state["offset"]
+    if isinstance(state, dict) and "version" not in state:
+        audit.fields(state, "anchor", "sha", "offset")
+        if state["anchor"] is not None:
+            audit.validate_rule(state["anchor"])
+        audit.optional_sha(state["sha"])
+        if (type(state["offset"]) is not int or not 0 <= state["offset"] <= 999999
+                or (state["sha"] is None and state["offset"] != 0)):
+            raise ValueError("Invalid legacy audit offset")
+        return
+    audit.fields(state, "version", "rules", "workers", "outcomes", "recovery", "publish")
+    rules, workers, outcomes, recovery = (state[key] for key in ("rules", "workers", "outcomes", "recovery"))
+    if (type(state["version"]) is not int or state["version"] != STATE_VERSION
             or type(state["publish"]) is not bool
+            or type(rules) is not list
             or type(workers) is not dict or len(workers) > MAX_WORKERS
-            or type(outcomes) is not dict):
+            or type(outcomes) is not dict or type(recovery) is not dict):
         raise ValueError("Invalid rolling audit state")
-    audit.text(state["base"], 180, audit.REF)
-    for ordinal, status in outcomes.items():
-        if (not re.fullmatch(r"0|[1-9][0-9]{0,5}", ordinal)
-                or not state["offset"] <= int(ordinal) < count
-                or status not in ("retry", "done", "unresolved", "blocked", "blocked_retry")):
+    for rule in rules:
+        validate_rule_id(rule)
+    if len(set(rules)) != len(rules):
+        raise ValueError("Duplicate rule in current audit inventory")
+    for key, status in outcomes.items():
+        validate_rule_id(key)
+        if status not in ("retry", "done", "unresolved", "blocked", "blocked_retry"):
             raise ValueError("Invalid audit rule outcome")
+    for key, snapshot in recovery.items():
+        validate_rule_id(key)
+        validate_worker_snapshot(snapshot)
+        if outcomes.get(key) in ("done", "unresolved"):
+            raise ValueError("Completed rule has a publication recovery snapshot")
     claimed, runs = set(), set()
     for ticket, worker in workers.items():
         audit.text(ticket, 32, TICKET)
-        audit.fields(worker, "run", "ordinal", "issued")
+        audit.fields(worker, "run", "rule", "issued", "snapshot")
         if type(worker["issued"]) is not int or worker["issued"] <= 0:
             raise ValueError("Invalid audit reservation time")
-        run, ordinal = worker["run"], worker["ordinal"]
-        if run is None and ordinal is None:
+        run, rule = worker["run"], worker["rule"]
+        if run is None and rule is None and worker["snapshot"] is None:
             continue
         audit.text(run, 20, RUN)
-        if (type(ordinal) is not int or not state["offset"] <= ordinal < count
-                or ordinal in claimed or run in runs or outcomes.get(str(ordinal)) not in (None, "retry")):
+        validate_rule_id(rule)
+        validate_worker_snapshot(worker["snapshot"])
+        if rule in claimed or run in runs or outcomes.get(rule) not in (None, "retry"):
             raise ValueError("Invalid active audit claim")
-        claimed.add(ordinal)
+        claimed.add(rule)
         runs.add(run)
 
 

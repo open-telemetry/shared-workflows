@@ -75,7 +75,7 @@ class StateTest(unittest.TestCase):
     def test_state_writes_are_per_target_non_force_updates_in_central_repo(self, api, read, _output, _summary):
         read.return_value = ("a" * 40, {})
         api.side_effect = [{"sha": "b" * 40}, {"sha": "c" * 40}, {}]
-        state = {"anchor": RULE, "sha": "d" * 40, "offset": 1}
+        state = {}
         self.assertEqual(hosted.write_state(REPO, "a" * 40, state), "c" * 40)
         self.assertTrue(all(call.args[0] == hosted.CENTRAL for call in api.call_args_list))
         self.assertEqual(api.call_args_list[1].kwargs["body"]["parents"], ["a" * 40])
@@ -88,7 +88,7 @@ class StateTest(unittest.TestCase):
         api.assert_not_called()
 
     @patch.object(audit, "api")
-    def test_reads_pinned_pass_from_central_state_with_wrapped_base64(self, api, _output, _summary):
+    def test_reads_legacy_cursor_from_central_state_with_wrapped_base64(self, api, _output, _summary):
         state = {"anchor": RULE, "sha": "a" * 40, "offset": 2}
         content = base64.encodebytes(json.dumps(state).encode()).decode()
         api.side_effect = [
@@ -99,15 +99,14 @@ class StateTest(unittest.TestCase):
         self.assertTrue(all(call.args[0] == hosted.CENTRAL for call in api.call_args_list))
 
     def test_unknown_rolling_state_fails_closed(self, _output, _summary):
-        state = coordinator.stopped() | dict(version=3, base="main", sha="a" * 40, count=2,
-                                             workers={}, outcomes={}, unresolved=0, publish=True)
+        state = dict(version=2, rules=[], workers={}, outcomes={}, recovery={}, publish=True)
         with self.assertRaisesRegex(ValueError, "Invalid rolling audit state"):
             hosted.validate_state(state)
 
 
 class RollingTest(unittest.TestCase):
     def setUp(self):
-        self.state = coordinator.stopped()
+        self.state = {}
         self.head = None
         self.completed = set()
         self.config = {"publish_audit_fixes": True, "max_open_audit_prs": 20, "max_audit_workers": 5}
@@ -145,19 +144,19 @@ class RollingTest(unittest.TestCase):
     def refill(self, now=102):
         return coordinator.refill(REPO, self.config, now=now)
 
-    def test_legacy_snapshot_offset_keeps_duplicate_occurrences_distinct(self):
-        self.state = dict(anchor=RULE, sha="a" * 40, offset=1)
-        self.source = RULE["text"] + "\n- Duplicate.\n- Duplicate.\n- Later.\n"
-        first, _, tickets = self.start("1")
-        self.snapshot.assert_called_with(REPO, "snapshot", "a" * 40)
-        self.assertEqual(first["selection"]["first_line"], 3)
-        self.assertEqual(len(tickets), 1)
-        later, _, _ = self.start("2", tickets[0])
-        self.assertEqual(later["selection"]["first_line"], 4)
+    def test_legacy_cursor_starts_fresh_and_keeps_duplicate_occurrences_distinct(self):
+        self.state = dict(anchor=RULE, sha="e" * 40, offset=1)
+        self.source = "- Duplicate.\n- Duplicate.\n"
+        first, _, (ticket,) = self.start("1")
+        self.snapshot.assert_called_with(REPO, "snapshot", None)
+        self.assertEqual(first["selection"]["first_line"], 1)
+        later, _, _ = self.start("2", ticket)
+        self.assertEqual(later["selection"]["first_line"], 2)
+        self.assertNotEqual(first["rule"], later["rule"])
         self.assertEqual(self.settle(later, "2", "clean"), [])
-        self.assertEqual(self.state["offset"], 1)
+        self.assertEqual(self.state["outcomes"], {later["rule"]: "done"})
         self.assertEqual(self.settle(first, "1", "published"), [])
-        self.assertEqual(self.state, coordinator.stopped())
+        self.assertEqual(self.state, {})
 
     def test_raising_the_pr_limit_does_not_raise_the_five_worker_default(self):
         _, _, tickets = self.start("1")
@@ -172,7 +171,7 @@ class RollingTest(unittest.TestCase):
         for i, ticket in enumerate(tickets[:-1], start=2):
             self.assertEqual(self.start(str(i), ticket), (None, None, []))
         second, _, tickets = self.start("7", tickets[-1])
-        self.assertEqual(second["ordinal"], 1)
+        self.assertEqual(second["selection"]["first_line"], 2)
         self.assertEqual(tickets, [])
         self.assertEqual(len(self.state["workers"]), 2)
 
@@ -185,7 +184,7 @@ class RollingTest(unittest.TestCase):
         self.assertEqual(self.settle(first, "1", "clean"), [])
         (replacement,) = self.settle(second, "2", "clean")
         fourth, _, _ = self.start("4", replacement)
-        self.assertEqual(fourth["ordinal"], 3)
+        self.assertEqual(fourth["selection"]["first_line"], 4)
 
     def test_one_later_retry_then_set_aside_while_other_rules_continue(self):
         self.slots.return_value = 2
@@ -194,17 +193,16 @@ class RollingTest(unittest.TestCase):
         second, _, _ = self.start("2", second_ticket)
         (third_ticket,) = self.settle(first, "1", "unavailable")
         third, _, _ = self.start("3", third_ticket)
-        self.assertEqual(third["ordinal"], 2)
+        self.assertEqual(third["selection"]["first_line"], 3)
         (fourth_ticket,) = self.settle(third, "3", "clean")
         fourth, _, _ = self.start("4", fourth_ticket)
         (retry_ticket,) = self.settle(fourth, "4", "clean")
         first_again, _, _ = self.start("5", retry_ticket)
-        self.assertEqual(first_again["ordinal"], first["ordinal"])
+        self.assertEqual(first_again["rule"], first["rule"])
         self.assertEqual(self.settle(first_again, "5", "unresolved"), [])
-        self.assertEqual(self.state["offset"], 1)
-        self.assertEqual(self.state["unresolved"], 1)
+        self.assertEqual(self.state["outcomes"][first["rule"]], "unresolved")
         self.assertEqual(self.settle(second, "2", "clean"), [])
-        self.assertEqual(self.state, coordinator.stopped())
+        self.assertEqual(self.state, {})
 
     def test_uncertain_publication_and_completed_claim_require_manual_resume_without_using_retry(self):
         self.source = RULE["text"] + "\n"
@@ -212,17 +210,19 @@ class RollingTest(unittest.TestCase):
         first, _, _ = self.start("1")
         self.slots.return_value = 0
         self.assertEqual(self.settle(first, "1", "blocked"), [])
-        self.assertEqual(self.state["outcomes"], {"0": "blocked"})
+        self.assertEqual(self.state["outcomes"], {first["rule"]: "blocked"})
         self.assertEqual(self.start("2"), (None, None, []))
         self.slots.return_value = 1
         self.assertEqual(self.refill(), [])
+        base, _, tree, entries = self.snapshot.return_value
+        self.snapshot.side_effect = lambda repo, checkout, pinned: (base, pinned or "e" * 40, tree, entries)
         resumed, _, _ = self.start("3")
-        self.assertEqual(resumed["ordinal"], first["ordinal"])
+        self.assertEqual(resumed["selection"], first["selection"])
         self.completed.add("3")
         self.assertEqual(self.refill(), [])
-        self.assertEqual(self.state["outcomes"], {"0": "blocked"})
+        self.assertEqual(self.state["outcomes"], {first["rule"]: "blocked"})
         newer, _, _ = self.start("4")
-        self.assertEqual(newer["ordinal"], first["ordinal"])
+        self.assertEqual(newer["selection"], first["selection"])
         with self.assertRaisesRegex(ValueError, "no longer owns"):
             self.settle(resumed, "3", "published")
 
@@ -239,8 +239,8 @@ class RollingTest(unittest.TestCase):
         (refill_ticket,) = self.refill()
         self.assertEqual(self.refill(), [])
         resumed, _, _ = self.start("3", refill_ticket, now=103)
-        self.assertEqual(resumed["ordinal"], first["ordinal"])
-        self.assertEqual(self.state["outcomes"], {"0": "retry"})
+        self.assertEqual(resumed["rule"], first["rule"])
+        self.assertEqual(self.state["outcomes"], {resumed["rule"]: "retry"})
 
     def test_hourly_refill_replaces_expired_launch_but_not_an_active_claim(self):
         self.slots.return_value = 2
@@ -265,7 +265,7 @@ class RollingTest(unittest.TestCase):
         claimed, _, _ = self.start("2", tickets[0])
         self.assertEqual(self.start("3", tickets[0]), (None, None, []))
         self.assertEqual(self.start("4", tickets[1], now=100 + coordinator.RESERVATION_SECONDS), (None, None, []))
-        self.assertEqual(self.state["workers"][claimed["ticket"]]["ordinal"], 1)
+        self.assertEqual(self.state["workers"][claimed["ticket"]]["rule"], claimed["rule"])
 
     def test_audit_only_keeps_one_worker_and_stops_at_first_finding(self):
         self.config["publish_audit_fixes"] = False
@@ -275,8 +275,35 @@ class RollingTest(unittest.TestCase):
         (next_ticket,) = self.settle(first, "1", "clean")
         second, _, _ = self.start("3", next_ticket)
         self.assertEqual(self.settle(second, "3", "report"), [])
-        self.assertEqual(self.state, coordinator.stopped(first["selection"]["rule"]))
+        self.assertEqual(self.state["outcomes"], {first["rule"]: "done", second["rule"]: "done"})
+        third, _, _ = self.start("4")
+        self.assertEqual(third["selection"]["first_line"], 3)
         self.slots.assert_not_called()
+
+    def test_audit_only_failure_pauses_and_retries_the_unchecked_rule(self):
+        self.config["publish_audit_fixes"] = False
+        first, _, _ = self.start("1")
+        self.assertEqual(self.settle(first, "1", "unavailable"), [])
+        self.assertEqual(self.state["outcomes"], {first["rule"]: "blocked"})
+        resumed, _, _ = self.start("2")
+        self.assertEqual(resumed["rule"], first["rule"])
+
+    def test_latest_claim_picks_up_rule_edits_without_rechecking_unchanged_rules(self):
+        self.source = "- First.\n- Peer.\n- Edit me.\n"
+        first, _, (peer_ticket, edit_ticket) = self.start("1")
+        peer, _, _ = self.start("2", peer_ticket)
+        self.assertEqual(self.settle(first, "1", "clean"), [])
+        base, _, tree, entries = self.snapshot.return_value
+        self.snapshot.return_value = (base, "e" * 40, tree, entries)
+        self.source = "- Peer.\n- Edited.\n- First.\n"
+        edit, _, _ = self.start("3", edit_ticket)
+        self.assertEqual(edit["selection"]["sha"], "e" * 40)
+        self.assertEqual(edit["selection"]["rule"]["text"], "- Edited.")
+        self.assertEqual(self.settle(peer, "2", "clean"), [])
+        self.assertEqual(self.settle(edit, "3", "clean"), [])
+        self.assertEqual(self.state, {})
+        restarted, _, _ = self.start("4")
+        self.assertEqual(restarted["rule"], peer["rule"])
 
 
 @patch.object(audit, "summary")

@@ -15,10 +15,6 @@ TERMINAL = ("done", "unresolved")
 BLOCKED = ("blocked", "blocked_retry")
 
 
-def stopped(anchor=None):
-    return dict(anchor=anchor, sha=None, offset=0)
-
-
 def capacity(repo, config):
     if not config["publish_audit_fixes"]:
         return 1
@@ -27,16 +23,16 @@ def capacity(repo, config):
 
 
 def available(state):
-    claimed = {worker["ordinal"] for worker in state["workers"].values()}
+    claimed = {worker["rule"] for worker in state["workers"].values()}
     fresh, retries = [], []
-    for ordinal in range(state["offset"], state["count"]):
-        if ordinal in claimed:
+    for rule in state["rules"]:
+        if rule in claimed:
             continue
-        outcome = state["outcomes"].get(str(ordinal))
+        outcome = state["outcomes"].get(rule)
         if outcome is None:
-            fresh.append(ordinal)
+            fresh.append(rule)
         elif outcome == "retry":
-            retries.append(ordinal)
+            retries.append(rule)
     return fresh + retries
 
 
@@ -44,13 +40,15 @@ def reserve(state, limit, now, eligible):
     workers = state["workers"]
     pending = sum(worker["run"] is None for worker in workers.values())
     tickets = [uuid.uuid4().hex for _ in range(max(0, min(limit - len(workers), eligible - pending)))]
-    workers.update((ticket, dict(run=None, ordinal=None, issued=now)) for ticket in tickets)
+    workers.update((ticket, dict(run=None, rule=None, issued=now, snapshot=None)) for ticket in tickets)
     return tickets
 
 
-def block(state, ordinal):
-    key = str(ordinal)
+def block(state, worker):
+    key = worker["rule"]
     state["outcomes"][key] = "blocked_retry" if state["outcomes"].get(key) == "retry" else "blocked"
+    if state["publish"]:
+        state["recovery"][key] = worker["snapshot"]
 
 
 def reap(state, now):
@@ -65,18 +63,20 @@ def reap(state, now):
             if audit.api(hosted.CENTRAL, f"/actions/runs/{run}")["status"] != "completed":
                 continue
             # A run without settlement may have reached the publisher. Retry only on a manual resume.
-            block(state, worker["ordinal"])
+            block(state, worker)
             audit.summary(f"Released the unsettled claim from run `{run}`.")
         del workers[ticket]
 
 
 def save(repo, head, state):
-    if "version" in state and state["offset"] == state["count"]:
-        if state["workers"]:
-            raise ValueError("A completed pass still has reservations")
-        audit.summary(f"Pass complete. Rules set aside after two attempts: {state['unresolved']}.")
-        state = stopped()
+    complete = (not any(worker["run"] for worker in state["workers"].values())
+                and all(state["outcomes"].get(rule) in TERMINAL for rule in state["rules"]))
+    if complete:
+        unresolved = sum(outcome == "unresolved" for outcome in state["outcomes"].values())
+        audit.summary(f"Pass complete. Rules set aside after two attempts: {unresolved}.")
+        state = {}
     hosted.write_state(repo, head, state)
+    return complete
 
 
 def refill(repo, config, *, now):
@@ -140,42 +140,45 @@ def start(repo, checkout, config, *, ticket, run, now):
     if (meta["full_name"].lower() != repo or meta["visibility"] != "public"
             or meta["archived"] or meta["disabled"]):
         raise ValueError("Audit target must be an active public repository")
-    snapshot, documents, rules = audit.read_rules(repo, checkout, state["sha"], state["anchor"])
+    snapshot, documents, rules = audit.read_rules(repo, checkout)
     if rolling:
-        if (state["base"], state["count"]) != (snapshot["base"], len(rules)):
-            raise ValueError("The pinned audit rule list or default branch changed; inspect the saved pass")
         if not internal:
-            for ordinal, outcome in list(state["outcomes"].items()):
+            for key, outcome in list(state["outcomes"].items()):
                 if outcome == "blocked":
-                    del state["outcomes"][ordinal]
+                    del state["outcomes"][key]
                 elif outcome == "blocked_retry":
-                    state["outcomes"][ordinal] = "retry"
+                    state["outcomes"][key] = "retry"
     else:
-        if state["offset"] > len(rules) or (state["offset"] and state["offset"] == len(rules)):
-            raise ValueError("Legacy offset does not select a rule on the pinned snapshot")
-        state.update(version=hosted.STATE_VERSION, base=snapshot["base"], sha=snapshot["sha"],
-                     count=len(rules), workers=workers, outcomes={}, unresolved=0, publish=publish)
+        if state:
+            audit.summary("Starting a new pass because the legacy cursor has no per-rule outcomes.")
+        state = dict(version=hosted.STATE_VERSION, workers=workers, outcomes={}, recovery={}, publish=publish)
+    state["rules"] = list(rules)
 
     queue = available(state)
     if not queue:
         workers.pop(ticket, None)
-        save(repo, head, state)
-        if state["offset"] != state["count"]:
+        if not save(repo, head, state):
             audit.summary("No eligible unclaimed rules. An unfinished pass can be resumed manually.")
         return None, None, []
 
-    ordinal = queue[0]
-    rule, _ = rules[ordinal]
+    key = queue[0]
+    recovery = state["recovery"].get(key) if publish else None
+    claim_snapshot = {field: snapshot[field] for field in ("base", "sha", "tree")}
+    if recovery and recovery != claim_snapshot:
+        # Replay possible publication against the same snapshot so it can find the original PR.
+        with tempfile.TemporaryDirectory(prefix="instruction-audit-recovery-") as directory:
+            snapshot, documents, rules = audit.read_rules(repo, Path(directory), recovery["sha"])
+        if any(snapshot[field] != value for field, value in recovery.items()) or key not in rules:
+            raise ValueError("The original publication snapshot does not match the saved recovery claim")
+        claim_snapshot = recovery
+    rule = rules[key]
     ticket = ticket or uuid.uuid4().hex
-    workers[ticket] = dict(run=run, ordinal=ordinal, issued=now)
+    workers[ticket] = dict(run=run, rule=key, issued=now, snapshot=claim_snapshot)
     tickets = reserve(state, limit, now, len(queue) - 1)
     save(repo, head, state)
-    selection = snapshot | dict(rule=rule.anchor, first_line=rule.first_line, last_line=rule.last_line)
-    previous = None if publish else next(
-        (rule.anchor for rule, unique in reversed(rules[:ordinal]) if unique), state["anchor"]
-    )
+    selection = snapshot | dict(rule=rule.descriptor, first_line=rule.first_line, last_line=rule.last_line)
     audit.summary(f"Claimed `{rule.path}:{rule.first_line}-{rule.last_line}` on `{snapshot['sha']}`.")
-    return (dict(ticket=ticket, ordinal=ordinal, selection=selection, publish=publish, previous=previous),
+    return (dict(ticket=ticket, rule=key, selection=selection, publish=publish),
             audit.audit_prompt(rule, documents[rule.path]), tickets)
 
 
@@ -183,14 +186,13 @@ def load_plan(repo):
     if audit.PLAN.is_symlink() or audit.PLAN.stat().st_size > hosted.STATE_LIMIT:
         raise ValueError("Invalid audit plan artifact")
     plan = json.loads(audit.PLAN.read_bytes())
-    audit.fields(plan, "ticket", "ordinal", "selection", "publish", "previous")
+    audit.fields(plan, "ticket", "rule", "selection", "publish")
     audit.text(plan["ticket"], 32, hosted.TICKET)
+    hosted.validate_rule_id(plan["rule"])
     selection = plan["selection"]
     audit.fields(selection, "repo", "sha", "base", "tree", "rule", "first_line", "last_line")
-    if selection["repo"] != repo or type(plan["ordinal"]) is not int or type(plan["publish"]) is not bool:
+    if selection["repo"] != repo or type(plan["publish"]) is not bool:
         raise ValueError("Invalid audit plan")
-    if plan["previous"] is not None:
-        audit.validate_anchor(plan["previous"])
     return plan
 
 
@@ -198,36 +200,41 @@ def require_claim(repo, plan, run):
     head, state = hosted.read_state(repo)
     selection = plan["selection"]
     worker = state.get("workers", {}).get(plan["ticket"])
-    if (not worker or worker["run"] != run or worker["ordinal"] != plan["ordinal"]
-            or state["publish"] != plan["publish"] or selection["sha"] != state["sha"]
-            or selection["base"] != state["base"]):
+    if (not worker or worker["run"] != run or worker["rule"] != plan["rule"]
+            or state["publish"] != plan["publish"]
+            or any(selection[field] != value for field, value in worker["snapshot"].items())):
         raise ValueError("This run no longer owns the selected audit claim")
     return head, state
 
 
 def settle(repo, config, plan, *, run, now, outcome):
     head, state = require_claim(repo, plan, run)
-    del state["workers"][plan["ticket"]]
-    key = str(plan["ordinal"])
+    worker = state["workers"].pop(plan["ticket"])
+    key = plan["rule"]
+    pause = False
     if outcome == "report":
         if plan["publish"] or state["workers"]:
             raise ValueError("A report must not stop a publish-mode or concurrent pass")
-        save(repo, head, stopped(plan["previous"]))
-        audit.summary("Audit-only pass stopped at the first finding.")
-        return []
-    if outcome in ("clean", "not_auditable", "published", "discarded"):
         state["outcomes"][key] = "done"
+        state["recovery"].pop(key, None)
+        pause = True
+        audit.summary("Audit-only pass stopped at the first finding.")
+    elif outcome in ("clean", "not_auditable", "published", "discarded"):
+        state["outcomes"][key] = "done"
+        state["recovery"].pop(key, None)
     elif outcome == "capacity" and plan["publish"]:
         audit.summary("The rule remains eligible when an audit PR slot opens.")
     elif outcome == "blocked":
-        block(state, plan["ordinal"])
+        block(state, worker)
         audit.summary("Publication was not confirmed. The rule is held for a manual resume.")
     elif outcome in ("unavailable", "unresolved"):
         if not plan["publish"]:
-            block(state, plan["ordinal"])
+            block(state, worker)
+            pause = True
             audit.summary("The audit-only worker could not finish. Dispatch manually to resume.")
         elif state["outcomes"].get(key) == "retry":
             state["outcomes"][key] = "unresolved"
+            state["recovery"].pop(key, None)
             audit.summary(f"Rule {key} is unresolved after two attempts and is set aside for this pass.")
         else:
             state["outcomes"][key] = "retry"
@@ -235,16 +242,10 @@ def settle(repo, config, plan, *, run, now, outcome):
     else:
         raise ValueError("Unknown audit settlement outcome")
 
-    while state["outcomes"].get(str(state["offset"])) in TERMINAL:
-        state["unresolved"] += state["outcomes"].pop(str(state["offset"])) == "unresolved"
-        state["offset"] += 1
     reap(state, now)
     eligible = available(state)
     tickets = []
-    if state["offset"] == state["count"]:
-        # A queued continuation cannot add work to a completed pass.
-        state["workers"].clear()
-    elif eligible and state["publish"] == config["publish_audit_fixes"]:
+    if not pause and eligible and state["publish"] == config["publish_audit_fixes"]:
         tickets = reserve(state, capacity(repo, config), now, len(eligible))
     save(repo, head, state)
     return tickets
