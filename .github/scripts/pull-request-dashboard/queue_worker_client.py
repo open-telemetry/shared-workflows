@@ -188,6 +188,7 @@ def acknowledge_results(
                 outcome=item["outcome"],
                 error=item.get("error", ""),
                 retryAfterMs=item.get("retryAfterMs", 0),
+                **({"continueStatusComments": True} if item.get("continueStatusComments") else {}),
                 **common,
             )
         except Exception as error:  # noqa: BLE001 - reported after the loop

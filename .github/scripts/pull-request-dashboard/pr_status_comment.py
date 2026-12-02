@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import re
 import sys
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from typing import Any
 from urllib.parse import urlencode
 
@@ -17,6 +17,7 @@ from github_cli import (
 )
 from dashboard_override import (
     PRE_REVIEW_ROUTES,
+    command_reply_exists,
     preserve_released_handoff_markers,
     released_handoff_markers,
 )
@@ -489,11 +490,24 @@ def feedback_breakdown_lines(
     return lines
 
 
-def managed_status_comments(repo: str, pr_number: int) -> list[dict[str, Any]]:
+def managed_status_comments(
+    repo: str, pr_number: int, *, require_replies_for: StoredDashboardResult | None = None,
+) -> list[dict[str, Any]]:
     comments = gh_api(
         f"/repos/{repo}/issues/{pr_number}/comments?per_page=100",
         paginate=True,
     )
+    if require_replies_for is not None:
+        replies = tuple(
+            reply for reply in require_replies_for.facts.dashboard_command_replies
+            if reply.kind != "cleared_by_feedback"
+        )
+        if replies:
+            normalized = normalize_issue_comments(comments or [])
+            if any(not command_reply_exists(normalized, reply) for reply in replies):
+                raise StatusCommentDeferred(
+                    f"PR #{pr_number} has an unacknowledged dashboard command; deferring status comment"
+                )
     return [
         comment
         for comment in comments or []
@@ -511,8 +525,12 @@ def upsert_status_comment(
     create: bool = True,
     locked: bool = False,
     preserve_clearance: bool = False,
+    defer_unacknowledged_commands: bool = False,
 ) -> None:
-    comments = managed_status_comments(repo, pr_number)
+    if defer_unacknowledged_commands and isinstance(result, StoredDashboardResult):
+        comments = managed_status_comments(repo, pr_number, require_replies_for=result)
+    else:
+        comments = managed_status_comments(repo, pr_number)
     clearance_comments = normalize_issue_comments(comments) if preserve_clearance else []
 
     def render(**bookkeeping: str) -> str:
@@ -574,6 +592,8 @@ def publish_pr_status(
     repo: str,
     pr_number: int,
     dashboard_state: DashboardState,
+    *,
+    defer_unacknowledged_commands: bool = False,
 ) -> None:
     try:
         pr = gh_api(f"/repos/{repo}/pulls/{pr_number}")
@@ -594,6 +614,7 @@ def publish_pr_status(
         create=not terminal,
         locked=terminal and bool(pr.get("locked")),
         preserve_clearance=True,
+        defer_unacknowledged_commands=defer_unacknowledged_commands,
     )
 
 
@@ -707,6 +728,8 @@ def update_status_comments_from_state(
     *,
     open_draft_pr_numbers: set[int] | None = None,
     priority_pr_number: int | None = None,
+    on_progress: Callable[[], None] | None = None,
+    defer_unacknowledged_commands: bool = False,
 ) -> list[str]:
     dashboard_state = load_dashboard_state_cache()
     if dashboard_state is None:
@@ -744,7 +767,10 @@ def update_status_comments_from_state(
     missing_pr_numbers: set[int] = set()
     for number in rollout_pr_numbers:
         try:
-            publish_pr_status(repo, number, dashboard_state)
+            publish_pr_status(
+                repo, number, dashboard_state,
+                **({"defer_unacknowledged_commands": True} if defer_unacknowledged_commands else {}),
+            )
         except StatusCommentTargetMissing as e:
             print(e, file=sys.stderr)
             missing_pr_numbers.add(number)
@@ -773,4 +799,6 @@ def update_status_comments_from_state(
     if not pending:
         rollout_state["completed_revision"] = STATUS_COMMENT_REVISION
     save_status_comment_rollout_state(rollout_state)
+    if on_progress is not None and pending and (successful_pr_numbers or missing_pr_numbers):
+        on_progress()
     return errors
