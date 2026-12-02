@@ -15,6 +15,7 @@ BOT = "opentelemetrybot"
 CONFIG = Path(__file__).with_name("repositories.json")
 STATE_VERSION = 2
 MAX_WORKERS = 10
+DEFAULT_SETTINGS = {"publish_audit_fixes": False, "max_open_audit_prs": 5, "max_audit_workers": 5}
 TICKET = re.compile(r"[0-9a-f]{32}")
 RUN = re.compile(r"[1-9][0-9]{0,19}")
 STATE_LIMIT = audit.LIMIT * 2
@@ -29,14 +30,16 @@ def settings(name, path=CONFIG):
     repositories = json.loads(path.read_text(encoding="utf-8"))["repositories"]
     for repository, entry in repositories.items():
         audit.text(repository, 100, audit.NAME)
-        if (type(entry) is not dict or set(entry) - {"publish_audit_fixes", "max_open_audit_prs"}
-                or type(entry.get("publish_audit_fixes", False)) is not bool
-                or type(entry.get("max_open_audit_prs", 5)) is not int
-                or entry.get("max_open_audit_prs", 5) < 1):
+        if type(entry) is not dict or entry.keys() - DEFAULT_SETTINGS.keys():
+            raise ValueError("Invalid instruction audit enrollment")
+        config = DEFAULT_SETTINGS | entry
+        if (type(config["publish_audit_fixes"]) is not bool
+                or type(config["max_open_audit_prs"]) is not int or config["max_open_audit_prs"] < 1
+                or type(config["max_audit_workers"]) is not int or not 1 <= config["max_audit_workers"] <= MAX_WORKERS):
             raise ValueError("Invalid instruction audit enrollment")
     if name not in repositories:
         raise ValueError("Repository is not enrolled in instruction audits")
-    return {"publish_audit_fixes": False, "max_open_audit_prs": 5, **repositories[name]}
+    return DEFAULT_SETTINGS | repositories[name]
 
 
 def target():

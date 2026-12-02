@@ -9,13 +9,14 @@ Audit enrollment is independent of the review-evidence collector and instruction
   "repositories": {
     "opentelemetry-java-instrumentation": {
       "publish_audit_fixes": false,
-      "max_open_audit_prs": 5
+      "max_open_audit_prs": 5,
+      "max_audit_workers": 5
     }
   }
 }
 ```
 
-Both settings are optional and default to the values above. Repository names must be lowercase, without the owner. There are no per-repository schedule, model, or path settings. Java is enrolled for audit-only operation; publication is disabled.
+All settings are optional and default to the values above. Set `max_open_audit_prs` to a positive integer and `max_audit_workers` to an integer from 1 to 10. Repository names must be lowercase, without the owner. There are no per-repository schedule, model, or path settings. Java is enrolled for audit-only operation; publication is disabled.
 
 Dispatch from central `main`:
 
@@ -28,7 +29,7 @@ gh workflow run instruction-audit.yml --repo open-telemetry/shared-workflows \
 
 The workflow pins each pass to the target's default-branch commit before starting any workers. Instructions come from `.github/copilot-instructions.md` and nested `.github/instructions/**/*.instructions.md` files. Rules retain their conditions, exceptions, and document context. Rules requiring an active edit or review are not retroactive audit criteria.
 
-Audit-only mode runs one worker at a time and stops at the first finding. Publish mode runs up to 10 workers per target, bounded by the number of free PR slots and unclaimed rule occurrences. Each worker handles one rule. As workers settle, eligible rules can start without waiting for the slowest worker.
+Audit-only mode runs one worker at a time and stops at the first finding. Publish mode defaults to five workers per target. Even with a higher `max_audit_workers`, free PR slots and unclaimed rule occurrences still limit how many workers can start. As workers settle, eligible rules can start without waiting for the slowest worker.
 
 A check reports the verified violations of its selected rule. A separate fixer proposes a patch, formats it, and runs focused checks. GPT-6.2 Sol (with GPT-6.1 Sol as a fallback) and Claude Opus 5.5 review the validated patch independently before seeing each other's suggestions. The review stops on agreement, or Opus must explicitly select the final patch after three rounds. The PR history keeps the original fixer commit, records Sol's last proposal if Opus breaks a tie, and ends at the reviewed tree. If review discards the entire patch, no PR opens.
 

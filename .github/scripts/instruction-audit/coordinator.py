@@ -23,7 +23,7 @@ def capacity(repo, config):
     if not config["publish_audit_fixes"]:
         return 1
     # The central installation token is for shared-workflows, not the public target's PRs.
-    return min(hosted.MAX_WORKERS, hosted.pr_slots(repo, config["max_open_audit_prs"], token=""))
+    return min(config["max_audit_workers"], hosted.pr_slots(repo, config["max_open_audit_prs"], token=""))
 
 
 def available(state):

@@ -32,14 +32,25 @@ class EnrollmentTest(unittest.TestCase):
             path = Path(directory) / "repositories.json"
             path.write_text('{"repositories":{"example":{}}}', encoding="utf-8")
             self.assertEqual(hosted.settings("example", path),
-                             {"publish_audit_fixes": False, "max_open_audit_prs": 5})
+                             {"publish_audit_fixes": False, "max_open_audit_prs": 5, "max_audit_workers": 5})
             with self.assertRaisesRegex(ValueError, "not enrolled"):
                 hosted.settings("not-enrolled", path)
             for entry in ({"publish_audit_fixes": "false"}, {"max_open_audit_prs": True},
-                          {"max_open_audit_prs": 0}, {"model": "other"}):
+                          {"max_open_audit_prs": 0}, {"max_audit_workers": True}, {"max_audit_workers": 0},
+                          {"max_audit_workers": 11}, {"model": "other"}):
                 path.write_text(json.dumps({"repositories": {"example": entry}}), encoding="utf-8")
                 with self.subTest(entry=entry), self.assertRaisesRegex(ValueError, "Invalid"):
                     hosted.settings("example", path)
+
+    def test_worker_and_pr_limits_can_be_overridden_independently_per_repository(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "repositories.json"
+            path.write_text('{"repositories":{"workers":{"max_audit_workers":10},"prs":{"max_open_audit_prs":8}}}',
+                            encoding="utf-8")
+            self.assertEqual(hosted.settings("workers", path),
+                             {"publish_audit_fixes": False, "max_open_audit_prs": 5, "max_audit_workers": 10})
+            self.assertEqual(hosted.settings("prs", path),
+                             {"publish_audit_fixes": False, "max_open_audit_prs": 8, "max_audit_workers": 5})
 
     @patch.dict(os.environ, {"GITHUB_REPOSITORY": hosted.CENTRAL, "TARGET_REPOSITORY": "../example"})
     def test_dispatch_cannot_escape_the_enrollment(self):
@@ -90,7 +101,7 @@ class RollingTest(unittest.TestCase):
         self.state = coordinator.stopped()
         self.head = None
         self.completed = set()
-        self.config = {"publish_audit_fixes": True, "max_open_audit_prs": 20}
+        self.config = {"publish_audit_fixes": True, "max_open_audit_prs": 20, "max_audit_workers": 5}
         self.source = "".join(f"- Rule {i}.\n" for i in range(12))
         self.enterContext(patch.object(audit, "summary"))
         self.enterContext(patch.object(hosted, "read_state", side_effect=lambda _: (self.head, copy.deepcopy(self.state))))
@@ -136,17 +147,33 @@ class RollingTest(unittest.TestCase):
         self.assertEqual(self.settle(first, "1", "published"), [])
         self.assertEqual(self.state, coordinator.stopped())
 
-    def test_pool_is_bounded_by_ten_free_slots_and_eligible_rules(self):
+    def test_raising_the_pr_limit_does_not_raise_the_five_worker_default(self):
         _, _, tickets = self.start("1")
-        self.assertEqual(len(tickets), 9)
+        self.assertEqual(len(tickets), 4)
         self.slots.assert_called_with(REPO, 20, token="")
+
+    def test_worker_override_is_bounded_by_free_pr_slots(self):
+        self.config["max_audit_workers"] = 7
+        _, _, tickets = self.start("1")
+        self.assertEqual(len(tickets), 6)
         self.slots.return_value = 2
-        for i, ticket in enumerate(tickets[:8], start=2):
+        for i, ticket in enumerate(tickets[:-1], start=2):
             self.assertEqual(self.start(str(i), ticket), (None, None, []))
-        second, _, tickets = self.start("10", tickets[-1])
+        second, _, tickets = self.start("7", tickets[-1])
         self.assertEqual(second["ordinal"], 1)
         self.assertEqual(tickets, [])
         self.assertEqual(len(self.state["workers"]), 2)
+
+    def test_lowering_the_worker_limit_allows_active_workers_to_settle(self):
+        self.config["max_audit_workers"] = 3
+        first, _, (second_ticket, third_ticket) = self.start("1")
+        second, _, _ = self.start("2", second_ticket)
+        self.start("3", third_ticket)
+        self.config["max_audit_workers"] = 2
+        self.assertEqual(self.settle(first, "1", "clean"), [])
+        (replacement,) = self.settle(second, "2", "clean")
+        fourth, _, _ = self.start("4", replacement)
+        self.assertEqual(fourth["ordinal"], 3)
 
     def test_one_later_retry_then_set_aside_while_other_rules_continue(self):
         self.slots.return_value = 2
