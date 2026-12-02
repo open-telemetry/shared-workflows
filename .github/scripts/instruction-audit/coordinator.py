@@ -69,27 +69,42 @@ def reap(state, now):
 
 
 def save(repo, head, state):
-    complete = (not any(worker["run"] for worker in state["workers"].values())
-                and all(state["outcomes"].get(rule) in TERMINAL for rule in state["rules"]))
+    workers = state["workers"]
+    rules = set(state["rules"])
+    retained = rules | {worker["rule"] for worker in workers.values()} | state["recovery"].keys()
+    outcomes = state["outcomes"]
+    for key in outcomes.keys() - retained:
+        del outcomes[key]
+    complete = (not any(worker["run"] for worker in workers.values())
+                and all(outcomes.get(rule) in TERMINAL for rule in rules))
     if complete:
-        unresolved = sum(outcome == "unresolved" for outcome in state["outcomes"].values())
-        audit.summary(f"Pass complete. Rules set aside after two attempts: {unresolved}.")
-        state = {}
+        workers.clear()
+        unresolved = sum(outcomes[key] == "unresolved" for key in rules)
+        audit.summary(f"All current rules handled. Rules set aside after two attempts: {unresolved}.")
     hosted.write_state(repo, head, state)
     return complete
 
 
-def refill(repo, config, *, now):
-    if not config["publish_audit_fixes"]:
-        return []
+def refresh_rules(repo, checkout, state):
+    meta = audit.api(repo)
+    if (meta["full_name"].lower() != repo or meta["visibility"] != "public"
+            or meta["archived"] or meta["disabled"]):
+        raise ValueError("Audit target must be an active public repository")
+    snapshot, documents, rules = audit.read_rules(repo, checkout)
+    state["rules"] = list(rules)
+    return snapshot, documents, rules
+
+
+def refill(repo, checkout, config, *, now):
     head, state = hosted.read_state(repo)
-    if not state.get("publish"):
+    if "version" not in state or state["publish"] != config["publish_audit_fixes"]:
         return []
-    before = len(state["workers"])
+    before = len(state["workers"]), state["rules"]
     reap(state, now)
+    refresh_rules(repo, checkout, state)
     eligible = available(state)
     tickets = reserve(state, capacity(repo, config), now, len(eligible)) if eligible else []
-    if tickets or len(state["workers"]) != before:
+    if tickets or (len(state["workers"]), state["rules"]) != before:
         save(repo, head, state)
     return tickets
 
@@ -136,11 +151,6 @@ def start(repo, checkout, config, *, ticket, run, now):
         audit.summary("No audit worker slot is available. The saved pass can be resumed later.")
         return None, None, []
 
-    meta = audit.api(repo)
-    if (meta["full_name"].lower() != repo or meta["visibility"] != "public"
-            or meta["archived"] or meta["disabled"]):
-        raise ValueError("Audit target must be an active public repository")
-    snapshot, documents, rules = audit.read_rules(repo, checkout)
     if rolling:
         if not internal:
             for key, outcome in list(state["outcomes"].items()):
@@ -152,7 +162,7 @@ def start(repo, checkout, config, *, ticket, run, now):
         if state:
             audit.summary("Starting a new pass because the legacy cursor has no per-rule outcomes.")
         state = dict(version=hosted.STATE_VERSION, workers=workers, outcomes={}, recovery={}, publish=publish)
-    state["rules"] = list(rules)
+    snapshot, documents, rules = refresh_rules(repo, checkout, state)
 
     queue = available(state)
     if not queue:
@@ -218,7 +228,7 @@ def settle(repo, config, plan, *, run, now, outcome):
         state["outcomes"][key] = "done"
         state["recovery"].pop(key, None)
         pause = True
-        audit.summary("Audit-only pass stopped at the first finding.")
+        audit.summary("Audit-only check reported a finding. No immediate continuation was reserved.")
     elif outcome in ("clean", "not_auditable", "published", "discarded"):
         state["outcomes"][key] = "done"
         state["recovery"].pop(key, None)
@@ -231,7 +241,7 @@ def settle(repo, config, plan, *, run, now, outcome):
         if not plan["publish"]:
             block(state, worker)
             pause = True
-            audit.summary("The audit-only worker could not finish. Dispatch manually to resume.")
+            audit.summary("The audit-only check could not finish. The rule waits for a manual retry.")
         elif state["outcomes"].get(key) == "retry":
             state["outcomes"][key] = "unresolved"
             state["recovery"].pop(key, None)
@@ -275,8 +285,7 @@ def dispatch(repo, tickets):
 
 def main(command):
     if command == "refill-targets":
-        audit.output("repositories", json.dumps([name for name, config in hosted.enrollment().items()
-                                                 if config["publish_audit_fixes"]]))
+        audit.output("repositories", json.dumps(list(hosted.enrollment())))
         return
     repo = hosted.target()
     config = hosted.settings(repo.split("/")[1])
@@ -285,7 +294,8 @@ def main(command):
     run = audit.text(os.environ["GITHUB_RUN_ID"], 20, hosted.RUN)
     now = int(time.time())
     if command == "refill":
-        tickets = refill(repo, config, now=now)
+        with tempfile.TemporaryDirectory(prefix="instruction-audit-refill-") as directory:
+            tickets = refill(repo, Path(directory), config, now=now)
         audit.summary(f"Hourly refill reserved {len(tickets)} workers.")
         dispatch(repo, tickets)
     elif command == "start":

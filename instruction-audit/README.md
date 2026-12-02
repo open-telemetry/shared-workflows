@@ -29,7 +29,7 @@ gh workflow run instruction-audit.yml --repo open-telemetry/shared-workflows \
 
 Each worker selects a rule at the target's current default-branch commit and pins that commit for its check, fix, and review. Instructions come from `.github/copilot-instructions.md` and nested `.github/instructions/**/*.instructions.md` files. Rules retain their conditions, exceptions, and document context. Rules requiring an active edit or review are not retroactive audit criteria.
 
-Audit-only mode runs one worker at a time and pauses after a finding or an unavailable worker. A reported finding counts as checked. An unavailable check stays pending for the next manual dispatch. Publish mode defaults to five workers per target. Even with a higher `max_audit_workers`, free PR slots and unclaimed rule occurrences still limit how many workers can start. Each worker has its own workflow run and can audit, fix, or review without waiting for another worker's model jobs.
+Audit-only mode runs one worker at a time and does not immediately dispatch another worker after a finding or an unavailable check. A reported finding counts as checked. An unavailable check stays pending for a manual dispatch. Publish mode defaults to five workers per target. Even with a higher `max_audit_workers`, free PR slots and unclaimed rule occurrences still limit how many workers can start. Each worker has its own workflow run and can audit, fix, or review without waiting for another worker's model jobs.
 
 A check reports the verified violations of its selected rule. A separate fixer proposes a patch, formats it, and runs focused checks. Review requires GPT-6.2 Sol for moderation and one independent reviewer, and Claude Opus 5.5 for the other. If either model is unavailable, the review fails without switching models.
 
@@ -37,17 +37,17 @@ The reviewers work independently before seeing each other's suggestions. The rev
 
 In publish mode, an unavailable worker or a finding without a publishable patch gets one retry after unattempted rules. A second failure sets the rule aside for the rest of the pass. The run summaries show the result and retry decision. Hitting the PR cap leaves the rule eligible without spending its retry. If publication might have succeeded but wasn't confirmed, the rule waits for a manual resume on the original snapshot so it can recover the same PR.
 
-Each target has a state branch in **shared-workflows**, named `otelbot/instruction-audit-state-<repository>`. This does not collide with the pilot's `otelbot/instruction-audit-state` ref. An idle `cursor.json` looks like this:
+Each target has a state branch in **shared-workflows**, named `otelbot/instruction-audit-state-<repository>`. This does not collide with the pilot's `otelbot/instruction-audit-state` ref. An uninitialized or manually reset `cursor.json` looks like this:
 
 ```json
 {}
 ```
 
-During a pass, the cursor keeps outcomes by instruction file, exact rule text, and occurrence among identical rules in that file. Moving a rule within its file or changing code does not reopen a completed check. New or edited rules remain eligible when workers read the latest instructions. A completed pass clears its outcomes so the next pass can check the same rules against newer code. The first dispatch after upgrading from a legacy cursor starts a fresh pass.
+The cursor keeps outcomes by instruction file, exact rule text, and occurrence among identical rules in that file. Moving a rule within its file or changing code does not reopen a completed check. Outcomes for unchanged rules persist after all current rules are handled. Removed or replaced rules no longer count toward coverage; adding one back makes it eligible again. The first manual dispatch after upgrading from a legacy cursor starts a fresh pass.
 
-The hourly check fills free worker slots in saved publish-mode passes that have eligible rules. It does not start a new pass or run audit-only repositories. To refill sooner or resume a rule held for manual inspection, dispatch again with the same repository and leave `continuation` blank.
+The hourly check scans the latest instructions for initialized repositories in either mode and dispatches eligible rules, including new or edited ones. It does not reopen unchanged rules or retry rules held for manual inspection. To start sooner, initialize or resume an audit, or retry a held rule, dispatch with the repository and leave `continuation` blank.
 
-The workflow saves reservations before dispatching. Only one run can claim each reservation. If a launch was not confirmed, a reservation expires after 30 minutes. A claimed run is only released when GitHub reports that it finished. Rerunning jobs is intentionally disabled. To abandon a pass, stop and wait for its central runs first, then replace the cursor with the idle shape above. Before rolling back, use the idle cursor shape expected by the revision you are restoring.
+The workflow saves reservations before dispatching. Only one run can claim each reservation. If a launch was not confirmed, a reservation expires after 30 minutes. A claimed run is only released when GitHub reports that it finished. Rerunning jobs is intentionally disabled. To recheck all rules, stop and wait for the central runs, replace the cursor with `{}`, then dispatch manually. Before rolling back, use the empty cursor shape expected by the revision you are restoring.
 
 Publication uses a deterministic branch per snapshot and rule occurrence, identified by its path, text, and source line range. Identical rules at different locations get separate PRs; retries of the same occurrence on that snapshot reuse its PR.
 
@@ -69,7 +69,7 @@ Java remains enrolled for audit-only operation. Do not enable central publicatio
 
 1. Configure the protected environment and bot secret. Confirm central read-only auditing and continuation on `main`; the operational entry point rejects feature-branch runs.
 2. Stop new pilot dispatches and wait for every pilot continuation and publication to finish. Keep the pilot state branch intact for rollback.
-3. Before central dispatch, confirm any existing central pass has finished or reset the central cursor to start a fresh pass. Do not copy the pilot cursor.
+3. Before central dispatch, confirm existing central runs are done. Keep central progress, or manually reset the central cursor to check all rules again. Do not copy the pilot cursor.
 4. With maintainer agreement, enable publication and inspect the first real ready-for-review PR from `opentelemetrybot`'s fork. Verify required checks start, whether GitHub requests maintainer approval, and whether secret-dependent or fork-gated jobs are skipped. Approve a run only after reviewing its code. Do not switch to `pull_request_target` or expose secrets to fork code to bypass this gate.
 
 On November 25, 2026, Java's Actions approval policy reported `first_time_contributors_new_to_github`, and its default workflow permission was `read`. Its main PR build subscribes to `pull_request` opened, synchronize, and reopened events without excluding forks. These settings alone do not prove the bot's first fork PR will run all required checks.

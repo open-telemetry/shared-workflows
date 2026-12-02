@@ -53,13 +53,13 @@ class EnrollmentTest(unittest.TestCase):
                              {"publish_audit_fixes": False, "max_open_audit_prs": 8, "max_audit_workers": 5})
 
     @patch.object(audit, "output")
-    def test_hourly_targets_include_only_repositories_enrolled_for_publication(self, output):
+    def test_hourly_targets_include_enrolled_repositories_in_both_modes(self, output):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "repositories.json"
             path.write_text('{"repositories":{"manual":{},"scheduled":{"publish_audit_fixes":true}}}', encoding="utf-8")
             with patch.object(hosted, "enrollment", return_value=hosted.enrollment(path)):
                 coordinator.main("refill-targets")
-        output.assert_called_once_with("repositories", '["scheduled"]')
+        output.assert_called_once_with("repositories", '["manual", "scheduled"]')
 
     @patch.dict(os.environ, {"GITHUB_REPOSITORY": hosted.CENTRAL, "TARGET_REPOSITORY": "../example"})
     def test_dispatch_cannot_escape_the_enrollment(self):
@@ -142,7 +142,7 @@ class RollingTest(unittest.TestCase):
         return coordinator.settle(REPO, self.config, plan, run=run, now=101, outcome=outcome)
 
     def refill(self, now=102):
-        return coordinator.refill(REPO, self.config, now=now)
+        return coordinator.refill(REPO, "refill-snapshot", self.config, now=now)
 
     def test_legacy_cursor_starts_fresh_and_keeps_duplicate_occurrences_distinct(self):
         self.state = dict(anchor=RULE, sha="e" * 40, offset=1)
@@ -156,7 +156,7 @@ class RollingTest(unittest.TestCase):
         self.assertEqual(self.settle(later, "2", "clean"), [])
         self.assertEqual(self.state["outcomes"], {later["rule"]: "done"})
         self.assertEqual(self.settle(first, "1", "published"), [])
-        self.assertEqual(self.state, {})
+        self.assertEqual(self.state["outcomes"], {first["rule"]: "done", later["rule"]: "done"})
 
     def test_raising_the_pr_limit_does_not_raise_the_five_worker_default(self):
         _, _, tickets = self.start("1")
@@ -202,7 +202,8 @@ class RollingTest(unittest.TestCase):
         self.assertEqual(self.settle(first_again, "5", "unresolved"), [])
         self.assertEqual(self.state["outcomes"][first["rule"]], "unresolved")
         self.assertEqual(self.settle(second, "2", "clean"), [])
-        self.assertEqual(self.state, {})
+        self.assertEqual(self.refill(), [])
+        self.assertEqual(self.state["outcomes"][first["rule"]], "unresolved")
 
     def test_uncertain_publication_and_completed_claim_require_manual_resume_without_using_retry(self):
         self.source = RULE["text"] + "\n"
@@ -250,9 +251,10 @@ class RollingTest(unittest.TestCase):
         self.assertEqual(set(self.state["workers"]), {active["ticket"], replacement})
         self.assertEqual(self.start("2", expired, now=101 + coordinator.RESERVATION_SECONDS), (None, None, []))
 
-    def test_hourly_refill_never_starts_an_idle_or_audit_only_pass(self):
+    def test_hourly_refill_never_initializes_a_cursor_or_switches_publication_mode(self):
         self.assertEqual(self.refill(), [])
         self.assertIsNone(self.head)
+        self.snapshot.assert_not_called()
         self.config["publish_audit_fixes"] = False
         self.start("1")
         self.assertEqual(self.refill(), [])
@@ -282,9 +284,11 @@ class RollingTest(unittest.TestCase):
 
     def test_audit_only_failure_pauses_and_retries_the_unchecked_rule(self):
         self.config["publish_audit_fixes"] = False
+        self.source = RULE["text"] + "\n"
         first, _, _ = self.start("1")
         self.assertEqual(self.settle(first, "1", "unavailable"), [])
         self.assertEqual(self.state["outcomes"], {first["rule"]: "blocked"})
+        self.assertEqual(self.refill(), [])
         resumed, _, _ = self.start("2")
         self.assertEqual(resumed["rule"], first["rule"])
 
@@ -301,9 +305,37 @@ class RollingTest(unittest.TestCase):
         self.assertEqual(edit["selection"]["rule"]["text"], "- Edited.")
         self.assertEqual(self.settle(peer, "2", "clean"), [])
         self.assertEqual(self.settle(edit, "3", "clean"), [])
-        self.assertEqual(self.state, {})
-        restarted, _, _ = self.start("4")
-        self.assertEqual(restarted["rule"], peer["rule"])
+        self.assertEqual(self.state["outcomes"], {plan["rule"]: "done" for plan in (first, peer, edit)})
+        self.assertEqual(self.start("4"), (None, None, []))
+
+    def test_hourly_audit_only_checks_new_and_edited_rules_until_manually_reset(self):
+        self.config["publish_audit_fixes"] = False
+        self.source = "- Keep.\n- Edit me.\n"
+        keep, _, _ = self.start("1")
+        (ticket,) = self.settle(keep, "1", "clean")
+        original, _, _ = self.start("2", ticket)
+        self.assertEqual(self.settle(original, "2", "report"), [])
+
+        base, _, tree, entries = self.snapshot.return_value
+        self.snapshot.return_value = (base, "e" * 40, tree, entries)
+        with patch.object(hosted, "write_state", wraps=self.write) as write:
+            self.assertEqual(self.refill(), [])
+            write.assert_not_called()
+        self.source = "- New.\n- Keep.\n- Edited.\n"
+        (ticket,) = self.refill()
+        added, _, _ = self.start("3", ticket)
+        self.assertEqual(added["selection"]["rule"]["text"], "- New.")
+        (ticket,) = self.settle(added, "3", "clean")
+        edited, _, _ = self.start("4", ticket)
+        self.assertEqual(edited["selection"]["rule"]["text"], "- Edited.")
+        self.assertEqual(self.settle(edited, "4", "clean"), [])
+        self.assertEqual(self.refill(), [])
+        self.assertEqual(self.state["outcomes"], {plan["rule"]: "done" for plan in (keep, added, edited)})
+
+        self.state = {}
+        self.assertEqual(self.refill(), [])
+        restarted, _, _ = self.start("5")
+        self.assertEqual(restarted["rule"], added["rule"])
 
 
 @patch.object(audit, "summary")

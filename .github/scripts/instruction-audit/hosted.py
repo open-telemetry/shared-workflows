@@ -13,7 +13,7 @@ import audit
 CENTRAL = "open-telemetry/shared-workflows"
 BOT = "opentelemetrybot"
 CONFIG = Path(__file__).with_name("repositories.json")
-STATE_VERSION = 3
+STATE_VERSION = 4
 MAX_WORKERS = 10
 DEFAULT_SETTINGS = {"publish_audit_fixes": False, "max_open_audit_prs": 5, "max_audit_workers": 5}
 TICKET = re.compile(r"[0-9a-f]{32}")
