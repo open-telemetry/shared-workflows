@@ -29,7 +29,7 @@ gh workflow run instruction-audit.yml --repo open-telemetry/shared-workflows \
 
 The workflow pins each pass to the target's default-branch commit before starting any workers. Instructions come from `.github/copilot-instructions.md` and nested `.github/instructions/**/*.instructions.md` files. Rules retain their conditions, exceptions, and document context. Rules requiring an active edit or review are not retroactive audit criteria.
 
-Audit-only mode runs one worker at a time and stops at the first finding. Publish mode defaults to five workers per target. Even with a higher `max_audit_workers`, free PR slots and unclaimed rule occurrences still limit how many workers can start. As workers settle, eligible rules can start without waiting for the slowest worker.
+Audit-only mode runs one worker at a time and stops at the first finding. Publish mode defaults to five workers per target. Even with a higher `max_audit_workers`, free PR slots and unclaimed rule occurrences still limit how many workers can start. Each worker has its own workflow run and can audit, fix, or review without waiting for another worker's model jobs.
 
 A check reports the verified violations of its selected rule. A separate fixer proposes a patch, formats it, and runs focused checks. Review requires GPT-6.2 Sol for moderation and one independent reviewer, and Claude Opus 5.5 for the other. If either model is unavailable, the review fails without switching models.
 

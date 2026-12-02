@@ -1,4 +1,7 @@
 ---
+concurrency:
+  group: instruction-audit-stage-${{ github.run_id }}-${{ inputs.phase }}
+  job-discriminator: ${{ github.run_id }}
 tools:
   github: false
   edit:
