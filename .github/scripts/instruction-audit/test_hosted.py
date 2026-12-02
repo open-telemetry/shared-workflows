@@ -1,4 +1,5 @@
 import base64
+import copy
 import json
 import os
 import tempfile
@@ -7,6 +8,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import audit
+import coordinator
 import hosted
 
 
@@ -76,105 +78,157 @@ class StateTest(unittest.TestCase):
         self.assertEqual(hosted.read_state(REPO), ("b" * 40, state))
         self.assertTrue(all(call.args[0] == hosted.CENTRAL for call in api.call_args_list))
 
-    @patch.object(hosted, "write_state")
-    @patch.object(hosted, "read_state")
-    @patch.object(audit, "api")
-    @patch.object(audit, "snapshot")
-    @patch.object(audit, "read_blob", return_value="- First rule.\n- Second rule.\n")
-    def test_failed_or_interrupted_runs_resume_same_snapshot_and_offset(
-        self, _blob, snapshot, api, read, write, _output, _summary
-    ):
-        api.return_value = {"full_name": REPO, "visibility": "public", "archived": False, "disabled": False}
-        snapshot.return_value = ("main", "a" * 40, "b" * 40, {
-            RULE["path"]: ("100644", "blob"),
-        })
-        read.return_value = (None, {"anchor": None, "sha": None, "offset": 0})
-        write.return_value = "c" * 40
-        with tempfile.TemporaryDirectory() as directory:
-            plan_path, prompt_path = Path(directory) / "plan.json", Path(directory) / "prompt.txt"
-            with patch.object(audit, "PLAN", plan_path), patch.object(audit, "PROMPT", prompt_path):
-                hosted.prepare(REPO)
-                plan = json.loads(plan_path.read_bytes())
-                self.assertEqual(plan["state"], {"anchor": None, "sha": "a" * 40, "offset": 0})
-                read.return_value = ("c" * 40, plan["state"])
-                hosted.prepare(REPO)
-                snapshot.assert_called_with(REPO, unittest.mock.ANY, "a" * 40)
-                self.assertEqual(write.call_count, 1)
-                active = plan["state"] | {"offset": 1}
-                read.return_value = ("d" * 40, active)
-                hosted.prepare(REPO)
-                resumed = json.loads(plan_path.read_bytes())
-                self.assertEqual(resumed["rule"]["text"], "- Second rule.")
-                self.assertEqual(resumed["result"]["completed"]["text"], "- First rule.")
-                self.assertEqual(write.call_count, 1)
+    def test_unknown_rolling_state_fails_closed(self, _output, _summary):
+        state = coordinator.stopped() | dict(version=3, base="main", sha="a" * 40, count=2,
+                                             workers={}, outcomes={}, unresolved=0, publish=True)
+        with self.assertRaisesRegex(ValueError, "Invalid rolling audit state"):
+            hosted.validate_state(state)
 
-    @patch.object(hosted, "write_state")
-    def test_saves_continuation_before_dispatch_and_only_advances_published_finding(
-        self, write, output, _summary
-    ):
-        for status, published, expected in (
-            ("continue", False, {"anchor": None, "sha": "a" * 40, "offset": 2}),
-            ("finding", False, {"anchor": None, "sha": None, "offset": 0}),
-            ("finding", True, {"anchor": RULE, "sha": None, "offset": 0}),
-            ("complete", False, {"anchor": None, "sha": None, "offset": 0}),
-        ):
-            with self.subTest(status=status, published=published):
-                plan = {"state_head": "b" * 40, "state": {"anchor": None, "sha": "a" * 40, "offset": 1},
-                        "resumable": True}
-                result = finding() | {"status": status, "completed": None}
-                hosted.save(REPO, result, plan, published=published)
-                write.assert_called_with(REPO, "b" * 40, expected)
-                output.assert_called_with("continue", str(status == "continue").lower())
-        write.side_effect = ValueError("state write failed")
-        output.reset_mock()
-        with self.assertRaises(ValueError):
-            hosted.save(REPO, finding() | {"status": "continue"}, plan)
-        output.assert_not_called()
 
-    @patch.object(hosted, "write_state")
-    @patch.object(audit, "snapshot")
-    @patch.object(audit, "read_blob", return_value=RULE["text"] + "\n- Duplicate rule.\n- Duplicate rule.\n- Later rule.\n")
-    def test_published_duplicates_resume_by_pinned_offset_without_skipping_later_rules(
-        self, _blob, snapshot, write, output, _summary
-    ):
-        snapshot.return_value = ("main", "a" * 40, "b" * 40, {
-            RULE["path"]: ("100644", "blob"),
-        })
-        state = {"anchor": RULE, "sha": "a" * 40, "offset": 0}
-        for offset in range(2):
-            with self.subTest(offset=offset):
-                continuation = f"{state['sha']}:none:{state['offset']}" if state["offset"] else ""
-                plan, _ = audit.prepare(REPO, "snapshot", publish_fixes=True, pinned=state["sha"],
-                                        cursor_record=(None, None, state["anchor"]), continuation=continuation)
-                self.assertEqual(plan["rule"]["text"], "- Duplicate rule.")
-                self.assertFalse(plan["resumable"])
-                plan.update(state_head="c" * 40, state=state)
-                result = finding() | {"rule": plan["rule"], "status": "finding", "completed": None}
-                hosted.save(REPO, result, plan, published=True)
-                state = write.call_args.args[2]
-                self.assertEqual(state, {"anchor": RULE, "sha": "a" * 40, "offset": offset + 1})
-                output.assert_called_with("continue", "false")
-        plan, _ = audit.prepare(REPO, "snapshot", pinned=state["sha"],
-                                cursor_record=(None, None, state["anchor"]),
-                                continuation=f"{state['sha']}:none:{state['offset']}")
-        self.assertEqual(plan["rule"]["text"], "- Later rule.")
-        self.assertTrue(plan["resumable"])
-        snapshot.assert_called_with(REPO, "snapshot", "a" * 40)
+class RollingTest(unittest.TestCase):
+    def setUp(self):
+        self.state = coordinator.stopped()
+        self.head = None
+        self.completed = set()
+        self.config = {"publish_audit_fixes": True, "max_open_audit_prs": 20}
+        self.source = "".join(f"- Rule {i}.\n" for i in range(12))
+        self.enterContext(patch.object(audit, "summary"))
+        self.enterContext(patch.object(hosted, "read_state", side_effect=lambda _: (self.head, copy.deepcopy(self.state))))
+        self.enterContext(patch.object(hosted, "write_state", side_effect=self.write))
+        self.enterContext(patch.object(audit, "api", side_effect=self.api))
+        self.slots = self.enterContext(patch.object(hosted, "pr_slots", return_value=20))
+        self.snapshot = self.enterContext(patch.object(audit, "snapshot", return_value=(
+            "main", "a" * 40, "b" * 40, {RULE["path"]: ("100644", "blob")},
+        )))
+        self.enterContext(patch.object(audit, "read_blob", side_effect=lambda *_: self.source))
 
-    @patch.object(hosted, "write_state")
-    def test_publishing_final_duplicate_finishes_the_pass_without_saving_ambiguous_anchor(
-        self, write, output, _summary
-    ):
-        plan = {"state_head": "b" * 40, "state": {"anchor": RULE, "sha": "a" * 40, "offset": 1},
-                "resumable": False, "next": ""}
-        hosted.save(REPO, finding() | {"status": "finding", "completed": RULE}, plan, published=True)
-        write.assert_called_with(REPO, "b" * 40, {"anchor": None, "sha": None, "offset": 0})
-        output.assert_called_with("continue", "false")
+    def write(self, repo, head, state):
+        self.assertEqual((repo, head), (REPO, self.head))
+        hosted.validate_state(state)
+        self.state = copy.deepcopy(state)
+        self.head = "c" * 40
+
+    def api(self, repo, path=""):
+        if path:
+            self.assertEqual(repo, hosted.CENTRAL)
+            self.assertTrue(path.startswith("/actions/runs/"))
+            return {"status": "completed" if path.split("/")[-1] in self.completed else "in_progress"}
+        self.assertEqual(repo, REPO)
+        return {"full_name": REPO, "visibility": "public", "archived": False, "disabled": False}
+
+    def start(self, run, ticket="", now=100):
+        return coordinator.start(REPO, "snapshot", self.config, ticket=ticket, run=run, now=now)
+
+    def settle(self, plan, run, outcome):
+        return coordinator.settle(REPO, self.config, plan, run=run, now=101, outcome=outcome)
+
+    def test_legacy_snapshot_offset_keeps_duplicate_occurrences_distinct(self):
+        self.state = dict(anchor=RULE, sha="a" * 40, offset=1)
+        self.source = RULE["text"] + "\n- Duplicate.\n- Duplicate.\n- Later.\n"
+        first, _, tickets = self.start("1")
+        self.snapshot.assert_called_with(REPO, "snapshot", "a" * 40)
+        self.assertEqual(first["selection"]["first_line"], 3)
+        self.assertEqual(len(tickets), 1)
+        later, _, _ = self.start("2", tickets[0])
+        self.assertEqual(later["selection"]["first_line"], 4)
+        self.assertEqual(self.settle(later, "2", "clean"), [])
+        self.assertEqual(self.state["offset"], 1)
+        self.assertEqual(self.settle(first, "1", "published"), [])
+        self.assertEqual(self.state, coordinator.stopped())
+
+    def test_pool_is_bounded_by_ten_free_slots_and_eligible_rules(self):
+        _, _, tickets = self.start("1")
+        self.assertEqual(len(tickets), 9)
+        self.slots.assert_called_with(REPO, 20, token="")
+        self.slots.return_value = 2
+        for i, ticket in enumerate(tickets[:8], start=2):
+            self.assertEqual(self.start(str(i), ticket), (None, None, []))
+        second, _, tickets = self.start("10", tickets[-1])
+        self.assertEqual(second["ordinal"], 1)
+        self.assertEqual(tickets, [])
+        self.assertEqual(len(self.state["workers"]), 2)
+
+    def test_one_later_retry_then_set_aside_while_other_rules_continue(self):
+        self.slots.return_value = 2
+        self.source = "- First.\n- Second.\n- Third.\n- Fourth.\n"
+        first, _, (second_ticket,) = self.start("1")
+        second, _, _ = self.start("2", second_ticket)
+        (third_ticket,) = self.settle(first, "1", "unavailable")
+        third, _, _ = self.start("3", third_ticket)
+        self.assertEqual(third["ordinal"], 2)
+        (fourth_ticket,) = self.settle(third, "3", "clean")
+        fourth, _, _ = self.start("4", fourth_ticket)
+        (retry_ticket,) = self.settle(fourth, "4", "clean")
+        first_again, _, _ = self.start("5", retry_ticket)
+        self.assertEqual(first_again["ordinal"], first["ordinal"])
+        self.assertEqual(self.settle(first_again, "5", "unresolved"), [])
+        self.assertEqual(self.state["offset"], 1)
+        self.assertEqual(self.state["unresolved"], 1)
+        self.assertEqual(self.settle(second, "2", "clean"), [])
+        self.assertEqual(self.state, coordinator.stopped())
+
+    def test_cap_block_and_completed_claim_require_manual_resume_without_using_retry(self):
+        self.slots.return_value = 1
+        first, _, _ = self.start("1")
+        self.slots.return_value = 0
+        self.assertEqual(self.settle(first, "1", "blocked"), [])
+        self.assertEqual(self.state["outcomes"], {"0": "blocked"})
+        self.assertEqual(self.start("2"), (None, None, []))
+        self.slots.return_value = 1
+        resumed, _, _ = self.start("3")
+        self.assertEqual(resumed["ordinal"], first["ordinal"])
+        self.completed.add("3")
+        newer, _, _ = self.start("4")
+        self.assertEqual(newer["ordinal"], first["ordinal"])
+        with self.assertRaisesRegex(ValueError, "no longer owns"):
+            self.settle(resumed, "3", "published")
+
+    def test_duplicate_and_expired_dispatches_never_claim_a_second_rule(self):
+        _, _, tickets = self.start("1")
+        claimed, _, _ = self.start("2", tickets[0])
+        self.assertEqual(self.start("3", tickets[0]), (None, None, []))
+        self.assertEqual(self.start("4", tickets[1], now=100 + coordinator.RESERVATION_SECONDS), (None, None, []))
+        self.assertEqual(self.state["workers"][claimed["ticket"]]["ordinal"], 1)
+
+    def test_audit_only_keeps_one_worker_and_stops_at_first_finding(self):
+        self.config["publish_audit_fixes"] = False
+        first, _, tickets = self.start("1")
+        self.assertEqual(tickets, [])
+        self.assertEqual(self.start("2"), (None, None, []))
+        (next_ticket,) = self.settle(first, "1", "clean")
+        second, _, _ = self.start("3", next_ticket)
+        self.assertEqual(self.settle(second, "3", "report"), [])
+        self.assertEqual(self.state, coordinator.stopped(first["selection"]["rule"]))
+        self.slots.assert_not_called()
 
 
 @patch.object(audit, "summary")
 @patch.object(audit, "output")
 class PublicationTest(unittest.TestCase):
+    @patch.object(audit, "api")
+    def test_fork_publication_preserves_fix_sol_proposal_and_opus_decision(self, api, _output, _summary):
+        result = finding()
+        original, sol, final = "c" * 40, "d" * 40, "e" * 40
+        fix_commit, sol_commit, final_commit = "1" * 40, "2" * 40, "3" * 40
+        result["followup"] = dict(
+            original_tree=original, reason="Keep only the rule change.",
+            sol=dict(tree=sol, changes=[result["fix"][0] | {"content": "Other example.\n"}]),
+            final=dict(tree=final, changes=[result["fix"][0] | {"path": RULE["path"]}]),
+        )
+        api.side_effect = [{"sha": sha} for sha in (original, fix_commit, sol, sol_commit, final, final_commit)]
+        self.assertEqual(hosted.create_fix_commits(FORK, result), (final_commit, final_commit))
+        self.assertTrue(all(call.args[0] == FORK for call in api.call_args_list))
+        tree_calls = api.call_args_list[::2]
+        self.assertTrue(all(call.kwargs["body"]["base_tree"] == result["tree"] for call in tree_calls))
+        history = [call.kwargs["body"] for call in api.call_args_list[1::2]]
+        self.assertEqual([(commit["parents"], commit["tree"]) for commit in history],
+                         [([result["sha"]], original), ([fix_commit], sol), ([sol_commit], final)])
+        api.reset_mock()
+        api.side_effect = [{"sha": sol}]
+        with self.assertRaisesRegex(ValueError, "does not match the validated fixer tree"):
+            hosted.create_fix_commits(FORK, result)
+        api.assert_called_once()
+
     @patch.object(audit, "api")
     def test_cap_counts_pilot_and_bot_fork_across_pages_before_any_write(self, api, _output, _summary):
         def pull(repo, ref):

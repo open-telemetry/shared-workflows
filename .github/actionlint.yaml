@@ -3,12 +3,13 @@ paths:
     ignore:
       - 'unknown permission scope "copilot-requests"'
   .github/workflows/instruction-audit.yml:
-    # actionlint does not yet recognize GitHub's dedicated self-repository syntax.
+    # actionlint does not yet recognize GitHub's self-repository syntax or queued concurrency.
     ignore:
-      - 'reusable workflow call "\$/\.github/workflows/instruction-audit-worker\.lock\.yml" .*not following the format'
-  .github/workflows/instruction-audit-worker.lock.yml:
+      - 'reusable workflow call "\$/\.github/workflows/instruction-audit-(worker|fixer|reviewer)\.lock\.yml" .*not following the format'
+      - 'unexpected key "queue" for "concurrency" section'
+  .github/workflows/instruction-audit-*.lock.yml:
     # gh-aw v1.2.2 emits GitHub syntax not yet recognized by actionlint v1.7.12.
     ignore:
       - 'unexpected key "queue" for "concurrency" section'
       - 'unexpected key "cache-mode" for "job" section'
-      - 'property "workflow_(ref|sha)" is not defined'
+      - 'property "workflow_(ref|sha|repository)" is not defined'
