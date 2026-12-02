@@ -1,7 +1,8 @@
 from __future__ import annotations
 
+import hashlib
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from enum import Enum
 from typing import Any, TypedDict
@@ -17,6 +18,7 @@ from classification_policy import (
     is_automation_command_comment,
     is_conflict_resolution_comment,
 )
+from dashboard_contracts import CONFLICT_CLEARED_REVISION
 from pull_request_activity import (
     is_substantive_activity,
     reviewer_actor_login,
@@ -50,6 +52,7 @@ class PreparedDiscussions:
     review_threads: tuple[dict[str, Any], ...]
     top_level_items: tuple[dict[str, Any], ...]
     top_level_author_comment_items: tuple[dict[str, Any], ...]
+    conflict_clearances: dict[str, dict[str, str]] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -277,11 +280,6 @@ def _derive_top_level_items(source: DiscussionInput) -> list[dict[str, Any]]:
             and comment["actor_role"] in ("approver", "outsider")
             and comment["body"]
             and not is_automation_command_comment(comment["body"])
-            and not (
-                state != "CHANGES_REQUESTED"
-                and source.conflicts == "no"
-                and is_conflict_resolution_comment(comment["body"])
-            )
         ):
             items.append(
                 _add_discussion_facts(
@@ -406,15 +404,45 @@ def _top_level_items_after_cutoff(
     ]
 
 
+def _partition_conflict_feedback(
+    items: list[dict[str, Any]],
+    conflicts: str,
+    previous_history: Mapping[str, Any],
+) -> tuple[list[dict[str, Any]], dict[str, dict[str, str]]]:
+    active = []
+    clearances = {}
+    for item in items:
+        body = item["comments"][0]["body"]
+        if (
+            item["review_state"] != "CHANGES_REQUESTED"
+            and is_conflict_resolution_comment(body)
+        ):
+            discussion_id = item["discussion_id"]
+            revision = hashlib.sha256(
+                f"{_top_level_feedback_timestamp(item)}\n{body}".encode("utf-8")
+            ).hexdigest()
+            entry = previous_history.get(discussion_id) or {}
+            if conflicts == "no" or entry.get(CONFLICT_CLEARED_REVISION) == revision:
+                clearances[discussion_id] = {CONFLICT_CLEARED_REVISION: revision}
+                continue
+        active.append(item)
+    return active, clearances
+
+
 def prepare_discussions(
     source: DiscussionInput,
     *,
     top_level_feedback_cutoff: str = "",
+    previous_history: Mapping[str, Any] | None = None,
 ) -> PreparedDiscussions:
     review_threads = _group_review_threads(source)
-    top_level_items = _top_level_items_after_cutoff(
-        _derive_top_level_items(source),
-        top_level_feedback_cutoff,
+    top_level_items, conflict_clearances = _partition_conflict_feedback(
+        _top_level_items_after_cutoff(
+            _derive_top_level_items(source),
+            top_level_feedback_cutoff,
+        ),
+        source.conflicts,
+        previous_history or {},
     )
     top_level_author_comment_items = _derive_top_level_author_comment_items(
         source,
@@ -424,6 +452,7 @@ def prepare_discussions(
         tuple(review_threads),
         tuple(top_level_items),
         tuple(top_level_author_comment_items),
+        conflict_clearances,
     )
 
 
@@ -505,10 +534,17 @@ def prepare_reviewer_handoff_feedback(
     source: DiscussionInput,
     override_since: str,
     pr_author: str,
+    *,
+    previous_history: Mapping[str, Any] | None = None,
 ) -> PreparedDiscussions:
+    top_level_items, _ = _partition_conflict_feedback(
+        _derive_top_level_items(source),
+        source.conflicts,
+        previous_history or {},
+    )
     prepared = PreparedDiscussions(
         tuple(_group_review_threads(source)),
-        tuple(_derive_top_level_items(source)),
+        tuple(top_level_items),
         (),
     )
     return reviewer_handoff_feedback(prepared, override_since, pr_author)
@@ -848,7 +884,7 @@ def latest_completed_inline_reply_at(
 def resolve_discussions(
     prepared: PreparedDiscussions,
     classifications: DiscussionClassifications | None,
-    previous_history: dict[str, dict[str, Any]] | None = None,
+    previous_history: Mapping[str, Any] | None = None,
     *,
     mode: LifecycleMode = LifecycleMode.CLASSIFY,
 ) -> DiscussionLifecycleOutcome:
@@ -860,7 +896,7 @@ def resolve_discussions(
             prepared,
             DiscussionClassifications.empty(),
             {},
-            history,
+            history | prepared.conflict_clearances,
             (),
             mode,
         )
@@ -921,7 +957,7 @@ def resolve_discussions(
         prepared,
         classifications,
         review_thread_pending_actions | top_level_pending_actions,
-        top_level_history,
+        top_level_history | prepared.conflict_clearances,
         (),
         mode,
         latest_completed_author_reply_at=latest_completed_author_reply_at,

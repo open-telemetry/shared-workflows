@@ -642,16 +642,21 @@ the implementation understandable and operationally cheap.
   deleted source comments authoritative without additional reconciliation.
   Cached classifications avoid repeated LLM calls, while dashboard state
   retains the author reply already observed for each item.
-- In normal routing, an explicit author reply is the only thing that closes a
-  top-level item. Commits, PR title edits, and PR description edits are not tied
-  to the item they would close, so a push alone never closes feedback. The
-  break-glass reviewer command is the deliberate bulk exception: it retires
-  top-level items at or before its cutoff while leaving review threads open.
+- In normal routing, an explicit author reply closes a top-level item. Commits,
+  PR title edits, and PR description edits are not tied to the item they would
+  close, so a push alone never closes feedback. The break-glass reviewer command
+  retires top-level items at or before its cutoff while leaving review threads
+  open.
   The status comment lists the exact open discussions and explains how to give
   each one an outcome, which makes an explicit reply both cheap and unambiguous.
   An author's explicit commitment to future work in the current PR is a
   self-deferral, not a completed reply, so the item continues waiting on the
   author.
+- Once GitHub confirms the PR has no merge conflicts, the dashboard retires
+  recognized top-level conflict-resolution requests except formal requests
+  for changes. It records which version of each comment was cleared. A later
+  conflict still blocks merging but does not reopen an unchanged request,
+  even if the PR went through draft in between.
 - Each model call classifies up to ten uncached top-level feedback items
   independently, while retaining a separate cache entry for every item. A
   refresh processes at most 200 such items per PR. Exceeding that cap means the

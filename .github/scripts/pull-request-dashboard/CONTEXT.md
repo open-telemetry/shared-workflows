@@ -30,8 +30,9 @@ evaluation and routing.
 `dashboard_contracts.py` defines the immutable in-memory boundary. A
 `StoredDashboardResult` projects an evaluation success down to the fields that
 survive refreshes. `DashboardState` holds those projections and the initial
-backfill marker. It also tracks draft PR numbers separately so drafts participate
-in concurrent update detection without becoming routed results. Evaluation
+backfill marker. It tracks draft PR numbers and their conflict clearances
+separately so drafts participate in concurrent update detection without keeping
+their prior route, wait date, or other feedback history. Evaluation
 diagnostics keep typed classification results and freeze only the source
 discussion records.
 
@@ -266,9 +267,8 @@ Copilot review state.
 
 ### Top-level history
 
-The durable evidence that a specific author reply closed a top-level feedback
-item. It lets later refreshes preserve that outcome when the reply does not
-need classification again.
+Durable evidence that an author reply or confirmed conflict clearance closed
+a top-level feedback item. It preserves the outcome across later refreshes.
 
 ## Routing decision
 

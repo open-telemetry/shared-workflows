@@ -5,8 +5,10 @@ from datetime import datetime, timezone
 import unittest
 from unittest.mock import patch
 
+from dashboard import build_dashboard_update_for_pr
 from dashboard_contracts import (
     DashboardRoute,
+    DashboardState,
     EvaluationDraft,
     EvaluationFailure,
     EvaluationSuccess,
@@ -17,15 +19,18 @@ from classification_policy import (
     ClassificationFailure,
     ClassificationSuccess,
     DiscussionAction,
+    DiscussionClassifications,
     DiscussionIdentity,
     DiscussionKind,
 )
 from classification_test_support import FakeClassificationOperation
+from dashboard_state_update import accept_dashboard_update
 from dashboard_test_support import (
     actor,
     check_source,
     commit_source,
     dashboard_facts,
+    issue_comment,
     pull_request_metadata,
     pull_request_source,
     review_source,
@@ -43,7 +48,13 @@ from pull_request_evaluation import (
     _is_maintenance_bot_author,
     evaluate_pull_request,
 )
-from state import decode_stored_result, encode_stored_result, stored_result
+from state import (
+    decode_dashboard_state,
+    decode_stored_result,
+    encode_dashboard_state,
+    encode_stored_result,
+    stored_result,
+)
 
 
 def evaluation_config() -> PullRequestEvaluationConfig:
@@ -145,6 +156,76 @@ class PullRequestEvaluationContractTest(unittest.IsolatedAsyncioTestCase):
                 else:
                     self.assertNotIn("merge conflicts", body)
                 self.assertEqual(bool(checks), "required status check failures" in body)
+
+    @patch("pull_request_evaluation.fetch_pull_request_source")
+    async def test_cleared_conflict_feedback_stays_retired_when_conflicts_return(
+        self,
+        fetch_source,
+    ) -> None:
+        pr = pull_request_metadata(base_branch="feature", merge_state_status="")
+        original = issue_comment(
+            actor=actor("reviewer"),
+            body="Please merge the latest main and resolve the formatting conflicts.",
+        )
+        fresh = replace(original, database_id=2, url="https://example.test/comment/2")
+        edited = replace(original, body="There are new conflicts. Please resolve them.")
+        state = DashboardState()
+        for mergeable, draft, comments, action_urls in (
+            ("CONFLICTING", False, (original,), (original.url,)),
+            ("UNKNOWN", False, (original,), (original.url,)),
+            ("MERGEABLE", False, (original,), ()),
+            ("CONFLICTING", False, (original,), ()),
+            ("CONFLICTING", True, (original,), ()),
+            ("CONFLICTING", False, (original,), ()),
+            ("CONFLICTING", False, (original, fresh), (fresh.url,)),
+            ("CONFLICTING", False, (edited, fresh), (edited.url, fresh.url)),
+        ):
+            with self.subTest(mergeable=mergeable, draft=draft, action_urls=action_urls):
+                fetch_source.return_value = pull_request_source(
+                    pull_request=replace(pr, mergeable=mergeable, is_draft=draft),
+                    issue_comments=comments,
+                    reviews=(review_source(state="APPROVED"),),
+                )
+                classifier = FakeClassificationOperation(DiscussionClassifications(
+                    (),
+                    tuple(
+                        ClassificationSuccess(
+                            DiscussionIdentity(
+                                f"pr-issue-comment-{comment.database_id}",
+                                DiscussionKind.TOP_LEVEL_FEEDBACK,
+                            ),
+                            ActionDecision(DiscussionAction.AUTHOR, "Resolve conflicts."),
+                        )
+                        for comment in comments
+                    ),
+                    (),
+                ))
+                update = await build_dashboard_update_for_pr(
+                    "owner/repo", "owner", "repo", {7}, {"reviewer"},
+                    7, "model", 1, [], state,
+                    classification_service=classifier,
+                )
+
+                state = decode_dashboard_state(
+                    encode_dashboard_state(accept_dashboard_update(update, state).dashboard_state),
+                )
+                self.assertEqual(draft, state.is_draft(7))
+                result = state.result_for(7)
+                if draft:
+                    self.assertIsNone(result)
+                    self.assertEqual([], classifier.requests)
+                    continue
+                assert result is not None
+                self.assertEqual(
+                    action_urls, result.facts.author_action_top_level_feedback_urls,
+                )
+                self.assertEqual(
+                    DashboardRoute.AUTHOR if action_urls else DashboardRoute.MAINTAINER,
+                    result.route,
+                )
+                self.assertEqual(
+                    "no" if mergeable == "MERGEABLE" else "yes", result.facts.conflicts,
+                )
 
     @patch("pull_request_evaluation.fetch_pull_request_source")
     async def test_unknown_does_not_inherit_a_conflict_without_matching_refs(
