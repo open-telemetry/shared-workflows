@@ -8,7 +8,7 @@ const SOL = "gpt-6.2-sol";
 const OPUS = "claude-opus-5.5";
 const AGREE = "No changes suggested";
 
-function fixture(solSteps, opusSteps) {
+function fixture(solSteps, opusSteps, originalPatch = "original patch") {
   const prompts = [];
   const actions = [];
   let started = 0;
@@ -20,7 +20,7 @@ function fixture(solSteps, opusSteps) {
     let index = 0;
     return {
       checkout: value => { tree = value; },
-      stage: () => ({ tree, patch: tree === "base" ? "" : `${tree} patch` }),
+      stage: () => ({ tree, patch: tree === "original" ? originalPatch : tree === "base" ? "" : `${tree} patch` }),
       async send(prompt) {
         prompts.push(prompt);
         assert.ok(index < steps.length, `Unexpected extra turn for ${model}`);
@@ -41,7 +41,7 @@ function fixture(solSteps, opusSteps) {
     prompts, actions,
     run: () => review({
       context: "Original rule",
-      original: { tree: "original", patch: "original patch" },
+      original: { tree: "original", patch: originalPatch },
       sol: reviewer(SOL, solSteps),
       opus: reviewer(OPUS, opusSteps),
       request: async action => actions.push(action),
@@ -60,8 +60,18 @@ test("the first reviewers start in parallel on an identical fix before relaying 
   assert.equal(f.prompts[0], f.prompts[1]);
   assert.ok(f.prompts[0].startsWith("Original rule\n\n"));
   assert.ok(f.prompts[2].includes(initialOpus));
-  assert.deepEqual(result.drafts.map(draft => [draft.model, draft.patch]), [[SOL, ""], [OPUS, "original patch"]]);
+  assert.deepEqual(result.drafts, [{ model: SOL, tree: "base" }, { model: OPUS, tree: "original" }]);
   assert.deepEqual(f.actions, ["Start reviewers", "Exchange reviews"]);
+});
+
+test("first-round agreement fits a large patch in the review result", async () => {
+  const patch = "x".repeat(1.5 * 1024 * 1024);
+  const result = await fixture([["original", AGREE]], [["original", AGREE]], patch).run();
+  assert.equal(result.decision, "agreement");
+  assert.equal(result.turns.length, 2);
+  assert.equal(result.patch, patch);
+  const payload = JSON.stringify({ ...result, session: "moderator-session" });
+  assert.ok(Buffer.byteLength(payload) <= 4 * 1024 * 1024);
 });
 
 test("both reviewers must approve the same exact tree", async () => {

@@ -23,7 +23,7 @@ def agreement(original, end, diff):
             (2, review.OPUS, "opus-session", end, end, True, "No changes suggested")]
     turns = [dict(zip(("round", "model", "session", "inputTree", "tree", "accepted", "response"), row, strict=True))
              for row in rows]
-    drafts = [dict(tree=end, model=sol, patch=diff), dict(tree=original, model=review.OPUS, patch="original patch")]
+    drafts = [dict(tree=end, model=sol), dict(tree=original, model=review.OPUS)]
     return dict(patch=diff, tree=end, originalTree=original, decision="agreement", reason=None, turns=turns,
                 session="moderator-session", messaging="relay", drafts=drafts)
 

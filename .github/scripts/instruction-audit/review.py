@@ -52,11 +52,9 @@ def validate_review(response):
         if i < 2:
             sessions.append(turn["session"])
             draft = drafts[i]
-            audit.fields(draft, "model", "tree", "patch")
+            audit.fields(draft, "model", "tree")
             if (draft["model"], draft["tree"]) != (turn["model"], turn["tree"]):
                 raise ValueError("First draft does not match the independent review turn")
-            if draft["patch"] != "":
-                audit.text(draft["patch"], audit.PROPOSAL_LIMIT)
         expected_input = response["originalTree"] if i < 2 else turns[i - 1]["tree"]
         last_line = next(line for line in reversed(re.split(r"\r?\n", turn["response"])) if line.strip())
         accepted = last_line == AGREEMENT
