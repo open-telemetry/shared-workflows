@@ -1,10 +1,11 @@
 """Publish the validated result to the PR."""
 
 import json
+import re
 import tempfile
 from pathlib import Path
 
-from common import check_snapshot, gh_json, progress, write_json
+from common import gh_json, progress, write_json
 
 EXPERIMENT_NOTICE = (
     "> [!NOTE]\n"
@@ -19,9 +20,11 @@ def publish_result(repo: str, pr: int, result_path: Path) -> None:
     if result["pr"] != pr or result["repository"] != repo:
         raise RuntimeError("Review result targets a different PR")
     review = result["review"]
-    check_snapshot(repo, pr, result["base_sha"], review["commit_id"])
+    commit_id = review.get("commit_id")
+    if not isinstance(commit_id, str) or not re.fullmatch(r"[a-f0-9]{40}", commit_id):
+        raise ValueError("Review result must include a full commit SHA")
     if not review["comments"]:
-        body = f"{EXPERIMENT_NOTICE}\n\nNo findings."
+        body = f"{EXPERIMENT_NOTICE}\n\nNo findings on commit `{commit_id}`."
         comment = gh_json(
             ["api", "-X", "POST", f"repos/{repo}/issues/{pr}/comments", "-f", f"body={body}"]
         )

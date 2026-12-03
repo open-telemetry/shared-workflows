@@ -703,13 +703,16 @@ class ReviewTest(unittest.TestCase):
             {"path": "example.txt", "line": 2, "side": "RIGHT", "body": "**Finding:** A finding\n\n**Why:** Evidence"},
         ])
 
-    def test_findings_publish_as_a_comment_review_with_only_the_notice(self):
+    def test_findings_publish_directly_against_the_reviewed_commit(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "review-result.json"
             review = {
-                "commit_id": "head",
+                "commit_id": "a" * 40,
                 "body": "One finding.",
-                "comments": [{"path": "example.txt", "line": 2, "side": "RIGHT", "body": "A finding"}],
+                "comments": [{
+                    "path": "example.txt", "line": 4, "side": "RIGHT", "start_line": 2, "start_side": "RIGHT",
+                    "body": "A finding",
+                }],
             }
             write_json(path, {"repository": "org/repo", "pr": 123, "base_sha": "base", "review": review})
 
@@ -721,31 +724,26 @@ class ReviewTest(unittest.TestCase):
                 return {"html_url": "https://example.test/review"}
 
             with (
-                mock.patch.object(post, "check_snapshot") as check,
                 mock.patch.object(post, "gh_json", side_effect=submit) as api,
                 mock.patch.object(post, "progress") as log,
             ):
                 post.publish_result("org/repo", 123, path)
-            check.assert_called_once_with("org/repo", 123, "base", "head")
             api.assert_called_once()
             log.assert_called_once_with("Published review https://example.test/review")
 
-    def test_empty_review_posts_a_top_level_comment_without_a_user_token(self):
+    def test_empty_review_names_the_reviewed_commit_in_the_top_level_comment(self):
+        commit_id = "a" * 40
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "review-result.json"
             write_json(path, {
                 "repository": "org/repo", "pr": 123, "base_sha": "base",
-                "review": {"commit_id": "head", "comments": []},
+                "review": {"commit_id": commit_id, "comments": []},
             })
-            with (
-                mock.patch.object(post, "check_snapshot") as check,
-                mock.patch.object(post, "gh_json", return_value={"html_url": "https://example.test"}) as api,
-            ):
+            with mock.patch.object(post, "gh_json", return_value={"html_url": "https://example.test"}) as api:
                 post.publish_result("org/repo", 123, path)
-            check.assert_called_once_with("org/repo", 123, "base", "head")
             api.assert_called_once_with(
                 ["api", "-X", "POST", "repos/org/repo/issues/123/comments", "-f",
-                 f"body={post.EXPERIMENT_NOTICE}\n\nNo findings."]
+                 f"body={post.EXPERIMENT_NOTICE}\n\nNo findings on commit `{commit_id}`."]
             )
 
     def test_publisher_rejects_result_for_another_repository_or_pr(self):
@@ -760,17 +758,32 @@ class ReviewTest(unittest.TestCase):
                     post.publish_result("org/repo", 123, path)
                 api.assert_not_called()
 
-    def test_snapshot_rejects_closed_or_changed_prs_in_the_target_repository(self):
-        for state, base, head in (("closed", "base", "head"), ("open", "new", "head"), ("open", "base", "new")):
+    def test_publisher_does_not_post_without_a_full_commit_sha(self):
+        for review in ({"comments": []}, {"commit_id": None, "comments": []}, {"commit_id": "abc123", "comments": []}):
+            with self.subTest(review=review), tempfile.TemporaryDirectory() as directory:
+                path = Path(directory) / "result.json"
+                write_json(path, {"repository": "org/repo", "pr": 123, "review": review})
+                with (
+                    mock.patch.object(post, "gh_json") as api,
+                    self.assertRaisesRegex(ValueError, "full commit SHA"),
+                ):
+                    post.publish_result("org/repo", 123, path)
+                api.assert_not_called()
+
+    def test_post_command_fails_without_retry_when_github_rejects_the_review(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "result.json"
+            write_json(path, {
+                "repository": "org/repo", "pr": 123, "base_sha": "base",
+                "review": {"commit_id": "a" * 40, "comments": [{"path": "example.txt", "line": 2, "body": "A finding"}]},
+            })
             with (
-                self.subTest(state=state, base=base, head=head),
-                mock.patch.object(common, "pr_metadata", return_value={
-                    "state": state, "base": {"sha": base}, "head": {"sha": head},
-                }) as metadata,
-                self.assertRaisesRegex(RuntimeError, "changed or closed"),
+                mock.patch("sys.argv", ["review.py", "org/repo", "123", "post", str(path)]),
+                mock.patch.object(post, "gh_json", side_effect=subprocess.CalledProcessError(1, ["gh", "api"])) as api,
+                self.assertRaisesRegex(SystemExit, "Review failed"),
             ):
-                common.check_snapshot("org/repo", 123, "base", "head")
-                metadata.assert_called_once_with("org/repo", 123)
+                runner.main()
+            api.assert_called_once()
 
     def test_windows_subprocess_uses_no_window(self):
         with (

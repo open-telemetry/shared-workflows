@@ -15,7 +15,9 @@ gh workflow run pr-review.yml --repo open-telemetry/shared-workflows \
 
 ## Check the result
 
-`otelbot[bot]` posts findings as inline review comments, with only an experimental-review disclaimer in the review body. Review summaries stay in the workflow logs. If there's nothing worth posting, it posts a **No findings** comment with the same disclaimer. If the PR closes or its base or head changes during the run, the workflow skips posting.
+`otelbot[bot]` posts inline comments against the commit it reviewed, even if the PR has since changed. The review body contains only an experimental-review disclaimer, and review summaries stay in the workflow logs. If there's nothing worth posting, the **No findings** comment names the reviewed commit.
+
+If publishing fails, `otelbot[bot]` tries to post a PR comment linking to the Actions run. The run still shows a failure.
 
 Each inline comment starts with a **Finding**, **Simplification**, or **Question** line that you can read on its own. Findings and questions have a **Why** section with supporting evidence, including permalinks to any code outside the diff. Simplifications include a concise reason in the opening line and add **Why** only when non-obvious equivalence, safety constraints, or evidence need more explanation. The verifier still checks that proposed simplifications preserve intended behavior.
 

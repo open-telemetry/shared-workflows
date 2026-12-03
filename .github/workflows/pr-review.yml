@@ -100,8 +100,19 @@ jobs:
           repositories: ${{ needs.gate.outputs.repo_name }}
           permission-pull-requests: write
       - name: Post the result as otelbot
+        id: post
         env:
           GH_TOKEN: ${{ steps.write-token.outputs.token }}
           PR_REPO: open-telemetry/${{ needs.gate.outputs.repo_name }}
           PR_NUMBER: ${{ needs.gate.outputs.pr_number }}
         run: python .github/scripts/pr-review/review.py "$PR_REPO" "$PR_NUMBER" post review-result.json
+      - name: Notify the PR if posting fails
+        if: failure() && steps.post.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ steps.write-token.outputs.token }}
+          PR_REPO: open-telemetry/${{ needs.gate.outputs.repo_name }}
+          PR_NUMBER: ${{ needs.gate.outputs.pr_number }}
+        run: |
+          run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          gh api "repos/$PR_REPO/issues/$PR_NUMBER/comments" --method POST --silent \
+            -f "body=The automated PR review could not be posted. See the [workflow run]($run_url)."
