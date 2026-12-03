@@ -13,16 +13,21 @@ import audit
 CENTRAL = "open-telemetry/shared-workflows"
 BOT = "opentelemetrybot"
 CONFIG = Path(__file__).with_name("repositories.json")
-STATE_VERSION = 4
+STATE_VERSION = 5
 MAX_WORKERS = 10
 DEFAULT_SETTINGS = {"publish_audit_fixes": False, "max_open_audit_prs": 5, "max_audit_workers": 5}
 TICKET = re.compile(r"[0-9a-f]{32}")
 RUN = re.compile(r"[1-9][0-9]{0,19}")
 RULE_ID = re.compile(r"[0-9a-f]{64}")
+FIX_BRANCH = re.compile(re.escape(audit.FIX_PREFIX) + r"[0-9a-f]{32}")
 STATE_LIMIT = audit.LIMIT * 2
 
 
 class CapacityReached(ValueError):
+    pass
+
+
+class PublicationUnconfirmed(ValueError):
     pass
 
 
@@ -117,23 +122,28 @@ def validate_state(state):
         validate_rule_id(key)
         if status not in ("retry", "done", "unresolved", "blocked", "blocked_retry"):
             raise ValueError("Invalid audit rule outcome")
-    for key, snapshot in recovery.items():
+    for key, publication in recovery.items():
         validate_rule_id(key)
-        validate_worker_snapshot(snapshot)
-        if outcomes.get(key) in ("done", "unresolved"):
-            raise ValueError("Completed rule has a publication recovery snapshot")
+        audit.fields(publication, "base", "branch")
+        audit.text(publication["base"], 180, audit.REF)
+        audit.text(publication["branch"], 100, FIX_BRANCH)
+        if outcomes.get(key) not in ("blocked", "blocked_retry"):
+            raise ValueError("Publication recovery requires a blocked rule")
+    if any(status in ("blocked", "blocked_retry") and key not in recovery for key, status in outcomes.items()):
+        raise ValueError("Blocked rule is missing its publication recovery")
     claimed, runs = set(), set()
     for ticket, worker in workers.items():
         audit.text(ticket, 32, TICKET)
-        audit.fields(worker, "run", "rule", "issued", "snapshot")
+        audit.fields(worker, "run", "rule", "issued", "snapshot", "branch")
         if type(worker["issued"]) is not int or worker["issued"] <= 0:
             raise ValueError("Invalid audit reservation time")
         run, rule = worker["run"], worker["rule"]
-        if run is None and rule is None and worker["snapshot"] is None:
+        if run is None and rule is None and worker["snapshot"] is None and worker["branch"] is None:
             continue
         audit.text(run, 20, RUN)
         validate_rule_id(rule)
         validate_worker_snapshot(worker["snapshot"])
+        audit.text(worker["branch"], 100, FIX_BRANCH)
         if rule in claimed or run in runs or outcomes.get(rule) not in (None, "retry"):
             raise ValueError("Invalid active audit claim")
         claimed.add(rule)
@@ -244,26 +254,45 @@ def create_fix_commits(fork, result):
     return head, None
 
 
+def publication_marker(branch):
+    return f"<!-- shared-workflows:instruction-audit {branch}"
+
+
+def existing_publication(repo, fork, branch, base, *, token=None):
+    existing = list(pulls(repo, token=token, state="all", head=f"{BOT}:{branch}"))
+    if not existing:
+        return None
+    if len(existing) != 1:
+        raise PublicationUnconfirmed("Multiple PRs match the pending audit publication")
+    pull = existing[0]
+    ref = audit.api(fork, "/git/ref/heads/" + branch, missing=True, token=token)
+    ownership = re.search(re.escape(publication_marker(branch)) + r" ([0-9a-f]{40}) -->", pull.get("body") or "")
+    if (pull["user"]["login"].lower() != BOT or not ownership or ownership[1] != pull["head"]["sha"]
+            or (pull["head"].get("repo") or {}).get("full_name", "").lower() != fork
+            or pull["base"]["ref"] != base
+            or (ref and ref["object"]["sha"] != pull["head"]["sha"])):
+        raise PublicationUnconfirmed("Existing audit PR is unmanaged or changed")
+    return pull["html_url"]
+
+
+def reconcile_publication(repo, publication):
+    fork = f"{BOT}/{repo.split('/')[1]}"
+    branch = publication["branch"]
+    url = existing_publication(repo, fork, branch, publication["base"], token="")
+    if url is None and audit.api(fork, "/git/ref/heads/" + branch, missing=True, token="") is not None:
+        raise PublicationUnconfirmed("Unconfirmed audit branch exists; inspect the bot fork before retrying")
+    return url
+
+
 def publish(repo, result):
     config = settings(repo.split("/")[1])
     if not config["publish_audit_fixes"] or result["fix"] is None:
         raise ValueError("This audit has no authorized publishable fix")
     fork = ensure_fork(repo)
     branch = fix_branch(result)
-    marker = f"<!-- shared-workflows:instruction-audit {branch}"
-    existing = list(pulls(repo, state="all", head=f"{BOT}:{branch}"))
-    if existing:
-        if len(existing) != 1:
-            raise ValueError("Multiple PRs match the pending audit publication")
-        pull = existing[0]
-        ref = audit.api(fork, "/git/ref/heads/" + branch, missing=True)
-        ownership = re.search(re.escape(marker) + r" ([0-9a-f]{40}) -->", pull.get("body") or "")
-        if (pull["user"]["login"].lower() != BOT or not ownership or ownership[1] != pull["head"]["sha"]
-                or (pull["head"].get("repo") or {}).get("full_name", "").lower() != fork
-                or pull["base"]["ref"] != result["base"]
-                or (ref and ref["object"]["sha"] != pull["head"]["sha"])):
-            raise ValueError("Existing audit PR is unmanaged or changed")
-        audit.summary("Audit PR already published: " + pull["html_url"])
+    url = existing_publication(repo, fork, branch, result["base"])
+    if url is not None:
+        audit.summary("Audit PR already published: " + url)
         audit.output("handled", "true")
         return
     check_cap(repo, config["max_open_audit_prs"])
@@ -277,7 +306,7 @@ def publish(repo, result):
         raise ValueError("Unconfirmed audit branch exists; inspect the bot fork before retrying")
     commit_sha, followup = create_fix_commits(fork, result)
     body = audit.pull_request_body(result, followup_commit=followup)
-    body += f"\n\n{marker} {commit_sha} -->"
+    body += f"\n\n{publication_marker(branch)} {commit_sha} -->"
     if len(body) > 65_536:
         raise ValueError("The audit description and ownership marker exceed GitHub's PR limit")
     # Check before publishing the audit ref so a cap failure cannot strand the branch.

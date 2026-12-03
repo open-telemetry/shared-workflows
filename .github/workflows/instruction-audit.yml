@@ -10,7 +10,7 @@ on:
         required: true
         type: string
       continuation:
-        description: Internal worker reservation (leave blank for a manual run)
+        description: Internal worker reservation (leave blank to scan now)
         default: ''
         type: string
 
@@ -22,7 +22,10 @@ env:
 
 jobs:
   refill-targets:
-    if: github.event_name == 'schedule' && github.repository == 'open-telemetry/shared-workflows' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    if: >-
+      github.repository == 'open-telemetry/shared-workflows' && github.ref == 'refs/heads/main' &&
+      github.run_attempt == 1 &&
+      (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.continuation == ''))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -63,7 +66,9 @@ jobs:
         run: python3 .github/scripts/instruction-audit/coordinator.py refill
 
   prepare:
-    if: github.event_name == 'workflow_dispatch' && github.repository == 'open-telemetry/shared-workflows' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    if: >-
+      github.event_name == 'workflow_dispatch' && inputs.continuation != '' &&
+      github.repository == 'open-telemetry/shared-workflows' && github.ref == 'refs/heads/main' && github.run_attempt == 1
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # Match the group held by the previous workflow for its entire run.
@@ -293,6 +298,7 @@ jobs:
     outputs:
       handled: ${{ steps.publish.outputs.handled }}
       at_capacity: ${{ steps.publish.outputs.at_capacity }}
+      deferred: ${{ steps.publish.outputs.deferred }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -342,7 +348,8 @@ jobs:
                 (needs.complete.result == 'success' && needs.complete.outputs.work == 'true' &&
                   (needs.publish.result == 'success' &&
                    (needs.publish.outputs.handled == 'true' && 'published' ||
-                    needs.publish.outputs.at_capacity == 'true' && 'capacity') || 'blocked')) || 'unavailable' }}
+                    needs.publish.outputs.at_capacity == 'true' && 'capacity' ||
+                    needs.publish.outputs.deferred == 'true' && 'deferred') || 'blocked')) || 'unavailable' }}
         run: python3 .github/scripts/instruction-audit/coordinator.py settle
 
   continue:

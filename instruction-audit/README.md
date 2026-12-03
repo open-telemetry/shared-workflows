@@ -18,7 +18,7 @@ Audit enrollment is independent of the review-evidence collector and instruction
 
 All settings are optional and default to the values above. Set `max_open_audit_prs` to a positive integer and `max_audit_workers` to an integer from 1 to 10. Repository names must be lowercase, without the owner. There are no per-repository schedule, model, or path settings. Java is enrolled for audit-only operation; publication is disabled.
 
-Dispatch from central `main`:
+To scan a repository now instead of waiting for the hourly scan, dispatch from central `main`:
 
 ```shell
 gh workflow run instruction-audit.yml --repo open-telemetry/shared-workflows \
@@ -29,13 +29,13 @@ gh workflow run instruction-audit.yml --repo open-telemetry/shared-workflows \
 
 Each worker selects a rule at the target's current default-branch commit and pins that commit for its check, fix, and review. Instructions come from `.github/copilot-instructions.md` and nested `.github/instructions/**/*.instructions.md` files. Rules retain their conditions, exceptions, and document context. Rules requiring an active edit or review are not retroactive audit criteria.
 
-Audit-only mode runs one worker at a time and does not immediately dispatch another worker after a finding or an unavailable check. A reported finding counts as checked. An unavailable check stays pending for a manual dispatch. Publish mode defaults to five workers per target. Even with a higher `max_audit_workers`, free PR slots and unclaimed rule occurrences still limit how many workers can start. Each worker has its own workflow run and can audit, fix, or review without waiting for another worker's model jobs.
+Audit-only mode runs one worker at a time and does not immediately dispatch another worker after a finding or an unavailable check. A reported finding counts as checked. An unavailable check stays eligible for the next scan. Publish mode defaults to five workers per target. Even with a higher `max_audit_workers`, free PR slots and unclaimed rule occurrences still limit how many workers can start. Each worker has its own workflow run and can audit, fix, or review without waiting for another worker's model jobs.
 
 A check reports the verified violations of its selected rule. A separate fixer proposes a patch, formats it, and runs focused checks. Review requires GPT-6.2 Sol for moderation and one independent reviewer, and Claude Opus 5.5 for the other. If either model is unavailable, the review fails without switching models.
 
 The reviewers work independently before seeing each other's suggestions. The review stops on agreement, or Opus must explicitly select the final patch after three rounds. The PR history keeps the original fixer commit, records Sol's last proposal if Opus breaks a tie, and ends at the reviewed tree. If review discards the entire patch, no PR opens.
 
-In publish mode, an unavailable worker or a finding without a publishable patch gets one retry after unattempted rules. A second failure sets the rule aside for the rest of the pass. The run summaries show the result and retry decision. Hitting the PR cap leaves the rule eligible without spending its retry. If publication might have succeeded but wasn't confirmed, the rule waits for a manual resume on the original snapshot so it can recover the same PR.
+In publish mode, an unavailable check or a finding without a publishable patch gets one retry after unattempted rules. A second failure sets the rule aside for the rest of the pass. The run summaries show the result and retry decision. Hitting the PR cap leaves the rule eligible without spending its retry.
 
 Each target has a state branch in **shared-workflows**, named `otelbot/instruction-audit-state-<repository>`. This does not collide with the pilot's `otelbot/instruction-audit-state` ref. An uninitialized or manually reset `cursor.json` looks like this:
 
@@ -43,15 +43,15 @@ Each target has a state branch in **shared-workflows**, named `otelbot/instructi
 {}
 ```
 
-The cursor keeps outcomes by instruction file, exact rule text, and occurrence among identical rules in that file. Moving a rule within its file or changing code does not reopen a completed check. Outcomes for unchanged rules persist after all current rules are handled. Removed or replaced rules no longer count toward coverage; adding one back makes it eligible again. The first manual dispatch after upgrading from a legacy cursor starts a fresh pass.
+The cursor keeps outcomes by instruction file, exact rule text, and occurrence among identical rules in that file. Moving a rule within its file, changing code, or changing only `applyTo` or governing context does not reopen a completed check. Outcomes for unchanged rules persist after all current rules are handled. Removed or replaced rules no longer count toward coverage; adding one back after a scan drops its old outcome makes it eligible again.
 
-The hourly check scans the latest instructions for initialized repositories in either mode and dispatches eligible rules, including new or edited ones. It does not reopen unchanged rules or retry rules held for manual inspection. To start sooner, initialize or resume an audit, or retry a held rule, dispatch with the repository and leave `continuation` blank.
+The hourly scan covers every enrolled repository in either mode. A manual dispatch with `continuation` left blank runs the same scan for the selected repository. Either scan starts a fresh pass if the cursor is empty or uses the legacy offset format. Neither scan resets saved progress.
 
-The workflow saves reservations before dispatching. Only one run can claim each reservation. If a launch was not confirmed, a reservation expires after 30 minutes. A claimed run is only released when GitHub reports that it finished. Rerunning jobs is intentionally disabled. To recheck all rules, stop and wait for the central runs, replace the cursor with `{}`, then dispatch manually. Before rolling back, use the empty cursor shape expected by the revision you are restoring.
+The workflow saves reservations before dispatching. Only one run can claim each reservation. If a launch was not confirmed, a reservation expires after 30 minutes. The scan only releases an unsettled claim when GitHub reports that its run finished. Rerunning jobs is intentionally disabled. To recheck all rules, for example after a scope change, stop and wait for the central runs, replace the cursor with `{}`, then wait for the hourly scan or dispatch manually. Do not reset the cursor to clear an unconfirmed publication. Before rolling back, use the empty cursor shape expected by the revision you are restoring.
 
 Publication uses a deterministic branch per snapshot and rule occurrence, identified by its path, text, and source line range. Identical rules at different locations get separate PRs; retries of the same occurrence on that snapshot reuse its PR.
 
-An ownership marker contains the published commit. If PR creation succeeded but saving progress failed, a later publication attempt recognizes the existing PR instead of duplicating it. A pass at capacity waits for a slot before trying that rule again. A manually changed PR or an orphaned branch without a confirmed PR stops publication for operator inspection. Do not delete or overwrite such branches until you establish whether GitHub accepted the preceding creation request. Closed PRs are not recreated.
+If publication was not confirmed, the next scan checks the original branch and PR even if the rule was edited or removed, and even at the PR cap. A matching open or closed PR with a valid ownership marker counts as handled. If neither the PR nor the branch exists, a rule still in the latest instructions can run again. A PR that fails the ownership checks, an orphaned branch, or a failed lookup keeps new publication on hold. Do not delete or overwrite a branch until you establish whether GitHub accepted the preceding creation request.
 
 ## Publication boundary
 

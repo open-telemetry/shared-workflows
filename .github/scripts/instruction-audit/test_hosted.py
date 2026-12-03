@@ -53,6 +53,7 @@ class EnrollmentTest(unittest.TestCase):
                              {"publish_audit_fixes": False, "max_open_audit_prs": 8, "max_audit_workers": 5})
 
     @patch.object(audit, "output")
+    @patch.dict(os.environ, {"GITHUB_EVENT_NAME": "schedule"})
     def test_hourly_targets_include_enrolled_repositories_in_both_modes(self, output):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "repositories.json"
@@ -60,6 +61,14 @@ class EnrollmentTest(unittest.TestCase):
             with patch.object(hosted, "enrollment", return_value=hosted.enrollment(path)):
                 coordinator.main("refill-targets")
         output.assert_called_once_with("repositories", '["manual", "scheduled"]')
+
+    @patch.object(audit, "output")
+    @patch.dict(os.environ, {"GITHUB_EVENT_NAME": "workflow_dispatch", "GITHUB_REPOSITORY": hosted.CENTRAL,
+                             "TARGET_REPOSITORY": "manual"})
+    def test_run_now_scans_only_the_selected_target(self, output):
+        with patch.object(hosted, "enrollment", return_value={"manual": {}, "other": {}}):
+            coordinator.main("refill-targets")
+        output.assert_called_once_with("repositories", '["manual"]')
 
     @patch.dict(os.environ, {"GITHUB_REPOSITORY": hosted.CENTRAL, "TARGET_REPOSITORY": "../example"})
     def test_dispatch_cannot_escape_the_enrollment(self):
@@ -136,7 +145,16 @@ class RollingTest(unittest.TestCase):
         return {"full_name": REPO, "visibility": "public", "archived": False, "disabled": False}
 
     def start(self, run, ticket="", now=100):
-        return coordinator.start(REPO, "snapshot", self.config, ticket=ticket, run=run, now=now)
+        tickets = []
+        if not ticket:
+            tickets = self.refill(now=now)
+            if not tickets:
+                return None, None, []
+            ticket = tickets.pop(0)
+        plan, prompt, replacements = coordinator.start(
+            REPO, "snapshot", self.config, ticket=ticket, run=run, now=now
+        )
+        return plan, prompt, tickets + replacements
 
     def settle(self, plan, run, outcome):
         return coordinator.settle(REPO, self.config, plan, run=run, now=101, outcome=outcome)
@@ -205,27 +223,69 @@ class RollingTest(unittest.TestCase):
         self.assertEqual(self.refill(), [])
         self.assertEqual(self.state["outcomes"][first["rule"]], "unresolved")
 
-    def test_uncertain_publication_and_completed_claim_require_manual_resume_without_using_retry(self):
-        self.source = RULE["text"] + "\n"
-        self.slots.return_value = 1
-        first, _, _ = self.start("1")
-        self.slots.return_value = 0
+    def test_hourly_recovers_original_publication_after_rule_edit_even_at_cap(self):
+        self.source = RULE["text"] + "\n- Peer rule.\n"
+        first, _, (ticket,) = self.start("1")
+        peer, _, _ = self.start("2", ticket)
         self.assertEqual(self.settle(first, "1", "blocked"), [])
+        self.assertEqual(self.settle(peer, "2", "deferred"), [])
         self.assertEqual(self.state["outcomes"], {first["rule"]: "blocked"})
-        self.assertEqual(self.start("2"), (None, None, []))
-        self.slots.return_value = 1
-        self.assertEqual(self.refill(), [])
+
         base, _, tree, entries = self.snapshot.return_value
-        self.snapshot.side_effect = lambda repo, checkout, pinned: (base, pinned or "e" * 40, tree, entries)
-        resumed, _, _ = self.start("3")
-        self.assertEqual(resumed["selection"], first["selection"])
-        self.completed.add("3")
-        self.assertEqual(self.refill(), [])
-        self.assertEqual(self.state["outcomes"], {first["rule"]: "blocked"})
-        newer, _, _ = self.start("4")
-        self.assertEqual(newer["selection"], first["selection"])
+        self.snapshot.return_value = (base, "e" * 40, tree, entries)
+        self.source = "- Edited rule.\n- Peer rule.\n"
+        original = dict(base=base, branch=hosted.fix_branch(first["selection"]))
+        with patch.object(hosted, "reconcile_publication") as reconcile:
+            reconcile.side_effect = audit.GitHubAPIError("GitHub API returned HTTP 503")
+            self.assertEqual(self.refill(), [])
+            reconcile.assert_called_once_with(REPO, original)
+            self.assertEqual(self.state["recovery"], {first["rule"]: original})
+
+            self.slots.return_value = 0
+            reconcile.side_effect = None
+            reconcile.return_value = f"https://github.com/{REPO}/pull/1"
+            self.assertEqual(self.refill(), [])
+            self.assertEqual(self.state["recovery"], {})
+            self.assertNotIn(first["rule"], self.state["outcomes"])
+            self.slots.return_value = 1
+            (ticket,) = self.refill()
+            edited, _, _ = self.start("3", ticket)
+            self.assertEqual(edited["selection"]["rule"]["text"], "- Edited rule.")
+            self.assertEqual(edited["selection"]["sha"], "e" * 40)
+            self.assertEqual(reconcile.call_count, 2)
+
+    def test_publisher_defers_an_active_claim_without_attempting_a_new_publication(self):
+        self.source = RULE["text"] + "\n- Peer rule.\n"
+        first, _, (ticket,) = self.start("1")
+        peer, _, _ = self.start("2", ticket)
+        self.settle(first, "1", "blocked")
+        with (
+            patch.dict(os.environ, {"GITHUB_REPOSITORY": hosted.CENTRAL, "GITHUB_RUN_ID": "2",
+                                    "TARGET_REPOSITORY": REPO.split("/")[1]}),
+            patch.object(hosted, "settings", return_value=self.config),
+            patch.object(coordinator, "load_plan", return_value=peer),
+            patch.object(audit, "load_result", return_value=peer["selection"] | {"followup": {}}),
+            patch.object(audit, "output") as output,
+            patch.object(hosted, "publish") as publish,
+        ):
+            coordinator.main("publish")
+        output.assert_called_once_with("deferred", "true")
+        publish.assert_not_called()
+        self.assertEqual(self.settle(peer, "2", "deferred"), [])
+        self.assertNotIn(peer["rule"], self.state["outcomes"])
+
+    def test_reaping_an_unsettled_worker_checks_original_publication_before_retrying(self):
+        self.source = RULE["text"] + "\n"
+        first, _, _ = self.start("1")
+        self.completed.add("1")
+        with patch.object(hosted, "reconcile_publication", return_value=None) as reconcile:
+            (ticket,) = self.refill()
+        reconcile.assert_called_once_with(REPO, dict(base="main", branch=hosted.fix_branch(first["selection"])))
+        retry, _, _ = self.start("2", ticket)
+        self.assertEqual(retry["rule"], first["rule"])
+        self.assertEqual(self.state["outcomes"], {})
         with self.assertRaisesRegex(ValueError, "no longer owns"):
-            self.settle(resumed, "3", "published")
+            self.settle(first, "1", "published")
 
     def test_hourly_refill_resumes_known_cap_stop_without_replacing_reservations_or_spending_retry(self):
         self.source = RULE["text"] + "\n"
@@ -251,16 +311,18 @@ class RollingTest(unittest.TestCase):
         self.assertEqual(set(self.state["workers"]), {active["ticket"], replacement})
         self.assertEqual(self.start("2", expired, now=101 + coordinator.RESERVATION_SECONDS), (None, None, []))
 
-    def test_hourly_refill_never_initializes_a_cursor_or_switches_publication_mode(self):
-        self.assertEqual(self.refill(), [])
-        self.assertIsNone(self.head)
-        self.snapshot.assert_not_called()
+    def test_hourly_initializes_audit_only_and_defers_mode_change_until_worker_finishes(self):
         self.config["publish_audit_fixes"] = False
-        self.start("1")
+        (ticket,) = self.refill()
+        first, _, _ = self.start("1", ticket)
+        self.assertFalse(first["publish"])
         self.assertEqual(self.refill(), [])
         self.config["publish_audit_fixes"] = True
         self.assertEqual(self.refill(), [])
         self.slots.assert_not_called()
+        self.assertEqual(self.settle(first, "1", "clean"), [])
+        self.assertTrue(self.refill())
+        self.assertTrue(self.state["publish"])
 
     def test_duplicate_and_expired_dispatches_never_claim_a_second_rule(self):
         _, _, tickets = self.start("1")
@@ -287,9 +349,9 @@ class RollingTest(unittest.TestCase):
         self.source = RULE["text"] + "\n"
         first, _, _ = self.start("1")
         self.assertEqual(self.settle(first, "1", "unavailable"), [])
-        self.assertEqual(self.state["outcomes"], {first["rule"]: "blocked"})
-        self.assertEqual(self.refill(), [])
-        resumed, _, _ = self.start("2")
+        self.assertEqual(self.state["outcomes"], {first["rule"]: "retry"})
+        (ticket,) = self.refill()
+        resumed, _, _ = self.start("2", ticket)
         self.assertEqual(resumed["rule"], first["rule"])
 
     def test_latest_claim_picks_up_rule_edits_without_rechecking_unchanged_rules(self):
@@ -310,7 +372,7 @@ class RollingTest(unittest.TestCase):
 
     def test_hourly_audit_only_checks_new_and_edited_rules_until_manually_reset(self):
         self.config["publish_audit_fixes"] = False
-        self.source = "- Keep.\n- Edit me.\n"
+        self.source = '---\napplyTo: "**/*.java"\n---\n- Keep.\n- Edit me.\n'
         keep, _, _ = self.start("1")
         (ticket,) = self.settle(keep, "1", "clean")
         original, _, _ = self.start("2", ticket)
@@ -318,10 +380,11 @@ class RollingTest(unittest.TestCase):
 
         base, _, tree, entries = self.snapshot.return_value
         self.snapshot.return_value = (base, "e" * 40, tree, entries)
+        self.source = self.source.replace("*.java", "*.kt")
         with patch.object(hosted, "write_state", wraps=self.write) as write:
             self.assertEqual(self.refill(), [])
             write.assert_not_called()
-        self.source = "- New.\n- Keep.\n- Edited.\n"
+        self.source = '---\napplyTo: "**/*.kt"\n---\n- New.\n- Keep.\n- Edited.\n'
         (ticket,) = self.refill()
         added, _, _ = self.start("3", ticket)
         self.assertEqual(added["selection"]["rule"]["text"], "- New.")
@@ -333,14 +396,34 @@ class RollingTest(unittest.TestCase):
         self.assertEqual(self.state["outcomes"], {plan["rule"]: "done" for plan in (keep, added, edited)})
 
         self.state = {}
-        self.assertEqual(self.refill(), [])
-        restarted, _, _ = self.start("5")
+        (ticket,) = self.refill()
+        restarted, _, _ = self.start("5", ticket)
         self.assertEqual(restarted["rule"], added["rule"])
 
 
 @patch.object(audit, "summary")
 @patch.object(audit, "output")
 class PublicationTest(unittest.TestCase):
+    @patch.object(audit, "api")
+    def test_scan_resolves_closed_owned_pr_or_absence_but_holds_an_orphan(self, api, _output, _summary):
+        branch = hosted.fix_branch(finding())
+        publication = dict(base="main", branch=branch)
+        sha = "c" * 40
+        url = f"https://github.com/{REPO}/pull/1"
+        pull = {
+            "user": {"login": hosted.BOT}, "base": {"ref": "main"}, "state": "closed",
+            "head": {"sha": sha, "repo": {"full_name": FORK}},
+            "body": f"<!-- shared-workflows:instruction-audit {branch} {sha} -->", "html_url": url,
+        }
+        api.side_effect = [[pull], None, [], None, [], {"object": {"sha": sha}}]
+        self.assertEqual(hosted.reconcile_publication(REPO, publication), url)
+        self.assertIsNone(hosted.reconcile_publication(REPO, publication))
+        with self.assertRaisesRegex(hosted.PublicationUnconfirmed, "Unconfirmed audit branch"):
+            hosted.reconcile_publication(REPO, publication)
+        self.assertIn(f"state=all&head={hosted.BOT}%3A", api.call_args_list[0].args[1])
+        self.assertTrue(all(call.kwargs["token"] == "" and "method" not in call.kwargs
+                            for call in api.call_args_list))
+
     @patch.object(audit, "api")
     def test_fork_publication_preserves_fix_sol_proposal_and_opus_decision(self, api, _output, _summary):
         result = finding()
