@@ -23,9 +23,8 @@ def agreement(original, end, diff):
             (2, review.OPUS, "opus-session", end, end, True, "No changes suggested")]
     turns = [dict(zip(("round", "model", "session", "inputTree", "tree", "accepted", "response"), row, strict=True))
              for row in rows]
-    drafts = [dict(tree=end, model=sol), dict(tree=original, model=review.OPUS)]
     return dict(patch=diff, tree=end, originalTree=original, decision="agreement", reason=None, turns=turns,
-                session="moderator-session", messaging="relay", drafts=drafts)
+                session="moderator-session", messaging="relay")
 
 
 def tie_break(original, sol_tree, sol_patch, end, diff):
@@ -68,7 +67,6 @@ class ReviewTest(unittest.TestCase):
         response = agreement("a" * 40, "b" * 40, "patch")
         for turn in response["turns"][::2]:
             turn["model"] = "gpt-6.1-sol"
-        response["drafts"][0]["model"] = "gpt-6.1-sol"
         with self.assertRaisesRegex(ValueError, "Invalid review turn sequence"):
             review.validate_review(response)
 

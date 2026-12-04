@@ -27,7 +27,7 @@ def prepare(result, diff):
 def validate_review(response):
     optional = ("sol",) if isinstance(response, dict) and "sol" in response else ()
     audit.fields(response, "patch", "tree", "originalTree", "decision", "reason",
-                 "drafts", "turns", "session", "messaging", *optional)
+                 "turns", "session", "messaging", *optional)
     for key in ("tree", "originalTree"):
         audit.text(response[key], 40, audit.SHA)
     audit.text(response["session"], 64, SESSION_ID)
@@ -38,9 +38,6 @@ def validate_review(response):
     turns = response["turns"]
     if not isinstance(turns, list) or not 2 <= len(turns) <= 6:
         raise ValueError("Expected a complete review from both models")
-    drafts = response["drafts"]
-    if not isinstance(drafts, list) or len(drafts) != 2:
-        raise ValueError("Expected both independent first drafts")
     sessions = []
     agreed = False
     for i, turn in enumerate(turns):
@@ -51,10 +48,6 @@ def validate_review(response):
         audit.text(turn["session"], 64, SESSION_ID)
         if i < 2:
             sessions.append(turn["session"])
-            draft = drafts[i]
-            audit.fields(draft, "model", "tree")
-            if (draft["model"], draft["tree"]) != (turn["model"], turn["tree"]):
-                raise ValueError("First draft does not match the independent review turn")
         expected_input = response["originalTree"] if i < 2 else turns[i - 1]["tree"]
         last_line = next(line for line in reversed(re.split(r"\r?\n", turn["response"])) if line.strip())
         accepted = last_line == AGREEMENT

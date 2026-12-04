@@ -60,7 +60,9 @@ test("the first reviewers start in parallel on an identical fix before relaying 
   assert.equal(f.prompts[0], f.prompts[1]);
   assert.ok(f.prompts[0].startsWith("Original rule\n\n"));
   assert.ok(f.prompts[2].includes(initialOpus));
-  assert.deepEqual(result.drafts, [{ model: SOL, tree: "base" }, { model: OPUS, tree: "original" }]);
+  assert.equal(Object.hasOwn(result, "drafts"), false);
+  assert.deepEqual(result.turns.slice(0, 2).map(({ model, tree }) => ({ model, tree })),
+    [{ model: SOL, tree: "base" }, { model: OPUS, tree: "original" }]);
   assert.deepEqual(f.actions, ["Start reviewers", "Exchange reviews"]);
 });
 

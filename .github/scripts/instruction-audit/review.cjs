@@ -68,9 +68,8 @@ async function review({ context, original, sol, opus, request }) {
   for (const pass of firstPasses) if (pass.status === "rejected") throw pass.reason;
   let [left, right] = firstPasses.map(pass => pass.value);
   turns.push(left.record, right.record);
-  const drafts = turns.map(({ model, tree }) => ({ model, tree }));
   const result = (candidate, decision, reason = null) => ({
-    ...candidate, originalTree: original.tree, decision, reason, drafts, turns, messaging: "relay",
+    ...candidate, originalTree: original.tree, decision, reason, turns, messaging: "relay",
   });
   if (left.record.accepted && right.record.accepted && left.candidate.tree === right.candidate.tree) {
     return result(right.candidate, "agreement");
