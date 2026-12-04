@@ -68,7 +68,7 @@ post-steps:
     env:
       FIX_SHA256: ${{ steps.stage_fix.outputs.sha256 }}
     run: |
-      python3 - <<'PY'
+      python3 -I - <<'PY'
       import hashlib
       import json
       import os
