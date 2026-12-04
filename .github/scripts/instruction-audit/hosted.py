@@ -13,7 +13,7 @@ import audit
 CENTRAL = "open-telemetry/shared-workflows"
 BOT = "opentelemetrybot"
 CONFIG = Path(__file__).with_name("repositories.json")
-STATE_VERSION = 5
+STATE_VERSION = 6
 MAX_WORKERS = 10
 DEFAULT_SETTINGS = {"publish_audit_fixes": False, "max_open_audit_prs": 5, "max_audit_workers": 5}
 TICKET = re.compile(r"[0-9a-f]{32}")
@@ -69,13 +69,13 @@ def state_branch(repo):
     return audit.STATE + "-" + repo.split("/")[1]
 
 
-def read_state(repo):
+def read_state(repo, *, token=None):
     branch = state_branch(repo)
-    ref = audit.api(CENTRAL, "/git/ref/heads/" + branch, missing=True)
+    ref = audit.api(CENTRAL, "/git/ref/heads/" + branch, missing=True, token=token)
     if ref is None:
         return None, {}
     head = audit.text(ref["object"]["sha"], 40, audit.SHA)
-    data = audit.api(CENTRAL, "/contents/cursor.json?ref=" + head)
+    data = audit.api(CENTRAL, "/contents/cursor.json?ref=" + head, token=token)
     if data["type"] != "file" or data["encoding"] != "base64" or data["size"] > STATE_LIMIT:
         raise ValueError("Invalid central audit state")
     state = json.loads(base64.b64decode("".join(data["content"].split()), validate=True))
@@ -92,6 +92,10 @@ def validate_worker_snapshot(snapshot):
     audit.text(snapshot["base"], 180, audit.REF)
     for field in ("sha", "tree"):
         audit.text(snapshot[field], 40, audit.SHA)
+
+
+def worker_publication(worker):
+    return dict(base=worker["snapshot"]["base"], branch=worker["branch"])
 
 
 def validate_state(state):
@@ -127,8 +131,6 @@ def validate_state(state):
         audit.fields(publication, "base", "branch")
         audit.text(publication["base"], 180, audit.REF)
         audit.text(publication["branch"], 100, FIX_BRANCH)
-        if outcomes.get(key) not in ("blocked", "blocked_retry"):
-            raise ValueError("Publication recovery requires a blocked rule")
     if any(status in ("blocked", "blocked_retry") and key not in recovery for key, status in outcomes.items()):
         raise ValueError("Blocked rule is missing its publication recovery")
     claimed, runs = set(), set()
@@ -146,32 +148,38 @@ def validate_state(state):
         audit.text(worker["branch"], 100, FIX_BRANCH)
         if rule in claimed or run in runs or outcomes.get(rule) not in (None, "retry"):
             raise ValueError("Invalid active audit claim")
+        if rule in recovery and (not state["publish"] or recovery[rule] != worker_publication(worker)):
+            raise ValueError("Pending publication does not match the active audit claim")
         claimed.add(rule)
         runs.add(run)
+    if any(outcomes.get(key) not in ("blocked", "blocked_retry") for key in recovery.keys() - claimed):
+        raise ValueError("Publication recovery requires a pending claim or a blocked rule")
 
 
-def write_state(repo, expected, state):
+def write_state(repo, expected, state, *, token=None):
     validate_state(state)
     data = json.dumps(state, ensure_ascii=False, separators=(",", ":")) + "\n"
     if len(data.encode()) > STATE_LIMIT:
         raise ValueError("Audit state exceeds its size limit")
     branch = state_branch(repo)
-    current, _ = read_state(repo)
+    current, _ = read_state(repo, token=token)
     if current != expected:
         raise ValueError("Central audit state changed during this run")
-    tree = audit.api(CENTRAL, "/git/trees", method="POST", body={"tree": [{
+    tree = audit.api(CENTRAL, "/git/trees", method="POST", token=token, body={"tree": [{
         "path": "cursor.json", "mode": "100644", "type": "blob",
         "content": data,
     }]})
-    commit = audit.api(CENTRAL, "/git/commits", method="POST", body={
+    commit = audit.api(CENTRAL, "/git/commits", method="POST", token=token, body={
         "message": "Save instruction audit for " + repo,
         "tree": audit.text(tree["sha"], 40, audit.SHA), "parents": [expected] if expected else [],
     })
     sha = audit.text(commit["sha"], 40, audit.SHA)
     if expected:
-        audit.api(CENTRAL, "/git/refs/heads/" + branch, method="PATCH", body={"sha": sha, "force": False})
+        audit.api(CENTRAL, "/git/refs/heads/" + branch, method="PATCH", token=token,
+                  body={"sha": sha, "force": False})
     else:
-        audit.api(CENTRAL, "/git/refs", method="POST", body={"ref": "refs/heads/" + branch, "sha": sha})
+        audit.api(CENTRAL, "/git/refs", method="POST", token=token,
+                  body={"ref": "refs/heads/" + branch, "sha": sha})
     return sha
 
 
@@ -284,7 +292,7 @@ def reconcile_publication(repo, publication):
     return url
 
 
-def publish(repo, result):
+def publish(repo, result, *, before_publish):
     config = settings(repo.split("/")[1])
     if not config["publish_audit_fixes"] or result["fix"] is None:
         raise ValueError("This audit has no authorized publishable fix")
@@ -303,12 +311,13 @@ def publish(repo, result):
     # Fork Git objects are shared with their parent, including the pinned base tree.
     ref = audit.api(fork, "/git/ref/heads/" + branch, missing=True)
     if ref is not None:
-        raise ValueError("Unconfirmed audit branch exists; inspect the bot fork before retrying")
+        raise PublicationUnconfirmed("Unconfirmed audit branch exists; inspect the bot fork before retrying")
     commit_sha, followup = create_fix_commits(fork, result)
     body = audit.pull_request_body(result, followup_commit=followup)
     body += f"\n\n{publication_marker(branch)} {commit_sha} -->"
     if len(body) > 65_536:
         raise ValueError("The audit description and ownership marker exceed GitHub's PR limit")
+    before_publish()
     # Check before publishing the audit ref so a cap failure cannot strand the branch.
     check_cap(repo, config["max_open_audit_prs"])
     audit.api(fork, "/git/refs", method="POST", body={

@@ -51,7 +51,7 @@ The workflow saves reservations before dispatching. Only one run can claim each 
 
 Publication uses a deterministic branch per snapshot and rule occurrence, identified by its path, text, and source line range. Identical rules at different locations get separate PRs; retries of the same occurrence on that snapshot reuse its PR.
 
-If publication was not confirmed, the next scan checks the original branch and PR even if the rule was edited or removed, and even at the PR cap. A matching open or closed PR with a valid ownership marker counts as handled. If neither the PR nor the branch exists, a rule still in the latest instructions can run again. A PR that fails the ownership checks, an orphaned branch, or a failed lookup keeps new publication on hold. Do not delete or overwrite a branch until you establish whether GitHub accepted the preceding creation request.
+The publisher records the pending publication before creating the bot branch. Other publishers defer until GitHub confirms the PR or a scan resolves the hold. After the worker settles or its run finishes, a scan checks the original branch and PR even if the rule was edited or removed, and even at the PR cap. A matching open or closed PR with a valid ownership marker counts as handled. If neither the PR nor the branch exists, a rule still in the latest instructions can run again. A PR that fails the ownership checks, an orphaned branch, or a failed lookup keeps new publication on hold. Do not delete or overwrite a branch until you establish whether GitHub accepted the preceding creation request.
 
 ## Publication boundary
 

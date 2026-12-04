@@ -294,7 +294,7 @@ jobs:
       group: instruction-audit-${{ inputs.repository }}
       queue: max
     permissions:
-      contents: read
+      contents: write
     outputs:
       handled: ${{ steps.publish.outputs.handled }}
       at_capacity: ${{ steps.publish.outputs.at_capacity }}

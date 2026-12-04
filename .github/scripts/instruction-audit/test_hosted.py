@@ -85,8 +85,10 @@ class StateTest(unittest.TestCase):
         read.return_value = ("a" * 40, {})
         api.side_effect = [{"sha": "b" * 40}, {"sha": "c" * 40}, {}]
         state = {}
-        self.assertEqual(hosted.write_state(REPO, "a" * 40, state), "c" * 40)
+        self.assertEqual(hosted.write_state(REPO, "a" * 40, state, token="central"), "c" * 40)
+        read.assert_called_once_with(REPO, token="central")
         self.assertTrue(all(call.args[0] == hosted.CENTRAL for call in api.call_args_list))
+        self.assertTrue(all(call.kwargs["token"] == "central" for call in api.call_args_list))
         self.assertEqual(api.call_args_list[1].kwargs["body"]["parents"], ["a" * 40])
         self.assertEqual(api.call_args.args[1],
                          "/git/refs/heads/otelbot/instruction-audit-state-opentelemetry-java-instrumentation")
@@ -130,11 +132,13 @@ class RollingTest(unittest.TestCase):
         )))
         self.enterContext(patch.object(audit, "read_blob", side_effect=lambda *_: self.source))
 
-    def write(self, repo, head, state):
+    def write(self, repo, head, state, *, token=None):
         self.assertEqual((repo, head), (REPO, self.head))
+        self.assertNotEqual(token, "bot")
         hosted.validate_state(state)
         self.state = copy.deepcopy(state)
         self.head = "c" * 40
+        return self.head
 
     def api(self, repo, path=""):
         if path:
@@ -254,25 +258,64 @@ class RollingTest(unittest.TestCase):
             self.assertEqual(edited["selection"]["sha"], "e" * 40)
             self.assertEqual(reconcile.call_count, 2)
 
-    def test_publisher_defers_an_active_claim_without_attempting_a_new_publication(self):
+    def test_queued_publisher_defers_before_failed_publication_settles(self):
         self.source = RULE["text"] + "\n- Peer rule.\n"
         first, _, (ticket,) = self.start("1")
         peer, _, _ = self.start("2", ticket)
-        self.settle(first, "1", "blocked")
+        original = dict(base="main", branch=hosted.fix_branch(first["selection"]))
+
+        def lose_publish_response(repo, result, *, before_publish):
+            self.assertEqual(os.environ["GH_TOKEN"], "bot")
+            before_publish()
+            self.assertEqual(self.state["recovery"], {first["rule"]: original})
+            raise OSError("Lost PR creation response")
+
         with (
-            patch.dict(os.environ, {"GITHUB_REPOSITORY": hosted.CENTRAL, "GITHUB_RUN_ID": "2",
-                                    "TARGET_REPOSITORY": REPO.split("/")[1]}),
-            patch.object(hosted, "settings", return_value=self.config),
-            patch.object(coordinator, "load_plan", return_value=peer),
-            patch.object(audit, "load_result", return_value=peer["selection"] | {"followup": {}}),
+            patch.dict(os.environ, {"GH_TOKEN": "central", "PUBLISH_TOKEN": "bot"}),
+            patch.object(audit, "load_result", side_effect=[
+                plan["selection"] | {"followup": {}} for plan in (first, peer)
+            ]),
             patch.object(audit, "output") as output,
-            patch.object(hosted, "publish") as publish,
+            patch.object(hosted, "publish", side_effect=lose_publish_response) as publish,
+            patch.object(hosted, "reconcile_publication") as reconcile,
         ):
-            coordinator.main("publish")
+            with self.assertRaisesRegex(OSError, "Lost PR creation response"):
+                coordinator.publish(REPO, first, "1")
+            self.assertNotIn(first["rule"], self.state["outcomes"])
+            self.assertEqual(self.refill(), [])
+            reconcile.assert_not_called()
+            coordinator.publish(REPO, peer, "2")
         output.assert_called_once_with("deferred", "true")
-        publish.assert_not_called()
+        publish.assert_called_once()
         self.assertEqual(self.settle(peer, "2", "deferred"), [])
         self.assertNotIn(peer["rule"], self.state["outcomes"])
+        self.assertEqual(self.settle(first, "1", "blocked"), [])
+        self.assertEqual(self.state["outcomes"][first["rule"]], "blocked")
+        self.assertEqual(self.state["recovery"], {first["rule"]: original})
+
+    def test_confirmed_publication_and_late_cap_clear_pending_hold(self):
+        self.source = RULE["text"] + "\n- Peer rule.\n"
+        first, _, (ticket,) = self.start("1")
+        peer, _, _ = self.start("2", ticket)
+        for plan, run, at_capacity in ((first, "1", False), (peer, "2", True)):
+            with self.subTest(at_capacity=at_capacity):
+                def finish_publish(repo, result, *, before_publish):
+                    before_publish()
+                    self.assertIn(plan["rule"], self.state["recovery"])
+                    if at_capacity:
+                        raise hosted.CapacityReached("Late cap")
+                    audit.output("handled", "true")
+
+                with (
+                    patch.dict(os.environ, {"GH_TOKEN": "central", "PUBLISH_TOKEN": "bot"}),
+                    patch.object(audit, "load_result", return_value=plan["selection"] | {"followup": {}}),
+                    patch.object(audit, "output") as output,
+                    patch.object(hosted, "publish", side_effect=finish_publish),
+                ):
+                    coordinator.publish(REPO, plan, run)
+                output.assert_called_once_with("at_capacity" if at_capacity else "handled", "true")
+                self.assertEqual(self.state["recovery"], {})
+                self.settle(plan, run, "capacity" if at_capacity else "published")
 
     def test_reaping_an_unsettled_worker_checks_original_publication_before_retrying(self):
         self.source = RULE["text"] + "\n"
@@ -404,6 +447,9 @@ class RollingTest(unittest.TestCase):
 @patch.object(audit, "summary")
 @patch.object(audit, "output")
 class PublicationTest(unittest.TestCase):
+    def publish(self, result, *, before_publish=lambda: None):
+        hosted.publish(REPO, result, before_publish=before_publish)
+
     @patch.object(audit, "api")
     def test_scan_resolves_closed_owned_pr_or_absence_but_holds_an_orphan(self, api, _output, _summary):
         branch = hosted.fix_branch(finding())
@@ -488,7 +534,7 @@ class PublicationTest(unittest.TestCase):
                 return {"sha": "d" * 40}
             if path == "/pulls":
                 self.assertEqual(repo, REPO)
-                self.assertEqual(events[-3:], ["cap", "/git/refs", "/pulls"])
+                self.assertEqual(events[-4:], ["pending", "cap", "/git/refs", "/pulls"])
                 self.assertEqual(kwargs["body"]["head"], f"{hosted.BOT}:{hosted.fix_branch(result)}")
                 self.assertFalse(kwargs["body"]["draft"])
                 self.assertIn("d" * 40, kwargs["body"]["body"])
@@ -497,16 +543,25 @@ class PublicationTest(unittest.TestCase):
             return {}
 
         api.side_effect = respond
-        cap.side_effect = [None, ValueError("Open audit PR limit reached")]
+        cap.side_effect = [None, hosted.CapacityReached("Open audit PR limit reached")]
         with self.assertRaisesRegex(ValueError, "Open audit PR limit reached"):
-            hosted.publish(REPO, result)
+            self.publish(result)
         self.assertIn("/git/commits", events)
         self.assertNotIn("/git/refs", events)
         self.assertNotIn("/pulls", events)
         output.assert_not_called()
         events.clear()
         cap.side_effect = lambda *_: events.append("cap")
-        hosted.publish(REPO, result)
+
+        def fail_pending_write():
+            raise OSError("Could not save pending publication")
+
+        with self.assertRaisesRegex(OSError, "Could not save pending publication"):
+            self.publish(result, before_publish=fail_pending_write)
+        self.assertNotIn("/git/refs", events)
+        self.assertNotIn("/pulls", events)
+        output.assert_not_called()
+        self.publish(result, before_publish=lambda: events.append("pending"))
         for call in api.call_args_list:
             if call.kwargs.get("method") == "POST" and call.args[1].startswith("/git/"):
                 self.assertEqual(call.args[0], FORK)
@@ -531,15 +586,15 @@ class PublicationTest(unittest.TestCase):
         }
         pulls.side_effect = lambda *args, **kwargs: iter([pull])
         api.return_value = {"object": {"sha": "c" * 40}}
-        hosted.publish(REPO, result)
+        self.publish(result)
         output.assert_called_once_with("handled", "true")
         cap.assert_not_called()
         api.return_value = {"object": {"sha": "d" * 40}}
         with self.assertRaisesRegex(ValueError, "unmanaged or changed"):
-            hosted.publish(REPO, result)
+            self.publish(result)
         pull["head"]["sha"] = "d" * 40
         with self.assertRaisesRegex(ValueError, "unmanaged or changed"):
-            hosted.publish(REPO, result)
+            self.publish(result)
 
     @patch.object(hosted, "ensure_fork", return_value=FORK)
     @patch.object(hosted, "settings", return_value={"publish_audit_fixes": True, "max_open_audit_prs": 5})
@@ -568,7 +623,7 @@ class PublicationTest(unittest.TestCase):
             [published[params["head"]]] if params["head"] in published else []
         )
         api.return_value = {"object": {"sha": "c" * 40}}
-        hosted.publish(REPO, first)
+        self.publish(first)
         cap.assert_not_called()
         api.reset_mock()
         api.side_effect = [
@@ -576,7 +631,7 @@ class PublicationTest(unittest.TestCase):
             None, {"sha": "e" * 40}, {"sha": "d" * 40}, {},
             {"draft": False, "html_url": f"https://github.com/{REPO}/pull/2"},
         ]
-        hosted.publish(REPO, second)
+        self.publish(second)
         second_head = api.call_args.kwargs["body"]["head"]
         self.assertNotEqual(second_head, f"{hosted.BOT}:{first_branch}")
         self.assertEqual(api.call_args_list[2].kwargs["body"]["tree"], second["fix"])
@@ -591,7 +646,7 @@ class PublicationTest(unittest.TestCase):
         output.reset_mock()
         for result, sha in ((first, "c" * 40), (second, "d" * 40)):
             api.return_value = {"object": {"sha": sha}}
-            hosted.publish(REPO, json.loads(json.dumps(result)))
+            self.publish(json.loads(json.dumps(result)))
         self.assertTrue(all("method" not in call.kwargs for call in api.call_args_list))
         cap.assert_not_called()
         self.assertEqual(output.call_args_list, [
@@ -602,7 +657,7 @@ class PublicationTest(unittest.TestCase):
     @patch.object(hosted, "ensure_fork")
     def test_disabled_publication_never_uses_bot_fork(self, fork, _settings, output, _summary):
         with self.assertRaisesRegex(ValueError, "authorized"):
-            hosted.publish(REPO, finding())
+            self.publish(finding())
         fork.assert_not_called()
         output.assert_not_called()
 

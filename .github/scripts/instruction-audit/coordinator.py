@@ -48,11 +48,13 @@ def reserve(state, limit, now, eligible):
 def block(state, worker):
     key = worker["rule"]
     state["outcomes"][key] = "blocked_retry" if state["outcomes"].get(key) == "retry" else "blocked"
-    state["recovery"][key] = dict(base=worker["snapshot"]["base"], branch=worker["branch"])
+    state["recovery"][key] = hosted.worker_publication(worker)
 
 
 def reconcile(repo, state):
     for key, publication in list(state["recovery"].items()):
+        if state["outcomes"].get(key) not in ("blocked", "blocked_retry"):
+            continue
         try:
             url = hosted.reconcile_publication(repo, publication)
         except (hosted.PublicationUnconfirmed, audit.GitHubAPIError, OSError) as error:
@@ -219,8 +221,10 @@ def require_claim(repo, plan, run):
 
 def settle(repo, config, plan, *, run, now, outcome):
     head, state = require_claim(repo, plan, run)
-    worker = state["workers"].pop(plan["ticket"])
     key = plan["rule"]
+    if key in state["recovery"] and outcome != "blocked":
+        raise ValueError("Cannot settle a pending publication as " + outcome)
+    worker = state["workers"].pop(plan["ticket"])
     pause = False
     if outcome == "report":
         if plan["publish"] or state["workers"]:
@@ -258,6 +262,44 @@ def settle(repo, config, plan, *, run, now, outcome):
         tickets = reserve(state, capacity(repo, config), now, len(eligible))
     save(repo, head, state)
     return tickets
+
+
+def publish(repo, plan, run):
+    head, state = require_claim(repo, plan, run)
+    result = audit.load_result()
+    if not plan["publish"] or "followup" not in result or any(
+        result[key] != value for key, value in plan["selection"].items()
+    ):
+        raise ValueError("The reviewed fix does not match the active audit claim")
+    recovery = state["recovery"]
+    if recovery:
+        audit.output("deferred", "true")
+        audit.summary("No new PR opened while a prior publication is unconfirmed.")
+        return
+
+    key = plan["rule"]
+    central_token = os.environ["GH_TOKEN"]
+
+    def mark_pending():
+        nonlocal head
+        recovery[key] = hosted.worker_publication(state["workers"][plan["ticket"]])
+        head = hosted.write_state(repo, head, state, token=central_token)
+
+    os.environ["GH_TOKEN"] = audit.text(os.environ.pop("PUBLISH_TOKEN"), 512)
+    try:
+        hosted.publish(repo, result, before_publish=mark_pending)
+    except hosted.CapacityReached as error:
+        audit.summary(str(error))
+        audit.output("at_capacity", "true")
+    except hosted.PublicationUnconfirmed:
+        if key not in recovery:
+            mark_pending()
+        raise
+    finally:
+        os.environ["GH_TOKEN"] = central_token
+    if key in recovery:
+        del recovery[key]
+        hosted.write_state(repo, head, state)
 
 
 def dispatch(repo, tickets):
@@ -317,23 +359,7 @@ def main(command):
         tickets = settle(repo, config, plan, run=run, now=now, outcome=os.environ["AUDIT_OUTCOME"])
         audit.output("continuations", json.dumps(tickets))
     elif command == "publish":
-        plan = load_plan(repo)
-        _, state = require_claim(repo, plan, run)
-        result = audit.load_result()
-        if not plan["publish"] or "followup" not in result or any(
-            result[key] != value for key, value in plan["selection"].items()
-        ):
-            raise ValueError("The reviewed fix does not match the active audit claim")
-        if state["recovery"]:
-            audit.output("deferred", "true")
-            audit.summary("No new PR opened while a prior publication is unconfirmed.")
-            return
-        os.environ["GH_TOKEN"] = audit.text(os.environ.pop("PUBLISH_TOKEN"), 512)
-        try:
-            hosted.publish(repo, result)
-        except hosted.CapacityReached as error:
-            audit.summary(str(error))
-            audit.output("at_capacity", "true")
+        publish(repo, load_plan(repo), run)
     elif command == "dispatch":
         dispatch(repo, json.loads(os.environ["AUDIT_TICKETS"]))
     else:
