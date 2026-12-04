@@ -1,44 +1,100 @@
 name: Central instruction audit
 
 on:
+  schedule:
+    - cron: '17 * * * *'
   workflow_dispatch:
     inputs:
       repository:
         description: Enrolled public OpenTelemetry repository name, without the owner
         required: true
         type: string
+      continuation:
+        description: Internal worker reservation (leave blank to scan now)
+        default: ''
+        type: string
 
 permissions: {}
-
-concurrency:
-  group: instruction-audit-${{ inputs.repository }}
-  cancel-in-progress: false
 
 env:
   PYTHONDONTWRITEBYTECODE: "1"
   TARGET_REPOSITORY: ${{ inputs.repository }}
 
 jobs:
-  prepare:
-    if: github.repository == 'open-telemetry/shared-workflows' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+  refill-targets:
+    if: >-
+      github.repository == 'open-telemetry/shared-workflows' && github.ref == 'refs/heads/main' &&
+      github.run_attempt == 1 &&
+      (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.continuation == ''))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
+      contents: read
+    outputs:
+      repositories: ${{ steps.targets.outputs.repositories }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Select repositories enrolled in central audits
+        id: targets
+        run: python3 .github/scripts/instruction-audit/coordinator.py refill-targets
+
+  refill:
+    needs: refill-targets
+    if: needs.refill-targets.outputs.repositories != '' && needs.refill-targets.outputs.repositories != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        repository: ${{ fromJSON(needs.refill-targets.outputs.repositories) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: instruction-audit-${{ matrix.repository }}
+      queue: max
+    permissions:
+      actions: write
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Scan current rules and dispatch eligible checks
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET_REPOSITORY: ${{ matrix.repository }}
+        run: python3 .github/scripts/instruction-audit/coordinator.py refill
+
+  prepare:
+    if: >-
+      github.event_name == 'workflow_dispatch' && inputs.continuation != '' &&
+      github.repository == 'open-telemetry/shared-workflows' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Match the group held by the previous workflow for its entire run.
+    concurrency:
+      group: instruction-audit-${{ inputs.repository }}
+      queue: max
+    permissions:
+      actions: read
       contents: write
     outputs:
       snapshot: ${{ steps.plan.outputs.snapshot }}
       repository: ${{ steps.plan.outputs.repository }}
       work: ${{ steps.plan.outputs.work }}
+      continuations: ${{ steps.plan.outputs.continuations }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Resume or start the target pass
+      - name: Claim one rule and reserve available worker slots
         id: plan
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 .github/scripts/instruction-audit/hosted.py prepare
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+          AUDIT_CONTINUATION: ${{ inputs.continuation }}
+        run: python3 .github/scripts/instruction-audit/coordinator.py start
+      - if: steps.plan.outputs.work == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: instruction-audit-plan
           path: audit-plan.json
@@ -47,10 +103,28 @@ jobs:
       - if: steps.plan.outputs.work == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: instruction-audit-prompt
-          path: audit-prompt.txt
+          name: instruction-audit-check-task
+          path: task.txt
           if-no-files-found: error
           retention-days: 1
+
+  launch:
+    needs: prepare
+    if: needs.prepare.outputs.continuations != '' && needs.prepare.outputs.continuations != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Dispatch the saved launch reservations
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AUDIT_TICKETS: ${{ needs.prepare.outputs.continuations }}
+        run: python3 .github/scripts/instruction-audit/coordinator.py dispatch
 
   worker:
     needs: prepare
@@ -63,19 +137,19 @@ jobs:
     with:
       repository: ${{ needs.prepare.outputs.repository }}
       snapshot: ${{ needs.prepare.outputs.snapshot }}
+      phase: check
 
   assess:
     needs: [prepare, worker]
-    if: >-
-      !cancelled() && needs.prepare.result == 'success' &&
-      (needs.prepare.outputs.work == 'false' || needs.worker.result == 'success')
+    if: ${{ !cancelled() && needs.prepare.result == 'success' && needs.prepare.outputs.work == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: read
     outputs:
-      digest: ${{ steps.audit.outputs.digest }}
-      fix: ${{ steps.audit.outputs.fix }}
+      digest: ${{ steps.assess.outputs.digest }}
+      work: ${{ steps.assess.outputs.work }}
+      outcome: ${{ steps.assess.outputs.outcome }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -83,58 +157,148 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: instruction-audit-plan
-      - if: needs.prepare.outputs.work == 'true'
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: instruction-audit-judgment
-      - name: Validate the rule outcome against the pinned snapshot
-        id: audit
+          pattern: instruction-audit-check-{accepted,result}
+          path: audit-workers
+      - name: Validate the audit judgment
+        id: assess
+        run: python3 .github/scripts/instruction-audit/pipeline.py assess
+      - if: steps.assess.outputs.work == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: instruction-audit-finding
+          path: audit-result.json
+          if-no-files-found: error
+          retention-days: 7
+      - if: steps.assess.outputs.work == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: instruction-audit-fix-task
+          path: task.txt
+          if-no-files-found: error
+          retention-days: 1
+
+  fix:
+    needs: [prepare, assess]
+    if: ${{ !cancelled() && needs.assess.result == 'success' && needs.assess.outputs.work == 'true' }}
+    permissions:
+      actions: read
+      contents: read
+      copilot-requests: write
+    uses: $/.github/workflows/instruction-audit-fixer.lock.yml
+    with:
+      repository: ${{ needs.prepare.outputs.repository }}
+      snapshot: ${{ needs.prepare.outputs.snapshot }}
+      phase: fix
+
+  validate:
+    needs: [assess, fix]
+    if: ${{ !cancelled() && needs.assess.result == 'success' && needs.assess.outputs.work == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      digest: ${{ steps.validate.outputs.digest }}
+      work: ${{ steps.validate.outputs.work }}
+      outcome: ${{ steps.validate.outputs.outcome }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: instruction-audit-finding
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: instruction-audit-fix-{accepted,result}
+          path: audit-workers
+      - name: Validate the fixer patch on the pinned snapshot
+        id: validate
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 .github/scripts/instruction-audit/hosted.py assess
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+          RESULT_DIGEST: ${{ needs.assess.outputs.digest }}
+        run: python3 .github/scripts/instruction-audit/pipeline.py validate
+      - if: steps.validate.outputs.work == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: instruction-audit
+          name: instruction-audit-validated-fix
+          path: audit-result.json
+          if-no-files-found: error
+          retention-days: 7
+      - if: steps.validate.outputs.work == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: instruction-audit-review-task
+          path: review-tasks/
+          if-no-files-found: error
+          retention-days: 1
+
+  review:
+    needs: [prepare, validate]
+    if: ${{ !cancelled() && needs.validate.result == 'success' && needs.validate.outputs.work == 'true' }}
+    permissions:
+      actions: read
+      contents: read
+      copilot-requests: write
+    uses: $/.github/workflows/instruction-audit-reviewer.lock.yml
+    with:
+      repository: ${{ needs.prepare.outputs.repository }}
+      snapshot: ${{ needs.prepare.outputs.snapshot }}
+      phase: review
+
+  complete:
+    needs: [validate, review]
+    if: ${{ !cancelled() && needs.validate.result == 'success' && needs.validate.outputs.work == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      digest: ${{ steps.complete.outputs.digest }}
+      work: ${{ steps.complete.outputs.work }}
+      outcome: ${{ steps.complete.outputs.outcome }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: instruction-audit-validated-fix
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: instruction-audit-review-{accepted,result}
+          path: audit-workers
+      - name: Validate the settled review and selected tree
+        id: complete
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESULT_DIGEST: ${{ needs.validate.outputs.digest }}
+        run: python3 .github/scripts/instruction-audit/pipeline.py complete
+      - if: steps.complete.outputs.work == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: instruction-audit-reviewed-fix
           path: audit-result.json
           if-no-files-found: error
           retention-days: 7
 
   publish:
-    needs: assess
-    if: needs.assess.outputs.fix == 'true'
+    needs: complete
+    if: ${{ !cancelled() && needs.complete.result == 'success' && needs.complete.outputs.work == 'true' }}
     runs-on: ubuntu-latest
     environment: protected
     timeout-minutes: 10
-    permissions:
-      contents: read
-    outputs:
-      handled: ${{ steps.publish.outputs.handled }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: instruction-audit
-      - name: Publish one ready-for-review fix from the bot fork
-        id: publish
-        env:
-          GH_TOKEN: ${{ secrets.OPENTELEMETRYBOT_GITHUB_TOKEN }}
-          RESULT_DIGEST: ${{ needs.assess.outputs.digest }}
-        run: python3 .github/scripts/instruction-audit/hosted.py publish
-
-  cursor:
-    needs: [assess, publish]
-    if: >-
-      !cancelled() && needs.assess.result == 'success' &&
-      (needs.publish.result == 'skipped' ||
-       (needs.publish.result == 'success' && needs.publish.outputs.handled == 'true'))
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
+    concurrency:
+      group: instruction-audit-${{ inputs.repository }}
+      queue: max
     permissions:
       contents: write
     outputs:
-      continue: ${{ steps.save.outputs.continue }}
+      handled: ${{ steps.publish.outputs.handled }}
+      at_capacity: ${{ steps.publish.outputs.at_capacity }}
+      deferred: ${{ steps.publish.outputs.deferred }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -144,26 +308,64 @@ jobs:
           name: instruction-audit-plan
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: instruction-audit
-      - name: Save progress before dispatching the next rule
+          name: instruction-audit-reviewed-fix
+      - name: Publish one ready-for-review fix from the bot fork
+        id: publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PUBLISH_TOKEN: ${{ secrets.OPENTELEMETRYBOT_GITHUB_TOKEN }}
+          RESULT_DIGEST: ${{ needs.complete.outputs.digest }}
+        run: python3 .github/scripts/instruction-audit/coordinator.py publish
+
+  cursor:
+    needs: [prepare, assess, validate, complete, publish]
+    if: ${{ !cancelled() && needs.prepare.result == 'success' && needs.prepare.outputs.work == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: instruction-audit-${{ inputs.repository }}
+      queue: max
+    permissions:
+      actions: read
+      contents: write
+    outputs:
+      continuations: ${{ steps.save.outputs.continuations }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: instruction-audit-plan
+      - name: Settle the claim and reserve replacement workers
         id: save
         env:
           GH_TOKEN: ${{ github.token }}
-          RESULT_DIGEST: ${{ needs.assess.outputs.digest }}
-          AUDIT_PUBLISHED: ${{ needs.publish.result == 'success' && needs.publish.outputs.handled == 'true' }}
-        run: python3 .github/scripts/instruction-audit/hosted.py save
+          AUDIT_OUTCOME: >-
+            ${{ (needs.assess.result == 'success' && needs.assess.outputs.outcome) ||
+                (needs.validate.result == 'success' && needs.validate.outputs.outcome) ||
+                (needs.complete.result == 'success' && needs.complete.outputs.outcome) ||
+                (needs.complete.result == 'success' && needs.complete.outputs.work == 'true' &&
+                  (needs.publish.result == 'success' &&
+                   (needs.publish.outputs.handled == 'true' && 'published' ||
+                    needs.publish.outputs.at_capacity == 'true' && 'capacity' ||
+                    needs.publish.outputs.deferred == 'true' && 'deferred') || 'blocked')) || 'unavailable' }}
+        run: python3 .github/scripts/instruction-audit/coordinator.py settle
 
   continue:
     needs: cursor
-    if: needs.cursor.outputs.continue == 'true'
+    if: ${{ !cancelled() && needs.cursor.result == 'success' && needs.cursor.outputs.continuations != '[]' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       actions: write
+      contents: read
     steps:
-      - name: Dispatch the next rule from saved central state
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Dispatch replacements from saved central state
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          gh workflow run instruction-audit.yml --repo "$GITHUB_REPOSITORY" --ref main \
-            -f repository="$TARGET_REPOSITORY"
+          AUDIT_TICKETS: ${{ needs.cursor.outputs.continuations }}
+        run: python3 .github/scripts/instruction-audit/coordinator.py dispatch

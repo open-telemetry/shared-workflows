@@ -1,8 +1,10 @@
 """Read Markdown rules without changing their text."""
 
+import json
 import re
 from collections import Counter
 from dataclasses import dataclass
+from hashlib import sha256
 
 
 INSTRUCTIONS = re.compile(
@@ -25,7 +27,7 @@ class Rule:
     is_scope: bool = False
 
     @property
-    def anchor(self):
+    def descriptor(self):
         return {"path": self.path, "text": self.text}
 
 
@@ -88,18 +90,10 @@ def blocks(path, document):
     return (rule for rule in _blocks(path, document) if not rule.is_scope)
 
 
-def remaining_rules(documents, anchor):
+def identified_rules(documents):
     for path in sorted(documents):
-        if anchor and path < anchor["path"]:
-            continue
-        # Scope blocks are still eligible to match a cursor written by an older parser.
-        candidates = list(_blocks(path, documents[path]))
-        counts = Counter(rule.text for rule in candidates)
-        if anchor and path == anchor["path"]:
-            if counts[anchor["text"]] != 1:
-                continue
-            start = next(i for i, rule in enumerate(candidates) if rule.text == anchor["text"])
-            candidates = candidates[start + 1:]
-        for rule in candidates:
-            if not rule.is_scope:
-                yield rule, counts[rule.text] == 1
+        occurrences = Counter()
+        for rule in blocks(path, documents[path]):
+            occurrences[rule.text] += 1
+            identity = json.dumps([path, rule.text, occurrences[rule.text]], ensure_ascii=False).encode()
+            yield sha256(identity).hexdigest(), rule
