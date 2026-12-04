@@ -27,6 +27,16 @@ def finding():
 
 
 class EnrollmentTest(unittest.TestCase):
+    @patch.object(audit, "api", return_value={"workflow_run_id": 42})
+    @patch.object(audit, "summary")
+    def test_pilot_continuations_stay_on_the_staging_branch(self, _summary, api):
+        coordinator.dispatch("open-telemetry/semantic-conventions-conformance", ["a" * 32])
+        self.assertEqual(api.call_args.kwargs["body"], {
+            "ref": "trask-instruction-audit-pilot",
+            "return_run_details": True,
+            "inputs": {"repository": "semantic-conventions-conformance", "continuation": "a" * 32},
+        })
+
     def test_defaults_are_independent_of_review_generation_enrollment(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "repositories.json"
@@ -448,7 +458,9 @@ class RollingTest(unittest.TestCase):
 @patch.object(audit, "output")
 class PublicationTest(unittest.TestCase):
     def publish(self, result, *, before_publish=lambda: None):
-        hosted.publish(REPO, result, before_publish=before_publish)
+        with patch.object(hosted, "request_copilot_review") as review:
+            self.review = review
+            hosted.publish(REPO, result, before_publish=before_publish)
 
     @patch.object(audit, "api")
     def test_scan_resolves_closed_owned_pr_or_absence_but_holds_an_orphan(self, api, _output, _summary):
@@ -502,9 +514,9 @@ class PublicationTest(unittest.TestCase):
         pilot = pull(REPO, audit.FIX_PREFIX + "pilot")
         bot = pull(FORK, audit.FIX_PREFIX + "bot")
         unrelated = pull("someone/opentelemetry-java-instrumentation", audit.FIX_PREFIX + "other")
-        api.side_effect = [[pilot] * 4 + [unrelated] * 96, [bot]]
+        api.side_effect = [[pilot] + [unrelated] * 99, [bot]]
         with self.assertRaisesRegex(ValueError, "limit reached"):
-            hosted.check_cap(REPO, 5)
+            hosted.check_cap(REPO, 2)
         self.assertEqual(api.call_count, 2)
         self.assertTrue(all("method" not in call.kwargs for call in api.call_args_list))
 
@@ -536,9 +548,9 @@ class PublicationTest(unittest.TestCase):
                 self.assertEqual(repo, REPO)
                 self.assertEqual(events[-4:], ["pending", "cap", "/git/refs", "/pulls"])
                 self.assertEqual(kwargs["body"]["head"], f"{hosted.BOT}:{hosted.fix_branch(result)}")
-                self.assertFalse(kwargs["body"]["draft"])
+                self.assertTrue(kwargs["body"]["draft"])
                 self.assertIn("d" * 40, kwargs["body"]["body"])
-                return {"draft": False, "html_url": "https://github.com/" + REPO + "/pull/1"}
+                return {"draft": True, "html_url": "https://github.com/" + REPO + "/pull/1"}
             self.assertEqual(repo, FORK)
             return {}
 
@@ -566,6 +578,7 @@ class PublicationTest(unittest.TestCase):
             if call.kwargs.get("method") == "POST" and call.args[1].startswith("/git/"):
                 self.assertEqual(call.args[0], FORK)
         output.assert_called_once_with("handled", "true")
+        self.review.assert_called_once_with(REPO, "https://github.com/" + REPO + "/pull/1", "d" * 40)
 
     @patch.object(hosted, "ensure_fork", return_value=FORK)
     @patch.object(hosted, "settings", return_value={"publish_audit_fixes": True, "max_open_audit_prs": 5})
@@ -629,7 +642,7 @@ class PublicationTest(unittest.TestCase):
         api.side_effect = [
             {"visibility": "public", "archived": False, "disabled": False, "default_branch": "main"},
             None, {"sha": "e" * 40}, {"sha": "d" * 40}, {},
-            {"draft": False, "html_url": f"https://github.com/{REPO}/pull/2"},
+            {"draft": True, "html_url": f"https://github.com/{REPO}/pull/2"},
         ]
         self.publish(second)
         second_head = api.call_args.kwargs["body"]["head"]

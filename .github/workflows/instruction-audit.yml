@@ -1,8 +1,6 @@
 name: Central instruction audit
 
 on:
-  schedule:
-    - cron: '17 * * * *'
   workflow_dispatch:
     inputs:
       repository:
@@ -23,7 +21,7 @@ env:
 jobs:
   refill-targets:
     if: >-
-      github.repository == 'open-telemetry/shared-workflows' && github.ref == 'refs/heads/main' &&
+      github.repository == 'open-telemetry/shared-workflows' && github.ref == 'refs/heads/trask-instruction-audit-pilot' &&
       github.run_attempt == 1 &&
       (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.continuation == ''))
     runs-on: ubuntu-latest
@@ -33,6 +31,19 @@ jobs:
     outputs:
       repositories: ${{ steps.targets.outputs.repositories }}
     steps:
+      - name: Verify the pilot publishing credential
+        env:
+          GH_TOKEN: ${{ secrets.OPENTELEMETRYBOT_GITHUB_TOKEN }}
+        run: |
+          if [[ -z "$GH_TOKEN" ]]; then
+            echo "::error::OPENTELEMETRYBOT_GITHUB_TOKEN is not available to this repository."
+            exit 1
+          fi
+          login=$(gh api user --jq '.login')
+          if [[ "$login" != "opentelemetrybot" ]]; then
+            echo "::error::The pilot publishing credential must belong to opentelemetrybot."
+            exit 1
+          fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -68,7 +79,7 @@ jobs:
   prepare:
     if: >-
       github.event_name == 'workflow_dispatch' && inputs.continuation != '' &&
-      github.repository == 'open-telemetry/shared-workflows' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+      github.repository == 'open-telemetry/shared-workflows' && github.ref == 'refs/heads/trask-instruction-audit-pilot' && github.run_attempt == 1
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # Match the group held by the previous workflow for its entire run.
@@ -288,7 +299,6 @@ jobs:
     needs: complete
     if: ${{ !cancelled() && needs.complete.result == 'success' && needs.complete.outputs.work == 'true' }}
     runs-on: ubuntu-latest
-    environment: protected
     timeout-minutes: 10
     concurrency:
       group: instruction-audit-${{ inputs.repository }}
@@ -309,7 +319,7 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: instruction-audit-reviewed-fix
-      - name: Publish one ready-for-review fix from the bot fork
+      - name: Publish one draft fix from the bot fork
         id: publish
         env:
           GH_TOKEN: ${{ github.token }}
