@@ -23,6 +23,38 @@ class DeliveryTest(unittest.TestCase):
     def setUp(self) -> None:
         self.enterContext(patch.object(delivery, "record_copilot_review_cycle_observations"))
 
+    def test_comment_only_delivery_saves_progress_without_running_other_side_effects(self) -> None:
+        def publish(_repo, _pending, *, on_progress, defer_unacknowledged_commands):
+            self.assertTrue(defer_unacknowledged_commands)
+            on_progress()
+            return []
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            output = root / "output"
+            with (
+                patch.object(delivery, "claim_delivery_versions", return_value=True),
+                patch.object(delivery.state_branch, "push_state_changes", side_effect=lambda _d, _m, action, **_kw: action()),
+                patch.object(delivery, "load_status_comment_rollout_state", return_value={
+                    "target_revision": state.STATUS_COMMENT_REVISION,
+                    "pending_pr_numbers": [2, 3],
+                }),
+                patch.object(delivery, "update_status_comments_from_state", side_effect=publish) as status,
+                patch.object(delivery, "deliver_from_state") as full,
+                patch.object(delivery, "deliver_copilot_review_requests") as copilot,
+            ):
+                result = delivery.deliver_with_state(
+                    "open-telemetry/example", "otelbot/pull-request-dashboard-state/example",
+                    root, github_output=output,
+                    status_comments_only=True,
+                )
+
+            self.assertEqual(0, result)
+            self.assertIn("continue_status_comments=true\n", output.read_text(encoding="utf-8"))
+        self.assertEqual(("open-telemetry/example", {2, 3}), status.call_args.args)
+        full.assert_not_called()
+        copilot.assert_not_called()
+
     def test_canceled_full_job_is_drained_by_next_targeted_job(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -272,6 +304,7 @@ class DeliveryTest(unittest.TestCase):
             set(),
             open_draft_pr_numbers={8},
             priority_pr_number=None,
+            on_progress=None,
         )
         author_nudges.assert_called_once_with(
             "open-telemetry/example",
@@ -345,6 +378,7 @@ class DeliveryTest(unittest.TestCase):
             {7},
             open_draft_pr_numbers=set(),
             priority_pr_number=None,
+            on_progress=None,
         )
         author_nudges.assert_called_once_with(
             "open-telemetry/example",

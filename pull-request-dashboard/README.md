@@ -534,6 +534,13 @@ complete without editing the comment or bumping the PR's GitHub activity time.
 Changes to the status, instructions, links, or routing and reminder markers
 still update the comment.
 
+Each repository checks up to 50 PRs per batch. If a batch makes progress and PRs
+remain, it queues a comment-only continuation behind ready maintenance work.
+The delivery lease is released between batches, and other repositories do not
+have to finish their batches before a continuation can run. Failed batches
+follow the queue's retry policy; hourly backfills revisit batches that made no
+progress.
+
 Clear outcomes keep stale or ambiguous feedback from being routed to the wrong
 person. Reviewers should prefer inline comments for feedback requiring
 explicit resolution. See

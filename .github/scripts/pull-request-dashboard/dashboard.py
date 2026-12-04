@@ -85,8 +85,8 @@ built up across stages, so not every field is present at every point.
     for candidate author replies. Internal.
 - ``pending_actions`` (``dict[str, dict]``): Ephemeral current actions by discussion id;
     each entry contains ``action`` and ``since``.
-- ``top_level_history`` (``dict[str, dict]``): Durable author-reply timestamps by
-    top_level action id.
+- ``top_level_history`` (``dict[str, dict]``): Durable author replies and
+    conflict clearances by top-level action id.
 - ``error`` (``str``): Failure detail, present only on failure paths.
 
 Open drafts produce an explicit non-routed evaluation with only ``pr_number``,
@@ -372,6 +372,7 @@ async def build_dashboard_update_for_pr(
         PullRequestEvaluationInput(
             pr_number=pr_number,
             previous_result=prepared_update.starting_result,
+            draft_conflict_clearances=prepared_update.starting_draft_conflict_clearances,
         ),
         classification_service,
     )

@@ -54,7 +54,7 @@ FULL_PUBLISH_DELIVERED_FILE = "full-publish-delivered.json"
 # dashboard-routing-state.json: accepted PR routing results and backfill readiness.
 # Routing facts carry conditional before/after Copilot cycle updates.
 # Routing facts record the base branch of a confirmed merge conflict.
-DASHBOARD_STATE_VERSION = 31
+DASHBOARD_STATE_VERSION = 32
 DASHBOARD_STATE_COMPATIBLE_VERSIONS = (20, 21, 23)
 # backfill-state.json: round-robin cursor used by full dashboard refreshes.
 BACKFILL_STATE_VERSION = 3
@@ -1087,17 +1087,35 @@ def decode_dashboard_state(value: Mapping[str, Any]) -> DashboardState:
         and number > 0
         and number not in decoded_pr_numbers
     )
+    raw_clearances = value.get("draft_conflict_clearances", {})
+    if not isinstance(raw_clearances, dict):
+        print("warning: ignoring malformed draft conflict clearances", file=sys.stderr)
+        raw_clearances = {}
+    draft_conflict_clearances = {}
+    for number in draft_pr_numbers:
+        revisions = raw_clearances.get(str(number), {})
+        if not isinstance(revisions, dict) or any(
+            not isinstance(revision, str) or not revision
+            for revision in revisions.values()
+        ):
+            print(
+                f"warning: ignoring malformed draft conflict clearances for PR #{number}",
+                file=sys.stderr,
+            )
+        elif revisions:
+            draft_conflict_clearances[number] = revisions
     return DashboardState(
         initial_backfill_complete=(
             value.get(INITIAL_BACKFILL_COMPLETE_KEY) is True
         ),
         results=tuple(results),
         draft_pr_numbers=draft_pr_numbers,
+        draft_conflict_clearances=draft_conflict_clearances,
     )
 
 
 def encode_dashboard_state(state: DashboardState) -> dict[str, Any]:
-    return {
+    value = {
         "version": DASHBOARD_STATE_VERSION,
         INITIAL_BACKFILL_COMPLETE_KEY: state.initial_backfill_complete,
         "draft_pr_numbers": sorted(state.draft_pr_numbers),
@@ -1106,12 +1124,20 @@ def encode_dashboard_state(state: DashboardState) -> dict[str, Any]:
             for result in state.results
         },
     }
+    if state.draft_conflict_clearances:
+        value["draft_conflict_clearances"] = {
+            str(number): dict(revisions)
+            for number, revisions in state.draft_conflict_clearances.items()
+        }
+    return value
 
 
 def load_dashboard_state_cache() -> DashboardState | None:
     path = dashboard_state_path()
     if path.exists():
-        state = load_state_file(path, DASHBOARD_STATE_VERSION, compatible_versions=(27, 28, 29, 30))
+        state = load_state_file(
+            path, DASHBOARD_STATE_VERSION, compatible_versions=(27, 28, 29, 30, 31),
+        )
     else:
         state = load_state_file(
             path.with_name("dashboard-state.json"),

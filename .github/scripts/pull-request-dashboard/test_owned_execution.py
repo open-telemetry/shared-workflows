@@ -464,7 +464,7 @@ class OwnedExecutionTest(unittest.TestCase):
             with (
                 mock.patch.object(processor, "_initial_backfill_complete", return_value=True),
                 mock.patch.object(processor, "_update_dashboard") as update,
-                mock.patch.object(processor, "_deliver", return_value=(True, None, 0)) as delivery,
+                mock.patch.object(processor, "_deliver", return_value=(True, None, 0, False)) as delivery,
                 mock.patch.object(processor, "_publish", side_effect=[RuntimeError("publish failed"), None]),
             ):
                 failed = processor.process_repository("example", [item])
@@ -486,7 +486,7 @@ class OwnedExecutionTest(unittest.TestCase):
             with (
                 mock.patch.object(processor, "_initial_backfill_complete", side_effect=[False, False, False, True]),
                 mock.patch.object(processor, "_update_dashboard") as update,
-                mock.patch.object(processor, "_deliver", return_value=(True, None, 7)) as delivery,
+                mock.patch.object(processor, "_deliver", return_value=(True, None, 7, False)) as delivery,
                 mock.patch.object(processor, "_publish") as publish,
                 mock.patch.object(processor, "_complete_full_publish") as receipt,
             ):
@@ -567,7 +567,7 @@ class OwnedExecutionTest(unittest.TestCase):
             with (
                 mock.patch.object(processor, "_initial_backfill_complete", side_effect=[False, True]),
                 mock.patch.object(processor, "_update_dashboard", side_effect=RuntimeError("one PR failed")),
-                mock.patch.object(processor, "_deliver", return_value=(True, None, 7)),
+                mock.patch.object(processor, "_deliver", return_value=(True, None, 7, False)),
                 mock.patch.object(processor, "_publish") as publish,
                 mock.patch.object(processor, "_complete_full_publish") as receipt,
             ):

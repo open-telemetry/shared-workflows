@@ -5,7 +5,9 @@ from __future__ import annotations
 import sys
 import traceback
 import uuid
-from dataclasses import dataclass, replace
+from collections.abc import Mapping
+from dataclasses import dataclass, field, replace
+from types import MappingProxyType
 from typing import Any
 
 from classification_execution import (
@@ -29,6 +31,7 @@ from copilot_review import (
     refresh_copilot_review_cycle,
 )
 from dashboard_contracts import (
+    CONFLICT_CLEARED_REVISION,
     CopilotReviewCycle,
     CopilotReviewCycleUpdate,
     DashboardFacts,
@@ -139,10 +142,15 @@ class PullRequestEvaluationConfig:
 class PullRequestEvaluationInput:
     pr_number: int
     previous_result: StoredDashboardResult | None = None
+    draft_conflict_clearances: Mapping[str, str] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         if self.pr_number <= 0:
             raise ValueError("pull request number must be positive")
+        object.__setattr__(
+            self, "draft_conflict_clearances",
+            MappingProxyType(dict(self.draft_conflict_clearances)),
+        )
 
 
 def _compute_facts(
@@ -389,7 +397,7 @@ async def _classify_discussions(
     number: int,
     prepared: PreparedDiscussions,
     classifier_model: str,
-    previous_top_level_history: dict[str, dict[str, Any]],
+    previous_top_level_history: Mapping[str, Any],
     classification_service: ClassificationOperation,
     *,
     preserve_cache: bool,
@@ -450,7 +458,10 @@ async def evaluate_pull_request(
     previous_top_level_history = (
         previous_result.top_level_history
         if previous_result is not None
-        else {}
+        else {
+            feedback_id: {CONFLICT_CLEARED_REVISION: revision}
+            for feedback_id, revision in source.draft_conflict_clearances.items()
+        }
     )
     try:
         pr_source = fetch_pull_request_source(
@@ -501,6 +512,7 @@ async def evaluate_pull_request(
         prepared_discussions = prepare_discussions(
             discussion_input,
             top_level_feedback_cutoff=facts.dashboard_top_level_feedback_cutoff,
+            previous_history=previous_top_level_history,
         )
         if reviewer_handoff_active(facts):
             # Old discussions cannot block a break-glass handoff. Only newer
@@ -510,6 +522,7 @@ async def evaluate_pull_request(
                 discussion_input,
                 facts.handoff.since,
                 author,
+                previous_history=previous_top_level_history,
             )
             has_handoff_feedback = bool(
                 handoff_feedback.review_threads

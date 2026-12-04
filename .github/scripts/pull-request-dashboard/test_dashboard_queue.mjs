@@ -336,6 +336,60 @@ test("backfill continuation survives deployment and completes without consuming 
   assert.equal((await redeployed.itemStatus(next)).status, "queued");
 });
 
+test("status comment continuation yields to older work and preserves the backfill request", async () => {
+  const { queue, store } = fixture("maintenance");
+  const request = await queue.enqueue({ repository: "a", kind: "backfill" });
+  await queue.enqueue({ repository: "b", kind: "backfill" });
+  const dispatcher = await queue.requestDispatcher();
+  const worker = { generation: dispatcher.generation, workerId: "worker" };
+  await queue.activateDispatcher(worker);
+  const [first] = await queue.claimWave({ ...worker, limit: 1 });
+  assert.equal(first.statusCommentContinuation, false);
+  await queue.acknowledge({
+    ...first, ...worker, outcome: "continue", continueStatusComments: true, operationId: "first",
+  });
+
+  const redeployed = new DashboardQueue({ store, now: queue.now, lane: "maintenance" });
+  const [other, resumed] = await redeployed.claimWave({ ...worker, limit: 2 });
+  assert.equal(other.repository, "b");
+  assert.equal(resumed.repository, "a");
+  assert.equal(resumed.statusCommentContinuation, true);
+  assert.ok(resumed.claimGeneration > first.claimGeneration);
+  assert.equal((await redeployed.itemStatus(request)).status, "inflight");
+  await assert.rejects(redeployed.acknowledge({
+    ...first, ...worker, outcome: "success",
+  }), /stale or unauthorized/);
+  await redeployed.acknowledge({
+    ...resumed, ...worker, outcome: "success", operationId: "completed",
+  });
+  assert.equal((await redeployed.itemStatus(request)).status, "completed");
+});
+
+test("a fresh backfill supersedes a queued or in-flight status comment continuation", async () => {
+  for (const inflight of [false, true]) {
+    const { queue } = fixture("maintenance");
+    const item = { repository: "a", kind: "backfill", triggerEvent: "schedule" };
+    await queue.enqueue(item);
+    const { generation } = await queue.requestDispatcher();
+    const worker = { generation, workerId: "worker" };
+    await queue.activateDispatcher(worker);
+    const [first] = await queue.claimWave(worker);
+    await queue.acknowledge({
+      ...first, ...worker, outcome: "continue", continueStatusComments: true,
+    });
+    const current = inflight ? (await queue.claimWave(worker))[0] : null;
+    await queue.enqueue({ ...item, triggerEvent: "workflow_dispatch" });
+    if (current) {
+      await queue.acknowledge({
+        ...current, ...worker, outcome: "continue", continueStatusComments: true,
+      });
+    }
+    const [next] = await queue.claimWave(worker);
+    assert.equal(next.statusCommentContinuation, false);
+    assert.deepEqual(next.triggerEvents, ["schedule", "workflow_dispatch"]);
+  }
+});
+
 test("pausing recovery preserves legacy refresh records without dispatching", async () => {
   const { queue, store, advance } = fixture();
   await queue.enqueue({ repository: "example", prNumber: 1 });
