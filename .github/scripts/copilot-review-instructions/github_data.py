@@ -28,10 +28,14 @@ class BudgetExhausted(DataError):
     pass
 
 
+class DeadlineExhausted(BudgetExhausted):
+    pass
+
+
 def time_remaining(deadline):
     remaining = float("inf") if deadline is None else deadline - monotonic()
     if remaining <= 0:
-        raise BudgetExhausted("Collection time budget exhausted")
+        raise DeadlineExhausted("Collection time budget exhausted")
     return remaining
 
 
@@ -44,7 +48,7 @@ def run_command(args, *, binary=False, deadline=None, **kwargs):
         )
     except subprocess.TimeoutExpired as error:
         if timeout < COMMAND_TIMEOUT:
-            raise BudgetExhausted("Collection time budget exhausted") from error
+            raise DeadlineExhausted("Collection time budget exhausted") from error
         raise
 
 
