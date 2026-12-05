@@ -2,9 +2,9 @@
 
 ## Conformance staging pilot
 
-The `trask-instruction-audit-pilot` branch runs centrally against only `open-telemetry/semantic-conventions-conformance`. It publishes draft PRs from `opentelemetrybot`'s fork and requests Copilot review, with at most two open audit PRs and two active workers. The publisher uses the inherited `OPENTELEMETRYBOT_GITHUB_TOKEN` without an Actions environment. Production environment policies are unchanged.
+The `trask-instruction-audit-pilot` branch runs centrally against only `open-telemetry/semantic-conventions-conformance`. It publishes ready-for-review PRs from `opentelemetrybot`'s fork, with at most two open audit PRs. The default worker limit is further bounded by free PR slots. Copilot PR review is managed separately by the target repository's dashboard. The publisher uses the inherited `OPENTELEMETRYBOT_GITHUB_TOKEN` without an Actions environment. Production environment policies are unchanged.
 
-The pilot has no schedule. Start or resume it with:
+GitHub runs schedules only from the default branch. Start or resume the pilot manually with:
 
 ```shell
 gh workflow run instruction-audit.yml --repo open-telemetry/shared-workflows \

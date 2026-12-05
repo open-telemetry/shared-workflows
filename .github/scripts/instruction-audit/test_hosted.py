@@ -458,9 +458,7 @@ class RollingTest(unittest.TestCase):
 @patch.object(audit, "output")
 class PublicationTest(unittest.TestCase):
     def publish(self, result, *, before_publish=lambda: None):
-        with patch.object(hosted, "request_copilot_review") as review:
-            self.review = review
-            hosted.publish(REPO, result, before_publish=before_publish)
+        hosted.publish(REPO, result, before_publish=before_publish)
 
     @patch.object(audit, "api")
     def test_scan_resolves_closed_owned_pr_or_absence_but_holds_an_orphan(self, api, _output, _summary):
@@ -548,9 +546,9 @@ class PublicationTest(unittest.TestCase):
                 self.assertEqual(repo, REPO)
                 self.assertEqual(events[-4:], ["pending", "cap", "/git/refs", "/pulls"])
                 self.assertEqual(kwargs["body"]["head"], f"{hosted.BOT}:{hosted.fix_branch(result)}")
-                self.assertTrue(kwargs["body"]["draft"])
+                self.assertFalse(kwargs["body"]["draft"])
                 self.assertIn("d" * 40, kwargs["body"]["body"])
-                return {"draft": True, "html_url": "https://github.com/" + REPO + "/pull/1"}
+                return {"draft": False, "html_url": "https://github.com/" + REPO + "/pull/1"}
             self.assertEqual(repo, FORK)
             return {}
 
@@ -578,7 +576,6 @@ class PublicationTest(unittest.TestCase):
             if call.kwargs.get("method") == "POST" and call.args[1].startswith("/git/"):
                 self.assertEqual(call.args[0], FORK)
         output.assert_called_once_with("handled", "true")
-        self.review.assert_called_once_with(REPO, "https://github.com/" + REPO + "/pull/1", "d" * 40)
 
     @patch.object(hosted, "ensure_fork", return_value=FORK)
     @patch.object(hosted, "settings", return_value={"publish_audit_fixes": True, "max_open_audit_prs": 5})
@@ -642,7 +639,7 @@ class PublicationTest(unittest.TestCase):
         api.side_effect = [
             {"visibility": "public", "archived": False, "disabled": False, "default_branch": "main"},
             None, {"sha": "e" * 40}, {"sha": "d" * 40}, {},
-            {"draft": True, "html_url": f"https://github.com/{REPO}/pull/2"},
+            {"draft": False, "html_url": f"https://github.com/{REPO}/pull/2"},
         ]
         self.publish(second)
         second_head = api.call_args.kwargs["body"]["head"]

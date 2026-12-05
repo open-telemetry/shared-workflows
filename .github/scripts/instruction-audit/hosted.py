@@ -13,7 +13,7 @@ import audit
 CENTRAL = "open-telemetry/shared-workflows"
 BOT = "opentelemetrybot"
 CONFIG = Path(__file__).with_name("repositories.json")
-STATE_VERSION = 7
+STATE_VERSION = 6
 MAX_WORKERS = 10
 DEFAULT_SETTINGS = {"publish_audit_fixes": False, "max_open_audit_prs": 5, "max_audit_workers": 5}
 TICKET = re.compile(r"[0-9a-f]{32}")
@@ -262,14 +262,6 @@ def create_fix_commits(fork, result):
     return head, None
 
 
-def request_copilot_review(repo, url, commit):
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "copilot-review-instructions"))
-    from github_data import GitHub
-    from publish_instructions import request_review
-
-    request_review(GitHub(max_rate_wait=10, max_requests=30), repo, int(url.rsplit("/", 1)[1]), commit)
-
-
 def publication_marker(branch):
     return f"<!-- shared-workflows:instruction-audit {branch}"
 
@@ -334,10 +326,9 @@ def publish(repo, result, *, before_publish):
     pull = audit.api(repo, "/pulls", method="POST", body={
         "title": f"Instruction audit: {result['title']}",
         "body": body, "base": result["base"],
-        "head": f"{BOT}:{branch}", "draft": True, "maintainer_can_modify": False,
+        "head": f"{BOT}:{branch}", "draft": False, "maintainer_can_modify": False,
     })
-    if pull["draft"] is not True:
-        raise ValueError("GitHub did not confirm a draft audit PR")
-    request_copilot_review(repo, pull["html_url"], commit_sha)
+    if pull["draft"] is not False:
+        raise ValueError("GitHub did not confirm a ready-for-review audit PR")
     audit.output("handled", "true")
     audit.summary("Audit PR: " + pull["html_url"])
