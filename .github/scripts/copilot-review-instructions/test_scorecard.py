@@ -406,6 +406,66 @@ class CollectionTests(unittest.TestCase):
         self.assertEqual(pull["threads"][0]["hunk"], '+    var url = "hTtP://omitted:password@" + server.getHost();')
         check_record("pull.json", SharedData.text_record(pull), pull)
 
+    def test_capture_redacts_root_and_reply_bodies_across_comment_pages(self):
+        merged = "2026-10-02T00:00:00Z"
+        opened = "2026-10-01T00:00:00Z"
+        cases = (
+            ("Try [this URL](hTtPs://fixture:made-up@example.test/path?q=1#part).",
+             "Try [this URL](hTtPs://omitted:password@example.test/path?q=1#part)."),
+            ("Already https://REDACTED:REDACTED@example.test/path.",
+             "Already https://redacted:password@example.test/path."),
+            ("Keep `https://user:password@example.test` and https://example.test/path unchanged.",
+             "Keep `https://user:password@example.test` and https://example.test/path unchanged."),
+            ("Ordinary review text.\nCheck the inclusive boundary.", "Ordinary review text.\nCheck the inclusive boundary."),
+        )
+        for body, expected in cases:
+            with self.subTest(body=body):
+                root = {
+                    "id": "root", "url": "https://example.test/review", "createdAt": opened,
+                    "publishedAt": opened, "replyTo": None, "author": None, "body": body,
+                    "path": "ExampleTest.java", "diffHunk": "+    return value;",
+                    "originalCommit": None, "pullRequestReview": None,
+                }
+                reply = dict(root, id="reply", url="https://example.test/reply", replyTo={"id": "root"})
+                later = dict(reply, id="later", url="https://example.test/later")
+                node = {
+                    "number": 1, "mergedAt": merged, "headRefOid": "head", "mergeCommit": None,
+                    "reviewThreads": connection([{
+                        "id": "t1", "comments": connection([root, reply], "continue"),
+                    }]),
+                }
+                github = GitHub()
+                repo = REPOS[0]
+                with patch.object(github, "query", return_value={"node": {"comments": connection([later])}}):
+                    pull = github._pull(repo, *repo.split("/"), node)
+                thread = pull["threads"][0]
+                self.assertEqual(thread["body"], expected)
+                self.assertEqual([reply["body"] for reply in thread["replies"]], [expected, expected])
+                check_record("pull.json", SharedData.text_record(pull), pull)
+
+    def test_capture_keeps_publication_closed_for_unhandled_root_and_reply_bodies(self):
+        merged = "2026-10-02T00:00:00Z"
+        opened = "2026-10-01T00:00:00Z"
+        for location in ("root", "reply"):
+            for body in ("https://fixture:made-up@extra@example.test", "Authorization: Bearer " + "A" * 40):
+                with self.subTest(location=location, body=body):
+                    root = {
+                        "id": "root", "url": "https://example.test/review", "createdAt": opened,
+                        "publishedAt": opened, "replyTo": None, "author": None, "body": "Ordinary review.",
+                        "path": "ExampleTest.java", "diffHunk": "+    return value;",
+                        "originalCommit": None, "pullRequestReview": None,
+                    }
+                    reply = dict(root, id="reply", url="https://example.test/reply", replyTo={"id": "root"})
+                    (root if location == "root" else reply)["body"] = body
+                    node = {
+                        "number": 1, "mergedAt": merged, "headRefOid": "head", "mergeCommit": None,
+                        "reviewThreads": connection([{"id": "t1", "comments": connection([root, reply])}]),
+                    }
+                    repo = REPOS[0]
+                    pull = GitHub()._pull(repo, *repo.split("/"), node)
+                    with self.assertRaises(RecordRejected):
+                        check_record("pull.json", SharedData.text_record(pull), pull)
+
     def test_merge_timing_uses_final_ready_event_before_merge_across_pages(self):
         created, earlier, merged, after = (f"2026-10-01T{hour:02}:00:00Z" for hour in (1, 2, 3, 4))
 
