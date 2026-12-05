@@ -2,8 +2,18 @@ name: Collect evidence for Copilot review instructions
 
 on:
   schedule:
-    - cron: "43 5 * * *"
+    - cron: "43 * * * *"
   workflow_dispatch:
+    inputs:
+      max_assessments:
+        description: Optional limit on new PR assessment attempts (blank uses the time budget).
+        type: string
+      max_evidence:
+        description: Optional limit on new evidence preparation attempts.
+        type: string
+      max_model_requests:
+        description: Optional limit on Copilot requests, including retries.
+        type: string
 
 permissions: {}
 
@@ -38,14 +48,22 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           COPILOT_GITHUB_TOKEN: ${{ github.token }}
+          MAX_ASSESSMENTS: ${{ inputs.max_assessments }}
+          MAX_EVIDENCE: ${{ inputs.max_evidence }}
+          MAX_MODEL_REQUESTS: ${{ inputs.max_model_requests }}
         run: |
           set -euo pipefail
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          limits=()
+          if [[ -n "$MAX_ASSESSMENTS" ]]; then limits+=(--max-assessments "$MAX_ASSESSMENTS"); fi
+          if [[ -n "$MAX_EVIDENCE" ]]; then limits+=(--max-evidence "$MAX_EVIDENCE"); fi
+          if [[ -n "$MAX_MODEL_REQUESTS" ]]; then limits+=(--max-model-requests "$MAX_MODEL_REQUESTS"); fi
           status=0
           python -u .github/scripts/copilot-review-instructions/collect_hosted.py collect \
             --work "$RUNNER_TEMP/copilot-review-instructions-work" \
             --artifact "$RUNNER_TEMP/copilot-review-instructions-snapshot" \
+            "${limits[@]}" \
             > "$RUNNER_TEMP/copilot-review-instructions-summary.json" || status=$?
           if [[ -s "$RUNNER_TEMP/copilot-review-instructions-summary.json" ]]; then
             {
