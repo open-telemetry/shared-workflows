@@ -326,7 +326,7 @@ def publish(repo, result, *, before_publish):
     pull = audit.api(repo, "/pulls", method="POST", body={
         "title": f"Instruction audit: {result['title']}",
         "body": body, "base": result["base"],
-        "head": f"{BOT}:{branch}", "draft": False, "maintainer_can_modify": False,
+        "head": f"{BOT}:{branch}", "draft": False, "maintainer_can_modify": True,
     })
     if pull["draft"] is not False:
         raise ValueError("GitHub did not confirm a ready-for-review audit PR")

@@ -15,7 +15,7 @@ Continuations stay on the pilot branch. At the PR cap, work pauses; dispatch aga
 
 ## Production configuration
 
-The audit runs from `open-telemetry/shared-workflows`. It checks a public OpenTelemetry repository against its own Copilot instructions. With publication enabled, it can open ready-for-review fixes from `opentelemetrybot`'s fork. Target repositories do not install a workflow or grant the bot write access.
+The audit runs from `open-telemetry/shared-workflows`. It checks a public OpenTelemetry repository against its own Copilot instructions. With publication enabled, it can open ready-for-review fixes from `opentelemetrybot`'s fork with maintainer edits enabled. Target repositories do not install a workflow or grant the bot write access.
 
 Audit enrollment is independent of the review-evidence collector and instruction generator. Configure [the audit's own `repositories.json`](../.github/scripts/instruction-audit/repositories.json):
 

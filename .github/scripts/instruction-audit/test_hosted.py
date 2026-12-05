@@ -547,6 +547,7 @@ class PublicationTest(unittest.TestCase):
                 self.assertEqual(events[-4:], ["pending", "cap", "/git/refs", "/pulls"])
                 self.assertEqual(kwargs["body"]["head"], f"{hosted.BOT}:{hosted.fix_branch(result)}")
                 self.assertFalse(kwargs["body"]["draft"])
+                self.assertTrue(kwargs["body"]["maintainer_can_modify"])
                 self.assertIn("d" * 40, kwargs["body"]["body"])
                 return {"draft": False, "html_url": "https://github.com/" + REPO + "/pull/1"}
             self.assertEqual(repo, FORK)
