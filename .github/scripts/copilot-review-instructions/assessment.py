@@ -129,6 +129,7 @@ def needs_classification_batches(pull):
 def parse_classifications(threads, rows, *, allow_duplicates):
     if not isinstance(rows, list) or len(rows) != len(threads):
         raise ClassificationThreadMismatch("Classifier must return one assessment per thread")
+    thread_ids = {thread["id"] for thread in threads}
     originals, result = {}, []
     for thread, row in zip(threads, rows):
         if not isinstance(row, dict) or row.get("id") != thread["id"]:
@@ -141,6 +142,9 @@ def parse_classifications(threads, rows, *, allow_duplicates):
         if kind == "duplicate":
             if not allow_duplicates:
                 raise AssessmentError("Only the PR-wide pass may link duplicates on a split PR")
+            original = row.get("original")
+            if not isinstance(original, str) or original not in thread_ids:
+                raise ClassificationThreadMismatch("Classifier returned an unexpected original finding")
             item = duplicate(thread, row, originals)
         elif kind == "other":
             item["status"] = kind

@@ -753,6 +753,20 @@ class AssessmentTests(unittest.TestCase):
             classify(model, {"threads": [thread]})
         self.assertEqual(model.ask.call_count, 2)
 
+    def test_unsplit_classification_retries_an_unknown_duplicate_target(self):
+        threads = [
+            {"id": ident, "url": f"url-{ident}", "path": "a.py", "opened": f"2026-10-01T0{i}:00:00Z",
+             "body": "Add a test."}
+            for i, ident in enumerate(("a", "b"))
+        ]
+        original = {"id": "a", "kind": "test coverage gap", "reason": "Missing test."}
+        duplicate = {"id": "b", "kind": "duplicate", "original": "a", "reason": "Same missing test."}
+        invalid = [original, dict(duplicate, original="unknown")]
+        model = Mock()
+        model.ask.side_effect = [invalid, [original, duplicate]]
+        self.assertEqual(classify(model, {"threads": threads})[1]["original_url"], "url-a")
+        self.assertEqual([call.args[0] for call in model.ask.call_args_list], [CLASSIFY, CLASSIFY])
+
     def test_large_classification_splits_short_threads_by_count(self):
         threads = [
             {"id": str(n), "url": f"url-{n}", "path": "a.py", "opened": "2026-10-01T00:00:00Z", "body": "Thanks."}
