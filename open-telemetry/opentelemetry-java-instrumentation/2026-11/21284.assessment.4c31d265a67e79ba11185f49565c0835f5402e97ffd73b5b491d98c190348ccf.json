@@ -1,0 +1,124 @@
+{
+  "assessment_version": "b125ab435e1a3ad3546cdfb38f9d035a482f782453edb36fea88c1f02c5bb226",
+  "evidence_digest": "d2a41ec9b836aeca492ca077f255d388aecc9e936c015712d74fdfad70081498",
+  "input_digest": "4c31d265a67e79ba11185f49565c0835f5402e97ffd73b5b491d98c190348ccf",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a22bf16d75e639c02acff675027a13f1bef366ef/instrumentation/jmx-metrics/library/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/947f80a5e095024927166abe82f7dfbe817868d7/instrumentation/jmx-metrics/library/build.gradle.kts"
+      ],
+      "id": "PRRT_kwDODJKVX862H1iK",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9a00647df2c53ef83ff482b134d5cfd916b1d548/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/weblogic_unstable.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/947f80a5e095024927166abe82f7dfbe817868d7/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/weblogic_unstable.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9a00647df2c53ef83ff482b134d5cfd916b1d548/instrumentation/jmx-metrics/library/weblogic.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/947f80a5e095024927166abe82f7dfbe817868d7/instrumentation/jmx-metrics/library/weblogic.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9a00647df2c53ef83ff482b134d5cfd916b1d548/instrumentation/jmx-metrics/model/weblogic.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/947f80a5e095024927166abe82f7dfbe817868d7/instrumentation/jmx-metrics/model/weblogic.yaml"
+      ],
+      "id": "PRRT_kwDODJKVX862IMzh",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/40eda1a485f4cec7c51cb750b3a36306ec1d43e6/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/weblogic_unstable.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/947f80a5e095024927166abe82f7dfbe817868d7/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/weblogic_unstable.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/c9827e2c63711890880e07562abd8af4f4763f0c"
+      ],
+      "id": "PRRT_kwDODJKVX862j7Tr",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9827e2c63711890880e07562abd8af4f4763f0c/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/containers/WeblogicTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/947f80a5e095024927166abe82f7dfbe817868d7/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/containers/WeblogicTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/8cc5f9c1cb563f454245b812f2283d76d2ab513a"
+      ],
+      "id": "PRRT_kwDODJKVX862p5EX",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/771f5dd8ffdff8e1069d60129a344824ee7beddd/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/weblogic_unstable.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/947f80a5e095024927166abe82f7dfbe817868d7/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/weblogic_unstable.yaml"
+      ],
+      "id": "PRRT_kwDODJKVX863GAdX",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/771f5dd8ffdff8e1069d60129a344824ee7beddd/instrumentation/jmx-metrics/testing-apps/weblogic-testing-app/src/main/java/io/opentelemetry/instrumentation/jmx/weblogictest/WeblogicTestApplication.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/947f80a5e095024927166abe82f7dfbe817868d7/instrumentation/jmx-metrics/testing-apps/weblogic-testing-app/src/main/java/io/opentelemetry/instrumentation/jmx/weblogictest/WeblogicTestApplication.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/d578188e3ad7fcbb2242f784e06e81522a6abb2b"
+      ],
+      "id": "PRRT_kwDODJKVX863GMp4",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX868cAGf",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX863GMp4",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d96c672cf52fdee3c402426628893edda0e9f21e/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/weblogic_unstable.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/947f80a5e095024927166abe82f7dfbe817868d7/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/weblogic_unstable.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d96c672cf52fdee3c402426628893edda0e9f21e/instrumentation/jmx-metrics/model/weblogic.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/947f80a5e095024927166abe82f7dfbe817868d7/instrumentation/jmx-metrics/model/weblogic.yaml"
+      ],
+      "id": "PRRT_kwDODJKVX868dPzU",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d96c672cf52fdee3c402426628893edda0e9f21e/instrumentation/jmx-metrics/library/src/test/resources/weblogic/start-wls-test.sh",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/947f80a5e095024927166abe82f7dfbe817868d7/instrumentation/jmx-metrics/library/src/test/resources/weblogic/start-wls-test.sh"
+      ],
+      "id": "PRRT_kwDODJKVX868_1S3",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d96c672cf52fdee3c402426628893edda0e9f21e/instrumentation/jmx-metrics/testing-apps/weblogic-testing-app/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/947f80a5e095024927166abe82f7dfbe817868d7/instrumentation/jmx-metrics/testing-apps/weblogic-testing-app/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/eb18355a411e3613ef55bea8feba57d043463570"
+      ],
+      "id": "PRRT_kwDODJKVX868_1S7",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

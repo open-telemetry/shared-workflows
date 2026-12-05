@@ -1,0 +1,46 @@
+{
+  "head": "18dc7453067c28a1138c5a1de7860a68978f3f6d",
+  "merge": "959b75436ecf4f8a50f4b3f6cd073aa0b53bddee",
+  "merged": "2026-12-02T00:56:11Z",
+  "missing_roots": 0,
+  "number": 21745,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot delete this file",
+      "created": "2026-12-01T20:23:39Z",
+      "hunk": "",
+      "id": "PRRT_kwDODJKVX86-Rla_",
+      "opened": "2026-12-01T20:23:39Z",
+      "path": "instrumentation/jedis/jedis-4.0/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/JedisAdviceScopeTest.java",
+      "replies": [
+        {
+          "at": "2026-12-01T20:33:02Z",
+          "body": "Removed in 18dc7453.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21745#discussion_r4760577239"
+        }
+      ],
+      "reviewed": "36bb9138d045828a5e4a40c3a779c7e7c36fed06",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21745#discussion_r4760452566"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The `JedisAdviceScopeTest` described in the PR is missing from this patch, and the existing Jedis 4 tests do not exercise a socket whose `getRemoteSocketAddress()` throws. That leaves both the early scope restoration and the new `finally` completion path unprotected against regression. Please add the same-package regression test under `src/unitTests/java`, asserting that the caller context is restored and exactly one span completes when socket metadata capture fails.",
+      "created": "2026-12-01T20:38:06Z",
+      "hunk": "@@ -101,13 +101,17 @@ public static AdviceScope start(JedisRequest request) {\n     }\n \n     public void end(@Nullable Socket socket, @Nullable Throwable throwable) {\n-      // sendCommand may connect after start(), so capture the socket after the command is sent.\n-      request.setSocket(socket);\n-      if (scope == null || context == null) {\n-        return;\n+      if (scope != null) {\n+        scope.close();\n+      }\n+      try {\n+        // sendCommand may connect after start(), so capture the socket after the command is sent.\n+        request.setSocket(socket);\n+      } finally {\n+        if (context != null) {\n+          JedisRequestContext.endIfNotAttached(instrumenter(), context, request, throwable);",
+      "id": "PRRT_kwDODJKVX86-SBD-",
+      "opened": "2026-12-01T20:38:06Z",
+      "path": "instrumentation/jedis/jedis-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/JedisConnectionInstrumentation.java",
+      "replies": [],
+      "reviewed": "18dc7453067c28a1138c5a1de7860a68978f3f6d",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21745#discussion_r4760645274"
+    }
+  ]
+}

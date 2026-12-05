@@ -1,0 +1,46 @@
+{
+  "head": "65c5f9881d12a2e1ffb04e4856b5289656715d15",
+  "merge": "75515906a6e1e3c1d98a3e0b1cc451d4a21f4be6",
+  "merged": "2026-11-28T21:09:56Z",
+  "missing_roots": 0,
+  "number": 21584,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "In a mixed Spring parent/child-loader setup, `MethodHandles.lookup().findStatic(...)` can constrain the child filter's `RequestPath` to the parent's version. Loading the child's own `RequestPath` afterward then throws `LinkageError` and can break application startup. Use `MethodHandles.publicLookup()` to retain exact lookup without imposing the filter loader's constraints.",
+      "created": "2026-11-28T15:32:28Z",
+      "hunk": "@@ -194,12 +194,17 @@ private static MethodHandle parseAndCacheMh() {\n     try {\n       Class<?> pathUtilsClass =\n           Class.forName(\"org.springframework.web.util.ServletRequestPathUtils\");\n-      // Resolve the method's actual return type through its declaring class. With mixed Spring\n-      // versions in parent and child class loaders, independently loading RequestPath can select\n-      // a different class. A findStatic lookup with that type can establish conflicting loader\n-      // constraints and cause a later application startup to fail.\n+      // Mixed Spring versions can expose different signature types through the helper's loader.\n+      ClassLoader classLoader = pathUtilsClass.getClassLoader();\n+      Class<?> requestPathClass =\n+          Class.forName(\"org.springframework.http.server.RequestPath\", false, classLoader);\n+      Class<?> servletRequestClass =\n+          Class.forName(\"javax.servlet.http.HttpServletRequest\", false, classLoader);\n       return MethodHandles.lookup()",
+      "id": "PRRT_kwDODJKVX869FYH4",
+      "opened": "2026-11-28T15:32:28Z",
+      "path": "instrumentation/spring/spring-webmvc/spring-webmvc-3.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/webmvc/v3_1/OpenTelemetryHandlerMappingFilter.java",
+      "replies": [],
+      "reviewed": "9908a4d5700d4ee427cbebfe4a1f23865cd6064a",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21584#discussion_r4727681616"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Revert this PR's changes in exactly the three files below. Restore the code from the PR's merge base, not from the current tip of main. Leave all other PR changes intact.\n\n- `instrumentation/spring/spring-kafka-2.7/testing/src/main/java/io/opentelemetry/testing/AbstractSpringKafkaTest.java`: undo this PR's change to the test's `Class.forName` call.\n- `instrumentation/spring/spring-webflux/spring-webflux-5.3/testing/src/main/java/io/opentelemetry/instrumentation/spring/webflux/client/AbstractSpringWebfluxClientInstrumentationTest.java`: undo this PR's changes to both test `Class.forName` calls.\n- `instrumentation/spring/spring-webmvc/spring-webmvc-3.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/webmvc/v3_1/OpenTelemetryHandlerMappingFilter.java`: restore `getMethod` plus `unreflect` and its comment in `parseAndCacheMh()`. This preserves the mixed-loader workaround from #20914.\n\nVerify that none of these three paths remains in the PR diff and that all other changes are unchanged. Run focused tests for the affected modules if feasible.\n\nUpdate this PR directly at `open-telemetry/opentelemetry-java-instrumentation:otelbot/instruction-audit-46159092397`, without renaming or creating a replacement branch or requesting another PR. If GitHub creates a follow-up branch, keep the platform-assigned branch.",
+      "created": "2026-11-28T20:20:11Z",
+      "hunk": "@@ -194,12 +194,17 @@ private static MethodHandle parseAndCacheMh() {\n     try {\n       Class<?> pathUtilsClass =\n           Class.forName(\"org.springframework.web.util.ServletRequestPathUtils\");\n-      // Resolve the method's actual return type through its declaring class. With mixed Spring\n-      // versions in parent and child class loaders, independently loading RequestPath can select\n-      // a different class. A findStatic lookup with that type can establish conflicting loader\n-      // constraints and cause a later application startup to fail.\n+      // Mixed Spring versions can expose different signature types through the helper's loader.\n+      ClassLoader classLoader = pathUtilsClass.getClassLoader();\n+      Class<?> requestPathClass =\n+          Class.forName(\"org.springframework.http.server.RequestPath\", false, classLoader);\n+      Class<?> servletRequestClass =\n+          Class.forName(\"javax.servlet.http.HttpServletRequest\", false, classLoader);\n       return MethodHandles.lookup()",
+      "id": "PRRT_kwDODJKVX869HsxT",
+      "opened": "2026-11-28T20:20:11Z",
+      "path": "instrumentation/spring/spring-webmvc/spring-webmvc-3.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/webmvc/v3_1/OpenTelemetryHandlerMappingFilter.java",
+      "replies": [
+        {
+          "at": "2026-11-28T20:28:34Z",
+          "body": "Restored the three requested files from merge base `9b8fd0c6`; focused tests pass. Commit: `3980eff3`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21584#discussion_r4728686816"
+        }
+      ],
+      "reviewed": "9908a4d5700d4ee427cbebfe4a1f23865cd6064a",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21584#discussion_r4728660455"
+    }
+  ]
+}

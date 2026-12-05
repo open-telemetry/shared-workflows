@@ -1,0 +1,52 @@
+{
+  "head": "a83c72afa309c0a9c372c2418a16f4a1973e9d35",
+  "merge": "5537c907d52ddfeaf023e46199e32dcb1d214972",
+  "merged": "2026-12-04T02:01:27Z",
+  "missing_roots": 0,
+  "number": 777,
+  "repo": "open-telemetry/semantic-conventions-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Removing this shared paragraph drops the lifetime and automatic-retry recommendations for `gen_ai.retrieval`, `gen_ai.execute_tool`, `gen_ai.invoke_agent.internal`, and `gen_ai.plan.internal`, which receive no equivalent notes. That changes the requirements rather than only relocating them. Retain the shared guidance, as suggested below, or migrate it to all affected span notes before deleting it.",
+      "created": "2026-12-02T00:18:49Z",
+      "hunk": "@@ -26,15 +26,6 @@ linkTitle: Spans\n \n ## Spans\n \n-GenAI spans represent logical operations as observed by the caller.\n-They SHOULD cover the duration of the operation, starting when it is\n-initiated and ending when the response is fully received or the operation\n-is terminated due to an error or cancellation.\n-\n-If a transient issue happened and the request was retried automatically, the\n-corresponding span SHOULD cover the duration of the logical operation with all\n-retries.\n-\n ### Inference",
+      "id": "PRRT_kwDOSUeMrM6-XQYy",
+      "opened": "2026-12-02T00:18:49Z",
+      "path": "docs/gen-ai/gen-ai-spans.md",
+      "replies": [
+        {
+          "at": "2026-12-02T00:41:14Z",
+          "body": "Added the note to `gen_ai.retrieval`, `gen_ai.execute_tool`, `gen_ai.invoke_agent.internal`, and `gen_ai.plan.internal`. Realtime and user speech spans define their own boundaries, and `gen_ai.retrieval.client` is deprecated.\n",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/777#discussion_r4763127843"
+        }
+      ],
+      "reviewed": "4acc9077410ecbdb677f6650315ad394867e1592",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/777#discussion_r4762938883"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "DylanRussell"
+      },
+      "body": "I wonder if we need to define this explicitly ? I feel like an agent skill is well defined already and we don't need to explicitly redefine it..",
+      "created": "2026-12-03T17:01:59Z",
+      "hunk": "@@ -1204,6 +1245,10 @@ span_refinements:\n \n         The skill name SHOULD NOT be appended by itself.\n     note: |\n+      An [Agent Skill](https://agentskills.io) is a folder holding a `SKILL.md` file -\n+      metadata (`name`, `description`) plus instructions - and, optionally, bundled\n+      `references/`, `assets/`, and `scripts/`.",
+      "id": "PRRT_kwDOSUeMrM6_R2EB",
+      "opened": "2026-12-03T17:01:58Z",
+      "path": "model/gen-ai/spans.yaml",
+      "replies": [
+        {
+          "at": "2026-12-03T17:42:24Z",
+          "body": "good point, addressed in https://github.com/open-telemetry/semantic-conventions-genai/pull/777/commits/16a87967e26eccce4f1e69d213dedd010efef3a9",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/777#discussion_r4788884639"
+        }
+      ],
+      "reviewed": "93c27ea11091034d60faba35c726b68094a41320",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/777#discussion_r4788315128"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "head": "ea1b6d17114a5f52e2f8f197f0252d15153700a7",
+  "merge": "eeea22b4e9fbd896f71642eddddb92694f218eb2",
+  "merged": "2026-11-30T22:47:58Z",
+  "missing_roots": 0,
+  "number": 21679,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Simplify the exact-value attribute assertions in this PR. In AbstractSqsTracingTest.java, replace the `satisfies(stringArrayKey(\"messaging.header.Test-Message-Header\"), val -> val.containsExactly(\"test\"))` assertions with `equalTo(stringArrayKey(\"messaging.header.Test-Message-Header\"), singletonList(\"test\"))`. Inspect the rest of this PR diff for equivalent exact-list assertions and use `equalTo` where it preserves the same expected values, ordering, and cardinality. Leave predicates that check something other than exact equality and assertions already using `equalTo` alone. Remove any imports made unused, keep the change test-only, and run the relevant focused validation if feasible.\n\nUpdate this PR directly on open-telemetry/opentelemetry-java-instrumentation branch `otelbot/instruction-audit-6d981e98a5c95f7030bf172cb0bd2bf7fec25add-f98b1bb9d38dc393df1b79e687938775d88b43860005fe1270479989cda63e5e`. Do not create a follow-up PR as a workaround. Keep any branch GitHub Copilot assigns to the coding attempt; do not rename or replace it.",
+      "created": "2026-11-30T21:46:47Z",
+      "hunk": "@@ -226,7 +226,9 @@ private void assertPublishSpan(SpanDataAssert span, boolean captureHeaders) {\n \n     if (captureHeaders) {\n       attributes.add(\n-          satisfies(headerAttributeKey(\"Test-Message-Header\"), val -> val.containsExactly(\"test\")));\n+          satisfies(\n+              stringArrayKey(\"messaging.header.Test-Message-Header\"),\n+              val -> val.containsExactly(\"test\")));",
+      "id": "PRRT_kwDODJKVX869v_De",
+      "opened": "2026-11-30T21:46:47Z",
+      "path": "instrumentation/aws-sdk/aws-sdk-1.11/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/AbstractSqsTracingTest.java",
+      "replies": [
+        {
+          "at": "2026-11-30T21:53:13Z",
+          "body": "Addressed in ea1b6d17. Focused AWS SDK v1 and v2 SQS tests and Spotless checks passed.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21679#discussion_r4746023001"
+        }
+      ],
+      "reviewed": "2a99f02e85df9f425c220fdfc4258f3b5dbb75da",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21679#discussion_r4745953601"
+    }
+  ]
+}

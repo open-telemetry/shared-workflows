@@ -1,0 +1,31 @@
+{
+  "head": "9db4e06c2f297bd9a4253e0271c0c3c6beedfaa2",
+  "merge": "d1ac29cdd253d730b39211088456342a6bc33a72",
+  "merged": "2026-12-02T08:06:25Z",
+  "missing_roots": 0,
+  "number": 21781,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this existing draft PR directly on its `open-telemetry/opentelemetry-java-instrumentation` head branch `copilot/main-7beef069-af8a-4762-a985-d7663b2cf8ff`. Do not create a follow-up PR as a workaround. Keep the existing branch and any branch GitHub assigns you; do not rename a branch or create a replacement branch. Preserve draft status.\n\nKeep `testing` the default for registered `InstrumentationExtension` fields and vals in Java, Kotlin, and Scala. When another fixture in scope, including an inherited fixture, already uses `testing`, name the registration `extension` instead of shadowing or qualifying a fixture reference. Use role-specific names if multiple instrumentation extensions need distinct names. Clarify this in the existing naming bullet in `.github/instructions/java-tests.instructions.md` without changing the lifecycle rules.\n\nApply the collision rule in the current diff: restore `extension` in both Jetty 9 HTTP client tests (agent and library) and restore the library's plain `testing.getOpenTelemetry()` accesses in place of `super.testing`; use `extension` and unqualified `extension.openTelemetry` in both Ktor HTTP client library tests (2.0 and 3.0), not `testingExtension` or `Companion.testing`; restore the companion fixture import and `@RegisterExtension val extension = testing` in the Scala fork/join `ExecutorInstrumentationTest` so its base constructor and registration still use the same fixture without `ExecutorInstrumentationTest.testing` at the call sites. Keep the existing `extension` names in the Scala HTTP collision cases. Preserve the non-conflicting renames, the registered instances, annotations, types, visibility, and test lifecycle. Keep the update scoped to these naming changes. Run narrow Spotless apply and relevant targeted tests where feasible.",
+      "created": "2026-12-01T19:44:54Z",
+      "hunk": "@@ -183,6 +183,9 @@ The remaining sections apply to test code and shared testing modules.\n   an extension instance between concurrently running outermost classes or use it for per-test\n   cleanup across concurrent tests.\n \n+- Name the `@RegisterExtension` field or val for `InstrumentationExtension` `testing` by default",
+      "id": "PRRT_kwDODJKVX86-QZhZ",
+      "opened": "2026-12-01T19:44:53Z",
+      "path": ".github/instructions/java-tests.instructions.md",
+      "replies": [
+        {
+          "at": "2026-12-01T19:55:46Z",
+          "body": "Updated and committed as requested in `Restore extension names for fixture collisions`; the targeted module tests and scoped Spotless apply all passed.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21781#discussion_r4760086824"
+        }
+      ],
+      "reviewed": "a315a041e7368fc00bf66b1fe0686b61bf99ef24",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21781#discussion_r4759935036"
+    }
+  ]
+}

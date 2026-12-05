@@ -1,0 +1,40 @@
+{
+  "head": "613030aa5ec5acc2d7fd224a2bd512f1719848d8",
+  "merge": "e9e9a9d50fbe153af68bdb53c201e7ea1b8f3484",
+  "merged": "2026-12-02T05:38:13Z",
+  "missing_roots": 0,
+  "number": 21818,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "```suggestion\n```",
+      "created": "2026-12-02T05:16:01Z",
+      "hunk": "@@ -98,7 +98,8 @@ user-facing instrumentation configuration.\n   return defaultValue;\n   ```\n \n-- Keep a code comment identifying the deprecated read.\n+- Identify the deprecated setting and its replacement in an adjacent comment if the surrounding\n+  code, including any nearby warning, does not already make both clear.\n ",
+      "id": "PRRT_kwDODJKVX86-cLKE",
+      "opened": "2026-12-02T05:16:01Z",
+      "path": ".github/instructions/configuration.instructions.md",
+      "replies": [],
+      "reviewed": "0771d0daa612e35254c9553014f7099fa5b3a3e0",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21818#discussion_r4765071868"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The description promises to require adjacent comments when nearby code and warnings leave the deprecated setting or its replacement unclear, but this deletion removes the requirement entirely. Replace the blanket rule with that conditional requirement so ambiguous deprecated reads remain covered.",
+      "created": "2026-12-02T05:18:36Z",
+      "hunk": "@@ -98,8 +98,6 @@ user-facing instrumentation configuration.\n   return defaultValue;\n   ```\n \n-- Keep a code comment identifying the deprecated read.\n-\n - Instrumentation enablement aliases are different: enablement resolves an ordered list of equivalent",
+      "id": "PRRT_kwDODJKVX86-cN9X",
+      "opened": "2026-12-02T05:18:36Z",
+      "path": ".github/instructions/configuration.instructions.md",
+      "replies": [],
+      "reviewed": "613030aa5ec5acc2d7fd224a2bd512f1719848d8",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21818#discussion_r4765090910"
+    }
+  ]
+}

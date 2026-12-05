@@ -1,0 +1,67 @@
+{
+  "head": "a2ccb0e134da48cb1d4c0261f877da5aa23ba540",
+  "merge": "618dd689ac2030dfeaf7f640daa14359ff7637fd",
+  "merged": "2026-12-03T10:25:48Z",
+  "missing_roots": 0,
+  "number": 21571,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Reading the required property with `get()` during task configuration makes ordinary task discovery such as `./gradlew tasks --all` fail when `loadBenchmarkAgentDir` is unset: task discovery realizes this opt-in task even though it will not execute it. Keep the required-property check scoped to benchmark execution so the standalone build remains usable without manual benchmark inputs.",
+      "created": "2026-11-28T04:17:10Z",
+      "hunk": "@@ -52,6 +52,19 @@ tasks {\n   }\n }\n \n+tasks.register<Test>(\"agentLoadBenchmark\") {\n+  description = \"Measures Petclinic load with no agent, the latest release, and the dispatched revision.\"\n+  group = \"verification\"\n+  dependsOn(tasks.testClasses)\n+  testClassesDirs = sourceSets.test.get().output.classesDirs\n+  classpath = sourceSets.test.get().runtimeClasspath\n+  useJUnitPlatform()\n+  include(\"**/OverheadTests.class\")\n+  outputs.upToDateWhen { false }\n+  outputs.cacheIf { false }\n+  systemProperty(\"load.benchmark.agentDir\", providers.gradleProperty(\"loadBenchmarkAgentDir\").get())",
+      "id": "PRRT_kwDODJKVX869ADUZ",
+      "opened": "2026-11-28T04:17:10Z",
+      "path": "benchmark-overhead/build.gradle.kts",
+      "replies": [],
+      "reviewed": "3fc85f807806fc1a81bfd093c066f4878fa9f1c3",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21571#discussion_r4725451390"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this existing PR directly on open-telemetry/opentelemetry-java-instrumentation:trask-petclinic-bare-metal-benchmark. Do not create another PR as a workaround. Keep the existing PR head as the delivery target; if GitHub assigns a follow-up branch, keep that platform-assigned branch and do not rename or replace it.\n\nPrune this to an internal, manually dispatched Petclinic comparison. Keep the existing `.github/workflows/overhead-benchmark-daily.yml` entry point so a maintainer can select this PR branch in Run workflow before it merges. Add an explicit workflow_dispatch choice for `Petclinic on bare metal`, with the existing daily run as the default. Scheduled runs and the default manual choice must still use `ubuntu-latest`, keep the existing `gh-pages` release history and failure notification behavior, and never reach bare metal. Only the explicit bare-metal choice may build and run the comparison, and it must never publish to `gh-pages` or run the daily issue notification job. Keep the upstream repo guard, hosted build, verified input handoff, least permissions, isolated per-attempt bare-metal directories, and cleanup. Do not create a new workflow or change the startup benchmark.\n\nRevert the PR's changes to `benchmark-overhead/README.md`. Remove the custom `agentLoadBenchmark` Gradle task and reuse `test --tests io.opentelemetry.OverheadTests` with one explicit JAR-directory input. Require both packaged agent JARs for the comparison, fail instead of silently running the daily case if manual inputs are missing, ensure the manual measurement is fresh, and preserve normal test behavior and task discovery when no comparison is requested. Rename `Configs.manualPetclinic` to something like `petclinicComparison` or `petclinicWithAgentJars`; preserve no agent vs latest release vs selected revision and the same fixed-iteration workload and warmup.\n\nDelete `LoadBenchmarkReport.java` and its formatting test. Reuse the existing plain-text summary writer for the manual artifact without appending to the daily CSV. Retain the incomplete-k6-run check and its focused test, and preserve the explicit JFR duration conversion for the manual GC pause metric without changing the historical calculation. Keep resource cleanup needed by the benchmark; avoid unrelated refactors. Keep one manual results bundle with the summary, raw k6 JSON, JFR recordings, revision and release tag. Drop the redundant workflow/ref text and make the Gradle HTML test report failure-only. Preserve useful measurement provenance without extra reporting code. Run relevant focused checks where feasible and report which paths were verified.",
+      "created": "2026-12-02T04:14:41Z",
+      "hunk": "@@ -10,6 +10,7 @@ permissions:\n \n jobs:\n   run-overhead-tests:\n+    if: github.event_name == 'schedule'",
+      "id": "PRRT_kwDODJKVX86-bM4o",
+      "opened": "2026-12-02T04:14:41Z",
+      "path": ".github/workflows/overhead-benchmark-daily.yml",
+      "replies": [
+        {
+          "at": "2026-12-02T04:22:40Z",
+          "body": "Addressed in 5acc93d1 and 105c7c32. Verified task discovery, focused tests and Spotless, fresh execution, missing-input failure, and workflow dispatch gates. The bare-metal workflow was not run; Java CodeQL analysis was skipped because its database was too large.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21571#discussion_r4764707309"
+        }
+      ],
+      "reviewed": "a133bbd046fd57fd32a540a63ad8f9d2db2fc3a5",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21571#discussion_r4764655300"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this existing PR directly on open-telemetry/opentelemetry-java-instrumentation:trask-petclinic-bare-metal-benchmark. Do not create a follow-up PR as a workaround. Keep the existing delivery branch, and if GitHub assigns a follow-up branch, keep the platform-assigned name without renaming or replacing it.\n\nIn benchmark-overhead/src/test/java/io/opentelemetry/results/PrintStreamPersister.java, use `Avg. JVM user CPU ratio` and `Max. JVM user CPU ratio` so the labels say CPU. Widen the existing label column from 20 to 23 characters so all metric rows stay aligned. Keep the values as fractions and leave the host label, CSV, workload, and workflows unchanged. Run the relevant focused formatting and summary checks if feasible, but do not dispatch the bare-metal benchmark for this text-only change.",
+      "created": "2026-12-02T04:43:02Z",
+      "hunk": "@@ -43,9 +43,9 @@ public void write(List<AppPerfResults> results) {\n               \"%02d:%02d:%02d\",\n               duration.toHours(), duration.toMinutesPart(), duration.toSecondsPart());\n         });\n-    display(results, \"Avg. CPU (user) %\", res -> String.valueOf(res.averageJvmUserCpu));\n-    display(results, \"Max. CPU (user) %\", res -> String.valueOf(res.maxJvmUserCpu));\n-    display(results, \"Avg. mch tot cpu %\", res -> String.valueOf(res.averageMachineCpuTotal));\n+    display(results, \"Avg. JVM user ratio\", res -> String.valueOf(res.averageJvmUserCpu));",
+      "id": "PRRT_kwDODJKVX86-bn57",
+      "opened": "2026-12-02T04:43:01Z",
+      "path": "benchmark-overhead/src/test/java/io/opentelemetry/results/PrintStreamPersister.java",
+      "replies": [
+        {
+          "at": "2026-12-02T04:46:37Z",
+          "body": "Updated the labels and widened the label column to 23 characters in f99abdac. The focused summary test and Spotless check pass; I did not dispatch the bare-metal benchmark.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21571#discussion_r4764863007"
+        }
+      ],
+      "reviewed": "105c7c32ae97d950d39c012449b910b73fcad9be",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21571#discussion_r4764839216"
+    }
+  ]
+}

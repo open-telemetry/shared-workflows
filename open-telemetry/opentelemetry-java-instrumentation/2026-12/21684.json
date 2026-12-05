@@ -1,0 +1,88 @@
+{
+  "head": "5d6256cf7047f8907c8b805d3d880135fee00677",
+  "merge": "8833250533ac092888456fff1e4727593e306857",
+  "merged": "2026-12-01T14:44:01Z",
+  "missing_roots": 0,
+  "number": 21684,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot delete this file",
+      "created": "2026-11-30T23:11:27Z",
+      "hunk": "",
+      "id": "PRRT_kwDODJKVX869x_xs",
+      "opened": "2026-11-30T23:11:26Z",
+      "path": "instrumentation/executors/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/executors/ForkJoinTaskAdviceTest.java",
+      "replies": [
+        {
+          "at": "2026-11-30T23:19:22Z",
+          "body": "Removed in e1764a06, along with the unused unit-test suite setup.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21684#discussion_r4746902261"
+        }
+      ],
+      "reviewed": "dc2edf7160de06c66f7e5d9a758baac7e6eb3cca",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21684#discussion_r4746826822"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The focused regression test mentioned in the description is missing from this diff, leaving precedence and clearing across multiple attached contexts unverified. Add a test with distinct fork-join, Runnable, and Callable contexts that exercises the fallback order, checks that every applicable association is cleared, and verifies restoration of an unrelated current context after scope closure.",
+      "created": "2026-11-30T23:24:14Z",
+      "hunk": "@@ -6,28 +6,52 @@\n package io.opentelemetry.javaagent.bootstrap.executors;\n \n import io.opentelemetry.context.Context;\n-import io.opentelemetry.context.Scope;\n import io.opentelemetry.instrumentation.api.util.VirtualField;\n+import java.util.concurrent.Callable;\n import javax.annotation.Nullable;\n \n /** Advice helper methods for concurrent task (e.g. {@link Runnable}) instrumentations. */\n public final class TaskAdviceHelper {\n \n   /**\n-   * Make the {@link PropagatedContext} associated with this {@code task} current and return the\n-   * resulting scope. Will return {@code null} if there's no context attached to this {@code task}.\n+   * Consume the contexts attached to a fork-join task, which may have been submitted as a runnable\n+   * or callable without wrapping. Clear every applicable association, but use the first available\n+   * context in fork-join task, runnable, callable order.\n    */\n   @Nullable\n-  public static <T> Scope makePropagatedContextCurrent(\n+  public static <T> Context getAndClearForkJoinTaskContext(\n+      VirtualField<T, PropagatedContext> forkJoinField,\n+      VirtualField<Runnable, PropagatedContext> runnableField,\n+      VirtualField<Callable<?>, PropagatedContext> callableField,\n+      T task) {\n+    Context context = getAndClearPropagatedContext(forkJoinField, task);\n+    if (task instanceof Runnable) {\n+      Context runnableContext = getAndClearPropagatedContext(runnableField, (Runnable) task);",
+      "id": "PRRT_kwDODJKVX869yQl2",
+      "opened": "2026-11-30T23:24:15Z",
+      "path": "instrumentation/executors/bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/executors/TaskAdviceHelper.java",
+      "replies": [],
+      "reviewed": "e1764a06a9eb07414b2df8d2a489cd2bf0c03b53",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21684#discussion_r4746942565"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Simplify the shared `TaskAdviceHelper.getAndClearForkJoinTaskContext` in this PR to take only the typed fork-join field and the task. Update the Akka, Scala, and JDK ForkJoinTask advice callers. The three fork-join carrier classes differ, so keep that field caller-selected. The Runnable and Callable mappings use the same JDK carriers and `PropagatedContext` in all three modules; have the shared helper use cached handles for them rather than taking them as arguments.\n\nPreserve both virtual-field mappings and their discovery/registration even when instrumentation modules are enabled independently. Muzzle does not scan bootstrap helper bodies for field lookups, so do not simply move the lookups there and remove their registrations or make Akka/Scala depend on the JDK executors instrumentation being enabled. Preserve fork-join, Runnable, then Callable precedence; clear every applicable association even after finding a context; and keep scope acquisition and closure in the paired advice. Keep the change scoped to this refactor and run targeted validation.\n\nUpdate this existing PR directly at `open-telemetry/opentelemetry-java-instrumentation:copilot/task-propagation-audit`; do not open a follow-up PR as a workaround. Keep the cloud-agent-assigned branch, including any branch GitHub assigns for a platform-created follow-up; do not rename it or create a replacement branch.",
+      "created": "2026-11-30T23:45:23Z",
+      "hunk": "@@ -53,43 +52,16 @@ public void transform(TypeTransformer transformer) {\n   @SuppressWarnings(\"unused\")\n   public static class ForkJoinTaskAdvice {\n \n-    /**\n-     * When {@link ForkJoinTask} object is submitted to {@link ForkJoinPool} as {@link Runnable} or\n-     * {@link Callable} it will not get wrapped, instead it will be cast to {@code ForkJoinTask}\n-     * directly. This means state is still stored in {@code Runnable} or {@code Callable} and we\n-     * need to use that state.\n-     */\n     @Nullable\n     @Advice.OnMethodEnter(suppress = Throwable.class, inline = false)\n     public static Scope enter(@Advice.This ForkJoinTask<?> thiz) {\n-      Scope scope =\n-          TaskAdviceHelper.makePropagatedContextCurrent(\n-              AkkaForkJoinVirtualFields.FORK_JOIN_TASK_PROPAGATED_CONTEXT, thiz);\n-      if (thiz instanceof Runnable) {\n-        Scope newScope =\n-            TaskAdviceHelper.makePropagatedContextCurrent(\n-                AkkaForkJoinVirtualFields.RUNNABLE_PROPAGATED_CONTEXT, (Runnable) thiz);\n-        if (newScope != null) {\n-          if (scope != null) {\n-            newScope.close();\n-          } else {\n-            scope = newScope;\n-          }\n-        }\n-      }\n-      if (thiz instanceof Callable) {\n-        Scope newScope =\n-            TaskAdviceHelper.makePropagatedContextCurrent(\n-                AkkaForkJoinVirtualFields.CALLABLE_PROPAGATED_CONTEXT, (Callable<?>) thiz);\n-        if (newScope != null) {\n-          if (scope != null) {\n-            newScope.close();\n-          } else {\n-            scope = newScope;\n-          }\n-        }\n-      }\n-      return scope;\n+      Context context =\n+          TaskAdviceHelper.getAndClearForkJoinTaskContext(",
+      "id": "PRRT_kwDODJKVX869yrSK",
+      "opened": "2026-11-30T23:45:23Z",
+      "path": "instrumentation/akka/akka-actor-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/akkaactor/v2_3/forkjoin/AkkaForkJoinTaskInstrumentation.java",
+      "replies": [
+        {
+          "at": "2026-11-30T23:54:22Z",
+          "body": "Addressed in 675fd176. Targeted integration tests and formatting checks passed; generated Muzzle mappings were verified for all three modules.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21684#discussion_r4747198163"
+        }
+      ],
+      "reviewed": "e1764a06a9eb07414b2df8d2a489cd2bf0c03b53",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21684#discussion_r4747121503"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this PR so `TaskAdviceHelper.getAndClearForkJoinTaskContext` takes all three typed `VirtualField` handles (ForkJoinTask, Runnable, Callable) plus the task. Pass them explicitly at the JDK, Akka, and Scala ForkJoinTask advice call sites. Reuse module-local declarations so each consuming module supplies and registers its own fields through Muzzle, even with other modules disabled. Remove the bootstrap helper's cached Runnable/Callable holder and the Akka and Scala comments about registration-only lookups; those lookups are now actual inputs. Keep `TaskAdviceHelper` in bootstrap in this PR.\n\nKeep context precedence ForkJoinTask, then Runnable, then Callable, and clear every applicable association even after finding a context. Keep scope activation and closure in paired advice. Preserve existing tests and do not restore the previously removed synthetic test. Run the narrowest applicable `spotlessApply` directly before targeted executor, Akka, and Scala validation. Verify that generated Muzzle mappings for each consuming module still include its ForkJoinTask field plus Runnable and Callable, and report the evidence and any validation blocker.\n\nUpdate this existing PR directly at `open-telemetry/opentelemetry-java-instrumentation:copilot/task-propagation-audit`; do not open a follow-up PR as a workaround. Keep the cloud-agent-assigned branch, including any branch GitHub assigns for a platform-created follow-up; do not rename it or create a replacement branch.",
+      "created": "2026-12-01T00:28:47Z",
+      "hunk": "@@ -6,31 +6,63 @@\n package io.opentelemetry.javaagent.bootstrap.executors;\n \n import io.opentelemetry.context.Context;\n-import io.opentelemetry.context.Scope;\n import io.opentelemetry.instrumentation.api.util.VirtualField;\n+import java.util.concurrent.Callable;\n import javax.annotation.Nullable;\n \n /** Advice helper methods for concurrent task (e.g. {@link Runnable}) instrumentations. */\n public final class TaskAdviceHelper {\n \n   /**\n-   * Make the {@link PropagatedContext} associated with this {@code task} current and return the\n-   * resulting scope. Will return {@code null} if there's no context attached to this {@code task}.\n+   * Consume the contexts attached to a fork-join task, which may have been submitted as a runnable\n+   * or callable without wrapping. Clear every applicable association, but use the first available\n+   * context in fork-join task, runnable, callable order.\n    */\n   @Nullable\n-  public static <T> Scope makePropagatedContextCurrent(\n+  public static <T> Context getAndClearForkJoinTaskContext(",
+      "id": "PRRT_kwDODJKVX869zlvH",
+      "opened": "2026-12-01T00:28:47Z",
+      "path": "instrumentation/executors/bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/executors/TaskAdviceHelper.java",
+      "replies": [
+        {
+          "at": "2026-12-01T00:36:13Z",
+          "body": "Addressed in 5d6256cf. Scoped Spotless and all 117 targeted executor, Akka 2.5, and Scala tests passed. Generated `registerMuzzleVirtualFields` bytecode contains each module’s ForkJoinTask, Runnable, and Callable mappings to `PropagatedContext`. CodeQL analysis was skipped because its database was too large.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21684#discussion_r4747565509"
+        }
+      ],
+      "reviewed": "675fd1764014a80870813f6c231ccfe8d3fe4c93",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21684#discussion_r4747509275"
+    }
+  ]
+}

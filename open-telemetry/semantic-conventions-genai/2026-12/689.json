@@ -1,0 +1,539 @@
+{
+  "head": "18cfc3030e7177e205f113c1567b529a0cb7d0ee",
+  "merge": "366c18d5cae0644756042093a0b14061bfa47788",
+  "merged": "2026-12-04T22:50:45Z",
+  "missing_roots": 0,
+  "number": 689,
+  "repo": "open-telemetry/semantic-conventions-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "`False` is assumed by the scenario rather than derived from invocation state at `AssistantAgent.on_messages`, so this does not demonstrate runtime capture as required by `.github/instructions/evaluate-reference.instructions.md`. Track nesting at the library invocation boundary independently of span recording, or drop this emission and regenerate the coverage data.",
+      "created": "2026-11-05T15:39:18Z",
+      "hunk": "@@ -135,6 +135,7 @@ async def _run():\n \n             agent_span_attributes = {\n                 \"gen_ai.operation.name\": \"invoke_agent\",\n+                \"gen_ai.invocation.is_nested\": False,",
+      "id": "PRRT_kwDOSUeMrM60JGG7",
+      "opened": "2026-11-05T15:39:20Z",
+      "path": "reference/scenarios/autogen/scenario.py",
+      "replies": [
+        {
+          "at": "2026-11-06T19:14:17Z",
+          "body": "Dropped in 7a5a56c8b1d54d31a8136d1d8ea9e313e1cc486a. The attribute is now only set when `true` (https://github.com/open-telemetry/semantic-conventions-genai/pull/689#discussion_r4488927808), and every invocation in this scenario is top-level.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/689#discussion_r4496562489"
+        }
+      ],
+      "reviewed": "396a952b1b14cfb6c6d0ea9aa0e624f8f50ef4f2",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/689#discussion_r4482537022"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The `Crew.kickoff` wrapper assumes a top-level invocation without observing invocation state, so it does not demonstrate runtime capture as required by `.github/instructions/evaluate-reference.instructions.md`. Track nesting at the CrewAI invocation boundaries independently of span recording, or drop the unsupported emissions and regenerate coverage. The same issue affects the standalone agent's `False` at line 218.",
+      "created": "2026-11-05T15:39:19Z",
+      "hunk": "@@ -105,6 +105,7 @@ def get_weather(location: str) -> str:\n \n     workflow_span_attributes = {\n         \"gen_ai.operation.name\": \"invoke_workflow\",\n+        \"gen_ai.invocation.is_nested\": False,",
+      "id": "PRRT_kwDOSUeMrM60JGIL",
+      "opened": "2026-11-05T15:39:20Z",
+      "path": "reference/scenarios/crewai/scenario.py",
+      "replies": [
+        {
+          "at": "2026-11-06T19:14:20Z",
+          "body": "Dropped in 7a5a56c8b1d54d31a8136d1d8ea9e313e1cc486a. The attribute is now only set when `true` (https://github.com/open-telemetry/semantic-conventions-genai/pull/689#discussion_r4488927808), and every invocation in this scenario is top-level.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/689#discussion_r4496562929"
+        }
+      ],
+      "reviewed": "396a952b1b14cfb6c6d0ea9aa0e624f8f50ef4f2",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/689#discussion_r4482537133"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The hardcoded `True` describes the application's graph layout rather than observed invocation state, so it does not demonstrate runtime capture as required by `.github/instructions/evaluate-reference.instructions.md`. Derive nesting from library execution context or track graph and agent invocation boundaries independently of span recording; otherwise drop the unsupported emissions and regenerate coverage. The same issue affects the graph's hardcoded `False` at line 344.",
+      "created": "2026-11-05T15:39:19Z",
+      "hunk": "@@ -67,6 +67,8 @@ async def agent_node(state: GraphState) -> GraphState:\n     input_text = state[\"messages\"][-1]\n     agent_span_attributes = {\n         \"gen_ai.operation.name\": \"invoke_agent\",\n+        # The agent runs as a node of the `invoke_workflow` graph.\n+        \"gen_ai.invocation.is_nested\": True,",
+      "id": "PRRT_kwDOSUeMrM60JGJ7",
+      "opened": "2026-11-05T15:39:20Z",
+      "path": "reference/scenarios/langchain/scenario.py",
+      "replies": [
+        {
+          "at": "2026-11-06T19:14:27Z",
+          "body": "Fixed in 7a5a56c8b1d54d31a8136d1d8ea9e313e1cc486a. Runner, workflow and caller-agent wrappers enter `invocation_scope()` (OpenTelemetry Context, independent of span recording), and nested invocations read it through `nested_invocation_attributes()`. The `false` literals are gone, since the attribute is now only set when `true`.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/689#discussion_r4496564034"
+        }
+      ],
+      "reviewed": "396a952b1b14cfb6c6d0ea9aa0e624f8f50ef4f2",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/689#discussion_r4482537287"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The runner and agent nesting flags are hardcoded rather than derived from runtime invocation state, so neither their span emissions nor the duration points demonstrate capture as required by `.github/instructions/evaluate-reference.instructions.md`. Track nesting at actual runner and agent invocation boundaries independently of span recording, or drop the unsupported emissions and regenerate coverage. The same issue affects the literals at lines 262, 525, 589, 721, 782, and 1046 in this file.",
+      "created": "2026-11-05T15:39:19Z",
+      "hunk": "@@ -246,6 +246,7 @@ async def _run():\n             # `Runner` is not itself an agent or a workflow, so its invocation is `invoke_runner`.\n             runner_span_attributes = {\n                 \"gen_ai.operation.name\": \"invoke_runner\",\n+                \"gen_ai.invocation.is_nested\": False,",
+      "id": "PRRT_kwDOSUeMrM60JGJB",
+      "opened": "2026-11-05T15:39:20Z",
+      "path": "reference/scenarios/google-adk/scenario.py",
+      "replies": [
+        {
+          "at": "2026-11-06T19:14:25Z",
+          "body": "Fixed in 7a5a56c8b1d54d31a8136d1d8ea9e313e1cc486a. Runner, workflow and caller-agent wrappers enter `invocation_scope()` (OpenTelemetry Context, independent of span recording), and nested invocations read it through `nested_invocation_attributes()`. The `false` literals are gone, since the attribute is now only set when `true`.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/689#discussion_r4496563550"
+        }
+      ],
+      "reviewed": "396a952b1b14cfb6c6d0ea9aa0e624f8f50ef4f2",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/689#discussion_r4482537205"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This helper hardcodes `False` without observing enclosing invocations, so it does not demonstrate runtime capture as required by `.github/instructions/evaluate-reference.instructions.md`. Track nesting at the library invocation boundaries independently of span recording, following the delegation wrapper's approach, or drop the unsupported emissions and regenerate coverage. The same issue affects the literals at lines 545 and 597 in this file.",
+      "created": "2026-11-05T15:39:20Z",
+      "hunk": "@@ -77,6 +77,7 @@ async def _emit_agent_span(client, agent, input_text, **run_kwargs):\n     captured_responses = []\n     agent_span_attributes = {\n         \"gen_ai.operation.name\": \"invoke_agent\",\n+        \"gen_ai.invocation.is_nested\": False,",
+      "id": "PRRT_kwDOSUeMrM60JGKq",
+      "opened": "2026-11-05T15:39:20Z",
+      "path": "reference/scenarios/openai-agents/scenario.py",
+      "replies": [
+        {
+          "at": "2026-11-06T19:14:30Z",
+          "body": "Fixed in 7a5a56c8b1d54d31a8136d1d8ea9e313e1cc486a. Runner, workflow and caller-agent wrappers enter `invocation_scope()` (OpenTelemetry Context, independent of span recording), and nested invocations read it through `nested_invocation_attributes()`. The `false` literals are gone, since the attribute is now only set when `true`.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/689#discussion_r4496564478"
+        }
+      ],
+      "reviewed": "396a952b1b14cfb6c6d0ea9aa0e624f8f50ef4f2",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/689#discussion_r4482537367"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "`False` is a scenario literal, not a value derived from invocation state at `Agent.run_sync`, so this does not demonstrate runtime capture as required by `.github/instructions/evaluate-reference.instructions.md`. Track nesting at the library invocation boundary independently of span recording, or drop this emission and regenerate the coverage data.",
+      "created": "2026-11-05T15:39:20Z",
+      "hunk": "@@ -88,6 +88,7 @@ def get_weather(ctx: RunContext[None], location: str) -> str:\n \n     agent_span_attributes = {\n         \"gen_ai.operation.name\": \"invoke_agent\",\n+        \"gen_ai.invocation.is_nested\": False,",
+      "id": "PRRT_kwDOSUeMrM60JGLa",
+      "opened": "2026-11-05T15:39:20Z",
+      "path": "reference/scenarios/pydantic-ai/scenario.py",
+      "replies": [
+        {
+          "at": "2026-11-06T19:14:23Z",
+          "body": "Dropped in 7a5a56c8b1d54d31a8136d1d8ea9e313e1cc486a. The attribute is now only set when `true` (https://github.com/open-telemetry/semantic-conventions-genai/pull/689#discussion_r4488927808), and every invocation in this scenario is top-level.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/689#discussion_r4496563217"
+        }
+      ],
+      "reviewed": "396a952b1b14cfb6c6d0ea9aa0e624f8f50ef4f2",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/689#discussion_r4482537430"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "We never know for sure if something is NOT nested, so I think we should not populate it \nunless it's true.\n\n```suggestion\n    note: |\n      `true` when the invocation runs within another `invoke_agent`,\n      `invoke_workflow`, or `invoke_{framework_entrypoint}` invocation. \n   \n      Instrumentations SHOULD track active invocations (for example, \n      in OpenTelemetry  Context) independently of span recording. \n      They SHOULD make a best effort to detect invocations started by \n      other instrumentations in the same process.\n      \n      Instrumentations SHOULD store invocation state in context under keys\n      that instrumentations from other packages and vendors can also read.\n      \n      Instrumentations SHOULD NOT set the attribute to `false` unless they can\n      reliably determine that the invocation is top-level.\n```",
+      "created": "2026-11-05T22:02:30Z",
+      "hunk": "@@ -1228,6 +1228,17 @@ attributes:\n       > This attribute may contain sensitive information.\n     examples: [\"Alice\", \"French\"]\n     stability: development\n+  - key: gen_ai.invocation.is_nested\n+    type: boolean\n+    brief: >\n+      Whether the invocation runs within another `invoke_agent`,\n+      `invoke_workflow`, or `invoke_{framework_entrypoint}` invocation.\n+    note: |\n+      `true` when the invocation runs within another `invoke_agent`,\n+      `invoke_workflow`, or `invoke_{framework_entrypoint}` invocation in the same\n+      process, including one whose span is disabled or not sampled; `false` otherwise.",
+      "id": "PRRT_kwDOSUeMrM60SlmK",
+      "opened": "2026-11-06T04:13:19Z",
+      "path": "model/gen-ai/registry.yaml",
+      "replies": [
+        {
+          "at": "2026-11-06T19:14:14Z",
+          "body": "Thanks, applied in 7a5a56c8b1d54d31a8136d1d8ea9e313e1cc486a, keeping \"in the same process\" in the note.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/689#discussion_r4496562069"
+        }
+      ],
+      "reviewed": "396a952b1b14cfb6c6d0ea9aa0e624f8f50ef4f2",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/689#discussion_r4486599901"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: the brief and note say the same thing. Maybe keep the brief short and leave the details to the note:\n\n```suggestion\n    brief: >\n      Whether the invocation runs within another in-process agent, workflow,\n      or framework entrypoint invocation.\n```",
+      "created": "2026-11-05T22:02:30Z",
+      "hunk": "@@ -1228,6 +1228,17 @@ attributes:\n       > This attribute may contain sensitive information.\n     examples: [\"Alice\", \"French\"]\n     stability: development\n+  - key: gen_ai.invocation.is_nested\n+    type: boolean\n+    brief: >\n+      Whether the invocation runs within another `invoke_agent`,\n+      `invoke_workflow`, or `invoke_{framework_entrypoint}` invocation.",
+      "id": "PRRT_kwDOSUeMrM60Slmw",
+      "opened": "2026-11-06T04:13:19Z",
+      "path": "model/gen-ai/registry.yaml",
+      "replies": [
+        {
+          "at": "2026-11-06T19:14:08Z",
+          "body": "Thanks, applied a shorter variant in 7a5a56c8b1d54d31a8136d1d8ea9e313e1cc486a: \"Whether the agent invocation runs within another invocation.\" The in-process scope from https://github.com/open-telemetry/semantic-conventions-genai/pull/571#discussion_r4381070665 stays in the note.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/689#discussion_r4496561050"
+        }
+      ],
+      "reviewed": "396a952b1b14cfb6c6d0ea9aa0e624f8f50ef4f2",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/689#discussion_r4486599954"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "`invocation` is ambiguous, why not `gen_ai.agent.is_nested`, `gen_ai.agent_invocation.is_nested`, or`gen_ai.agent.invocation.is_nested`?",
+      "created": "2026-11-06T03:50:32Z",
+      "hunk": "@@ -1228,6 +1228,17 @@ attributes:\n       > This attribute may contain sensitive information.\n     examples: [\"Alice\", \"French\"]\n     stability: development\n+  - key: gen_ai.invocation.is_nested",
+      "id": "PRRT_kwDOSUeMrM60XwwB",
+      "opened": "2026-11-06T04:13:19Z",
+      "path": "model/gen-ai/registry.yaml",
+      "replies": [
+        {
+          "at": "2026-11-06T19:14:05Z",
+          "body": "Agreed, `invocation` is a leftover from when #571 used `gen_ai.invocation.*` as the umbrella span type. I'm happy with either:\r\n\r\n- `gen_ai.request.is_nested` to match `gen_ai.request.choice.count`, `gen_ai.request.seed`, `gen_ai.request.model`, etc.\r\n- `gen_ai.agent.invocation.is_nested` to match the span type.\r\n\r\nI don't have a strong preference and went with `gen_ai.request.is_nested` in 7a5a56c8b1d54d31a8136d1d8ea9e313e1cc486a.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/689#discussion_r4496560698"
+        }
+      ],
+      "reviewed": "396a952b1b14cfb6c6d0ea9aa0e624f8f50ef4f2",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/689#discussion_r4488835103"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "```suggestion\n        requirement_level:\n          conditionally_required: When the invocation is nested.\n```\n\nthis was we don't promise what we can't guarantee (`False`) - context propagation is tricky and not super-reliable when it comes to native instrumentations (except ADK!).",
+      "created": "2026-11-06T04:08:34Z",
+      "hunk": "@@ -906,6 +906,8 @@ spans:\n         sampling_relevant: true\n       - ref: gen_ai.agent.name\n         sampling_relevant: true\n+      - ref: gen_ai.invocation.is_nested\n+        requirement_level: required",
+      "id": "PRRT_kwDOSUeMrM60X-d4",
+      "opened": "2026-11-06T04:13:19Z",
+      "path": "model/gen-ai/spans.yaml",
+      "replies": [
+        {
+          "at": "2026-11-06T19:14:10Z",
+          "body": "Applied in 7a5a56c8b1d54d31a8136d1d8ea9e313e1cc486a on both the span and the metric.\n\n@krisztianfekete, this changes what you raised in #571 (https://github.com/open-telemetry/semantic-conventions-genai/pull/571#discussion_r4229857440): an absent attribute now means root or unknown. The wording now has a clause which encourages setting `is_nested` to `false` in cases where it's reliably determined the invocation is root.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/689#discussion_r4496561453"
+        }
+      ],
+      "reviewed": "396a952b1b14cfb6c6d0ea9aa0e624f8f50ef4f2",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/689#discussion_r4488927808"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "same as on spans",
+      "created": "2026-11-06T04:12:32Z",
+      "hunk": "@@ -176,6 +176,8 @@ metrics:\n       - ref_group: attributes.gen_ai.error\n       - ref: gen_ai.operation.name\n         requirement_level: required\n+      - ref: gen_ai.invocation.is_nested\n+        requirement_level: required",
+      "id": "PRRT_kwDOSUeMrM60YBZn",
+      "opened": "2026-11-06T04:13:19Z",
+      "path": "model/gen-ai/metrics.yaml",
+      "replies": [
+        {
+          "at": "2026-11-06T19:14:12Z",
+          "body": "Applied in 7a5a56c8b1d54d31a8136d1d8ea9e313e1cc486a, same as on spans: https://github.com/open-telemetry/semantic-conventions-genai/pull/689#discussion_r4488927808",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/689#discussion_r4496561787"
+        }
+      ],
+      "reviewed": "396a952b1b14cfb6c6d0ea9aa0e624f8f50ef4f2",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/689#discussion_r4488947463"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "With OTel's [ContextVar-backed runtime](https://github.com/open-telemetry/opentelemetry-python/blob/c5144239ad80f948b596ebf4c66d723a3e9a9a7f/opentelemetry-api/src/opentelemetry/context/contextvars_context.py#L18-L23), a task created inside this scope retains the inherited `True` even after the enclosing invocation exits. If that task later starts an invocation, it incorrectly reports `is_root=false` and is excluded from root-duration queries. Track live invocation markers and invalidate them on exit so copied contexts can detect completed ancestors.",
+      "created": "2026-11-18T19:09:23Z",
+      "hunk": "@@ -51,6 +52,25 @@ def reference_meter(name: str = GENAI_REFERENCE_INSTRUMENTATION) -> metrics.Mete\n     return metrics.get_meter(name, schema_url=_SCHEMA_URL)\n \n \n+# Active invoke_* invocations, tracked independently of span recording.\n+_INVOCATION_KEY = context.create_key(\"gen_ai.invocation\")\n+\n+\n+@contextmanager\n+def invocation_scope():\n+    \"\"\"Mark an invoke_* invocation as active for the code it runs.\"\"\"\n+    token = context.attach(context.set_value(_INVOCATION_KEY, True))\n+    try:\n+        yield\n+    finally:\n+        context.detach(token)\n+\n+\n+def root_invocation_attributes() -> dict:\n+    \"\"\"Return `gen_ai.request.is_root`: `true` unless another tracked invocation is active.\"\"\"\n+    return {\"gen_ai.request.is_root\": not context.get_value(_INVOCATION_KEY)}",
+      "id": "PRRT_kwDOSUeMrM65Je25",
+      "opened": "2026-11-18T19:09:23Z",
+      "path": "reference/shared/reference_shared.py",
+      "replies": [
+        {
+          "at": "2026-11-18T19:24:24Z",
+          "body": "Leaving this as is. A task created inside the scope also inherits the invocation's span as its parent, so an invocation it starts later is nested in the trace too, and `false` matches that. It's also the safe direction: the attribute is `true` only when the instrumentation can reliably tell the invocation is not nested, so a borderline case drops out of root-only queries instead of being double-counted.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/689#discussion_r4619563956"
+        }
+      ],
+      "reviewed": "ce993c1b6dfd8c8a4aedc1666035692a551d8cb1",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/689#discussion_r4619371102"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The ADK tests do not assert the new boolean values, so reversing the root flag would go unnoticed. Extend the `run_agent_reference()` test coverage to assert `true` for the runner and `false` for its agent on both spans and duration points. Repeat the metric assertions with tracing disabled to verify that invocation tracking remains independent of span recording.",
+      "created": "2026-11-18T19:15:17Z",
+      "hunk": "@@ -246,18 +248,23 @@ async def _run():\n             # `Runner` is not itself an agent or a workflow, so its invocation is `invoke_runner`.\n             runner_span_attributes = {\n                 \"gen_ai.operation.name\": \"invoke_runner\",\n+                **root_invocation_attributes(),",
+      "id": "PRRT_kwDOSUeMrM65Jp50",
+      "opened": "2026-11-18T19:15:18Z",
+      "path": "reference/scenarios/google-adk/scenario.py",
+      "replies": [
+        {
+          "at": "2026-11-18T19:24:16Z",
+          "body": "Added `InvocationRootTests` to `reference/scenarios/google-adk/test_scenario.py` in 235aa43. It runs `run_agent_reference()` and checks `true` on the runner and `false` on its agent, on both the spans and the `gen_ai.invoke_agent.duration` points. A second test repeats the metric check with a `NoOpTracer`, so tracking doesn't depend on span recording. Flipping the helper makes both tests fail.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/689#discussion_r4619562455"
+        }
+      ],
+      "reviewed": "e48ee4267e63b7478a6d0d65cd4f4ebdcf75e985",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/689#discussion_r4619447719"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This definition includes unrelated concurrent requests, so a literal implementation would mark the second independent request in a process as non-root and exclude it from root-only latency metrics. Restrict the check to active tracked ancestors in the current execution context within the same process, and regenerate the documentation.",
+      "created": "2026-11-18T19:15:18Z",
+      "hunk": "@@ -529,6 +529,26 @@ attributes:\n     brief: The version of the GenAI agent.\n     examples: [\"1.0.0\", \"2025-05-01\"]\n     stability: development\n+  - key: gen_ai.agent.invocation.root\n+    type: boolean\n+    brief: Whether no other agent invocation is active when this one starts.\n+    note: |\n+      `true` when no other tracked `invoke_agent`, `invoke_workflow`, or\n+      `invoke_{framework_entrypoint}` invocation is active in the same process;\n+      `false` when one is.",
+      "id": "PRRT_kwDOSUeMrM65Jp7B",
+      "opened": "2026-11-18T19:15:18Z",
+      "path": "model/gen-ai/registry.yaml",
+      "replies": [
+        {
+          "at": "2026-11-18T19:24:20Z",
+          "body": "Outdated after 235aa43: the note no longer says \"active in the same process\". It now defines `true` as not nested under another `gen_ai.invoke_agent.internal` span in the same process, so concurrent independent requests aren't covered.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/689#discussion_r4619563245"
+        }
+      ],
+      "reviewed": "e48ee4267e63b7478a6d0d65cd4f4ebdcf75e985",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/689#discussion_r4619447841"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "OTel's [`create_key`](https://github.com/open-telemetry/opentelemetry-python/blob/c5144239ad80f948b596ebf4c66d723a3e9a9a7f/opentelemetry-api/src/opentelemetry/context/__init__.py#L44-L50) returns a unique key, so another instrumentation independently creating `\"gen_ai.invocation\"` cannot read this marker. A nested invocation using that separate key would report `root=true`, incorrectly including it in root-only duration queries. Define a shared context-key contract that independent instrumentations can use, verify nesting across them, and leave the attribute unset when nesting cannot be reliably determined.",
+      "created": "2026-11-18T19:32:15Z",
+      "hunk": "@@ -51,6 +52,25 @@ def reference_meter(name: str = GENAI_REFERENCE_INSTRUMENTATION) -> metrics.Mete\n     return metrics.get_meter(name, schema_url=_SCHEMA_URL)\n \n \n+# Active invoke_* invocations, tracked independently of span recording.\n+_INVOCATION_KEY = context.create_key(\"gen_ai.invocation\")",
+      "id": "PRRT_kwDOSUeMrM65KKgX",
+      "opened": "2026-11-18T19:32:16Z",
+      "path": "reference/shared/reference_shared.py",
+      "replies": [
+        {
+          "at": "2026-11-18T19:41:09Z",
+          "body": "The key in `reference_shared.py` only needs to be shared between the reference scenarios, which all import this module. Agreeing on a context key that independent instrumentations can read is out of scope for semantic conventions, which define telemetry, not context keys. The registry note covers the instrumentation side: store invocation state under keys other packages can read, and don't set `true` unless nesting can be reliably determined, so an invocation whose nesting is unknown stays unset.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/689#discussion_r4619763124"
+        }
+      ],
+      "reviewed": "235aa435ef6108417a422562866d3a88f0f57a97",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/689#discussion_r4619666342"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This condition requires the attribute on every actual root invocation, even when instrumentation cannot determine nesting, while the registry advises against setting `true` without reliable evidence. Gate the requirement on reliably determining that the invocation is not nested, so unknown nesting can remain unset. Apply the same condition in `model/gen-ai/metrics.yaml:211` and regenerate the documentation.",
+      "created": "2026-11-18T19:32:16Z",
+      "hunk": "@@ -912,6 +912,9 @@ spans:\n         sampling_relevant: true\n       - ref: gen_ai.agent.name\n         sampling_relevant: true\n+      - ref: gen_ai.agent.invocation.root\n+        requirement_level:\n+          conditionally_required: When the invocation is not nested.",
+      "id": "PRRT_kwDOSUeMrM65KKg8",
+      "opened": "2026-11-18T19:32:16Z",
+      "path": "model/gen-ai/spans.yaml",
+      "replies": [
+        {
+          "at": "2026-11-18T19:41:06Z",
+          "body": "Keeping the requirement level as is. The registry note already says when not to set `true` (\"SHOULD NOT set the attribute to `true` unless they can reliably determine that the invocation is not nested\"), so repeating that condition in the requirement level would state the same rule twice.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/689#discussion_r4619762566"
+        }
+      ],
+      "reviewed": "235aa435ef6108417a422562866d3a88f0f57a97",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/689#discussion_r4619666406"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "The double negative is hard to read, wdyt about readable brief and keeping not-nested caveats in the note?\n\n```suggestion\n    brief: Whether this is the outermost agent invocation.\n```",
+      "created": "2026-11-18T23:12:29Z",
+      "hunk": "@@ -529,6 +529,25 @@ attributes:\n     brief: The version of the GenAI agent.\n     examples: [\"1.0.0\", \"2025-05-01\"]\n     stability: development\n+  - key: gen_ai.agent.invocation.root\n+    type: boolean\n+    brief: Whether the invocation is not nested under another agent invocation.",
+      "id": "PRRT_kwDOSUeMrM65PztR",
+      "opened": "2026-11-18T23:30:40Z",
+      "path": "model/gen-ai/registry.yaml",
+      "replies": [
+        {
+          "at": "2026-11-19T13:26:48Z",
+          "body": "Thanks, applied in 2ab6ad14afe805847371b2a7544e51dd49c9bc9b",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/689#discussion_r4629366875"
+        }
+      ],
+      "reviewed": "235aa435ef6108417a422562866d3a88f0f57a97",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/689#discussion_r4622140701"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "This defines the value in terms of spans, but the note (and the metric) need it to work without span recording. Maybe define it in terms of invocations instead?\n\nAlso - it won't be wrong to propagate context across services, I don't think we need to specify it yet, but maybe we don't need to limit it to in-process propagation?\n\n```suggestion\n      `true` when the invocation does not run within another `invoke_agent`,\n      `invoke_workflow`, or `invoke_runner` invocation; `false` when it does.\n```\n\n(we do limit main agent to the process, but that's for entities / resources)",
+      "created": "2026-11-18T23:12:29Z",
+      "hunk": "@@ -529,6 +529,25 @@ attributes:\n     brief: The version of the GenAI agent.\n     examples: [\"1.0.0\", \"2025-05-01\"]\n     stability: development\n+  - key: gen_ai.agent.invocation.root\n+    type: boolean\n+    brief: Whether the invocation is not nested under another agent invocation.\n+    note: |\n+      `true` when the invocation is not nested under another\n+      `gen_ai.invoke_agent.internal` span in the same process; `false` when it is.",
+      "id": "PRRT_kwDOSUeMrM65PztV",
+      "opened": "2026-11-18T23:30:40Z",
+      "path": "model/gen-ai/registry.yaml",
+      "replies": [
+        {
+          "at": "2026-11-19T13:26:50Z",
+          "body": "Thanks, applied in 2ab6ad14afe805847371b2a7544e51dd49c9bc9b",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/689#discussion_r4629367240"
+        },
+        {
+          "at": "2026-11-19T13:34:52Z",
+          "body": "Follow-up in 954ac580c4563e08d806b80e8e84933a1ad62963: I changed the definition to refer to the span type instead of listing the operation names:\r\n\r\n> `true` when the invocation does not run within another invocation (described by `gen_ai.invoke_agent.internal`, whether or not its span is recorded); `false` when it does.\r\n\r\nRationale:\r\n\r\n- It avoids repeating the `gen_ai.invoke_agent.internal` operation names here. It would otherwise need to be kept in sync if the span type gains another operation.\r\n- It is still defined in terms of invocations, not spans: \"whether or not its span is recorded\" keeps it working for the metric when tracing is off.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/689#discussion_r4629461532"
+        }
+      ],
+      "reviewed": "235aa435ef6108417a422562866d3a88f0f57a97",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/689#discussion_r4622140708"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit\n\n```suggestion\n          conditionally_required: If and only if the invocation is not nested.\n```\n\n? \n\n(or when and only when)",
+      "created": "2026-11-18T23:15:34Z",
+      "hunk": "@@ -912,6 +912,9 @@ spans:\n         sampling_relevant: true\n       - ref: gen_ai.agent.name\n         sampling_relevant: true\n+      - ref: gen_ai.agent.invocation.root\n+        requirement_level:\n+          conditionally_required: When the invocation is not nested.",
+      "id": "PRRT_kwDOSUeMrM65P3uY",
+      "opened": "2026-11-18T23:30:40Z",
+      "path": "model/gen-ai/spans.yaml",
+      "replies": [
+        {
+          "at": "2026-11-19T13:26:52Z",
+          "body": "Thanks, applied in 2ab6ad14afe805847371b2a7544e51dd49c9bc9b",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/689#discussion_r4629367692"
+        }
+      ],
+      "reviewed": "235aa435ef6108417a422562866d3a88f0f57a97",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/689#discussion_r4622168082"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "```suggestion\n      They SHOULD make a best effort to detect invocations started by\n      other instrumentations.\n```\n\nsame point on the 'same process'",
+      "created": "2026-11-18T23:27:29Z",
+      "hunk": "@@ -529,6 +529,25 @@ attributes:\n     brief: The version of the GenAI agent.\n     examples: [\"1.0.0\", \"2025-05-01\"]\n     stability: development\n+  - key: gen_ai.agent.invocation.root\n+    type: boolean\n+    brief: Whether the invocation is not nested under another agent invocation.\n+    note: |\n+      `true` when the invocation is not nested under another\n+      `gen_ai.invoke_agent.internal` span in the same process; `false` when it is.\n+\n+      Instrumentations SHOULD track active invocations (for example,\n+      in OpenTelemetry Context) independently of span recording.\n+      They SHOULD make a best effort to detect invocations started by\n+      other instrumentations in the same process.",
+      "id": "PRRT_kwDOSUeMrM65QIVD",
+      "opened": "2026-11-18T23:30:40Z",
+      "path": "model/gen-ai/registry.yaml",
+      "replies": [
+        {
+          "at": "2026-11-19T13:26:55Z",
+          "body": "Thanks, applied in 2ab6ad14afe805847371b2a7544e51dd49c9bc9b",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/689#discussion_r4629368149"
+        }
+      ],
+      "reviewed": "235aa435ef6108417a422562866d3a88f0f57a97",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/689#discussion_r4622282796"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "maybe fold it into lines 539-540 like\n\n>  Instrumentations SHOULD track active invocations in context (for example,\n      OpenTelemetry Context) independently of span recording, using keys that\n      other instrumentations can read.\n\nit makes it shorter and also removes discrepancy between normative\n\n> Instrumentations SHOULD store invocation state in context\n\nand  non-normative\n\n> for example,  in OpenTelemetry Context\n\na couple of lines above",
+      "created": "2026-11-18T23:29:46Z",
+      "hunk": "@@ -529,6 +529,25 @@ attributes:\n     brief: The version of the GenAI agent.\n     examples: [\"1.0.0\", \"2025-05-01\"]\n     stability: development\n+  - key: gen_ai.agent.invocation.root\n+    type: boolean\n+    brief: Whether the invocation is not nested under another agent invocation.\n+    note: |\n+      `true` when the invocation is not nested under another\n+      `gen_ai.invoke_agent.internal` span in the same process; `false` when it is.\n+\n+      Instrumentations SHOULD track active invocations (for example,\n+      in OpenTelemetry Context) independently of span recording.\n+      They SHOULD make a best effort to detect invocations started by\n+      other instrumentations in the same process.\n+\n+      Instrumentations SHOULD store invocation state in context under keys\n+      that instrumentations from other packages and vendors can also read.",
+      "id": "PRRT_kwDOSUeMrM65QL5i",
+      "opened": "2026-11-18T23:30:40Z",
+      "path": "model/gen-ai/registry.yaml",
+      "replies": [
+        {
+          "at": "2026-11-19T13:26:56Z",
+          "body": "Thanks, applied in 2ab6ad14afe805847371b2a7544e51dd49c9bc9b",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/689#discussion_r4629368571"
+        }
+      ],
+      "reviewed": "235aa435ef6108417a422562866d3a88f0f57a97",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/689#discussion_r4622307612"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "DylanRussell"
+      },
+      "body": "Should we align around one of the two models (here and in `metrics.yaml`)?\n\n- **Tri-state (`true` = root, `false` = nested, absent = untracked — matches current `registry.yaml` & scenarios):** e.g. `conditionally_required: When the instrumentation can reliably determine whether the invocation is nested.`\n- **Positive-only (`true` = root, omitted otherwise — like `gen_ai.request.stream` / `gen_ai.conversation.compacted`):** keep `If and only if the invocation is not nested and the instrumentation can reliably determine that.`, drop `false` from `registry.yaml` / `examples`, and omit the attribute on nested spans/metrics in the scenarios.\n\nSeparate nit: since this is always known at span creation time and useful for head-based sampling on top-level agent runs, should we also mark it `sampling_relevant: true`?",
+      "created": "2026-11-19T16:10:57Z",
+      "hunk": "@@ -947,6 +947,9 @@ spans:\n         sampling_relevant: true\n       - ref: gen_ai.agent.name\n         sampling_relevant: true\n+      - ref: gen_ai.agent.invocation.root\n+        requirement_level:\n+          conditionally_required: If and only if the invocation is not nested.",
+      "id": "PRRT_kwDOSUeMrM65llgq",
+      "opened": "2026-11-19T16:10:57Z",
+      "path": "model/gen-ai/spans.yaml",
+      "replies": [
+        {
+          "at": "2026-11-23T16:21:14Z",
+          "body": "Good catch on the mismatch — I aligned on **positive-only** (`true` or omitted) in 5c66f31edd72323584420df6d4ac38f2db429b45:\n\n- Matches `gen_ai.request.stream` and `gen_ai.conversation.compacted`.\n- Keeps the `If and only if the invocation is not nested.` requirement level (I left the \"reliably determine\" guidance in the attribute note to avoid duplicating it).\n- Avoids splitting nested metric series into `false` vs. absent during mixed-version rollouts, while keeping the primary `root = true` query identical.\n\nI dropped `false` from `registry.yaml` / `examples`, omitted the attribute on nested invocations in the reference scenarios, and added `sampling_relevant: true` on the span ref (agreed, it's known at span start and useful for head sampling).",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/689#discussion_r4668590913"
+        },
+        {
+          "at": "2026-11-24T14:56:26Z",
+          "body": "SGTM",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/689#discussion_r4681876577"
+        }
+      ],
+      "reviewed": "46a29f05f42c8423b098750170660336ef8fcf88",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/689#discussion_r4631534735"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This helper moves an emitted attribute name into shared setup, contrary to the inline-emission convention stated in `reference/shared/reference_shared.py:24-26` and the reference authoring rules. Keep invocation tracking shared, but return only the invocation state and construct `gen_ai.agent.invocation.root` inline beside each library call so each scenario shows which attributes it emits.",
+      "created": "2026-11-25T19:53:48Z",
+      "hunk": "@@ -51,6 +52,25 @@ def reference_meter(name: str = GENAI_REFERENCE_INSTRUMENTATION) -> metrics.Mete\n     return metrics.get_meter(name, schema_url=_SCHEMA_URL)\n \n \n+# Active invoke_* invocations, tracked independently of span recording.\n+_INVOCATION_KEY = context.create_key(\"gen_ai.invocation\")\n+\n+\n+@contextmanager\n+def invocation_scope():\n+    \"\"\"Mark an invoke_* invocation as active for the code it runs.\"\"\"\n+    token = context.attach(context.set_value(_INVOCATION_KEY, True))\n+    try:\n+        yield\n+    finally:\n+        context.detach(token)\n+\n+\n+def root_invocation_attributes() -> dict:\n+    \"\"\"Return `gen_ai.agent.invocation.root`: `true` if no tracked invocation is active, else empty.\"\"\"\n+    return {} if context.get_value(_INVOCATION_KEY) else {\"gen_ai.agent.invocation.root\": True}",
+      "id": "PRRT_kwDOSUeMrM68FN-l",
+      "opened": "2026-11-25T19:53:49Z",
+      "path": "reference/shared/reference_shared.py",
+      "replies": [
+        {
+          "at": "2026-11-30T13:13:35Z",
+          "body": "Fixed in fa3914d0d4a4df4d253f999d3e3ba7e168031a5c: replaced `root_invocation_attributes()` with `is_root_invocation() -> bool` in `reference/shared/reference_shared.py` and set `gen_ai.agent.invocation.root` inline at each call site in the `google-adk`, `langchain`, and `openai-agents` scenarios.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/689#discussion_r4739663443"
+        }
+      ],
+      "reviewed": "d36ed698c46d732c109e3241668427dd8ca63ab8",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/689#discussion_r4700109634"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The definition does not explicitly restrict the enclosing invocation to the same process, so a remote agent called by another service can be interpreted as nested. That interpretation would exclude the remote service's outermost invocation from root-only latency queries, contrary to the intended process-local scope. Add \"in the same process\" here and regenerate the documentation.",
+      "created": "2026-12-01T10:46:54Z",
+      "hunk": "@@ -558,6 +558,25 @@ attributes:\n     brief: The version of the GenAI agent.\n     examples: [\"1.0.0\", \"2025-05-01\"]\n     stability: development\n+  - key: gen_ai.agent.invocation.root\n+    type: boolean\n+    brief: Whether this is the outermost agent invocation.\n+    note: |\n+      `true` when the invocation does not run within another invocation\n+      (described by `gen_ai.invoke_agent.internal`, whether or not its span is\n+      recorded).",
+      "id": "PRRT_kwDOSUeMrM6-AG_k",
+      "opened": "2026-12-01T10:46:55Z",
+      "path": "model/gen-ai/registry.yaml",
+      "replies": [],
+      "reviewed": "4b1d7a417650984c2f6ab4c6abbdb593d3ae01c5",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/689#discussion_r4752912832"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "How about something like?\n\n```suggestion\n      Each language ecosystem SHOULD provide a shared API with two operations\n      on OpenTelemetry Context:\n\n      - Given a Context, return whether it reports an active invocation.\n      - Given a Context, return a Context that reports an active invocation\n        and preserves all other values.\n\n      Instrumentations SHOULD use this API to track active invocations.\n```",
+      "created": "2026-12-04T04:28:53Z",
+      "hunk": "@@ -558,6 +558,25 @@ attributes:\n     brief: The version of the GenAI agent.\n     examples: [\"1.0.0\", \"2025-05-01\"]\n     stability: development\n+  - key: gen_ai.agent.invocation.root\n+    type: boolean\n+    brief: Whether this is the outermost agent invocation.\n+    note: |\n+      `true` when the invocation does not run within another invocation in the same\n+      process (described by `gen_ai.invoke_agent.internal`, whether or not its span is\n+      recorded).\n+\n+      Instrumentations SHOULD track active invocations in context (for example,\n+      OpenTelemetry Context) independently of span recording, using keys that\n+      other instrumentations can read.\n+      They SHOULD make a best effort to detect invocations started by\n+      other instrumentations.",
+      "id": "PRRT_kwDOSUeMrM6_hwZ9",
+      "opened": "2026-12-04T04:48:37Z",
+      "path": "model/gen-ai/registry.yaml",
+      "replies": [
+        {
+          "at": "2026-12-04T16:22:43Z",
+          "body": "Sounds great, applied in 4c5d5c5828e34aa0a9304fa83ba03f980ea39725",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/689#discussion_r4802525967"
+        }
+      ],
+      "reviewed": "228577f5a32163ee268e4acaedecfc71e3e233fa",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/689#discussion_r4795293267"
+    }
+  ]
+}

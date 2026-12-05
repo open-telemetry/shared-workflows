@@ -1,0 +1,61 @@
+{
+  "head": "2985948703e7db043adb48447b69d173d68cf4e9",
+  "merge": "88eea7d00414ae3f4e6c75fde90388eef2eccf47",
+  "merged": "2026-12-02T01:11:51Z",
+  "missing_roots": 0,
+  "number": 21749,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Please assert the complete attribute set with `hasAttributesSatisfyingExactly(...)`, including the expected request/network attributes. This subset assertion silently accepts unexpected attributes on the new setup-failure path and diverges from the span-attribute assertion convention in `.github/instructions/java-tests.instructions.md` (\"Span attributes\"). Retain the explicit check that `http.response.status_code` is absent.",
+      "created": "2026-12-01T06:12:37Z",
+      "hunk": "@@ -0,0 +1,63 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+\n+package io.opentelemetry.javaagent.instrumentation.jetty.v12_0;\n+\n+import static io.opentelemetry.sdk.testing.assertj.OpenTelemetryAssertions.assertThat;\n+import static io.opentelemetry.sdk.testing.assertj.OpenTelemetryAssertions.equalTo;\n+import static io.opentelemetry.semconv.ErrorAttributes.ERROR_TYPE;\n+import static io.opentelemetry.semconv.HttpAttributes.HTTP_RESPONSE_STATUS_CODE;\n+\n+import io.opentelemetry.api.trace.SpanKind;\n+import io.opentelemetry.instrumentation.testing.junit.AgentInstrumentationExtension;\n+import io.opentelemetry.instrumentation.testing.junit.InstrumentationExtension;\n+import io.opentelemetry.javaagent.testing.common.TestAgentListenerAccess;\n+import org.eclipse.jetty.server.Handler;\n+import org.eclipse.jetty.server.HttpConfiguration;\n+import org.eclipse.jetty.server.HttpConnectionFactory;\n+import org.eclipse.jetty.server.LocalConnector;\n+import org.eclipse.jetty.server.Request;\n+import org.eclipse.jetty.server.Response;\n+import org.eclipse.jetty.server.Server;\n+import org.eclipse.jetty.util.Callback;\n+import org.junit.jupiter.api.Test;\n+import org.junit.jupiter.api.extension.RegisterExtension;\n+\n+class Jetty12CustomizedRequestTest {\n+  @RegisterExtension\n+  static final InstrumentationExtension testing = AgentInstrumentationExtension.create();\n+\n+  @Test\n+  void endsSpanWhenReadOnlyRequestRejectsStreamWrapper() throws Exception {\n+    HttpConfiguration config = new HttpConfiguration();\n+    config.addCustomizer((request, responseHeaders) -> Request.asReadOnly(request));\n+    Server server = new Server();\n+    LocalConnector connector = new LocalConnector(server, new HttpConnectionFactory(config));\n+    server.addConnector(connector);\n+    server.setHandler(\n+        new Handler.Abstract() {\n+          @Override\n+          public boolean handle(Request request, Response response, Callback callback) {\n+            callback.succeeded();\n+            return true;\n+          }\n+        });\n+    try {\n+      server.start();\n+      assertThat(connector.getResponse(\"GET / HTTP/1.1\\r\\nHost: localhost\\r\\n\\r\\n\"))\n+          .startsWith(\"HTTP/1.1 200 \");\n+      assertThat(TestAgentListenerAccess.getAndResetAdviceFailureCount()).isEqualTo(1);\n+      testing.waitAndAssertTraces(trace ->\n+          trace.hasSpansSatisfyingExactly(span ->\n+              span.hasName(\"GET\")\n+                  .hasKind(SpanKind.SERVER)\n+                  .hasAttributesSatisfying(",
+      "id": "PRRT_kwDODJKVX8695bpO",
+      "opened": "2026-12-01T06:12:38Z",
+      "path": "instrumentation/jetty/jetty-12.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/jetty/v12_0/Jetty12CustomizedRequestTest.java",
+      "replies": [],
+      "reviewed": "f1844b0ac1e825a5e8c46348e62ad806a800f04a",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21749#discussion_r4750029829"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot revert all tests in this PR",
+      "created": "2026-12-01T21:03:59Z",
+      "hunk": "",
+      "id": "PRRT_kwDODJKVX86-SvL7",
+      "opened": "2026-12-01T21:03:59Z",
+      "path": "instrumentation/jetty/jetty-12.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/jetty/v12_0/Jetty12CustomizedRequestTest.java",
+      "replies": [
+        {
+          "at": "2026-12-01T21:12:45Z",
+          "body": "Reverted in 29859487.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21749#discussion_r4761066628"
+        }
+      ],
+      "reviewed": "f1844b0ac1e825a5e8c46348e62ad806a800f04a",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21749#discussion_r4760962642"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The partial-registration fallback and exactly-once completion guard have no regression coverage: `Jetty12HandlerTest` uses ordinary mutable requests, so these changes could regress without failing existing tests. Add the installed-agent read-only-request test described in the PR, verifying that the request succeeds, its server span completes, and no scope leaks. Add a focused helper test that fires the retained failure listener after wrapper registration fails and verifies that `Instrumenter.end` runs only once.",
+      "created": "2026-12-01T21:17:34Z",
+      "hunk": "@@ -25,33 +26,66 @@ boolean shouldStart(Context parentContext, Request request) {\n     return instrumenter.shouldStart(parentContext, request);\n   }\n \n-  Context start(Context parentContext, Request request, Response response) {\n+  RequestCompletion start(Context parentContext, Request request, Response response) {\n     Context context = instrumenter.start(parentContext, request);\n-    request.addFailureListener(throwable -> end(context, request, response, throwable));\n-    // detect request completion\n-    // https://github.com/jetty/jetty.project/blob/52d94174e2c7a6e794c6377dcf9cd3ed0b9e1806/jetty-core/jetty-server/src/main/java/org/eclipse/jetty/server/handler/EventsHandler.java#L75\n-    request.addHttpStreamWrapper(stream ->\n-        new HttpStream.Wrapper(stream) {\n-          @Override\n-          public void succeeded() {\n-            end(context, request, response, null);\n-            super.succeeded();\n-          }\n-\n-          @Override\n-          public void failed(Throwable throwable) {\n-            end(context, request, response, throwable);\n-            super.failed(throwable);\n-          }\n-        });\n-\n-    return context;\n+    RequestCompletion completion = new RequestCompletion(context, request, response);\n+    try {\n+      request.addFailureListener(completion::end);\n+      // detect request completion\n+      // https://github.com/jetty/jetty.project/blob/52d94174e2c7a6e794c6377dcf9cd3ed0b9e1806/jetty-core/jetty-server/src/main/java/org/eclipse/jetty/server/handler/EventsHandler.java#L75\n+      request.addHttpStreamWrapper(stream ->\n+          new HttpStream.Wrapper(stream) {\n+            @Override\n+            public void succeeded() {\n+              completion.end(null);\n+              super.succeeded();\n+            }\n+\n+            @Override\n+            public void failed(Throwable throwable) {\n+              completion.end(throwable);\n+              super.failed(throwable);\n+            }\n+          });\n+    } catch (Throwable t) {\n+      // A read-only request can reject the stream wrapper after registering the failure listener.\n+      // Registration failed before we observed an HTTP response.\n+      completion.end(null, t);\n+      throw t;",
+      "id": "PRRT_kwDODJKVX86-TGvd",
+      "opened": "2026-12-01T21:17:35Z",
+      "path": "instrumentation/jetty/jetty-12.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jetty/v12_0/Jetty12Helper.java",
+      "replies": [],
+      "reviewed": "2985948703e7db043adb48447b69d173d68cf4e9",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21749#discussion_r4761123488"
+    }
+  ]
+}
