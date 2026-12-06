@@ -258,12 +258,12 @@ class RoutingDecisionTest(RoutingTestMixin, unittest.TestCase):
             (1, 2, True, DashboardRoute.MAINTAINER),
         )
         for approvals, required, maintenance_bot, expected in cases:
-            for blocked in (False, True):
+            for blocker in ("none", "checks", "conflict"):
                 with self.subTest(
                     approvals=approvals,
                     required=required,
                     maintenance_bot=maintenance_bot,
-                    blocked=blocked,
+                    blocker=blocker,
                 ):
                     outcome = self.resolve(
                         dashboard_facts(
@@ -271,17 +271,14 @@ class RoutingDecisionTest(RoutingTestMixin, unittest.TestCase):
                             handoff=RoutingHandoff(head_sha="current-head"),
                             approval_count=approvals,
                             is_maintenance_bot=maintenance_bot,
-                            ci_failing_count=1 if blocked else 0,
-                            ci_pending_count=1 if blocked else 0,
-                            conflicts="yes" if blocked else "no",
+                            ci_failing_count=1 if blocker == "checks" else 0,
+                            conflicts="yes" if blocker == "conflict" else "no",
                             copilot_review_exists=True,
                             copilot_review_needed=True,
                             copilot_review_stale=True,
                             last_author_activity_at="2026-08-16T08:00:00Z",
                         ),
-                        pending_actions=(
-                            {"thread": {"action": "author"}} if blocked else {}
-                        ),
+                        pending_actions={"thread": {"action": "author"}},
                         previous_route=DashboardRoute.APPROVER,
                         previous_facts=dashboard_facts(
                             waiting_since="2026-08-16T07:00:00Z",
@@ -294,7 +291,9 @@ class RoutingDecisionTest(RoutingTestMixin, unittest.TestCase):
                     self.assertEqual(expected, outcome.route)
                     self.assertFalse(outcome.facts.route_held_for_gates)
                     self.assertFalse(outcome.facts.copilot_review_outstanding)
-                    self.assertFalse(outcome.facts.copilot_review_request_needed)
+                    self.assertEqual(
+                        blocker == "none", outcome.facts.copilot_review_request_needed
+                    )
                     self.assertEqual(
                         "2026-08-16T07:00:00+00:00",
                         outcome.facts.waiting_since,
@@ -509,6 +508,21 @@ class RoutingDecisionTest(RoutingTestMixin, unittest.TestCase):
                 self.assertTrue(outcome.facts.copilot_review_request_needed)
                 self.assertTrue(outcome.facts.copilot_review_unreported)
                 self.assertTrue(outcome.facts.route_held_for_gates)
+
+    def test_manual_handoff_requests_initial_review_while_checks_are_pending(self) -> None:
+        outcome = self.resolve(
+            {
+                "head_sha": "current-head",
+                "handoff": RoutingHandoff(head_sha="current-head"),
+                "ci_failing_count": 0,
+                "ci_pending_count": 1,
+            },
+            require_clean_copilot_review=True,
+        )
+
+        self.assertEqual(DashboardRoute.APPROVER, outcome.route)
+        self.assertTrue(outcome.facts.copilot_review_request_needed)
+        self.assertFalse(outcome.facts.route_held_for_gates)
 
     def test_author_work_blocks_initial_review_request(self) -> None:
         for failing_checks, pending_actions in (

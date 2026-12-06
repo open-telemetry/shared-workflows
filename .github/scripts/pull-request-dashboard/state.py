@@ -63,7 +63,7 @@ NOTIFICATION_STATE_VERSION = 3
 # author-nudge-state.json: waiting episodes and delivered author reminders.
 AUTHOR_NUDGE_STATE_VERSION = 6
 # Delivery version for Copilot request intents in the accepted routing snapshot.
-COPILOT_REVIEW_REQUEST_STATE_VERSION = 14
+COPILOT_REVIEW_REQUEST_STATE_VERSION = 15
 # copilot-review-dispatch-state.json: dispatch journal, with a shared delivery
 # version key for both the journal and the legacy fallback state.
 COPILOT_REVIEW_FALLBACK_STATE_VERSION = 11
