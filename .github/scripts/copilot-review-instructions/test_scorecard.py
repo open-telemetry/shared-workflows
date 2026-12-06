@@ -1037,7 +1037,7 @@ class InstructionDraftTests(unittest.TestCase):
         self.assertEqual(examples[0]["urls"], [threads[0]["url"], before, after])
         self.assertEqual(examples[0]["change"], "-shown = None\n+shown = rejected")
 
-    def test_discovery_reads_guides_and_prior_instructions_but_replaces_only_copilot_files(self):
+    def test_draft_cites_checked_in_instructions_at_their_original_scope(self):
         with TemporaryDirectory() as work:
             root = Path(work)
             repo = root / "repo"
@@ -1047,7 +1047,10 @@ class InstructionDraftTests(unittest.TestCase):
             git_at(repo, "config", "user.email", "fixture@example.test")
             originals = {
                 ".github/copilot-instructions.md": "Old global instructions\n",
-                ".github/instructions/old/nested.instructions.md": "Old scoped instructions\n",
+                ".github/instructions/old/nested.instructions.md": (
+                    '---\napplyTo: "**/README.md"\n---\n'
+                    "Show the exact command readers should run.\n"
+                ),
                 AUTHORING_INSTRUCTIONS: "Old authoring instructions\n",
                 ".github/instructions/notes.md": "Shared note\n",
                 "AGENTS.md": "Shared agent guide\n" * 250 + "Record observations without declaring expectations.\n",
@@ -1062,26 +1065,32 @@ class InstructionDraftTests(unittest.TestCase):
             git_at(repo, "commit", "--quiet", "-m", "Create draft fixture")
             rule = {"scopes": ["tools/runner"], "rule": "Record observations without declaring expectations.",
                     "sources": ["D1"]}
+            retained = {"scopes": ["glob:**/README.md"], "rule": "Show the exact command readers should run.",
+                        "sources": ["I2"], "audit_example": "An installation guide omits its setup command."}
+            retained_candidate = dict(retained, marker=None, impact="maintenance")
 
             def answer(prompt, data):
                 if prompt == EDIT_DRAFT:
                     return []
-                self.assertEqual({row["text"].strip() for row in data["sources"].values() if row["kind"] == "prior"},
-                                 {"Old global instructions", "Old scoped instructions"})
+                self.assertEqual(data["sources"]["I1"]["text"].strip(), "Old global instructions")
+                self.assertEqual(data["sources"]["I2"]["applyTo"], ["**/README.md"])
+                self.assertIn("glob:**/README.md", data["scopes"])
                 shared = next(row for row in data["sources"].values() if row["path"] == "AGENTS.md")
                 self.assertIn("without declaring expectations", shared["text"])
                 candidate = dict(rule, sources=["I1"], marker=None, impact="behavior",
                                  audit_example="A workload embeds assertions and fails before recording a sample.")
                 if prompt == DISCOVER:
-                    return [candidate]
+                    return [candidate, retained_candidate]
                 self.assertTrue(prompt.startswith(FINALIZE))
-                self.assertEqual(data["candidates"], [dict(candidate, marker_comparisons=[])])
+                self.assertEqual(data["candidates"], [
+                    dict(candidate, marker_comparisons=[]), dict(retained_candidate, marker_comparisons=[]),
+                ])
                 if prompt == FINALIZE:
                     return [rule]
                 self.assertIn("audit_example", prompt)
                 promoted = dict(rule, audit_example="A workload embeds assertions and fails before recording a sample.",
                                 contract={"source": "D1", "quote": originals["AGENTS.md"].splitlines()[-1]})
-                return [promoted, promoted]
+                return [promoted, promoted, dict(retained, contract={"source": "I2", "quote": retained["rule"]})]
 
             model = Mock()
             model.ask.side_effect = answer
@@ -1094,8 +1103,10 @@ class InstructionDraftTests(unittest.TestCase):
                 ".github/copilot-instructions.md",
                 ".github/instructions/old/nested.instructions.md",
             ])
-            self.assertEqual(len(evidence), 1)
+            self.assertEqual(len(evidence), 2)
             self.assertEqual(evidence[0]["contract"]["quote"], originals["AGENTS.md"].splitlines()[-1])
+            self.assertEqual(evidence[1]["sources"][0]["path"], ".github/instructions/old/nested.instructions.md")
+            self.assertIn('applyTo: "**/README.md"', files[evidence[1]["file"]])
             patch_file = root / "draft.patch"
             patch_file.write_bytes(patch_bytes)
             git_at(repo, "apply", str(patch_file))
@@ -1273,7 +1284,11 @@ class InstructionDraftTests(unittest.TestCase):
     def test_promotion_requires_a_current_contract_or_more_than_one_pr(self):
         sources = {
             "D1": {"kind": "guide", "text": "Shared scenarios have no\n instrumentation setup."},
-            "I1": {"kind": "prior", "text": "Shared scenarios have no instrumentation setup."},
+            "I1": {"kind": "instruction", "path": ".github/instructions/http.instructions.md",
+                   "applyTo": ["scenarios/http/**", "scenarios/database/contracts.json"],
+                   "text": "Shared scenarios have no instrumentation setup."},
+            "I2": {"kind": "instruction", "path": ".github/copilot-instructions.md", "applyTo": [],
+                   "text": "Shared scenarios have no instrumentation setup."},
             "R1": {"kind": "review", "pr": 42, "path": "scenarios/http/java/Server.java"},
             "R2": {"kind": "review", "pr": 42, "path": "scenarios/http/js/server.js"},
             "R3": {"kind": "review", "pr": 65, "path": "scenarios/http/js/server.js"},
@@ -1283,6 +1298,10 @@ class InstructionDraftTests(unittest.TestCase):
                 "audit_example": "A Redis workload starts a telemetry provider and reports its own spans."}
         guide = dict(rule, sources=["D1"], contract={"source": "D1", "quote":
                      "Shared scenarios have no instrumentation setup."})
+        scoped = dict(guide, scopes=["scenarios/http/js"], sources=["I1"],
+                      contract={"source": "I1", "quote": guide["contract"]["quote"]})
+        mixed = dict(scoped, scopes=["glob:scenarios/database/contracts.json", "scenarios/http/js"])
+        global_rule = dict(scoped, scopes=[], sources=["I2"], contract=dict(scoped["contract"], source="I2"))
         independent = dict(rule, sources=["R1", "R3"], contract=None, scopes=["scenarios/http"])
         wider = dict(independent, scopes=["scenarios"])
         compared = dict(wider, sources=["C1", "R1", "R3"])
@@ -1290,16 +1309,22 @@ class InstructionDraftTests(unittest.TestCase):
             promoted = validate_rules([
                 guide,
                 dict(guide, contract={"source": "D1", "quote": "Invented contract."}),
-                dict(guide, sources=["I1"], contract={"source": "I1", "quote": guide["contract"]["quote"]}),
-                dict(guide, sources=["D1", "I1"]),
+                scoped,
+                mixed,
+                global_rule,
+                dict(scoped, scopes=["scenarios"]),
+                dict(scoped, scopes=[]),
+                dict(scoped, scopes=["scenarios/database"]),
+                dict(scoped, sources=["I1", "R1"], contract=None),
                 dict(rule, sources=["D1", "R1", "R2"], contract=None),
                 independent,
                 wider,
                 compared,
                 dict(independent, audit_example=""),
-            ], ["scenarios", "scenarios/http"], sources, final=True)
-        self.assertEqual(promoted, [guide, independent, compared])
-        self.assertEqual(len(logs.output), 6)
+            ], ["scenarios", "scenarios/database", "scenarios/http", "scenarios/http/js",
+                "glob:scenarios/database/contracts.json"], sources, final=True)
+        self.assertEqual(promoted, [guide, scoped, mixed, global_rule, independent, compared])
+        self.assertEqual(len(logs.output), 8)
 
     def test_discovery_sees_current_neighbors_and_sibling_components_before_choosing_scope(self):
         path = "scenarios/http/js/fetch/native/conformance.yaml"
