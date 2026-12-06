@@ -250,9 +250,12 @@ def canonical_scope(scope):
 
 
 def scope_contains(parent, scope):
-    return scope == parent or (
-        not parent.startswith(GLOB_SCOPE) and scope_apply_to(scope).startswith(parent + "/")
-    )
+    if scope == parent:
+        return True
+    pattern = scope_apply_to(scope)
+    if not parent.startswith(GLOB_SCOPE):
+        return pattern.startswith(parent + "/")
+    return not re.search(r"[*?]", pattern) and matches_glob(pattern, scope_apply_to(parent))
 
 
 def instruction_scopes(patterns):

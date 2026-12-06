@@ -1343,6 +1343,21 @@ class InstructionDraftTests(unittest.TestCase):
             ], sources, final=True)
         self.assertEqual(promoted, [rule, exact])
 
+    def test_checked_in_glob_can_support_a_matching_literal_file_but_not_a_wider_pattern(self):
+        quote = "Setup instructions include a cleanup command."
+        sources = {"I1": {"kind": "instruction", "path": ".github/instructions/readme.instructions.md",
+                          "applyTo": ["**/README.md"], "text": quote}}
+        rule = {"scopes": ["glob:docs/README.md"], "rule": quote, "sources": ["I1"],
+                "contract": {"source": "I1", "quote": quote},
+                "audit_example": "The agent setup guide leaves a runner active after the walkthrough."}
+        nonmatching = dict(rule, scopes=["glob:docs/CONTRIBUTING.md"])
+        wider = dict(rule, scopes=["glob:docs/*.md"])
+        with self.assertLogs(level="WARNING"):
+            promoted = validate_rules([rule, nonmatching, wider], [
+                "glob:docs/README.md", "glob:docs/CONTRIBUTING.md", "glob:docs/*.md",
+            ], sources, final=True)
+        self.assertEqual(promoted, [rule])
+
     def test_discovery_sees_current_neighbors_and_sibling_components_before_choosing_scope(self):
         path = "scenarios/http/js/fetch/native/conformance.yaml"
         files = {
