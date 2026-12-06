@@ -1,0 +1,233 @@
+{
+  "head": "cdb757547eda79cbd9a99f186d49132136c23a12",
+  "merge": "947f80a5e095024927166abe82f7dfbe817868d7",
+  "merged": "2026-11-29T20:06:05Z",
+  "missing_roots": 0,
+  "number": 21284,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "[Testing] Please register this opt-in value as a test-task input. It is currently only captured by an unannotated `CommandLineArgumentProvider` lambda, so changing `-Dio.opentelemetry.jmx.weblogic.enabled` does not invalidate the task's up-to-date/cache state. After an initial run skips WebLogic because its images are unavailable, rerunning with the explicit opt-in can reuse that skipped result instead of attempting the containers. Adding an input for this value makes the documented opt-in rerun the tests.",
+      "created": "2026-11-11T10:17:14Z",
+      "hunk": "@@ -92,13 +92,16 @@ testing.suites {\n       val registryDir = layout.projectDirectory.dir(\"../model\").asFile.absolutePath\n       inputs.dir(registryDir).withPathSensitivity(PathSensitivity.RELATIVE)\n \n+      val weblogicEnabled = System.getProperty(\"io.opentelemetry.jmx.weblogic.enabled\", \"false\")",
+      "id": "PRRT_kwDODJKVX862H1iK",
+      "opened": "2026-11-11T10:17:15Z",
+      "path": "instrumentation/jmx-metrics/library/build.gradle.kts",
+      "replies": [
+        {
+          "at": "2026-11-11T10:26:47Z",
+          "body": "Fixed — registered `weblogicEnabled` via `providers.systemProperty(\"io.opentelemetry.jmx.weblogic.enabled\").orElse(\"false\")` and `inputs.property(\"weblogicEnabled\", weblogicEnabled)`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21284#discussion_r4536732660"
+        }
+      ],
+      "reviewed": "a22bf16d75e639c02acff675027a13f1bef366ef",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21284#discussion_r4536631026"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "[General] During side-by-side application redeployment, servlet MBeans can share `ContextPath` and servlet `Name` while having different `ApplicationRuntime` values. Their `weblogic.request.duration.max` observations then share one series, whose last-value aggregation reports an arbitrary version's duration rather than the maximum. Add an application/version attribute sourced from `param(ApplicationRuntime)` and update the model, documentation, and tests, or explicitly aggregate the maximum across matching MBeans.",
+      "created": "2026-11-11T10:32:47Z",
+      "hunk": "@@ -0,0 +1,174 @@\n+---\n+rules:\n+\n+  # Thread pool metrics\n+  - bean: com.bea:ServerRuntime=*,Name=ThreadPoolRuntime,Type=ThreadPoolRuntime\n+    prefix: weblogic.thread.\n+    type: updowncounter\n+    unit: \"{thread}\"\n+    mapping:\n+      # weblogic.thread.count\n+      ExecuteThreadTotalCount:\n+        metric: count\n+        desc: The total number of threads in the pool.\n+      # weblogic.thread.idle.count\n+      ExecuteThreadIdleCount:\n+        metric: idle.count\n+        desc: The number of idle threads in the pool.\n+      # weblogic.thread.standby.count\n+      StandbyThreadCount:\n+        metric: standby.count\n+        desc: The number of threads in the standby pool.\n+      # weblogic.thread.stuck.count\n+      StuckThreadCount:\n+        metric: stuck.count\n+        desc: Number of stuck threads in the thread pool.\n+      # weblogic.thread.queue.size\n+      QueueLength:\n+        metric: queue.size\n+        unit: \"{request}\"\n+        desc: The number of pending requests in the priority queue.\n+\n+  # HTTP session metrics\n+  - bean: com.bea:ServerRuntime=*,ApplicationRuntime=*,Name=*,Type=WebAppComponentRuntime\n+    prefix: weblogic.session.\n+    unit: \"{session}\"\n+    metricAttribute:\n+      weblogic.context: beanattr(ContextRoot)\n+    mapping:\n+      # weblogic.session.active.count\n+      OpenSessionsCurrentCount:\n+        metric: active.count\n+        type: updowncounter\n+        desc: The number of currently active sessions.\n+      # weblogic.session.created\n+      SessionsOpenedTotalCount:\n+        metric: created\n+        type: counter\n+        desc: The number of sessions opened.\n+\n+  # Servlet request metrics\n+  - bean: com.bea:ServerRuntime=*,ApplicationRuntime=*,WebAppComponentRuntime=*,Name=*,Type=ServletRuntime\n+    prefix: weblogic.\n+    metricAttribute:\n+      weblogic.context: beanattr(ContextPath)\n+      weblogic.servlet: param(Name)",
+      "id": "PRRT_kwDODJKVX862IMzh",
+      "opened": "2026-11-11T10:32:48Z",
+      "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/weblogic_unstable.yaml",
+      "replies": [
+        {
+          "at": "2026-11-11T11:11:43Z",
+          "body": "Added `weblogic.application: param(ApplicationRuntime)` to the `ServletRuntime` rule (and updated `model/weblogic.yaml`, `library/weblogic.md`, and `WeblogicTest.java`) so servlet metrics are disambiguated across side-by-side application versions.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21284#discussion_r4537160652"
+        }
+      ],
+      "reviewed": "9a00647df2c53ef83ff482b134d5cfd916b1d548",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21284#discussion_r4536787484"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "[General] `JDBCDataSourceRuntimeMBean.NumAvailable` includes connections that could still be created up to the pool's maximum capacity, not just existing idle physical connections. Mapping it to `connection.count{state=\"idle\"}` therefore overstates the documented open-connection count whenever the pool has not grown to its maximum (the test fixture itself sets initial capacity to 1 and maximum capacity to 5). Please derive the existing idle count from `CurrCapacity - ActiveConnectionsCurrentCount`, for example through a metric handler, and assert the exact idle value with a partially populated pool.",
+      "created": "2026-11-12T09:57:49Z",
+      "hunk": "@@ -0,0 +1,175 @@\n+---\n+rules:\n+\n+  # Thread pool metrics\n+  - bean: com.bea:ServerRuntime=*,Name=ThreadPoolRuntime,Type=ThreadPoolRuntime\n+    prefix: weblogic.thread.\n+    type: updowncounter\n+    unit: \"{thread}\"\n+    mapping:\n+      # weblogic.thread.count\n+      ExecuteThreadTotalCount:\n+        metric: count\n+        desc: The total number of threads in the pool.\n+      # weblogic.thread.idle.count\n+      ExecuteThreadIdleCount:\n+        metric: idle.count\n+        desc: The number of idle threads in the pool.\n+      # weblogic.thread.standby.count\n+      StandbyThreadCount:\n+        metric: standby.count\n+        desc: The number of threads in the standby pool.\n+      # weblogic.thread.stuck.count\n+      StuckThreadCount:\n+        metric: stuck.count\n+        desc: Number of stuck threads in the thread pool.\n+      # weblogic.thread.queue.size\n+      QueueLength:\n+        metric: queue.size\n+        unit: \"{request}\"\n+        desc: The number of pending requests in the priority queue.\n+\n+  # HTTP session metrics\n+  - bean: com.bea:ServerRuntime=*,ApplicationRuntime=*,Name=*,Type=WebAppComponentRuntime\n+    prefix: weblogic.session.\n+    unit: \"{session}\"\n+    metricAttribute:\n+      weblogic.context: beanattr(ContextRoot)\n+    mapping:\n+      # weblogic.session.active.count\n+      OpenSessionsCurrentCount:\n+        metric: active.count\n+        type: updowncounter\n+        desc: The number of currently active sessions.\n+      # weblogic.session.created\n+      SessionsOpenedTotalCount:\n+        metric: created\n+        type: counter\n+        desc: The number of sessions opened.\n+\n+  # Servlet request metrics\n+  - bean: com.bea:ServerRuntime=*,ApplicationRuntime=*,WebAppComponentRuntime=*,Name=*,Type=ServletRuntime\n+    prefix: weblogic.\n+    metricAttribute:\n+      weblogic.application: param(ApplicationRuntime)\n+      weblogic.context: beanattr(ContextPath)\n+      weblogic.servlet: param(Name)\n+    mapping:\n+      # weblogic.request.count\n+      InvocationTotalCount:\n+        metric: request.count\n+        type: counter\n+        unit: \"{request}\"\n+        desc: The number of times the servlet has been invoked.\n+      # weblogic.request.duration.sum\n+      ExecutionTimeTotal:\n+        metric: request.duration.sum\n+        type: counter\n+        sourceUnit: ms\n+        unit: s\n+        desc: The total amount of time spent executing servlet requests.\n+      # weblogic.request.duration.max\n+      ExecutionTimeHigh:\n+        metric: request.duration.max\n+        type: gauge\n+        sourceUnit: ms\n+        unit: s\n+        desc: The longest servlet request execution time.\n+\n+  # Network channel I/O metrics\n+  - bean: com.bea:ServerRuntime=*,Name=*,Type=ServerChannelRuntime\n+    metricAttribute:\n+      weblogic.channel: param(Name)\n+    type: counter\n+    unit: By\n+    mapping:\n+      # weblogic.network.io\n+      BytesReceivedCount:\n+        metric: &network_io_metric weblogic.network.io\n+        desc: &network_io_desc Total number of bytes transferred on the channel.\n+        metricAttribute:\n+          network.io.direction: const(receive)\n+      BytesSentCount:\n+        metric: *network_io_metric\n+        desc: *network_io_desc\n+        metricAttribute:\n+          network.io.direction: const(transmit)\n+\n+  # JDBC connection pool metrics\n+  - bean: com.bea:ServerRuntime=*,Name=*,Type=JDBCDataSourceRuntime\n+    prefix: weblogic.db.client.connection.\n+    metricAttribute:\n+      db.client.connection.pool.name: param(Name)\n+    mapping:\n+      # weblogic.db.client.connection.count\n+      ActiveConnectionsCurrentCount:\n+        metric: &db_conn_metric count\n+        type: &db_conn_type updowncounter\n+        unit: &db_conn_unit \"{connection}\"\n+        desc: &db_conn_desc The number of open physical database connections.\n+        metricAttribute:\n+          db.client.connection.state: const(used)\n+      NumAvailable:",
+      "id": "PRRT_kwDODJKVX862j7Tr",
+      "opened": "2026-11-12T09:57:50Z",
+      "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/weblogic_unstable.yaml",
+      "replies": [
+        {
+          "at": "2026-11-12T10:34:08Z",
+          "body": "In WebLogic's `JDBCDataSourceRuntimeMBean`, `NumAvailable` only counts already-created physical connections in the pool that are currently idle and available (`CurrCapacity = NumAvailable + NumUnavailable`), not uncreated capacity up to `MaxCapacity` (per Oracle's MBean reference: *\"The number of database connections that are currently idle and available to be used by applications in this instance of the data source\"*).\n\nIn our test domain (`InitialCapacity=1`, `MaxCapacity=5`, `CurrCapacity=1`), `NumAvailable` reports `1` (not `5`). Updated `WeblogicTest` in c9827e2c63 to assert `hasDataPointsWithIntValues(v -> v.isEqualTo(1), v -> v.isEqualTo(0))` and added a clarifying comment in `weblogic_unstable.yaml`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21284#discussion_r4549256661"
+        }
+      ],
+      "reviewed": "40eda1a485f4cec7c51cb750b3a36306ec1d43e6",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21284#discussion_r4548887344"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "laurit"
+      },
+      "body": "Do I understand correctly that as it is this PR does not really run any tests since the images are not available?",
+      "created": "2026-11-12T14:05:43Z",
+      "hunk": "@@ -0,0 +1,32 @@\n+# WebLogic Metrics\n+\n+Here is the list of metrics based on MBeans exposed by Oracle WebLogic Server (tested with WebLogic Server 14.1.1 on JDK 8 and 11, 14.1.2 on JDK 17 and 21, and 15.1.1 on JDK 17 and 21).",
+      "id": "PRRT_kwDODJKVX862p5EX",
+      "opened": "2026-11-12T14:05:43Z",
+      "path": "instrumentation/jmx-metrics/library/weblogic.md",
+      "replies": [
+        {
+          "at": "2026-11-12T14:12:32Z",
+          "body": "Yes - the container integration tests do not run in public CI because Oracle’s images require authenticated registry access and license acceptance. This was the approach discussed and agreed in [#14994](https://github.com/open-telemetry/opentelemetry-java-instrumentation/issues/14994).\r\n\r\nI ran all 12 cases locally against real WebLogic 14.1.1, 14.1.2, and 15.1.1 images on JDK 8, 11, 17, and 21, in both configuration modes. The normal CI unit tests, YAML parsing, formatting, and registry checks still run; only the licensed-image integration cases are skipped when the images are unavailable.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21284#discussion_r4551546945"
+        },
+        {
+          "at": "2026-11-13T08:56:59Z",
+          "body": "To me this sentence read as an statement about how this code is tested, which seemed misleading, since the tests aren't really run. Idk, maybe you instead meant that the following list of metrics was verified on these weblogic versions? Since the list actually appears after the `Prerequisites` section maybe this sentence should be moved to the `Metrics` section or rephrased?\nTesting with oracle images for PR builds is probably a lost cause, but it might be possible to use these images in builds from the `main` branch. The builds from main branch have access to secrets which might let us host private copies of these images. I'll leave it to @trask to verify whether this would be feasible.\nAnother option for testing would be to fake these mbeans. I asked codex to come up with code that would mimic the weblogic mbeans used in this PR and it proposed\n```java\nimport java.lang.management.ManagementFactory;\nimport java.util.Map;\nimport javax.management.*;\n\npublic class FakeWebLogicRuntime {\n  private static final MBeanServer SERVER =\n      ManagementFactory.getPlatformMBeanServer();\n\n  public static void main(String[] args) throws Exception {\n    String serverName = \"AdminServer\";\n    String app = \"demo\";\n    String webApp = \"demo\";\n    String context = \"/demo\";\n\n    // ThreadPoolRuntime\n    register(\n        \"com.bea:ServerRuntime=\" + serverName\n            + \",Name=ThreadPoolRuntime,Type=ThreadPoolRuntime\",\n        Map.of(\n            \"ExecuteThreadTotalCount\", 24L,\n            \"ExecuteThreadIdleCount\", 18L,\n            \"StandbyThreadCount\", 2L,\n            \"StuckThreadCount\", 0L,\n            \"QueueLength\", 0L));\n\n    // WebAppComponentRuntime: session metrics and ContextRoot attribute\n    register(\n        \"com.bea:ServerRuntime=\" + serverName\n            + \",ApplicationRuntime=\" + app\n            + \",Name=\" + webApp\n            + \",Type=WebAppComponentRuntime\",\n        Map.of(\n            \"OpenSessionsCurrentCount\", 3L,\n            \"SessionsOpenedTotalCount\", 42L,\n            \"ContextRoot\", context));\n\n    // ServletRuntime: request metrics and ContextPath attribute\n    register(\n        \"com.bea:ServerRuntime=\" + serverName\n            + \",ApplicationRuntime=\" + app\n            + \",WebAppComponentRuntime=\" + webApp\n            + \",Name=MainServlet,Type=ServletRuntime\",\n        Map.of(\n            \"InvocationTotalCount\", 120L,\n            \"ExecutionTimeTotal\", 840.0, // milliseconds\n            \"ExecutionTimeHigh\", 75.0,  // milliseconds\n            \"ContextPath\", context));\n\n    // ServerChannelRuntime\n    register(\n        \"com.bea:ServerRuntime=\" + serverName\n            + \",Name=DefaultHttp,Type=ServerChannelRuntime\",\n        Map.of(\n            \"BytesReceivedCount\", 65_000L,\n            \"BytesSentCount\", 130_000L));\n\n    // JDBCDataSourceRuntime\n    register(\n        \"com.bea:ServerRuntime=\" + serverName\n            + \",Name=ExampleDS,Type=JDBCDataSourceRuntime\",\n        Map.of(\n            \"ActiveConnectionsCurrentCount\", 1L,\n            \"NumAvailable\", 2L,\n            \"WaitingForConnectionTotal\", 0L));\n\n    // JTARuntime\n    register(\n        \"com.bea:ServerRuntime=\" + serverName\n            + \",Name=JTARuntime,Type=JTARuntime\",\n        Map.of(\n            \"ActiveTransactionsTotalCount\", 1L,\n            \"TransactionTotalCount\", 90L,\n            \"TransactionCommittedTotalCount\", 85L,\n            \"TransactionRolledBackAppTotalCount\", 1L,\n            \"TransactionRolledBackResourceTotalCount\", 1L,\n            \"TransactionRolledBackSystemTotalCount\", 2L,\n            \"TransactionRolledBackTimeoutTotalCount\", 1L,\n            \"TransactionAbandonedTotalCount\", 0L));\n\n    System.out.println(\"Fake WebLogic runtime MBeans registered.\");\n    Thread.currentThread().join(); // Keep them available to a local JMX client\n  }\n\n  private static void register(String objectName, Map<String, Object> values)\n      throws Exception {\n    SERVER.registerMBean(\n        new ReadOnlyAttributes(values),\n        new ObjectName(objectName));\n  }\n\n  private static final class ReadOnlyAttributes implements DynamicMBean {\n    private final Map<String, Object> values;\n    private final MBeanInfo info;\n\n    ReadOnlyAttributes(Map<String, Object> values) {\n      this.values = Map.copyOf(values);\n      MBeanAttributeInfo[] attributes =\n          values.entrySet().stream()\n              .map(e -> new MBeanAttributeInfo(\n                  e.getKey(),\n                  e.getValue().getClass().getName(),\n                  e.getKey(),\n                  true, false, false))\n              .toArray(MBeanAttributeInfo[]::new);\n\n      this.info = new MBeanInfo(\n          getClass().getName(), \"Read-only runtime attributes\",\n          attributes, null, null, null);\n    }\n\n    @Override\n    public Object getAttribute(String name)\n        throws AttributeNotFoundException {\n      if (!values.containsKey(name)) {\n        throw new AttributeNotFoundException(name);\n      }\n      return values.get(name);\n    }\n\n    @Override\n    public AttributeList getAttributes(String[] names) {\n      AttributeList result = new AttributeList();\n      for (String name : names) {\n        if (values.containsKey(name)) {\n          result.add(new Attribute(name, values.get(name)));\n        }\n      }\n      return result;\n    }\n\n    @Override\n    public void setAttribute(Attribute attribute) {\n      throw new UnsupportedOperationException(\"Read-only\");\n    }\n\n    @Override\n    public AttributeList setAttributes(AttributeList attributes) {\n      return new AttributeList();\n    }\n\n    @Override\n    public Object invoke(String action, Object[] params, String[] signature) {\n      return null;\n    }\n\n    @Override\n    public MBeanInfo getMBeanInfo() {\n      return info;\n    }\n  }\n}\n```\nwondering whether something like this could be used. I didn't try to verify whether these mbeans really look the same to the actual mbeans. Even if we can't test on actual weblogic having a test like this would be a lot better than having no tests at all. wdyt?",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21284#discussion_r4561438261"
+        },
+        {
+          "at": "2026-11-13T10:08:19Z",
+          "body": "Good point. I rephrased and moved that sentence so it now says the metric mappings were verified against those WebLogic/JDK combinations, rather than implying that the licensed-image tests run in public CI.\n\nI also added supplementary synthetic-MBean coverage in 8cc5f9c1cb. A small test application registers the exact `com.bea:*` ObjectNames, attributes, and value types observed during the real-server verification. The existing javaagent, JMX discovery/rules, Weaver validation, and `MetricsVerifier` path now runs against those MBeans in a public JDK container on every CI build, in both bundled experimental-opt-in and custom-YAML modes. The real WebLogic container tests remain in place as the compatibility source of truth for authorized local runs; the synthetic test is intended to catch rule-matching, transformation, schema, and wiring regressions, not replace real-server validation.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21284#discussion_r4562030393"
+        },
+        {
+          "at": "2026-11-16T23:36:48Z",
+          "body": "> I'll leave it to @trask to verify whether this would be feasible.\n\nBased on a quick read of the licensing agreement, it's not clear that we would be able to test against it for more than the 30-day trial.\n\nMy preference would be to not support anything that we cannot test against 🤷‍♂️.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21284#discussion_r4593210020"
+        },
+        {
+          "at": "2026-11-19T16:18:56Z",
+          "body": "> Based on a quick read of the licensing agreement, it's not clear that we would be able to test against it for more than the 30-day trial.\r\n\r\nI think they have different images with different licenses. The ga images (not the CPU images, which are patches) should fall under Oracle Technology Network (OTN) Developer License Terms https://www.oracle.com/downloads/licenses/standard-license.html that should allow using them for development and testing. For standalone downloads they have also had the developer option for a long time.\r\n\r\n> My preference would be to not support anything that we cannot test against 🤷‍♂️.\r\n\r\nHere I think the fake mbean is also sufficient. These have javadoc available and are pretty much public api.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21284#discussion_r4631651255"
+        }
+      ],
+      "reviewed": "c9827e2c63711890880e07562abd8af4f4763f0c",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21284#discussion_r4551468507"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "laurit"
+      },
+      "body": "In otel metrics there is a preference to use a single count metric that is partitioned by attribute values e.g. `jvm.thread.count` https://opentelemetry.io/docs/specs/semconv/runtime/jvm-metrics/#metric-jvmthreadcount has `jvm.thread.state` attribute. Assuming that idle + standby + stuck give the total count we could model this metric the same way. @SylvainJuge is it fine to keep these metrics as they are or should they be reworked to use a state attribute, if so is there a sample for this?",
+      "created": "2026-11-13T12:48:01Z",
+      "hunk": "@@ -0,0 +1,179 @@\n+---\n+rules:\n+\n+  # Thread pool metrics\n+  - bean: com.bea:ServerRuntime=*,Name=ThreadPoolRuntime,Type=ThreadPoolRuntime\n+    prefix: weblogic.thread.\n+    type: updowncounter\n+    unit: \"{thread}\"\n+    mapping:\n+      # weblogic.thread.count\n+      ExecuteThreadTotalCount:",
+      "id": "PRRT_kwDODJKVX863GAdX",
+      "opened": "2026-11-13T12:48:00Z",
+      "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/weblogic_unstable.yaml",
+      "replies": [
+        {
+          "at": "2026-11-27T13:34:51Z",
+          "body": "It all depends on the implementation:\n- if the implementation provides a partition and there is no overlap, then it's fine to use a metric attribute to provide breakdown\n- if there is overlap, then it's better to have separate metrics, as otherwise discarding the metric attribute would mean double (or more) accounting.\n\nHere: if `idle`, `standby` and `stuck` have no overlap, then it's fine to capture a single `weblogic.thread.count` with breakdown by state, when we remove the metric attribute we get the total which should be equal to the value of `ExecuteThreadTotalCount`\n\nOne good example of this is `wildfly.db.client.connection.count` with breakdown on `idle` and `used`.\n\nOne counter-example is `tomcat.thread.count` where we need to have a separate `tomcat.thread.busy.count` metric as we have no MBean attribute to provide the \"idle\" thread count\n",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21284#discussion_r4720031532"
+        }
+      ],
+      "reviewed": "771f5dd8ffdff8e1069d60129a344824ee7beddd",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21284#discussion_r4563432982"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "laurit"
+      },
+      "body": "`@SuppressWarnings(\"SystemOut\")` should get rid of the warning that fails the build",
+      "created": "2026-11-13T12:55:53Z",
+      "hunk": "@@ -0,0 +1,210 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+\n+package io.opentelemetry.instrumentation.jmx.weblogictest;\n+\n+import java.lang.management.ManagementFactory;\n+import java.util.Collections;\n+import java.util.HashMap;\n+import java.util.Map;\n+import javax.management.Attribute;\n+import javax.management.AttributeList;\n+import javax.management.AttributeNotFoundException;\n+import javax.management.DynamicMBean;\n+import javax.management.MBeanAttributeInfo;\n+import javax.management.MBeanInfo;\n+import javax.management.MBeanServer;\n+import javax.management.ObjectName;\n+\n+/**\n+ * Registers synthetic WebLogic runtime MBeans for exercising the JMX metric rules in public CI.\n+ *\n+ * <p>The real WebLogic container test remains the source of truth for compatibility with WebLogic.\n+ */\n+public final class WeblogicTestApplication {\n+\n+  private static final MBeanServer server = ManagementFactory.getPlatformMBeanServer();\n+\n+  public static void main(String[] args) throws Exception {\n+    register(\n+        \"com.bea:ServerRuntime=AdminServer,Name=ThreadPoolRuntime,Type=ThreadPoolRuntime\",\n+        values(\n+            \"ExecuteThreadTotalCount\",\n+            24L,\n+            \"ExecuteThreadIdleCount\",\n+            18L,\n+            \"StandbyThreadCount\",\n+            2L,\n+            \"StuckThreadCount\",\n+            0L,\n+            \"QueueLength\",\n+            0L));\n+\n+    register(\n+        \"com.bea:ServerRuntime=AdminServer,ApplicationRuntime=demo#1.0,Name=demo,\"\n+            + \"Type=WebAppComponentRuntime\",\n+        values(\n+            \"OpenSessionsCurrentCount\",\n+            3L,\n+            \"SessionsOpenedTotalCount\",\n+            42L,\n+            \"ContextRoot\",\n+            \"/demo\"));\n+    register(\n+        \"com.bea:ServerRuntime=AdminServer,ApplicationRuntime=demo#2.0,Name=demo,\"\n+            + \"Type=WebAppComponentRuntime\",\n+        values(\n+            \"OpenSessionsCurrentCount\",\n+            0L,\n+            \"SessionsOpenedTotalCount\",\n+            0L,\n+            \"ContextRoot\",\n+            \"/demo\"));\n+\n+    register(\n+        \"com.bea:ServerRuntime=AdminServer,ApplicationRuntime=demo#1.0,\"\n+            + \"WebAppComponentRuntime=demo,Name=MainServlet,Type=ServletRuntime\",\n+        values(\n+            \"InvocationTotalCount\",\n+            120L,\n+            \"ExecutionTimeTotal\",\n+            840L,\n+            \"ExecutionTimeHigh\",\n+            75L,\n+            \"ContextPath\",\n+            \"/demo\"));\n+    register(\n+        \"com.bea:ServerRuntime=AdminServer,ApplicationRuntime=demo#2.0,\"\n+            + \"WebAppComponentRuntime=demo,Name=MainServlet,Type=ServletRuntime\",\n+        values(\n+            \"InvocationTotalCount\",\n+            0L,\n+            \"ExecutionTimeTotal\",\n+            0L,\n+            \"ExecutionTimeHigh\",\n+            0L,\n+            \"ContextPath\",\n+            \"/demo\"));\n+\n+    register(\n+        \"com.bea:ServerRuntime=AdminServer,Name=DefaultHttp,Type=ServerChannelRuntime\",\n+        values(\"BytesReceivedCount\", 65000L, \"BytesSentCount\", 0L));\n+\n+    register(\n+        \"com.bea:ServerRuntime=AdminServer,Name=ExampleDS,Type=JDBCDataSourceRuntime\",\n+        values(\n+            \"ActiveConnectionsCurrentCount\",\n+            0L,\n+            \"NumAvailable\",\n+            1L,\n+            \"WaitingForConnectionTotal\",\n+            0L));\n+\n+    register(\n+        \"com.bea:ServerRuntime=AdminServer,Name=JTARuntime,Type=JTARuntime\",\n+        values(\n+            \"ActiveTransactionsTotalCount\",\n+            1L,\n+            \"TransactionTotalCount\",\n+            90L,\n+            \"TransactionCommittedTotalCount\",\n+            85L,\n+            \"TransactionRolledBackAppTotalCount\",\n+            1L,\n+            \"TransactionRolledBackResourceTotalCount\",\n+            1L,\n+            \"TransactionRolledBackSystemTotalCount\",\n+            2L,\n+            \"TransactionRolledBackTimeoutTotalCount\",\n+            1L,\n+            \"TransactionAbandonedTotalCount\",\n+            0L));\n+\n+    System.out.println(\"Synthetic WebLogic runtime MBeans registered.\");",
+      "id": "PRRT_kwDODJKVX863GMp4",
+      "opened": "2026-11-13T12:55:53Z",
+      "path": "instrumentation/jmx-metrics/testing-apps/weblogic-testing-app/src/main/java/io/opentelemetry/instrumentation/jmx/weblogictest/WeblogicTestApplication.java",
+      "replies": [],
+      "reviewed": "771f5dd8ffdff8e1069d60129a344824ee7beddd",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21284#discussion_r4563513606"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "laurit"
+      },
+      "body": "```suggestion\n  @SuppressWarnings(\"SystemOut\")\n  public static void main(String[] args) throws Exception {\n```",
+      "created": "2026-11-26T14:45:34Z",
+      "hunk": "@@ -0,0 +1,210 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+\n+package io.opentelemetry.instrumentation.jmx.weblogictest;\n+\n+import java.lang.management.ManagementFactory;\n+import java.util.Collections;\n+import java.util.HashMap;\n+import java.util.Map;\n+import javax.management.Attribute;\n+import javax.management.AttributeList;\n+import javax.management.AttributeNotFoundException;\n+import javax.management.DynamicMBean;\n+import javax.management.MBeanAttributeInfo;\n+import javax.management.MBeanInfo;\n+import javax.management.MBeanServer;\n+import javax.management.ObjectName;\n+\n+/**\n+ * Registers synthetic WebLogic runtime MBeans for exercising the JMX metric rules in public CI.\n+ *\n+ * <p>The real WebLogic container test remains the source of truth for compatibility with WebLogic.\n+ */\n+public final class WeblogicTestApplication {\n+\n+  private static final MBeanServer server = ManagementFactory.getPlatformMBeanServer();\n+\n+  public static void main(String[] args) throws Exception {",
+      "id": "PRRT_kwDODJKVX868cAGf",
+      "opened": "2026-11-26T14:45:34Z",
+      "path": "instrumentation/jmx-metrics/testing-apps/weblogic-testing-app/src/main/java/io/opentelemetry/instrumentation/jmx/weblogictest/WeblogicTestApplication.java",
+      "replies": [],
+      "reviewed": "771f5dd8ffdff8e1069d60129a344824ee7beddd",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21284#discussion_r4709944087"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "laurit"
+      },
+      "body": "comment from AI\n> ExecutionTimeTotal is a cumulative counter of elapsed time, but it’s named weblogic.request.duration.sum. OpenTelemetry’s naming guidance distinguishes monotonically increasing total time (time) from per-operation duration (duration, typically a histogram). Consider naming this weblogic.request.execution.time and updating the model entry to match. This is a convention-guidance mismatch, rather than a MUST violation. [OpenTelemetry metric naming guidance](https://opentelemetry.io/docs/specs/semconv/general/naming/)\n\nSince both tomcat and wildfly use the same name I think it is fine here too for now.",
+      "created": "2026-11-26T15:31:42Z",
+      "hunk": "@@ -0,0 +1,179 @@\n+---\n+rules:\n+\n+  # Thread pool metrics\n+  - bean: com.bea:ServerRuntime=*,Name=ThreadPoolRuntime,Type=ThreadPoolRuntime\n+    prefix: weblogic.thread.\n+    type: updowncounter\n+    unit: \"{thread}\"\n+    mapping:\n+      # weblogic.thread.count\n+      ExecuteThreadTotalCount:\n+        metric: count\n+        desc: The total number of threads in the pool.\n+      # weblogic.thread.idle.count\n+      ExecuteThreadIdleCount:\n+        metric: idle.count\n+        desc: The number of idle threads in the pool.\n+      # weblogic.thread.standby.count\n+      StandbyThreadCount:\n+        metric: standby.count\n+        desc: The number of threads in the standby pool.\n+      # weblogic.thread.stuck.count\n+      StuckThreadCount:\n+        metric: stuck.count\n+        desc: Number of stuck threads in the thread pool.\n+      # weblogic.thread.queue.size\n+      QueueLength:\n+        metric: queue.size\n+        unit: \"{request}\"\n+        desc: The number of pending requests in the priority queue.\n+\n+  # HTTP session metrics\n+  - bean: com.bea:ServerRuntime=*,ApplicationRuntime=*,Name=*,Type=WebAppComponentRuntime\n+    prefix: weblogic.session.\n+    unit: \"{session}\"\n+    metricAttribute:\n+      weblogic.application: param(ApplicationRuntime)\n+      weblogic.context: beanattr(ContextRoot)\n+    mapping:\n+      # weblogic.session.active.count\n+      OpenSessionsCurrentCount:\n+        metric: active.count\n+        type: updowncounter\n+        desc: The number of currently active sessions.\n+      # weblogic.session.created\n+      SessionsOpenedTotalCount:\n+        metric: created\n+        type: counter\n+        desc: The number of sessions opened.\n+\n+  # Servlet request metrics\n+  - bean: com.bea:ServerRuntime=*,ApplicationRuntime=*,WebAppComponentRuntime=*,Name=*,Type=ServletRuntime\n+    prefix: weblogic.\n+    metricAttribute:\n+      weblogic.application: param(ApplicationRuntime)\n+      weblogic.context: beanattr(ContextPath)\n+      weblogic.servlet: param(Name)\n+    mapping:\n+      # weblogic.request.count\n+      InvocationTotalCount:\n+        metric: request.count\n+        type: counter\n+        unit: \"{request}\"\n+        desc: The number of times the servlet has been invoked.\n+      # weblogic.request.duration.sum\n+      ExecutionTimeTotal:\n+        metric: request.duration.sum",
+      "id": "PRRT_kwDODJKVX868dPzU",
+      "opened": "2026-11-26T15:31:42Z",
+      "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/weblogic_unstable.yaml",
+      "replies": [
+        {
+          "at": "2026-11-27T13:36:03Z",
+          "body": "+1, also we can't capture duration as histograms with JMX.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21284#discussion_r4720042689"
+        }
+      ],
+      "reviewed": "d96c672cf52fdee3c402426628893edda0e9f21e",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21284#discussion_r4710482885"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Simplification:** `boot.properties` needs the same two `username=`/`****** lines that `domain.properties` already contains. Copying the file directly removes the `awk | grep | cut` parsing and the `USER`/`PASS` variables.\n\n**Why:** `domain.properties` contains only `username=weblogic` and `****** with a trailing newline. That is the same content the two `echo` lines produce. The domain directory is newly created in each container, so overwriting with `cp` gives the same result as appending with `>>`. The `cp` stays after `chmod`, which keeps file permissions the same as in the PR.\n\n```suggestion\n\nJAVA_TOOL_OPTIONS='' _JAVA_OPTIONS='' wlst.sh -skipWLSModuleScanning \\\n  -loadProperties $PROPERTIES_FILE /u01/oracle/create-wls-domain.py\n\nmkdir -p ${DOMAIN_HOME}/servers/${ADMIN_NAME}/security/\nmkdir -p ${DOMAIN_HOME}/autodeploy/\ncp /u01/oracle/testapp.war ${DOMAIN_HOME}/autodeploy/testapp.war\nchmod -R g+w ${DOMAIN_HOME}\ncp $PROPERTIES_FILE ${DOMAIN_HOME}/servers/${ADMIN_NAME}/security/boot.properties\n```",
+      "created": "2026-11-28T03:58:14Z",
+      "hunk": "@@ -0,0 +1,30 @@\n+#!/bin/bash\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+set -e\n+\n+export DOMAIN_HOME=/u01/oracle/user_projects/domains/$DOMAIN_NAME\n+PROPERTIES_FILE=/u01/oracle/properties/domain.properties\n+USER=$(awk '{print $1}' $PROPERTIES_FILE | grep username | cut -d '=' -f2)\n+PASS=$(awk '{print $1}' $PROPERTIES_FILE | grep password | cut -d '=' -f2)\n+\n+JAVA_TOOL_OPTIONS='' _JAVA_OPTIONS='' wlst.sh -skipWLSModuleScanning \\\n+  -loadProperties $PROPERTIES_FILE /u01/oracle/create-wls-domain.py\n+\n+mkdir -p ${DOMAIN_HOME}/servers/${ADMIN_NAME}/security/\n+mkdir -p ${DOMAIN_HOME}/autodeploy/\n+cp /u01/oracle/testapp.war ${DOMAIN_HOME}/autodeploy/testapp.war\n+chmod -R g+w ${DOMAIN_HOME}\n+echo \"username=${USER}\" >> ${DOMAIN_HOME}/servers/${ADMIN_NAME}/security/boot.properties\n+echo \"password=${PASS}\" >> ${DOMAIN_HOME}/servers/${ADMIN_NAME}/security/boot.properties",
+      "id": "PRRT_kwDODJKVX868_1S3",
+      "opened": "2026-11-28T03:58:14Z",
+      "path": "instrumentation/jmx-metrics/library/src/test/resources/weblogic/start-wls-test.sh",
+      "replies": [
+        {
+          "at": "2026-11-28T23:45:24Z",
+          "body": "Good suggestion, though I'd prefer to keep `start-wls-test.sh` as-is for now since it was verified as written against the live Oracle WebLogic containers (which don't run in public CI) and creating `boot.properties` via `echo` also guarantees owner-writable permissions for WebLogic's in-place credential encryption.\n",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21284#discussion_r4729285126"
+        },
+        {
+          "at": "2026-11-29T19:38:46Z",
+          "body": "makes sense, I added a comment to the file explaining that: https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21284/changes/cdb757547eda79cbd9a99f186d49132136c23a12",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21284#discussion_r4732855138"
+        }
+      ],
+      "reviewed": "d96c672cf52fdee3c402426628893edda0e9f21e",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21284#discussion_r4725361966"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Simplification:** This app is a plain non-fat JAR, so setting `Main-Class` on the standard `jar` task does the job. The separate `weblogicTestAppJar` task, which repeats the default classifier and main source-set output, isn't needed. This also requires changing line 26 to `add(\"weblogicTestApp\", tasks.named(\"jar\"))`.\n\n**Why:** Unlike the Camel test app, this JAR doesn't bundle dependencies. `otel.java-conventions` already configures the `jar` task's manifest ([conventions](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d96c672cf52fdee3c402426628893edda0e9f21e/conventions/src/main/kotlin/otel.java-conventions.gradle.kts#L250-L268)), and a `Main-Class` attribute adds to those entries. The test runs the app with `java -jar /weblogic_test.jar`, which only needs that attribute.\n\n```suggestion\ntasks {\n  named<Jar>(\"jar\") {\n    manifest {\n      attributes(\n        \"Main-Class\" to\n          \"io.opentelemetry.instrumentation.jmx.weblogictest.WeblogicTestApplication\"\n      )\n    }\n  }\n}\n```",
+      "created": "2026-11-28T03:58:14Z",
+      "hunk": "@@ -0,0 +1,27 @@\n+plugins {\n+  id(\"otel.java-conventions\")\n+}\n+\n+description = \"Application used for synthetic WebLogic JMX metrics testing\"\n+\n+tasks {\n+  register<Jar>(\"weblogicTestAppJar\") {\n+    archiveClassifier.set(\"\")\n+    manifest {\n+      attributes(\n+        \"Main-Class\" to\n+          \"io.opentelemetry.instrumentation.jmx.weblogictest.WeblogicTestApplication\"\n+      )\n+    }\n+    from(sourceSets.main.get().output)\n+  }\n+}",
+      "id": "PRRT_kwDODJKVX868_1S7",
+      "opened": "2026-11-28T03:58:14Z",
+      "path": "instrumentation/jmx-metrics/testing-apps/weblogic-testing-app/build.gradle.kts",
+      "replies": [
+        {
+          "at": "2026-11-28T23:45:21Z",
+          "body": "Good catch — updated in eb18355a41 to configure `Main-Class` on the standard `jar` task and wire `add(\"weblogicTestApp\", tasks.named(\"jar\"))`, removing the redundant `weblogicTestAppJar` task.\n",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21284#discussion_r4729285009"
+        }
+      ],
+      "reviewed": "d96c672cf52fdee3c402426628893edda0e9f21e",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21284#discussion_r4725361975"
+    }
+  ]
+}

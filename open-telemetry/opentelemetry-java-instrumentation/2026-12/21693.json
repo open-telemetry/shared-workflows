@@ -1,0 +1,46 @@
+{
+  "head": "5453361269d83742232fa65138ea7106d7dd75a1",
+  "merge": "5b9607b7de65ba7b7ff1eea5e56adca82f0d80b1",
+  "merged": "2026-12-01T03:12:06Z",
+  "missing_roots": 0,
+  "number": 21693,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot revert changes to this file",
+      "created": "2026-11-30T23:18:05Z",
+      "hunk": "",
+      "id": "PRRT_kwDODJKVX869yJF_",
+      "opened": "2026-11-30T23:18:05Z",
+      "path": "instrumentation/aws-lambda/aws-lambda-events-2.2/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/awslambdaevents/v2_2/AwsLambdaRequestHandlerTest.java",
+      "replies": [
+        {
+          "at": "2026-11-30T23:25:19Z",
+          "body": "Reverted in 54533612.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21693#discussion_r4746951212"
+        }
+      ],
+      "reviewed": "f08df4f6658cb766bbdbf70a312880e2ebd51229",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21693#discussion_r4746890639"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The Lambda regression mentioned in the PR description is missing: existing SQS tests do not exercise a suppressed span-completion failure, leaving caller-context restoration on that path unverified. Add an installed-agent test that makes SQS completion throw after the handler runs and accounts for the expected suppressed advice error. Verify that the handler's result is preserved and a span started immediately after `handleRequest` returns inherits the original caller rather than the Lambda function span.",
+      "created": "2026-11-30T23:29:33Z",
+      "hunk": "@@ -126,10 +126,14 @@ && eventInstrumenter().shouldStart(eventParentContext, sqsEvent)) {\n       public void end(Object arg, @Nullable Object result, @Nullable Throwable throwable) {\n         if (eventScope != null) {\n           eventScope.close();\n+        }\n+        if (functionScope != null) {\n+          functionScope.close();",
+      "id": "PRRT_kwDODJKVX869yW6Z",
+      "opened": "2026-11-30T23:29:33Z",
+      "path": "instrumentation/aws-lambda/aws-lambda-events-2.2/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/awslambdaevents/v2_2/AwsLambdaRequestHandlerInstrumentation.java",
+      "replies": [],
+      "reviewed": "5453361269d83742232fa65138ea7106d7dd75a1",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21693#discussion_r4746986868"
+    }
+  ]
+}

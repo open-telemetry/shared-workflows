@@ -1,0 +1,40 @@
+{
+  "head": "83fe364a1d12c980dca6d4bfe0211fb8c75120c6",
+  "merge": "ce9119c2aeb61dbc147bccdd35222aa65945a9eb",
+  "merged": "2026-11-30T16:24:24Z",
+  "missing_roots": 0,
+  "number": 21656,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "```suggestion\n```",
+      "created": "2026-11-30T15:06:40Z",
+      "hunk": "@@ -1278,8 +1278,9 @@ public void sayHello(\n           }\n         };\n     ServerBuilder<?> serverBuilder = configureServer(ServerBuilder.forPort(0).addService(greeter));\n-    // Multiple calls to build on same builder\n-    serverBuilder.build();\n+    // Start both servers so shutdown releases the transport resources of each build.",
+      "id": "PRRT_kwDODJKVX869kwuL",
+      "opened": "2026-11-30T15:06:40Z",
+      "path": "instrumentation/grpc-1.6/testing/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/AbstractGrpcTest.java",
+      "replies": [],
+      "reviewed": "e11b4d3773fd164f529bf54935aa2f167bdc643f",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21656#discussion_r4741059551"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "```suggestion\n    // Multiple calls to build on same builder\n    Server firstServer = serverBuilder.build().start();\n```",
+      "created": "2026-11-30T15:07:24Z",
+      "hunk": "@@ -1278,8 +1278,8 @@ public void sayHello(\n           }\n         };\n     ServerBuilder<?> serverBuilder = configureServer(ServerBuilder.forPort(0).addService(greeter));\n-    // Multiple calls to build on same builder\n-    serverBuilder.build();\n+    Server firstServer = serverBuilder.build().start();",
+      "id": "PRRT_kwDODJKVX869kyKo",
+      "opened": "2026-11-30T15:07:24Z",
+      "path": "instrumentation/grpc-1.6/testing/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/AbstractGrpcTest.java",
+      "replies": [],
+      "reviewed": "76253c4cdc08b4c1722eace145fa7ed4f3c69de8",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21656#discussion_r4741069106"
+    }
+  ]
+}

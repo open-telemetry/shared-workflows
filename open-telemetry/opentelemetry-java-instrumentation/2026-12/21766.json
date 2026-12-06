@@ -1,0 +1,25 @@
+{
+  "head": "2cd57167eeaa48bbe24f2f23cf60683b7115de26",
+  "merge": "5df30abb9b15bbb757cd917dc7ed0ffd2ff1244c",
+  "merged": "2026-12-01T18:36:47Z",
+  "missing_roots": 0,
+  "number": 21766,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "```suggestion\n// Adapted from Ratpack's internal DefaultProductionErrorHandler:\n// https://github.com/ratpack/ratpack/blob/cc0e5a87474154cdab9b86397cb72f2ede39757b/ratpack-core/src/main/java/ratpack/core/error/internal/DefaultProductionErrorHandler.java\n```",
+      "created": "2026-12-01T16:48:48Z",
+      "hunk": "@@ -29,9 +29,9 @@\n import ratpack.error.ServerErrorHandler;\n import ratpack.handling.Context;\n \n-// Copied from\n-// https://github.com/ratpack/ratpack/blob/master/ratpack-core/src/main/java/ratpack/core/error/internal/DefaultProductionErrorHandler.java\n-// since it is internal and has had breaking changes.\n+// Adapted from Ratpack's internal DefaultProductionErrorHandler, which has had breaking changes:\n+// https://github.com/ratpack/ratpack/blob/cc0e5a87474154cdab9b86397cb72f2ede39757b/ratpack-core/src/main/java/ratpack/core/error/internal/DefaultProductionErrorHandler.java",
+      "id": "PRRT_kwDODJKVX86-LIct",
+      "opened": "2026-12-01T16:48:48Z",
+      "path": "instrumentation/ratpack/ratpack-1.7/library/src/main/java/io/opentelemetry/instrumentation/ratpack/v1_7/internal/OpenTelemetryFallbackErrorHandler.java",
+      "replies": [],
+      "reviewed": "92d60c700960117b9e5901a651bf1b9bbca29f4d",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21766#discussion_r4757650375"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "assessment_version": "b125ab435e1a3ad3546cdfb38f9d035a482f782453edb36fea88c1f02c5bb226",
+  "evidence_digest": "c4ceae2703eec81046a20359fc14a107f4fdd3d65646f932b6aafb9b1a71ba67",
+  "input_digest": "417e1e388203cd969b14b116ec413b6093d1d379cf4fd4b8cc83042b8feb8d17",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e403709171a69a14645393e6015d076cda533962/instrumentation/opentelemetry-instrumentation-genai-langchain/examples/manual/main.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e008a2688c388f88aaad83eab0c25140a3472610/instrumentation/opentelemetry-instrumentation-genai-langchain/examples/manual/main.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e403709171a69a14645393e6015d076cda533962/instrumentation/opentelemetry-instrumentation-genai-langchain/examples/manual/requirements.txt",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e008a2688c388f88aaad83eab0c25140a3472610/instrumentation/opentelemetry-instrumentation-genai-langchain/examples/manual/requirements.txt",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e403709171a69a14645393e6015d076cda533962/instrumentation/opentelemetry-instrumentation-genai-langchain/examples/agent/requirements.txt",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e008a2688c388f88aaad83eab0c25140a3472610/instrumentation/opentelemetry-instrumentation-genai-langchain/examples/agent/requirements.txt"
+      ],
+      "id": "PRRT_kwDOSbspP86_2Atn",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e403709171a69a14645393e6015d076cda533962/instrumentation/opentelemetry-instrumentation-genai-portkey/examples/manual/main.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e403709171a69a14645393e6015d076cda533962/instrumentation/opentelemetry-instrumentation-genai-portkey/examples/manual/requirements.txt",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e403709171a69a14645393e6015d076cda533962/instrumentation/opentelemetry-instrumentation-genai-portkey/examples/manual/custom_hook.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e008a2688c388f88aaad83eab0c25140a3472610/instrumentation/opentelemetry-instrumentation-genai-portkey/examples/manual/main.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e008a2688c388f88aaad83eab0c25140a3472610/instrumentation/opentelemetry-instrumentation-genai-portkey/examples/manual/requirements.txt",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e008a2688c388f88aaad83eab0c25140a3472610/instrumentation/opentelemetry-instrumentation-genai-portkey/examples/manual/custom_hook.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/a09535252fdcbd93deae97cb70f5243828f0974b"
+      ],
+      "id": "PRRT_kwDOSbspP86_2Auz",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

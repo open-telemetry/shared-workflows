@@ -1,0 +1,31 @@
+{
+  "head": "de816bc4e28909fa7a8cd39d2b38335c6f9cfa7b",
+  "merge": "031342116bd22fbe83874b0f3bb5dec87123cefc",
+  "merged": "2026-11-28T18:13:54Z",
+  "missing_roots": 0,
+  "number": 21562,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Narrow PR #21562 to its non-documentation changes. Update this pull request directly on its existing head `open-telemetry/opentelemetry-java-instrumentation:otelbot/instruction-audit-46094813133`; do not open a separate PR as a workaround. Keep the cloud-assigned branch if GitHub creates a follow-up; do not rename it or create a replacement branch.\n\nRemove only the source audit patch's changes in `instrumentation-docs`: `SupportedLibrariesAuditor.java`, `SuppressionListAuditor.java`, `EmittedScopeParser.java`, `DeclarativeConfigYamlGenerator.java`, and `FileManager.java`. The docs slice is already covered separately. Reverse only those five file hunks from the original audit snapshot `b8d540a6d05576de75c7203e0ce70d0197333959` against its base `c6f5c24107b8dc9ee5f52672eddb6c1196a2a041`; do not revert the whole commit or accidentally revert unrelated base changes. The final PR diff against `main` should contain exactly the existing non-doc changes in `custom-checks`, Camel, resources, `javaagent-tooling`, and `muzzle`, unchanged. Do not edit them or merge any PR. Verify that only the docs slice was removed and run relevant targeted checks if feasible.",
+      "created": "2026-11-28T02:49:03Z",
+      "hunk": "@@ -20,13 +20,17 @@\n import java.util.Optional;\n import java.util.Set;\n import java.util.TreeSet;\n+import java.util.regex.Pattern;\n \n /**\n  * Audits the supported libraries list on the OpenTelemetry.io documentation site to ensure it\n  * matches the local supported-libraries.md file.\n  */\n public class SupportedLibrariesAuditor implements DocumentationAuditor {\n \n+  private static final Pattern LINE_BREAK = Pattern.compile(\"\\\\R\");",
+      "id": "PRRT_kwDODJKVX868_SmT",
+      "opened": "2026-11-28T02:49:03Z",
+      "path": "instrumentation-docs/src/main/java/io/opentelemetry/instrumentation/docs/auditors/SupportedLibrariesAuditor.java",
+      "replies": [
+        {
+          "at": "2026-11-28T02:53:50Z",
+          "body": "Removed only the five `instrumentation-docs` changes and verified the remaining five-file diff is unchanged. `:instrumentation-docs:test` passed. Commit: `0c912b0d`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21562#discussion_r4725142340"
+        }
+      ],
+      "reviewed": "b8d540a6d05576de75c7203e0ce70d0197333959",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21562#discussion_r4725128206"
+    }
+  ]
+}

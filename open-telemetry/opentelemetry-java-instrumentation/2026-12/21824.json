@@ -1,0 +1,61 @@
+{
+  "head": "7d0ff494d274fb5b41747b8d975ca8303ff1ee30",
+  "merge": "c4cbad7598770ec3c6e2d5cffc5f2d88bde2683a",
+  "merged": "2026-12-03T15:48:13Z",
+  "missing_roots": 0,
+  "number": 21824,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Fix the two CI root causes in this PR. Update PR #21824 directly on its existing head repository open-telemetry/opentelemetry-java-instrumentation and branch otelbot/instruction-audit-89fef1a45146af1c3060253bc798fd14c043361c-b36d9da7ef613cbf2210de69e0ad5b2dfb985c6361707511d646d31e6c0859bc. Keep the branch assigned by GitHub Copilot cloud agent, including any platform-assigned follow-up branch. Do not rename it or create a replacement branch.\n\nThe new SDK/autoconfigure references in instrumentation/aws-lambda/aws-lambda-core-1.0/library/src/main/java/io/opentelemetry/instrumentation/awslambdacore/v1_0/internal/WrapperConfiguration.java leak into javaagent helper loading. CI run 46817025590 shows NoClassDefFoundError for io.opentelemetry.sdk.autoconfigure.spi.ConfigurationException at AwsLambdaSingletons.<clinit>, followed by trace timeouts in both aws-lambda-core-1.0 and aws-lambda-events-2.2 javaagent suites across every JDK and latest-dependency runs. Muzzle shards 6 and 7 independently report missing ConfigProperties, AutoConfiguredOpenTelemetrySdk, AutoConfigureUtil, and OpenTelemetrySdk references from WrapperConfiguration. Separate SDK-dependent wrapper configuration from the constants/helper code loaded by javaagent instrumentation, or use the simplest equivalent design that removes these SDK dependencies from javaagent helper loading and Muzzle references. Do not merely add SDK dependencies to tests or suppress Muzzle. Preserve the PR's intended flat and native declarative wrapper configuration, flush-timeout precedence, environment fallback, defaults, and existing invalid-value behavior. Keep directly dependent callers consistent.\n\nFix the events library README link at instrumentation/aws-lambda/aws-lambda-events-3.11/library/README.md: ../../aws-lambda-core-1.0/library#using-wrappers fails Lychee with Cannot find fragment. Link explicitly to ../../aws-lambda-core-1.0/library/README.md#using-wrappers.\n\nKeep changes scoped to these root causes. Run the relevant Lambda wrapper configuration tests, both affected javaagent test suites and applicable execution variants, focused Muzzle checks, and the relevant link check where feasible. Apply the narrowest spotlessApply directly before behavioral validation, never spotlessCheck first. Acceptance requires the helpers to load without SDK/autoconfigure classes supplied by the application, preserved wrapper configuration behavior, and a resolvable README fragment. Do not fix unrelated failures.",
+      "created": "2026-12-02T17:33:58Z",
+      "hunk": "@@ -5,6 +5,14 @@\n \n package io.opentelemetry.instrumentation.awslambdacore.v1_0.internal;\n \n+import io.opentelemetry.api.OpenTelemetry;\n+import io.opentelemetry.api.incubator.config.DeclarativeConfigProperties;\n+import io.opentelemetry.instrumentation.api.incubator.config.internal.DeclarativeConfigUtil;\n+import io.opentelemetry.instrumentation.config.bridge.DeclarativeConfigBridge;\n+import io.opentelemetry.sdk.autoconfigure.AutoConfiguredOpenTelemetrySdk;\n+import io.opentelemetry.sdk.autoconfigure.internal.AutoConfigureUtil;\n+import io.opentelemetry.sdk.autoconfigure.spi.ConfigProperties;",
+      "id": "PRRT_kwDODJKVX86-vh0b",
+      "opened": "2026-12-02T17:33:58Z",
+      "path": "instrumentation/aws-lambda/aws-lambda-core-1.0/library/src/main/java/io/opentelemetry/instrumentation/awslambdacore/v1_0/internal/WrapperConfiguration.java",
+      "replies": [
+        {
+          "at": "2026-12-02T17:49:22Z",
+          "body": "Fixed in commit `d0a2540e`: moved SDK/autoconfigure timeout resolution out of the constants-only helper, updated the wrapper call sites, and corrected the README link. The focused Lambda config, Javaagent, latest-dependency, and Muzzle checks pass.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21824#discussion_r4773579864"
+        }
+      ],
+      "reviewed": "9bc09b01d3cb7fd325370d685dcaaed0356706a3",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21824#discussion_r4773474002"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Prepare PR #21824 to stack directly on top of existing PR #21831. Update #21824 directly in open-telemetry/opentelemetry-java-instrumentation on its existing head branch `otelbot/instruction-audit-89fef1a45146af1c3060253bc798fd14c043361c-b36d9da7ef613cbf2210de69e0ad5b2dfb985c6361707511d646d31e6c0859bc`. Keep the branch assigned by GitHub Copilot cloud agent, including any platform-assigned follow-up branch. Do not rename it, create a replacement branch or a duplicate PR, or change the lower PR.\n\nThe lower branch is `copilot/remove-deprecated-log4j-logback-properties` in the same repository (verified #21831 head `1c0acfb9c5c2b5bcb5bf67f135c0ac3ff81d28cf`). Incorporate its actual commits into the upper head using a non-history-rewriting merge of the lower head into the existing upper head; do not cherry-pick or copy the lower patch, force-push, or push to the lower branch. If the live lower PR advances on that same branch before you merge, fetch and incorporate its verified current head and report the exact SHA used. Leave GitHub PR base retargeting and native stack registration to the coordinator after the branch is ready.\n\nWhen resolving conflicts, keep the full Log4j/Logback 3.0 deprecation removal in #21831, including both legacy Logback MDC and logger-context capture removals, Java/XML and flat/YAML removals, test cleanup, metadata, docs, and migration notes. Do not duplicate those changes in the upper-layer diff. Keep #21824's generic `EarlyInstrumentationConfig`, flattened-YAML support in `declarative-config-bridge`, Logback startup refactor, and `.github/instructions/configuration.instructions.md` clarification. In the Spring installer and tests, combine the upper declarative reader with the lower replacement-selector-only behavior; do not restore any removed fallback or old test. Preserve early appender installation and XML defaults when Spring properties are absent, and keep coverage of applicable flat settings and indexed YAML during startup. Prefer the lower branch's shared selector helpers where suitable rather than introducing a competing API for the same job. Do not add any Lambda changes or touch unrelated code.\n\nAcceptance: the verified #21831 head is an ancestor of the updated upper head, and the diff from that lower head contains only the intended early Spring Logback reader, bridge support, related coverage, and rule clarification. Run the focused Spring Boot Logback and declarative config bridge tests where feasible; run the narrowest `spotlessApply` directly before validation, never `spotlessCheck` first. Report the lower SHA and the resulting upper diff/test outcome. No merge or close actions on either pull request.",
+      "created": "2026-12-02T20:43:54Z",
+      "hunk": "@@ -0,0 +1,125 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+\n+package io.opentelemetry.instrumentation.spring.autoconfigure.internal.properties;\n+\n+import static java.util.Collections.emptyMap;\n+import static java.util.Collections.singletonMap;\n+\n+import io.opentelemetry.api.incubator.config.DeclarativeConfigProperties;\n+import io.opentelemetry.instrumentation.config.bridge.DeclarativeConfigBridge;\n+import io.opentelemetry.instrumentation.spring.autoconfigure.internal.EarlyConfig;\n+import io.opentelemetry.sdk.autoconfigure.spi.ConfigProperties;\n+import io.opentelemetry.sdk.autoconfigure.spi.internal.DefaultConfigProperties;\n+import java.time.Duration;\n+import java.util.ArrayList;\n+import java.util.List;\n+import java.util.Map;\n+import javax.annotation.Nullable;\n+import org.springframework.core.env.Environment;\n+\n+/**\n+ * This class is internal and is hence not for public use. Its APIs are unstable and can change at\n+ * any time.\n+ *\n+ * <p>Provides scalar and string-list instrumentation configuration from the Spring environment\n+ * before the application context and its configuration provider exist.\n+ */\n+public final class EarlyInstrumentationConfig {\n+\n+  public static DeclarativeConfigProperties create(Environment environment) {",
+      "id": "PRRT_kwDODJKVX86-054S",
+      "opened": "2026-12-02T20:43:54Z",
+      "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/properties/EarlyInstrumentationConfig.java",
+      "replies": [],
+      "reviewed": "27565efc9d60a8430730c63e646aa7f05ead2e7d",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21824#discussion_r4775769964"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "```suggestion\n      // Declarative mode ignores flat properties, even when the corresponding setting is unset.\n```",
+      "created": "2026-12-03T02:43:12Z",
+      "hunk": "@@ -287,15 +292,23 @@ void shouldInitializeAppender(String configurationFile, boolean declarativeConfi\n           false);\n       properties.put(\n           \"otel.instrumentation/development.java.logback_appender.capture_template/development\",\n-          true);\n+          \"on\");\n+      properties.put(\n+          \"otel.instrumentation/development.java.logback_appender.logger_context_attributes/development.included[0]\",\n+          \"logger-context-key\");\n+      // A setting from the flat mode does not override the declarative mode's unset value.",
+      "id": "PRRT_kwDODJKVX86-8siE",
+      "opened": "2026-12-03T02:43:11Z",
+      "path": "instrumentation/spring/spring-boot-autoconfigure/src/testLogbackAppender/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/logging/LogbackAppenderTest.java",
+      "replies": [],
+      "reviewed": "c6c83cc7cb3ec3ba21b9925a5226c8d3a273761d",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21824#discussion_r4779193943"
+    }
+  ]
+}

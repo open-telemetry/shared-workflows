@@ -1,0 +1,88 @@
+{
+  "head": "c098ff0c846f1db59927333858b6ceb6082582de",
+  "merge": "c8c3762c667843b76851390eafaf30a6558de1d6",
+  "merged": "2026-12-01T03:43:39Z",
+  "missing_roots": 0,
+  "number": 21680,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this existing PR directly on its verified live head in `open-telemetry/opentelemetry-java-instrumentation`, branch `otelbot/instruction-audit-6d981e98a5c95f7030bf172cb0bd2bf7fec25add-a4896d806074310637204454ea67eb53ca79de9037116af46bcef1af49f995b7`. Do not create a new PR as a workaround. Keep the branch assigned by GitHub Copilot cloud agent; do not rename it or create a replacement branch. If the platform assigns a follow-up branch, keep that branch. Preserve this PR's ready-for-review state.\n\nThe task-propagation changes have been extracted unchanged into #21684. Remove only those changes from this PR. Use the audit snapshot diff from its merge base `f67f1cb7ac99d934487446001aed8d33ab8e25ea` to `fc9ac87a8ee8ce683d93d171908df2066a3f1c18`: reverse only its hunks under `instrumentation/executors/`, `instrumentation/akka/`, `instrumentation/pekko/`, and `instrumentation/scala-forkjoin-2.8/`. This removes both new TaskAdviceHelper methods, restores makePropagatedContextCurrent and its original callers, restores the ExecutorAdviceHelper documentation, and removes only the added ForkJoinTaskAdviceTest and its Gradle wiring. Do not revert either audit commit wholesale or discard unrelated changes.\n\nKeep the RestTemplate exception in the advice instructions, the HttpClientUrlTemplate.with Javadoc clarification, and all Azure Core, Spring Cloud AWS, Spymemcached, and Vert.x fixes and tests exactly as they are. The resulting PR diff should have no changes in the four extracted directories and retain the other audit hunks; do not change #21684. Run narrow relevant checks available to you and report what ran. Do not introduce unrelated fixes.",
+      "created": "2026-11-30T22:19:26Z",
+      "hunk": "@@ -6,28 +6,52 @@\n package io.opentelemetry.javaagent.bootstrap.executors;\n \n import io.opentelemetry.context.Context;\n-import io.opentelemetry.context.Scope;\n import io.opentelemetry.instrumentation.api.util.VirtualField;\n+import java.util.concurrent.Callable;\n import javax.annotation.Nullable;\n \n /** Advice helper methods for concurrent task (e.g. {@link Runnable}) instrumentations. */\n public final class TaskAdviceHelper {\n \n   /**\n-   * Make the {@link PropagatedContext} associated with this {@code task} current and return the\n-   * resulting scope. Will return {@code null} if there's no context attached to this {@code task}.\n+   * Consume the contexts attached to a fork-join task, which may have been submitted as a runnable\n+   * or callable without wrapping. Clear every applicable association, but use the first available\n+   * context in fork-join task, runnable, callable order.\n    */\n   @Nullable\n-  public static <T> Scope makePropagatedContextCurrent(\n+  public static <T> Context getAndClearForkJoinTaskContext(",
+      "id": "PRRT_kwDODJKVX869w1-o",
+      "opened": "2026-11-30T22:19:26Z",
+      "path": "instrumentation/executors/bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/executors/TaskAdviceHelper.java",
+      "replies": [
+        {
+          "at": "2026-11-30T22:28:06Z",
+          "body": "Addressed in 18e7c743. Focused executor, Scala fork-join, Akka, and Pekko tests passed; the snapshot and retained-change diffs also checked cleanly. CodeQL analysis was skipped because its database exceeded the size limit.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21680#discussion_r4746413641"
+        }
+      ],
+      "reviewed": "fc9ac87a8ee8ce683d93d171908df2066a3f1c18",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21680#discussion_r4746327865"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this existing PR directly on its verified live head in `open-telemetry/opentelemetry-java-instrumentation`, branch `otelbot/instruction-audit-6d981e98a5c95f7030bf172cb0bd2bf7fec25add-a4896d806074310637204454ea67eb53ca79de9037116af46bcef1af49f995b7`. Do not create a new PR as a workaround. Keep the branch assigned by GitHub Copilot cloud agent; do not rename it or create a replacement branch. If the platform assigns a follow-up branch, keep that branch. Preserve the existing ready-for-review state.\n\nMake a test-only cleanup. In `SpymemcachedRequestTargetTest`, remove the added `assertThat(Context.current()).isSameAs(original)` immediately after `startRetry` in `sequentialSingleKeyRetriesUseLatestNode`. In that test and `multiKeyRetryChildSuppressesHandlingNode`, remove the three `isNotNull()` assertions on `retryContext` or `secondRetryContext` immediately before those values are dereferenced by `makeCurrent()`. Do not replace them with another explicit test assertion. Preserve the scope lifetime, the existing assertions about retry nodes, and intentional assertions for cases in which no retry context should be returned.\n\nIn `VertxSqlClientUtilTest.endsSuccessfulRequestOnlyOnce`, remove the analogous added `assertThat(Context.current()).isSameAs(current)` check. Retain the exact-parent and once-only assertions. Remove only locals or imports made unused by these deletions. The resulting incremental diff should touch only the two test files, with no production changes and no changes to #21684. Run the focused Spymemcached and Vert.x SQL common unit tests if available and report what ran.",
+      "created": "2026-12-01T01:31:47Z",
+      "hunk": "@@ -218,17 +218,20 @@ void sequentialSingleKeyRetriesUseLatestNode() {\n         context, initialOperation, initialOperation.getHandlingNode());\n \n     Operation firstRetry = operation(\"second\", 11212);\n-    try (Scope scope = SpymemcachedRequestContext.startRetry(initialOperation)) {\n-      assertThat(scope).isNotNull();\n+    Context retryContext = SpymemcachedRequestContext.startRetry(initialOperation);\n+    assertThat(Context.current()).isSameAs(original);",
+      "id": "PRRT_kwDODJKVX8690tOH",
+      "opened": "2026-12-01T01:31:46Z",
+      "path": "instrumentation/spymemcached-2.12/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/spymemcached/v2_12/SpymemcachedRequestTargetTest.java",
+      "replies": [],
+      "reviewed": "18e7c7439a9798047de9f688ab7fe0f2c036a22a",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21680#discussion_r4747991067"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this existing PR directly on its verified live head in `open-telemetry/opentelemetry-java-instrumentation`, branch `otelbot/instruction-audit-6d981e98a5c95f7030bf172cb0bd2bf7fec25add-a4896d806074310637204454ea67eb53ca79de9037116af46bcef1af49f995b7`. Do not create a new PR as a workaround. Keep the branch assigned by GitHub Copilot cloud agent; do not rename it or create a replacement branch. If the platform assigns a follow-up branch, keep that branch. Preserve the existing ready-for-review state.\n\nThe next release from main is 3.0. Make a deliberate breaking change with no compatibility bridge or deprecation. In `instrumentation-api-incubator` change `HttpClientUrlTemplate.with(Context, String)` to return `Context` instead of `Scope`. Keep the method name and parameters. Return the enriched context using the existing template state without activating it. Document the new contract in its Javadoc and leave `get(...)`, template semantics, and existing argument handling unchanged. Do not add a second factory or leave the old scope-returning method in place.\n\nMigrate `RestTemplateInstrumentation.UrlTemplateAdvice.onEnter` in `instrumentation/spring/spring-web/spring-web-6.0/javaagent` and any other existing call sites that depend on the old return contract. RestTemplate should call `HttpClientUrlTemplate.with(Context.current(), path).makeCurrent()` directly in enter advice when a template is present, and close the same scope in the existing exit advice, including on exceptions. Keep null handling and other behavior unchanged. Remove the proposed caller-owned public-scope exception added by this PR from `.github/instructions/javaagent-advice.instructions.md`; keep the pre-existing general rule intact.\n\nAdd a short Unreleased breaking-change entry in `CHANGELOG.md` under the appropriate non-stable API heading: `with(...)` now returns a context without activating it; existing scoped callers append `.makeCurrent()`. Refactor existing tests only if needed for the changed method. Do not add new tests, test methods, or assertions. Run narrow existing API and RestTemplate checks as feasible and report what ran. Preserve the earlier assertion cleanup and the rest of the advice-scope fixes. Do not change #21684 or any unrelated code.",
+      "created": "2026-12-01T01:58:36Z",
+      "hunk": "@@ -15,8 +15,9 @@\n public final class HttpClientUrlTemplate {\n \n   /**\n-   * Add url template to context and make the new context current. Http client calls made while the\n-   * context is active will set {@code url.template} attribute to the supplied value.\n+   * Add a URL template to the context and make the new context current. HTTP client calls made\n+   * while the context is active will set {@code url.template} to the supplied value. Close the\n+   * returned scope to restore the previous context.",
+      "id": "PRRT_kwDODJKVX8691LjG",
+      "opened": "2026-12-01T01:58:36Z",
+      "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/http/HttpClientUrlTemplate.java",
+      "replies": [
+        {
+          "at": "2026-12-01T02:07:27Z",
+          "body": "Updated the API to return an inactive context, migrated RestTemplate to call `.makeCurrent()` in enter advice, and added the non-stable breaking-change entry. Commit: `$(git rev-parse --short HEAD)`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21680#discussion_r4748262095"
+        }
+      ],
+      "reviewed": "af4cdaaa1fac0417a71631db5fe1bfc985f23708",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21680#discussion_r4748196611"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Changing `with(...)` from returning `Scope` to returning `Context` removes the published JVM method signature, so existing compiled consumers will get `NoSuchMethodError` when upgrading. Preserve the scope-returning method and its activation behavior, and document that callers must close the returned scope, as intended in the PR description. Restore the RestTemplate call and remove the corresponding breaking-change entry; if a context-returning API is needed, add it under a separate name rather than replacing this method.",
+      "created": "2026-12-01T02:11:25Z",
+      "hunk": "@@ -8,18 +8,18 @@\n import io.opentelemetry.context.Context;\n import io.opentelemetry.context.ContextKey;\n import io.opentelemetry.context.ImplicitContextKeyed;\n-import io.opentelemetry.context.Scope;\n import javax.annotation.Nullable;\n \n /** A helper class for setting {@code url.template} attribute value for HTTP client calls. */\n public final class HttpClientUrlTemplate {\n \n   /**\n-   * Add url template to context and make the new context current. Http client calls made while the\n-   * context is active will set {@code url.template} attribute to the supplied value.\n+   * Add a URL template to the context without making it current. Call {@link Context#makeCurrent()}\n+   * on the returned context to make it current. HTTP client calls made while the returned context\n+   * is active will set {@code url.template} to the supplied value.\n    */\n-  public static Scope with(Context context, String urlTemplate) {\n-    return context.with(new UrlTemplateState(urlTemplate)).makeCurrent();\n+  public static Context with(Context context, String urlTemplate) {\n+    return context.with(new UrlTemplateState(urlTemplate));",
+      "id": "PRRT_kwDODJKVX8691ZaG",
+      "opened": "2026-12-01T02:11:26Z",
+      "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/http/HttpClientUrlTemplate.java",
+      "replies": [
+        {
+          "at": "2026-12-01T02:15:16Z",
+          "body": "The binary incompatibility is intentional for 3.0. We're changing the incubator API directly, without a compatibility bridge, so RestTemplate can open the scope in enter advice and close it in exit advice. The Unreleased changelog and updated PR description document the migration: append `.makeCurrent()` where a scope is needed and recompile callers against the new API.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21680#discussion_r4748317655"
+        }
+      ],
+      "reviewed": "c098ff0c846f1db59927333858b6ceb6082582de",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21680#discussion_r4748289893"
+    }
+  ]
+}

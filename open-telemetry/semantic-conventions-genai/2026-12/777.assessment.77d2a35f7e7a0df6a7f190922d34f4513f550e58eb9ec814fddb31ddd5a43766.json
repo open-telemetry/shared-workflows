@@ -1,0 +1,37 @@
+{
+  "assessment_version": "b125ab435e1a3ad3546cdfb38f9d035a482f782453edb36fea88c1f02c5bb226",
+  "evidence_digest": "da6c92e0e95998c4184604dbedc09ce058a0fa608494b8faf453314bda76d8bd",
+  "input_digest": "77d2a35f7e7a0df6a7f190922d34f4513f550e58eb9ec814fddb31ddd5a43766",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4acc9077410ecbdb677f6650315ad394867e1592/docs/gen-ai/gen-ai-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/5537c907d52ddfeaf023e46199e32dcb1d214972/docs/gen-ai/gen-ai-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4acc9077410ecbdb677f6650315ad394867e1592/docs/gen-ai/execute-tool.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/5537c907d52ddfeaf023e46199e32dcb1d214972/docs/gen-ai/execute-tool.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/4a8ec8fe3dfd0654f1405331302fe74cdba3a4ec"
+      ],
+      "id": "PRRT_kwDOSUeMrM6-XQYy",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/93c27ea11091034d60faba35c726b68094a41320/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/5537c907d52ddfeaf023e46199e32dcb1d214972/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/compare/93c27ea11091034d60faba35c726b68094a41320...a83c72afa309c0a9c372c2418a16f4a1973e9d35",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/5537c907d52ddfeaf023e46199e32dcb1d214972",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/16a87967e26eccce4f1e69d213dedd010efef3a9"
+      ],
+      "id": "PRRT_kwDOSUeMrM6_R2EB",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

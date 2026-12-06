@@ -1,0 +1,52 @@
+{
+  "head": "b0e6601d8800244da54210ff9c9b4bc204390251",
+  "merge": "d67d6b8912cf218878c71775198bd38318c8b1f0",
+  "merged": "2026-11-30T20:57:20Z",
+  "missing_roots": 0,
+  "number": 21655,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this existing PR directly on open-telemetry/opentelemetry-java-instrumentation:otelbot/instruction-audit-replay-46227973350. Keep any branch assigned by GitHub Copilot cloud agent; do not rename it or create a replacement branch. Do not open a follow-up PR as a workaround.\n\nIn the shared Couchbase Spring repository test fixture under `instrumentation/couchbase/couchbase-common/testing`, let Spring own the Couchbase environment. In `CouchbaseConfig`, restore the `getEnvironment()` override and build the mock-configured environment on demand via the test's environment builder, for example by passing a supplier to `configure`. Retain the inherited Spring Data Couchbase environment bean and shutdown behavior. Remove the custom `@Bean` override and the test's explicit environment shutdown. Do not use `isEnvironmentManagedBySpring()`: Spring Data Couchbase 2.0 wraps the environment in a legacy proxy that lacks `couchbaseCoreSendHook()`, which SDK 2.5 calls at startup.\n\nIn `AbstractCouchbaseSpringRepositoryTest`, start the Spring context and register it with `AutoCleanupExtension` immediately, before view setup or repository lookup. Use the context's existing `Bucket` bean to insert the same design document before any test queries it. Remove the temporary cluster and its disconnect. Verify that Spring owns shutdown on context close and on rollback after environment creation, that a view setup failure still leaves the context registered for cleanup, and that test behavior and telemetry expectations remain unchanged. Keep changes scoped to the Couchbase fixture and run the relevant repository tests in the `version25Test` and `version26Test` suites.",
+      "created": "2026-11-30T15:13:45Z",
+      "hunk": "@@ -30,8 +31,10 @@ static void configure(CouchbaseEnvironment environment, BucketSettings bucketSet\n     CouchbaseConfig.bucketSettings = bucketSettings;\n   }\n \n+  // The test owns the environment, including when a context refresh fails.\n   @Override\n-  protected CouchbaseEnvironment getEnvironment() {\n+  @Bean(name = \"couchbaseEnv\", destroyMethod = \"\")",
+      "id": "PRRT_kwDODJKVX869k_TV",
+      "opened": "2026-11-30T15:13:45Z",
+      "path": "instrumentation/couchbase/couchbase-common/testing/src/main/java/io/opentelemetry/instrumentation/couchbase/springdata/CouchbaseConfig.java",
+      "replies": [
+        {
+          "at": "2026-11-30T15:23:10Z",
+          "body": "Updated in b0e6601d. Both versioned Spring repository suites and Spotless passed. I also traced Spring's bean destruction on close and refresh rollback, and the cleanup registration before view setup.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21655#discussion_r4741287218"
+        }
+      ],
+      "reviewed": "f415d235bbc831e6b922ec09e354a09717e3c188",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21655#discussion_r4741157919"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The PR description describes a different Couchbase implementation: test-owned environment cleanup with Spring destruction disabled, plus a temporary cluster disconnected in `finally`. This diff instead creates the environment through Spring's bean factory and uses the Spring-managed bucket, retaining Spring's environment destruction. The linked follow-up commit also contains the former implementation, not this one. Please update the ownership explanation and clarify which revision the reported Couchbase validation covers so reviewers can assess the setup-failure guarantees of the code actually proposed.",
+      "created": "2026-11-30T15:30:02Z",
+      "hunk": "@@ -44,17 +42,17 @@ public abstract class AbstractCouchbaseSpringRepositoryTest extends AbstractCouc\n \n   @RegisterExtension static final AutoCleanupExtension cleanup = AutoCleanupExtension.create();\n \n-  private ConfigurableApplicationContext applicationContext;\n   private TestRepository repository;\n \n   @BeforeAll\n   void setUpSpring() {\n-    CouchbaseEnvironment environment = envBuilder(bucketCouchbase).build();\n-    Cluster couchbaseCluster = CouchbaseCluster.create(environment, singletonList(\"127.0.0.1\"));\n-\n+    CouchbaseConfig.configure(() -> envBuilder(bucketCouchbase).build(), bucketCouchbase);\n+    ConfigurableApplicationContext applicationContext =\n+        new AnnotationConfigApplicationContext(CouchbaseConfig.class);\n+    cleanup.deferAfterAll(applicationContext);",
+      "id": "PRRT_kwDODJKVX869lgRH",
+      "opened": "2026-11-30T15:30:03Z",
+      "path": "instrumentation/couchbase/couchbase-common/testing/src/main/java/io/opentelemetry/instrumentation/couchbase/springdata/AbstractCouchbaseSpringRepositoryTest.java",
+      "replies": [
+        {
+          "at": "2026-11-30T15:36:02Z",
+          "body": "I updated the PR description to match b0e6601d. Spring owns the environment, and the test registers the context for cleanup before creating the view through Spring’s bucket. I removed the validation claims for the superseded implementation.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21655#discussion_r4741459743"
+        }
+      ],
+      "reviewed": "b0e6601d8800244da54210ff9c9b4bc204390251",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21655#discussion_r4741381527"
+    }
+  ]
+}

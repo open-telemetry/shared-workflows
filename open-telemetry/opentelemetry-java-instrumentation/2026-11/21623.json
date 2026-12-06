@@ -1,0 +1,31 @@
+{
+  "head": "1985334a8b5f5460865ce09c0b68d8e47350d01b",
+  "merge": "17d0679727b2de7ef95a49ad8aff852d1dd82916",
+  "merged": "2026-11-29T01:32:08Z",
+  "missing_roots": 0,
+  "number": 21623,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Clearing after `histogram.update(100)` can make the removal check pass even if the recorder remains attached: `clearData()` force-flushes and discards the erroneous delta measurement before the absence assertion. Move the reset immediately after `remove(...)`, before the post-removal update, so continued recording remains observable. Apply the same ordering to `meter.mark()` and `timer.update(...)` in this file (lines 282 and 312).",
+      "created": "2026-11-29T00:27:51Z",
+      "hunk": "@@ -246,11 +246,11 @@ void histogram() {\n             metric\n                 .hasName(\"testhistogram\")\n                 .hasHistogramPointsSatisfying(point -> point.hasSum(42).hasCount(2)));\n-    testing.clearData();\n \n     // when\n     metricRegistry.remove(\"test!histogram\");\n     histogram.update(100);\n+    testing.clearData();",
+      "id": "PRRT_kwDODJKVX869JcZd",
+      "opened": "2026-11-29T00:27:52Z",
+      "path": "instrumentation/dropwizard/dropwizard-metrics-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/dropwizardmetrics/v4_0/DropwizardMetricsTest.java",
+      "replies": [
+        {
+          "at": "2026-11-29T01:03:06Z",
+          "body": "Addressed in 1985334a8b. I restored the original ordering in the histogram, meter, and timer tests: `clearData()` runs before removal and the subsequent update. If the update still records a delta, the absence assertion now sees it instead of discarding it.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21623#discussion_r4729503330"
+        }
+      ],
+      "reviewed": "7832d92ae3e81ceebb9ff05bfba157e882657a0d",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21623#discussion_r4729403758"
+    }
+  ]
+}

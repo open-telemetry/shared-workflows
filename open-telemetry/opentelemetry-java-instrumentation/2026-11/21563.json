@@ -1,0 +1,52 @@
+{
+  "head": "c4bfb8552d8e3240a87febef218b9bf8488bdbc9",
+  "merge": "750411f0a0ea9b812cad115bcb7ff9180d43efd1",
+  "merged": "2026-11-29T01:17:13Z",
+  "missing_roots": 0,
+  "number": 21563,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this existing PR directly on `open-telemetry/opentelemetry-java-instrumentation:otelbot/instruction-audit-46095846922`. Do not open a follow-up PR as a workaround. Keep the platform-assigned branch if GitHub creates one; do not rename it or create a replacement branch.\n\n1. Camel 2.20 javaagent: Remove `CamelPropagationUtil.messagingGetter()`. Move `CamelRequestGetter` into `CamelSingletons` and construct it directly in the messaging PROCESS instrumenter setup. Keep the propagator and existing AWS header handling unchanged.\n2. Instrumentation API incubator: Keep the public `ClassAndMethod.codeAttributesGetter()` method returning the same `ClassAndMethodAttributesGetter` singleton as before this PR. All known repository callers are setup-only, but callers of the published API may use it on a hot path. Do not expose the implementation class or change the public signature.\n3. Pulsar 2.8 javaagent: Give `PulsarBatchRequestSpanLinksExtractor` its own final `MessageTextMapGetter` field constructed once with the extractor. Reuse it inside the per-message loop and remove `MessageTextMapGetter.INSTANCE`. Keep the receive and process instrumenter setup changes.\n4. AWS Lambda events common 2.2 library: Give `SqsEventSpanLinksExtractor` its own final `SqsMessageTextMapGetter` field constructed once with the extractor. Reuse it in the per-record loop and remove `SqsMessageTextMapGetter.INSTANCE`. Keep the direct construction in `AwsLambdaSqsInstrumenterFactory`.\n5. Spring Integration 4.1 library: Give `TracingChannelInterceptor` a final `MessageHeadersGetter` field constructed with the interceptor, and reuse it for message propagation. Remove `MessageHeadersGetter.INSTANCE` and keep direct construction in `SpringIntegrationTelemetryBuilder`.\n6. Spring WebFlux 5.3 library: Extract the route lookup in `WebfluxServerHttpAttributesGetter.getHttpRoute()` to a package-private static helper. Have both the getter override and `TelemetryProducingWebFilter` call that helper, keeping the request-path lambda non-capturing and preserving null, wildcard, and context-path behavior. Remove `WebfluxServerHttpAttributesGetter.INSTANCE` and keep direct construction in `SpringWebfluxServerTelemetryBuilder`.\n\nLeave gRPC and the other changes in this PR alone. No new per-request or per-message getter allocations, no changes to propagation or emitted telemetry, and no public API changes. Apply formatting and run relevant targeted tests where feasible.",
+      "created": "2026-11-28T02:40:42Z",
+      "hunk": "@@ -68,7 +68,7 @@ static TextMapPropagator messagingPropagator() {\n   }\n \n   static TextMapGetter<CamelRequest> messagingGetter() {\n-    return CamelRequestGetter.INSTANCE;\n+    return new CamelRequestGetter();",
+      "id": "PRRT_kwDODJKVX868_OTi",
+      "opened": "2026-11-28T02:40:42Z",
+      "path": "instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/CamelPropagationUtil.java",
+      "replies": [
+        {
+          "at": "2026-11-28T02:49:21Z",
+          "body": "Addressed in b09e4f16. Formatting and targeted tests passed; CodeQL skipped Java analysis because the database was too large.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21563#discussion_r4725129119"
+        }
+      ],
+      "reviewed": "ea5903e1104e61388afaf4183d358db8fcb0b8a5",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21563#discussion_r4725100134"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Narrow this existing PR directly on `open-telemetry/opentelemetry-java-instrumentation:otelbot/instruction-audit-46095846922`. Use a new forward commit on this PR head. Do not rewrite history, force-push, push to main, or open a follow-up PR as a workaround. Keep any platform-assigned branch if GitHub creates one; do not rename it or create a replacement branch.\n\nKeep the current registration-only changes in exactly these five files: `instrumentation/jms/jms-common-1.1/.../JmsInstrumenterFactory.java`, `instrumentation/jms/jms-common-1.1/.../MessagePropertyGetter.java`, `instrumentation-api/.../InstrumenterBenchmark.java`, `smoke-tests-osgi/.../ApiOsgiTest.java`, and `testing/testing-common/.../TestInstrumenters.java`. Preserve the existing changes in these files exactly unless a directly required formatting fix is necessary.\n\nRemove this PR's changes in Camel 2.20, Pulsar 2.8, AWS Lambda Events common 2.2, Spring Integration 4.1, Spring WebFlux 5.3, and gRPC 1.6. Restore only the PR's changes in those areas to the PR merge base; do not pull in unrelated changes from a newer main tip. This includes removing the added WebFlux route-lookup test. Remove the added incubator `ClassAndMethodTest.java` because the production accessor already matches the base; do not modify `ClassAndMethod` or its getter. The final three-dot PR diff should have only the five files listed above. Run narrow formatting and relevant targeted checks where feasible, and leave all other paths alone.",
+      "created": "2026-11-28T03:04:53Z",
+      "hunk": "@@ -106,9 +108,7 @@ private static Instrumenter<CamelRequest, Void> createMessagingInstrumenter(\n               : context);\n       builder.addOperationMetrics(MessagingConsumerMetrics.getConsumedMessages());\n       return MessagingProcessInstrumenterFactory.create(\n-          builder,\n-          CamelPropagationUtil.messagingPropagator(),\n-          CamelPropagationUtil.messagingGetter());\n+          builder, CamelPropagationUtil.messagingPropagator(), new CamelRequestGetter());",
+      "id": "PRRT_kwDODJKVX868_aCD",
+      "opened": "2026-11-28T03:04:53Z",
+      "path": "instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/CamelSingletons.java",
+      "replies": [
+        {
+          "at": "2026-11-28T03:10:29Z",
+          "body": "Addressed in 369081a3 and 875f7f5e. The three-dot diff contains only the five requested files. Targeted formatting, JMS unit tests, OSGi API tests, shared testing tests, and benchmark compilation passed. CodeQL skipped Java analysis because the database was too large.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21563#discussion_r4725193521"
+        }
+      ],
+      "reviewed": "b09e4f16c13881f08c7819a6b1caf8a6e0dda792",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21563#discussion_r4725177675"
+    }
+  ]
+}

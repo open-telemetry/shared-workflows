@@ -1,0 +1,31 @@
+{
+  "head": "27e7ba973e981536acf18b8115970ebabe7ae567",
+  "merge": "658a69d87b924bdd1a82fb8bb12fbd3cf8af97b6",
+  "merged": "2026-12-01T06:37:25Z",
+  "missing_roots": 0,
+  "number": 21708,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this draft PR directly on open-telemetry/opentelemetry-java-instrumentation:trask-exact-attribute-assertions. In the shared gRPC tests under instrumentation/grpc-1.6/testing, restore the latest-dependency client NETWORK_PEER_PORT assertion to its original presence-only check. Restore addExtraClientAttributes to its original varargs-only signature and remove the extra server.getPort() argument at all 12 call sites in AbstractGrpcTest and AbstractGrpcStreamingTest. Keep equalTo(SERVER_PORT, server.getPort()) inline and unconditional; leave server-side peer-port checks and all non-gRPC assertions in the PR unchanged. Run the relevant gRPC tests. Preserve this PR as a draft; do not open a follow-up PR as a workaround. Keep the platform-assigned branch if GitHub assigns one; do not rename it or create a replacement branch.",
+      "created": "2026-12-01T00:51:10Z",
+      "hunk": "@@ -209,6 +209,7 @@ public void sayHello(\n                         .hasParent(trace.getSpan(0))\n                         .hasAttributesSatisfyingExactly(\n                             addExtraClientAttributes(\n+                                server.getPort(),",
+      "id": "PRRT_kwDODJKVX869z_zF",
+      "opened": "2026-12-01T00:51:10Z",
+      "path": "instrumentation/grpc-1.6/testing/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/AbstractGrpcTest.java",
+      "replies": [
+        {
+          "at": "2026-12-01T01:01:21Z",
+          "body": "Updated in 27e7ba97. The library and javaagent gRPC tests passed with both minimum and latest dependencies.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21708#discussion_r4747768481"
+        }
+      ],
+      "reviewed": "518f90f5fe7df248711ccf3abe9f9197639bc692",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21708#discussion_r4747685567"
+    }
+  ]
+}

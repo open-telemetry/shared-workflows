@@ -1,0 +1,61 @@
+{
+  "head": "7c8ac84550ae0ddbd333a8d3f0d6d78259227473",
+  "merge": "64e8a9a956de2e31156f676fae4bd05599af00c2",
+  "merged": "2026-12-04T06:10:10Z",
+  "missing_roots": 0,
+  "number": 1163,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "When message usage is absent, the raw Anthropic `llm_output[\"usage\"]` fallback omits cache-read and cache-creation tokens from the input total. For the existing cache cassette, it reports 14 instead of 5,017, undercounting both span usage and token metrics. Normalize raw Anthropic totals without double-counting already-normalized LangChain usage, and add a cassette-backed regression test for this fallback.",
+      "created": "2026-12-02T22:15:53Z",
+      "hunk": "@@ -632,6 +633,29 @@ def resolve_response_model_and_id(\n     return response_model, response_id\n \n \n+def extract_token_usage(\n+    usage: Mapping[str, AnyValue],\n+) -> tuple[int | None, int | None]:\n+    \"\"\"Read input and output totals from LangChain provider usage metadata.\"\"\"\n+    input_tokens = usage.get(\n+        \"input_tokens\",\n+        usage.get(\"prompt_tokens\", usage.get(\"prompt_token_count\")),\n+    )",
+      "id": "PRRT_kwDOSbspP86-3Zw4",
+      "opened": "2026-12-02T22:15:53Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py",
+      "replies": [],
+      "reviewed": "a885db6ddfb5f47440b61fe2e142304698fdeec2",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1163#discussion_r4776867765"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new `generation_info.usage_metadata` cases here are exercised only with `FakeChatModel` and hand-built mappings. The package already has a cassette-backed Gemini public-API test, but it doesn't suppress `message.usage_metadata`, so no replay test verifies that a provider's normalized response reaches this fallback and emits the expected token attributes. Please add a cassette-backed assertion for a provider using this path.",
+      "created": "2026-12-03T01:00:15Z",
+      "hunk": "@@ -938,6 +941,278 @@ async def test_chat_token_details(\n     )\n \n \n+@pytest.mark.asyncio\n+@pytest.mark.parametrize(\"asynchronous\", [False, True], ids=[\"sync\", \"async\"])\n+@pytest.mark.parametrize(\"generation_count\", [1, 2])\n+@pytest.mark.parametrize(\n+    (\"llm_output\", \"generation_usage\", \"expected\"),\n+    [\n+        pytest.param(\n+            {\"token_usage\": {\"prompt_tokens\": 11, \"completion_tokens\": 7}},\n+            None,\n+            (11, 7),\n+            id=\"openai\",\n+        ),\n+        pytest.param(\n+            {\"usage\": {\"input_tokens\": 11, \"output_tokens\": 7}},\n+            None,\n+            (11, 7),\n+            id=\"anthropic\",\n+        ),\n+        pytest.param(\n+            {\n+                \"usage\": {\n+                    \"input_tokens\": 11,\n+                    \"output_tokens\": 7,\n+                    \"cache_read_input_tokens\": 3,\n+                    \"cache_creation_input_tokens\": 5,\n+                }\n+            },\n+            None,\n+            (19, 7),\n+            id=\"anthropic-cache-inclusive-input\",\n+        ),\n+        pytest.param(\n+            {\n+                \"usage\": {\n+                    \"input_tokens\": 0,\n+                    \"output_tokens\": 0,\n+                    \"cache_read_input_tokens\": 3,\n+                    \"cache_creation_input_tokens\": 5,\n+                }\n+            },\n+            None,\n+            (8, 0),\n+            id=\"anthropic-zero-uncached-input\",\n+        ),\n+        pytest.param(\n+            {\n+                \"usage\": {\n+                    \"input_tokens\": 11,\n+                    \"output_tokens\": 7,\n+                    \"cache_read_input_tokens\": True,\n+                    \"cache_creation_input_tokens\": 1.5,\n+                }\n+            },\n+            None,\n+            (11, 7),\n+            id=\"anthropic-invalid-cache-counts\",\n+        ),\n+        pytest.param(\n+            None,\n+            {\"prompt_token_count\": 11, \"candidates_token_count\": 7},\n+            (11, 7),\n+            id=\"vertex\",",
+      "id": "PRRT_kwDOSbspP86-63m_",
+      "opened": "2026-12-03T01:00:15Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_callback_handler.py",
+      "replies": [
+        {
+          "at": "2026-12-03T17:02:12Z",
+          "body": "I checked the existing `Gemini` replay. Its wrapper puts usage on `message.usage_metadata`, not `generation_info[\"usage_metadata\"]`, so clearing message usage would not exercise this fallback. `VertexAI` retains usage in generation metadata, but it isn’t currently included in our test dependencies or cassettes. The callback tests cover that shape; adding provider-backed coverage would require a VertexAI replay test.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1163#discussion_r4788317760"
+        }
+      ],
+      "reviewed": "449725677cabfbd6d0fcee5db964234b680344cb",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1163#discussion_r4778389771"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "it seems there is a pre-existing issue that vertex / gemini thinking tokens are undercounted, created #1171 to track\n",
+      "created": "2026-12-04T05:01:48Z",
+      "hunk": "@@ -632,6 +633,38 @@ def resolve_response_model_and_id(\n     return response_model, response_id\n \n \n+def extract_token_usage(\n+    usage: Mapping[str, AnyValue],\n+) -> tuple[int | None, int | None]:\n+    \"\"\"Read input and output totals from LangChain provider usage metadata.\"\"\"\n+    input_tokens = usage.get(\n+        \"input_tokens\",\n+        usage.get(\"prompt_tokens\", usage.get(\"prompt_token_count\")),\n+    )\n+    output_tokens = usage.get(\n+        \"output_tokens\",\n+        usage.get(\"completion_tokens\", usage.get(\"candidates_token_count\")),\n+    )",
+      "id": "PRRT_kwDOSbspP86_iWRC",
+      "opened": "2026-12-04T05:24:52Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py",
+      "replies": [],
+      "reviewed": "7c8ac84550ae0ddbd333a8d3f0d6d78259227473",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1163#discussion_r4795550062"
+    }
+  ]
+}
