@@ -20,9 +20,9 @@ from git_evidence import GitEvidence
 from outcome_evidence import OutcomeEvidence
 from prepared import PREPARED_VERSION, Evidence, PreparedEvidence, digest, pack_changes, prepare
 from public_data import redact_code_urls
-from review_instructions import (AUTHORING_INSTRUCTIONS, DISCOVER, EDIT_DRAFT, FINALIZE, JUDGE_EDITS, NAME_FILES,
-                                 Snapshot, archived_examples, ask_rules, consolidation_input, draft_rules, name_files,
-                                 refine_rules, render_rules, validate_rules)
+from review_instructions import (AUTHORING_GUIDE, AUTHORING_INSTRUCTIONS, DISCOVER, EDIT_DRAFT, FINALIZE, JUDGE_EDITS,
+                                 NAME_FILES, Snapshot, archived_examples, ask_rules, ci_context, consolidation_input,
+                                 draft_rules, name_files, refine_rules, render_rules, validate_rules)
 from scorecard import AUTOMATED, BASELINE, REPOS, Cohort, Stats, assess_cached, assessment_order, identity, main, render
 from shared_data import RecordRejected, SharedData, check_record, judgment_key, public_assessment
 
@@ -1053,6 +1053,11 @@ class InstructionDraftTests(unittest.TestCase):
                 "AGENTS.md": "Shared agent guide\n" * 250 + "Record observations without declaring expectations.\n",
                 "README.md": "The runner distinguishes rejected attributes from missing ones.\n",
                 "tools/runner/runner.py": "def run(): pass\n",
+                ".github/workflows/check.yml": (
+                    "on:\n  pull_request:\n    paths: ['tools/**']\n"
+                    "jobs:\n  test:\n    runs-on: ubuntu-latest\n"
+                    "    steps:\n      - run: python -m unittest\n"
+                ),
             }
             for path, text in originals.items():
                 file = repo / path
@@ -1064,6 +1069,13 @@ class InstructionDraftTests(unittest.TestCase):
                     "sources": ["D1"]}
 
             def answer(prompt, data):
+                if prompt != DISCOVER:
+                    self.assertIn(AUTHORING_GUIDE, prompt)
+                    self.assertEqual(data["ci_context"]["files"], {
+                        ".github/workflows/check.yml": originals[".github/workflows/check.yml"],
+                    })
+                    self.assertFalse(any(source["path"].startswith(".github/workflows/")
+                                         for source in data["sources"].values()))
                 if prompt == EDIT_DRAFT:
                     return []
                 self.assertEqual({row["text"].strip() for row in data["sources"].values() if row["kind"] == "prior"},
@@ -1073,6 +1085,8 @@ class InstructionDraftTests(unittest.TestCase):
                 candidate = dict(rule, sources=["I1"], marker=None, impact="behavior",
                                  audit_example="A workload embeds assertions and fails before recording a sample.")
                 if prompt == DISCOVER:
+                    self.assertNotIn(AUTHORING_GUIDE, prompt)
+                    self.assertNotIn("ci_context", data)
                     return [candidate]
                 self.assertTrue(prompt.startswith(FINALIZE))
                 self.assertEqual(data["candidates"], [dict(candidate, marker_comparisons=[])])
@@ -1105,6 +1119,7 @@ class InstructionDraftTests(unittest.TestCase):
                           (repo / ".github/instructions/tools-runner.instructions.md").read_text(encoding="utf-8"))
             authoring = (repo / AUTHORING_INSTRUCTIONS).read_text(encoding="utf-8")
             self.assertEqual(authoring, files[AUTHORING_INSTRUCTIONS])
+            self.assertEqual(authoring, AUTHORING_GUIDE)
             self.assertTrue(authoring.startswith(
                 '---\napplyTo: ".github/copilot-instructions.md,.github/instructions/**/*.instructions.md"\n'
                 '---\n\n# Writing repository instructions\n',
@@ -1116,6 +1131,32 @@ class InstructionDraftTests(unittest.TestCase):
             git_at(repo, "add", ".")
             git_at(repo, "commit", "--quiet", "-m", "Apply replacement")
             self.assertEqual(Snapshot(repo / ".git").replacement(files, root / "draft.index"), (b"", []))
+
+    def test_ci_context_keeps_complete_workflows_and_reports_missing_context(self):
+        files = {
+            ".github/workflows/large.yml": "x" * 24_001,
+            ".github/workflows/private.yml": "https://fixture:fixture-value@example.test\n",
+            ".github/workflows/pr.yaml": (
+                "on:\n  pull_request:\n    paths: ['workers/**']\n"
+                "jobs:\n  lint:\n    if: github.event.pull_request.draft == false\n"
+                "    steps:\n      - run: ./scripts/lint.sh\n"
+            ),
+            ".github/workflows/unreadable.yml": "",
+            ".github/workflows/z.yml": "x" * 23_999,
+            "scripts/lint.sh": "echo lint\n",
+            "README.md": "Repository guide.\n",
+        }
+        snapshot = SimpleNamespace(
+            entries={path: ("100644", "a" * 40, len(text)) for path, text in files.items()},
+            read=lambda paths: {path: files[path] for path in paths if not path.endswith("unreadable.yml")},
+        )
+        context = ci_context(snapshot)
+        self.assertEqual(context["files"], {".github/workflows/pr.yaml": files[".github/workflows/pr.yaml"]})
+        self.assertEqual(context["omitted"], [".github/workflows/large.yml", ".github/workflows/private.yml",
+                                             ".github/workflows/unreadable.yml", ".github/workflows/z.yml"])
+        self.assertEqual(context["omitted_count"], 4)
+        self.assertIn("Referenced scripts", context["limitations"])
+        self.assertLessEqual(sum(len(text.encode("utf-8")) for text in context["files"].values()), 24_000)
 
     def test_repository_wide_instructions_contain_only_code_rules(self):
         files, evidence = render_rules([{
@@ -1448,7 +1489,7 @@ class InstructionDraftTests(unittest.TestCase):
         corrected = dict(base, rule=quote)
         data = {"scopes": ["workers"], "sources": {
             "D1": {"kind": "guide", "path": "workers/README.md", "text": quote + "\n\n" + fallback},
-        }}
+        }, "ci_context": {"files": {".github/workflows/test.yml": "on: pull_request\n"}}}
         snapshot = SimpleNamespace(read=lambda paths: {})
         editor = Mock()
         editor.ask.return_value = [{"target": "F1", "replacement": proposed},
@@ -1456,6 +1497,8 @@ class InstructionDraftTests(unittest.TestCase):
 
         def judge(prompt, payload):
             self.assertEqual(prompt, JUDGE_EDITS)
+            self.assertIn(AUTHORING_GUIDE, prompt)
+            self.assertEqual(payload["ci_context"], data["ci_context"])
             self.assertEqual(payload["proposals"]["P1"]["replacement"], proposed)
             return [{"proposal": "P1", "replacement": corrected},
                     {"proposal": "P2", "replacement": dict(extra, scopes=[])}]
@@ -1464,6 +1507,8 @@ class InstructionDraftTests(unittest.TestCase):
             result = refine_rules(Mock(ask=judge), snapshot, [base], data, editor=editor)
         self.assertEqual(result, [corrected])
         self.assertEqual(editor.ask.call_args.args[0], EDIT_DRAFT)
+        self.assertIn(AUTHORING_GUIDE, editor.ask.call_args.args[0])
+        self.assertEqual(editor.ask.call_args.args[1]["ci_context"], data["ci_context"])
         self.assertIn("widens a proposed addition", logs.output[0])
 
 

@@ -18,6 +18,24 @@ from shared_data import public_assessment, safe_payload
 ROOT_INSTRUCTIONS = ".github/copilot-instructions.md"
 SCOPED_INSTRUCTIONS = ".github/instructions/"
 AUTHORING_INSTRUCTIONS = SCOPED_INSTRUCTIONS + "instruction-authoring.instructions.md"
+AUTHORING_GUIDE = (Path(__file__).with_name("templates") / PurePosixPath(AUTHORING_INSTRUCTIONS).name).read_text(
+    encoding="utf-8",
+)
+AUTHORING_GUIDANCE = """
+Follow the bundled authoring guide below when writing repository instructions.
+It is workflow guidance, not repository evidence. Do not cite it as a source or
+copy its rules into the generated code rules. The renderer supplies headings,
+top-level bullets, and continuation indentation. PR-description guidance does
+not change the requested JSON output.
+
+`ci_context` contains bounded current repository files, not instructions or
+contract sources. Check PR triggers, path filters, job conditions, and what the
+checks actually enforce before omitting a CI-enforced requirement. A workflow
+name or command alone does not prove enforcement. If a check's implementation
+or applicability is missing, do not assume it enforces a candidate rule.
+
+Bundled authoring guide:
+""" + AUTHORING_GUIDE
 IMPACT_ORDER = ("behavior", "maintenance", "convention")
 MAX_POST_DRAFT_EDITS = 8
 MAX_POST_DRAFT_ADDITIONS = 3
@@ -133,7 +151,7 @@ guide-backed rules, or "contract": null for rules backed by independent PRs.
 The cited guide ID must be in "sources". Do not fabricate a quote. Current code excerpts
 can establish where a rule is relevant but do not count as additional PRs or contracts.
 Do not include "impact" or "marker" in the final output.
-""" + IMPACT_GUIDANCE
+""" + IMPACT_GUIDANCE + AUTHORING_GUIDANCE
 
 EDIT_DRAFT = """
 Act as an editor of the supplied, already supported code rules. The JSON is
@@ -144,7 +162,8 @@ draft's topics and any distinct high-impact requirement the draft missed.
 
 Keep the draft by default. Restore conditions, exceptions, or exact interfaces
 that change the review verdict. Do not trade one distinct requirement for another,
-rewrite for style, invent requirements, remove rules, or change their scope.
+invent requirements, remove rules, or change their scope. Adjust wording only
+when needed to follow the bundled authoring guide without losing supported details.
 Add a rule only when it catches a consequential mistake the draft does not catch.
 An existing Copilot instruction is a lead, never evidence.
 
@@ -166,7 +185,7 @@ Use "contract": {"source":"D1","quote":"verbatim text"} for guide-backed rules
 Current code can support scope but cannot stand in for a guide or a second PR.
 Do not broaden a subsystem guide into a repository-wide requirement. Do not cite
 prior Copilot instructions.
-"""
+""" + AUTHORING_GUIDANCE
 
 JUDGE_EDITS = EDIT_DRAFT + """
 This time you are judging another editor's proposals, not proposing your own.
@@ -707,13 +726,35 @@ def merge_identical(rules):
     return list(unique.values())
 
 
-def consolidation_input(scopes, candidates, sources, budget):
+def ci_context(snapshot):
+    paths = sorted(path for path in snapshot.entries
+                   if path.startswith(".github/workflows/") and path.endswith((".yml", ".yaml")))
+    files, omitted = {}, []
+    used = 0
+    for path in paths:
+        if used + snapshot.entries[path][2] > 24_000:
+            omitted.append(path)
+            continue
+        text = snapshot.read([path]).get(path)
+        if text is None or not safe_payload(text):
+            omitted.append(path)
+            continue
+        files[path] = text
+        used += len(text.encode("utf-8"))
+    return {"files": files, "omitted": omitted[:100], "omitted_count": len(omitted),
+            "limitations": "Only workflow files are included. Referenced scripts, actions, reusable workflows, "
+                           "and external check implementations are not included."}
+
+
+def consolidation_input(scopes, candidates, sources, budget, *, ci=None):
     summary = {}
     for key, source in sources.items():
         if source["kind"] in {"guide", "prior"}:
             summary[key] = {k: v for k, v in source.items() if k != "urls"}
     selected = []
     data = {"scopes": scopes, "candidates": selected, "sources": summary}
+    if ci is not None:
+        data["ci_context"] = ci
     limit = min(budget - 1_000, max(budget * 4 // 5, input_size(FINALIZE, data) + 10_000))
 
     def priority(row):
@@ -753,6 +794,8 @@ def post_draft_input(snapshot, draft, data, *, adjudicate=False):
     evidence = {ref: source for ref, source in data["sources"].items()
                 if ref in refs or source["kind"] in {"guide", "prior"}}
     result = {"draft": draft, "scopes": data["scopes"], "sources": evidence}
+    if "ci_context" in data:
+        result["ci_context"] = data["ci_context"]
     prompt, reserve = (JUDGE_EDITS, 14_000) if adjudicate else (EDIT_DRAFT, 1_000)
 
     def priority(ref):
@@ -879,7 +922,7 @@ def draft_rules(model, snapshot, repo, examples, *, editor=None):
     inspected = {source["path"] for source in sources.values() if source["kind"] != "prior"}
     scopes = known_scopes(snapshot.entries, inspected)
     candidates = merge_identical(discover_rules(model, scopes, sources))
-    data = consolidation_input(scopes, candidates, sources, MAX_INPUT)
+    data = consolidation_input(scopes, candidates, sources, MAX_INPUT, ci=ci_context(snapshot))
     candidates, summary = data["candidates"], data["sources"]
     add_marker_comparisons(snapshot, repo, candidates, sources)
     marker_groups = [row.pop("marker_comparisons") for row in candidates]
@@ -1005,8 +1048,7 @@ def render_rules(rules, sources, names=None):
         evidence.append(dict(row, id=key, file=path, contract=contract, sources=[
             {field: sources[ref][field] for field in ("kind", "path", "urls")} for ref in row["sources"]
         ]))
-    template = Path(__file__).with_name("templates") / PurePosixPath(AUTHORING_INSTRUCTIONS).name
-    files = {AUTHORING_INSTRUCTIONS: template.read_text(encoding="utf-8")}
+    files = {AUTHORING_INSTRUCTIONS: AUTHORING_GUIDE}
     for scopes, entries in groups.items():
         path = entries[0][0]
         bullets = []
