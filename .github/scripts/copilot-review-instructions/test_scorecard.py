@@ -1048,7 +1048,7 @@ class InstructionDraftTests(unittest.TestCase):
             originals = {
                 ".github/copilot-instructions.md": "Old global instructions\n",
                 ".github/instructions/old/nested.instructions.md": (
-                    '---\napplyTo: "**/README.md"\n---\n'
+                    '---\napplyTo: "**/README.md" # Documentation entry points\n---\n'
                     "Show the exact command readers should run.\n"
                 ),
                 AUTHORING_INSTRUCTIONS: "Old authoring instructions\n",
@@ -1326,6 +1326,23 @@ class InstructionDraftTests(unittest.TestCase):
         self.assertEqual(promoted, [guide, scoped, mixed, global_rule, independent, compared])
         self.assertEqual(len(logs.output), 8)
 
+    def test_pr_evidence_for_glob_scopes_matches_full_paths(self):
+        sources = {
+            "R1": {"kind": "review", "pr": 42, "path": "README.md"},
+            "R2": {"kind": "review", "pr": 65, "path": "docs/local/setup/README.md"},
+            "R3": {"kind": "review", "pr": 83, "path": "docs/hosting/README.md"},
+        }
+        rule = {"scopes": ["glob:**/README.md"], "rule": "Setup instructions include a cleanup command.",
+                "sources": list(sources), "contract": None,
+                "audit_example": "The agent setup guide leaves a runner active after the walkthrough."}
+        exact = dict(rule, scopes=["glob:README.md"])
+        one_directory = dict(rule, scopes=["glob:docs/*/README.md"])
+        with self.assertLogs(level="WARNING"):
+            promoted = validate_rules([rule, exact, one_directory], [
+                "glob:**/README.md", "glob:README.md", "glob:docs/*/README.md",
+            ], sources, final=True)
+        self.assertEqual(promoted, [rule, exact])
+
     def test_discovery_sees_current_neighbors_and_sibling_components_before_choosing_scope(self):
         path = "scenarios/http/js/fetch/native/conformance.yaml"
         files = {
@@ -1427,7 +1444,7 @@ class InstructionDraftTests(unittest.TestCase):
             rules, _ = draft_rules(model, Snapshot(repo / ".git"), REPOS[0], [])
             self.assertEqual(rules[0]["scopes"], ["scenarios/go/obi", "scenarios/java/obi"])
 
-    def test_post_draft_edits_reopen_guides_and_keep_untouched_rules(self):
+    def test_post_draft_edits_reopen_guidance_and_keep_untouched_rules(self):
         line = "The worker defers a retry by the delay in `Retry-After` when the server sends it."
         addition_line = "A malformed delay falls back to the configured backoff instead of dropping the job."
         guide = "Workers rate-limit their requests.\n\n" + "Background on scheduling.\n\n" * 170
@@ -1439,15 +1456,18 @@ class InstructionDraftTests(unittest.TestCase):
                 "contract": {"source": "D1", "quote": "Workers rate-limit their requests."}}
         untouched = dict(base, rule="Workers rate-limit their requests.")
         refined = dict(base, rule=line, contract={"source": "D1", "quote": line})
-        added = dict(base, rule=addition_line, contract={"source": "D1", "quote": addition_line})
+        added = dict(base, rule=addition_line, sources=["I1"], contract={"source": "I1", "quote": addition_line})
         unsupported = dict(base, rule="Requests retry forever.", contract=None)
         data = {"scopes": ["workers"], "sources": {
             "D1": {"kind": "guide", "path": "workers/README.md", "text": guide[:100]},
+            "I1": {"kind": "instruction", "path": ".github/instructions/workers.instructions.md",
+                   "text": guide[:100], "applyTo": ["workers/**"]},
         }}
 
         def answer(prompt, payload):
             self.assertEqual(prompt, EDIT_DRAFT)
             self.assertIn(line, payload["sources"]["D1"]["text"])
+            self.assertIn(addition_line, payload["sources"]["I1"]["text"])
             self.assertEqual(payload["draft"], {"F1": base, "F2": untouched})
             return [
                 {"target": "F1", "replacement": refined},

@@ -4,6 +4,7 @@ import os
 import re
 from collections import defaultdict
 from difflib import SequenceMatcher
+from fnmatch import fnmatchcase
 from itertools import zip_longest
 from pathlib import Path, PurePosixPath
 
@@ -226,8 +227,9 @@ def instruction_apply_to(text):
         return ""
     value = values[0].strip()
     if value.startswith(("\"", "'")):
-        return value[1:-1] if value.endswith(value[0]) else ""
-    return value
+        quoted = re.fullmatch(r"""(?:"([^"]*)"|'([^']*)')(?:[ \t]+#.*)?""", value)
+        return (quoted[1] if quoted[1] is not None else quoted[2]) if quoted else ""
+    return "" if value.startswith("#") else re.split(r"[ \t]+#", value, maxsplit=1)[0].rstrip()
 
 
 def instruction_patterns(text):
@@ -268,6 +270,20 @@ def instruction_covers(source, scopes):
     return bool(scopes) and all(
         any(scope_contains(parent, scope) for parent in declared) for scope in scopes
     )
+
+
+def matches_glob(path, pattern):
+    parts = path.split("/")
+    positions = {0}
+    for segment in pattern.split("/"):
+        if not positions:
+            return False
+        if segment == "**":
+            positions = set(range(min(positions), len(parts) + 1))
+        else:
+            positions = {index + 1 for index in positions
+                         if index < len(parts) and fnmatchcase(parts[index], segment)}
+    return len(parts) in positions
 
 
 def known_scopes(paths, inspected):
@@ -528,7 +544,7 @@ def repository_sources(snapshot, repo, examples):
                                 "urls": [blob_url(repo, snapshot.revision, path)]}
     instructions = snapshot.read(path for path in paths if is_instruction(path) and path != AUTHORING_INSTRUCTIONS)
     for index, (path, text) in enumerate(instructions.items(), 1):
-        sources[f"I{index}"] = {"kind": "instruction", "path": path, "text": bounded(text, 4_000),
+        sources[f"I{index}"] = {"kind": "instruction", "path": path, "text": guide_excerpt(text, 4_000),
                                 "applyTo": instruction_patterns(text),
                                 "urls": [blob_url(repo, snapshot.revision, path)]}
     by_stem = defaultdict(list)
@@ -695,6 +711,12 @@ def promotion_failure(row, sources):
             return "needs a current guide quote or review evidence from at least two PRs"
         paths = {sources[ref]["path"] for ref in refs if sources[ref]["kind"] in {"review", "comparison"}}
         for scope in row["scopes"] or [""]:
+            if scope.startswith(GLOB_SCOPE):
+                pattern = scope_apply_to(scope)
+                needed = 2 if re.search(r"[*?]", pattern) else 1
+                if sum(matches_glob(path, pattern) for path in paths) < needed:
+                    return "the cited examples do not reach all proposed scopes"
+                continue
             prefix = scope + "/" if scope else ""
             local = {path[len(prefix):] for path in paths if path.startswith(prefix)}
             if scope and any("/" not in path for path in local):
@@ -809,7 +831,7 @@ def consolidation_input(scopes, candidates, sources, budget):
 
 
 def post_draft_input(snapshot, draft, data, *, adjudicate=False):
-    guides = {ref: source for ref, source in data["sources"].items() if source["kind"] == "guide"}
+    guides = {ref: source for ref, source in data["sources"].items() if source["kind"] in GUIDANCE_KINDS}
     paths = snapshot.read(source["path"] for source in guides.values())
     refs = {ref for row in draft.values() for ref in row["sources"]}
     evidence = {ref: source for ref, source in data["sources"].items()
