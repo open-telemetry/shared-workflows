@@ -334,8 +334,10 @@ For each listed branch, the dashboard requests initial Copilot reviews and
 re-reviews using its GitHub App installation token with pull-request write
 permission. An open, non-draft PR with no completed review is eligible on the
 first dashboard refresh where it would otherwise route to reviewers or
-maintainers. Conflicts, failing required checks, author-action feedback, and
-manual reviewer handoffs block requests; pending checks do not.
+maintainers. Merge conflicts and failing required checks block automatic
+Copilot review requests; pending checks do not. Feedback that needs author
+action normally blocks requests too, but `/dashboard route:reviewers` bypasses
+that blocker.
 
 Copilot's "encountered an error and was unable to review" notice does not count
 as a completed review. The first error allows one retry on the next eligible
