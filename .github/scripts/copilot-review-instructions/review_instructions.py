@@ -517,6 +517,29 @@ def paired_change(bundle, pull, thread, decision, *, evidence=None):
             change = "\n\n".join(bounded(text.rstrip("\n"), 900) for _, text in ranked[:2])
             candidates.append((ranked[0][0], path == thread["path"], path in pairs, path, change, urls))
 
+    def recover(old_path, new_path, urls, *, unchanged=False):
+        rename = old_path != new_path
+        states = (evidence.file(reviewed, old_path)["state"], evidence.file(merged, new_path)["state"])
+        readable = {"text", "truncated"} if rename else {"absent", "text", "truncated"}
+        if any(state not in readable for state in states):
+            return
+        try:
+            if unchanged:
+                text = redact_code_urls(f"-{old_path}\n+{new_path}")
+                hunks = [text]
+            else:
+                text = redact_code_urls(evidence.git.patch(
+                    reviewed, merged, new_path, previous_path=old_path if rename else None,
+                ))
+                hunks = patch_hunks(text)
+        except (GitUnavailable, UnicodeError) as error:
+            logging.warning("Could not read cited diff for %s: %s", thread["url"], error)
+            return
+        if safe_payload(text):
+            add(new_path, hunks, urls)
+        else:
+            logging.warning("Cited diff did not pass the public-data check: %s", thread["url"])
+
     for path, urls in pairs.items():
         old, new = (snapshot_text(records.get(url, {})) for url in urls)
         if old is not None and new is not None:
@@ -536,20 +559,18 @@ def paired_change(bundle, pull, thread, decision, *, evidence=None):
 
     if not candidates and evidence is not None:
         for path, urls in pairs.items():
-            if path in complete:
-                continue
-            states = [evidence.file(rev, path)["state"] for rev in (reviewed, merged)]
-            if any(state not in {"absent", "text", "truncated"} for state in states):
-                continue
+            if path not in complete:
+                recover(path, path, urls)
+        old_paths, new_paths = before.keys() - after.keys(), after.keys() - before.keys()
+        if not candidates and old_paths and new_paths:
             try:
-                patch = redact_code_urls(evidence.git.patch(reviewed, merged, path))
+                renames = evidence.git.renames(reviewed, merged, old_paths | new_paths)
             except (GitUnavailable, UnicodeError) as error:
-                logging.warning("Could not read cited diff for %s: %s", thread["url"], error)
-                continue
-            if safe_payload(patch):
-                add(path, patch_hunks(patch), urls)
+                logging.warning("Could not verify cited rename for %s: %s", thread["url"], error)
             else:
-                logging.warning("Cited diff did not pass the public-data check: %s", thread["url"])
+                for old_path, new_path, unchanged in renames:
+                    if old_path in old_paths and new_path in new_paths:
+                        recover(old_path, new_path, [before[old_path], after[new_path]], unchanged=unchanged)
 
     if candidates:
         _, _, _, path, change, urls = max(candidates, key=lambda row: row[:3])

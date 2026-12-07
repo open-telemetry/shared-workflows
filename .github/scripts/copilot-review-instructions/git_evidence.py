@@ -150,9 +150,17 @@ class GitEvidence:
         lines = self.git("rev-list", "--no-merges", f"{reviewed}..{head}").splitlines()
         return set(lines)
 
-    def patch(self, start, end, path):
-        return self.git("diff", "--no-color", "--no-ext-diff", "--no-textconv", "--no-renames",
-                        start, end, "--", path)
+    def renames(self, start, end, paths):
+        self.require(start)
+        self.require(end)
+        names = self.git("diff", "--no-ext-diff", "--find-renames", "--diff-filter=R", "--name-status", "-z",
+                         start, end, "--", *sorted(paths)).split("\0")[:-1]
+        return [(before, after, status == "R100")
+                for status, before, after in zip(names[::3], names[1::3], names[2::3], strict=True)]
+
+    def patch(self, start, end, path, *, previous_path=None):
+        mode, paths = ("--find-renames", [previous_path, path]) if previous_path is not None else ("--no-renames", [path])
+        return self.git("diff", "--no-color", "--no-ext-diff", "--no-textconv", mode, start, end, "--", *paths)
 
     def file(self, revision, path):
         self.require(revision)

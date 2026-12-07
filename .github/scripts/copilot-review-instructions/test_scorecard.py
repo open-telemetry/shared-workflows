@@ -1225,6 +1225,38 @@ class InstructionDraftTests(unittest.TestCase):
                 source.file.cache_clear()
                 self.assertIsNone(paired_change(bundle, pull, thread, {"evidence": [before, after]}, evidence=source))
 
+    def test_different_cited_paths_are_paired_only_for_a_verified_rename(self):
+        with TemporaryDirectory() as work:
+            root = Path(work)
+            _, pull, thread, source, _ = next(pilot_cases(root))
+            old_path, new_path = "old-runner.py", "new-runner.py"
+            text = "# The runner keeps the documented error and timeout behavior.\n" * 8
+            (root / old_path).write_text(text + "report(None)\n", encoding="utf-8")
+            git_at(root, "add", "--", old_path)
+            git_at(root, "commit", "--quiet", "-m", "Add runner")
+            reviewed = git_at(root, "rev-parse", "HEAD")
+            thread = dict(thread, reviewed=reviewed, path=old_path, body="Move the runner and report rejected values.")
+            git_at(root, "mv", old_path, new_path)
+            git_at(root, "commit", "--quiet", "-m", "Move runner")
+            moved = git_at(root, "rev-parse", "HEAD")
+            (root / new_path).write_text(text + "report(rejected)\n", encoding="utf-8")
+            git_at(root, "add", "--", new_path)
+            git_at(root, "commit", "--quiet", "-m", "Report rejected values")
+            updated = git_at(root, "rev-parse", "HEAD")
+            bundle = {"threads": {thread["id"]: {"records": {}}}, "records": []}
+            before = blob_url(pull["repo"], reviewed, old_path)
+            for merged, change in ((moved, "-old-runner.py\n+new-runner.py"), (updated, "+report(rejected)")):
+                with self.subTest(merged=merged):
+                    after = blob_url(pull["repo"], merged, new_path)
+                    row = paired_change(bundle, dict(pull, merge=merged), thread,
+                                        {"evidence": [before, after]}, evidence=source)
+                    self.assertEqual(row["path"], new_path)
+                    self.assertEqual(row["urls"], [thread["url"], before, after])
+                    self.assertIn(change, row["change"])
+            unrelated = blob_url(pull["repo"], updated, "adult.py")
+            self.assertIsNone(paired_change(bundle, dict(pull, merge=updated), thread,
+                                            {"evidence": [before, unrelated]}, evidence=source))
+
     def test_draft_cites_checked_in_instructions_at_their_original_scope(self):
         with TemporaryDirectory() as work:
             root = Path(work)
