@@ -386,7 +386,7 @@ class GitHub:
                 )["node"]["comments"]
 
             comments = [
-                {"url": comment["url"], "body": comment["body"], "at": comment["publishedAt"]}
+                {"url": comment["url"], "body": redact_code_urls(comment["body"]), "at": comment["publishedAt"]}
                 for comment in pages(more_comments, thread["comments"])
                 if comment["replyTo"] and comment["publishedAt"]
                 and instant(comment["publishedAt"]) < merged
@@ -399,7 +399,7 @@ class GitHub:
                 "id": thread["id"], "url": root["url"], "opened": root["publishedAt"],
                 "created": root["createdAt"], "path": root["path"],
                 "hunk": redact_code_urls(root["diffHunk"]),
-                "body": root["body"], "author": root["author"], "reviewed": revision,
+                "body": redact_code_urls(root["body"]), "author": root["author"], "reviewed": revision,
                 "replies": comments,
             })
         threads.sort(key=lambda t: (instant(t["opened"]), instant(t["created"]), t["id"]))
