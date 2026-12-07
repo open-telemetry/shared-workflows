@@ -513,21 +513,15 @@ the implementation understandable and operationally cheap.
   Copilot as pending. The journal blocks immediate duplicates while the worker
   waits for GitHub to show what happened. If the review never arrives, the
   routing hold expires and reports the stall.
-- The reviewers column marks Copilot pending only where the gate applies and a
-  review is genuinely in flight — a requested re-review, or the automatic first
-  review on a PR the Copilot gate is holding because Copilot has never reviewed
-  it. The gate scope is part of the meaning, not just a hold: a requested human
-  reviewer who has not responded is left off the row entirely, so Copilot earns
-  a place only where its review is what the PR is waiting on. A hold alone is
-  not enough either, because unsettled required checks hold a route too. Marking
-  every outstanding gate instead puts the icon on nearly every row, because a
-  stale review is the ordinary state between a push and the next re-review, and
-  an icon that is always present says nothing about which PRs are actually
-  waiting.
-- Copilot appears in the reviewers column only for unresolved inline feedback
-  or a pending review that holds the PR. It reviews nearly every PR, so completed
-  participation alone adds noise rather than identifying work that remains.
-  This is a display filter only; review state and routing still use all feedback.
+- The reviewers column marks Copilot pending when its gate is outstanding and
+  GitHub lists it as requested. A held handoff can show the badge sooner, as
+  soon as the dashboard plans to request a missing or stale review or has a
+  dispatch in flight. A stale review or a hold alone is not enough: the author
+  may still have work to do, CI may be the only gate, or the dashboard may not
+  be able to request another review.
+- Otherwise, Copilot appears only for unresolved inline feedback. Completed
+  participation alone adds noise. This filter affects only display; routing
+  still uses all feedback.
 - An effective reviewer-routing override is a break-glass handoff. It bypasses
   required checks, Copilot review, merge conflicts, and discussion actions across
   later pushes. The approval threshold determines whether it waits on reviewers
