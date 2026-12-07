@@ -615,6 +615,7 @@ def draft_instructions(args, parser):
             examples, addressed = archived_examples(
                 archive, repo, dates, human=lambda author: identity(author, set(), logins) == "human",
                 bot_pr=is_bot_pr_author, require_complete=args.require_complete or args.incremental,
+                git_root=args.archive.parent / "git",
             )
         log(f"{repo}: {len(examples)} paired examples from {addressed} addressed human findings")
         if len(examples) < args.min_examples:

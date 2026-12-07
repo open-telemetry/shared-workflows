@@ -7,12 +7,15 @@ from difflib import SequenceMatcher
 from fnmatch import fnmatchcase
 from itertools import zip_longest
 from pathlib import Path, PurePosixPath
+from urllib.parse import unquote
 
 from archive import decode
 from assessment import ASSESSMENT_VERSION, RETRIEVAL_VERSION
 from copilot_model import MAX_INPUT, input_size
 from github_data import BudgetExhausted, DataError, GitHub, blob_url, run_command
-from prepared import SUPPORTED_PREPARED_VERSIONS, bounded, digest, identifiers
+from git_evidence import GitUnavailable, object_id
+from prepared import Evidence, SUPPORTED_PREPARED_VERSIONS, bounded, digest, identifiers
+from public_data import redact_code_urls
 from shared_data import public_assessment, safe_payload
 
 
@@ -459,41 +462,107 @@ def words(text):
     return set(re.findall(r"\b[a-z_]\w{3,}\b", text.lower(), re.ASCII))
 
 
-def paired_change(bundle, thread, decision):
-    records = {key: bundle["records"][index]
-               for key, index in bundle["threads"][thread["id"]]["records"].items()}
-    cited = set(decision["evidence"])
-    symbols = identifiers(thread["body"])
-    terms = words(thread["body"])
-    candidates = []
-    for key, before in records.items():
-        if not key.startswith("reviewed-") or before["url"] not in cited:
+def cited_paths(repo, revision, urls):
+    if not object_id(revision):
+        return {}
+    prefix = blob_url(repo, revision, "")
+    paths = {}
+    for url in urls:
+        if not url.startswith(prefix):
             continue
-        after = records.get(key.replace("reviewed-", "merged-", 1))
-        if not after or after["url"] not in cited or before["path"] != after["path"]:
-            continue
-        if not before.get("text") or not after.get("text") or before["text"] == after["text"]:
-            continue
-        old, new = before["text"].splitlines(), after["text"].splitlines()
-        hunks = []
-        for group in SequenceMatcher(None, old, new).get_grouped_opcodes(2):
-            change = "\n".join(line for kind, a, b, c, d in group
-                               for line in ([" " + s for s in old[a:b]] if kind == "equal" else
-                                            ["-" + s for s in old[a:b]] + ["+" + s for s in new[c:d]]))
-            weight = 3 * len(symbols & identifiers(change)) + len(terms & words(change))
-            hunks.append((weight, change))
-        if hunks:
-            ranked = sorted(hunks, key=lambda hunk: -hunk[0])
-            change = "\n\n".join(bounded(text, 900) for _, text in ranked[:2])
-            candidates.append((ranked[0][0], before["path"] == thread["path"], before, after, change))
-    if candidates:
-        _, _, before, after, change = max(candidates, key=lambda row: row[:2])
-        return {"path": before["path"], "change": change,
-                "urls": [thread["url"], before["url"], after["url"]]}
+        path = unquote(url[len(prefix):])
+        if (path.isprintable() and "\\" not in path and all(part not in ("", ".", "..") for part in path.split("/"))
+                and blob_url(repo, revision, path) == url):
+            paths[path] = url
+    return paths
+
+
+def snapshot_text(record):
+    if record.get("state") == "absent":
+        return ""
+    if record.get("state") == "text":
+        return record["text"]
     return None
 
 
-def archived_examples(archive, repo, dates, *, human, bot_pr, require_complete=False):
+def snapshot_hunks(before, after):
+    old, new = before.splitlines(), after.splitlines()
+    for group in SequenceMatcher(None, old, new).get_grouped_opcodes(2):
+        yield "\n".join(line for kind, a, b, c, d in group
+                        for line in ([" " + s for s in old[a:b]] if kind == "equal" else
+                                     ["-" + s for s in old[a:b]] + ["+" + s for s in new[c:d]]))
+
+
+def patch_hunks(patch):
+    return re.split(r"(?m)^@@ [^\n]* @@[^\n]*\n", patch)[1:]
+
+
+def paired_change(bundle, pull, thread, decision, *, evidence=None):
+    reviewed, merged = thread["reviewed"], pull["merge"]
+    if reviewed == merged:
+        return None
+    cited = set(decision["evidence"])
+    records = {record["url"]: record
+               for index in bundle["threads"][thread["id"]]["records"].values()
+               if (record := bundle["records"][index])["url"] in cited}
+    before = cited_paths(pull["repo"], reviewed, decision["evidence"])
+    after = cited_paths(pull["repo"], merged, decision["evidence"])
+    pairs = {path: [url, after[path]] for path, url in before.items() if path in after}
+    symbols, terms = identifiers(thread["body"]), words(thread["body"])
+    candidates, complete = [], set()
+
+    def add(path, hunks, urls):
+        def weight(hunk):
+            changed = "\n".join(line[1:] for line in hunk.splitlines() if line.startswith(("+", "-")))
+            return 3 * len(symbols & identifiers(changed)) + len(terms & words(changed))
+
+        ranked = sorted(((weight(hunk), hunk) for hunk in hunks if
+                         any(line.startswith(("+", "-")) for line in hunk.splitlines())), key=lambda row: -row[0])
+        if ranked:
+            change = "\n\n".join(bounded(text.rstrip("\n"), 900) for _, text in ranked[:2])
+            candidates.append((ranked[0][0], path == thread["path"], path in pairs, path, change, urls))
+
+    for path, urls in pairs.items():
+        old, new = (snapshot_text(records.get(url, {})) for url in urls)
+        if old is not None and new is not None:
+            complete.add(path)
+            add(path, snapshot_hunks(old, new), urls)
+
+    for url in decision["evidence"]:
+        record = records.get(url, {})
+        if record.get("status") in {"behind", "diverged"}:
+            continue
+        for item in record.get("patches", ()):
+            path = item["path"]
+            if (path not in complete and item.get("patch")
+                    and (path == thread["path"] or path in before or path in after)):
+                urls = [links[path] for links in (before, after) if path in links]
+                add(path, patch_hunks(item["patch"]), [*urls, url])
+
+    if not candidates and evidence is not None:
+        for path, urls in pairs.items():
+            if path in complete:
+                continue
+            states = [evidence.file(rev, path)["state"] for rev in (reviewed, merged)]
+            if any(state not in {"absent", "text", "truncated"} for state in states):
+                continue
+            try:
+                patch = redact_code_urls(evidence.git.patch(reviewed, merged, path))
+            except (GitUnavailable, UnicodeError) as error:
+                logging.warning("Could not read cited diff for %s: %s", thread["url"], error)
+                continue
+            if safe_payload(patch):
+                add(path, patch_hunks(patch), urls)
+            else:
+                logging.warning("Cited diff did not pass the public-data check: %s", thread["url"])
+
+    if candidates:
+        _, _, _, path, change, urls = max(candidates, key=lambda row: row[:3])
+        return {"path": path, "change": change, "urls": [thread["url"], *urls]}
+    return None
+
+
+def archived_examples(archive, repo, dates, *, human, bot_pr, require_complete=False, git_root=None):
     if require_complete:
         pending = archive.pending_days(repo, *dates)
         if pending:
@@ -512,6 +581,7 @@ def archived_examples(archive, repo, dates, *, human, bot_pr, require_complete=F
             if require_complete and any(human(thread["author"]) for thread in pull["threads"]):
                 raise DataError(f"Incomplete collection: {repo}#{pull['number']} has no completed assessment")
             continue
+        evidence = Evidence(git_root, pull) if git_root is not None else None
         for thread, decision in zip(pull["threads"], result["threads"], strict=True):
             if decision["status"] != "addressed" or not human(thread["author"]):
                 continue
@@ -519,7 +589,7 @@ def archived_examples(archive, repo, dates, *, human, bot_pr, require_complete=F
             body = thread["body"].strip()
             if not body or body.lower().startswith("@copilot"):
                 continue
-            change = paired_change(bundle, thread, decision)
+            change = paired_change(bundle, pull, thread, decision, evidence=evidence)
             if change:
                 examples.append(dict(change, review=bounded(body, 1_000), pr=pull["number"], thread_id=thread["id"]))
             elif require_complete:

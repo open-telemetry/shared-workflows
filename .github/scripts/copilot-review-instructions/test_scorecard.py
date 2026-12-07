@@ -15,14 +15,14 @@ from archive import Archive, encode
 from assessment import (ASSESSMENT_VERSION, CLASSIFY, CLASSIFY_BATCH, DEDUPLICATE, JUDGE, LOOKUP_JUDGE,
                         LOCAL_ASSESSMENT_VERSIONS, RETRIEVAL_VERSION, assess, classify, judge)
 from copilot_model import AssessmentError, Copilot, InvalidModelJSON, input_size
-from github_data import BudgetExhausted, DataError, GitHub, RateLimitError, run_command
+from github_data import BudgetExhausted, DataError, GitHub, RateLimitError, blob_url, run_command
 from git_evidence import GitEvidence
 from outcome_evidence import OutcomeEvidence
 from prepared import PREPARED_VERSION, Evidence, PreparedEvidence, digest, pack_changes, prepare
 from public_data import redact_code_urls
 from review_instructions import (AUTHORING_GUIDE, AUTHORING_INSTRUCTIONS, DISCOVER, EDIT_DRAFT, FINALIZE, JUDGE_EDITS,
                                  NAME_FILES, Snapshot, archived_examples, ask_rules, ci_context, consolidation_input,
-                                 draft_rules, name_files, refine_rules, render_rules, validate_rules)
+                                 draft_rules, name_files, paired_change, refine_rules, render_rules, validate_rules)
 from scorecard import AUTOMATED, BASELINE, REPOS, Cohort, Stats, assess_cached, assessment_order, identity, main, render
 from shared_data import RecordRejected, SharedData, check_record, judgment_key, public_assessment
 
@@ -1126,7 +1126,7 @@ class InstructionDraftTests(unittest.TestCase):
         day = BASELINE[0].isoformat()
         threads = [
             {"id": ident, "opened": f"{day}T08:00:00Z", "url": f"{base}/pull/1#{ident}", "path": "runner.py",
-             "author": {"login": kind.lower(), "__typename": kind}, "body": body}
+             "author": {"login": kind.lower(), "__typename": kind}, "body": body, "reviewed": "a" * 40}
             for ident, kind, body in (
                 ("human", "User", "The runner hides the rejected value."),
                 ("bot", "Bot", "The runner hides the rejected value."),
@@ -1135,14 +1135,14 @@ class InstructionDraftTests(unittest.TestCase):
                 ("unpaired", "User", "The runner hides the rejected value."),
             )
         ]
-        pull = {"repo": repo, "number": 1, "merged": f"{day}T12:00:00Z", "threads": threads}
+        pull = {"repo": repo, "number": 1, "merge": "b" * 40, "merged": f"{day}T12:00:00Z", "threads": threads}
         before, after = (f"{base}/blob/{rev * 40}/runner.py" for rev in "ab")
         bundle = {
             "version": PREPARED_VERSION, "input": digest(pull),
             "threads": {t["id"]: {"records": {"reviewed-0": 0, "merged-0": 1}} for t in threads},
             "records": [
-                {"path": "runner.py", "url": before, "text": "shown = None"},
-                {"path": "runner.py", "url": after, "text": "shown = rejected"},
+                {"path": "runner.py", "url": before, "state": "text", "text": "shown = None"},
+                {"path": "runner.py", "url": after, "state": "text", "text": "shown = rejected"},
             ],
         }
         inputs = [RETRIEVAL_VERSION, pull, digest(bundle)]
@@ -1173,6 +1173,57 @@ class InstructionDraftTests(unittest.TestCase):
         self.assertEqual(examples[0]["thread_id"], threads[0]["id"])
         self.assertEqual(examples[0]["urls"], [threads[0]["url"], before, after])
         self.assertEqual(examples[0]["change"], "-shown = None\n+shown = rejected")
+
+    def test_cited_diff_recovers_change_outside_identical_archived_excerpts(self):
+        repo, path = REPOS[0], "tests/runner.py"
+        reviewed, merged, head = (letter * 40 for letter in "abc")
+        thread = {"id": "t", "reviewed": reviewed, "path": path, "body": "Check discovery delay.",
+                  "url": f"https://github.com/{repo}/pull/1#discussion_r123"}
+        pull = {"repo": repo, "merge": merged}
+        before, after = (blob_url(repo, rev, path) for rev in (reviewed, merged))
+        compare = f"https://github.com/{repo}/compare/{reviewed}...{head}"
+        bundle = {
+            "threads": {"t": {"records": {"reviewed-0": 0, "merged-0": 1, "comparison": 2}}},
+            "records": [
+                {"url": url, "path": path, "state": "truncated", "text": "unchanged\n" * 1400}
+                for url in (before, after)
+            ] + [{"url": compare, "status": "ahead", "patches": [
+                {"path": "unrelated.py", "patch": "@@ -0,0 +1 @@\n+check_discovery_delay()"},
+                {"path": path, "patch": '@@ -1,0 +2 @@\n+assert routes["discovery"]["java"]["delay"] == 30'},
+            ]}],
+        }
+        source = Mock()
+        row = paired_change(bundle, pull, thread, {"evidence": [before, after, compare]}, evidence=source)
+        self.assertEqual(row["path"], path)
+        self.assertEqual(row["change"], '+assert routes["discovery"]["java"]["delay"] == 30')
+        self.assertEqual(row["urls"], [thread["url"], before, after, compare])
+        source.file.assert_not_called()
+        self.assertIsNone(paired_change(bundle, pull, thread, {"evidence": [before, after]}))
+
+    def test_exact_cited_revisions_recover_an_added_file_outside_the_bundle(self):
+        with TemporaryDirectory() as work:
+            root = Path(work)
+            _, pull, thread, source, _ = next(pilot_cases(root))
+            reviewed = thread["reviewed"]
+            path = "tools/runner/README file.md"
+            readme = root / Path(path)
+            readme.parent.mkdir(parents=True)
+            readme.write_text("# Browser runner\n\nInstall the browser runner.\n", encoding="utf-8")
+            git_at(root, "add", "--", path)
+            git_at(root, "commit", "--quiet", "-m", "Document browser runner")
+            merged = git_at(root, "rev-parse", "HEAD")
+            pull["merge"] = merged
+            before, after = (blob_url(pull["repo"], rev, path) for rev in (reviewed, merged))
+            wrong = blob_url(pull["repo"], pull["head"], "adult.py")
+            bundle = {"threads": {thread["id"]: {"records": {}}}, "records": []}
+            row = paired_change(bundle, pull, thread, {"evidence": [before, after, wrong]}, evidence=source)
+            self.assertEqual(row["path"], path)
+            self.assertEqual(row["change"], "+# Browser runner\n+\n+Install the browser runner.")
+            self.assertEqual(row["urls"], [thread["url"], before, after])
+            with patch.object(source.git, "file", side_effect=UnicodeError("cannot decode")), \
+                    patch.object(source.git, "patch", side_effect=AssertionError("unreadable is not absent")):
+                source.file.cache_clear()
+                self.assertIsNone(paired_change(bundle, pull, thread, {"evidence": [before, after]}, evidence=source))
 
     def test_draft_cites_checked_in_instructions_at_their_original_scope(self):
         with TemporaryDirectory() as work:

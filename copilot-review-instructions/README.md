@@ -33,7 +33,7 @@ The collector warns and skips PR records and prepared evidence that fail the pub
 
 ## Generate or update Copilot instructions
 
-Both generators analyze addressed human findings with paired reviewed and fixed code evidence. One finding can support a rule when comparable current code or guidance shows the convention applies beyond that case. Independent findings can also establish a pattern. Duplicate comments and follow-ups to the same fix count once. One-off fixes, duplicate rules, and requirements already enforced by applicable PR CI are omitted.
+Both generators analyze addressed human findings with paired reviewed and fixed code evidence. They reuse cited snapshots and diffs and can read the exact cited file revisions when the snapshot does not contain the change. One finding can support a rule when comparable current code or guidance shows the convention applies beyond that case. Independent findings can also establish a pattern. Duplicate comments and follow-ups to the same fix count once. One-off fixes, duplicate rules, and requirements already enforced by applicable PR CI are omitted.
 
 Both workflows run only on manual dispatch from `main`. The target must be a public OpenTelemetry repository with complete evidence in the shared snapshot for the selected window. No separate opt-in is needed. If evidence is missing, add the repository to the collector list if needed and wait for backfill. Both workflows stop with an incomplete-collection error if any selected merge day is unconfirmed, eligible human reviews lack completed assessments, or an addressed finding lacks paired review/fix evidence. They do not treat missing evidence as a no-change result.
 
