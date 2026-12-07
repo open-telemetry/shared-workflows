@@ -217,6 +217,9 @@ def incremental_files(model, snapshot, rules, sources):
     additions = [row for row, target in selected if target is None]
     generated, evidence = render_rules(additions, sources, name_files(model, snapshot, additions)) if additions else ({}, [])
     generated.pop(AUTHORING_INSTRUCTIONS, None)
+    additions_by_path = defaultdict(list)
+    for row in evidence:
+        additions_by_path[row["file"]].append(row)
     changed, edits = {}, {}
     for row, target in selected:
         if target is None:
@@ -235,7 +238,8 @@ def incremental_files(model, snapshot, rules, sources):
             text = text[:start] + replacement + text[end:]
         changed[path] = text
     for path, text in generated.items():
-        scopes = next(row["scopes"] for row in evidence if row["file"] == path)
+        rows = additions_by_path[path]
+        scopes = rows[0]["scopes"]
         matching = [name for name, content in files.items() if name != AUTHORING_INSTRUCTIONS and (
             name == ROOT_INSTRUCTIONS and not scopes or name != ROOT_INSTRUCTIONS and scopes
             and sorted(instruction_scopes(instruction_patterns(content))) == scopes
@@ -243,7 +247,6 @@ def incremental_files(model, snapshot, rules, sources):
         destination = matching[0] if matching else path
         if destination in files and destination not in matching:
             raise DataError(f"New instruction filename would overwrite unrelated instructions: {destination}")
-        rows = [row for row in evidence if row["file"] == path and row.get("operation") != "update"]
         if destination in files:
             current = changed.get(destination, files[destination])
             changed[destination] = appended_rules(current, rows)

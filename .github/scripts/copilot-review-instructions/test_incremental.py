@@ -368,6 +368,27 @@ class IncrementalInstructionTests(unittest.TestCase):
         self.assertEqual(changed, {shared: files[shared].replace("Prefer retries.", "Preserve retries.")})
         self.assertEqual(evidence[0]["scopes"], ["docs", "tools"])
 
+    def test_remapped_addition_cannot_supply_another_scope_groups_evidence(self):
+        docs = ".github/instructions/docs.instructions.md"
+        tools = ".github/instructions/tools.instructions.md"
+        files = {docs: '---\napplyTo: "docs/**"\n---\n\n# Docs\n\n- Keep this docs rule.\n',
+                 tools: '---\napplyTo: "tools/**"\n---\n\n# Tools\n\n- Keep this tools rule.\n'}
+        snapshot = SimpleNamespace(entries=files, read=lambda paths: {path: files[path] for path in paths})
+        sources = {"R1": {"kind": "review", "path": "docs/example.md", "urls": ["docs review"]},
+                   "R2": {"kind": "review", "path": "tools/a.py", "urls": ["tools review"]}}
+        rules = [{"scopes": ["docs"], "rule": "Document retries.", "sources": ["R1"], "contract": None},
+                 {"scopes": ["tools"], "rule": "Preserve timeout details.", "sources": ["R2"], "contract": None}]
+        names = {("docs",): ("proposed-docs", "Documentation rules"), ("tools",): ("docs", "Tool rules")}
+        model = Mock()
+        for order in (("N1", "N2"), ("N2", "N1")):
+            with self.subTest(order=order), patch("incremental_instructions.name_files", return_value=names):
+                model.ask.return_value = [{"candidate": candidate, "target": None} for candidate in order]
+                changed, evidence = incremental_files(model, snapshot, rules, sources)
+                self.assertEqual(changed, {docs: files[docs] + "\n- Document retries.\n",
+                                           tools: files[tools] + "\n- Preserve timeout details.\n"})
+                self.assertEqual({row["file"]: row["sources"][0]["urls"] for row in evidence},
+                                 {docs: ["docs review"], tools: ["tools review"]})
+
     def test_evidence_uses_one_changed_line_comment_per_rule_with_artifact_fallback(self):
         text = "# Rules\n\n- First rule.\n\n- Updated rule.\n"
         diff = ("+++ b/.github/copilot-instructions.md\n@@ -0,0 +3 @@\n+- First rule.\n"
