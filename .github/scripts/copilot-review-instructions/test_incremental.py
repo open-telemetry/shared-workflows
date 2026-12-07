@@ -102,6 +102,19 @@ class IncrementalInstructionTests(unittest.TestCase):
                 with self.assertRaisesRegex(DataError, "no paired review/fix evidence"):
                     archived_examples(archive, repo, (first, last), **kwargs)
 
+    def test_missing_review_roots_are_incomplete_even_without_captured_threads(self):
+        repo = "open-telemetry/example"
+        day = date(2026, 10, 4)
+        archive = Mock()
+        archive.pending_days.return_value = []
+        archive.pull_authors.return_value = {1: ("person", "User")}
+        archive.pulls.return_value = [{"number": 1, "threads": [], "missing_roots": 1}]
+        kwargs = {"human": lambda _: True, "bot_pr": lambda _, kind: kind == "Bot", "require_complete": True}
+        with self.assertRaisesRegex(DataError, "has missing review roots"):
+            archived_examples(archive, repo, (day, day), **kwargs)
+        archive.pull_authors.return_value = {1: ("bot", "Bot")}
+        self.assertEqual(archived_examples(archive, repo, (day, day), **kwargs), ([], 0))
+
     def test_empty_incremental_window_writes_a_complete_no_change_artifact(self):
         with TemporaryDirectory() as work, closing(Archive(Path(work) / "archive.sqlite3")) as archive:
             root = Path(work)

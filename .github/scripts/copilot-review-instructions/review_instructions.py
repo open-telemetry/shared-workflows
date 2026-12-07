@@ -501,10 +501,12 @@ def archived_examples(archive, repo, dates, *, human, bot_pr, require_complete=F
     authors = archive.pull_authors(repo, *dates)
     examples, addressed = [], 0
     for pull in archive.pulls(repo, *dates):
-        if bot_pr(*authors[pull["number"]]) or not pull["threads"]:
+        if bot_pr(*authors[pull["number"]]):
             continue
         if require_complete and pull.get("missing_roots"):
             raise DataError(f"Incomplete collection: {repo}#{pull['number']} has missing review roots")
+        if not pull["threads"]:
+            continue
         result, bundle = saved_review(archive, pull)
         if result is None:
             if require_complete and any(human(thread["author"]) for thread in pull["threads"]):
