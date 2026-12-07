@@ -186,7 +186,8 @@ class IncrementalInstructionTests(unittest.TestCase):
     def test_targeted_update_and_addition_preserve_unrelated_text_and_authoring_guide(self):
         scoped = ".github/instructions/tools.instructions.md"
         files = {scoped: '---\r\napplyTo: "tools/**"\r\n---\r\n\r\n# Tools\r\n\r\n'
-                        "- Runners report errors.\r\n\r\n- Keep this unrelated rule.\r\n",
+                        "- Runners report errors.\r\n\r\n   ```python\r\nnot_an_instruction()\r\n  ```\r\n"
+                        "\r\n- Keep this unrelated rule.\r\n",
                  AUTHORING_INSTRUCTIONS: "Custom authoring guide.\n",
                  ROOT_INSTRUCTIONS: "# Existing root\n\n- Keep this root rule.\n"}
         snapshot = SimpleNamespace(entries=dict.fromkeys(files), read=lambda paths: {p: files[p] for p in paths})
@@ -262,8 +263,14 @@ class IncrementalInstructionTests(unittest.TestCase):
                                 root / "reject", incremental=True, rules=evidence)
 
     def test_existing_code_blocks_are_not_update_targets(self):
-        files = {ROOT_INSTRUCTIONS: "# Rules\n\n```python\nunsafe()\n```\n\n- Preserve retries.\n"}
-        self.assertEqual([row["text"] for row in existing_rules(files).values()], ["- Preserve retries."])
+        for example in (
+            "```python\nunsafe()\n```\n",
+            "   ```python\nunsafe()\n  ```\n",
+            " ~~~~sh\n  ~~~~ not a closing fence\n- Still an example.\n<!--\n   ~~~~~  \n",
+        ):
+            with self.subTest(example=example):
+                files = {ROOT_INSTRUCTIONS: f"# Rules\n\n{example}\n- Preserve retries.\n"}
+                self.assertEqual([row["text"] for row in existing_rules(files).values()], ["- Preserve retries."])
 
     def test_scope_changes_and_duplicate_rules_cannot_be_placed(self):
         files = {ROOT_INSTRUCTIONS: "# Rules\n\n- Preserve retries.\n"}

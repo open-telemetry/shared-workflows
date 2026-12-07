@@ -24,6 +24,15 @@ can replace that target without losing any valid details. Otherwise omit it.
 Do not rewrite surrounding text, headings, frontmatter, or the authoring guide.
 """ + INCREMENTAL_GUIDANCE
 
+FENCE = re.compile(r" {0,3}(`{3,}|~{3,})([^\r\n]*)")
+
+
+def opening_fence(line):
+    match = FENCE.match(line)
+    if match and (match[1][0] == "~" or "`" not in match[2]):
+        return match[1]
+    return None
+
 
 def existing_rules(files):
     result = {}
@@ -43,20 +52,21 @@ def existing_rules(files):
         index, fence, comment = 0, None, False
         while index < len(lines):
             line = lines[index]
+            if fence:
+                match = FENCE.match(line)
+                if match and match[1].startswith(fence) and not match[2].strip(" \t"):
+                    fence = None
+                index += 1
+                continue
             if line.startswith("<!--") or comment:
                 comment = "-->" not in line
                 index += 1
                 continue
-            if match := re.match(r"(`{3,}|~{3,})", line):
-                marker = match[1]
-                if fence is None:
-                    fence = marker
-                elif marker[0] == fence[0] and len(marker) >= len(fence):
-                    fence = None
+            if fence := opening_fence(line):
                 index += 1
                 continue
             if ((front and offsets[index] < front.end()) or not line.strip()
-                    or fence or line[0].isspace() or line.startswith(("#", "---"))):
+                    or line[0].isspace() or line.startswith(("#", "---"))):
                 index += 1
                 continue
             start = index
@@ -64,7 +74,7 @@ def existing_rules(files):
             index += 1
             while index < len(lines):
                 next_line = lines[index]
-                if next_line.startswith(("#", "---")) or re.match(r"[-*+] ", next_line):
+                if next_line.startswith(("#", "---")) or re.match(r"[-*+] ", next_line) or opening_fence(next_line):
                     break
                 if next_line.strip() and not next_line[0].isspace() and bullet:
                     break
