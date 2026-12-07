@@ -1200,6 +1200,28 @@ class InstructionDraftTests(unittest.TestCase):
         source.file.assert_not_called()
         self.assertIsNone(paired_change(bundle, pull, thread, {"evidence": [before, after]}))
 
+    def test_one_sided_archived_patch_does_not_hide_the_fully_cited_fix(self):
+        repo, path, comment_path = REPOS[0], "tools/runner.py", "docs/runner.md"
+        reviewed, merged, intermediate = (letter * 40 for letter in "abc")
+        thread = {"id": "t", "reviewed": reviewed, "path": comment_path, "body": "Make the runner retry twice.",
+                  "url": f"https://github.com/{repo}/pull/1#discussion_r123"}
+        pull = {"repo": repo, "merge": merged}
+        before, after = (blob_url(repo, revision, path) for revision in (reviewed, merged))
+        comment = blob_url(repo, reviewed, comment_path)
+        commit = f"https://github.com/{repo}/commit/{intermediate}"
+        bundle = {"threads": {"t": {"records": {"change-0": 0}}}, "records": [
+            {"url": commit, "patches": [
+                {"path": comment_path, "patch": "@@ -1 +1 @@\n-retry once\n+make the runner retry twice\n"},
+            ]},
+        ]}
+        source = Mock()
+        source.file.return_value = {"state": "text"}
+        source.git.patch.return_value = "@@ -1 +1 @@\n-retry(1)\n+retry(2)\n"
+        row = paired_change(bundle, pull, thread, {"evidence": [comment, commit, before, after]}, evidence=source)
+        self.assertEqual(row, {"path": path, "change": "-retry(1)\n+retry(2)",
+                               "urls": [thread["url"], before, after]})
+        self.assertIsNone(paired_change(bundle, pull, thread, {"evidence": [comment, commit]}))
+
     def test_exact_cited_revisions_recover_an_added_file_outside_the_bundle(self):
         with TemporaryDirectory() as work:
             root = Path(work)

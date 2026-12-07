@@ -552,10 +552,8 @@ def paired_change(bundle, pull, thread, decision, *, evidence=None):
             continue
         for item in record.get("patches", ()):
             path = item["path"]
-            if (path not in complete and item.get("patch")
-                    and (path == thread["path"] or path in before or path in after)):
-                urls = [links[path] for links in (before, after) if path in links]
-                add(path, patch_hunks(item["patch"]), [*urls, url])
+            if path in pairs and path not in complete and item.get("patch"):
+                add(path, patch_hunks(item["patch"]), [*pairs[path], url])
 
     if not candidates and evidence is not None:
         for path, urls in pairs.items():
