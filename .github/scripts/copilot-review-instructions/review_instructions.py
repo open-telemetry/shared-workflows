@@ -481,11 +481,31 @@ def snapshot_text(record):
 
 
 def snapshot_hunks(before, after):
-    old, new = before.splitlines(), after.splitlines()
+    endings = ("\n", "\r")
+    eof_changed = before and after and before.endswith(endings) != after.endswith(endings)
+
+    def lines_with_eof(text):
+        lines = [(line, False) for line in text.splitlines()]
+        if eof_changed and not text.endswith(endings):
+            lines[-1] = (lines[-1][0], True)
+        return lines
+
+    def diff_lines(prefix, lines):
+        for line, missing_newline in lines:
+            yield prefix + line
+            if missing_newline:
+                yield r"\ No newline at end of file"
+
+    old, new = lines_with_eof(before), lines_with_eof(after)
     for group in SequenceMatcher(None, old, new).get_grouped_opcodes(2):
-        yield "\n".join(line for kind, a, b, c, d in group
-                        for line in ([" " + s for s in old[a:b]] if kind == "equal" else
-                                     ["-" + s for s in old[a:b]] + ["+" + s for s in new[c:d]]))
+        lines = []
+        for kind, a, b, c, d in group:
+            if kind == "equal":
+                lines.extend(diff_lines(" ", old[a:b]))
+            else:
+                lines.extend(diff_lines("-", old[a:b]))
+                lines.extend(diff_lines("+", new[c:d]))
+        yield "\n".join(lines)
 
 
 def patch_hunks(patch):

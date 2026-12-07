@@ -1174,6 +1174,26 @@ class InstructionDraftTests(unittest.TestCase):
         self.assertEqual(examples[0]["urls"], [threads[0]["url"], before, after])
         self.assertEqual(examples[0]["change"], "-shown = None\n+shown = rejected")
 
+    def test_paired_snapshots_preserve_a_change_to_the_final_newline(self):
+        repo, path = REPOS[0], "tools/config.txt"
+        reviewed, merged = "a" * 40, "b" * 40
+        thread = {"id": "t", "reviewed": reviewed, "path": path, "body": "Fix the file's final newline.",
+                  "url": f"https://github.com/{repo}/pull/1#discussion_r123"}
+        pull = {"repo": repo, "merge": merged}
+        urls = [blob_url(repo, revision, path) for revision in (reviewed, merged)]
+        for old, new, expected in (
+            ("mode=on", "mode=on\n", "-mode=on\n\\ No newline at end of file\n+mode=on"),
+            ("mode=on\n", "mode=on", "-mode=on\n+mode=on\n\\ No newline at end of file"),
+        ):
+            with self.subTest(old=old, new=new):
+                bundle = {
+                    "threads": {"t": {"records": {"reviewed-0": 0, "merged-0": 1}}},
+                    "records": [{"url": url, "path": path, "state": "text", "text": text}
+                                for url, text in zip(urls, (old, new), strict=True)],
+                }
+                row = paired_change(bundle, pull, thread, {"evidence": urls})
+                self.assertEqual(row, {"path": path, "change": expected, "urls": [thread["url"], *urls]})
+
     def test_cited_diff_recovers_change_outside_identical_archived_excerpts(self):
         repo, path = REPOS[0], "tests/runner.py"
         reviewed, merged, head = (letter * 40 for letter in "abc")
