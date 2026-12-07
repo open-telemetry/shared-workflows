@@ -240,6 +240,8 @@ Analyze every supplied finding. One addressed finding with paired review/fix evi
 can support a rule on its own when it identifies a concrete requirement that applies
 beyond the original fix. Do not require a second finding or comparable code. Explain
 the reusable requirement and keep the rule within the scope the evidence supports.
+Without a quoted contract from current guidance, use review/fix paths to support
+the proposed scopes. A current-code comparison alone does not support another scope.
 Skip one-off fixes and rules already enforced by applicable PR CI.
 Do not duplicate existing requirements. You may propose a supported standalone
 addition or a targeted update to an existing rule, preserving all its valid details
@@ -879,7 +881,8 @@ def promotion_failure(row, sources, *, incremental=False):
                            and sources[ref]["path"] not in {source["path"] for source in reviews}]
             if not (reviews and comparisons):
                 return "needs current guidance, independent human findings, or a finding with comparable current code"
-        paths = {sources[ref]["path"] for ref in refs if sources[ref]["kind"] in {"review", "comparison"}}
+        kinds = {"review"} if incremental else {"review", "comparison"}
+        paths = {sources[ref]["path"] for ref in refs if sources[ref]["kind"] in kinds}
         for scope in row["scopes"] or [""]:
             if incremental and scope in {"glob:**", "glob:**/*", "glob:*/**"}:
                 scope = ""

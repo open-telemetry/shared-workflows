@@ -40,6 +40,22 @@ class IncrementalInstructionTests(unittest.TestCase):
         with self.assertLogs(level="WARNING"):
             self.assertEqual(validate_rules([rule], scopes, sources, final=True), [])
 
+    def test_comparisons_cannot_extend_incremental_scope_without_a_contract(self):
+        rule = {"scopes": ["tools"], "rule": "Runners report the rejected value.",
+                "sources": ["C1", "R1"], "contract": None,
+                "audit_example": "A runner hides a rejected value and gives a misleading report."}
+        sources = {"R1": {"kind": "review", "path": "tools/runner.py", "pr": 1, "thread_id": "T1"},
+                   "C1": {"kind": "comparison", "path": "docs/example.md", "text": "A Markdown usage example"},
+                   "D1": {"kind": "guide", "path": "README.md", "text": rule["rule"]}}
+        scopes = ["tools", "docs", "glob:docs/**", "glob:**"]
+        contract_rule = dict(rule, scopes=[], sources=["D1", "R1"],
+                             contract={"source": "D1", "quote": rule["rule"]})
+        unsupported = [dict(rule, scopes=scope)
+                       for scope in (["docs"], ["glob:docs/**"], ["docs", "tools"], ["glob:**"], [])]
+        with self.assertLogs(level="WARNING"):
+            self.assertEqual(validate_rules([rule, *unsupported, contract_rule], scopes, sources,
+                                            final=True, incremental=True), [rule, contract_rule])
+
     def test_incremental_consolidation_raises_instead_of_dropping_a_candidate(self):
         sources = {
             ref: {"kind": "review", "path": f"tools/{ref}.py", "pr": i, "thread_id": ref,
