@@ -12,8 +12,8 @@ from github_data import DataError, GitHubError
 from incremental_instructions import existing_rules, incremental_files, verify_incremental_changes
 from publish_instructions import apply_draft, evidence_comments, publish
 from review_instructions import (
-    AUTHORING_INSTRUCTIONS, ROOT_INSTRUCTIONS, Snapshot, archived_examples, discover_rules,
-    git, validate_rules, validated_edits,
+    AUTHORING_INSTRUCTIONS, ROOT_INSTRUCTIONS, Snapshot, archived_examples, consolidation_input, discover_rules,
+    git, post_draft_input, validate_rules, validated_edits,
 )
 from scorecard import main as scorecard_main
 from test_scorecard import git_at
@@ -25,15 +25,34 @@ class IncrementalInstructionTests(unittest.TestCase):
                 "sources": ["C1", "R1"], "contract": None,
                 "audit_example": "A second runner hides a rejected value and gives a misleading report."}
         sources = {
-            "R1": {"kind": "review", "path": "tools/a.py", "pr": 1, "urls": ["review-1"]},
+            "R1": {"kind": "review", "path": "tools/a.py", "pr": 1, "thread_id": "T1", "urls": ["review-1"]},
             "C1": {"kind": "comparison", "path": "tools/b.py", "text": "report(rejected)"},
         }
         self.assertEqual(validate_rules([rule], ["tools"], sources, final=True), [rule])
         with self.assertLogs(level="WARNING"):
             self.assertEqual(validate_rules([dict(rule, sources=["R1"])], ["tools"], sources, final=True), [])
-        sources["R2"] = dict(sources["R1"], path="tools/b.py", urls=["review-2"])
-        independent = dict(rule, sources=["R1", "R2"])
-        self.assertEqual(validate_rules([independent], ["tools"], sources, final=True), [independent])
+
+    def test_independent_findings_on_one_pr_survive_consolidation_and_editor_validation(self):
+        findings = {"kind": "review", "pr": 1, "review": "Report the rejected value.",
+                    "change": "-hidden\n+shown"}
+        sources = {"R1": dict(findings, path="tools/a.py", thread_id="T1", urls=["review-1"]),
+                   "R2": dict(findings, path="tools/b.py", thread_id="T2", urls=["review-2"]),
+                   "R3": dict(findings, path="tools/a.py", thread_id="T1", urls=["review-1-alias"])}
+        shared = {"scopes": ["tools"], "rule": "Runners report rejected values.",
+                  "audit_example": "A second runner hides a rejected value and gives an incomplete report."}
+        supported = dict(shared, marker=None, impact="maintenance", sources=["R1", "R2"])
+        repeated = dict(shared, marker=None, impact="behavior", sources=["R1", "R3"])
+        data = consolidation_input(["tools"], [repeated, supported], sources, 30_000)
+        self.assertEqual(data["candidates"], [supported, repeated])
+        self.assertFalse(any("urls" in source for source in data["sources"].values()))
+        independent = dict(shared, contract=None, sources=["R1", "R2"])
+        duplicate = dict(shared, contract=None, sources=["R1", "R3"])
+        with self.assertLogs(level="WARNING"):
+            self.assertEqual(validate_rules([independent, duplicate], ["tools"], data["sources"], final=True),
+                             [independent])
+        payload = post_draft_input(SimpleNamespace(read=lambda _: {}), {}, dict(data, incremental=True))
+        self.assertEqual(validated_edits([{"target": None, "replacement": independent}], payload),
+                         [{"target": None, "replacement": independent}])
 
     def test_incremental_discovery_visits_every_finding_and_rejects_guidance_only_candidates(self):
         source = {"kind": "guide", "path": "README.md", "text": "Runners report the rejected value."}

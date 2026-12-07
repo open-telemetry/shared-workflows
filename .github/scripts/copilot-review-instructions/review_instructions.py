@@ -521,7 +521,7 @@ def archived_examples(archive, repo, dates, *, human, bot_pr, require_complete=F
                 continue
             change = paired_change(bundle, thread, decision)
             if change:
-                examples.append(dict(change, review=bounded(body, 1_000), pr=pull["number"]))
+                examples.append(dict(change, review=bounded(body, 1_000), pr=pull["number"], thread_id=thread["id"]))
             elif require_complete:
                 raise DataError(f"Incomplete collection: no paired review/fix evidence for {thread['url']}")
     return examples, addressed
@@ -756,6 +756,10 @@ def valid_audit_example(example):
     return isinstance(example, str) and bool(example.strip()) and len(example) <= 500 and "\0" not in example
 
 
+def review_findings(sources):
+    return {(source["pr"], source["thread_id"]) for source in sources if source["kind"] == "review"}
+
+
 def promotion_failure(row, sources):
     if not valid_audit_example(row["audit_example"]):
         return "missing a concrete checkout audit example"
@@ -763,12 +767,11 @@ def promotion_failure(row, sources):
     contract = row["contract"]
     if contract is None:
         reviews = [sources[ref] for ref in refs if sources[ref]["kind"] == "review"]
-        findings = {(source["pr"], (source.get("urls") or [None])[0]) for source in reviews}
         comparisons = [sources[ref] for ref in refs if sources[ref]["kind"] == "comparison"
                        and sources[ref].get("text", "").strip()
                        and sources[ref]["path"] not in {source["path"] for source in reviews}]
         current = any(source.get("current", "").strip() for source in reviews)
-        if len(findings) < 2 and not (reviews and (comparisons or current)):
+        if len(review_findings(reviews)) < 2 and not (reviews and (comparisons or current)):
             return "needs current guidance, independent human findings, or a finding with comparable current code"
         paths = {sources[ref]["path"] for ref in refs if sources[ref]["kind"] in {"review", "comparison"}}
         for scope in row["scopes"] or [""]:
@@ -898,8 +901,7 @@ def consolidation_input(scopes, candidates, sources, budget, *, ci=None):
 
     def priority(row):
         cited = [sources[ref] for ref in row["sources"]]
-        pulls = {source["pr"] for source in cited if source["kind"] == "review"}
-        has_support = len(pulls) >= 2 or any(source["kind"] in GUIDANCE_KINDS for source in cited)
+        has_support = len(review_findings(cited)) >= 2 or any(source["kind"] in GUIDANCE_KINDS for source in cited)
         return not has_support, IMPACT_ORDER.index(row["impact"])
 
     for row in sorted(candidates, key=priority):
@@ -909,9 +911,7 @@ def consolidation_input(scopes, candidates, sources, budget, *, ci=None):
                 continue
             source = sources[ref]
             if source["kind"] == "review":
-                summary[ref] = {k: source[k] for k in ("kind", "path", "pr")}
-                summary[ref]["review"] = source["review"]
-                summary[ref]["change"] = source["change"]
+                summary[ref] = {k: source[k] for k in ("kind", "path", "pr", "thread_id", "review", "change")}
                 if "current" in source:
                     summary[ref]["current"] = source["current"]
             else:
