@@ -288,6 +288,33 @@ class IncrementalInstructionTests(unittest.TestCase):
                 files = {ROOT_INSTRUCTIONS: f"# Rules\n\n{example}\n- Preserve retries.\n"}
                 self.assertEqual([row["text"] for row in existing_rules(files).values()], ["- Preserve retries."])
 
+    def test_incremental_addition_must_land_outside_existing_fenced_examples(self):
+        sources = {"R1": {"kind": "review", "path": "tools/a.py", "urls": []}}
+        rule = {"scopes": [], "rule": "Preserve retries.\n\n```text\nretry()\n```",
+                "sources": ["R1"], "contract": None}
+        rules = [rule, dict(rule, rule="Report retry failures.")]
+        model = Mock()
+        model.ask.return_value = [{"candidate": candidate, "target": None} for candidate in ("N1", "N2")]
+        for ending, visible in (("  ~~~~\r\n", True), ("  ~~~\r\n", False), ("", False)):
+            with self.subTest(ending=ending):
+                original = "# Rules\r\n\r\n  ~~~~sh\r\nexample\r\n" + ending
+                files = {ROOT_INSTRUCTIONS: original}
+                snapshot = SimpleNamespace(entries=files, read=lambda paths: files)
+                expected = {ROOT_INSTRUCTIONS: original + "\r\n- Preserve retries.\r\n\r\n"
+                                                         "  ```text\r\n  retry()\r\n  ```\r\n\r\n"
+                                                         "- Report retry failures.\r\n"}
+                if visible:
+                    changed, evidence = incremental_files(model, snapshot, rules, sources)
+                    self.assertEqual(changed, expected)
+                    self.assertEqual(len(evidence), 2)
+                else:
+                    with self.assertRaisesRegex(DataError, "not visible as a rule"):
+                        incremental_files(model, snapshot, rules, sources)
+                    rows = [dict(row, file=ROOT_INSTRUCTIONS, operation="add", sources=[sources["R1"]])
+                            for row in rules]
+                    with self.assertRaisesRegex(DataError, "not visible as a rule"):
+                        verify_incremental_changes(files, expected, rows)
+
     def test_indented_html_comments_are_not_update_targets_or_part_of_adjacent_rules(self):
         original = ("# Rules\r\n\r\n- Preserve retries.\r\n  <!--\r\n- Hidden example.\r\n   -->\r\n\r\n"
                     "   <!-- A hidden note. -->\r\n- Keep this rule.\r\n")

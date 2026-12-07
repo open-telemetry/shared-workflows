@@ -103,6 +103,18 @@ def appended_rules(current, rows):
     return current + (append.replace("\n", "\r\n") if "\r\n" in current else append)
 
 
+def verify_visible_additions(path, text, rows, newline):
+    starts = {rule["start"] for rule in existing_rules({path: text}).values()}
+    end = len(text)
+    for row in reversed(rows):
+        block = bullet_text(row["rule"]).replace("\n", newline)
+        start = end - len(newline) - len(block)
+        if start not in starts:
+            raise DataError(f"Incremental addition is not visible as a rule in {path}; "
+                            "check for an unclosed Markdown fence or comment")
+        end = start - len(newline)
+
+
 def verify_incremental_changes(before, after, rules):
     by_file = {}
     for row in rules:
@@ -139,6 +151,7 @@ def verify_incremental_changes(before, after, rules):
                 valid_header = re.fullmatch(r'---\napplyTo: "[^\n]+"\n---\n\n# [^\n]+\n\n', header)
             if not valid_header:
                 raise DataError("New instruction file contains unrelated text")
+            verify_visible_additions(path, after[path], additions, "\n")
             continue
         targets = {target["start"]: target for target in existing_rules({path: original}).values()}
         replacements, seen = [], set()
@@ -161,9 +174,12 @@ def verify_incremental_changes(before, after, rules):
         if any(row["scopes"] != scopes for row in additions):
             raise DataError("Incremental additions do not match the existing file scope")
         if additions:
+            newline = "\r\n" if "\r\n" in expected else "\n"
             expected = appended_rules(expected, additions)
         if expected != after[path]:
             raise DataError("Incremental patch deletes or rewrites unrelated text")
+        if additions:
+            verify_visible_additions(path, expected, additions, newline)
 
 
 def incremental_files(model, snapshot, rules, sources):
