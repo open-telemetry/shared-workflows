@@ -240,6 +240,39 @@ class IncrementalInstructionTests(unittest.TestCase):
             self.assertEqual(incremental_files(model, snapshot, [dict(row, scopes=[], rule="Preserve retries.")],
                                                sources), ({}, []))
 
+    def test_identical_rule_additions_keep_only_uncovered_scopes(self):
+        docs = ".github/instructions/docs.instructions.md"
+        tools = ".github/instructions/tools.instructions.md"
+        files = {docs: '---\napplyTo: "docs/**"\n---\n\n# Documentation\n\n- Preserve retries.\n'}
+        snapshot = SimpleNamespace(entries=dict.fromkeys(files), read=lambda paths: files)
+        sources = {"R1": {"kind": "review", "path": "tools/a.py", "urls": []}}
+        rule = {"rule": "Preserve retries.", "sources": ["R1"], "contract": None}
+        model = Mock()
+        model.ask.return_value = [{"candidate": "N1", "target": None}]
+        with patch("incremental_instructions.name_files", return_value={}):
+            for scopes in (["tools"], ["docs", "tools"], ["docs/reference", "tools"]):
+                with self.subTest(scopes=scopes):
+                    changed, evidence = incremental_files(model, snapshot, [dict(rule, scopes=scopes)], sources)
+                    self.assertEqual(set(changed), {tools})
+                    self.assertIn('applyTo: "tools/**"', changed[tools])
+                    self.assertEqual(evidence[0]["scopes"], ["tools"])
+            self.assertEqual(incremental_files(model, snapshot, [dict(rule, scopes=["docs/reference"])], sources),
+                             ({}, []))
+
+    def test_identical_rule_update_keeps_its_scope_when_only_some_paths_are_covered(self):
+        docs = ".github/instructions/docs.instructions.md"
+        shared = ".github/instructions/shared.instructions.md"
+        files = {docs: '---\napplyTo: "docs/**"\n---\n\n# Docs\n\n- Preserve retries.\n',
+                 shared: '---\napplyTo: "docs/**,tools/**"\n---\n\n# Shared\n\n- Prefer retries.\n'}
+        snapshot = SimpleNamespace(entries=dict.fromkeys(files), read=lambda paths: files)
+        sources = {"R1": {"kind": "review", "path": "tools/a.py", "urls": []}}
+        rule = {"rule": "Preserve retries.", "scopes": ["docs", "tools"], "sources": ["R1"], "contract": None}
+        model = Mock()
+        model.ask.return_value = [{"candidate": "N1", "target": "E2"}]
+        changed, evidence = incremental_files(model, snapshot, [rule], sources)
+        self.assertEqual(changed, {shared: files[shared].replace("Prefer retries.", "Preserve retries.")})
+        self.assertEqual(evidence[0]["scopes"], ["docs", "tools"])
+
     def test_evidence_uses_one_changed_line_comment_per_rule_with_artifact_fallback(self):
         text = "# Rules\n\n- First rule.\n\n- Updated rule.\n"
         diff = ("+++ b/.github/copilot-instructions.md\n@@ -0,0 +3 @@\n+- First rule.\n"
