@@ -14,7 +14,7 @@ from unittest.mock import AsyncMock, Mock, patch
 from archive import Archive, encode
 from assessment import (ASSESSMENT_VERSION, CLASSIFY, CLASSIFY_BATCH, DEDUPLICATE, JUDGE, LOOKUP_JUDGE,
                         LOCAL_ASSESSMENT_VERSIONS, RETRIEVAL_VERSION, assess, classify, judge)
-from copilot_model import AssessmentError, Copilot, input_size
+from copilot_model import AssessmentError, Copilot, InvalidModelJSON, input_size
 from github_data import BudgetExhausted, DataError, GitHub, RateLimitError, run_command
 from git_evidence import GitEvidence
 from outcome_evidence import OutcomeEvidence
@@ -737,6 +737,67 @@ class AssessmentTests(unittest.TestCase):
                 classify(model, pull, checkpoint)
             self.assertEqual(calls, [DEDUPLICATE])
 
+    def test_classification_retries_one_invalid_response_without_accepting_wrong_threads(self):
+        thread = {"id": "a", "url": "url-a", "path": "test.py", "opened": "2026-10-01T00:00:00Z",
+                  "body": "Add a test."}
+        valid = [{"id": "a", "kind": "test coverage gap", "reason": "Missing test."}]
+        unexpected = [dict(valid[0], id="b")]
+        for first in (InvalidModelJSON("invalid JSON"), unexpected):
+            model = Mock()
+            model.ask.side_effect = [first, valid]
+            self.assertEqual(classify(model, {"threads": [thread]})[0]["id"], "a")
+            self.assertEqual(model.ask.call_count, 2)
+        model.ask.side_effect = [InvalidModelJSON("invalid JSON"), unexpected, valid]
+        model.ask.reset_mock()
+        with self.assertRaisesRegex(AssessmentError, "unexpected thread"):
+            classify(model, {"threads": [thread]})
+        self.assertEqual(model.ask.call_count, 2)
+
+    def test_unsplit_classification_retries_an_unknown_duplicate_target(self):
+        threads = [
+            {"id": ident, "url": f"url-{ident}", "path": "a.py", "opened": f"2026-10-01T0{i}:00:00Z",
+             "body": "Add a test."}
+            for i, ident in enumerate(("a", "b"))
+        ]
+        original = {"id": "a", "kind": "test coverage gap", "reason": "Missing test."}
+        duplicate = {"id": "b", "kind": "duplicate", "original": "a", "reason": "Same missing test."}
+        invalid = [original, dict(duplicate, original="unknown")]
+        model = Mock()
+        model.ask.side_effect = [invalid, [original, duplicate]]
+        self.assertEqual(classify(model, {"threads": threads})[1]["original_url"], "url-a")
+        self.assertEqual([call.args[0] for call in model.ask.call_args_list], [CLASSIFY, CLASSIFY])
+
+    def test_large_classification_splits_short_threads_by_count(self):
+        threads = [
+            {"id": str(n), "url": f"url-{n}", "path": "a.py", "opened": "2026-10-01T00:00:00Z", "body": "Thanks."}
+            for n in range(51)
+        ]
+        model = Mock()
+        model.ask.side_effect = lambda _, data: [
+            {"id": thread["id"], "kind": "other", "reason": "Thanks."} for thread in data["threads"]
+        ]
+        self.assertEqual([row["id"] for row in classify(model, {"threads": threads})],
+                         [thread["id"] for thread in threads])
+        self.assertEqual([(call.args[0], len(call.args[1]["threads"])) for call in model.ask.call_args_list],
+                         [(CLASSIFY_BATCH, 25), (CLASSIFY_BATCH, 25), (CLASSIFY_BATCH, 1)])
+
+    def test_split_classification_retries_duplicate_links_with_unknown_ids(self):
+        threads = [
+            {"id": ident, "url": f"url-{ident}", "path": "a.py", "opened": f"2026-10-01T0{i}:00:00Z",
+             "body": "Add a test."}
+            for i, ident in enumerate(("a", "b"))
+        ]
+        valid = {"id": "b", "original": "a", "reason": "Same missing test."}
+        for bad in (dict(valid, id="unknown"), dict(valid, original="unknown")):
+            model = Mock()
+            model.ask.side_effect = [
+                [{"id": ident, "kind": "test coverage gap", "reason": "Missing test."}] for ident in ("a", "b")
+            ] + [[bad], [valid]]
+            with patch("assessment.CLASSIFICATION_BATCH_THREADS", 1):
+                self.assertEqual(classify(model, {"threads": threads})[1]["original"], "a")
+            self.assertEqual([call.args[0] for call in model.ask.call_args_list],
+                             [CLASSIFY_BATCH, CLASSIFY_BATCH, DEDUPLICATE, DEDUPLICATE])
+
     def test_prioritizes_split_prs_ahead_of_earlier_repositories(self):
         pulls = {REPOS[0]: [{"repo": REPOS[0], "number": 1, "threads": []}],
                  REPOS[-1]: [{"repo": REPOS[-1], "number": 2, "threads": [
@@ -940,6 +1001,21 @@ class AssessmentTests(unittest.TestCase):
             clock.return_value = 12
             with self.assertRaises(BudgetExhausted):
                 model.ask(JUDGE, {})
+        client.create_session.assert_awaited_once()
+
+    def test_sdk_request_budget_counts_invalid_json_and_stops_before_another_request(self):
+        session = AsyncMock()
+        session.send_and_wait.return_value = SimpleNamespace(data=SimpleNamespace(content="not JSON"))
+        client = Mock(create_session=AsyncMock(return_value=session), stop=AsyncMock())
+        sdk = SimpleNamespace(CopilotClient=Mock(return_value=client), JsonRpcError=RuntimeError)
+        with (patch.dict("sys.modules", {"copilot": sdk}),
+              patch.dict(os.environ, {"COPILOT_GITHUB_TOKEN": "test"}),
+              closing(Copilot("model", max_requests=1)) as model):
+            with self.assertRaises(InvalidModelJSON):
+                model.ask(CLASSIFY, {})
+            with self.assertRaisesRegex(BudgetExhausted, "Model request budget exhausted"):
+                model.ask(CLASSIFY, {})
+            self.assertEqual(model.requests, 1)
         client.create_session.assert_awaited_once()
 
     def test_judge_preserves_core_evidence_when_dropping_optional_context(self):
