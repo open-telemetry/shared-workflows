@@ -25,6 +25,7 @@ Do not rewrite surrounding text, headings, frontmatter, or the authoring guide.
 """ + INCREMENTAL_GUIDANCE
 
 FENCE = re.compile(r" {0,3}(`{3,}|~{3,})([^\r\n]*)")
+HTML_COMMENT = re.compile(r" {0,3}<!--")
 
 
 def opening_fence(line):
@@ -58,7 +59,7 @@ def existing_rules(files):
                     fence = None
                 index += 1
                 continue
-            if line.startswith("<!--") or comment:
+            if comment or HTML_COMMENT.match(line):
                 comment = "-->" not in line
                 index += 1
                 continue
@@ -74,7 +75,8 @@ def existing_rules(files):
             index += 1
             while index < len(lines):
                 next_line = lines[index]
-                if next_line.startswith(("#", "---")) or re.match(r"[-*+] ", next_line) or opening_fence(next_line):
+                if (next_line.startswith(("#", "---")) or re.match(r"[-*+] ", next_line)
+                        or opening_fence(next_line) or HTML_COMMENT.match(next_line)):
                     break
                 if next_line.strip() and not next_line[0].isspace() and bullet:
                     break

@@ -272,6 +272,22 @@ class IncrementalInstructionTests(unittest.TestCase):
                 files = {ROOT_INSTRUCTIONS: f"# Rules\n\n{example}\n- Preserve retries.\n"}
                 self.assertEqual([row["text"] for row in existing_rules(files).values()], ["- Preserve retries."])
 
+    def test_indented_html_comments_are_not_update_targets_or_part_of_adjacent_rules(self):
+        original = ("# Rules\r\n\r\n- Preserve retries.\r\n  <!--\r\n- Hidden example.\r\n   -->\r\n\r\n"
+                    "   <!-- A hidden note. -->\r\n- Keep this rule.\r\n")
+        files = {ROOT_INSTRUCTIONS: original}
+        targets = existing_rules(files)
+        self.assertEqual([row["text"] for row in targets.values()], ["- Preserve retries.", "- Keep this rule."])
+
+        snapshot = SimpleNamespace(entries=dict.fromkeys(files), read=lambda paths: files)
+        sources = {"R1": {"kind": "review", "path": "tools/a.py", "urls": []}}
+        rule = {"scopes": [], "rule": "Preserve retries and timeouts.", "sources": ["R1"], "contract": None}
+        model = Mock()
+        model.ask.return_value = [{"candidate": "N1", "target": "E1"}]
+        changed, evidence = incremental_files(model, snapshot, [rule], sources)
+        self.assertEqual(changed, {ROOT_INSTRUCTIONS: original.replace("Preserve retries.", rule["rule"])})
+        verify_incremental_changes(files, changed, evidence)
+
     def test_scope_changes_and_duplicate_rules_cannot_be_placed(self):
         files = {ROOT_INSTRUCTIONS: "# Rules\n\n- Preserve retries.\n"}
         snapshot = SimpleNamespace(entries=dict.fromkeys(files), read=lambda paths: files)
