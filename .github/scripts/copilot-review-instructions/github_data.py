@@ -28,10 +28,14 @@ class BudgetExhausted(DataError):
     pass
 
 
+class DeadlineExhausted(BudgetExhausted):
+    pass
+
+
 def time_remaining(deadline):
     remaining = float("inf") if deadline is None else deadline - monotonic()
     if remaining <= 0:
-        raise BudgetExhausted("Collection time budget exhausted")
+        raise DeadlineExhausted("Collection time budget exhausted")
     return remaining
 
 
@@ -44,7 +48,7 @@ def run_command(args, *, binary=False, deadline=None, **kwargs):
         )
     except subprocess.TimeoutExpired as error:
         if timeout < COMMAND_TIMEOUT:
-            raise BudgetExhausted("Collection time budget exhausted") from error
+            raise DeadlineExhausted("Collection time budget exhausted") from error
         raise
 
 
@@ -382,7 +386,7 @@ class GitHub:
                 )["node"]["comments"]
 
             comments = [
-                {"url": comment["url"], "body": comment["body"], "at": comment["publishedAt"]}
+                {"url": comment["url"], "body": redact_code_urls(comment["body"]), "at": comment["publishedAt"]}
                 for comment in pages(more_comments, thread["comments"])
                 if comment["replyTo"] and comment["publishedAt"]
                 and instant(comment["publishedAt"]) < merged
@@ -395,7 +399,7 @@ class GitHub:
                 "id": thread["id"], "url": root["url"], "opened": root["publishedAt"],
                 "created": root["createdAt"], "path": root["path"],
                 "hunk": redact_code_urls(root["diffHunk"]),
-                "body": root["body"], "author": root["author"], "reviewed": revision,
+                "body": redact_code_urls(root["body"]), "author": root["author"], "reviewed": revision,
                 "replies": comments,
             })
         threads.sort(key=lambda t: (instant(t["opened"]), instant(t["created"]), t["id"]))

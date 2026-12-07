@@ -14,7 +14,7 @@ from unittest.mock import AsyncMock, Mock, patch
 from archive import Archive, encode
 from assessment import (ASSESSMENT_VERSION, CLASSIFY, CLASSIFY_BATCH, DEDUPLICATE, JUDGE, LOOKUP_JUDGE,
                         LOCAL_ASSESSMENT_VERSIONS, RETRIEVAL_VERSION, assess, classify, judge)
-from copilot_model import AssessmentError, Copilot, input_size
+from copilot_model import AssessmentError, Copilot, InvalidModelJSON, input_size
 from github_data import BudgetExhausted, DataError, GitHub, RateLimitError, run_command
 from git_evidence import GitEvidence
 from outcome_evidence import OutcomeEvidence
@@ -406,6 +406,66 @@ class CollectionTests(unittest.TestCase):
         self.assertEqual(pull["threads"][0]["hunk"], '+    var url = "hTtP://omitted:password@" + server.getHost();')
         check_record("pull.json", SharedData.text_record(pull), pull)
 
+    def test_capture_redacts_root_and_reply_bodies_across_comment_pages(self):
+        merged = "2026-10-02T00:00:00Z"
+        opened = "2026-10-01T00:00:00Z"
+        cases = (
+            ("Try [this URL](hTtPs://fixture:made-up@example.test/path?q=1#part).",
+             "Try [this URL](hTtPs://omitted:password@example.test/path?q=1#part)."),
+            ("Already https://REDACTED:REDACTED@example.test/path.",
+             "Already https://redacted:password@example.test/path."),
+            ("Keep `https://user:password@example.test` and https://example.test/path unchanged.",
+             "Keep `https://user:password@example.test` and https://example.test/path unchanged."),
+            ("Ordinary review text.\nCheck the inclusive boundary.", "Ordinary review text.\nCheck the inclusive boundary."),
+        )
+        for body, expected in cases:
+            with self.subTest(body=body):
+                root = {
+                    "id": "root", "url": "https://example.test/review", "createdAt": opened,
+                    "publishedAt": opened, "replyTo": None, "author": None, "body": body,
+                    "path": "ExampleTest.java", "diffHunk": "+    return value;",
+                    "originalCommit": None, "pullRequestReview": None,
+                }
+                reply = dict(root, id="reply", url="https://example.test/reply", replyTo={"id": "root"})
+                later = dict(reply, id="later", url="https://example.test/later")
+                node = {
+                    "number": 1, "mergedAt": merged, "headRefOid": "head", "mergeCommit": None,
+                    "reviewThreads": connection([{
+                        "id": "t1", "comments": connection([root, reply], "continue"),
+                    }]),
+                }
+                github = GitHub()
+                repo = REPOS[0]
+                with patch.object(github, "query", return_value={"node": {"comments": connection([later])}}):
+                    pull = github._pull(repo, *repo.split("/"), node)
+                thread = pull["threads"][0]
+                self.assertEqual(thread["body"], expected)
+                self.assertEqual([reply["body"] for reply in thread["replies"]], [expected, expected])
+                check_record("pull.json", SharedData.text_record(pull), pull)
+
+    def test_capture_keeps_publication_closed_for_unhandled_root_and_reply_bodies(self):
+        merged = "2026-10-02T00:00:00Z"
+        opened = "2026-10-01T00:00:00Z"
+        for location in ("root", "reply"):
+            for body in ("https://fixture:made-up@extra@example.test", "Authorization: Bearer " + "A" * 40):
+                with self.subTest(location=location, body=body):
+                    root = {
+                        "id": "root", "url": "https://example.test/review", "createdAt": opened,
+                        "publishedAt": opened, "replyTo": None, "author": None, "body": "Ordinary review.",
+                        "path": "ExampleTest.java", "diffHunk": "+    return value;",
+                        "originalCommit": None, "pullRequestReview": None,
+                    }
+                    reply = dict(root, id="reply", url="https://example.test/reply", replyTo={"id": "root"})
+                    (root if location == "root" else reply)["body"] = body
+                    node = {
+                        "number": 1, "mergedAt": merged, "headRefOid": "head", "mergeCommit": None,
+                        "reviewThreads": connection([{"id": "t1", "comments": connection([root, reply])}]),
+                    }
+                    repo = REPOS[0]
+                    pull = GitHub()._pull(repo, *repo.split("/"), node)
+                    with self.assertRaises(RecordRejected):
+                        check_record("pull.json", SharedData.text_record(pull), pull)
+
     def test_merge_timing_uses_final_ready_event_before_merge_across_pages(self):
         created, earlier, merged, after = (f"2026-10-01T{hour:02}:00:00Z" for hour in (1, 2, 3, 4))
 
@@ -737,6 +797,67 @@ class AssessmentTests(unittest.TestCase):
                 classify(model, pull, checkpoint)
             self.assertEqual(calls, [DEDUPLICATE])
 
+    def test_classification_retries_one_invalid_response_without_accepting_wrong_threads(self):
+        thread = {"id": "a", "url": "url-a", "path": "test.py", "opened": "2026-10-01T00:00:00Z",
+                  "body": "Add a test."}
+        valid = [{"id": "a", "kind": "test coverage gap", "reason": "Missing test."}]
+        unexpected = [dict(valid[0], id="b")]
+        for first in (InvalidModelJSON("invalid JSON"), unexpected):
+            model = Mock()
+            model.ask.side_effect = [first, valid]
+            self.assertEqual(classify(model, {"threads": [thread]})[0]["id"], "a")
+            self.assertEqual(model.ask.call_count, 2)
+        model.ask.side_effect = [InvalidModelJSON("invalid JSON"), unexpected, valid]
+        model.ask.reset_mock()
+        with self.assertRaisesRegex(AssessmentError, "unexpected thread"):
+            classify(model, {"threads": [thread]})
+        self.assertEqual(model.ask.call_count, 2)
+
+    def test_unsplit_classification_retries_an_unknown_duplicate_target(self):
+        threads = [
+            {"id": ident, "url": f"url-{ident}", "path": "a.py", "opened": f"2026-10-01T0{i}:00:00Z",
+             "body": "Add a test."}
+            for i, ident in enumerate(("a", "b"))
+        ]
+        original = {"id": "a", "kind": "test coverage gap", "reason": "Missing test."}
+        duplicate = {"id": "b", "kind": "duplicate", "original": "a", "reason": "Same missing test."}
+        invalid = [original, dict(duplicate, original="unknown")]
+        model = Mock()
+        model.ask.side_effect = [invalid, [original, duplicate]]
+        self.assertEqual(classify(model, {"threads": threads})[1]["original_url"], "url-a")
+        self.assertEqual([call.args[0] for call in model.ask.call_args_list], [CLASSIFY, CLASSIFY])
+
+    def test_large_classification_splits_short_threads_by_count(self):
+        threads = [
+            {"id": str(n), "url": f"url-{n}", "path": "a.py", "opened": "2026-10-01T00:00:00Z", "body": "Thanks."}
+            for n in range(51)
+        ]
+        model = Mock()
+        model.ask.side_effect = lambda _, data: [
+            {"id": thread["id"], "kind": "other", "reason": "Thanks."} for thread in data["threads"]
+        ]
+        self.assertEqual([row["id"] for row in classify(model, {"threads": threads})],
+                         [thread["id"] for thread in threads])
+        self.assertEqual([(call.args[0], len(call.args[1]["threads"])) for call in model.ask.call_args_list],
+                         [(CLASSIFY_BATCH, 25), (CLASSIFY_BATCH, 25), (CLASSIFY_BATCH, 1)])
+
+    def test_split_classification_retries_duplicate_links_with_unknown_ids(self):
+        threads = [
+            {"id": ident, "url": f"url-{ident}", "path": "a.py", "opened": f"2026-10-01T0{i}:00:00Z",
+             "body": "Add a test."}
+            for i, ident in enumerate(("a", "b"))
+        ]
+        valid = {"id": "b", "original": "a", "reason": "Same missing test."}
+        for bad in (dict(valid, id="unknown"), dict(valid, original="unknown")):
+            model = Mock()
+            model.ask.side_effect = [
+                [{"id": ident, "kind": "test coverage gap", "reason": "Missing test."}] for ident in ("a", "b")
+            ] + [[bad], [valid]]
+            with patch("assessment.CLASSIFICATION_BATCH_THREADS", 1):
+                self.assertEqual(classify(model, {"threads": threads})[1]["original"], "a")
+            self.assertEqual([call.args[0] for call in model.ask.call_args_list],
+                             [CLASSIFY_BATCH, CLASSIFY_BATCH, DEDUPLICATE, DEDUPLICATE])
+
     def test_prioritizes_split_prs_ahead_of_earlier_repositories(self):
         pulls = {REPOS[0]: [{"repo": REPOS[0], "number": 1, "threads": []}],
                  REPOS[-1]: [{"repo": REPOS[-1], "number": 2, "threads": [
@@ -942,6 +1063,21 @@ class AssessmentTests(unittest.TestCase):
                 model.ask(JUDGE, {})
         client.create_session.assert_awaited_once()
 
+    def test_sdk_request_budget_counts_invalid_json_and_stops_before_another_request(self):
+        session = AsyncMock()
+        session.send_and_wait.return_value = SimpleNamespace(data=SimpleNamespace(content="not JSON"))
+        client = Mock(create_session=AsyncMock(return_value=session), stop=AsyncMock())
+        sdk = SimpleNamespace(CopilotClient=Mock(return_value=client), JsonRpcError=RuntimeError)
+        with (patch.dict("sys.modules", {"copilot": sdk}),
+              patch.dict(os.environ, {"COPILOT_GITHUB_TOKEN": "test"}),
+              closing(Copilot("model", max_requests=1)) as model):
+            with self.assertRaises(InvalidModelJSON):
+                model.ask(CLASSIFY, {})
+            with self.assertRaisesRegex(BudgetExhausted, "Model request budget exhausted"):
+                model.ask(CLASSIFY, {})
+            self.assertEqual(model.requests, 1)
+        client.create_session.assert_awaited_once()
+
     def test_judge_preserves_core_evidence_when_dropping_optional_context(self):
         records = {
             "reviewed-0": {"url": "reviewed", "state": "text", "path": "a"},
@@ -1037,7 +1173,7 @@ class InstructionDraftTests(unittest.TestCase):
         self.assertEqual(examples[0]["urls"], [threads[0]["url"], before, after])
         self.assertEqual(examples[0]["change"], "-shown = None\n+shown = rejected")
 
-    def test_discovery_reads_guides_and_prior_instructions_but_replaces_only_copilot_files(self):
+    def test_draft_cites_checked_in_instructions_at_their_original_scope(self):
         with TemporaryDirectory() as work:
             root = Path(work)
             repo = root / "repo"
@@ -1047,7 +1183,10 @@ class InstructionDraftTests(unittest.TestCase):
             git_at(repo, "config", "user.email", "fixture@example.test")
             originals = {
                 ".github/copilot-instructions.md": "Old global instructions\n",
-                ".github/instructions/old/nested.instructions.md": "Old scoped instructions\n",
+                ".github/instructions/old/nested.instructions.md": (
+                    '---\napplyTo: "**/README.md" # Documentation entry points\n---\n'
+                    "Show the exact command readers should run.\n"
+                ),
                 AUTHORING_INSTRUCTIONS: "Old authoring instructions\n",
                 ".github/instructions/notes.md": "Shared note\n",
                 "AGENTS.md": "Shared agent guide\n" * 250 + "Record observations without declaring expectations.\n",
@@ -1067,6 +1206,9 @@ class InstructionDraftTests(unittest.TestCase):
             git_at(repo, "commit", "--quiet", "-m", "Create draft fixture")
             rule = {"scopes": ["tools/runner"], "rule": "Record observations without declaring expectations.",
                     "sources": ["D1"]}
+            retained = {"scopes": ["glob:**/README.md"], "rule": "Show the exact command readers should run.",
+                        "sources": ["I2"], "audit_example": "An installation guide omits its setup command."}
+            retained_candidate = dict(retained, marker=None, impact="maintenance")
 
             def answer(prompt, data):
                 if prompt != DISCOVER:
@@ -1078,8 +1220,9 @@ class InstructionDraftTests(unittest.TestCase):
                                          for source in data["sources"].values()))
                 if prompt == EDIT_DRAFT:
                     return []
-                self.assertEqual({row["text"].strip() for row in data["sources"].values() if row["kind"] == "prior"},
-                                 {"Old global instructions", "Old scoped instructions"})
+                self.assertEqual(data["sources"]["I1"]["text"].strip(), "Old global instructions")
+                self.assertEqual(data["sources"]["I2"]["applyTo"], ["**/README.md"])
+                self.assertIn("glob:**/README.md", data["scopes"])
                 shared = next(row for row in data["sources"].values() if row["path"] == "AGENTS.md")
                 self.assertIn("without declaring expectations", shared["text"])
                 candidate = dict(rule, sources=["I1"], marker=None, impact="behavior",
@@ -1087,15 +1230,17 @@ class InstructionDraftTests(unittest.TestCase):
                 if prompt == DISCOVER:
                     self.assertNotIn(AUTHORING_GUIDE, prompt)
                     self.assertNotIn("ci_context", data)
-                    return [candidate]
+                    return [candidate, retained_candidate]
                 self.assertTrue(prompt.startswith(FINALIZE))
-                self.assertEqual(data["candidates"], [dict(candidate, marker_comparisons=[])])
+                self.assertEqual(data["candidates"], [
+                    dict(candidate, marker_comparisons=[]), dict(retained_candidate, marker_comparisons=[]),
+                ])
                 if prompt == FINALIZE:
                     return [rule]
                 self.assertIn("audit_example", prompt)
                 promoted = dict(rule, audit_example="A workload embeds assertions and fails before recording a sample.",
                                 contract={"source": "D1", "quote": originals["AGENTS.md"].splitlines()[-1]})
-                return [promoted, promoted]
+                return [promoted, promoted, dict(retained, contract={"source": "I2", "quote": retained["rule"]})]
 
             model = Mock()
             model.ask.side_effect = answer
@@ -1108,8 +1253,10 @@ class InstructionDraftTests(unittest.TestCase):
                 ".github/copilot-instructions.md",
                 ".github/instructions/old/nested.instructions.md",
             ])
-            self.assertEqual(len(evidence), 1)
+            self.assertEqual(len(evidence), 2)
             self.assertEqual(evidence[0]["contract"]["quote"], originals["AGENTS.md"].splitlines()[-1])
+            self.assertEqual(evidence[1]["sources"][0]["path"], ".github/instructions/old/nested.instructions.md")
+            self.assertIn('applyTo: "**/README.md"', files[evidence[1]["file"]])
             patch_file = root / "draft.patch"
             patch_file.write_bytes(patch_bytes)
             git_at(repo, "apply", str(patch_file))
@@ -1314,7 +1461,11 @@ class InstructionDraftTests(unittest.TestCase):
     def test_promotion_requires_a_current_contract_or_more_than_one_pr(self):
         sources = {
             "D1": {"kind": "guide", "text": "Shared scenarios have no\n instrumentation setup."},
-            "I1": {"kind": "prior", "text": "Shared scenarios have no instrumentation setup."},
+            "I1": {"kind": "instruction", "path": ".github/instructions/http.instructions.md",
+                   "applyTo": ["scenarios/http/**", "scenarios/database/contracts.json"],
+                   "text": "Shared scenarios have no instrumentation setup."},
+            "I2": {"kind": "instruction", "path": ".github/copilot-instructions.md", "applyTo": [],
+                   "text": "Shared scenarios have no instrumentation setup."},
             "R1": {"kind": "review", "pr": 42, "path": "scenarios/http/java/Server.java"},
             "R2": {"kind": "review", "pr": 42, "path": "scenarios/http/js/server.js"},
             "R3": {"kind": "review", "pr": 65, "path": "scenarios/http/js/server.js"},
@@ -1324,6 +1475,10 @@ class InstructionDraftTests(unittest.TestCase):
                 "audit_example": "A Redis workload starts a telemetry provider and reports its own spans."}
         guide = dict(rule, sources=["D1"], contract={"source": "D1", "quote":
                      "Shared scenarios have no instrumentation setup."})
+        scoped = dict(guide, scopes=["scenarios/http/js"], sources=["I1"],
+                      contract={"source": "I1", "quote": guide["contract"]["quote"]})
+        mixed = dict(scoped, scopes=["glob:scenarios/database/contracts.json", "scenarios/http/js"])
+        global_rule = dict(scoped, scopes=[], sources=["I2"], contract=dict(scoped["contract"], source="I2"))
         independent = dict(rule, sources=["R1", "R3"], contract=None, scopes=["scenarios/http"])
         wider = dict(independent, scopes=["scenarios"])
         compared = dict(wider, sources=["C1", "R1", "R3"])
@@ -1331,16 +1486,54 @@ class InstructionDraftTests(unittest.TestCase):
             promoted = validate_rules([
                 guide,
                 dict(guide, contract={"source": "D1", "quote": "Invented contract."}),
-                dict(guide, sources=["I1"], contract={"source": "I1", "quote": guide["contract"]["quote"]}),
-                dict(guide, sources=["D1", "I1"]),
+                scoped,
+                mixed,
+                global_rule,
+                dict(scoped, scopes=["scenarios"]),
+                dict(scoped, scopes=[]),
+                dict(scoped, scopes=["scenarios/database"]),
+                dict(scoped, sources=["I1", "R1"], contract=None),
                 dict(rule, sources=["D1", "R1", "R2"], contract=None),
                 independent,
                 wider,
                 compared,
                 dict(independent, audit_example=""),
-            ], ["scenarios", "scenarios/http"], sources, final=True)
-        self.assertEqual(promoted, [guide, independent, compared])
-        self.assertEqual(len(logs.output), 6)
+            ], ["scenarios", "scenarios/database", "scenarios/http", "scenarios/http/js",
+                "glob:scenarios/database/contracts.json"], sources, final=True)
+        self.assertEqual(promoted, [guide, scoped, mixed, global_rule, independent, compared])
+        self.assertEqual(len(logs.output), 8)
+
+    def test_pr_evidence_for_glob_scopes_matches_full_paths(self):
+        sources = {
+            "R1": {"kind": "review", "pr": 42, "path": "README.md"},
+            "R2": {"kind": "review", "pr": 65, "path": "docs/local/setup/README.md"},
+            "R3": {"kind": "review", "pr": 83, "path": "docs/hosting/README.md"},
+        }
+        rule = {"scopes": ["glob:**/README.md"], "rule": "Setup instructions include a cleanup command.",
+                "sources": list(sources), "contract": None,
+                "audit_example": "The agent setup guide leaves a runner active after the walkthrough."}
+        exact = dict(rule, scopes=["glob:README.md"])
+        one_directory = dict(rule, scopes=["glob:docs/*/README.md"])
+        with self.assertLogs(level="WARNING"):
+            promoted = validate_rules([rule, exact, one_directory], [
+                "glob:**/README.md", "glob:README.md", "glob:docs/*/README.md",
+            ], sources, final=True)
+        self.assertEqual(promoted, [rule, exact])
+
+    def test_checked_in_glob_can_support_a_matching_literal_file_but_not_a_wider_pattern(self):
+        quote = "Setup instructions include a cleanup command."
+        sources = {"I1": {"kind": "instruction", "path": ".github/instructions/readme.instructions.md",
+                          "applyTo": ["**/README.md"], "text": quote}}
+        rule = {"scopes": ["glob:docs/README.md"], "rule": quote, "sources": ["I1"],
+                "contract": {"source": "I1", "quote": quote},
+                "audit_example": "The agent setup guide leaves a runner active after the walkthrough."}
+        nonmatching = dict(rule, scopes=["glob:docs/CONTRIBUTING.md"])
+        wider = dict(rule, scopes=["glob:docs/*.md"])
+        with self.assertLogs(level="WARNING"):
+            promoted = validate_rules([rule, nonmatching, wider], [
+                "glob:docs/README.md", "glob:docs/CONTRIBUTING.md", "glob:docs/*.md",
+            ], sources, final=True)
+        self.assertEqual(promoted, [rule])
 
     def test_discovery_sees_current_neighbors_and_sibling_components_before_choosing_scope(self):
         path = "scenarios/http/js/fetch/native/conformance.yaml"
@@ -1443,7 +1636,7 @@ class InstructionDraftTests(unittest.TestCase):
             rules, _ = draft_rules(model, Snapshot(repo / ".git"), REPOS[0], [])
             self.assertEqual(rules[0]["scopes"], ["scenarios/go/obi", "scenarios/java/obi"])
 
-    def test_post_draft_edits_reopen_guides_and_keep_untouched_rules(self):
+    def test_post_draft_edits_reopen_guidance_and_keep_untouched_rules(self):
         line = "The worker defers a retry by the delay in `Retry-After` when the server sends it."
         addition_line = "A malformed delay falls back to the configured backoff instead of dropping the job."
         guide = "Workers rate-limit their requests.\n\n" + "Background on scheduling.\n\n" * 170
@@ -1455,15 +1648,18 @@ class InstructionDraftTests(unittest.TestCase):
                 "contract": {"source": "D1", "quote": "Workers rate-limit their requests."}}
         untouched = dict(base, rule="Workers rate-limit their requests.")
         refined = dict(base, rule=line, contract={"source": "D1", "quote": line})
-        added = dict(base, rule=addition_line, contract={"source": "D1", "quote": addition_line})
+        added = dict(base, rule=addition_line, sources=["I1"], contract={"source": "I1", "quote": addition_line})
         unsupported = dict(base, rule="Requests retry forever.", contract=None)
         data = {"scopes": ["workers"], "sources": {
             "D1": {"kind": "guide", "path": "workers/README.md", "text": guide[:100]},
+            "I1": {"kind": "instruction", "path": ".github/instructions/workers.instructions.md",
+                   "text": guide[:100], "applyTo": ["workers/**"]},
         }}
 
         def answer(prompt, payload):
             self.assertEqual(prompt, EDIT_DRAFT)
             self.assertIn(line, payload["sources"]["D1"]["text"])
+            self.assertIn(addition_line, payload["sources"]["I1"]["text"])
             self.assertEqual(payload["draft"], {"F1": base, "F2": untouched})
             return [
                 {"target": "F1", "replacement": refined},

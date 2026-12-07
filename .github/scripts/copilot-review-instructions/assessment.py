@@ -1,4 +1,4 @@
-from copilot_model import MAX_INPUT, AssessmentError, input_size
+from copilot_model import MAX_INPUT, AssessmentError, InvalidModelJSON, input_size
 from github_data import instant
 from outcome_evidence import LOOKUP_BYTES, LOOKUP_ROUNDS
 from prepared import PreparedEvidence, digest, json_bytes
@@ -12,6 +12,7 @@ ASSESSMENT_VERSION = digest("merge-state-bytes-v3")
 RETRIEVAL_VERSION = digest("merge-state-lookup-retry-v4")
 LOCAL_ASSESSMENT_VERSIONS = (digest("merge-state-lookup-v3"), RETRIEVAL_VERSION)
 INITIAL_EVIDENCE_BYTES = 56_000
+CLASSIFICATION_BATCH_THREADS = 25
 CHANGE_TIMINGS = ("dated_after_publication", "dated_at_or_before_publication", "unknown")
 
 CLASSIFY_FINDINGS = """
@@ -105,17 +106,34 @@ def classification_inputs(pull):
     ) for thread in pull["threads"]]
 
 
+class ClassificationThreadMismatch(AssessmentError):
+    pass
+
+
+def retry_model_response(evaluate):
+    try:
+        return evaluate()
+    except (InvalidModelJSON, ClassificationThreadMismatch):
+        return evaluate()
+
+
+def fits_single_classification(items):
+    return (len(items) <= CLASSIFICATION_BATCH_THREADS
+            and input_size(CLASSIFY, {"threads": items}) <= MAX_INPUT)
+
+
 def needs_classification_batches(pull):
-    return input_size(CLASSIFY, {"threads": classification_inputs(pull)}) > MAX_INPUT
+    return not fits_single_classification(classification_inputs(pull))
 
 
 def parse_classifications(threads, rows, *, allow_duplicates):
     if not isinstance(rows, list) or len(rows) != len(threads):
-        raise AssessmentError("Classifier must return one assessment per thread")
+        raise ClassificationThreadMismatch("Classifier must return one assessment per thread")
+    thread_ids = {thread["id"] for thread in threads}
     originals, result = {}, []
     for thread, row in zip(threads, rows):
         if not isinstance(row, dict) or row.get("id") != thread["id"]:
-            raise AssessmentError("Classifier returned an unexpected thread")
+            raise ClassificationThreadMismatch("Classifier returned an unexpected thread")
         kind = row.get("kind")
         if kind not in (*KINDS, "duplicate", "other"):
             raise AssessmentError("Classifier returned an unknown finding type")
@@ -124,6 +142,9 @@ def parse_classifications(threads, rows, *, allow_duplicates):
         if kind == "duplicate":
             if not allow_duplicates:
                 raise AssessmentError("Only the PR-wide pass may link duplicates on a split PR")
+            original = row.get("original")
+            if not isinstance(original, str) or original not in thread_ids:
+                raise ClassificationThreadMismatch("Classifier returned an unexpected original finding")
             item = duplicate(thread, row, originals)
         elif kind == "other":
             item["status"] = kind
@@ -145,9 +166,10 @@ def duplicate(thread, row, originals):
 def classification_batches(items):
     batch = []
     for item in items:
-        if input_size(CLASSIFY_BATCH, {"threads": [*batch, item]}) > MAX_INPUT:
-            if not batch or input_size(CLASSIFY_BATCH, {"threads": [item]}) > MAX_INPUT:
-                raise AssessmentError(f"Thread {item['id']} exceeds the classification input budget")
+        if input_size(CLASSIFY_BATCH, {"threads": [item]}) > MAX_INPUT:
+            raise AssessmentError(f"Thread {item['id']} exceeds the classification input budget")
+        if (len(batch) >= CLASSIFICATION_BATCH_THREADS
+                or input_size(CLASSIFY_BATCH, {"threads": [*batch, item]}) > MAX_INPUT):
             yield batch
             batch = []
         batch.append(item)
@@ -166,14 +188,20 @@ def cross_batch_duplicates(model, threads, findings):
     ]}
     if input_size(DEDUPLICATE, data) > MAX_INPUT:
         raise AssessmentError("PR-wide duplicate summaries exceed the model input budget")
-    rows = model.ask(DEDUPLICATE, data)
+    return retry_model_response(lambda: apply_duplicate_links(model.ask(DEDUPLICATE, data), candidates, findings))
+
+
+def apply_duplicate_links(rows, candidates, findings):
     if not isinstance(rows, list):
-        raise AssessmentError("Duplicate pass must return a list of links")
+        raise ClassificationThreadMismatch("Duplicate pass must return a list of links")
     links = {}
     for row in rows:
         ident = row.get("id") if isinstance(row, dict) else None
         if not isinstance(ident, str) or ident not in candidates or ident in links:
-            raise AssessmentError("Duplicate pass returned an unexpected finding")
+            raise ClassificationThreadMismatch("Duplicate pass returned an unexpected finding")
+        original = row.get("original")
+        if not isinstance(original, str) or original not in candidates:
+            raise ClassificationThreadMismatch("Duplicate pass returned an unexpected original finding")
         links[ident] = row
     originals = {ident: thread for ident, thread in candidates.items() if ident not in links}
     return [duplicate(candidates[row["id"]], links[row["id"]], originals) if row["id"] in links else row
@@ -184,15 +212,16 @@ def classify(model, pull, checkpoint=None):
     threads = pull["threads"]
     items = classification_inputs(pull)
     data = {"threads": items}
-    if input_size(CLASSIFY, data) <= MAX_INPUT:
-        return parse_classifications(threads, model.ask(CLASSIFY, data), allow_duplicates=True)
+    if fits_single_classification(items):
+        return retry_model_response(lambda: parse_classifications(
+            threads, model.ask(CLASSIFY, data), allow_duplicates=True))
     by_id = {thread["id"]: thread for thread in threads}
     findings = []
     for batch in classification_batches(items):
         def evaluate(batch=batch):
-            return parse_classifications([by_id[item["id"]] for item in batch],
-                                         model.ask(CLASSIFY_BATCH, {"threads": batch}),
-                                         allow_duplicates=False)
+            batch_threads = [by_id[item["id"]] for item in batch]
+            return retry_model_response(lambda: parse_classifications(
+                batch_threads, model.ask(CLASSIFY_BATCH, {"threads": batch}), allow_duplicates=False))
 
         findings.extend(checkpoint("classify-batch", [classification_version(), batch], evaluate)
                         if checkpoint else evaluate())
@@ -239,7 +268,7 @@ def judge(model, pull, thread, finding, records, *, retrieval=None):
         return {"status": "unclear", "outcome_reason": "Required code evidence exceeds the assessment input budget.",
                 "evidence": [], "change_timing": "unknown", "regressed": False}
     if retrieval is None:
-        row = model.ask(JUDGE, data)
+        row = retry_model_response(lambda: model.ask(JUDGE, data))
         lookups = []
     else:
         row, lookups = judge_with_lookups(model, thread, data, retrieval)
@@ -257,7 +286,7 @@ def judge_with_lookups(model, thread, data, retrieval):
     for remaining in range(LOOKUP_ROUNDS, -1, -1):
         data.update(lookups_remaining=remaining, lookups=lookups)
         prompt = LOOKUP_JUDGE if remaining and input_size(LOOKUP_JUDGE, data) + LOOKUP_BYTES + 1024 <= MAX_INPUT else JUDGE
-        row = model.ask(prompt, data)
+        row = retry_model_response(lambda: model.ask(prompt, data))
         if not isinstance(row, dict) or "lookup" not in row:
             return row, lookups
         if prompt == JUDGE:
@@ -310,7 +339,7 @@ def judgment(row, records):
 
 
 def classification_version():
-    return digest([CLASSIFY, CLASSIFY_BATCH, DEDUPLICATE, MAX_INPUT, "sdk-v1"])
+    return digest([CLASSIFY, CLASSIFY_BATCH, DEDUPLICATE, MAX_INPUT, CLASSIFICATION_BATCH_THREADS, "sdk-v1"])
 
 
 def assess(bundle, model, pull, checkpoint, *, retrieval=None):

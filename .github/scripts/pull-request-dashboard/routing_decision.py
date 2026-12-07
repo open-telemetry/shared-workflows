@@ -382,12 +382,8 @@ def resolve_routing(routing_input: RoutingInput) -> RoutingOutcome:
             manual_reviewer_handoff=manual_reviewer_handoff,
         )
     )
-    copilot_review_gate_enabled = (
-        routing_input.require_clean_copilot_review
-        and not manual_reviewer_handoff
-    )
     copilot_review_request_enabled = (
-        copilot_review_gate_enabled and facts.conflicts != "yes"
+        routing_input.require_clean_copilot_review and facts.conflicts != "yes"
     )
     facts = set_copilot_review_request_needed(
         facts,
@@ -399,7 +395,7 @@ def resolve_routing(routing_input: RoutingInput) -> RoutingOutcome:
         route,
         routing_input.previous_route,
         routing_input.previous_facts,
-        require_clean_copilot_review=copilot_review_gate_enabled,
+        require_clean_copilot_review=routing_input.require_clean_copilot_review,
         bypass_gates=manual_reviewer_handoff,
         now=now,
     )

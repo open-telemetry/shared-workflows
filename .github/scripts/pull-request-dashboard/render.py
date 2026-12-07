@@ -291,14 +291,18 @@ COPILOT_REVIEWER_LOGIN = "copilot-pull-request-reviewer"
 
 
 def copilot_review_pending(facts: DashboardFacts) -> bool:
-    # Show Copilot's wait only where its review gates the handoff. A missing
-    # first review also qualifies while its request awaits delivery, so the
-    # held row explains the wait before GitHub records the pending reviewer.
     if not facts.copilot_review_outstanding:
         return False
     if facts.copilot_review_requested:
         return True
-    return facts.route_held_for_gates and not facts.copilot_review_exists
+    return (
+        facts.route_held_for_gates
+        and facts.copilot_review_unreported
+        and (
+            facts.copilot_review_request_needed
+            or facts.copilot_review_request_in_flight
+        )
+    )
 
 
 def display_reviewers(facts: DashboardFacts) -> list[ReviewerSummary]:

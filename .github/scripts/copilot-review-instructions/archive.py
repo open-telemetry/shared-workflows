@@ -145,12 +145,15 @@ class Archive:
             raise DataError(f"{repo}: PR authors have not been checked for {missing:,} PRs. {hint}")
         return authors
 
-    def capture_authors(self, github, repo, start, end):
-        pending = dict(self.db.execute("""
+    def pending_authors(self, repo, start, end):
+        return dict(self.db.execute("""
             SELECT p.number, p.merged FROM pulls p
             LEFT JOIN pull_authors a USING (repo, number)
             WHERE p.repo = ? AND p.merged_day BETWEEN ? AND ? AND a.number IS NULL
         """, (repo, start.isoformat(), end.isoformat())))
+
+    def capture_authors(self, github, repo, start, end):
+        pending = self.pending_authors(repo, start, end)
         remaining = set(pending)
         for number, author in github.pull_authors(repo, pending):
             if number not in remaining:

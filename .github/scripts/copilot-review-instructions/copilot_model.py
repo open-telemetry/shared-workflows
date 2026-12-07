@@ -4,7 +4,7 @@ import os
 import re
 from tempfile import TemporaryDirectory
 
-from github_data import BudgetExhausted, DataError, time_remaining
+from github_data import BudgetExhausted, DataError, DeadlineExhausted, time_remaining
 
 
 DEFAULT_REASONING_EFFORT = "high"
@@ -22,6 +22,10 @@ class AssessmentSetupError(AssessmentError):
     pass
 
 
+class InvalidModelJSON(AssessmentError):
+    pass
+
+
 def evidence_prompt(data):
     return "Evidence JSON:\n" + json.dumps(data, ensure_ascii=False, separators=(",", ":"))
 
@@ -31,10 +35,12 @@ def input_size(instructions, data):
 
 
 class Copilot:
-    def __init__(self, model, reasoning_effort=DEFAULT_REASONING_EFFORT, *, deadline=None):
+    def __init__(self, model, reasoning_effort=DEFAULT_REASONING_EFFORT, *, deadline=None, max_requests=None):
         self.model = model
         self.reasoning_effort = reasoning_effort
         self.deadline = deadline
+        self.max_requests = max_requests
+        self.requests = 0
         self._request_timeout = MAX_REASONING_REQUEST_TIMEOUT if reasoning_effort == "max" else REQUEST_TIMEOUT
         self._runner = None
 
@@ -112,17 +118,20 @@ class Copilot:
         from shared_data import safe_payload
 
         time_remaining(self.deadline)
+        if self.max_requests is not None and self.requests >= self.max_requests:
+            raise BudgetExhausted("Model request budget exhausted")
         if input_size(instructions, data) > MAX_INPUT:
             raise AssessmentError("Evidence exceeds the model input budget")
         if not safe_payload(data):
             raise AssessmentError("The evidence failed the public-data check")
         self.start()
         timeout = min(self._request_timeout, time_remaining(self.deadline))
+        self.requests += 1
         try:
             text = self._runner.run(self._ask(instructions, evidence_prompt(data), timeout))
         except TimeoutError as error:
             if timeout < self._request_timeout:
-                raise BudgetExhausted("Collection time budget exhausted") from error
+                raise DeadlineExhausted("Collection time budget exhausted") from error
             raise AssessmentError(f"{self.model} ({self.reasoning_effort}) timed out after "
                                   f"{self._request_timeout} seconds") from error
         except self._sdk_errors as error:
@@ -132,4 +141,4 @@ class Copilot:
             fence = re.fullmatch(r"```(?:json)?\s*\n(.*?)\n```", text, re.DOTALL)
             return json.loads(fence[1] if fence else text)
         except ValueError as error:
-            raise AssessmentError("Copilot did not return valid JSON") from error
+            raise InvalidModelJSON("Copilot did not return valid JSON") from error

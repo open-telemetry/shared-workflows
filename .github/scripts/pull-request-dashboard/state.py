@@ -56,6 +56,8 @@ FULL_PUBLISH_DELIVERED_FILE = "full-publish-delivered.json"
 # Routing facts record the base branch of a confirmed merge conflict.
 DASHBOARD_STATE_VERSION = 32
 DASHBOARD_STATE_COMPATIBLE_VERSIONS = (20, 21, 23)
+# Rendering of the repository-wide dashboard issue.
+DASHBOARD_RENDER_REVISION = 1
 # backfill-state.json: round-robin cursor used by full dashboard refreshes.
 BACKFILL_STATE_VERSION = 3
 # notification-state.json: pending and delivered Slack notification records.
@@ -63,7 +65,7 @@ NOTIFICATION_STATE_VERSION = 3
 # author-nudge-state.json: waiting episodes and delivered author reminders.
 AUTHOR_NUDGE_STATE_VERSION = 6
 # Delivery version for Copilot request intents in the accepted routing snapshot.
-COPILOT_REVIEW_REQUEST_STATE_VERSION = 14
+COPILOT_REVIEW_REQUEST_STATE_VERSION = 15
 # copilot-review-dispatch-state.json: dispatch journal, with a shared delivery
 # version key for both the journal and the legacy fallback state.
 COPILOT_REVIEW_FALLBACK_STATE_VERSION = 11
