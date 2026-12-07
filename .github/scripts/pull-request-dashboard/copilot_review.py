@@ -283,12 +283,12 @@ def set_copilot_review_request_needed(
     # Missing and stale reviews need a request. Findings on the current head
     # belong to the author; reviewing unchanged code again cannot resolve them.
     #
-    # Pending checks do not hold the request back, so the review and the checks
-    # run at once. Failing checks still do, because they route the pull request
-    # to its author and only a reviewer route reaches here.
+    # Pending checks can run alongside the review. Failing checks block requests
+    # even when a manual handoff puts the pull request with reviewers.
     return facts.with_changes(copilot_review_request_needed=(
         enabled
         and route in ("approver", "maintainer")
+        and not facts.ci_failing_count
         and (
             not facts.copilot_review_exists
             or facts.copilot_review_stale

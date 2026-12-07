@@ -334,8 +334,10 @@ For each listed branch, the dashboard requests initial Copilot reviews and
 re-reviews using its GitHub App installation token with pull-request write
 permission. An open, non-draft PR with no completed review is eligible on the
 first dashboard refresh where it would otherwise route to reviewers or
-maintainers. Conflicts, failing required checks, author-action feedback, and
-manual reviewer handoffs block requests; pending checks do not.
+maintainers. Merge conflicts and failing required checks block automatic
+Copilot review requests; pending checks do not. Feedback that needs author
+action normally blocks requests too, but `/dashboard route:reviewers` bypasses
+that blocker.
 
 Copilot's "encountered an error and was unable to review" notice does not count
 as a completed review. The first error allows one retry on the next eligible
@@ -567,10 +569,12 @@ post either command in a top-level pull request comment:
   to hand it back explicitly, including when there is no feedback to reply to.
 - `/dashboard route:reviewers` hands the pull request to reviewers or
   maintainers, depending on approvals, without waiting on feedback, checks,
-  Copilot review, or merge conflicts. It retires older top-level feedback
-  without resolving inline threads. It survives pushes and ends when newer
-  actionable human reviewer feedback arrives or someone routes it back to the
-  author. Praise, informational comments, and bot feedback don't end it.
+  Copilot review, or merge conflicts. The dashboard still requests missing or
+  stale Copilot reviews on opted-in branches when eligible. The handoff retires
+  older top-level feedback without resolving inline threads. It survives pushes
+  and ends when newer actionable human reviewer feedback arrives or someone
+  routes it back to the author. Praise, informational comments, and bot feedback
+  don't end it.
 
 The dashboard records the head it sees when it first reads the command. When
 both commands are present, the newer authorized command takes precedence. When
