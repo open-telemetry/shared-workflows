@@ -78,11 +78,6 @@ activated after 15 minutes. This does not renew its lease or grant ownership.
 The first run to receive a runner must still win activation; the others are
 harmless duplicates.
 
-Netlify logs `dashboard_queue_dispatch` for accepted dispatches with the lane,
-generation, and GitHub `runId`. Recovery can log multiple run IDs for one lane
-and generation. If the response has no usable run ID, the function logs a
-warning without releasing the dispatcher lease.
-
 The drain has no GitHub concurrency group. It acquires active ownership only
 after receiving a runner, and its lease remains live through code preparation,
 calculation, state persistence, delivery, publication, and receipt updates.
