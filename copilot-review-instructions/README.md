@@ -33,7 +33,7 @@ The collector warns and skips PR records and prepared evidence that fail the pub
 
 ## Generate or update Copilot instructions
 
-Both generators analyze addressed human findings with paired reviewed and fixed code evidence. They reuse cited snapshots and diffs and can read the exact cited file revisions when the snapshot does not contain the change. One finding can support a rule when comparable current code or guidance shows the convention applies beyond that case. Independent findings can also establish a pattern. Duplicate comments and follow-ups to the same fix count once. One-off fixes, duplicate rules, and requirements already enforced by applicable PR CI are omitted.
+Both generators analyze addressed human findings with paired reviewed and fixed code evidence. They reuse cited snapshots and diffs and can read the exact cited file revisions when the snapshot does not contain the change. Duplicate comments and follow-ups to the same fix count once. One-off fixes, duplicate rules, and requirements already enforced by applicable PR CI are omitted.
 
 Both workflows run only on manual dispatch from `main`. The target must be a public OpenTelemetry repository with complete evidence in the shared snapshot for the selected window. No separate opt-in is needed. If evidence is missing, add the repository to the collector list if needed and wait for backfill. Both workflows stop with an incomplete-collection error if any selected merge day is unconfirmed, eligible human reviews lack completed assessments, or an addressed finding lacks paired review/fix evidence. They do not treat missing evidence as a no-change result.
 
@@ -46,7 +46,7 @@ gh workflow run copilot-review-instructions.yml \
   --repo open-telemetry/shared-workflows -f repository=semantic-conventions-conformance
 ```
 
-Generation covers the configured collection start through two UTC days before dispatch. The full generator can originate candidates from documented guidance without a review finding. It can retain a rule explicitly stated in checked-in instructions and honors their existing `applyTo` patterns. New requirements or broader coverage need independent support.
+Generation covers the configured collection start through two UTC days before dispatch. The full generator can originate candidates from documented guidance without a review finding. It honors the `applyTo` patterns of checked-in rules. A review-backed rule needs either two independent findings or one finding with comparable current code that shows the convention applies beyond the original fix.
 
 The patch replaces `.github/copilot-instructions.md` and the `*.instructions.md` files under `.github/instructions/`, including the path-scoped authoring guide. It deletes files the draft doesn't recreate, including hand-written files. It leaves `AGENTS.md` unchanged. Review the deletions and carry over any rules you want to keep before merging.
 
@@ -62,7 +62,9 @@ gh workflow run copilot-review-instructions-incremental.yml \
 
 Use `YYYY-MM-DD`, no earlier than the configured collection start. Today and yesterday are unsettled because GitHub search indexing can lag. The updater does not mine reviews from PRs merged outside the window.
 
-Each change needs at least one in-window finding. Current code, guides, and instructions help establish scope and generality, but cannot originate an incremental rule. The patch may add a standalone rule or update one in place without changing its scope or losing valid requirements. It preserves unrelated text and the authoring guide. The publisher reconstructs the evidenced edits to reject unrelated changes.
+One addressed in-window finding can support a rule on its own if it identifies a requirement that applies beyond the original fix. The updater considers every such finding without requiring a second example. Current code, guides, and instructions help establish scope, but cannot originate an incremental rule. If the candidates do not fit the model's input, narrow the window.
+
+The patch may add a standalone rule or update one in place without changing its scope or losing valid requirements. It preserves unrelated text and the authoring guide. The publisher reconstructs the evidenced edits to reject unrelated changes.
 
 ### Drafting and publishing
 

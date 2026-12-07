@@ -8,29 +8,50 @@ from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 from archive import Archive, encode
+from copilot_model import input_size
 from github_data import DataError, GitHubError
 from incremental_instructions import existing_rules, incremental_files, verify_incremental_changes
 from publish_instructions import apply_draft, evidence_comments, publish
 from review_instructions import (
-    AUTHORING_INSTRUCTIONS, ROOT_INSTRUCTIONS, Snapshot, archived_examples, consolidation_input, discover_rules,
-    git, post_draft_input, validate_rules, validated_edits,
+    AUTHORING_INSTRUCTIONS, INCREMENTAL_FINALIZE, ROOT_INSTRUCTIONS, Snapshot, archived_examples, ask_rules,
+    consolidation_input, discover_rules, git, post_draft_input, validate_rules, validated_edits,
 )
 from scorecard import main as scorecard_main
 from test_scorecard import git_at
 
 
 class IncrementalInstructionTests(unittest.TestCase):
-    def test_single_finding_with_current_comparison_is_supported_but_one_off_is_not(self):
-        rule = {"scopes": ["tools"], "rule": "Runners report the rejected value.",
-                "sources": ["C1", "R1"], "contract": None,
+    def test_one_finding_without_corroboration_supports_a_scoped_incremental_rule(self):
+        rule = {"scopes": ["tools/runner"], "rule": "Runners report the rejected value.",
+                "sources": ["R1"], "contract": None,
                 "audit_example": "A second runner hides a rejected value and gives a misleading report."}
-        sources = {
-            "R1": {"kind": "review", "path": "tools/a.py", "pr": 1, "thread_id": "T1", "urls": ["review-1"]},
-            "C1": {"kind": "comparison", "path": "tools/b.py", "text": "report(rejected)"},
-        }
-        self.assertEqual(validate_rules([rule], ["tools"], sources, final=True), [rule])
+        sources = {"R1": {"kind": "review", "path": "tools/runner/a.py", "pr": 1, "thread_id": "T1"}}
+        scopes = ["tools/runner", "docs", "glob:tools/**", "glob:**"]
+        glob_rule = dict(rule, scopes=["glob:tools/**"])
+        model = Mock()
+        model.ask.return_value = [
+            rule, glob_rule, dict(rule, scopes=["docs"]), dict(rule, scopes=["glob:**"]), dict(rule, scopes=[]),
+        ]
+        payload = {"scopes": scopes, "sources": sources, "incremental": True}
         with self.assertLogs(level="WARNING"):
-            self.assertEqual(validate_rules([dict(rule, sources=["R1"])], ["tools"], sources, final=True), [])
+            self.assertEqual(ask_rules(model, INCREMENTAL_FINALIZE, payload, final=True), [rule, glob_rule])
+        action = {"target": None, "replacement": rule}
+        self.assertEqual(validated_edits([action], dict(payload, draft={})), [action])
+        with self.assertLogs(level="WARNING"):
+            self.assertEqual(validate_rules([rule], scopes, sources, final=True), [])
+
+    def test_incremental_consolidation_raises_instead_of_dropping_a_candidate(self):
+        sources = {
+            ref: {"kind": "review", "path": f"tools/{ref}.py", "pr": i, "thread_id": ref,
+                  "review": "Reject hidden values.", "change": "shown\n" * 100}
+            for i, ref in enumerate(("R1", "R2"), 1)
+        }
+        rules = [{"scopes": ["tools"], "rule": f"Requirement {ref}", "sources": [ref], "marker": None,
+                  "impact": "maintenance", "audit_example": "A runner hides rejection details."} for ref in sources]
+        first = consolidation_input(["tools"], rules[:1], sources, 30_000, incremental=True)
+        with self.assertRaisesRegex(DataError, "narrow the review window"):
+            consolidation_input(["tools"], rules, sources, input_size(INCREMENTAL_FINALIZE, first) + 1_000,
+                                incremental=True)
 
     def test_independent_findings_on_one_pr_survive_consolidation_and_editor_validation(self):
         findings = {"kind": "review", "pr": 1, "review": "Report the rejected value.",
