@@ -8,6 +8,7 @@ from github_data import DataError
 
 OWNER = "open-telemetry"
 CONFIG = Path(__file__).with_name("repositories.json")
+INCREMENTAL_CONFIG = CONFIG.parent.parent / "copilot-review-instructions-incremental" / "repositories.json"
 
 
 def repository_name(value):
@@ -16,10 +17,10 @@ def repository_name(value):
     return value.lower()
 
 
-def load_config(path=CONFIG):
+def load_config(path=CONFIG, *, allow_empty=False):
     settings = json.loads(path.read_text(encoding="utf-8"))
     repos = settings["repositories"]
-    if not repos or any(name != repository_name(name)
+    if (not repos and not allow_empty) or any(name != repository_name(name)
                         or entry.keys() != {"publish_instructions"}
                         or type(entry["publish_instructions"]) is not bool
                         for name, entry in repos.items()):
@@ -27,9 +28,15 @@ def load_config(path=CONFIG):
     return date.fromisoformat(settings["start"]), repos
 
 
-def target_repository(value):
+def collection_config():
+    start, repos = load_config()
+    incremental_start, incremental = load_config(INCREMENTAL_CONFIG, allow_empty=True)
+    return min(start, incremental_start) if incremental else start, {**repos, **incremental}
+
+
+def target_repository(value, *, incremental=False):
     name = repository_name(value)
-    _, repos = load_config()
+    _, repos = load_config(INCREMENTAL_CONFIG, allow_empty=True) if incremental else load_config()
     if name not in repos:
-        raise DataError(f"{OWNER}/{name} has not opted in to review evidence collection")
+        raise DataError(f"{OWNER}/{name} has not opted in to this instruction workflow")
     return f"{OWNER}/{name}", repos[name]["publish_instructions"]

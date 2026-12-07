@@ -12,7 +12,9 @@ Add an entry under `repositories` in [the opt-in list](../.github/scripts/copilo
 }
 ```
 
-Each entry requires a boolean `publish_instructions`. Use `false` to collect evidence and keep generated patches as Actions artifacts. Use `true` to also allow the bot to open or update draft PRs.
+Each entry requires a boolean `publish_instructions`. Use `false` to collect evidence and keep generated patches as Actions artifacts. Use `true` to also allow the bot to open ready-for-review PRs.
+
+The [incremental workflow](../copilot-review-instructions-incremental/) has its own enrollment list. The same collector serves the union of both lists and stores one snapshot. Enrollment and publishing permission for one generator do not enable the other.
 
 Collection starts at the configured UTC date, initially January 1, 2026, and runs at minute 43 of every hour or by dispatching [Collect evidence for Copilot review instructions](https://github.com/open-telemetry/shared-workflows/actions/workflows/copilot-review-instructions-collector.yml). Removing a repository stops collection without deleting its existing evidence.
 
@@ -32,24 +34,32 @@ The collector warns and skips PR records and prepared evidence that fail the pub
 
 ## Generate Copilot instructions
 
-The generator treats checked-in Copilot instructions as repository guidance. It can retain a rule they explicitly state without finding the same rule in another source. It honors the existing `applyTo` patterns when it cites a scoped instruction. New requirements or broader coverage still need independent support from another repository guide or two addressed PRs.
+Both generators analyze addressed human findings with paired reviewed and fixed code evidence. One finding can support a rule when comparable current code or guidance shows the convention applies beyond that case. Independent findings can also establish a pattern. Duplicate comments and follow-ups to the same fix count once. One-off fixes, duplicate rules, and requirements already enforced by applicable PR CI are omitted.
+
+Current code, guides, and checked-in instructions are context in both modes. The full generator can also originate candidates from documented guidance without a review finding. It can retain a rule explicitly stated in checked-in instructions and honors their existing `applyTo` patterns. New requirements or broader coverage need independent support.
 
 The patch replaces the full set: `.github/copilot-instructions.md` and any `*.instructions.md` files under `.github/instructions/`. It deletes files the draft doesn't recreate, including hand-written ones. It leaves `AGENTS.md` unchanged. Review the deletions and carry over any rules you want to keep before applying or merging the patch.
 
-Dispatch [Generate Copilot review instructions](https://github.com/open-telemetry/shared-workflows/actions/workflows/copilot-review-instructions.yml) with one input:
+Dispatch [Generate Copilot review instructions](https://github.com/open-telemetry/shared-workflows/actions/workflows/copilot-review-instructions.yml) with the repository name:
 
 ```sh
 gh workflow run copilot-review-instructions.yml \
   --repo open-telemetry/shared-workflows -f repository=semantic-conventions-conformance
 ```
 
-The target must be public and opted in to collection. The generator requires at least two paired examples from addressed human findings. GPT-6.2 Sol Max drafts and judges edits from Claude Opus 5.5 High. The drafting model names each path-scoped instruction file after what its rules govern, and reuses a current file's name when that file applies to the same paths. If a proposed name is invalid or duplicated, that file is named after its paths instead. The draft includes the path-scoped authoring guide. The run retains the patch and its citations for seven days.
+The target must be public and enrolled in this workflow. Generation covers the configured collection start through two UTC days before dispatch. Today and yesterday remain unsettled because GitHub search indexing can lag. Both generators stop with an incomplete-collection error if any selected merge day is unconfirmed, eligible human reviews lack completed assessments, or an addressed finding lacks paired review/fix evidence. They do not treat missing evidence as a no-change result.
+
+GPT-6.2 Sol Max drafts and judges edits from Claude Opus 5.5 High. The drafting model names each path-scoped instruction file after what its rules govern, and reuses a current file's name when that file applies to the same paths. If a proposed name is invalid or duplicated, that file is named after its paths instead. The full draft includes the path-scoped authoring guide. The run retains the patch and its citations for seven days.
 
 Final writing, post-draft editing, and edit judgment follow the same bundled authoring guide that the patch includes. The guide is not collected as repository evidence. These stages also receive up to 24 KB of current workflow files to check whether PR CI already enforces a candidate requirement. Missing files and referenced check implementations are identified as limitations, not assumed to enforce rules.
 
-Collection does not opt a repository in to bot PRs. Until `publish_instructions` is `true`, the run previews the publishing decision and makes no target writes. After enabling it, a nonempty patch against the current default-branch revision can open a draft from `opentelemetrybot`'s fork. The publisher rejects any patch that changes paths outside the Copilot instruction files. An existing managed draft can be updated if its head still matches the last generated commit. Publishing stops if another instruction PR is open, the bot branch has manual changes, or the most recently opened managed PR was closed without merging. The workflow requests Copilot review and reports a warning if the request cannot be confirmed. It does not merge.
+Collection does not opt a repository in to bot PRs. Until `publish_instructions` is `true`, the run previews the publishing decision and makes no target writes. Set the optional `preview` dispatch input to `true` for artifact-only output even when publishing is enabled.
 
-If the bot pushes the draft branch but the PR write fails, retry the publish job. The bot uses a temporary ref on its fork to finish that exact update. Do not edit the recovery ref or the ownership marker in the PR body.
+Both generators open a ready-for-review PR from a fresh branch on `opentelemetrybot`'s fork for a nonempty patch against the current default-branch revision. They never search for, update, or block on other open or closed PRs. An empty patch produces no PR. The publisher rejects paths outside the Copilot instruction files and requests Copilot review. It reports a warning if the request cannot be confirmed and never merges.
+
+Evidence appears in one inline comment per added or updated rule, anchored to a changed line in that rule. The PR description is a short summary without duplicate evidence links. Unchanged rules receive no evidence comment. If no changed-line anchor exists or a comment fails, the run warns and keeps the evidence JSON artifact as fallback.
+
+If a branch push or PR creation cannot be confirmed, check the run and bot fork before dispatching again. Publication does not recover or update a prior PR; a new attempt uses another fresh branch.
 
 ## Administrator setup
 

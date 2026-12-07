@@ -67,7 +67,9 @@ If a rule has no supported scope in that list, omit it. Cite only supplied sourc
 """ + RULE_STYLE + """
 Do not write generic advice or rules specific to one historical fix.
 Documented contracts and independently supported patterns are stronger than isolated
-preferences. A single case can suggest a candidate, but it does not establish a rule.
+preferences. One addressed human finding can support a rule when comparable current
+code or guidance shows the convention applies beyond that case. Cite that support.
+Independent human findings can also establish a pattern. Do not promote one-off fixes.
 
 For each rule, include "audit_example": one sentence describing a plausible violation
 in another in-scope file or component and its concrete consequence. Do not frame it
@@ -118,7 +120,8 @@ If the finding is useful only at the original call site, stale, or too vague onc
 patch details are removed, skip it.
 """ + IMPACT_GUIDANCE
 FINALIZE = RULE_SCHEMA + """
-Create a short replacement rule set, not a supplement. Prefer fewer than 20 strong rules
+Create a short rule set. Full mode rebuilds the instructions; incremental mode proposes
+only supported additions or targeted updates. Prefer fewer than 20 strong rules
 over comprehensive coverage. Combine equivalent rules and use the narrowest justified
 scope.
 After checking evidence, choose rules by their concrete consequences. Use discovery's
@@ -143,9 +146,14 @@ these holds:
 - A checked-in Copilot instruction already states the same rule. Quote the instruction
   verbatim and keep the rule within its documented applicability and applyTo patterns.
   A new requirement or broader scope needs independent support from a repository
-  guide or two distinct PRs. Split retained and new requirements when necessary.
-- At least two distinct PRs independently exhibit the same failure or enforce the
-  same convention. Comments on one PR, or follow-ups to the same fix, count once.
+  guide or addressed human findings with independent support. Split retained and
+  new requirements when necessary.
+- One addressed human finding and current code show that the same convention applies
+  beyond the original case. Comparable code may be in the same file or another file.
+  Cite the review's current-code source or a comparison; the fixed call site alone
+  does not establish generality.
+- Independent addressed human findings exhibit the same failure or enforce the same
+  convention. Duplicate comments and follow-ups to the same fix count once.
 
 Keep documented exceptions, applicability conditions, and exact names or interfaces
 when they distinguish valid code from a defect. If the effect depends on a specific
@@ -156,8 +164,8 @@ If generalizing a candidate makes it vague or unsupported, omit it.
 
 Include "contract": {"source":"D1","quote":"verbatim text from the guide"} for
 guide- or instruction-backed rules, or "contract": null for rules backed by independent
-PRs. The cited ID must be in "sources". Do not fabricate a quote. Current code excerpts
-can establish where a rule is relevant but do not count as additional PRs or contracts.
+findings or a finding with comparable current code. The cited ID must be in "sources".
+Do not fabricate a quote. Current code alone cannot originate a rule.
 Do not include "impact" or "marker" in the final output.
 """ + IMPACT_GUIDANCE + AUTHORING_GUIDANCE
 
@@ -187,11 +195,11 @@ and its consequence.
 Every edit must cite either a current guide with a short contiguous verbatim
 quote that supports the detail and its scope, a checked-in Copilot instruction that
 already states the requirement within its existing scope, or two independent addressed
-PRs. Do not use checked-in Copilot instructions to support new requirements or a broader
+findings, or one addressed finding with comparable current code. Do not use checked-in Copilot instructions to support new requirements or a broader
 scope. Keep existing citations that still support the rest of the rule.
 Use "contract": {"source":"D1","quote":"verbatim text"} for guide- or instruction-backed
 rules (the source ID must also be in "sources"), or "contract": null for PR-backed rules.
-Current code can support scope but cannot stand in for a guide or a second PR.
+Current code must show the convention applies beyond the original finding.
 Do not broaden a subsystem guide into a repository-wide requirement.
 """ + AUTHORING_GUIDANCE
 
@@ -231,6 +239,19 @@ regenerated file keeps its path. Otherwise, choose a new name.
 Return only a JSON object that maps every group ID to {"slug": "...", "title": "..."}.
 """
 MAX_FILE_SLUG = 60
+INCREMENTAL_GUIDANCE = """
+This is incremental mode. Every candidate, final rule, editor addition, and targeted
+update must originate from at least one supplied addressed human review finding.
+All supplied reviews are from PRs merged in the requested inclusive UTC window.
+Do not mine older reviews or originate candidates from code, guides, or instructions
+alone. Those are context for generality, scope, exceptions, and avoiding duplicates.
+Analyze every supplied finding, including a single finding with comparable current
+code or guidance. Skip one-off fixes and rules already enforced by applicable PR CI.
+Do not duplicate existing requirements. You may propose a supported standalone
+addition or a targeted update to an existing rule, preserving all its valid details
+and scope. Never propose standalone deletions, unrelated rewrites, or an authoring
+guide replacement. An empty result is valid when no supported change is needed.
+"""
 
 
 def is_instruction(path):
@@ -393,10 +414,10 @@ class Snapshot:
         prefix = self.revision + ":"
         return [path.removeprefix(prefix) for path in result.stdout.split("\0") if path]
 
-    def replacement(self, files, index):
-        """Build a patch treating files as the complete set of Copilot instructions."""
+    def replacement(self, files, index, *, preserve=False):
+        """Build an instruction patch, optionally preserving files absent from the draft."""
         existing = {path for path in self.entries if is_instruction(path)}
-        removed = sorted(existing - files.keys())
+        removed = [] if preserve else sorted(existing - files.keys())
         self.git("read-tree", self.revision, index=index)
         updates = [f"0 {'0' * 40}\t{path}\0" for path in removed]
         for path, text in sorted(files.items()):
@@ -404,7 +425,8 @@ class Snapshot:
                 raise DataError(f"Not a Copilot instruction path: {path}")
             oid = self.git("hash-object", "-w", "--stdin", binary=True,
                            input=text.encode("utf-8")).decode("ascii").strip()
-            updates.append(f"100644 {oid}\t{path}\0")
+            mode = self.entries[path][0] if preserve and path in self.entries else "100644"
+            updates.append(f"{mode} {oid}\t{path}\0")
         self.git("update-index", "-z", "--index-info", index=index, binary=True,
                  input="".join(updates).encode("utf-8"))
         patch = self.git("diff", "--cached", "--binary", "--full-index", "--no-ext-diff",
@@ -471,14 +493,22 @@ def paired_change(bundle, thread, decision):
     return None
 
 
-def archived_examples(archive, repo, dates, *, human, bot_pr):
+def archived_examples(archive, repo, dates, *, human, bot_pr, require_complete=False):
+    if require_complete:
+        pending = archive.pending_days(repo, *dates)
+        if pending:
+            raise DataError(f"Incomplete collection: {repo} has {len(pending)} unconfirmed merge days")
     authors = archive.pull_authors(repo, *dates)
     examples, addressed = [], 0
     for pull in archive.pulls(repo, *dates):
         if bot_pr(*authors[pull["number"]]) or not pull["threads"]:
             continue
+        if require_complete and pull.get("missing_roots"):
+            raise DataError(f"Incomplete collection: {repo}#{pull['number']} has missing review roots")
         result, bundle = saved_review(archive, pull)
         if result is None:
+            if require_complete and any(human(thread["author"]) for thread in pull["threads"]):
+                raise DataError(f"Incomplete collection: {repo}#{pull['number']} has no completed assessment")
             continue
         for thread, decision in zip(pull["threads"], result["threads"], strict=True):
             if decision["status"] != "addressed" or not human(thread["author"]):
@@ -490,6 +520,8 @@ def archived_examples(archive, repo, dates, *, human, bot_pr):
             change = paired_change(bundle, thread, decision)
             if change:
                 examples.append(dict(change, review=bounded(body, 1_000), pr=pull["number"]))
+            elif require_complete:
+                raise DataError(f"Incomplete collection: no paired review/fix evidence for {thread['url']}")
     return examples, addressed
 
 
@@ -728,9 +760,14 @@ def promotion_failure(row, sources):
     refs = row["sources"]
     contract = row["contract"]
     if contract is None:
-        pulls = {sources[ref]["pr"] for ref in refs if sources[ref]["kind"] == "review"}
-        if len(pulls) < 2:
-            return "needs a current guide quote or review evidence from at least two PRs"
+        reviews = [sources[ref] for ref in refs if sources[ref]["kind"] == "review"]
+        findings = {(source["pr"], (source.get("urls") or [None])[0]) for source in reviews}
+        comparisons = [sources[ref] for ref in refs if sources[ref]["kind"] == "comparison"
+                       and sources[ref].get("text", "").strip()
+                       and sources[ref]["path"] not in {source["path"] for source in reviews}]
+        current = any(source.get("current", "").strip() for source in reviews)
+        if len(findings) < 2 and not (reviews and (comparisons or current)):
+            return "needs current guidance, independent human findings, or a finding with comparable current code"
         paths = {sources[ref]["path"] for ref in refs if sources[ref]["kind"] in {"review", "comparison"}}
         for scope in row["scopes"] or [""]:
             if scope.startswith(GLOB_SCOPE):
@@ -771,7 +808,8 @@ def ask_rules(model, prompt, data, *, final=False):
                           final=final, omit_unknown_scopes=True)
 
 
-def discover_rules(model, scopes, sources):
+def discover_rules(model, scopes, sources, *, incremental=False):
+    prompt = DISCOVER + (INCREMENTAL_GUIDANCE if incremental else "")
     context = {key: {k: v for k, v in source.items() if k != "urls"} for key, source in sources.items()}
     references = {key: source for key, source in context.items() if source["kind"] in GUIDANCE_KINDS}
     reviews = {key: source for key, source in context.items() if source["kind"] == "review"}
@@ -781,16 +819,28 @@ def discover_rules(model, scopes, sources):
         group = {key: source, **{ref: context[ref] for ref in source["comparisons"]}}
         combined = {**batch, **group}
         if (len(batch) > len(references)
-                and input_size(DISCOVER, {"scopes": scopes, "sources": combined}) > MAX_INPUT * 2 // 3):
-            drafts.extend(ask_rules(model, DISCOVER, {"scopes": scopes, "sources": batch}))
+                and input_size(prompt, {"scopes": scopes, "sources": combined}) > MAX_INPUT * 2 // 3):
+            drafts.extend(ask_rules(model, prompt, {"scopes": scopes, "sources": batch}))
             combined = {**references, **group}
         batch = combined
-    drafts.extend(ask_rules(model, DISCOVER, {"scopes": scopes, "sources": batch}))
+    drafts.extend(ask_rules(model, prompt, {"scopes": scopes, "sources": batch}))
+    if incremental:
+        drafts = finding_backed(drafts, sources)
     return drafts
 
 
 def rule_key(rule):
     return " ".join(rule.casefold().split()).rstrip(".")
+
+
+def finding_backed(rules, sources):
+    result = []
+    for row in rules:
+        if any(sources[ref]["kind"] == "review" for ref in row["sources"]):
+            result.append(row)
+        else:
+            logging.warning("Omitting incremental rule without an in-window human finding")
+    return result
 
 
 def merge_identical(rules):
@@ -858,7 +908,10 @@ def consolidation_input(scopes, candidates, sources, budget, *, ci=None):
             source = sources[ref]
             if source["kind"] == "review":
                 summary[ref] = {k: source[k] for k in ("kind", "path", "pr")}
-                summary[ref]["review"] = bounded(source["review"], 300)
+                summary[ref]["review"] = source["review"]
+                summary[ref]["change"] = source["change"]
+                if "current" in source:
+                    summary[ref]["current"] = source["current"]
             else:
                 summary[ref] = {k: v for k, v in source.items() if k != "urls"}
             added.append(ref)
@@ -883,6 +936,8 @@ def post_draft_input(snapshot, draft, data, *, adjudicate=False):
     result = {"draft": draft, "scopes": data["scopes"], "sources": evidence}
     if "ci_context" in data:
         result["ci_context"] = data["ci_context"]
+    if data.get("incremental"):
+        result["incremental"] = True
     prompt, reserve = (JUDGE_EDITS, 14_000) if adjudicate else (EDIT_DRAFT, 1_000)
 
     def priority(ref):
@@ -935,6 +990,8 @@ def validated_edits(actions, payload):
         if not validated:
             continue
         row = validated[0]
+        if payload.get("incremental") and not finding_backed([row], payload["sources"]):
+            continue
         key = rule_key(row["rule"])
         if key in rule_texts:
             continue
@@ -952,7 +1009,8 @@ def validated_edits(actions, payload):
 
 def judge_edits(model, payload, edits):
     proposals = {f"P{index}": edit for index, edit in enumerate(edits, 1)}
-    decisions = model.ask(JUDGE_EDITS, dict(payload, proposals=proposals))
+    prompt = JUDGE_EDITS + (INCREMENTAL_GUIDANCE if payload.get("incremental") else "")
+    decisions = model.ask(prompt, dict(payload, proposals=proposals))
     if not isinstance(decisions, list):
         raise DataError("Post-draft judgments must be a JSON array")
     approved, seen = [], set()
@@ -986,7 +1044,8 @@ def refine_rules(model, snapshot, rules, data, *, editor=None):
         return rules
     draft = {f"F{index}": row for index, row in enumerate(rules, 1)}
     payload = post_draft_input(snapshot, draft, data, adjudicate=editor is not None)
-    edits = validated_edits((editor if editor is not None else model).ask(EDIT_DRAFT, payload), payload)
+    prompt = EDIT_DRAFT + (INCREMENTAL_GUIDANCE if data.get("incremental") else "")
+    edits = validated_edits((editor if editor is not None else model).ask(prompt, payload), payload)
     logger = logging.getLogger(__name__)
     if editor is not None and edits:
         logger.debug("The editor proposed %d validated edits", len(edits))
@@ -1004,14 +1063,20 @@ def refine_rules(model, snapshot, rules, data, *, editor=None):
     return [replacements.get(key, row) for key, row in draft.items()] + additions
 
 
-def draft_rules(model, snapshot, repo, examples, *, editor=None):
+def draft_rules(model, snapshot, repo, examples, *, editor=None, incremental=False):
     sources = repository_sources(snapshot, repo, examples)
+    if incremental and not examples:
+        return [], sources
     inspected = {source["path"] for source in sources.values() if source["kind"] != "instruction"}
     declared = {scope for source in sources.values() if source["kind"] == "instruction"
                 for scope in instruction_scopes(source["applyTo"])}
     scopes = sorted(set(known_scopes(snapshot.entries, inspected)) | declared)
-    candidates = merge_identical(discover_rules(model, scopes, sources))
+    candidates = merge_identical(discover_rules(model, scopes, sources, incremental=incremental))
+    if incremental and not candidates:
+        return [], sources
     data = consolidation_input(scopes, candidates, sources, MAX_INPUT, ci=ci_context(snapshot))
+    if incremental:
+        data["incremental"] = True
     candidates, summary = data["candidates"], data["sources"]
     add_marker_comparisons(snapshot, repo, candidates, sources)
     marker_groups = [row.pop("marker_comparisons") for row in candidates]
@@ -1035,9 +1100,12 @@ def draft_rules(model, snapshot, repo, examples, *, editor=None):
                 row["marker_comparisons"].pop()
                 if not already_included:
                     del summary[ref]
-    if input_size(FINALIZE, data) > MAX_INPUT:
+    prompt = FINALIZE + (INCREMENTAL_GUIDANCE if incremental else "")
+    if input_size(prompt, data) > MAX_INPUT:
         raise DataError("Rule consolidation exceeds the model input budget; narrow the review window")
-    rules = merge_identical(ask_rules(model, FINALIZE, data, final=True))
+    rules = merge_identical(ask_rules(model, prompt, data, final=True))
+    if incremental:
+        rules = finding_backed(rules, sources)
     return refine_rules(model, snapshot, rules, data, editor=editor), sources
 
 

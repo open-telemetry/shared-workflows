@@ -13,7 +13,7 @@ from collect_hosted import capture_days, collect_batch, eligible_pulls, main as 
 from config import target_repository
 from copilot_model import AssessmentError
 from github_data import BudgetExhausted, DataError, DeadlineExhausted, GitHubError
-from publish_instructions import BOT, BRANCH, PENDING, apply_draft, pr_body, publish, publishing_plan
+from publish_instructions import BOT, BRANCH, apply_draft, evidence_comments, publish
 from review_instructions import git
 from scorecard import REPOS
 from shared_data import COLLECTION_RETRIES, SharedData
@@ -433,7 +433,7 @@ class InstructionPublishingTests(unittest.TestCase):
 
             with patch("publish_instructions.git", side_effect=local_git):
                 artifact = git("diff", "--cached", "--binary", git_dir=checkout / ".git", binary=True)
-                git_dir, commit = apply_draft(repo, "data", artifact, revision, None, None, root)
+                git_dir, commit = apply_draft(repo, "data", artifact, revision, root)
                 self.assertEqual(git("show", f"{commit}:{instruction}", git_dir=git_dir), "Review rules\n")
 
                 scoped = ".github/instructions/schema.instructions.md"
@@ -442,100 +442,44 @@ class InstructionPublishingTests(unittest.TestCase):
                 artifact = git("diff", "--cached", "--binary", "--find-renames",
                                git_dir=checkout / ".git", binary=True)
                 with self.assertRaisesRegex(DataError, r"non-instruction path: 'schema\.json'"):
-                    apply_draft(repo, "data", artifact, revision, None, None, root)
+                    apply_draft(repo, "data", artifact, revision, root)
 
-    def test_replacement_draft_uses_current_base_but_keeps_existing_fork_lease(self):
+    def test_both_modes_publish_ready_prs_on_fresh_branches_without_inspecting_other_prs(self):
         repo = REPOS[0]
-        base, previous, commit = "a" * 40, "b" * 40, "c" * 40
+        base, commit = "a" * 40, "c" * 40
         fork = f"https://github.com/{BOT}/{repo.split('/')[1]}.git"
-        with (TemporaryDirectory() as work,
-              patch("publish_instructions.target_repository", return_value=(repo, True)),
-              patch("publish_instructions.GitHub") as github_type,
-              patch("publish_instructions.pending_publication", return_value=None),
-              patch("publish_instructions.publishing_plan", return_value=(None, previous)),
-              patch("publish_instructions.push_fork", return_value=fork),
-              patch("publish_instructions.fork_head", side_effect=[previous, commit, commit]),
-              patch("publish_instructions.apply_draft", return_value=(Path("draft.git"), commit)) as apply,
-              patch("publish_instructions.git") as git,
-              patch("publish_instructions.request_review")):
-            path = Path(work)
-            (path / "copilot-instructions.patch").write_bytes(b"nonempty patch")
-            (path / "copilot-instructions.evidence.json").write_text(
-                json.dumps({"repo": repo, "revision": base}), encoding="utf-8")
-            github = github_type.return_value
-            github.public.return_value = {"archived": False, "disabled": False, "default_branch": "main"}
-            github.get.return_value = {"object": {"sha": base}}
-            github.write.return_value = {"number": 1, "html_url": f"https://github.com/{repo}/pull/1"}
-            publish(repo.split("/")[1], path, dry_run=False)
-        self.assertEqual(apply.call_args.args[3:6], (base, fork, None))
-        self.assertIn(f"--force-with-lease=refs/heads/{BRANCH}:{previous}", git.call_args_list[0].args)
-        self.assertEqual(github.write.call_args.args[:2], ("POST", f"repos/{repo}/pulls"))
-        self.assertTrue(github.write.call_args.args[2]["draft"])
-
-    def test_retry_finishes_interrupted_pr_writes_without_pushing_another_draft(self):
-        repo = REPOS[0]
-        name = repo.split("/")[1]
-        for existing in (False, True):
-            with (self.subTest(existing=existing), TemporaryDirectory() as work,
+        for incremental in (False, True):
+            with (self.subTest(incremental=incremental), TemporaryDirectory() as work,
                   patch("publish_instructions.target_repository", return_value=(repo, True)),
                   patch("publish_instructions.GitHub") as github_type,
+                  patch("publish_instructions.push_fork", return_value=fork),
+                  patch("publish_instructions.fork_head", return_value=commit),
+                  patch("publish_instructions.apply_draft", return_value=(Path("draft.git"), commit)) as apply,
+                  patch("publish_instructions.git") as push,
+                  patch("publish_instructions.evidence_comments"),
                   patch("publish_instructions.request_review")):
-                root = Path(work)
-                checkout, remote = shared_remote(root)
-                base = git_at(checkout, "rev-parse", "HEAD")
-                if existing:
-                    git_at(checkout, "push", str(remote), f"HEAD:refs/heads/{BRANCH}")
-                git_at(checkout, "commit", "--quiet", "--allow-empty", "-m", "Bot draft")
-                commit = git_at(checkout, "rev-parse", "HEAD")
-                (root / "copilot-instructions.patch").write_bytes(b"new instructions")
-                (root / "copilot-instructions.evidence.json").write_text(
-                    json.dumps({"repo": repo, "revision": base}), encoding="utf-8")
+                path = Path(work)
+                (path / "copilot-instructions.patch").write_bytes(b"nonempty patch")
+                (path / "copilot-instructions.evidence.json").write_text(json.dumps({
+                    "repo": repo, "revision": base, "mode": "incremental" if incremental else "full",
+                    "collection_complete": True, "rules": [],
+                }), encoding="utf-8")
                 github = github_type.return_value
                 github.public.return_value = {"archived": False, "disabled": False, "default_branch": "main"}
-                pull_path = f"repos/{repo}/pulls"
-                pull = {"number": 1, "html_url": f"https://github.com/{repo}/pull/1",
-                        "body": "Manual notes\n\n" + pr_body(base), "user": {"login": BOT},
-                        "state": "open", "base": {"ref": "main"}}
-
-                def get(path):
-                    if "/matching-refs/" in path:
-                        refs = git_at(checkout, "ls-remote", "--refs", str(remote), f"{PENDING}/*")
-                        return [{"ref": ref, "object": {"sha": sha}}
-                                for line in refs.splitlines() for sha, ref in [line.split("\t")]]
-                    if path == f"{pull_path}/1":
-                        return pull
-                    self.assertEqual(path, f"repos/{repo}/git/ref/heads/main")
-                    return {"object": {"sha": base}}
-
-                def pages(path, *, state, **_):
-                    self.assertEqual(path, pull_path)
-                    if existing and state == "open":
-                        sha = git_at(checkout, "ls-remote", "--refs", str(remote), f"refs/heads/{BRANCH}")
-                        return [dict(pull, head={"ref": BRANCH, "sha": sha.split("\t")[0],
-                                                 "repo": {"full_name": f"{BOT}/{name}"}})]
-                    return []
-
-                github.get.side_effect = get
-                github.rest_pages.side_effect = pages
-                github.write.side_effect = [GitHubError("transient error"), pull]
-                with (patch("publish_instructions.push_fork", return_value=str(remote)),
-                      patch("publish_instructions.apply_draft",
-                            return_value=(checkout / ".git", commit)) as apply):
-                    with self.assertRaisesRegex(GitHubError, "transient"):
-                        publish(name, root, dry_run=False)
-                    self.assertTrue(get(f"repos/{BOT}/{name}/git/matching-refs/"))
-                    if existing:
-                        old_body = pull["body"]
-                        pull["body"] = pr_body("f" * 40)
-                        with self.assertRaisesRegex(DataError, "manually changed"):
-                            publish(name, root, dry_run=False)
-                        pull["body"] = old_body
-                    publish(name, root, dry_run=False)
-                    apply.assert_called_once()
-                method, _, data = github.write.call_args.args
-                self.assertEqual(method, "PATCH" if existing else "POST")
-                self.assertEqual(data["body"], ("Manual notes\n\n" if existing else "") + pr_body(commit))
-                self.assertFalse(get(f"repos/{BOT}/{name}/git/matching-refs/"))
+                github.get.return_value = {"object": {"sha": base}}
+                github.write.return_value = {"number": 1, "html_url": f"https://github.com/{repo}/pull/1"}
+                publish(repo.split("/")[1], path, dry_run=False, incremental=incremental)
+                first = github.write.call_args.args[2]
+                publish(repo.split("/")[1], path, dry_run=False, incremental=incremental)
+                second = github.write.call_args.args[2]
+                self.assertNotEqual(first["head"], second["head"])
+                branch = second["head"].split(":", 1)[1]
+                self.assertTrue(branch.startswith(BRANCH))
+                self.assertIn(f"--force-with-lease=refs/heads/{branch}:", push.call_args.args)
+                self.assertFalse(second["draft"])
+                self.assertNotIn("http", second["body"])
+                github.rest_pages.assert_not_called()
+                self.assertEqual(apply.call_args.kwargs["incremental"], incremental)
 
     def test_dispatch_accepts_only_opted_in_repository_names(self):
         self.assertEqual(target_repository("SEMANTIC-CONVENTIONS-CONFORMANCE"),
@@ -544,45 +488,6 @@ class InstructionPublishingTests(unittest.TestCase):
             with self.subTest(name=name), self.assertRaises(DataError):
                 target_repository(name)
 
-    def test_publisher_stops_for_a_competing_instruction_pr(self):
-        pull = {"number": 515, "html_url": "https://example.test/pull/515",
-                "head": {"ref": "manual", "repo": {"full_name": REPOS[0]}}}
-        github = Mock()
-        github.rest_pages.side_effect = [[pull], [
-            {"filename": "docs.md", "previous_filename": ".github/instructions/old.instructions.md"},
-        ]]
-        with self.assertRaisesRegex(DataError, "Another open PR changes Copilot instructions"):
-            publishing_plan(github, REPOS[0], "main")
-        github.write.assert_not_called()
-
-    def test_only_the_verified_last_bot_commit_can_be_reused(self):
-        sha = "c" * 40
-        name = REPOS[0].split("/")[1]
-        pull = {"number": 1, "html_url": "https://example.test/pull/1",
-                "head": {"ref": BRANCH, "sha": sha, "repo": {"full_name": f"{BOT}/{name}"}},
-                "body": pr_body(sha), "user": {"login": BOT}}
-        github = Mock()
-        github.rest_pages.return_value = [pull]
-        self.assertEqual(publishing_plan(github, REPOS[0], "main"), (pull, sha))
-        pull["head"]["sha"] = "d" * 40
-        with self.assertRaisesRegex(DataError, "manually changed bot PR"):
-            publishing_plan(github, REPOS[0], "main")
-
-    def test_activity_on_an_older_merged_pr_does_not_change_the_last_publication(self):
-        older = {"number": 1, "user": {"login": BOT}, "body": pr_body("a" * 40),
-                 "created_at": "2026-10-01", "updated_at": "2026-10-03"}
-        newer = {"number": 2, "user": {"login": BOT}, "body": pr_body("b" * 40),
-                 "created_at": "2026-10-02", "updated_at": "2026-10-02"}
-        github = Mock()
-        github.get.return_value = {"merged": True}
-
-        def list_pulls(_path, *, state, sort="created", direction="desc", **_):
-            if state == "open":
-                return []
-            return sorted((older, newer), key=lambda pull: pull[f"{sort}_at"], reverse=direction == "desc")
-
-        github.rest_pages.side_effect = list_pulls
-        self.assertEqual(publishing_plan(github, REPOS[0], "main"), (None, "b" * 40))
 
 
 if __name__ == "__main__":

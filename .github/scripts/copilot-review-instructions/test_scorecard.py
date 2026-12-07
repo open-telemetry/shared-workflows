@@ -1444,7 +1444,8 @@ class InstructionDraftTests(unittest.TestCase):
     def test_tight_budget_preserves_supported_rules_that_catch_failures(self):
         sources = {
             "D1": {"kind": "guide", "text": "Migrations are safe to retry. Migration filenames use lowercase."},
-            "R1": {"kind": "review", "pr": 42, "path": "db/init.sql", "review": "Keep a backup before deleting."},
+            "R1": {"kind": "review", "pr": 42, "path": "db/init.sql", "review": "Keep a backup before deleting.",
+                   "change": "-DROP TABLE account;\n+CREATE TABLE backup AS SELECT * FROM account;"},
         }
         failure = {"scopes": ["db"], "rule": "Migrations tolerate retries.", "sources": ["D1"], "marker": None,
                    "impact": "behavior", "audit_example": "A retried backfill inserts duplicate account rows."}
@@ -1672,7 +1673,7 @@ class InstructionDraftTests(unittest.TestCase):
             rules = refine_rules(Mock(ask=answer), snapshot, [base, untouched], data)
         self.assertEqual(rules, [refined, untouched, added])
         self.assertIn("changes rule scope", logs.output[0])
-        self.assertIn("at least two PRs", logs.output[1])
+        self.assertIn("independent human findings", logs.output[1])
 
     def test_second_model_proposals_are_judged_before_merging(self):
         quote = "Retry delays use Retry-After when provided."

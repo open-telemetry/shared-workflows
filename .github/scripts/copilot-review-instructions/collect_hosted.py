@@ -8,7 +8,7 @@ from time import monotonic
 
 from archive import Archive
 from assessment import RETRIEVAL_VERSION
-from config import load_config
+from config import collection_config
 from copilot_model import AssessmentError, AssessmentSetupError, Copilot
 from github_data import (BudgetExhausted, DataError, DeadlineExhausted, GitHub, RateLimitError, instant, run_command,
                          time_remaining)
@@ -254,7 +254,7 @@ def collect_batch(archive, args, start, today, git_root, deadline):
 
 def export_snapshot(args):
     deadline = monotonic() + args.work_seconds
-    start, _ = load_config()
+    start, _ = collection_config()
     today = datetime.now(timezone.utc).date()
     expected = remote_tip()
     args.work.mkdir(parents=True, exist_ok=True)

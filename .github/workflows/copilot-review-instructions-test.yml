@@ -5,8 +5,10 @@ on:
     branches: [main]
     paths:
       - .github/scripts/copilot-review-instructions/**
+      - .github/scripts/copilot-review-instructions-incremental/**
       - .github/workflows/copilot-review-instructions*.yml
       - copilot-review-instructions/**
+      - copilot-review-instructions-incremental/**
 
 permissions:
   contents: read

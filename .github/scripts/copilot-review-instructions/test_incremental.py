@@ -1,0 +1,285 @@
+import json
+import unittest
+from contextlib import closing
+from datetime import date
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
+
+from archive import Archive, encode
+from config import collection_config, target_repository
+from github_data import DataError, GitHubError
+from incremental_instructions import existing_rules, incremental_files, verify_incremental_changes
+from publish_instructions import apply_draft, evidence_comments, publish
+from review_instructions import (
+    AUTHORING_INSTRUCTIONS, ROOT_INSTRUCTIONS, Snapshot, archived_examples, discover_rules,
+    git, validate_rules, validated_edits,
+)
+from scorecard import main as scorecard_main
+from test_scorecard import git_at
+
+
+class IncrementalInstructionTests(unittest.TestCase):
+    def test_independent_enrollment_joins_existing_collector_without_enabling_full_publishing(self):
+        with TemporaryDirectory() as work:
+            config = Path(work) / "repositories.json"
+            config.write_text(json.dumps({
+                "start": "2026-01-01", "repositories": {
+                    "new-repository": {"publish_instructions": True},
+                    "semantic-conventions-conformance": {"publish_instructions": True},
+                },
+            }), encoding="utf-8")
+            with patch("config.INCREMENTAL_CONFIG", config):
+                self.assertIn("new-repository", collection_config()[1])
+                self.assertEqual(target_repository("new-repository", incremental=True),
+                                 ("open-telemetry/new-repository", True))
+                self.assertEqual(target_repository("semantic-conventions-conformance")[1], False)
+                with self.assertRaises(DataError):
+                    target_repository("new-repository")
+
+    def test_single_finding_with_current_comparison_is_supported_but_one_off_is_not(self):
+        rule = {"scopes": ["tools"], "rule": "Runners report the rejected value.",
+                "sources": ["C1", "R1"], "contract": None,
+                "audit_example": "A second runner hides a rejected value and gives a misleading report."}
+        sources = {
+            "R1": {"kind": "review", "path": "tools/a.py", "pr": 1, "urls": ["review-1"]},
+            "C1": {"kind": "comparison", "path": "tools/b.py", "text": "report(rejected)"},
+        }
+        self.assertEqual(validate_rules([rule], ["tools"], sources, final=True), [rule])
+        with self.assertLogs(level="WARNING"):
+            self.assertEqual(validate_rules([dict(rule, sources=["R1"])], ["tools"], sources, final=True), [])
+        sources["R2"] = dict(sources["R1"], path="tools/b.py", urls=["review-2"])
+        independent = dict(rule, sources=["R1", "R2"])
+        self.assertEqual(validate_rules([independent], ["tools"], sources, final=True), [independent])
+
+    def test_incremental_discovery_visits_every_finding_and_rejects_guidance_only_candidates(self):
+        source = {"kind": "guide", "path": "README.md", "text": "Runners report the rejected value."}
+        sources = {"D1": source}
+        for index in range(1, 6):
+            sources[f"R{index}"] = {"kind": "review", "path": f"tools/{index}.py",
+                                   "review": "Reject hidden values. " * 100, "change": "-hidden\n+shown",
+                                   "comparisons": [], "pr": index}
+        candidate = {"scopes": ["tools"], "rule": source["text"], "sources": ["D1"],
+                     "audit_example": "A runner hides rejection details and gives an incomplete report.",
+                     "impact": "behavior", "marker": None}
+        model = Mock()
+        model.ask.return_value = [candidate]
+        with patch("review_instructions.MAX_INPUT", 12_000), self.assertLogs(level="WARNING"):
+            self.assertEqual(discover_rules(model, ["tools"], sources, incremental=True), [])
+        seen = set()
+        for call in model.ask.call_args_list:
+            self.assertIn("Every candidate", call.args[0])
+            seen.update(ref for ref in call.args[1]["sources"] if ref.startswith("R"))
+        self.assertEqual(seen, {f"R{index}" for index in range(1, 6)})
+        self.assertGreater(model.ask.call_count, 1)
+
+    def test_incremental_editor_cannot_originate_a_guidance_only_addition(self):
+        quote = "Runners report the rejected value."
+        row = {"scopes": ["tools"], "rule": quote, "sources": ["D1"],
+               "audit_example": "Another runner hides the rejected value in its report.",
+               "contract": {"source": "D1", "quote": quote}}
+        payload = {"draft": {}, "scopes": ["tools"], "incremental": True,
+                   "sources": {"D1": {"kind": "guide", "path": "README.md", "text": quote}}}
+        with self.assertLogs(level="WARNING"):
+            self.assertEqual(validated_edits([{"target": None, "replacement": row}], payload), [])
+
+    def test_collection_requires_complete_days_assessments_and_pairs_and_filters_merge_dates(self):
+        repo = "open-telemetry/example"
+        first, last = date(2026, 10, 4), date(2026, 10, 5)
+        with TemporaryDirectory() as work, closing(Archive(Path(work) / "archive.sqlite3")) as archive:
+            pulls = []
+            for number, day in enumerate(("2026-10-03", "2026-10-04", "2026-10-05", "2026-10-06"), 1):
+                thread = {"id": str(number), "body": "Report the rejected value.", "author": {},
+                          "url": f"https://github.com/{repo}/pull/{number}#discussion_r{number}"}
+                pull = {"repo": repo, "number": number, "merged": f"{day}T23:59:59Z", "threads": [thread]}
+                pulls.append(pull)
+                with archive.db:
+                    archive.db.execute("INSERT INTO pulls VALUES (?, ?, ?, ?, ?)",
+                                       (repo, number, day, pull["merged"], encode(pull)))
+                    archive.db.execute("INSERT INTO pull_authors VALUES (?, ?, 'person', 'User')", (repo, number))
+            kwargs = {"human": lambda _: True, "bot_pr": lambda *_: False, "require_complete": True}
+            with self.assertRaisesRegex(DataError, "unconfirmed merge days"):
+                archived_examples(archive, repo, (first, last), **kwargs)
+            with archive.db:
+                archive.db.executemany("INSERT INTO complete_days VALUES (?, ?)",
+                                       [(repo, str(first)), (repo, str(last))])
+            with patch("review_instructions.saved_review", return_value=(None, None)):
+                with self.assertRaisesRegex(DataError, "no completed assessment"):
+                    archived_examples(archive, repo, (first, last), **kwargs)
+            result = {"threads": [{"status": "addressed"}]}
+            change = {"path": "tools/a.py", "change": "-hidden\n+shown", "urls": ["before", "after"]}
+            with (patch("review_instructions.saved_review", return_value=(result, {})) as saved,
+                  patch("review_instructions.paired_change", return_value=change)):
+                examples, addressed = archived_examples(archive, repo, (first, last), **kwargs)
+                self.assertEqual([row["pr"] for row in examples], [2, 3])
+                self.assertEqual(addressed, 2)
+                self.assertEqual([call.args[1]["number"] for call in saved.call_args_list], [2, 3])
+            with (patch("review_instructions.saved_review", return_value=(result, {})),
+                  patch("review_instructions.paired_change", return_value=None)):
+                with self.assertRaisesRegex(DataError, "no paired review/fix evidence"):
+                    archived_examples(archive, repo, (first, last), **kwargs)
+
+    def test_empty_incremental_window_writes_a_complete_no_change_artifact(self):
+        with TemporaryDirectory() as work, closing(Archive(Path(work) / "archive.sqlite3")) as archive:
+            root = Path(work)
+            repo = root / "repo"
+            repo.mkdir()
+            git_at(repo, "init", "--quiet")
+            git_at(repo, "config", "user.name", "Fixture")
+            git_at(repo, "config", "user.email", "fixture@example.test")
+            (repo / "README.md").write_text("A current guide.\n", encoding="utf-8")
+            git_at(repo, "add", ".")
+            git_at(repo, "commit", "--quiet", "-m", "Fixture")
+            with archive.db:
+                archive.db.execute("INSERT INTO complete_days VALUES ('open-telemetry/example', '2026-10-04')")
+            output = root / "artifacts"
+            model = Mock()
+            with (patch("scorecard.Snapshot.fetch", return_value=Snapshot(repo / ".git")),
+                  patch("scorecard.Copilot", return_value=model)):
+                self.assertEqual(scorecard_main([
+                    "draft-instructions", "--archive", str(root / "archive.sqlite3"), "--repo",
+                    "open-telemetry/example", "--window", "2026-10-04", "2026-10-04",
+                    "--incremental", "--output-dir", str(output),
+                ]), 0)
+            model.ask.assert_not_called()
+            self.assertEqual((output / "copilot-instructions.patch").read_bytes(), b"")
+            evidence = json.loads((output / "copilot-instructions.evidence.json").read_text(encoding="utf-8"))
+            self.assertTrue(evidence["collection_complete"])
+            self.assertEqual(evidence["rules"], [])
+
+    def test_targeted_update_and_addition_preserve_unrelated_text_and_authoring_guide(self):
+        scoped = ".github/instructions/tools.instructions.md"
+        files = {scoped: '---\r\napplyTo: "tools/**"\r\n---\r\n\r\n# Tools\r\n\r\n'
+                        "- Runners report errors.\r\n\r\n- Keep this unrelated rule.\r\n",
+                 AUTHORING_INSTRUCTIONS: "Custom authoring guide.\n",
+                 ROOT_INSTRUCTIONS: "# Existing root\n\n- Keep this root rule.\n"}
+        snapshot = SimpleNamespace(entries=dict.fromkeys(files), read=lambda paths: {p: files[p] for p in paths})
+        sources = {"R1": {"kind": "review", "path": "tools/a.py",
+                          "urls": ["review", "before", "after"]}}
+        base = {"scopes": ["tools"], "sources": ["R1"], "contract": None,
+                "audit_example": "Another runner hides a rejected value."}
+        rules = [dict(base, rule="Runners report errors and the rejected value."),
+                 dict(base, rule="Runners preserve timeout details.")]
+        target = next(ref for ref, row in existing_rules(files).items()
+                      if row["text"] == "- Runners report errors.")
+        model = Mock()
+        model.ask.return_value = [{"candidate": "N1", "target": target}, {"candidate": "N2", "target": None}]
+        with patch("incremental_instructions.name_files", return_value={}):
+            changed, evidence = incremental_files(model, snapshot, rules, sources)
+        expected = files[scoped].replace("- Runners report errors.",
+                                        "- Runners report errors and the rejected value.")
+        self.assertEqual(changed, {scoped: expected + "\r\n- Runners preserve timeout details.\r\n"})
+        self.assertEqual({row["operation"] for row in evidence}, {"add", "update"})
+        self.assertEqual({row["file"] for row in evidence}, {scoped})
+        with self.assertRaisesRegex(DataError, "unrelated text"):
+            verify_incremental_changes(files, {scoped: changed[scoped].replace("Keep this", "Rewrite this")}, evidence)
+        with self.assertRaisesRegex(DataError, "scope"):
+            verify_incremental_changes(files, changed, [dict(row, scopes=[]) for row in evidence])
+        with self.assertRaisesRegex(DataError, "evidenced rules"):
+            verify_incremental_changes(files, dict(changed, **{AUTHORING_INSTRUCTIONS: "Replacement"}), evidence)
+        with self.assertRaisesRegex(DataError, "nonempty prose rule"):
+            verify_incremental_changes(files, changed, [dict(row, rule="") for row in evidence])
+
+    def test_incremental_patch_and_publisher_preserve_existing_files_and_validate_exact_edits(self):
+        scoped = ".github/instructions/tools.instructions.md"
+        with TemporaryDirectory() as work:
+            root = Path(work)
+            repo = root / "repo"
+            repo.mkdir()
+            git_at(repo, "init", "--quiet", "-b", "main")
+            git_at(repo, "config", "core.autocrlf", "false")
+            git_at(repo, "config", "user.name", "Fixture")
+            git_at(repo, "config", "user.email", "fixture@example.test")
+            files = {scoped: '---\r\napplyTo: "tools/**"\r\n---\r\n\r\n# Tools\r\n\r\n- Report errors.\r\n',
+                     ROOT_INSTRUCTIONS: "# Root\n\n- Keep the root rule.\n",
+                     AUTHORING_INSTRUCTIONS: "Keep the authoring guide.\n"}
+            for path, text in files.items():
+                file = repo / path
+                file.parent.mkdir(parents=True, exist_ok=True)
+                file.write_text(text, encoding="utf-8", newline="")
+            git_at(repo, "add", ".")
+            git_at(repo, "commit", "--quiet", "-m", "Fixture")
+            snapshot = Snapshot(repo / ".git")
+            sources = {"R1": {"kind": "review", "path": "tools/a.py", "urls": ["review", "before", "after"]}}
+            row = {"scopes": ["tools"], "rule": "Report errors and rejected values.",
+                   "sources": ["R1"], "contract": None}
+            model = Mock()
+            model.ask.return_value = [{"candidate": "N1", "target": "E2"}]
+            changed, evidence = incremental_files(model, snapshot, [row], sources)
+            artifact, removed = snapshot.replacement(changed, root / "index", preserve=True)
+            self.assertEqual(removed, [])
+            url = "https://github.com/open-telemetry/example.git"
+
+            def local_git(*args, **kwargs):
+                return git(*(repo.as_uri() if arg == url else arg for arg in args), **kwargs)
+
+            with patch("publish_instructions.git", side_effect=local_git):
+                git_dir, commit = apply_draft("open-telemetry/example", "main", artifact, snapshot.revision,
+                                             root / "publish", incremental=True, rules=evidence)
+                for path in files:
+                    self.assertEqual(git("show", f"{commit}:{path}", git_dir=git_dir, binary=True).decode("utf-8"),
+                                     changed.get(path, files[path]))
+                bad_patch, _ = snapshot.replacement(dict(changed, **{ROOT_INSTRUCTIONS: "Unrelated rewrite\n"}),
+                                                    root / "bad-index", preserve=True)
+                with self.assertRaisesRegex(DataError, "evidenced rules"):
+                    apply_draft("open-telemetry/example", "main", bad_patch, snapshot.revision,
+                                root / "reject", incremental=True, rules=evidence)
+
+    def test_existing_code_blocks_are_not_update_targets(self):
+        files = {ROOT_INSTRUCTIONS: "# Rules\n\n```python\nunsafe()\n```\n\n- Preserve retries.\n"}
+        self.assertEqual([row["text"] for row in existing_rules(files).values()], ["- Preserve retries."])
+
+    def test_scope_changes_and_duplicate_rules_cannot_be_placed(self):
+        files = {ROOT_INSTRUCTIONS: "# Rules\n\n- Preserve retries.\n"}
+        snapshot = SimpleNamespace(entries=dict.fromkeys(files), read=lambda paths: files)
+        sources = {"R1": {"kind": "review", "path": "tools/a.py", "urls": []}}
+        row = {"scopes": ["tools"], "rule": "Preserve retries and timeout details.",
+               "sources": ["R1"], "contract": None}
+        model = Mock()
+        model.ask.return_value = [{"candidate": "N1", "target": "E1"}]
+        with self.assertRaisesRegex(DataError, "scope"):
+            incremental_files(model, snapshot, [row], sources)
+        model.ask.return_value = [{"candidate": "N1", "target": None}]
+        with patch("incremental_instructions.name_files", return_value={}):
+            self.assertEqual(incremental_files(model, snapshot, [dict(row, scopes=[], rule="Preserve retries.")],
+                                               sources), ({}, []))
+
+    def test_evidence_uses_one_changed_line_comment_per_rule_with_artifact_fallback(self):
+        text = "# Rules\n\n- First rule.\n\n- Updated rule.\n"
+        diff = ("+++ b/.github/copilot-instructions.md\n@@ -0,0 +3 @@\n+- First rule.\n"
+                "@@ -5 +5 @@\n-- Old rule.\n+- Updated rule.\n")
+        rows = [{"id": name, "file": ROOT_INSTRUCTIONS, "rule": rule, "contract": None,
+                 "sources": [{"urls": ["review", "before", "after", "review"]}]}
+                for name, rule in (("first", "First rule."), ("updated", "Updated rule."), ("missing", "No anchor."))]
+        github = Mock()
+        github.write.side_effect = [None, GitHubError("comment permission denied")]
+        with patch("publish_instructions.git", side_effect=[diff, text, text, text]), patch("builtins.print") as prints:
+            evidence_comments(github, "open-telemetry/example", 1, "a" * 40, "b" * 40, Path("repo.git"), rows)
+        self.assertEqual(github.write.call_count, 2)
+        self.assertEqual([call.args[2]["line"] for call in github.write.call_args_list], [3, 5])
+        self.assertEqual(github.write.call_args_list[0].args[2]["body"].count("- review"), 1)
+        self.assertEqual(sum("evidence artifact" in call.args[0] for call in prints.call_args_list), 2)
+
+    def test_no_patch_or_preview_never_creates_or_inspects_a_pr(self):
+        for empty, preview in ((True, False), (False, True)):
+            with (self.subTest(empty=empty, preview=preview), TemporaryDirectory() as work,
+                  patch("publish_instructions.target_repository", return_value=("open-telemetry/example", True)),
+                  patch("publish_instructions.GitHub") as github_type,
+                  patch("publish_instructions.push_fork") as fork):
+                root = Path(work)
+                (root / "copilot-instructions.patch").write_bytes(b"" if empty else b"patch")
+                (root / "copilot-instructions.evidence.json").write_text(json.dumps({
+                    "repo": "open-telemetry/example", "revision": "a" * 40,
+                    "mode": "incremental", "collection_complete": True, "rules": [],
+                }), encoding="utf-8")
+                github = github_type.return_value
+                github.public.return_value = {"archived": False, "disabled": False, "default_branch": "main"}
+                publish("example", root, dry_run=preview, incremental=True)
+                github.write.assert_not_called()
+                github.rest_pages.assert_not_called()
+                fork.assert_not_called()
+
+
+if __name__ == "__main__":
+    unittest.main()
