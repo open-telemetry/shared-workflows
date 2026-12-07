@@ -288,6 +288,22 @@ class IncrementalInstructionTests(unittest.TestCase):
         self.assertEqual(changed, {ROOT_INSTRUCTIONS: original.replace("Preserve retries.", rule["rule"])})
         verify_incremental_changes(files, changed, evidence)
 
+    def test_replay_updates_only_the_selected_occurrence_of_repeated_rule_text(self):
+        original = "# First\n\n- Preserve retries.\n\n# Second\n\n- Preserve retries.\n"
+        files = {ROOT_INSTRUCTIONS: original}
+        snapshot = SimpleNamespace(entries=dict.fromkeys(files), read=lambda paths: files)
+        sources = {"R1": {"kind": "review", "path": "tools/a.py", "urls": []}}
+        rule = {"scopes": [], "rule": "Preserve retries and timeouts.", "sources": ["R1"], "contract": None}
+        model = Mock()
+        model.ask.return_value = [{"candidate": "N1", "target": "E2"}]
+        changed, evidence = incremental_files(model, snapshot, [rule], sources)
+        self.assertEqual(changed, {ROOT_INSTRUCTIONS: "# First\n\n- Preserve retries.\n\n# Second\n\n"
+                                                   "- Preserve retries and timeouts.\n"})
+        self.assertEqual(evidence[0]["previous_start"], original.rindex("- Preserve retries."))
+        with self.assertRaisesRegex(DataError, "unrelated text"):
+            verify_incremental_changes(files, changed,
+                                       [dict(evidence[0], previous_start=original.index("- Preserve retries."))])
+
     def test_scope_changes_and_duplicate_rules_cannot_be_placed(self):
         files = {ROOT_INSTRUCTIONS: "# Rules\n\n- Preserve retries.\n"}
         snapshot = SimpleNamespace(entries=dict.fromkeys(files), read=lambda paths: files)

@@ -87,7 +87,7 @@ def existing_rules(files):
             block = text[offsets[start]:end].rstrip("\r\n")
             ref = f"E{len(result) + 1}"
             result[ref] = {"path": path, "scopes": scopes, "text": block,
-                           "start": offsets[start], "end": offsets[start] + len(block)}
+                           "line": start + 1, "start": offsets[start], "end": offsets[start] + len(block)}
     return result
 
 
@@ -140,14 +140,14 @@ def verify_incremental_changes(before, after, rules):
             if not valid_header:
                 raise DataError("New instruction file contains unrelated text")
             continue
-        targets = list(existing_rules({path: original}).values())
+        targets = {target["start"]: target for target in existing_rules({path: original}).values()}
         replacements, seen = [], set()
         for row in updates:
-            matches = [target for target in targets if target["text"] == row.get("previous")]
-            if len(matches) != 1 or matches[0]["start"] in seen:
+            start = row.get("previous_start")
+            target = targets.get(start) if type(start) is int else None
+            if target is None or target["text"] != row.get("previous") or start in seen:
                 raise DataError("Incremental update does not identify one exact existing rule")
-            target = matches[0]
-            seen.add(target["start"])
+            seen.add(start)
             if row["scopes"] != target["scopes"]:
                 raise DataError("Incremental update changes an existing rule's scope")
             text = bullet_text(row["rule"]) if re.match(r"[-*+] ", target["text"]) else row["rule"]
@@ -177,7 +177,7 @@ def incremental_files(model, snapshot, rules, sources):
     existing = existing_rules(files)
     candidates = {f"N{index}": row for index, row in enumerate(rules, 1)}
     payload = {"candidates": candidates, "existing_files": files,
-               "targets": {ref: {k: row[k] for k in ("path", "scopes", "text")}
+               "targets": {ref: {k: row[k] for k in ("path", "scopes", "text", "line")}
                            for ref, row in existing.items()}}
     if input_size(PLACE_RULES, payload) > MAX_INPUT:
         raise DataError("Existing instructions exceed the incremental placement budget; no patch written")
@@ -228,7 +228,7 @@ def incremental_files(model, snapshot, rules, sources):
         edits.setdefault(path, []).append((target["start"], target["end"], text))
         _, citations = render_rules([row], sources)
         evidence.extend(dict(citation, file=path, rendered=text, previous=target["text"],
-                             operation="update") for citation in citations)
+                             previous_start=target["start"], operation="update") for citation in citations)
     for path, replacements in edits.items():
         text = files[path]
         for start, end, replacement in sorted(replacements, reverse=True):
