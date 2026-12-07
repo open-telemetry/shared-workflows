@@ -56,6 +56,8 @@ FULL_PUBLISH_DELIVERED_FILE = "full-publish-delivered.json"
 # Routing facts record the base branch of a confirmed merge conflict.
 DASHBOARD_STATE_VERSION = 32
 DASHBOARD_STATE_COMPATIBLE_VERSIONS = (20, 21, 23)
+# Rendering of the repository-wide dashboard issue.
+DASHBOARD_RENDER_REVISION = 1
 # backfill-state.json: round-robin cursor used by full dashboard refreshes.
 BACKFILL_STATE_VERSION = 3
 # notification-state.json: pending and delivered Slack notification records.

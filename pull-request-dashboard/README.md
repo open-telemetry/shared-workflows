@@ -238,9 +238,9 @@ The dashboard groups open non-draft pull requests by who is expected to act next
   - 💬 unresolved feedback from reviewer
   - 📌 has tracked top-level feedback that still needs author action
   - 🔴 requested changes
-  - ⏳ a review is in flight (a human reviewer other than the effective author was requested again after reviewing, or a Copilot review is pending while it holds the PR)
+  - ⏳ waiting for a review. A human reviewer other than the effective author was requested again after reviewing, or a required Copilot review is pending. If Copilot holds the handoff, the badge appears as soon as the dashboard has a review to request, before GitHub lists Copilot as a requested reviewer.
   - Icons combine when multiple states apply. For example, 💬📌 means the reviewer has unresolved inline feedback and top-level feedback that still needs author action; ✅ may accompany either or both.
-  - Copilot appears only with unresolved inline feedback (💬) or a pending review that holds the PR (⏳). Completed reviews alone do not add Copilot to the column.
+  - Copilot appears only with unresolved inline feedback (💬) or a pending review (⏳). Completed reviews alone do not add Copilot to the column.
 - **CI** — Aggregate check status across the PR's required status checks. Optional checks do not affect this column:
   - ✅ all required checks passing
   - ⏳ at least one required check pending, none failing
