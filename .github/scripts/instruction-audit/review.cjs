@@ -139,8 +139,9 @@ function required(name) {
 }
 
 async function main() {
-  const actionsDir = path.join(required("RUNNER_TEMP"), "gh-aw", "actions");
-  const sdk = createRequire(path.join(actionsDir, "copilot_sdk_driver.cjs"))("@github/copilot-sdk");
+  const runnerDir = path.join(required("RUNNER_TEMP"), "gh-aw");
+  const actionsDir = path.join(runnerDir, "actions");
+  const sdk = createRequire(path.join(runnerDir, "engine-cli", "copilot-sdk", "package.json"))("@microsoft/copilot-sdk");
   const { getCopilotMessageRefusal, copilotSessionContext } = require(path.join(actionsDir, "copilot_session.cjs"));
   const { qualifyModelForMultiProvider, parseMultiProviderJson } =
     require(path.join(actionsDir, "copilot_sdk_multi_provider.cjs"));
@@ -173,12 +174,17 @@ async function main() {
   const timeout = getEnvPositiveIntOrDefault("COPILOT_SDK_SEND_TIMEOUT_MS", 600_000);
   const levels = ["none", "error", "warning", "info", "debug", "all"];
   const logLevel = levels.includes(process.env.COPILOT_SDK_LOG_LEVEL) ? process.env.COPILOT_SDK_LOG_LEVEL : "warning";
+  const endpoint = new URL(required("COPILOT_SDK_URI"));
+  const port = endpoint.port || (endpoint.protocol === "http:" ? "80" : "");
+  if (!port || !["http:", "tcp:"].includes(endpoint.protocol)) {
+    throw new Error("COPILOT_SDK_URI must identify a plaintext HTTP endpoint or a TCP endpoint with an explicit port");
+  }
   const client = new sdk.CopilotClient({
-    connection: sdk.RuntimeConnection.forUri(required("COPILOT_SDK_URI"), {
+    mode: "coding-agent",
+    runtime: sdk.RuntimeConnection.forTcp(endpoint.hostname.replace(/^\[|\]$/g, ""), Number(port), {
       connectionToken: required("COPILOT_CONNECTION_TOKEN"),
     }),
-    workingDirectory: workspace,
-    logLevel,
+    observability: { logLevel },
   });
 
   async function openSession(directory, model, moderator = false) {
@@ -187,24 +193,28 @@ async function main() {
     let rejectTurn;
     const session = await client.createSession({
       model: models[model],
-      reasoningEffort: EFFORT[model],
-      ...(config ? { providers: config.providers, models: config.models } : {}),
+      inference: {
+        reasoningEffort: EFFORT[model],
+        ...(config ? { providers: config.providers, models: config.models } : {}),
+      },
       workingDirectory: directory,
       systemMessage: { mode: "append", content: moderator ? workflowPrompt : REVIEWER },
       enableConfigDiscovery: false,
-      mcpServers: {},
+      mcp: { servers: {} },
       ...(moderator ? {
-        skipCustomInstructions: true,
-        availableTools: [],
-        onPermissionRequest: () => ({ kind: "denied-by-rules" }),
+        instructions: { skipCustomInstructions: true },
+        tools: { availableTools: [] },
+        permissions: { onRequest: () => ({ kind: "denied-by-rules" }) },
       } : {
-        onPermissionRequest: buildCopilotSDKPermissionHandler(permissions, sdk.approveAll, {
-          workspaceRoot: directory,
-          onDenied: () => {
-            if (++denials >= maxDenials) rejectTurn?.(new Error("The review exceeded the tool-denial limit"));
-          },
-        }),
-        ...reviewTools,
+        permissions: {
+          onRequest: buildCopilotSDKPermissionHandler(permissions, sdk.approveAll, {
+            workspaceRoot: directory,
+            onDenied: () => {
+              if (++denials >= maxDenials) rejectTurn?.(new Error("The review exceeded the tool-denial limit"));
+            },
+          }),
+        },
+        tools: reviewTools,
       }),
     });
 

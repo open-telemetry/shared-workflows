@@ -81,7 +81,8 @@ The review driver and runner setup come from the Java pilot. Central runs do not
 ```shell
 python -m unittest discover -s .github/scripts/instruction-audit -p 'test_*.py'
 node --test .github/scripts/instruction-audit/test_review.cjs
-gh aw compile instruction-audit-worker instruction-audit-fixer instruction-audit-reviewer
+gh aw compile instruction-audit-worker instruction-audit-fixer
+gh aw compile instruction-audit-reviewer
 ```
 
-Compile the Markdown stages with **gh-aw v1.2.2** and commit the generated locks and action lock. The compiler warns about target checkout before host setup. Host steps must not execute target scripts; keep target builds and tests inside the worker sandbox. If you change how the parser numbers or orders rules, version the active cursor so a worker cannot settle a different rule at the same position.
+Use **gh-aw v1.2.2** for the worker and fixer and **gh-aw v1.4.0** for the reviewer. The reviewer installs Copilot SDK v2 from gh-aw's bundled npm lockfile outside the audited checkout. Commit the generated workflow locks and retain both setup pins in the shared action lock. Host steps must not execute target scripts; keep target builds and tests inside the worker sandbox. If you change how the parser numbers or orders rules, version the active cursor so a worker cannot settle a different rule at the same position.
