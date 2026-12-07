@@ -6,6 +6,7 @@ on:
       - .github/scripts/instruction-audit/**
       - .github/scripts/copilot-review-instructions/**
       - .github/workflows/instruction-audit*
+      - .github/workflows/shared/instruction-audit-worker.md
       - .github/aw/actions-lock.json
       - instruction-audit/**
 
@@ -25,3 +26,5 @@ jobs:
           persist-credentials: false
       - name: Run audit tests
         run: python3 -m unittest discover -s .github/scripts/instruction-audit -p 'test_*.py'
+      - name: Run review driver tests
+        run: node --test .github/scripts/instruction-audit/test_review.cjs

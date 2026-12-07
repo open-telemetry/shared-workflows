@@ -1,6 +1,6 @@
 # Central instruction audit
 
-The audit runs from `open-telemetry/shared-workflows`. It checks a public OpenTelemetry repository against its own Copilot instructions, one rule per run, and can open one ready-for-review fix from `opentelemetrybot`'s fork. Target repositories do not install a workflow or grant the bot write access.
+The audit runs from `open-telemetry/shared-workflows`. It checks a public OpenTelemetry repository against its own Copilot instructions. With publication enabled, it can open ready-for-review fixes from `opentelemetrybot`'s fork with maintainer edits enabled. Target repositories do not install a workflow or grant the bot write access.
 
 Audit enrollment is independent of the review-evidence collector and instruction generator. Configure [the audit's own `repositories.json`](../.github/scripts/instruction-audit/repositories.json):
 
@@ -9,15 +9,16 @@ Audit enrollment is independent of the review-evidence collector and instruction
   "repositories": {
     "opentelemetry-java-instrumentation": {
       "publish_audit_fixes": false,
-      "max_open_audit_prs": 5
+      "max_open_audit_prs": 5,
+      "max_audit_workers": 5
     }
   }
 }
 ```
 
-Both settings are optional and default to the values above. Repository names must be lowercase, without the owner. There are no per-repository schedule, model, or path settings. Java is enrolled for audit-only operation; publication is disabled.
+All settings are optional and default to the values above. Set `max_open_audit_prs` to a positive integer and `max_audit_workers` to an integer from 1 to 10. Repository names must be lowercase, without the owner. There are no per-repository schedule, model, or path settings. Java is enrolled for audit-only operation; publication is disabled.
 
-After rollout to `main`, dispatch:
+To scan a repository now instead of waiting for the hourly scan, dispatch from central `main`:
 
 ```shell
 gh workflow run instruction-audit.yml --repo open-telemetry/shared-workflows \
@@ -26,60 +27,62 @@ gh workflow run instruction-audit.yml --repo open-telemetry/shared-workflows \
 
 ## Passes and recovery
 
-The central workflow serializes runs per target. It pins a pass to the target's default-branch commit and persists that commit before starting the worker. Instructions come from `.github/copilot-instructions.md` and nested `.github/instructions/**/*.instructions.md` files. Rules retain their conditions, exceptions, and document context. Rules requiring an active edit or review are not retroactive audit criteria.
+Each worker selects a rule at the target's current default-branch commit and pins that commit for its check, fix, and review. Instructions come from `.github/copilot-instructions.md` and nested `.github/instructions/**/*.instructions.md` files. Rules retain their conditions, exceptions, and document context. Rules requiring an active edit or review are not retroactive audit criteria.
 
-The worker checks the selected rule across its applicable scope. With publication enabled, it proposes fixes for all verified violations it can safely address together, formats the edits, and runs relevant checks. Unsupported patches and unfixable findings are reported in the run summary and skipped, as in the pilot. With publication disabled, the pass stops at the first finding.
+Audit-only mode runs one worker at a time and does not immediately dispatch another worker after a finding or an unavailable check. A reported finding counts as checked. An unavailable check stays eligible for the next scan. Publish mode defaults to five workers per target. Even with a higher `max_audit_workers`, free PR slots and unclaimed rule occurrences still limit how many workers can start. Each worker has its own workflow run and can audit, fix, or review without waiting for another worker's model jobs.
 
-Each target has a state branch in **shared-workflows**, named `otelbot/instruction-audit-state-<repository>`. This does not collide with the pilot's existing `otelbot/instruction-audit-state` ref. Its `cursor.json` contains:
+A check reports the verified violations of its selected rule. A separate fixer proposes a patch, formats it, and runs focused checks. Review requires GPT-6.2 Sol for moderation and one independent reviewer, and Claude Opus 5.5 for the other. If either model is unavailable, the review fails without switching models.
+
+The reviewers work independently before seeing each other's suggestions. The review stops on agreement, or Opus must explicitly select the final patch after three rounds. The PR history keeps the original fixer commit, records Sol's last proposal if Opus breaks a tie, and ends at the reviewed tree. If review discards the entire patch, no PR opens.
+
+In publish mode, an unavailable check or a finding without a publishable patch gets one retry after unattempted rules. A second failure sets the rule aside for the rest of the pass. The run summaries show the result and retry decision. Hitting the PR cap leaves the rule eligible without spending its retry.
+
+Each target has a state branch in **shared-workflows**, named `otelbot/instruction-audit-state-<repository>`. This does not collide with the pilot's `otelbot/instruction-audit-state` ref. An uninitialized or manually reset `cursor.json` looks like this:
 
 ```json
-{
-  "anchor": {
-    "path": ".github/instructions/example.instructions.md",
-    "text": "- The last completed rule."
-  },
-  "sha": null,
-  "offset": 0
-}
+{}
 ```
 
-`anchor` is the saved position between passes. `sha` and `offset` identify an active pinned pass. Continuations save the next offset before dispatching another run from central `main`. A complete pass resets the anchor. A reported finding stops automatic continuation, retaining the preceding completed rule unless publication succeeds.
+The cursor keeps outcomes by instruction file, exact rule text, and occurrence among identical rules in that file. Moving a rule within its file, changing code, or changing only `applyTo` or governing context does not reopen a completed check. Outcomes for unchanged rules persist after all current rules are handled. Removed or replaced rules no longer count toward coverage; adding one back after a scan drops its old outcome makes it eligible again.
 
-Publishing a unique rule saves it as the anchor for the next pass. Duplicate rule text cannot identify a safe anchor. After publishing a duplicate, the workflow retains the pinned pass and advances its offset; the next manual dispatch checks the following rule instead of skipping the file or retrying the same duplicate. Publishing a duplicate at the end of the pass resets the cursor.
+The hourly scan covers every enrolled repository in either mode. A manual dispatch with `continuation` left blank runs the same scan for the selected repository. Either scan starts a fresh pass if the cursor is empty or uses the legacy offset format. Neither scan resets saved progress.
 
-Worker, validation, publication, or cursor-write failures retain the active pass. Dispatch again to resume it, rather than rerunning a job, which is intentionally disabled. If automatic dispatch fails or a queued run is replaced, the saved state still resumes from the same commit and rule. To abandon a pass, stop its central runs first, then set `sha` to `null` and `offset` to `0`, retaining the anchor.
+The workflow saves reservations before dispatching. Only one run can claim each reservation. If a launch was not confirmed, a reservation expires after 30 minutes. The scan only releases an unsettled claim when GitHub reports that its run finished. Rerunning jobs is intentionally disabled. To recheck all rules, for example after a scope change, stop and wait for the central runs, replace the cursor with `{}`, then wait for the hourly scan or dispatch manually. Do not reset the cursor to clear an unconfirmed publication. Before rolling back, use the empty cursor shape expected by the revision you are restoring.
 
-Publication uses a deterministic branch per snapshot and rule occurrence, identified by its path, text, and source line range. Identical rules at different locations get separate PRs; retries of the same occurrence reuse its PR. Cursor anchors remain `{path, text}`.
+Publication uses a deterministic branch per snapshot and rule occurrence, identified by its path, text, and source line range. Identical rules at different locations get separate PRs; retries of the same occurrence on that snapshot reuse its PR.
 
-An ownership marker contains the published commit. If PR creation succeeded but saving progress failed, the next dispatch recognizes the existing PR instead of duplicating it. A manually changed PR or an orphaned branch without a confirmed PR stops publication for operator inspection. Do not delete or overwrite such branches until you establish whether GitHub accepted the preceding creation request. Closed PRs are not recreated.
+The publisher records the pending publication before creating the bot branch. Other publishers defer until GitHub confirms the PR or a scan resolves the hold. After the worker settles or its run finishes, a scan checks the original branch and PR even if the rule was edited or removed, and even at the PR cap. A matching open or closed PR with a valid ownership marker counts as handled. If neither the PR nor the branch exists, a rule still in the latest instructions can run again. A PR that fails the ownership checks, an orphaned branch, or a failed lookup keeps new publication on hold. Do not delete or overwrite a branch until you establish whether GitHub accepted the preceding creation request.
 
 ## Publication boundary
 
-Preparation, cursor writes, and continuation dispatch use narrowly scoped central `GITHUB_TOKEN` permissions. The GHAW worker receives no bot credential and has no GitHub tools. It runs with read-only repository access and `copilot-requests: write`; only the worker's local checkout can change. A separate job validates its JSON and applies the proposed patch to a fresh copy of the pinned snapshot.
+Preparation, cursor writes, and continuation dispatch use narrowly scoped central `GITHUB_TOKEN` permissions. The GH-AW stages receive no bot credential and have no GitHub tools. They run with read-only repository access and `copilot-requests: write`. GH-AW threat detection checks out the pinned target commit to inspect patches in context. Separate jobs accept responses only after detection succeeds, apply patches to a fresh copy of the pinned snapshot, and reproduce the reviewed Git tree before publication.
 
 Only the `protected` publication job receives `OPENTELEMETRYBOT_GITHUB_TOKEN`, following the instruction generator's identity and fork-parent checks. Git trees, commits, and branches are written to the bot fork, never the target. Only opening the PR writes to the target. The bot account needs access to its own forks and permission to propose public PRs, not membership or repository write access.
 
-The publisher checks the cap after preparing the Git objects, immediately before creating the fork branch and PR. During migration, it counts both same-repository pilot heads and bot-fork heads whose branch starts with `otelbot/instruction-audit-`. Other forks and unrelated PRs do not count. A cap failure leaves no new audit branch and retains the active pass for a later dispatch. Central runs are serialized, but a concurrently publishing pilot is outside that lock; pause the pilot before cutover.
+Claiming, publishing, settling, and hourly refill share a per-target job queue. The publisher checks the cap after preparing the Git objects, immediately before creating the fork branch and PR. It counts both same-repository pilot heads and bot-fork heads whose branch starts with `otelbot/instruction-audit-`. Other forks and unrelated PRs do not count. At capacity, no worker starts and a late cap failure leaves no new audit branch. A concurrently publishing pilot is outside the central lock; pause it before cutover.
 
-Generated fixes remain ready for review, matching the pilot. The workflow does not approve, merge, or post review comments. Run summaries hold coverage and validation details; generated PRs quote the selected rule and explain the fix.
+Generated fixes are ready for review. The workflow does not approve, merge, or post review comments. Run summaries hold coverage and validation details. Generated PRs explain the final diff, quote the rule with a link to its audited lines, and explain any change to the instructions.
 
 ## Java cutover gates
 
-This PR does not change Java's pilot workflow, saved cursor, refs, runs, or existing PRs. Do not enable central publication or retire the pilot until these steps are complete:
+Java remains enrolled for audit-only operation. Do not enable central publication or retire the pilot until these steps are complete:
 
-1. Merge the parent instruction-generator PR and this layer. Configure the protected environment and bot secret. Confirm central read-only auditing and continuation on `main`; the operational entry point rejects feature-branch runs.
-2. Stop new pilot dispatches and wait for every pilot continuation and publication to finish. Record the pilot's state-branch commit and saved `<repository>.json` cursor. Copy its exact `{path, text}` anchor to central `cursor.json` as `anchor`, with `sha: null` and `offset: 0`. Keep the pilot state branch intact for rollback. Do not migrate a running continuation's ordinal into a new snapshot.
-3. Before central dispatch, read back and compare the adopted anchor byte-for-byte, and confirm the next selected rule matches the intended position. Missing, rewritten, or ambiguous anchor text skips the remainder of that instruction file, as in the pilot.
+1. Configure the protected environment and bot secret. Confirm central read-only auditing and continuation on `main`; the operational entry point rejects feature-branch runs.
+2. Stop new pilot dispatches and wait for every pilot continuation and publication to finish. Keep the pilot state branch intact for rollback.
+3. Before central dispatch, confirm existing central runs are done. Keep central progress, or manually reset the central cursor to check all rules again. Do not copy the pilot cursor.
 4. With maintainer agreement, enable publication and inspect the first real ready-for-review PR from `opentelemetrybot`'s fork. Verify required checks start, whether GitHub requests maintainer approval, and whether secret-dependent or fork-gated jobs are skipped. Approve a run only after reviewing its code. Do not switch to `pull_request_target` or expose secrets to fork code to bypass this gate.
 
-On November 25, 2026, Java's Actions approval policy reported `first_time_contributors_new_to_github`, and its default workflow permission was `read`. Its main PR build subscribes to `pull_request` opened, synchronize, and reopened events without excluding forks. These settings alone do not prove the bot's first fork PR will run all required checks. That needs a real fork PR after protected-main rollout; this layer does not create one to test it.
+On November 25, 2026, Java's Actions approval policy reported `first_time_contributors_new_to_github`, and its default workflow permission was `read`. Its main PR build subscribes to `pull_request` opened, synchronize, and reopened events without excluding forks. These settings alone do not prove the bot's first fork PR will run all required checks.
 
 ## Development
 
-The audit logic, rule parser, and regression cases come from the Java pilot at `c103570bb4aee3a3833294aaa905f33308bcb626`. Central orchestration and fork publication have separate tests.
+The review driver and runner setup come from the Java pilot. Central runs do not use the pilot caller, replay mode, or temporary Java PR cap.
 
 ```shell
 python -m unittest discover -s .github/scripts/instruction-audit -p 'test_*.py'
+node --test .github/scripts/instruction-audit/test_review.cjs
+gh aw compile instruction-audit-worker instruction-audit-fixer
+gh aw compile instruction-audit-reviewer
 ```
 
-Edit `instruction-audit-worker.md`, then compile with `gh aw compile instruction-audit-worker` using **gh-aw v1.2.2**. Commit the generated lock workflow and action lock. The compiler warns about target checkout before host setup. The only post-checkout host steps are compiler setup and the fixed artifact-download step; they must never execute target scripts. Keep target code execution inside the worker sandbox. Actionlint exceptions apply only to generated syntax it does not yet recognize.
+Use **gh-aw v1.2.2** for the worker and fixer and **gh-aw v1.4.0** for the reviewer. The reviewer installs Copilot SDK v2 from gh-aw's bundled npm lockfile outside the audited checkout. Commit the generated workflow locks and retain both setup pins in the shared action lock. Host steps must not execute target scripts; keep target builds and tests inside the worker sandbox. If you change how the parser numbers or orders rules, version the active cursor so a worker cannot settle a different rule at the same position.

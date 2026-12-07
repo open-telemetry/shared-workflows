@@ -8,7 +8,7 @@ from subprocess import CompletedProcess
 from unittest.mock import patch
 
 import audit
-from rules import blocks, remaining_rules
+from rules import blocks, identified_rules
 
 
 ROOT = ".github/copilot-instructions.md"
@@ -31,40 +31,24 @@ Keep public examples current.
 ```
 """
         files = {NESTED: nested, ROOT: source}
-        (first, resumable), *rest = remaining_rules(files, None)
-        self.assertEqual(first.anchor, {"path": ROOT, "text": FIRST})
+        (_, first), (duplicate_id, duplicate), (other_id, other), (_, final) = identified_rules(files)
+        self.assertEqual(first.descriptor, {"path": ROOT, "text": FIRST})
         self.assertEqual((first.first_line, first.last_line), (3, 4))
-        self.assertTrue(resumable)
-        self.assertEqual(list(remaining_rules(files, first.anchor)), rest)
-        self.assertEqual([(rule.text, resumable) for rule, resumable in rest[:-1]],
-                         [("- Check existing docs.", False)] * 2)
-        final, _ = rest[-1]
-        self.assertEqual(final.anchor, {"path": NESTED, "text": "Keep public examples current."})
-        self.assertEqual(list(remaining_rules(files, final.anchor)), [])
-
-    def test_missing_rewritten_or_ambiguous_anchor_skips_only_its_file(self):
-        cursor = {"path": ROOT, "text": FIRST}
-        for sources in ({}, {ROOT: FIRST.replace("new", "old")}, {ROOT: f"{FIRST}\n{FIRST}\n"}):
-            with self.subTest(sources=sources):
-                self.assertEqual([rule.path for rule, _ in remaining_rules(
-                    {**sources, NESTED: "- Later rule.\n"}, cursor)], [NESTED])
+        self.assertEqual([duplicate.text, other.text], ["- Check existing docs."] * 2)
+        self.assertNotEqual(duplicate_id, other_id)
+        self.assertEqual(final.descriptor, {"path": NESTED, "text": "Keep public examples current."})
 
     def test_preserves_line_endings_and_indented_exceptions(self):
         source = "- Check the setting.\r\n\r\n  - Except for tests.\r\n- Check docs.\r\n"
         self.assertEqual([rule.text for rule in blocks(ROOT, source)],
                          ["- Check the setting.\r\n\r\n  - Except for tests.", "- Check docs."])
 
-    def test_opening_scope_is_not_selected_but_still_anchors_a_saved_cursor(self):
+    def test_opening_scope_is_not_selected_as_a_rule(self):
         scope = "Check only public examples.\r\nInternal examples are out of scope."
         source = f'---\r\napplyTo: "**/*.md"\r\n---\r\n\r\n# Docs\r\n\r\n{scope}\r\n\r\n{FIRST}\r\n'
         documents = {ROOT: source, NESTED: "- Check later docs.\n"}
-        cursor = {"path": ROOT, "text": scope}
-        expected = [(ROOT, FIRST, 10), (NESTED, "- Check later docs.", 1)]
-        self.assertEqual([(rule.text, rule.first_line) for rule in blocks(ROOT, source)], [(FIRST, 10)])
-        for anchor in (None, cursor):
-            with self.subTest(anchor=anchor):
-                self.assertEqual([(rule.path, rule.text, rule.first_line)
-                                  for rule, _ in remaining_rules(documents, anchor)], expected)
+        self.assertEqual([(rule.path, rule.text, rule.first_line) for _, rule in identified_rules(documents)],
+                         [(ROOT, FIRST, 10), (NESTED, "- Check later docs.", 1)])
 
     def test_legacy_openers_and_later_prose_are_still_rules(self):
         for source, expected in (
@@ -165,96 +149,51 @@ deleted file mode 100644
 
 @patch.dict(os.environ, {"GITHUB_REPOSITORY": "open-telemetry/example"})
 @patch.object(audit, "summary")
-@patch.object(audit, "read_blob")
-@patch.object(audit, "snapshot")
 class PassTest(unittest.TestCase):
-    def test_scoped_occurrences_keep_their_source_range_in_serialized_results(
-        self, snapshot, read_blob, _summary
-    ):
-        snapshot.return_value = ("main", "a" * 40, "b" * 40, {ROOT: ("100644", "root")})
-        read_blob.return_value = (
+    def selection(self, rule):
+        return dict(repo=audit.target(), sha="a" * 40, tree="b" * 40, base="main",
+                    rule=rule.descriptor, first_line=rule.first_line, last_line=rule.last_line)
+
+    def test_scoped_occurrences_keep_their_source_range_in_serialized_results(self, _summary):
+        source = (
             "# Examples\n\n## Public\n\n- Keep examples current.\n  Include the timeout.\n\n"
             "## Internal\n\n- Keep examples current.\n  Include the timeout.\n"
         )
-        continuation = ""
-        for expected in ((5, 6), (10, 11)):
-            with self.subTest(lines=expected):
-                plan, _ = audit.prepare(audit.target(), "snapshot", continuation=continuation)
-                result = audit.assess(plan, {"status": "finding", "reason": "Update scoped examples."}, "snapshot")
-                result = audit.validate_result(json.loads(json.dumps(result)))
-                self.assertEqual((result["first_line"], result["last_line"]), expected)
-                self.assertEqual(result["rule"],
-                                 {"path": ROOT, "text": "- Keep examples current.\n  Include the timeout."})
-                continuation = plan["next"]
+        for rule, expected in zip(blocks(ROOT, source), ((5, 6), (10, 11)), strict=True):
+            result = audit.assess(self.selection(rule), {"status": "finding", "reason": "Update scoped examples."})
+            result = audit.validate_result(json.loads(json.dumps(result)))
+            self.assertEqual((result["first_line"], result["last_line"]), expected)
+            self.assertEqual(result["rule"],
+                             {"path": ROOT, "text": "- Keep examples current.\n  Include the timeout."})
 
-    def test_selected_rule_source_range_must_use_positive_ordered_integer_lines(
-        self, snapshot, read_blob, _summary
-    ):
-        snapshot.return_value = ("main", "a" * 40, "b" * 40, {ROOT: ("100644", "root")})
-        read_blob.return_value = "- Keep examples current.\n"
-        plan, _ = audit.prepare(audit.target(), "snapshot")
-        result = audit.assess(plan, {"status": "finding", "reason": "Update examples."}, "snapshot")
+    def test_selected_rule_source_range_must_use_positive_ordered_integer_lines(self, _summary):
+        rule = next(blocks(ROOT, "- Keep examples current.\n"))
+        result = audit.assess(self.selection(rule), {"status": "finding", "reason": "Update examples."})
         for first, last in ((None, 1), (True, 1), (0, 1), (2, 1), (1, "1"), (1, False)):
             with self.subTest(lines=(first, last)), self.assertRaisesRegex(ValueError, "source line range"):
                 audit.validate_result(result | {"first_line": first, "last_line": last})
-        with self.assertRaisesRegex(ValueError, "source line range"):
-            audit.validate_result(result | {"status": "complete", "rule": None})
 
-    def test_chain_stays_on_pinned_snapshot_and_stops_at_reported_finding(
-        self, snapshot, read_blob, _summary
-    ):
-        repo = audit.target()
-        snapshot.return_value = ("main", "a" * 40, "b" * 40, {
-            ROOT: ("100644", "root"), NESTED: ("100644", "nested"),
-        })
-        cursor = ("c" * 40, "d" * 40, {"path": ROOT, "text": FIRST})
-        read_blob.side_effect = lambda _checkout, oid: (
-            f"# Rules\n\nApply only to public settings.\n\n{FIRST}\n- Clean rule.\n" if oid == "root"
-            else "- Finding rule.\n- Final rule.\n"
-        )
-        plan, prompt = audit.prepare(repo, "snapshot", cursor_record=cursor)
-        self.assertEqual(plan["rule"]["text"], "- Clean rule.")
+    def test_audit_prompt_accepts_judgment_not_patches(self, _summary):
+        source = "# Rules\n\nApply only to public settings.\n\n- Default the timeout.\n"
+        rule = next(blocks(ROOT, source))
+        prompt = audit.audit_prompt(rule, source)
         self.assertIn("Apply only to public settings.", prompt)
         self.assertNotIn('"patch"', prompt)
-        self.assertEqual(audit.assess(plan, {"status": "clean", "reason": "Looks good."}, "snapshot")["status"],
-                         "continue")
-        plan, _ = audit.prepare(repo, "snapshot", continuation=plan["next"], cursor_record=cursor)
-        snapshot.assert_called_with(repo, "snapshot", "a" * 40)
-        result = audit.assess(plan, {"status": "finding", "reason": "Use the new value."}, "snapshot")
-        self.assertEqual(result["status"], "finding")
-        self.assertEqual(result["rule"], {"path": NESTED, "text": "- Finding rule."})
-        self.assertEqual(result["completed"], {"path": ROOT, "text": "- Clean rule."})
-
-    def test_stale_continuation_stops_before_checkout(self, snapshot, _read_blob, _summary):
-        with self.assertRaisesRegex(ValueError, "Cursor changed"):
-            audit.prepare(audit.target(), "snapshot", continuation=f"{'a' * 40}:{'b' * 40}:1",
-                          cursor_record=("c" * 40, "d" * 40, None))
-        snapshot.assert_not_called()
-
-    def test_last_rule_completes_the_pass_without_dispatching_again(self, snapshot, read_blob, _summary):
-        repo = audit.target()
-        snapshot.return_value = ("main", "a" * 40, "b" * 40, {ROOT: ("100644", "root")})
-        read_blob.return_value = "- Only rule.\n"
-        plan, _ = audit.prepare(repo, "snapshot")
-        self.assertEqual(plan["next"], "")
         with self.assertRaisesRegex(ValueError, "Unexpected JSON fields"):
-            audit.assess(plan, {}, "snapshot")
-        result = audit.assess(plan, {"status": "not_auditable", "reason": "Only applies to changes."}, "snapshot")
-        self.assertEqual(result["status"], "complete")
+            audit.assess(self.selection(rule), {"status": "finding", "reason": "Fix it.", "patch": "diff"})
 
+    @patch.object(audit, "snapshot", return_value=("main", "a" * 40, "b" * 40, {}))
     @patch.object(audit, "patch_changes")
-    def test_publish_continues_past_unfixable_finding_and_stops_at_valid_patch(
-        self, patch_changes, snapshot, read_blob, _summary
-    ):
-        snapshot.return_value = ("main", "a" * 40, "b" * 40, {ROOT: ("100644", "root")})
-        read_blob.return_value = "- First rule.\n- Second rule.\n- Third rule.\n"
-        patch_changes.return_value = [{"path": "src/Settings.java", "mode": "100644",
-                                       "type": "blob", "content": "newValue();\n"}]
-        plan, _ = audit.prepare(audit.target(), "snapshot", publish_fixes=True)
-        result = audit.assess(plan, {"status": "finding", "reason": "First finding.", "patch": None, "title": None,
-                                    "explanation": None}, "snapshot")
-        self.assertEqual(result["status"], "continue")
-        plan, _ = audit.prepare(audit.target(), "snapshot", publish_fixes=True, continuation=plan["next"])
+    def test_fixer_validates_patch_and_keeps_finding_separate(self, patch_changes, snapshot, _summary):
+        rule = next(blocks(ROOT, "- Default the timeout.\n"))
+        finding = audit.assess(self.selection(rule), {"status": "finding", "reason": "Checked Java sources only."})
+        changes = [{"path": "src/Settings.java", "mode": "100644", "type": "blob", "content": "newValue();\n"}]
+        patch_changes.return_value = changes, "rendered diff"
+        result, diff = audit.validate_fix(
+            finding, {"reason": "Missing coverage.", "patch": None, "title": None, "explanation": None}, "snapshot"
+        )
+        self.assertEqual((result, diff), (finding, None))
+        snapshot.assert_not_called()
         title = "Default the timeout at the configuration read"
         explanation = (
             "Explicit timeouts were ignored when the setting came from an environment variable. "
@@ -263,24 +202,25 @@ class PassTest(unittest.TestCase):
             "environment variable keep their configured value; deployments that set neither now use the "
             "documented default."
         )
-        judgment = {"status": "finding", "reason": "Checked Java sources only.", "patch": "diff", "title": title,
-                    "explanation": explanation}
+        proposal = {"reason": "Focused test passed.", "patch": "diff", "title": title, "explanation": explanation}
         for invalid in (None, "", "\u00e9" * 51, "Fix timeout\nNew line", "Fix timeout for @someone",
                         "Fix timeout in #42", "Fix timeout in GH-42", "Fix timeout at https://example.com"):
             with self.subTest(title=invalid), self.assertRaisesRegex(ValueError, "plain-text PR title"):
-                audit.assess(plan, judgment | {"title": invalid}, "snapshot")
+                audit.validate_fix(finding, proposal | {"title": invalid}, "snapshot")
         for invalid in (None, " \n", "Fix\0 the timeout."):
             with self.subTest(explanation=invalid), self.assertRaisesRegex(ValueError, "non-empty PR explanation"):
-                audit.assess(plan, judgment | {"explanation": invalid}, "snapshot")
-        result = audit.assess(plan, judgment, "snapshot")
+                audit.validate_fix(finding, proposal | {"explanation": invalid}, "snapshot")
+        result, diff = audit.validate_fix(finding, proposal, "snapshot")
         self.assertEqual(result["status"], "finding")
-        self.assertEqual(result["rule"]["text"], "- Second rule.")
-        self.assertEqual(result["completed"]["text"], "- First rule.")
-        self.assertEqual(result["fix"], patch_changes.return_value)
+        self.assertEqual(result["fix"], changes)
         self.assertEqual(result["title"], title)
         self.assertEqual(result["reason"], "Checked Java sources only.")
         self.assertEqual(result["explanation"], explanation)
-        patch_changes.assert_called_once_with("snapshot", "a" * 40, "diff")
+        self.assertEqual(diff, "rendered diff")
+        patch_changes.assert_called_once_with("snapshot", "a" * 40, "diff", render=True)
+        patch_changes.return_value = [changes[0] | {"path": ROOT}], "rule diff"
+        with self.assertRaisesRegex(audit.UnsupportedPatch, "belong in review"):
+            audit.validate_fix(finding, proposal, "snapshot")
 
 
 class PresentationTest(unittest.TestCase):
@@ -301,6 +241,12 @@ class PresentationTest(unittest.TestCase):
             audit.rule_quote("- Use `timeout`.\r\n    Except @team.\r\n\r\n> Keep the exception."),
             "> Use `timeout`.\n> &#32;&#32;Except &#64;&#8203;team.\n>\n"
             "> &#62; Keep the exception.",
+        )
+
+    def test_rule_quote_joins_wrapped_prose_without_flattening_lists(self):
+        self.assertEqual(
+            audit.rule_quote("- Use the new\n  `timeout` setting.\n\n  - Keep the existing default."),
+            "> Use the new `timeout` setting.\n>\n> &#45; Keep the existing default.",
         )
 
     def test_rule_quote_renders_table_without_activating_cell_markup(self):
