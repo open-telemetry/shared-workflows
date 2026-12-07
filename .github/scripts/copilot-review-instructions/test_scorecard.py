@@ -1174,16 +1174,19 @@ class InstructionDraftTests(unittest.TestCase):
         self.assertEqual(examples[0]["urls"], [threads[0]["url"], before, after])
         self.assertEqual(examples[0]["change"], "-shown = None\n+shown = rejected")
 
-    def test_paired_snapshots_preserve_a_change_to_the_final_newline(self):
+    def test_paired_snapshots_preserve_line_ending_only_changes(self):
         repo, path = REPOS[0], "tools/config.txt"
         reviewed, merged = "a" * 40, "b" * 40
-        thread = {"id": "t", "reviewed": reviewed, "path": path, "body": "Fix the file's final newline.",
+        thread = {"id": "t", "reviewed": reviewed, "path": path, "body": "Fix the file's line endings.",
                   "url": f"https://github.com/{repo}/pull/1#discussion_r123"}
         pull = {"repo": repo, "merge": merged}
         urls = [blob_url(repo, revision, path) for revision in (reviewed, merged)]
         for old, new, expected in (
             ("mode=on", "mode=on\n", "-mode=on\n\\ No newline at end of file\n+mode=on"),
             ("mode=on\n", "mode=on", "-mode=on\n+mode=on\n\\ No newline at end of file"),
+            ("a\r\nb\n", "a\nb\n", "-a\n\\ Line ending: \\r\\n\n+a\n b"),
+            ("a\nb\n", "a\nb\r\n", " a\n-b\n+b\n\\ Line ending: \\r\\n"),
+            ("a\rb\r", "a\nb\n", "-a\n\\ Line ending: \\r\n-b\n\\ Line ending: \\r\n+a\n+b"),
         ):
             with self.subTest(old=old, new=new):
                 bundle = {

@@ -483,22 +483,23 @@ def snapshot_text(record):
 
 
 def snapshot_hunks(before, after):
-    endings = ("\n", "\r")
-    eof_changed = before and after and before.endswith(endings) != after.endswith(endings)
+    def lines_with_endings(text):
+        return [(line, raw[len(line):])
+                for line, raw in zip(text.splitlines(), text.splitlines(keepends=True), strict=True)]
 
-    def lines_with_eof(text):
-        lines = [(line, False) for line in text.splitlines()]
-        if eof_changed and not text.endswith(endings):
-            lines[-1] = (lines[-1][0], True)
-        return lines
+    old, new = lines_with_endings(before), lines_with_endings(after)
+    eof_changed = bool(old and new) and bool(old[-1][1]) != bool(new[-1][1])
 
     def diff_lines(prefix, lines):
-        for line, missing_newline in lines:
+        for line, ending in lines:
             yield prefix + line
-            if missing_newline:
+            if prefix == " ":
+                continue
+            if not ending and eof_changed:
                 yield r"\ No newline at end of file"
+            elif ending and ending != "\n":
+                yield r"\ Line ending: " + ending.encode("unicode_escape").decode("ascii")
 
-    old, new = lines_with_eof(before), lines_with_eof(after)
     for group in SequenceMatcher(None, old, new).get_grouped_opcodes(2):
         lines = []
         for kind, a, b, c, d in group:
