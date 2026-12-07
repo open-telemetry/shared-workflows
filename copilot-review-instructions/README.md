@@ -32,7 +32,9 @@ The collector warns and skips PR records and prepared evidence that fail the pub
 
 ## Generate Copilot instructions
 
-Use this workflow when you want to start fresh with a repository's Copilot instructions. The patch replaces the full set: `.github/copilot-instructions.md` and any `*.instructions.md` files under `.github/instructions/`. It deletes any of those files that the draft doesn't recreate, including hand-written ones. It leaves `AGENTS.md` unchanged. Review the deletions and carry over any rules you want to keep before applying or merging the patch.
+The generator treats checked-in Copilot instructions as repository guidance. It can retain a rule they explicitly state without finding the same rule in another source. It honors the existing `applyTo` patterns when it cites a scoped instruction. New requirements or broader coverage still need independent support from another repository guide or two addressed PRs.
+
+The patch replaces the full set: `.github/copilot-instructions.md` and any `*.instructions.md` files under `.github/instructions/`. It deletes files the draft doesn't recreate, including hand-written ones. It leaves `AGENTS.md` unchanged. Review the deletions and carry over any rules you want to keep before applying or merging the patch.
 
 Dispatch [Generate Copilot review instructions](https://github.com/open-telemetry/shared-workflows/actions/workflows/copilot-review-instructions.yml) with one input:
 
