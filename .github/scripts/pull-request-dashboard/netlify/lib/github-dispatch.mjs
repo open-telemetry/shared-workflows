@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { validateQueueLane } from "./dashboard-queue.mjs";
 
 const GITHUB_API_VERSION = "2022-11-28";
+const GITHUB_DISPATCH_API_VERSION = "2026-03-10";
 const OWNER = "open-telemetry";
 const WORKFLOW_REPOSITORY = "shared-workflows";
 const WORKFLOW_REF = "main";
@@ -38,16 +39,28 @@ export async function dispatchQueueDrain(
   if (!Number.isInteger(dispatcherGeneration) || dispatcherGeneration < 1) {
     throw new Error("dispatcherGeneration must be a positive integer");
   }
-  return dispatchWorkflow(
-    DRAIN_WORKFLOW_ID,
-    { dispatcher_generation: String(dispatcherGeneration), queue_lane: validateQueueLane(lane) },
-    config,
-  );
-}
-
-async function dispatchWorkflow(workflowId, inputs, config) {
+  lane = validateQueueLane(lane);
   const actions = await createGitHubActionsClient(config);
-  await actions.dispatchWorkflow(workflowId, inputs);
+  const response = await actions.dispatchWorkflow(
+    DRAIN_WORKFLOW_ID,
+    { dispatcher_generation: String(dispatcherGeneration), queue_lane: lane },
+  );
+  const event = { event: "dashboard_queue_dispatch", lane, generation: dispatcherGeneration };
+  let runId;
+  // Missing diagnostics must not release the lease for an accepted dispatch.
+  try {
+    if (response.status !== 204) {
+      runId = (await response.json())?.workflow_run_id;
+    }
+  } catch {
+    console.warn(JSON.stringify({ ...event, status: response.status, warning: "unreadable_response" }));
+    return;
+  }
+  if (!Number.isSafeInteger(runId) || runId < 1) {
+    console.warn(JSON.stringify({ ...event, status: response.status, warning: "missing_run_id" }));
+    return;
+  }
+  console.log(JSON.stringify({ ...event, runId }));
 }
 
 export async function createGitHubActionsClient(
@@ -81,11 +94,12 @@ export async function createGitHubActionsClient(
   const token = installationToken.token;
   return {
     async dispatchWorkflow(workflowId, inputs) {
-      await githubFetch(
+      return githubFetch(
         `${GITHUB_API_ROOT}/actions/workflows/${encodeURIComponent(workflowId)}/dispatches`,
         token,
         {
           method: "POST",
+          headers: { "x-github-api-version": GITHUB_DISPATCH_API_VERSION },
           body: JSON.stringify({
             ref: WORKFLOW_REF,
             inputs,
