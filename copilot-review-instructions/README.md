@@ -46,7 +46,7 @@ gh workflow run copilot-review-instructions.yml \
   --repo open-telemetry/shared-workflows -f repository=semantic-conventions-conformance
 ```
 
-Generation covers the configured collection start through two UTC days before dispatch. The full generator can originate candidates from documented guidance without a review finding. It honors the `applyTo` patterns of checked-in rules. A review-backed rule needs either two independent findings or one finding with comparable current code that shows the convention applies beyond the original fix.
+Generation covers the configured collection start through two UTC days before dispatch. The full generator can originate candidates from documented guidance without a review finding. It honors the `applyTo` patterns of checked-in rules. A review-backed rule needs either two independent findings or one finding with comparable current code in another file that shows the convention applies beyond the original fix.
 
 The patch replaces `.github/copilot-instructions.md` and the `*.instructions.md` files under `.github/instructions/`, including the path-scoped authoring guide. It deletes files the draft doesn't recreate, including hand-written files. It leaves `AGENTS.md` unchanged. Review the deletions and carry over any rules you want to keep before merging.
 

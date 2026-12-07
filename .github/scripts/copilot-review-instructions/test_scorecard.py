@@ -1589,6 +1589,22 @@ class InstructionDraftTests(unittest.TestCase):
         self.assertEqual(promoted, [guide, scoped, mixed, global_rule, independent, compared])
         self.assertEqual(len(logs.output), 8)
 
+    def test_full_promotion_requires_corroboration_beyond_the_fixed_call_site(self):
+        rule = {"scopes": ["tools"], "rule": "Runners report rejected values.", "sources": ["R1"],
+                "contract": None, "audit_example": "A second runner hides a rejection and reports success."}
+        sources = {
+            "R1": {"kind": "review", "pr": 42, "thread_id": "T1", "path": "tools/runner.py",
+                   "current": "report(rejected)"},
+            "C1": {"kind": "comparison", "path": "tools/runner.py", "text": "report(rejected)"},
+            "C2": {"kind": "comparison", "path": "tools/other.py", "text": "report(rejected)"},
+        }
+        corroborated = dict(rule, sources=["C2", "R1"])
+        with self.assertLogs(level="WARNING"):
+            self.assertEqual(validate_rules(
+                [rule, dict(rule, sources=["C1", "R1"]), corroborated], ["tools"], sources, final=True,
+            ), [corroborated])
+        self.assertEqual(validate_rules([rule], ["tools"], sources, final=True, incremental=True), [rule])
+
     def test_pr_evidence_for_glob_scopes_matches_full_paths(self):
         sources = {
             "R1": {"kind": "review", "pr": 42, "thread_id": "T1", "path": "README.md"},

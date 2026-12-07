@@ -221,8 +221,8 @@ A current repository guide can establish a rule without a matching review. A che
 Copilot instruction can establish only what it already requires within its existing scope.
 Otherwise, cite two independent addressed human findings with the same failure or convention,
 or one addressed human finding and comparable current code that shows the convention applies
-beyond the original case. Cite the review's current code or a comparison; the fixed call site
-alone does not show generality. Duplicate comments and follow-ups to the same fix count once.
+beyond the original case. Cite a comparison from another file; the finding's own current
+excerpt gives context, not corroboration. Duplicate comments and follow-ups to the same fix count once.
 Do not promote one-off fixes.
 """
 DISCOVER = DISCOVERY_TASK + FULL_EVIDENCE_GUIDANCE + "\nDraft up to 20 candidates.\n"
@@ -859,8 +859,7 @@ def promotion_failure(row, sources, *, incremental=False):
             comparisons = [sources[ref] for ref in refs if sources[ref]["kind"] == "comparison"
                            and sources[ref].get("text", "").strip()
                            and sources[ref]["path"] not in {source["path"] for source in reviews}]
-            current = any(source.get("current", "").strip() for source in reviews)
-            if not (reviews and (comparisons or current)):
+            if not (reviews and comparisons):
                 return "needs current guidance, independent human findings, or a finding with comparable current code"
         paths = {sources[ref]["path"] for ref in refs if sources[ref]["kind"] in {"review", "comparison"}}
         for scope in row["scopes"] or [""]:
