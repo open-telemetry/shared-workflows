@@ -172,7 +172,7 @@ def evidence_comments(github, repo, pull, commit, revision, directory, rules):
 
 
 def publish(name, directory, *, dry_run, incremental=False):
-    repo, enabled = target_repository(name, incremental=incremental)
+    repo = target_repository(name)
     github = GitHub(max_rate_wait=10, max_requests=250)
     info = github.public(repo)
     if info["archived"] or info["disabled"]:
@@ -191,8 +191,6 @@ def publish(name, directory, *, dry_run, incremental=False):
     if dry_run:
         print("Dry run: would open a ready-for-review PR on a fresh bot branch. No repository changes made.")
         return
-    if not enabled:
-        raise DataError(f"{repo} has not opted in to bot PRs")
     if github.get(f"repos/{repo}/git/ref/heads/{base}")["object"]["sha"] != data["revision"]:
         raise DataError("The target default branch advanced during generation; dispatch again")
     url = push_fork(repo, github)

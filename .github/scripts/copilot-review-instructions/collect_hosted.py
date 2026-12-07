@@ -37,8 +37,8 @@ def remote_tip(remote=SHARED_REMOTE):
     return result.stdout.partition("\t")[0]
 
 
-def open_snapshot(archive, expected, git_root):
-    shared = SharedData(archive, REPOS, ref=SNAPSHOT_REF, snapshot=True, retrieval_git_root=git_root,
+def open_snapshot(archive, expected, git_root, repositories):
+    shared = SharedData(archive, repositories, ref=SNAPSHOT_REF, snapshot=True, retrieval_git_root=git_root,
                         remote=SHARED_REMOTE if expected else SEED_REMOTE)
     shared.load(expected or SEED_SHA)
     return shared
@@ -261,7 +261,7 @@ def export_snapshot(args):
     args.artifact.mkdir(parents=True, exist_ok=True)
     git_root = args.work / "git"
     with closing(Archive(args.work / "archive.sqlite3")) as archive:
-        shared = open_snapshot(archive, expected, git_root)
+        shared = open_snapshot(archive, expected, git_root, REPOS)
         details = collect_batch(archive, args, start, today, git_root, deadline)
         details["repository_snapshot_rejections"] = []
 

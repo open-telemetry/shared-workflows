@@ -1,4 +1,5 @@
 import json
+import os
 import unittest
 from contextlib import closing
 from datetime import date, timedelta
@@ -10,10 +11,11 @@ from unittest.mock import Mock, patch
 
 from archive import Archive, encode
 from collect_hosted import capture_days, collect_batch, eligible_pulls, main as collector_main
-from config import target_repository
+from config import collection_config, target_repository
 from copilot_model import AssessmentError
 from github_data import BudgetExhausted, DataError, DeadlineExhausted, GitHubError
-from publish_instructions import BOT, BRANCH, apply_draft, evidence_comments, publish
+from draft_hosted import main as draft_main
+from publish_instructions import BOT, BRANCH, apply_draft, publish
 from review_instructions import git
 from scorecard import REPOS
 from shared_data import COLLECTION_RETRIES, SharedData
@@ -445,12 +447,11 @@ class InstructionPublishingTests(unittest.TestCase):
                     apply_draft(repo, "data", artifact, revision, root)
 
     def test_both_modes_publish_ready_prs_on_fresh_branches_without_inspecting_other_prs(self):
-        repo = REPOS[0]
+        repo = "open-telemetry/not-in-backfill"
         base, commit = "a" * 40, "c" * 40
         fork = f"https://github.com/{BOT}/{repo.split('/')[1]}.git"
         for incremental in (False, True):
             with (self.subTest(incremental=incremental), TemporaryDirectory() as work,
-                  patch("publish_instructions.target_repository", return_value=(repo, True)),
                   patch("publish_instructions.GitHub") as github_type,
                   patch("publish_instructions.push_fork", return_value=fork),
                   patch("publish_instructions.fork_head", return_value=commit),
@@ -481,12 +482,46 @@ class InstructionPublishingTests(unittest.TestCase):
                 github.rest_pages.assert_not_called()
                 self.assertEqual(apply.call_args.kwargs["incremental"], incremental)
 
-    def test_dispatch_accepts_only_opted_in_repository_names(self):
-        self.assertEqual(target_repository("SEMANTIC-CONVENTIONS-CONFORMANCE"),
-                         ("open-telemetry/semantic-conventions-conformance", False))
-        for name in ("other/semantic-conventions-conformance", "not-opted-in"):
+    def test_dispatch_accepts_plain_repository_names_without_enrollment(self):
+        self.assertEqual(target_repository("NOT-IN-BACKFILL"), "open-telemetry/not-in-backfill")
+        for name in ("other/semantic-conventions-conformance", "https://github.com/open-telemetry/example"):
             with self.subTest(name=name), self.assertRaises(DataError):
                 target_repository(name)
+
+    def test_collection_config_requires_only_unique_repository_names(self):
+        with TemporaryDirectory() as work:
+            config = Path(work) / "repositories.json"
+            config.write_text('{"start":"2026-01-01","repositories":["example"]}', encoding="utf-8")
+            self.assertEqual(collection_config(config), (date(2026, 1, 1), ("open-telemetry/example",)))
+            config.write_text('{"start":"2026-01-01","repositories":["example","example"]}', encoding="utf-8")
+            with self.assertRaisesRegex(DataError, "unique"):
+                collection_config(config)
+
+    def test_manual_dispatch_loads_target_snapshot_and_publishes_unless_preview_or_empty(self):
+        repo = "open-telemetry/not-in-backfill"
+        for incremental, preview, change in ((False, False, True), (True, False, True),
+                                             (True, True, True), (True, False, False)):
+            with (self.subTest(incremental=incremental, preview=preview, change=change),
+                  TemporaryDirectory() as work, patch("draft_hosted.GitHub") as github,
+                  patch("draft_hosted.remote_tip", return_value="a" * 40),
+                  patch("draft_hosted.open_snapshot") as snapshot,
+                  patch("draft_hosted.scorecard_main", return_value=0),
+                  patch("draft_hosted.datetime") as clock):
+                clock.now.return_value.date.return_value = date(2026, 10, 4)
+                github.return_value.public.return_value = {"archived": False, "disabled": False}
+                root = Path(work)
+                output = root / "output"
+                (root / "copilot-instructions.patch").write_bytes(b"patch" if change else b"")
+                args = ["draft_hosted.py", "--repository", "not-in-backfill", "--work", work, "--artifact", work]
+                if incremental:
+                    args += ["--incremental", "--start", "2026-10-01", "--end", "2026-10-02"]
+                if preview:
+                    args.append("--preview")
+                with patch("sys.argv", args), patch.dict(os.environ, {"GITHUB_OUTPUT": str(output)}):
+                    self.assertEqual(draft_main(), 0)
+                github.return_value.public.assert_called_once_with(repo)
+                self.assertEqual(snapshot.call_args.args[3], (repo,))
+                self.assertEqual(output.read_text(encoding="utf-8"), f"publish={str(change and not preview).lower()}\n")
 
 
 

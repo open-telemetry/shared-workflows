@@ -8,7 +8,6 @@ from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 from archive import Archive, encode
-from config import collection_config, target_repository
 from github_data import DataError, GitHubError
 from incremental_instructions import existing_rules, incremental_files, verify_incremental_changes
 from publish_instructions import apply_draft, evidence_comments, publish
@@ -21,23 +20,6 @@ from test_scorecard import git_at
 
 
 class IncrementalInstructionTests(unittest.TestCase):
-    def test_independent_enrollment_joins_existing_collector_without_enabling_full_publishing(self):
-        with TemporaryDirectory() as work:
-            config = Path(work) / "repositories.json"
-            config.write_text(json.dumps({
-                "start": "2026-01-01", "repositories": {
-                    "new-repository": {"publish_instructions": True},
-                    "semantic-conventions-conformance": {"publish_instructions": True},
-                },
-            }), encoding="utf-8")
-            with patch("config.INCREMENTAL_CONFIG", config):
-                self.assertIn("new-repository", collection_config()[1])
-                self.assertEqual(target_repository("new-repository", incremental=True),
-                                 ("open-telemetry/new-repository", True))
-                self.assertEqual(target_repository("semantic-conventions-conformance")[1], False)
-                with self.assertRaises(DataError):
-                    target_repository("new-repository")
-
     def test_single_finding_with_current_comparison_is_supported_but_one_off_is_not(self):
         rule = {"scopes": ["tools"], "rule": "Runners report the rejected value.",
                 "sources": ["C1", "R1"], "contract": None,
@@ -264,7 +246,6 @@ class IncrementalInstructionTests(unittest.TestCase):
     def test_no_patch_or_preview_never_creates_or_inspects_a_pr(self):
         for empty, preview in ((True, False), (False, True)):
             with (self.subTest(empty=empty, preview=preview), TemporaryDirectory() as work,
-                  patch("publish_instructions.target_repository", return_value=("open-telemetry/example", True)),
                   patch("publish_instructions.GitHub") as github_type,
                   patch("publish_instructions.push_fork") as fork):
                 root = Path(work)

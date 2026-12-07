@@ -14,7 +14,7 @@ from subprocess import TimeoutExpired
 from tempfile import TemporaryDirectory
 
 from archive import DEFAULT_ARCHIVE, Archive
-from config import OWNER, collection_config
+from config import collection_config
 from assessment import (ASSESSMENT_VERSION, KINDS, REASONING_EFFORTS, RETRIEVAL_VERSION, assess,
                         needs_classification_batches)
 from copilot_model import DEFAULT_REASONING_EFFORT, AssessmentSetupError, Copilot
@@ -26,7 +26,7 @@ from incremental_instructions import incremental_files
 from shared_data import SNAPSHOT_REF, SharedData, judgment_key
 
 
-REPOS = tuple(f"{OWNER}/{name}" for name in collection_config()[1])
+_, REPOS = collection_config()
 BASELINE = (date(2026, 10, 1), date(2026, 11, 15))
 COPILOT = {"copilot-pull-request-reviewer", "copilot-pull-request-reviewer[bot]"}
 KNOWN_AUTOMATION_LOGINS = {"opentelemetrybot"}
