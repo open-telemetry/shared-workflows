@@ -9,6 +9,7 @@ from uuid import uuid4
 from archive import decode, encode
 from assessment import (CHANGE_TIMINGS, KINDS, LOCAL_ASSESSMENT_VERSIONS, OUTCOMES, REASONING_EFFORTS,
                         RETRIEVAL_VERSION)
+from fix_examples import EXAMPLE_VERSION, validate_examples
 from github_data import DataError, instant, line_counts, merge_timing, run_command
 from git_evidence import object_id
 from outcome_evidence import LOOKUP_ROUNDS, OutcomeEvidence, valid_request
@@ -25,6 +26,7 @@ FORMAT = {"format": 1}
 HASH = r"[0-9a-f]{64}"
 ASSESSMENT_FILE = rf"\.assessment\.({HASH})\.json"
 EVIDENCE_FILE = r"\.evidence(?:\.v([2-9]|[1-9]\d+))?\.json\.gz"
+EXAMPLES_FILE = re.compile(rf"(\d{{4}}-\d{{2}})/([1-9]\d*)\.examples\.v{EXAMPLE_VERSION}\.({HASH})\.json")
 PR_FILE = re.compile(rf"(\d{{4}}-\d{{2}})/([1-9]\d*)(\.json|{ASSESSMENT_FILE}|{EVIDENCE_FILE})")
 MAX_RECORD_BYTES = 16_000_000
 
@@ -192,7 +194,7 @@ class SharedData:
         if MANIFEST not in entries or any(size > MAX_RECORD_BYTES for _, size in entries.values()):
             raise DataError("Shared data branch is missing a manifest or contains an oversized file")
         ordered = sorted(entries, key=lambda path: (
-            path != MANIFEST, ".assessment." in path, path.endswith(".gz"), path))
+            path != MANIFEST, ".examples." in path, ".assessment." in path, path.endswith(".gz"), path))
         with self.archive.db:
             for path, blob in self.blobs([(path, entries[path][0]) for path in ordered]):
                 if self.snapshot and self.inactive_record(path):
@@ -208,7 +210,7 @@ class SharedData:
                 and f"{owner}/{name}" not in self.repositories
                 and (record in {"coverage.json", "line-changes.json", "merge-timing.json",
                                 "pr-authors.json", COLLECTION_RETRIES}
-                     or PR_FILE.fullmatch(record)))
+                     or PR_FILE.fullmatch(record) or EXAMPLES_FILE.fullmatch(record)))
 
     @staticmethod
     def pull_file(repo, day, number):
@@ -282,7 +284,7 @@ class SharedData:
             return
         if self.snapshot and relative == COLLECTION_RETRIES:
             records = json.loads(blob)
-            if not isinstance(records, dict) or not records.keys() <= {"assessments", "backfill"}:
+            if not isinstance(records, dict) or not records.keys() <= {"assessments", "backfill", "examples"}:
                 raise DataError(f"Invalid collection retry queues: {path}")
             numbers = {str(number) for (number,) in self.archive.db.execute(
                 "SELECT number FROM pulls WHERE repo = ?", (repo,),
@@ -293,8 +295,8 @@ class SharedData:
                     type(at) is not int or not 0 < at < 2 ** 63 for at in attempts.values()
                 ):
                     raise DataError(f"Invalid collection retry records: {path}")
-                if queue == "assessments" and not attempts.keys() <= numbers:
-                    raise DataError(f"Invalid assessment retry PR numbers: {path}")
+                if queue in {"assessments", "examples"} and not attempts.keys() <= numbers:
+                    raise DataError(f"Invalid collection retry PR numbers: {path}")
                 if queue == "backfill":
                     try:
                         if any(date.fromisoformat(day).isoformat() != day for day in attempts):
@@ -304,6 +306,19 @@ class SharedData:
                 rows.extend((repo, queue, item, at) for item, at in attempts.items())
             self.archive.db.execute("DELETE FROM collection_retries WHERE repo = ?", (repo,))
             self.archive.db.executemany("INSERT INTO collection_retries VALUES (?, ?, ?, ?)", rows)
+            return
+        examples = EXAMPLES_FILE.fullmatch(relative)
+        if examples:
+            month, number, key = examples.groups()
+            number = int(number)
+            row = self.archive.db.execute("SELECT merged_day, payload FROM pulls WHERE repo = ? AND number = ?",
+                                          (repo, number)).fetchone()
+            assessment = self.archive.get_judgment(repo, number, "published", key)
+            if not row or not row[0].startswith(month + "-") or assessment is None:
+                raise DataError(f"Fix examples have no matching assessment: {path}")
+            value = validate_examples(decode(row[1]), assessment, json.loads(blob))
+            self.archive.db.execute("INSERT OR REPLACE INTO judgments VALUES (?, ?, ?, ?, ?)",
+                                    (repo, number, "examples", key, encode(value)))
             return
         parsed = PR_FILE.fullmatch(relative)
         if not parsed:
@@ -382,6 +397,7 @@ class SharedData:
                     raise DataError("Invalid local PR identity")
                 name = self.pull_file(repo, day, number)
                 yield name, self.text_record(pull), pull
+                available_assessments = set()
                 for version in SUPPORTED_PREPARED_VERSIONS:
                     evidence = self.archive.get_prepared(pull, version)
                     if evidence is None:
@@ -393,7 +409,23 @@ class SharedData:
                     yield (name.removesuffix(".json") + f".evidence{suffix}.json.gz",
                            gzip.compress(data, mtime=0), evidence)
                     if include_assessments and pull["threads"]:
-                        yield from self.assessment_records(repo, number, name, pull, evidence)
+                        for record in self.assessment_records(repo, number, name, pull, evidence):
+                            available_assessments.add(record[0])
+                            yield record
+                if include_assessments:
+                    for key, payload in self.archive.db.execute("""
+                        SELECT fingerprint, payload FROM judgments
+                        WHERE repo = ? AND number = ? AND stage = 'examples' ORDER BY fingerprint
+                    """, (repo, number)):
+                        assessment_path = name.removesuffix(".json") + f".assessment.{key}.json"
+                        if assessment_path not in self.imported and assessment_path not in available_assessments:
+                            continue
+                        assessment = (self.archive.get_judgment(repo, number, "published", key)
+                                      or self.archive.get_judgment(repo, number, "complete", key))
+                        assessment = public_assessment(pull, assessment, key)
+                        examples = validate_examples(pull, assessment, decode(payload))
+                        path = name.removesuffix(".json") + f".examples.v{EXAMPLE_VERSION}.{key}.json"
+                        yield path, self.text_record(examples), examples
 
     def assessment_records(self, repo, number, name, pull, evidence):
         evidence_digest = digest(evidence)
@@ -434,7 +466,7 @@ class SharedData:
         stream.extend(message)
         stream.extend(f"\nfrom {self.tip}\n".encode())
         seen = {path: value for path, value in self.imported.items()
-                if re.search(ASSESSMENT_FILE + "$", path)}
+                if re.search(ASSESSMENT_FILE + "$", path) or EXAMPLES_FILE.fullmatch(path.split("/", 2)[-1])}
 
         def append_records(records):
             start = len(stream)

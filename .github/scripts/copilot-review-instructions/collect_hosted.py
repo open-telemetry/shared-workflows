@@ -10,6 +10,7 @@ from archive import Archive
 from assessment import RETRIEVAL_VERSION
 from config import load_config
 from copilot_model import AssessmentError, AssessmentSetupError, Copilot
+from fix_examples import backfill
 from github_data import (BudgetExhausted, DataError, DeadlineExhausted, GitHub, RateLimitError, instant, run_command,
                          time_remaining)
 from git_evidence import object_id
@@ -262,7 +263,15 @@ def export_snapshot(args):
     git_root = args.work / "git"
     with closing(Archive(args.work / "archive.sqlite3")) as archive:
         shared = open_snapshot(archive, expected, git_root)
+        examples = backfill(archive, eligible_pulls(archive, start, today), git_root,
+                            deadline=min(deadline, monotonic() + EARLY_RETRY_SECONDS))
         details = collect_batch(archive, args, start, today, git_root, deadline)
+        details["fix_example_backfill"] = examples
+        details["fix_examples_after_assessment"] = backfill(
+            archive, eligible_pulls(archive, start, today), git_root, deadline=deadline)
+        details["failures"] += sum(result["counts"].get("failed_prs", 0) for result in (
+            examples, details["fix_examples_after_assessment"],
+        ))
         details["repository_snapshot_rejections"] = []
 
         def reject_repository(repo, error):

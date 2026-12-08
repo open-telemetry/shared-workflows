@@ -613,7 +613,7 @@ def draft_instructions(args, parser):
             logins = {login.lower() for login in args.other_bot}
             examples, addressed = archived_examples(
                 archive, repo, dates, human=lambda author: identity(author, set(), logins) == "human",
-                bot_pr=is_bot_pr_author,
+                bot_pr=is_bot_pr_author, require_complete=args.require_complete,
             )
         log(f"{repo}: {len(examples)} paired examples from {addressed} addressed human findings")
         if len(examples) < args.min_examples:
@@ -714,6 +714,7 @@ def main(argv=None):
                        help="also exclude review comments from this automation account")
     draft.add_argument("--output-dir", type=Path, default=Path(".scorecard", "instructions"))
     draft.add_argument("--min-examples", type=int, default=0, help="minimum paired review examples required")
+    draft.add_argument("--require-complete", action="store_true", help="stop on incomplete capture or review evidence")
 
     args = parser.parse_args(argv)
     return args.run(args, parser)

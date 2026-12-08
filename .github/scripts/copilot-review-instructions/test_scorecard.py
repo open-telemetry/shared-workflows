@@ -15,8 +15,9 @@ from archive import Archive, encode
 from assessment import (ASSESSMENT_VERSION, CLASSIFY, CLASSIFY_BATCH, DEDUPLICATE, JUDGE, LOOKUP_JUDGE,
                         LOCAL_ASSESSMENT_VERSIONS, RETRIEVAL_VERSION, assess, classify, judge)
 from copilot_model import AssessmentError, Copilot, InvalidModelJSON, input_size
-from github_data import BudgetExhausted, DataError, GitHub, RateLimitError, run_command
-from git_evidence import GitEvidence
+from fix_examples import capture_examples
+from github_data import BudgetExhausted, DataError, GitHub, RateLimitError, blob_url, run_command
+from git_evidence import CommitUnavailable, GitEvidence, GitUnavailable
 from outcome_evidence import OutcomeEvidence
 from prepared import PREPARED_VERSION, Evidence, PreparedEvidence, digest, pack_changes, prepare
 from public_data import redact_code_urls
@@ -697,6 +698,11 @@ class AssessmentTests(unittest.TestCase):
             git.url = str(source)
             git.prepare([pull["head"], missing])
             self.assertEqual((git.checked, git.unavailable), ({pull["head"]}, {missing}))
+            with self.assertRaises(CommitUnavailable):
+                git.require(missing)
+            with self.assertRaises(GitUnavailable) as invalid:
+                git.require(None)
+            self.assertNotIsInstance(invalid.exception, CommitUnavailable)
             git = GitEvidence(root / "cache", REPOS[0], 1)
             git.url = str(root / "no-such-remote")
             with self.assertRaisesRegex(DataError, "Could not fetch evidence"):
@@ -1126,7 +1132,7 @@ class InstructionDraftTests(unittest.TestCase):
         day = BASELINE[0].isoformat()
         threads = [
             {"id": ident, "opened": f"{day}T08:00:00Z", "url": f"{base}/pull/1#{ident}", "path": "runner.py",
-             "author": {"login": kind.lower(), "__typename": kind}, "body": body}
+             "author": {"login": kind.lower(), "__typename": kind}, "body": body, "reviewed": "a" * 40}
             for ident, kind, body in (
                 ("human", "User", "The runner hides the rejected value."),
                 ("bot", "Bot", "The runner hides the rejected value."),
@@ -1135,14 +1141,15 @@ class InstructionDraftTests(unittest.TestCase):
                 ("unpaired", "User", "The runner hides the rejected value."),
             )
         ]
-        pull = {"repo": repo, "number": 1, "merged": f"{day}T12:00:00Z", "threads": threads}
+        pull = {"repo": repo, "number": 1, "head": "b" * 40, "merge": "b" * 40,
+                "merged": f"{day}T12:00:00Z", "threads": threads}
         before, after = (f"{base}/blob/{rev * 40}/runner.py" for rev in "ab")
         bundle = {
             "version": PREPARED_VERSION, "input": digest(pull),
             "threads": {t["id"]: {"records": {"reviewed-0": 0, "merged-0": 1}} for t in threads},
             "records": [
-                {"path": "runner.py", "url": before, "text": "shown = None"},
-                {"path": "runner.py", "url": after, "text": "shown = rejected"},
+                {"path": "runner.py", "url": before, "state": "text", "text": "shown = None"},
+                {"path": "runner.py", "url": after, "state": "text", "text": "shown = rejected"},
             ],
         }
         inputs = [RETRIEVAL_VERSION, pull, digest(bundle)]
@@ -1164,14 +1171,257 @@ class InstructionDraftTests(unittest.TestCase):
                 archive.db.execute("INSERT INTO pull_authors VALUES (?, 1, 'user', 'User')", (repo,))
             archive.put_prepared(repo, 1, bundle)
             archive.put_judgment(repo, 1, "published", key, result)
+            assessment = public_assessment(pull, result, key)
+            capture_examples(archive, pull, assessment, bundle, Path(work) / "git")
             examples, addressed = archived_examples(
                 archive, repo, BASELINE, human=lambda author: identity(author, set(), set()) == "human",
                 bot_pr=lambda login, kind: kind == "Bot",
             )
         self.assertEqual(addressed, 3)
         self.assertEqual(len(examples), 1)
+        self.assertEqual(examples[0]["thread_id"], threads[0]["id"])
         self.assertEqual(examples[0]["urls"], [threads[0]["url"], before, after])
         self.assertEqual(examples[0]["change"], "-shown = None\n+shown = rejected")
+
+    def test_paired_snapshots_preserve_line_ending_only_changes(self):
+        repo, path = REPOS[0], "tools/config.txt"
+        reviewed, merged = "a" * 40, "b" * 40
+        thread = {"id": "t", "reviewed": reviewed, "path": path, "body": "Fix the file's line endings.",
+                  "url": f"https://github.com/{repo}/pull/1#discussion_r123"}
+        pull = {"repo": repo, "merge": merged}
+        urls = [blob_url(repo, revision, path) for revision in (reviewed, merged)]
+        for old, new, expected in (
+            ("mode=on", "mode=on\n", "-mode=on\n\\ No newline at end of file\n+mode=on"),
+            ("mode=on\n", "mode=on", "-mode=on\n+mode=on\n\\ No newline at end of file"),
+            ("a\r\nb\n", "a\nb\n", "-a\n\\ Line ending: \\r\\n\n+a\n b"),
+            ("a\nb\n", "a\nb\r\n", " a\n-b\n+b\n\\ Line ending: \\r\\n"),
+            ("a\rb\r", "a\nb\n", "-a\n\\ Line ending: \\r\n-b\n\\ Line ending: \\r\n+a\n+b"),
+        ):
+            with self.subTest(old=old, new=new):
+                bundle = {
+                    "threads": {"t": {"records": {"reviewed-0": 0, "merged-0": 1}}},
+                    "records": [{"url": url, "path": path, "state": "text", "text": text}
+                                for url, text in zip(urls, (old, new), strict=True)],
+                }
+                row, verdict = paired_change(bundle, pull, thread, {"evidence": urls})
+                self.assertEqual(verdict, "changed")
+                self.assertEqual(row, {"path": path, "change": expected, "urls": [thread["url"], *urls]})
+
+    def test_exact_cited_comparison_proves_change_outside_identical_archived_excerpts(self):
+        repo, path = REPOS[0], "tests/runner.py"
+        reviewed, merged = "a" * 40, "b" * 40
+        thread = {"id": "t", "reviewed": reviewed, "path": path, "body": "Check discovery delay.",
+                  "url": f"https://github.com/{repo}/pull/1#discussion_r123"}
+        pull = {"repo": repo, "merge": merged}
+        before, after = (blob_url(repo, rev, path) for rev in (reviewed, merged))
+        compare = f"https://github.com/{repo}/compare/{reviewed}...{merged}"
+        bundle = {
+            "threads": {"t": {"records": {"reviewed-0": 0, "merged-0": 1, "comparison": 2}}},
+            "records": [
+                {"url": url, "path": path, "state": "truncated", "text": "unchanged\n" * 1400}
+                for url in (before, after)
+            ] + [{"url": compare, "status": "ahead", "patches": [
+                {"path": "unrelated.py", "status": "added", "patch": "@@ -0,0 +1 @@\n+check_discovery_delay()"},
+                {"path": path, "status": "modified",
+                 "patch": '@@ -1,0 +2 @@\n+assert routes["discovery"]["java"]["delay"] == 30'},
+            ]}],
+        }
+        source = Mock()
+        row, verdict = paired_change(bundle, pull, thread, {"evidence": [before, after, compare]}, evidence=source)
+        self.assertEqual(verdict, "changed")
+        self.assertEqual(row["path"], path)
+        self.assertEqual(row["change"], '+assert routes["discovery"]["java"]["delay"] == 30')
+        self.assertEqual(row["urls"], [thread["url"], before, after, compare])
+        source.git.prepare.assert_not_called()
+        self.assertEqual(paired_change(bundle, pull, thread, {"evidence": [before, after]}), (None, "unverifiable"))
+
+    def test_historical_fix_is_not_proof_of_a_change_at_merge(self):
+        with TemporaryDirectory() as work:
+            root = Path(work)
+            _, pull, thread, source, _ = next(row for row in pilot_cases(root) if row[0] == "reverted fix")
+            repo, path, reviewed = pull["repo"], thread["path"], thread["reviewed"]
+            fixed = git_at(root, "rev-parse", "HEAD^")
+            historical = f"https://github.com/{repo}/commit/{fixed}"
+            (root / path).write_text("def is_adult(age):\n    return age > 18  # unchanged boundary\n",
+                                     encoding="utf-8", newline="")
+            git_at(root, "add", "--", path)
+            git_at(root, "commit", "--quiet", "-m", "Document the existing threshold")
+            changed = git_at(root, "rev-parse", "HEAD")
+            for merged in (pull["merge"], changed):
+                with self.subTest(merged=merged):
+                    urls = [blob_url(repo, rev, path) for rev in (reviewed, merged)]
+                    bundle = {
+                        "threads": {thread["id"]: {"records": {"reviewed-0": 0, "merged-0": 1, "change-0": 2}}},
+                        "records": [{"url": url, "path": path, "state": "truncated", "text": "Same excerpt"}
+                                    for url in urls] + [{
+                            "url": historical, "patches": [{"path": path, "status": "modified",
+                                                          "patch": "@@ -2 +2 @@\n-return age > 18\n+return age >= 18\n"}],
+                        }],
+                    }
+                    inputs = bundle, dict(pull, merge=merged), thread, {"evidence": [*urls, historical]}
+                    self.assertEqual(paired_change(*inputs), (None, "unverifiable"))
+                    if merged == pull["merge"]:
+                        with patch.object(source.git, "patch", side_effect=AssertionError("no endpoint change")):
+                            self.assertEqual(paired_change(*inputs, evidence=source), (None, "unchanged"))
+                    else:
+                        example, verdict = paired_change(*inputs, evidence=source)
+                        self.assertEqual(verdict, "changed")
+                        self.assertIn("+    return age > 18  # unchanged boundary", example["change"])
+                        self.assertNotIn(">=", example["change"])
+                        self.assertEqual(example["urls"], [thread["url"], *urls])
+
+    def test_mode_only_change_is_verified_without_a_text_hunk(self):
+        with TemporaryDirectory() as work:
+            root = Path(work)
+            _, pull, thread, source, _ = next(pilot_cases(root))
+            reviewed = git_at(root, "rev-parse", "HEAD")
+            path = thread["path"]
+            git_at(root, "update-index", "--chmod=+x", "--", path)
+            git_at(root, "commit", "--quiet", "-m", "Mark fixture executable")
+            merged = git_at(root, "rev-parse", "HEAD")
+            urls = [blob_url(pull["repo"], rev, path) for rev in (reviewed, merged)]
+            bundle = {"threads": {thread["id"]: {"records": {}}}, "records": []}
+            example, verdict = paired_change(bundle, dict(pull, merge=merged), dict(thread, reviewed=reviewed),
+                                             {"evidence": urls}, evidence=source)
+            self.assertEqual(verdict, "changed")
+            self.assertEqual(example, {"path": path, "urls": [thread["url"], *urls],
+                                       "change": f"[Verified file modified; no text excerpt available] {path}"})
+
+    def test_one_sided_archived_patch_does_not_hide_the_fully_cited_fix(self):
+        repo, path, comment_path = REPOS[0], "tools/runner.py", "docs/runner.md"
+        reviewed, merged, intermediate = (letter * 40 for letter in "abc")
+        thread = {"id": "t", "reviewed": reviewed, "path": comment_path, "body": "Make the runner retry twice.",
+                  "url": f"https://github.com/{repo}/pull/1#discussion_r123"}
+        pull = {"repo": repo, "merge": merged}
+        before, after = (blob_url(repo, revision, path) for revision in (reviewed, merged))
+        comment = blob_url(repo, reviewed, comment_path)
+        commit = f"https://github.com/{repo}/commit/{intermediate}"
+        bundle = {"threads": {"t": {"records": {"change-0": 0}}}, "records": [
+            {"url": commit, "patches": [
+                {"path": comment_path, "patch": "@@ -1 +1 @@\n-retry once\n+make the runner retry twice\n"},
+            ]},
+        ]}
+        source = Mock()
+        source.git.tree_entry.side_effect = [("100644", "blob", rev) for rev in (reviewed, merged)]
+        source.git.patch.return_value = b"@@ -1 +1 @@\n-retry(1)\n+retry(2)\n"
+        row, verdict = paired_change(bundle, pull, thread, {"evidence": [comment, commit, before, after]},
+                                     evidence=source)
+        self.assertEqual(verdict, "changed")
+        self.assertEqual(row, {"path": path, "change": "-retry(1)\n+retry(2)",
+                               "urls": [thread["url"], before, after]})
+        self.assertEqual(paired_change(bundle, pull, thread, {"evidence": [comment, commit]}), (None, "unverifiable"))
+
+    def test_exact_cited_revisions_recover_an_added_file_outside_the_bundle(self):
+        with TemporaryDirectory() as work:
+            root = Path(work)
+            _, pull, thread, source, _ = next(pilot_cases(root))
+            reviewed = thread["reviewed"]
+            path = "tools/runner/README file.md"
+            readme = root / Path(path)
+            readme.parent.mkdir(parents=True)
+            readme.write_text("# Browser runner\n\nInstall the browser runner.\n", encoding="utf-8")
+            git_at(root, "add", "--", path)
+            git_at(root, "commit", "--quiet", "-m", "Document browser runner")
+            merged = git_at(root, "rev-parse", "HEAD")
+            pull["merge"] = merged
+            before, after = (blob_url(pull["repo"], rev, path) for rev in (reviewed, merged))
+            wrong = blob_url(pull["repo"], pull["head"], "adult.py")
+            bundle = {"threads": {thread["id"]: {"records": {}}}, "records": []}
+            row, verdict = paired_change(bundle, pull, thread, {"evidence": [before, after, wrong]}, evidence=source)
+            self.assertEqual(verdict, "changed")
+            self.assertEqual(row["path"], path)
+            self.assertEqual(row["change"], "+# Browser runner\n+\n+Install the browser runner.")
+            self.assertEqual(row["urls"], [thread["url"], before, after])
+            with (patch.object(source.git, "tree_entry", side_effect=UnicodeError("cannot decode")),
+                  patch.object(source.git, "patch", side_effect=AssertionError("unreadable is not absent")),
+                  self.assertLogs(level="WARNING")):
+                self.assertEqual(paired_change(bundle, pull, thread, {"evidence": [before, after]}, evidence=source),
+                                 (None, "unverifiable"))
+
+    def test_empty_file_presence_is_paired_from_snapshots_or_exact_revisions(self):
+        with TemporaryDirectory() as work:
+            root = Path(work)
+            _, pull, thread, source, _ = next(pilot_cases(root))
+            absent = git_at(root, "rev-parse", "HEAD")
+            path = "empty.txt"
+            (root / path).write_bytes(b"")
+            git_at(root, "add", "--", path)
+            git_at(root, "commit", "--quiet", "-m", "Add empty fixture")
+            added = git_at(root, "rev-parse", "HEAD")
+            git_at(root, "rm", "--quiet", "--", path)
+            git_at(root, "commit", "--quiet", "-m", "Remove empty fixture")
+            removed = git_at(root, "rev-parse", "HEAD")
+            for reviewed, merged, archived_change, git_change in (
+                (absent, added, "+[empty file] empty.txt", "[Verified file added; no text excerpt available] empty.txt"),
+                (added, removed, "-[empty file] empty.txt", "[Verified file removed; no text excerpt available] empty.txt"),
+                (absent, removed, None, None),
+            ):
+                thread = dict(thread, reviewed=reviewed, path=path)
+                urls = [blob_url(pull["repo"], revision, path) for revision in (reviewed, merged)]
+                records = [dict(source.file(revision, path), url=url, path=path)
+                           for revision, url in zip((reviewed, merged), urls, strict=True)]
+                for archived in (True, False):
+                    with self.subTest(merged=merged, archived=archived):
+                        bundle = {
+                            "threads": {thread["id"]: {"records": {"reviewed-0": 0, "merged-0": 1} if archived else {}}},
+                            "records": records if archived else [],
+                        }
+                        row, verdict = paired_change(bundle, dict(pull, merge=merged), thread, {"evidence": urls},
+                                                     evidence=None if archived else source)
+                        change = archived_change if archived else git_change
+                        self.assertEqual(verdict, "unchanged" if change is None else "changed")
+                        self.assertEqual(row, None if change is None else
+                                         {"path": path, "change": change, "urls": [thread["url"], *urls]})
+
+    def test_different_cited_paths_are_paired_only_for_a_verified_rename(self):
+        with TemporaryDirectory() as work:
+            root = Path(work)
+            _, pull, thread, source, _ = next(pilot_cases(root))
+            old_path, new_path = "old-runner.py", "new-runner.py"
+            text = "# The runner keeps the documented error and timeout behavior.\n" * 8
+            (root / old_path).write_text(text + "report(None)\n", encoding="utf-8")
+            docs = "usage.md"
+            (root / docs).write_text("Run the command.\n", encoding="utf-8")
+            git_at(root, "add", "--", old_path, docs)
+            git_at(root, "commit", "--quiet", "-m", "Add runner")
+            reviewed = git_at(root, "rev-parse", "HEAD")
+            thread = dict(thread, reviewed=reviewed, path=old_path, body="Move the runner and report rejected values.")
+            git_at(root, "mv", old_path, new_path)
+            git_at(root, "commit", "--quiet", "-m", "Move runner")
+            moved = git_at(root, "rev-parse", "HEAD")
+            (root / new_path).write_text(text + "report(rejected)\n", encoding="utf-8")
+            (root / docs).write_text("Run the command with an input file.\n", encoding="utf-8")
+            git_at(root, "add", "--", new_path, docs)
+            git_at(root, "commit", "--quiet", "-m", "Report rejected values")
+            updated = git_at(root, "rev-parse", "HEAD")
+            bundle = {"threads": {thread["id"]: {"records": {}}}, "records": []}
+            before = blob_url(pull["repo"], reviewed, old_path)
+            for merged, change in ((moved, "-old-runner.py\n+new-runner.py"), (updated, "+report(rejected)")):
+                with self.subTest(merged=merged):
+                    after = blob_url(pull["repo"], merged, new_path)
+                    row, verdict = paired_change(bundle, dict(pull, merge=merged), thread,
+                                                 {"evidence": [before, after]}, evidence=source)
+                    self.assertEqual(verdict, "changed")
+                    self.assertEqual(row["path"], new_path)
+                    self.assertEqual(row["urls"], [thread["url"], before, after])
+                    self.assertIn(change, row["change"])
+            after = blob_url(pull["repo"], updated, new_path)
+            docs_urls = [blob_url(pull["repo"], revision, docs) for revision in (reviewed, updated)]
+            docs_records = [dict(source.file(revision, docs), url=url, path=docs)
+                            for revision, url in zip((reviewed, updated), docs_urls, strict=True)]
+            for archived in (True, False):
+                with self.subTest(archived=archived):
+                    mixed_bundle = {"threads": {thread["id"]: {"records": {"old": 0, "new": 1} if archived else {}}},
+                                    "records": docs_records if archived else []}
+                    row, verdict = paired_change(mixed_bundle, dict(pull, merge=updated), thread,
+                                                 {"evidence": [before, after, *docs_urls]}, evidence=source)
+                    self.assertEqual(verdict, "changed")
+                    self.assertEqual(row["path"], new_path)
+                    self.assertEqual(row["urls"], [thread["url"], before, after])
+                    self.assertIn("+report(rejected)", row["change"])
+            unrelated = blob_url(pull["repo"], updated, "adult.py")
+            self.assertEqual(paired_change(bundle, dict(pull, merge=updated), thread,
+                                           {"evidence": [before, unrelated]}, evidence=source), (None, "unverifiable"))
 
     def test_draft_cites_checked_in_instructions_at_their_original_scope(self):
         with TemporaryDirectory() as work:
