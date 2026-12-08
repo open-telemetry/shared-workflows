@@ -123,7 +123,10 @@ def dispatch_reviews(
             continue
         try:
             patterns = tuple(json.loads(os.environ.get("NON_BLOCKING_CHECK_PATTERNS_JSON", "[]")))
-            snapshot = fetch_routing_snapshot(repo, number, non_blocking_check_patterns=patterns)
+            snapshot = fetch_routing_snapshot(
+                repo, number, non_blocking_check_patterns=patterns,
+                include_draft_comments=any(request != "auto" for request in requests),
+            )
         except Exception as error:
             errors.append(f"PR #{number}: {error}")
             continue
@@ -133,6 +136,9 @@ def dispatch_reviews(
             or snapshot.routing_input_fingerprint != fingerprint
         ):
             print(f"Skipping stale dashboard review intent for PR #{number}", file=sys.stderr)
+            continue
+        if not re.fullmatch(r"[a-f0-9]{40}", snapshot.base_sha):
+            errors.append(f"PR #{number}: cannot dispatch a review without a full base SHA")
             continue
         for request in requests:
             if request == "auto" and snapshot.is_draft:
@@ -159,6 +165,7 @@ def dispatch_reviews(
                     "client_payload": {
                         "pr_url": f"https://github.com/{repo}/pull/{number}",
                         "head": head_sha,
+                        "base": snapshot.base_sha,
                         "request": "auto" if request == "auto" else f"comment-{request}",
                     },
                 }

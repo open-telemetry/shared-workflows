@@ -584,13 +584,15 @@ gh workflow run pull-request-dashboard-review.yml -R open-telemetry/shared-workf
 Direct dispatch works on any open PR, including drafts, in a public
 OpenTelemetry repository with `otelbot` installed. It does not require
 dashboard opt-in or target-repository approver membership. Both manual entry
-points review the current head and do not consume the automatic review.
+points leave the automatic review available.
 
 The review checks for correctness and simplifications in separate passes and
-verifies the findings before posting. It reads guidance from a separate,
-read-only checkout pinned to the target branch commit validated with the PR
-diff. The sandbox has no publishing credentials. `otelbot[bot]` publishes
-findings against the reviewed commit,
+verifies the findings before posting. The dashboard pins the PR head and
+target branch commits when it dispatches a review. **Run workflow** pins both
+when the review job starts. The review compares those commits from their
+merge base and reads guidance from the pinned target checkout. A later push
+does not change the snapshot. The sandbox has no publishing credentials.
+`otelbot[bot]` publishes findings against the pinned head,
 and the dashboard applies the same discussion rules as it does for Copilot
 review findings. A clean review lets normal routing continue, as does a failed
 review or one that has not reported after four hours. The target must be a

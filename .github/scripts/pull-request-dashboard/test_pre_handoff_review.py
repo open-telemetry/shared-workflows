@@ -40,8 +40,8 @@ from pull_request_evaluation import (
     evaluate_pull_request,
 )
 from pull_request_source import normalize_reviews
-from routing_snapshot import RoutingSnapshot
-from state import DASHBOARD_STATE_VERSION, decode_dashboard_state, encode_dashboard_state
+from routing_snapshot import RoutingSnapshot, fetch_routing_snapshot
+from state import DASHBOARD_STATE_VERSION, decode_dashboard_state, encode_dashboard_state, load_dashboard_state_cache
 
 
 NOW = datetime(2026, 8, 16, 12, tzinfo=timezone.utc)
@@ -195,16 +195,30 @@ class PreHandoffEvaluationTest(unittest.IsolatedAsyncioTestCase):
         ))
 
     async def test_draft_command_is_accepted_without_routing_the_pr(self):
-        comment = issue_comment(database_id=32, body="/dashboard review", actor=actor("approver"))
-        pr = pull_request_metadata(is_draft=True, base_branch="release")
-        result = await self.evaluate(pull_request_source(pull_request=pr, issue_comments=(comment,)))
+        pr = {
+            "id": "PR_7", "number": 7, "state": "OPEN", "isDraft": True,
+            "headRefOid": "a" * 40, "baseRefOid": "b" * 40, "baseRefName": "release",
+        }
+        comments = [{"id": 32, "body": "/dashboard review", "user": {"login": "approver", "__typename": "User"}}]
+        with (
+            patch("pull_request_source.gh_pr_view", return_value=pr),
+            patch("pull_request_source.fetch_pr_issue_comments", return_value=comments) as fetch_comments,
+        ):
+            result = await evaluate_pull_request(
+                self.config, PullRequestEvaluationInput(7), FakeClassificationOperation(),
+            )
+            snapshot = fetch_routing_snapshot(self.config.repo, 7, include_draft_comments=True)
+        self.assertEqual(fetch_comments.call_count, 2)
         state = DashboardState()
         update = prepare_dashboard_update(state, {7}, 7).with_evaluated_result(result)
         accepted = accept_dashboard_update(update, state).dashboard_state
         restored = decode_dashboard_state(encode_dashboard_state(accepted))
         self.assertTrue(restored.is_draft(7))
         self.assertIsNone(restored.result_for(7))
-        self.assertEqual(restored.draft_review_intents[7].commands, ("32",))
+        self.assertEqual(restored.draft_review_intents[7], DraftReviewIntent(
+            "a" * 40, snapshot.routing_input_fingerprint, ("32",),
+        ))
+        self.assertEqual(snapshot.base_sha, "b" * 40)
         self.assertFalse(restored.with_result(7, None).draft_review_intents)
 
 
@@ -228,6 +242,7 @@ class DispatchReviewTest(unittest.TestCase):
             state="OPEN", is_draft=False, node_id="PR_7", head_sha=self.facts.head_sha,
             checks=(), review_requests=(), review_threads=(), routing_input_fingerprint="observed",
             copilot_request_fingerprint="", copilot_request_component_digests={},
+            base_sha="b" * 40,
         )
 
     def dispatch(self):
@@ -240,6 +255,7 @@ class DispatchReviewTest(unittest.TestCase):
             self.assertIn(request, ("auto", "comment-14"))
             self.assertIn(f"7:{request.removeprefix('comment-')}", load_review_dispatches(self.directory))
             self.assertEqual(payload["client_payload"]["head"], self.facts.head_sha)
+            self.assertEqual(payload["client_payload"]["base"], "b" * 40)
             self.assertFalse(kwargs["retry"])
             if request == "auto":
                 raise TransientGhError("timed out after sending")
@@ -257,14 +273,27 @@ class DispatchReviewTest(unittest.TestCase):
         self.assertEqual(self.dispatch(), [])
         payload = json.loads(self.post.call_args.kwargs["input_text"])["client_payload"]
         self.assertEqual(payload["request"], "comment-14")
+        self.assertEqual(payload["base"], "b" * 40)
+        self.snapshot.assert_called_once_with(
+            "open-telemetry/example", 7, non_blocking_check_patterns=(), include_draft_comments=True,
+        )
         self.assertEqual(set(load_review_dispatches(self.directory)), {"7:14"})
 
     def test_legacy_accepted_state_discards_old_manual_review_authorization(self):
         data = encode_dashboard_state(self.accepted.return_value)
-        self.accepted.return_value = decode_dashboard_state({**data, "version": DASHBOARD_STATE_VERSION - 1})
+        path = self.directory / "dashboard-routing-state.json"
+        path.write_text(json.dumps({**data, "version": DASHBOARD_STATE_VERSION - 1}), encoding="utf-8")
+        with patch("state.dashboard_state_path", return_value=path):
+            self.accepted.return_value = load_dashboard_state_cache()
         self.assertEqual(self.dispatch(), [])
         self.post.assert_called_once()
         self.assertEqual(json.loads(self.post.call_args.kwargs["input_text"])["client_payload"]["request"], "auto")
+
+    def test_missing_base_does_not_consume_dispatch_attempts(self):
+        self.snapshot.return_value = replace(self.snapshot.return_value, base_sha="")
+        self.assertEqual(self.dispatch(), ["PR #7: cannot dispatch a review without a full base SHA"])
+        self.post.assert_not_called()
+        self.assertEqual(load_review_dispatches(self.directory), {})
 
     def test_stale_snapshot_does_not_consume_attempt_and_rejection_is_terminal(self):
         snapshot = self.snapshot.return_value

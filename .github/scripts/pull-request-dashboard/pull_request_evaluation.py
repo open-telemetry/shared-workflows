@@ -476,6 +476,7 @@ async def evaluate_pull_request(
             config.repo_name,
             number,
             config.non_blocking_check_patterns,
+            include_draft_comments=bool(config.pre_handoff_review_branches),
         )
         pr = pr_source.pull_request
         if pr.state != "OPEN":

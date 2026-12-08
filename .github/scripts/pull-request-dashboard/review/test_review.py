@@ -49,7 +49,7 @@ class ReviewTest(unittest.TestCase):
             with (
                 mock.patch.object(gate, "CONFIG", config),
                 mock.patch.dict(os.environ, {
-                    "GITHUB_OUTPUT": str(output), "PR_HEAD": "a" * 40,
+                    "GITHUB_OUTPUT": str(output), "PR_HEAD": "a" * 40, "PR_BASE": "b" * 40,
                 }),
             ):
                 for event, repo, request, branches, error in (
@@ -75,13 +75,14 @@ class ReviewTest(unittest.TestCase):
                             self.assertEqual(json.loads(values["base_branches"]), branches)
                             self.assertEqual(values["request"], request or "manual")
                             self.assertEqual(values["expected_head"], "a" * 40 if request else "")
+                            self.assertEqual(values["expected_base"], "b" * 40 if request else "")
 
-    def test_manual_run_pins_draft_head_but_rejects_closed_or_private_prs(self):
+    def test_manual_run_pins_both_draft_commits_but_rejects_closed_or_private_prs(self):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory) / "output"
             with mock.patch.dict(os.environ, {
                 "GITHUB_OUTPUT": str(output), "PR_REPO": "open-telemetry/example",
-                "PR_NUMBER": "123", "PR_HEAD": "", "PR_REVIEW_BRANCHES": "null",
+                "PR_NUMBER": "123", "PR_HEAD": "", "PR_BASE": "", "PR_REVIEW_BRANCHES": "null",
             }):
                 for state, private, error in (
                     ("closed", False, "not open"),
@@ -89,39 +90,65 @@ class ReviewTest(unittest.TestCase):
                     ("open", False, None),
                 ):
                     with self.subTest(state=state, private=private), mock.patch.object(gate, "pr_metadata", return_value={
-                        "state": state, "draft": True, "base": {"ref": "release", "repo": {"private": private}},
+                        "state": state, "draft": True,
+                        "base": {"ref": "release", "sha": "c" * 40, "repo": {"private": private}},
                         "head": {"sha": "b" * 40},
                     }):
                         if error:
                             with self.assertRaisesRegex(RuntimeError, error):
-                                gate.pin_head()
+                                gate.pin_snapshot()
                             self.assertFalse(output.exists())
                         else:
-                            gate.pin_head()
-                            self.assertEqual(output.read_text(encoding="utf-8"), f"head_sha={'b' * 40}\n")
+                            gate.pin_snapshot()
+                            self.assertEqual(output.read_text(encoding="utf-8"), f"head_sha={'b' * 40}\nbase_sha={'c' * 40}\n")
+
+    def test_dashboard_dispatch_keeps_pinned_commits_after_a_push(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "output"
+            with (
+                mock.patch.dict(os.environ, {
+                    "GITHUB_OUTPUT": str(output), "PR_REPO": "open-telemetry/example", "PR_NUMBER": "123",
+                    "PR_HEAD": "a" * 40, "PR_BASE": "b" * 40, "PR_REVIEW_BRANCHES": '["main"]',
+                }),
+                mock.patch.object(gate, "pr_metadata", return_value={
+                    "state": "open", "draft": False,
+                    "base": {"ref": "main", "sha": "d" * 40, "repo": {"private": False}},
+                    "head": {"sha": "c" * 40},
+                }),
+            ):
+                gate.pin_snapshot()
+                self.assertEqual(output.read_text(encoding="utf-8"), f"head_sha={'a' * 40}\nbase_sha={'b' * 40}\n")
+                with mock.patch.dict(os.environ, {"PR_BASE": ""}), self.assertRaisesRegex(RuntimeError, "head changed"):
+                    gate.pin_snapshot()
+                with mock.patch.dict(os.environ, {"PR_BASE": "", "PR_HEAD": "c" * 40}):
+                    output.unlink()
+                    gate.pin_snapshot()
+                    self.assertEqual(output.read_text(encoding="utf-8"), f"head_sha={'c' * 40}\nbase_sha={'d' * 40}\n")
 
     def test_prepare_runs_the_three_passes_and_writes_the_checked_result(self):
         metadata = {
             "number": 123, "html_url": "https://github.com/org/repo/pull/123",
-            "base": {"sha": "base", "ref": "release/1.x"}, "head": {"sha": "head"},
+            "base": {"sha": "b" * 40, "ref": "release/1.x"}, "head": {"sha": "a" * 40},
         }
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "review-result.json"
             with (
                 mock.patch.object(runner, "build_bundle", return_value=(metadata, {})) as build,
-                mock.patch.object(runner, "checkout_target_branch") as guidance,
-                mock.patch.object(runner, "checkout_pr") as checkout,
-                mock.patch.object(runner, "closer_look_context", return_value=", including Needs a closer look https://example.test"),
+                mock.patch.object(runner, "checkout_commit") as checkout,
+                mock.patch.object(runner, "closer_look_context", return_value=", including Needs a closer look https://example.test") as hint,
                 mock.patch.object(runner, "model_pass", side_effect=["review", "simplifications", '{"comments":[]}']) as model,
             ):
-                runner.prepare_result("org/repo", 123, path)
+                runner.prepare_result("org/repo", 123, path, head_sha="a" * 40, base_sha="b" * 40)
             first, second, final = [call.args for call in model.call_args_list]
             self.assertEqual([call.kwargs["phase"] for call in model.call_args_list], [
                 "review", "simplification", "verification",
             ])
-            build.assert_called_once_with("org/repo", 123, first[4], expected_head="", base_branches=None)
+            build.assert_called_once_with("org/repo", 123, first[4], head_sha="a" * 40, base_sha="b" * 40, base_branches=None)
+            hint.assert_called_once_with("org/repo", 123, first[4], "a" * 40)
             target = first[3].parent / "target"
-            guidance.assert_called_once_with("org/repo", "release/1.x", metadata["base"]["sha"], target)
+            self.assertEqual(checkout.call_args_list, [
+                mock.call("org/repo", "b" * 40, target), mock.call("org/repo", "a" * 40, first[3]),
+            ])
             for call in model.call_args_list:
                 self.assertEqual(call.kwargs["target"], target)
                 self.assertIn("Follow relevant local links", call.args[2])
@@ -130,14 +157,14 @@ class ReviewTest(unittest.TestCase):
             self.assertTrue(second[2].startswith(f"are there any simplifications worth doing in {metadata['html_url']}?"))
             self.assertIn("review.txt", final[2])
             self.assertIn("simplifications.txt", final[2])
-            checkout.assert_called_once_with("org/repo", 123, "head", first[3])
             self.assertEqual(second[3:], first[3:])
             self.assertEqual(final[3:], first[3:])
             result = json.loads(path.read_text(encoding="utf-8"))
             self.assertEqual(result["repository"], "org/repo")
             self.assertEqual(result["review"], {
-                "body": "No findings.", "comments": [], "commit_id": "head",
+                "body": "No findings.", "comments": [], "commit_id": "a" * 40,
             })
+            self.assertEqual(result["base_sha"], "b" * 40)
 
     def test_verifier_preserves_a_trailing_no_findings_verdict_without_retry(self):
         response = 'I checked both candidate files. None of the candidates is worth posting.\n\n{"comments":[]}'
@@ -537,19 +564,19 @@ class ReviewTest(unittest.TestCase):
         log.assert_any_call("review: tool #1 shell started ./gradlew :api:test --offline")
         log.assert_any_call("review: tool #1 shell has no recorded finish.")
 
-    def test_checkout_rejects_a_moved_pr_head(self):
+    def test_checkout_rejects_a_different_fetched_commit(self):
         response = subprocess.CompletedProcess([], 0, stdout="e" * 40 + "\n")
         with tempfile.TemporaryDirectory() as directory, mock.patch.object(sandbox, "run", return_value=response) as git:
-            with self.assertRaisesRegex(RuntimeError, "Expected refs/pull/123/head"):
-                sandbox.checkout_pr("org/repo", 123, "d" * 40, Path(directory) / "checkout")
+            with self.assertRaisesRegex(RuntimeError, "Expected commit"):
+                sandbox.checkout_commit("org/repo", "d" * 40, Path(directory) / "checkout")
             self.assertEqual(git.call_count, 3)
             self.assertEqual(git.call_args.args[0][-2:], ["rev-parse", "FETCH_HEAD"])
 
-    def test_target_checkout_fetches_the_validated_base_sha_not_the_live_branch(self):
+    def test_checkout_fetches_by_sha_not_by_a_live_ref(self):
         response = subprocess.CompletedProcess([], 0, stdout="e" * 40 + "\n")
         with tempfile.TemporaryDirectory() as directory, mock.patch.object(sandbox, "run", return_value=response) as git:
             target = Path(directory) / "target"
-            sandbox.checkout_target_branch("org/repo", "release/1.x", "e" * 40, target)
+            sandbox.checkout_commit("org/repo", "e" * 40, target)
             self.assertEqual(
                 git.call_args_list[1].args[0][-2:], ["https://github.com/org/repo.git", "e" * 40],
             )
@@ -678,38 +705,41 @@ class ReviewTest(unittest.TestCase):
         diagnostic.assert_any_call("Verification request #1: 8 input, 2 output, 0 cache read, 0 cache write")
         self.assertEqual(diagnostic.call_count, 3)
 
-    def test_only_the_latest_submitted_copilot_review_can_supply_a_hint(self):
+    def test_only_the_latest_submitted_copilot_review_on_the_pinned_head_can_supply_a_hint(self):
         reviews = [[{
             "id": 1, "user": {"login": "copilot-pull-request-reviewer[bot]"}, "submitted_at": "2026-01-01",
-            "body": "Needs a closer look", "html_url": "old",
+            "body": "Needs a closer look", "html_url": "old", "commit_id": "a" * 40,
         }], [{
             "id": 2, "user": {"login": " Copilot "}, "submitted_at": "2026-01-02",
-            "body": "Approval recommended", "html_url": "latest",
+            "body": "Approval recommended", "html_url": "latest", "commit_id": "a" * 40,
         }, {
             "id": 3, "user": {"login": "contributor"}, "submitted_at": "2026-01-03",
-            "body": "Needs a closer look", "html_url": "human",
+            "body": "Needs a closer look", "html_url": "human", "commit_id": "a" * 40,
         }, {
             "id": 4, "user": {"login": "copilot[bot]"}, "submitted_at": None,
-            "body": "Needs a closer look", "html_url": "pending",
+            "body": "Needs a closer look", "html_url": "pending", "commit_id": "a" * 40,
+        }, {
+            "id": 5, "user": {"login": "copilot[bot]"}, "submitted_at": "2026-01-04",
+            "body": "Needs a closer look", "html_url": "after-push", "commit_id": "b" * 40,
         }]]
         with tempfile.TemporaryDirectory() as directory:
             bundle = Path(directory)
             with mock.patch.object(runner, "gh_json", side_effect=[reviews, [[]]]) as api:
-                self.assertEqual(runner.closer_look_context("org/repo", 123, bundle), "")
+                self.assertEqual(runner.closer_look_context("org/repo", 123, bundle, "a" * 40), "")
                 self.assertIn("/reviews/2/comments?", api.call_args.args[0][-1])
             with mock.patch.object(runner, "gh_json", side_effect=[reviews, [[{
                 "body": "Needs a closer look", "html_url": "inline",
             }]]]):
                 self.assertEqual(
-                    runner.closer_look_context("org/repo", 123, bundle),
+                    runner.closer_look_context("org/repo", 123, bundle, "a" * 40),
                     ", including Needs a closer look inline",
                 )
 
     def test_all_copilot_reviewer_logins_are_recognized(self):
         for login in ("Copilot", "copilot[bot]", "copilot-pull-request-reviewer", "copilot-pull-request-reviewer[bot]"):
             with self.subTest(login=login):
-                review = {"user": {"login": login}, "submitted_at": "2026-01-01"}
-                self.assertEqual(runner.latest_copilot_review([[review]]), review)
+                review = {"user": {"login": login}, "submitted_at": "2026-01-01", "commit_id": "a" * 40}
+                self.assertEqual(runner.latest_copilot_review([[review]], "a" * 40), review)
 
     def test_suggestion_limit_counts_green_lines_against_the_committed_blob(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -818,6 +848,22 @@ class ReviewTest(unittest.TestCase):
                     post.publish_result("org/repo", 123, path)
                 api.assert_not_called()
 
+    def test_publisher_rejects_a_result_from_a_different_snapshot(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "result.json"
+            write_json(path, {
+                "repository": "org/repo", "pr": 123, "base_sha": "b" * 40,
+                "review": {"commit_id": "a" * 40, "comments": []},
+            })
+            with mock.patch.object(post, "gh_json") as api:
+                for head, base, error in (
+                    ("c" * 40, "b" * 40, "requested PR head"),
+                    ("a" * 40, "c" * 40, "requested base SHA"),
+                ):
+                    with self.subTest(head=head, base=base), self.assertRaisesRegex(ValueError, error):
+                        post.publish_result("org/repo", 123, path, expected_head=head, expected_base=base)
+                api.assert_not_called()
+
     def test_publisher_does_not_post_without_a_full_commit_sha(self):
         for review in ({"comments": []}, {"commit_id": None, "comments": []}, {"commit_id": "abc123", "comments": []}):
             with self.subTest(review=review), tempfile.TemporaryDirectory() as directory:
@@ -834,12 +880,12 @@ class ReviewTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "result.json"
             write_json(path, {
-                "repository": "org/repo", "pr": 123, "base_sha": "base",
+                "repository": "org/repo", "pr": 123, "base_sha": "b" * 40,
                 "review": {"commit_id": "a" * 40, "comments": [{"path": "example.txt", "line": 2, "body": "A finding"}]},
             })
             with (
                 mock.patch("sys.argv", ["review.py", "org/repo", "123", "post", str(path)]),
-                mock.patch.dict(os.environ, {"PR_REVIEW_REQUEST": "auto", "PR_HEAD": "a" * 40}),
+                mock.patch.dict(os.environ, {"PR_REVIEW_REQUEST": "auto", "PR_HEAD": "a" * 40, "PR_BASE": "b" * 40}),
                 mock.patch.object(post, "gh_json", side_effect=subprocess.CalledProcessError(1, ["gh", "api"])) as api,
                 self.assertRaisesRegex(SystemExit, "Review failed"),
             ):

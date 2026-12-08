@@ -3,11 +3,15 @@
 from __future__ import annotations
 
 import json
+import re
 import shlex
 import subprocess
 import sys
 from pathlib import Path
 from typing import Any
+
+
+COMMIT_SHA = re.compile(r"[0-9a-f]{40}")
 
 
 # Force UTF-8 on parent stdout/stderr so unicode characters in subprocess

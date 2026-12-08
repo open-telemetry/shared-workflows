@@ -242,6 +242,7 @@ def load_state_file(
     current_version: int,
     *,
     compatible_versions: tuple[int, ...] = (),
+    preserve_version: bool = False,
 ) -> dict[str, Any] | None:
     if not path.exists():
         return None
@@ -262,7 +263,8 @@ def load_state_file(
         )
         return None
     data = {k: v for k, v in data.items() if not str(k).startswith("_")}
-    data["version"] = current_version
+    if not preserve_version:
+        data["version"] = current_version
     return data
 
 
@@ -1194,12 +1196,14 @@ def load_dashboard_state_cache() -> DashboardState | None:
     if path.exists():
         state = load_state_file(
             path, DASHBOARD_STATE_VERSION, compatible_versions=(27, 28, 29, 30, 31, 32, 33),
+            preserve_version=True,
         )
     else:
         state = load_state_file(
             path.with_name("dashboard-state.json"),
             DASHBOARD_STATE_VERSION,
             compatible_versions=DASHBOARD_STATE_COMPATIBLE_VERSIONS,
+            preserve_version=True,
         )
     if state is None:
         return None

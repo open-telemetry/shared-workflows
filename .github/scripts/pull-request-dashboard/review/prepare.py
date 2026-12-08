@@ -8,7 +8,7 @@ import re
 from pathlib import Path
 from typing import Any, TypedDict
 
-from common import gh, pr_metadata, progress, run
+from common import COMMIT_SHA, gh, pr_metadata, progress, run
 
 
 HUNK_RE = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@")
@@ -55,15 +55,12 @@ def parse_diff(diff: str) -> DiffScope:
 
 
 def check_review_target(
-    metadata: dict[str, Any], *, expected_head: str = "",
-    base_branches: list[str] | None = None,
+    metadata: dict[str, Any], *, base_branches: list[str] | None = None,
 ) -> None:
     if metadata["state"] != "open":
         raise RuntimeError("The PR is not open")
     if metadata["base"]["repo"]["private"] is not False:
         raise RuntimeError("PR review is only available for public repositories")
-    if expected_head and metadata["head"]["sha"] != expected_head:
-        raise RuntimeError("The PR head changed before the dashboard review started")
     if base_branches is not None and (
         metadata.get("draft") is not False or metadata["base"]["ref"] not in base_branches
     ):
@@ -71,25 +68,22 @@ def check_review_target(
 
 
 def build_bundle(
-    repo: str, pr: int, directory: Path, *, expected_head: str = "",
+    repo: str, pr: int, directory: Path, *, head_sha: str, base_sha: str,
     base_branches: list[str] | None = None,
 ) -> tuple[dict[str, Any], DiffScope]:
+    if not COMMIT_SHA.fullmatch(head_sha) or not COMMIT_SHA.fullmatch(base_sha):
+        raise ValueError("Expected full head and base SHAs for the review snapshot")
     metadata = pr_metadata(repo, pr)
-    check_review_target(metadata, expected_head=expected_head, base_branches=base_branches)
+    check_review_target(metadata, base_branches=base_branches)
     progress(f"Preparing review bundle in {directory}")
     diff = gh(
-        ["api", "-H", "Accept: application/vnd.github.diff", f"repos/{repo}/pulls/{pr}"],
+        ["api", "-H", "Accept: application/vnd.github.diff", f"repos/{repo}/compare/{base_sha}...{head_sha}"],
     ).stdout
-    after = pr_metadata(repo, pr)
-    if (
-        after["head"]["sha"] != metadata["head"]["sha"]
-        or after["base"]["sha"] != metadata["base"]["sha"]
-        or after["base"]["ref"] != metadata["base"]["ref"]
-    ):
-        raise RuntimeError("The PR changed while fetching the dashboard review diff")
-    check_review_target(after, base_branches=base_branches)
     (directory / "pr.diff").write_text(diff, encoding="utf-8", newline="")
-    return metadata, parse_diff(diff)
+    return {
+        **metadata, "head": {**metadata["head"], "sha": head_sha},
+        "base": {**metadata["base"], "sha": base_sha},
+    }, parse_diff(diff)
 
 
 def small_suggestion(

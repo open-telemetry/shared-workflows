@@ -25,6 +25,7 @@ jobs:
       pr_number: ${{ steps.gate.outputs.pr_number }}
       base_branches: ${{ steps.gate.outputs.base_branches }}
       expected_head: ${{ steps.gate.outputs.expected_head }}
+      expected_base: ${{ steps.gate.outputs.expected_base }}
       request: ${{ steps.gate.outputs.request }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -35,6 +36,7 @@ jobs:
         env:
           PR_URL: ${{ inputs.pr_url || github.event.client_payload.pr_url }}
           PR_HEAD: ${{ github.event.client_payload.head }}
+          PR_BASE: ${{ github.event.client_payload.base }}
           PR_REVIEW_REQUEST: ${{ github.event.client_payload.request }}
         run: python .github/scripts/pull-request-dashboard/review/gate.py
 
@@ -49,6 +51,7 @@ jobs:
       copilot-requests: write
     outputs:
       head_sha: ${{ steps.target.outputs.head_sha }}
+      base_sha: ${{ steps.target.outputs.base_sha }}
     env:
       PR_REPO: open-telemetry/${{ needs.gate.outputs.repo_name }}
       PR_NUMBER: ${{ needs.gate.outputs.pr_number }}
@@ -64,13 +67,15 @@ jobs:
           private-key: ${{ secrets.OTELBOT_PRIVATE_KEY }}
           owner: open-telemetry
           repositories: ${{ needs.gate.outputs.repo_name }}
+          permission-contents: read
           permission-pull-requests: read
-      - name: Check PR eligibility and pin its head
+      - name: Check PR eligibility and pin both commits
         id: target
         env:
           GH_TOKEN: ${{ steps.read-token.outputs.token }}
           PR_HEAD: ${{ needs.gate.outputs.expected_head }}
-        run: python .github/scripts/pull-request-dashboard/review/gate.py pin-head
+          PR_BASE: ${{ needs.gate.outputs.expected_base }}
+        run: python .github/scripts/pull-request-dashboard/review/gate.py pin-snapshot
       - name: Install Copilot CLI
         run: |
           npm ci --prefix .github/scripts/pull-request-dashboard/review
@@ -85,6 +90,7 @@ jobs:
           COPILOT_GITHUB_TOKEN: ${{ github.token }}
           AWF_IMAGE_TAG: ${{ steps.firewall.outputs.image-tag }}
           PR_HEAD: ${{ steps.target.outputs.head_sha }}
+          PR_BASE: ${{ steps.target.outputs.base_sha }}
         run: python .github/scripts/pull-request-dashboard/review/review.py "$PR_REPO" "$PR_NUMBER" prepare review-result.json
       - name: Report Copilot token usage
         if: always()
@@ -99,7 +105,9 @@ jobs:
 
   post:
     needs: [gate, review]
-    if: always() && needs.review.outputs.head_sha != '' && github.run_attempt == 1
+    if: >-
+      always() && github.run_attempt == 1 && needs.gate.result == 'success' &&
+      (needs.review.outputs.head_sha != '' || needs.gate.outputs.request == 'auto')
     environment: protected
     runs-on: ubuntu-latest
     permissions:
@@ -109,6 +117,8 @@ jobs:
       PR_NUMBER: ${{ needs.gate.outputs.pr_number }}
       PR_REVIEW_BRANCHES: ${{ needs.gate.outputs.base_branches }}
       PR_REVIEW_REQUEST: ${{ needs.gate.outputs.request }}
+      PR_HEAD: ${{ needs.review.outputs.head_sha || needs.gate.outputs.expected_head }}
+      PR_BASE: ${{ needs.review.outputs.base_sha || needs.gate.outputs.expected_base }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -131,18 +141,15 @@ jobs:
         if: always() && steps.write-token.outcome == 'success'
         env:
           GH_TOKEN: ${{ steps.write-token.outputs.token }}
-          PR_HEAD: ''
-        run: python .github/scripts/pull-request-dashboard/review/gate.py pin-head
+        run: python .github/scripts/pull-request-dashboard/review/gate.py check-target
       - name: Post the result as otelbot
         id: post
         if: needs.review.result == 'success' && steps.target.outcome == 'success'
         env:
           GH_TOKEN: ${{ steps.write-token.outputs.token }}
-          PR_HEAD: ${{ needs.review.outputs.head_sha }}
         run: python .github/scripts/pull-request-dashboard/review/review.py "$PR_REPO" "$PR_NUMBER" post review-result.json
       - name: Report an incomplete review to the dashboard
         if: always() && steps.target.outcome == 'success' && steps.post.outcome != 'success'
         env:
           GH_TOKEN: ${{ steps.write-token.outputs.token }}
-          PR_HEAD: ${{ needs.review.outputs.head_sha }}
         run: python .github/scripts/pull-request-dashboard/review/review.py "$PR_REPO" "$PR_NUMBER" failure review-result.json
