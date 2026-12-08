@@ -20,6 +20,7 @@ from config import collection_config
 from copilot_model import DEFAULT_REASONING_EFFORT, AssessmentSetupError, Copilot
 from github_data import DataError, GitHub, merge_timing, time_remaining, timing_instant
 from incremental_instructions import incremental_files
+from model_usage import ModelUsage
 from outcome_evidence import OutcomeEvidence
 from prepared import Evidence, SUPPORTED_PREPARED_VERSIONS, digest, prepare
 from review_instructions import Snapshot, archived_examples, draft_rules, name_files, render_rules
@@ -612,6 +613,8 @@ def draft_instructions(args, parser):
         parser.error("--editor-reasoning-effort requires --editor-model")
     editor_effort = args.editor_reasoning_effort or DEFAULT_REASONING_EFFORT
     repo = args.repo.lower()
+    usage = ModelUsage()
+    complete = False
     try:
         if not args.archive.is_file():
             raise DataError("Archive does not exist. Run `python scorecard.py load-data` first.")
@@ -629,9 +632,9 @@ def draft_instructions(args, parser):
         with TemporaryDirectory() as work:
             root = Path(work)
             snapshot = Snapshot.fetch(repo, root / "repository.git")
-            with closing(Copilot(args.model, args.reasoning_effort)) as model:
+            with closing(Copilot(args.model, args.reasoning_effort, usage=usage)) as model:
                 if args.editor_model:
-                    with closing(Copilot(args.editor_model, editor_effort)) as editor:
+                    with closing(Copilot(args.editor_model, editor_effort, usage=usage)) as editor:
                         rules, sources = draft_rules(model, snapshot, repo, examples, editor=editor,
                                                      incremental=args.incremental)
                 else:
@@ -655,9 +658,12 @@ def draft_instructions(args, parser):
             "paired_examples": len(examples), "addressed_findings": addressed,
             "removed_files": removed, "draft_files": sorted(files), "rules": evidence,
         }, ensure_ascii=False, indent=2) + "\n")
+        complete = True
     except COMMAND_ERRORS as error:
         log(f"Instruction draft stopped: {error}")
         return 1
+    finally:
+        usage.write_summary(complete=complete)
     print(patch_path)
     return 0
 

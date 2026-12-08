@@ -142,11 +142,13 @@ class IncrementalInstructionTests(unittest.TestCase):
         maximum = (input_size(INCREMENTAL_FINALIZE, single) + 2_000) * 3 // 2
         finalized = []
 
-        def answer(prompt, data):
+        def answer(prompt, data, *, stage):
             self.assertLessEqual(input_size(prompt, data), maximum)
             if prompt == DEDUPLICATE_RULES:
+                self.assertEqual(stage, "deduplication")
                 self.assertEqual(len(data["rules"]), 3)
                 return [["F2", "F1"], ["F3"]]
+            self.assertEqual(stage, "consolidation")
             self.assertEqual(prompt, INCREMENTAL_FINALIZE)
             self.assertEqual(len(data["candidates"]), 1)
             row = data["candidates"][0]
@@ -161,7 +163,8 @@ class IncrementalInstructionTests(unittest.TestCase):
             finalized.append(rule)
             return [rule]
 
-        def edit(prompt, data):
+        def edit(prompt, data, *, stage):
+            self.assertEqual(stage, "editing")
             self.assertLessEqual(input_size(prompt, data), maximum - 14_000)
             self.assertEqual(len(data["draft"]), 1)
             return []
@@ -342,8 +345,10 @@ class IncrementalInstructionTests(unittest.TestCase):
             with archive.db:
                 archive.db.execute("INSERT INTO complete_days VALUES ('open-telemetry/example', '2026-10-04')")
             output = root / "artifacts"
+            summary = root / "summary"
             model = Mock()
             with (patch("scorecard.Snapshot.fetch", return_value=Snapshot(repo / ".git")),
+                  patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": str(summary)}),
                   patch("scorecard.Copilot", return_value=model)):
                 self.assertEqual(scorecard_main([
                     "draft-instructions", "--archive", str(root / "archive.sqlite3"), "--repo",
@@ -351,6 +356,7 @@ class IncrementalInstructionTests(unittest.TestCase):
                     "--incremental", "--output-dir", str(output),
                 ]), 0)
             model.ask.assert_not_called()
+            self.assertIn("No model requests were recorded.", summary.read_text(encoding="utf-8"))
             self.assertEqual((output / "copilot-instructions.patch").read_bytes(), b"")
             evidence = json.loads((output / "copilot-instructions.evidence.json").read_text(encoding="utf-8"))
             self.assertTrue(evidence["collection_complete"])

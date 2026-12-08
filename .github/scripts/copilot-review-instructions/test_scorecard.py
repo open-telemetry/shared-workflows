@@ -3,8 +3,9 @@ import re
 import sys
 import unittest
 from collections import Counter
-from contextlib import closing
-from datetime import date
+from contextlib import closing, redirect_stderr
+from datetime import date, timedelta
+from io import StringIO
 from pathlib import Path
 from subprocess import TimeoutExpired
 from tempfile import TemporaryDirectory
@@ -18,6 +19,7 @@ from assessment import (ASSESSMENT_VERSION, CLASSIFY, CLASSIFY_BATCH, DEDUPLICAT
 from copilot_model import AssessmentError, Copilot, InvalidModelJSON, input_size
 from github_data import BudgetExhausted, DataError, GitHub, RateLimitError, blob_url, run_command
 from git_evidence import CommitUnavailable, GitEvidence, GitUnavailable
+from model_usage import ModelUsage
 from outcome_evidence import OutcomeEvidence, excerpt
 from prepared import PREPARED_VERSION, Evidence, PreparedEvidence, digest, pack_changes, prepare
 from public_data import redact_code_urls
@@ -86,7 +88,7 @@ class FakeModel:
     def __init__(self, result):
         self.result = result
 
-    def ask(self, prompt, evidence):
+    def ask(self, prompt, evidence, *, stage=None):
         return self.result
 
 
@@ -1128,6 +1130,72 @@ class AssessmentTests(unittest.TestCase):
             self.assertEqual(model.requests, 1)
         client.create_session.assert_awaited_once()
 
+    def test_draft_usage_logs_completed_calls_before_response_and_marks_missing_or_interrupted_usage(self):
+        session = Mock(on=Mock(), send_and_wait=AsyncMock(), abort=AsyncMock(), disconnect=AsyncMock())
+        client = Mock(create_session=AsyncMock(return_value=session), stop=AsyncMock())
+        sdk = SimpleNamespace(CopilotClient=Mock(return_value=client), JsonRpcError=RuntimeError)
+        usage = ModelUsage()
+        logs = StringIO()
+        response = SimpleNamespace(data=SimpleNamespace(content='{"result": "private-response"}'))
+
+        def emit(model, status, credits, **metrics):
+            data = dict(model=model, input_tokens=10, output_tokens=2, cache_read_tokens=0, cache_write_tokens=None,
+                        duration=timedelta(milliseconds=250), cost=99, ai_credits_status=SimpleNamespace(value=status),
+                        copilot_usage=SimpleNamespace(total_nano_aiu=credits))
+            session.on.call_args.args[0](SimpleNamespace(
+                type=SimpleNamespace(value="assistant.usage"), data=SimpleNamespace(**(data | metrics))))
+
+        async def discovery(*args, **kwargs):
+            emit("actual-draft-model", "complete", 0, cache_write_tokens=3)
+            emit("actual-draft-model", "unavailable", 0)
+            self.assertIn("model=actual-draft-model Reported AI credits=0,", logs.getvalue())
+            self.assertIn("Reported AI credits=unavailable", logs.getvalue())
+            return response
+
+        async def interrupted(*args, **kwargs):
+            emit("actual-editor-model", "partial", 125_000_000, output_tokens=None)
+            raise TimeoutError
+
+        with (TemporaryDirectory() as directory, redirect_stderr(logs),
+              patch.dict("sys.modules", {"copilot": sdk}),
+              patch.dict(os.environ, {"COPILOT_GITHUB_TOKEN": "private-token",
+                                      "GITHUB_STEP_SUMMARY": str(Path(directory) / "summary")}),
+              closing(Copilot("draft-model", usage=usage)) as draft,
+              closing(Copilot("editor-model", usage=usage)) as editor):
+            session.send_and_wait.side_effect = discovery
+            draft.ask("private-prompt", {"review": "private-evidence"}, stage="discovery")
+            session.send_and_wait.side_effect = interrupted
+            with self.assertRaisesRegex(AssessmentError, "timed out"):
+                editor.ask("private-prompt", {}, stage="editing")
+            session.send_and_wait.side_effect = None
+            session.send_and_wait.return_value = response
+            draft.ask("private-prompt", {}, stage="file naming")
+            usage.write_summary(complete=False)
+            summary = (Path(directory) / "summary").read_text(encoding="utf-8")
+
+        self.assertIn("The draft did not finish.", summary)
+        self.assertIn("| discovery | actual-draft-model | 2 | 0 (partial) | 20 | 4 | 0 | 3 (partial) | 0.5 |", summary)
+        self.assertIn("| editing | actual-editor-model | 1 | 0.125 (partial) | 10 (partial) | unavailable |", summary)
+        self.assertIn("| file naming | draft-model | 0 | unavailable | unavailable |", summary)
+        self.assertIn("| Total |  | 3 | 0.125 (partial) | 30 (partial) | 4 (partial) |", summary)
+        self.assertIn("coverage incomplete (request interrupted)", logs.getvalue())
+        self.assertIn("coverage incomplete (no usage events)", logs.getvalue())
+        self.assertNotIn("private-", logs.getvalue() + summary)
+        session.abort.assert_awaited_once()
+
+    def test_failed_draft_writes_actions_usage_summary(self):
+        with TemporaryDirectory() as directory, redirect_stderr(StringIO()):
+            root = Path(directory)
+            summary = root / "summary"
+            with patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": str(summary)}):
+                self.assertEqual(main([
+                    "draft-instructions", "--archive", str(root / "missing.sqlite3"), "--repo",
+                    "open-telemetry/example", "--window", "2026-10-04", "2026-10-04",
+                    "--output-dir", str(root / "output"),
+                ]), 1)
+            self.assertIn("The draft did not finish.", summary.read_text(encoding="utf-8"))
+            self.assertIn("No model requests were recorded.", summary.read_text(encoding="utf-8"))
+
     def test_judge_preserves_core_evidence_when_dropping_optional_context(self):
         records = {
             "reviewed-0": {"url": "reviewed", "state": "text", "path": "a"},
@@ -1335,7 +1403,7 @@ class InstructionDraftTests(unittest.TestCase):
                         "sources": ["I2"], "audit_example": "An installation guide omits its setup command."}
             retained_candidate = dict(retained, marker=None, impact="maintenance")
 
-            def answer(prompt, data):
+            def answer(prompt, data, *, stage):
                 if prompt != DISCOVER:
                     self.assertIn(AUTHORING_GUIDE, prompt)
                     self.assertEqual(data["ci_context"]["files"], {
@@ -1558,6 +1626,7 @@ class InstructionDraftTests(unittest.TestCase):
             self.assertEqual(ask_rules(model, DISCOVER, {"scopes": ["tools"], "sources": {"D1": {}}}), [valid])
         self.assertIn("tools/*", logs.output[0])
         self.assertIn("tools/*", model.ask.call_args.args[0])
+        self.assertEqual([call.kwargs["stage"] for call in model.ask.call_args_list], ["discovery", "discovery"])
 
     def test_invalid_marker_does_not_discard_candidate(self):
         rule = {"scopes": ["tools"], "rule": "Runners keep diagnostics separate.",
@@ -1695,7 +1764,7 @@ class InstructionDraftTests(unittest.TestCase):
                         change="-runner: internal\n+runner: http", urls=[], pr=number, thread_id=f"T{number}")
                    for number in (42, 65)]
 
-        def answer(prompt, data):
+        def answer(prompt, data, *, stage):
             if prompt == EDIT_DRAFT:
                 return []
             sources = data["sources"]
@@ -1752,7 +1821,7 @@ class InstructionDraftTests(unittest.TestCase):
             git_at(repo, "commit", "--quiet", "-m", "Create scope fixture")
             rule = {"scopes": ["scenarios"], "rule": "External runners use a separate collector.", "sources": ["D1"]}
 
-            def answer(prompt, data):
+            def answer(prompt, data, *, stage):
                 if prompt == EDIT_DRAFT:
                     return []
                 if prompt == DISCOVER:
@@ -1799,7 +1868,7 @@ class InstructionDraftTests(unittest.TestCase):
                    "text": guide[:100], "applyTo": ["workers/**"]},
         }}
 
-        def answer(prompt, payload):
+        def answer(prompt, payload, *, stage):
             self.assertEqual(prompt, EDIT_DRAFT)
             self.assertIn(line, payload["sources"]["D1"]["text"])
             self.assertIn(addition_line, payload["sources"]["I1"]["text"])
@@ -1834,7 +1903,8 @@ class InstructionDraftTests(unittest.TestCase):
         editor.ask.return_value = [{"target": "F1", "replacement": proposed},
                                    {"target": None, "replacement": extra}]
 
-        def judge(prompt, payload):
+        def judge(prompt, payload, *, stage):
+            self.assertEqual(stage, "judging")
             self.assertEqual(prompt, JUDGE_EDITS)
             self.assertIn(AUTHORING_GUIDE, prompt)
             self.assertEqual(payload["ci_context"], data["ci_context"])

@@ -2,6 +2,7 @@ import asyncio
 import json
 import os
 import re
+from contextlib import nullcontext
 from tempfile import TemporaryDirectory
 
 from github_data import BudgetExhausted, DataError, DeadlineExhausted, time_remaining
@@ -35,11 +36,13 @@ def input_size(instructions, data):
 
 
 class Copilot:
-    def __init__(self, model, reasoning_effort=DEFAULT_REASONING_EFFORT, *, deadline=None, max_requests=None):
+    def __init__(self, model, reasoning_effort=DEFAULT_REASONING_EFFORT, *, deadline=None, max_requests=None,
+                 usage=None):
         self.model = model
         self.reasoning_effort = reasoning_effort
         self.deadline = deadline
         self.max_requests = max_requests
+        self.usage = usage
         self.requests = 0
         self._request_timeout = MAX_REASONING_REQUEST_TIMEOUT if reasoning_effort == "max" else REQUEST_TIMEOUT
         self._runner = None
@@ -76,7 +79,7 @@ class Copilot:
             raise AssessmentSetupError(f"Could not initialize Copilot SDK: {error}") from error
         self._runner = asyncio.Runner()
 
-    async def _ask(self, instructions, prompt, timeout):
+    async def _ask(self, instructions, prompt, timeout, on_event):
         session = None
         try:
             async with asyncio.timeout(timeout):
@@ -84,6 +87,8 @@ class Copilot:
                     model=self.model, reasoning_effort=self.reasoning_effort, available_tools=[],
                     system_message={"mode": "replace", "content": instructions.strip()},
                 )
+                if on_event is not None:
+                    session.on(on_event)
                 response = await session.send_and_wait(prompt, timeout=timeout)
         except (TimeoutError, asyncio.CancelledError):
             if session is not None:
@@ -114,7 +119,7 @@ class Copilot:
                 self._directory.cleanup()
                 self._runner = None
 
-    def ask(self, instructions, data):
+    def ask(self, instructions, data, *, stage="unspecified"):
         from shared_data import safe_payload
 
         time_remaining(self.deadline)
@@ -127,8 +132,10 @@ class Copilot:
         self.start()
         timeout = min(self._request_timeout, time_remaining(self.deadline))
         self.requests += 1
+        usage_request = self.usage.request(stage, self.model) if self.usage is not None else nullcontext()
         try:
-            text = self._runner.run(self._ask(instructions, evidence_prompt(data), timeout))
+            with usage_request as on_event:
+                text = self._runner.run(self._ask(instructions, evidence_prompt(data), timeout, on_event))
         except TimeoutError as error:
             if timeout < self._request_timeout:
                 raise DeadlineExhausted("Collection time budget exhausted") from error
