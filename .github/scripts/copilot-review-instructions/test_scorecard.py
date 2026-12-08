@@ -2003,82 +2003,6 @@ class InstructionDraftTests(unittest.TestCase):
 
 
 class ReportTests(unittest.TestCase):
-    def test_offline_report_splits_addressed_human_findings_by_verified_example(self):
-        first, follow_up, outside = "2026-10-15", "2026-10-16", "2026-10-17"
-        repo, other_repo = REPOS[:2]
-        reviewed, merged = "a" * 40, "b" * 40
-        before, after = (blob_url(repo, rev, "runner.py") for rev in (reviewed, merged))
-        pair = {side: {"source": f"{side}-0", "path": "runner.py", "url": url, "excerpt": text}
-                for side, url, text in (("reviewed", before, "hidden"), ("merged", after, "shown"))}
-        with TemporaryDirectory() as work:
-            path, output = (Path(work) / name for name in ("archive.sqlite3", "scorecard.html"))
-            with closing(Archive(path)) as archive:
-                def save(repository, number, day, findings, *, pr_kind="User"):
-                    prefix = f"https://github.com/{repository}/pull/{number}#discussion_r"
-                    pull = {"repo": repository, "number": number, "merged": f"{day}T12:00:00Z",
-                            "merge": merged, "missing_roots": 0, "threads": []}
-                    rows = []
-                    for index, (login, status, fields) in enumerate(findings, 1):
-                        thread = {"id": str(index), "url": prefix + str(index), "body": "Fix the hidden value.",
-                                  "opened": f"{day}T08:00:00Z", "path": "runner.py", "reviewed": reviewed,
-                                  "author": {"login": login, "__typename": "User"}}
-                        pull["threads"].append(dict(thread, **fields))
-                        row = {"id": thread["id"], "kind": "bug", "status": status, "evidence": []}
-                        if status == "addressed":
-                            row["example"] = pair if index == 2 else None
-                            if row["example"]:
-                                row["evidence"] = [before, after]
-                        rows.append(row)
-                    with archive.db:
-                        archive.db.execute("INSERT INTO pulls VALUES (?, ?, ?, ?, ?)",
-                                           (repository, number, day, pull["merged"], encode(pull)))
-                        archive.db.execute("INSERT INTO pull_authors VALUES (?, ?, 'author', ?)",
-                                           (repository, number, pr_kind))
-                        archive.db.execute("INSERT OR IGNORE INTO complete_days VALUES (?, ?)", (repository, day))
-                    bundle = {"version": PREPARED_VERSION, "input": digest(pull)}
-                    archive.put_prepared(repository, number, bundle)
-                    evidence = digest(bundle)
-                    model, effort = "gpt-6.2-sol", "high"
-                    key = judgment_key(model, [RETRIEVAL_VERSION, pull, evidence], effort)
-                    result = {"assessment_version": RETRIEVAL_VERSION, "evidence_digest": evidence,
-                              "model": model, "reasoning_effort": effort, "threads": rows}
-                    archive.put_judgment(repository, number, "published", key, public_assessment(pull, result, key))
-
-                missing = ("human", "addressed", {})
-                save(repo, 1, first, [
-                    ("human", "addressed", {"path": "tools/<parser>.py"}), missing,
-                    ("human", "unaddressed", {}), ("human", "unclear", {}), ("custom", "addressed", {}),
-                    ("human", "addressed", {"body": "@copilot make the fix"}),
-                    ("human", "addressed", {"url": "javascript:alert(1)"}),
-                ])
-                save(repo, 2, follow_up, [missing])
-                save(repo, 3, outside, [missing])
-                save(other_repo, 4, first, [missing])
-                save(repo, 5, first, [missing], pr_kind="Bot")
-            original = path.read_bytes()
-            with (patch("scorecard.GitHub", side_effect=AssertionError("report must stay offline")),
-                  patch.object(Copilot, "ask", side_effect=AssertionError("report must not call a model"))):
-                self.assertEqual(main(["report", "--archive", str(path), "--output", str(output), "--repo", repo,
-                                       "--window", first, first, "--follow-up", follow_up, follow_up,
-                                       "--custom-reviewer", "custom"]), 0)
-            self.assertEqual(path.read_bytes(), original)
-            html = output.read_text(encoding="utf-8")
-        first_url = f"https://github.com/{repo}/pull/1#discussion_r1"
-        follow_up_url = f"https://github.com/{repo}/pull/2#discussion_r1"
-        for section_id, row_label in (("by-repository", "All repositories"), ("by-type", "Bug")):
-            with self.subTest(section=section_id):
-                section = html.split(f'<section aria-labelledby="{section_id}">', 1)[1].split("</section>", 1)[0]
-                self.assertIn("Addressed: verified example", section)
-                self.assertIn("Addressed: no verified example", section)
-                first_row, follow_up_row = re.findall(rf'<th scope="row">{row_label}</th>.*?</tr>', section)
-                self.assertIn('<td>1</td><td class="example-gaps"><details><summary>2</summary>', first_row)
-                self.assertIn('<td>0</td><td class="example-gaps"><details><summary>1</summary>', follow_up_row)
-                self.assertEqual(re.findall(r'href="([^"]+)"', first_row), [first_url])
-                self.assertEqual(re.findall(r'href="([^"]+)"', follow_up_row), [follow_up_url])
-                self.assertIn(f"<small>{first}</small><br>tools/&lt;parser&gt;.py", first_row)
-                self.assertIn('<small class="rate-count">1 / 6</small>', first_row)
-                self.assertNotIn("javascript:", section)
-
     def test_report_excludes_known_bot_prs_but_keeps_unknown_prs_and_bot_reviews(self):
         repo, day = REPOS[0], BASELINE[0].isoformat()
         with TemporaryDirectory() as work:
@@ -2241,7 +2165,7 @@ class ReportTests(unittest.TestCase):
         headline = html.split('<div class="headline">', 1)[1].split("</article>", 1)[0]
         self.assertEqual(re.findall(r'class="rate-value">([^<]+)', headline), ["0.75", "33.3%", "0.25", "0.0%"])
         empty_types = html.rsplit('<th scope="row">Bug</th>', 1)[1].split("</tr>", 1)[0]
-        self.assertEqual(empty_types.count('title="Not measured">&mdash;</td>'), 8)
+        self.assertEqual(empty_types.count('title="Not measured">&mdash;</td>'), 6)
         self.assertNotIn("N/M", html)
         self.assertNotIn("N/A", html)
         self.assertNotIn("All inline review threads", html)

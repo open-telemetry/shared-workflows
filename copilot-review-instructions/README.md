@@ -49,8 +49,6 @@ Both workflows stop if a selected merge day is unconfirmed, required review root
 
 If a current assessment finds that an eligible human review finding was addressed but cannot verify a before-and-after example, both workflows skip that finding and continue with the verified examples. The Actions warning links to the archived review thread so you can inspect the skipped finding.
 
-The offline HTML review scorecard splits assessed, addressed human findings into two counts in the repository and finding-type tables: with and without a verified example. Both count as addressed because the assessment found the issue gone at merge. A verified example also needs exact before-and-after excerpts that show the change. Expand a nonzero count without a verified example to see the review threads, merge dates, and files.
-
 ### Reassess a staged snapshot
 
 From `.github/scripts/copilot-review-instructions`, load a separate local copy and reassess an inclusive UTC merge-date window. Use the collector's Copilot SDK requirements and a token with Copilot access.

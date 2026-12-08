@@ -1,6 +1,5 @@
 import argparse
 import json
-import re
 import sqlite3
 import sys
 from collections import Counter
@@ -19,13 +18,11 @@ from assessment import (ASSESSMENT_VERSION, EXAMPLE_ASSESSMENT_VERSIONS, KINDS, 
                         RETRIEVAL_VERSION, assess, needs_classification_batches)
 from config import collection_config
 from copilot_model import DEFAULT_REASONING_EFFORT, AssessmentSetupError, Copilot
-from github_data import DataError, GitHub, instant, merge_timing, time_remaining, timing_instant
+from github_data import DataError, GitHub, merge_timing, time_remaining, timing_instant
 from incremental_instructions import incremental_files
 from model_trace import ModelTrace
 from outcome_evidence import OutcomeEvidence
 from prepared import Evidence, SUPPORTED_PREPARED_VERSIONS, digest, prepare
-from public_data import safe_payload
-from review_examples import example_body
 from review_instructions import Snapshot, archived_examples, draft_rules, name_files, render_rules
 from shared_data import SNAPSHOT_REF, SharedData, check_record, judgment_key, public_assessment
 
@@ -71,27 +68,6 @@ class Rate:
         return self.numerator / self.denominator
 
 
-@dataclass(frozen=True)
-class UnverifiedExample:
-    kind: str
-    pr: str
-    merged_day: str
-    path: str
-    url: str | None
-
-    @classmethod
-    def from_thread(cls, kind, pull, thread):
-        repo, number = pull["repo"], pull["number"]
-        prefix = f"https://github.com/{repo}/pull/{number}#"
-        url = thread.get("url")
-        if not isinstance(url, str) or not re.fullmatch(re.escape(prefix) + r"discussion_r[0-9]+", url):
-            url = None
-        path = thread.get("path")
-        merged_day = instant(pull["merged"]).astimezone(timezone.utc).date().isoformat()
-        return cls(kind, f"{repo}#{number}", merged_day,
-                   path if isinstance(path, str) and path and safe_payload(path) else "Path unavailable", url)
-
-
 @dataclass
 class Stats:
     prs: int = 0
@@ -102,8 +78,6 @@ class Stats:
     findings: Counter = field(default_factory=Counter)
     excluded_bot_prs: int = 0
     merge_seconds: list[float] = field(default_factory=list)
-    unverified_examples: list[UnverifiedExample] = field(default_factory=list)
-    verified_examples: Counter = field(default_factory=Counter)
 
     def collect(self, pull, rows, custom, other_bots):
         self.prs += 1
@@ -118,12 +92,6 @@ class Stats:
                 continue
             if row["kind"]:
                 self.findings[group, row["kind"], row["status"]] += 1
-                if (group == "human" and row["status"] == "addressed"
-                        and "example" in row and example_body(thread)):
-                    if row["example"] is None:
-                        self.unverified_examples.append(UnverifiedExample.from_thread(row["kind"], pull, thread))
-                    else:
-                        self.verified_examples[row["kind"]] += 1
 
     def __add__(self, other):
         return Stats(
@@ -133,8 +101,6 @@ class Stats:
             self.findings + other.findings,
             self.excluded_bot_prs + other.excluded_bot_prs,
             self.merge_seconds + other.merge_seconds,
-            self.unverified_examples + other.unverified_examples,
-            self.verified_examples + other.verified_examples,
         )
 
     @property
@@ -187,18 +153,6 @@ def cell(value):
         return f'<td class="missing" aria-label="{reason}" title="{reason}">&mdash;</td>'
     if isinstance(value, Rate):
         return f"<td>{rate_content(value)}</td>"
-    if isinstance(value, list):
-        if not value:
-            return "<td>0</td>"
-        items = []
-        for example in value:
-            thread = escape(example.pr)
-            if example.url:
-                thread = f'<a href="{escape(example.url)}">{thread}</a>'
-            items.append(f"<li>{thread} <small>{escape(example.merged_day)}</small>"
-                         f"<br>{escape(example.path)}</li>")
-        return (f'<td class="example-gaps"><details><summary>{len(value):,}</summary>'
-                f'<ul>{"".join(items)}</ul></details></td>')
     text = f"{value:,}" if isinstance(value, int) else value
     return f"<td>{escape(text)}</td>"
 
@@ -220,12 +174,11 @@ def headers(labels):
 
 
 def findings_header(lead):
-    rates = ["Findings per merged PR", "% unaddressed", "% unclear"]
     return (
         "<tr>" + "".join(f'<th scope="col" rowspan="2">{escape(label)}</th>' for label in lead)
         + '<th scope="colgroup" colspan="3" class="automated">Automated findings</th>'
-        + '<th scope="colgroup" colspan="5">Human findings</th></tr><tr>'
-        + headers(rates * 2 + ["Addressed: verified example", "Addressed: no verified example"]) + "</tr>"
+        + '<th scope="colgroup" colspan="3">Human findings</th></tr><tr>'
+        + headers(["Findings per merged PR", "% unaddressed", "% unclear"] * 2) + "</tr>"
     )
 
 
@@ -237,16 +190,9 @@ def finding_rates(stats, kind=None):
     ]
 
 
-def example_counts(stats, available, kind=None):
-    if not available or stats.pr_count is None:
-        return [None, None]
-    verified = sum(stats.verified_examples.values()) if kind is None else stats.verified_examples[kind]
-    return [verified, [example for example in stats.unverified_examples if kind in (None, example.kind)]]
-
-
-def main_table(label, repos, total, examples_available):
+def main_table(label, repos, total):
     def values(stats):
-        return [stats.pr_count, *finding_rates(stats), *example_counts(stats, examples_available)]
+        return [stats.pr_count, *finding_rates(stats)]
 
     def note(stats):
         parts = []
@@ -263,9 +209,8 @@ def main_table(label, repos, total, examples_available):
     return table(label, head, body + row("All repositories", values(total), "total", note(total)))
 
 
-def types_table(label, total, examples_available):
-    body = "".join(row(kind.capitalize(), [*finding_rates(total, kind),
-                                          *example_counts(total, examples_available, kind)]) for kind in KINDS)
+def types_table(label, total):
+    body = "".join(row(kind.capitalize(), finding_rates(total, kind)) for kind in KINDS)
     return table(label, findings_header(["Finding type"]), body)
 
 
@@ -350,7 +295,6 @@ def findings_summary(window, total):
 
 def render(cohorts, custom, model, version=ASSESSMENT_VERSION, reasoning_effort=DEFAULT_REASONING_EFFORT):
     overview, main, types, timings = [], [], [], []
-    examples_available = version in EXAMPLE_ASSESSMENT_VERSIONS
     for window in cohorts:
         stats = window.total
         counted = sum(stats.threads.values())
@@ -375,8 +319,8 @@ def render(cohorts, custom, model, version=ASSESSMENT_VERSION, reasoning_effort=
                         f'<p class="dates">{window.dates[0]} to {window.dates[1]} UTC</p>'
                         f"{coverage_note}{headline_scope}{headline(findings)}{timing_headline(stats)}"
                         f"<p>{escape(note)}</p></article>")
-        main.append(main_table(window.label, window.repos, stats, examples_available))
-        types.append(types_table(types_caption, findings, examples_available))
+        main.append(main_table(window.label, window.repos, stats))
+        types.append(types_table(types_caption, findings))
         timings.append(timing_rows(window.label, window.repos, stats))
     custom_reviewers = f" Configured: {', '.join(sorted(custom))}." if custom else ""
     legacy = version == digest("compact-sdk-v1") or version == (
