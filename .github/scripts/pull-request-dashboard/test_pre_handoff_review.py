@@ -159,19 +159,24 @@ class PreHandoffEvaluationTest(unittest.IsolatedAsyncioTestCase):
         self.assertIn(7, restored.reviewer_handoffs)
         comments = tuple(issue_comment(database_id=number, body="/dashboard review", actor=actor(login))
                          for number, login in ((30, "approver"), (31, "AUTHOR"), (32, "approver"), (33, "outsider")))
-        result = await self.evaluate(
-            pull_request_source(issue_comments=comments),
-            PullRequestEvaluationInput(
-                7, already_handed_to_reviewers=7 in restored.reviewer_handoffs,
-                dispatched_review_commands=frozenset({"30"}),
-            ),
-            config=replace(self.config, approver_logins=frozenset({"author", "approver"})),
+        source = pull_request_source(issue_comments=comments)
+        evaluation_input = PullRequestEvaluationInput(
+            7, already_handed_to_reviewers=7 in restored.reviewer_handoffs,
+            dispatched_review_commands=frozenset({"30"}),
         )
+        result = await self.evaluate(source, evaluation_input)
         self.assertEqual(result.route, DashboardRoute.APPROVER)
         self.assertFalse(result.facts.pre_handoff_review_pending)
         self.assertEqual(result.facts.manual_review_commands, ("32",))
         self.assertEqual([reply.comment_id for reply in result.facts.dashboard_command_replies], [31, 33])
-        self.assertIn("other than the PR author", render_command_reply(result.facts.dashboard_command_replies[0]))
+        self.assertIn("Only a member of an approving team can use", render_command_reply(result.facts.dashboard_command_replies[0]))
+
+        own_pr = await self.evaluate(
+            source, evaluation_input,
+            config=replace(self.config, approver_logins=frozenset({"author", "approver"})),
+        )
+        self.assertEqual(own_pr.facts.manual_review_commands, ("31", "32"))
+        self.assertEqual([reply.comment_id for reply in own_pr.facts.dashboard_command_replies], [33])
 
     async def test_review_commands_use_repo_opt_in_not_target_branch(self):
         comment = issue_comment(database_id=32, body="/dashboard review", actor=actor("approver"))

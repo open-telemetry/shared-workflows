@@ -1085,7 +1085,7 @@ def decode_dashboard_state(value: Mapping[str, Any]) -> DashboardState:
                 raw_result,
                 pr_number_hint=pr_number,
             )
-            # Only current-version manual intents are known to exclude the PR author.
+            # Only current-version manual intents are known to require approver membership.
             if value.get("version") != DASHBOARD_STATE_VERSION and result.facts.manual_review_commands:
                 result = replace(result, facts=result.facts.with_changes(manual_review_commands=()))
             results.append(result)

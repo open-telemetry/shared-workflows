@@ -480,11 +480,10 @@ async def evaluate_pull_request(
         pr = pr_source.pull_request
         if pr.state != "OPEN":
             return None
-        author = effective_author(pr, pr_source.commits)
         manual_review_commands = (
             tuple(
                 command for command in authorized_review_commands(
-                    pr_source.issue_comments, author, config.approver_logins,
+                    pr_source.issue_comments, config.approver_logins,
                 )
                 if command not in source.dispatched_review_commands
             )
@@ -500,6 +499,7 @@ async def evaluate_pull_request(
                     pr.head_sha, build_routing_snapshot(pr_source).routing_input_fingerprint, manual_review_commands,
                 ) if manual_review_commands else None,
             )
+        author = effective_author(pr, pr_source.commits)
         activity = build_activity_timeline(
             ActivityInput(pr_source, author, config.approver_logins)
         )

@@ -33,14 +33,14 @@ AUTO_REVIEW_MARKER = "<!-- pull-request-dashboard-review:auto -->"
 
 
 def authorized_review_commands(
-    comments: tuple[IssueComment, ...], author: str, approvers: frozenset[str]
+    comments: tuple[IssueComment, ...], approvers: frozenset[str]
 ) -> tuple[str, ...]:
     return tuple(
         str(comment.database_id)
         for comment in comments
         if comment.database_id > 0
         and parse_dashboard_command(comment) == REVIEW_SUBCOMMAND
-        and can_request_dashboard_review(comment, author, approvers)
+        and can_request_dashboard_review(comment, approvers)
     )
 
 

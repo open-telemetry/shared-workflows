@@ -569,8 +569,9 @@ refreshing normally.
 
 In an opted-in repository, a member of `approver_teams` can post
 `/dashboard review` in a top-level comment on any open PR, including drafts
-and PRs targeting other branches. The author cannot use the command on their
-own PR, even if they are an approver. Post a new command to run it again.
+and PRs targeting other branches. Approvers can use the command on their own
+PRs; authorship alone does not grant permission. Post a new command to run it
+again.
 
 Anyone with permission to dispatch workflows in `shared-workflows` can run
 **Pull request dashboard review** from `main` and supply the PR URL:
