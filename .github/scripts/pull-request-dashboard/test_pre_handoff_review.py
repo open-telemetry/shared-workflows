@@ -8,6 +8,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+from author_nudge import plan_nudge
 from classification_policy import (
     ActionDecision,
     ClassificationSuccess,
@@ -120,6 +121,25 @@ class PreHandoffEvaluationTest(unittest.IsolatedAsyncioTestCase):
                 )
                 self.assertEqual(result.route, DashboardRoute.APPROVER)
                 self.assertFalse(result.facts.pre_handoff_review_pending)
+
+    async def test_review_wait_keeps_the_author_reminder_clock(self):
+        prior = stored_dashboard_result(7, facts=DashboardFacts(author_nudge_episode_id="old-episode"))
+        waiting = await self.evaluate(
+            pull_request_source(), PullRequestEvaluationInput(7, previous_result=prior),
+        )
+        held = stored_dashboard_result(7, waiting.route, facts=waiting.facts)
+        self.assertTrue(held.facts.pre_handoff_review_pending)
+        self.assertEqual(held.facts.author_nudge_episode_id, "old-episode")
+
+        with patch.dict("os.environ", {"AUTHOR_REMINDER_AFTER_BUSINESS_DAYS": "5"}):
+            for nudged_at, due in (("", True), ("2026-08-10T12:00:00+00:00", False)):
+                with self.subTest(nudged_at=nudged_at):
+                    reminder = {
+                        "episode_id": "old-episode",
+                        "waiting_since": "2026-08-03T12:00:00+00:00",
+                        "nudged_at": nudged_at,
+                    }
+                    self.assertEqual(plan_nudge(held, reminder, NOW), (due, reminder))
 
     async def test_old_handoffs_stay_skipped_but_manual_commands_can_repeat(self):
         reviewer_result = stored_dashboard_result(7, DashboardRoute.APPROVER)

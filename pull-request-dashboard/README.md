@@ -624,14 +624,14 @@ dashboard-managed status comment containing the current blockers, says that
 answering the open items resumes normal approval-based routing, and advertises
 `/dashboard route:reviewers` as a break-glass handoff for any other reason,
 including the dashboard routing the pull request wrongly. The same reminder clock
-applies while the author route is held on required checks, Copilot review, or
-merge conflicts.
+applies while the author route is held on required checks, Copilot review, the
+one-time dashboard review, or merge conflicts.
 
 When the dashboard routes the pull request to approvers or maintainers, it
 appends an italic note saying that the pull request is no longer waiting on the
 author, then marks the comment **Outdated** so GitHub collapses it. The original
-reminder remains available when the comment is expanded. If a temporary gate
-hold, episode reset, or removal from the dashboard ends the author-waiting
+reminder remains available when the comment is expanded. If an episode reset
+or removal from the dashboard ends the author-waiting
 episode, the appended note says only that the reminder no longer reflects the
 current dashboard state. Both notes link to the live status without naming the
 next route, which may change again. Leaving *Waiting on authors* also resets the
