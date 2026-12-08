@@ -356,7 +356,7 @@ class SharedData:
         self.archive.db.execute("INSERT OR REPLACE INTO prepared_evidence VALUES (?, ?, ?, ?, ?)",
                                 (repo, number, bundle["version"], bundle["input"], encode(bundle)))
 
-    def local_records(self, include_assessments, repositories):
+    def local_records(self, include_assessments, repositories, *, on_invalid_examples=None):
         for repo in repositories:
             complete = self.archive.db.execute("SELECT day FROM complete_days WHERE repo = ? ORDER BY day",
                                               (repo,))
@@ -423,7 +423,14 @@ class SharedData:
                         assessment = (self.archive.get_judgment(repo, number, "published", key)
                                       or self.archive.get_judgment(repo, number, "complete", key))
                         assessment = public_assessment(pull, assessment, key)
-                        examples = validate_examples(pull, assessment, decode(payload))
+                        value = decode(payload)
+                        try:
+                            examples = validate_examples(pull, assessment, value)
+                        except DataError as error:
+                            if on_invalid_examples is None:
+                                raise
+                            on_invalid_examples(repo, number, error)
+                            continue
                         path = name.removesuffix(".json") + f".examples.v{EXAMPLE_VERSION}.{key}.json"
                         yield path, self.text_record(examples), examples
 
@@ -456,7 +463,7 @@ class SharedData:
             record = public_assessment(pull, result, key, bundle=evidence, lookup=lookup)
             yield path, self.text_record(record), record
 
-    def prepare_commit(self, ref, *, include_assessments=False, on_rejected_repository=None):
+    def prepare_commit(self, ref, *, include_assessments=False, on_rejected_repository=None, on_invalid_examples=None):
         if self.tip is None:
             raise DataError("Load the current data branch before publishing")
         identity = self.git("var", "GIT_COMMITTER_IDENT")
@@ -488,7 +495,7 @@ class SharedData:
         append_records([(MANIFEST, self.text_record(FORMAT), None)])
         for repo in sorted(self.repositories):
             try:
-                append_records(self.local_records(include_assessments, [repo]))
+                append_records(self.local_records(include_assessments, [repo], on_invalid_examples=on_invalid_examples))
             except RecordRejected as error:
                 if not self.snapshot or on_rejected_repository is None:
                     raise

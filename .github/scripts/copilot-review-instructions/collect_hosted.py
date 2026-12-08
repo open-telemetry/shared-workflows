@@ -273,13 +273,22 @@ def export_snapshot(args):
             examples, details["fix_examples_after_assessment"],
         ))
         details["repository_snapshot_rejections"] = []
+        details["invalid_example_sidecars"] = []
 
         def reject_repository(repo, error):
             log(f"Keeping the previous snapshot for {repo}: {error}")
             details["repository_snapshot_rejections"].append(repo)
             details["failures"] += 1
 
-        shared.prepare_commit(STAGING_REF, include_assessments=True, on_rejected_repository=reject_repository)
+        def reject_examples(repo, number, error):
+            log(f"Skipping invalid fix examples for {repo}#{number}: {error}")
+            url = f"https://github.com/{repo}/pull/{number}"
+            if url not in details["invalid_example_sidecars"]:
+                details["invalid_example_sidecars"].append(url)
+                details["failures"] += 1
+
+        shared.prepare_commit(STAGING_REF, include_assessments=True, on_rejected_repository=reject_repository,
+                              on_invalid_examples=reject_examples)
         tree = git("rev-parse", f"{STAGING_REF}^{{tree}}").strip()
         if expected and tree == git("rev-parse", f"{expected}^{{tree}}").strip():
             print(json.dumps({**details, "updated": False}))

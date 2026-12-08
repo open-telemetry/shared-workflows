@@ -96,29 +96,28 @@ def saved_examples(archive, pull, assessment):
     return validate_examples(pull, assessment, value) if value is not None else None
 
 
-def fix_survives(source, reviewed, merged, old, new, patches):
-    from review_instructions import patch_hunks
-
-    left, right = (source.git.file(revision, path)
-                   for revision, path in ((reviewed, old), (merged, new)))
-    if left is None or right is None or b"\0" in left or b"\0" in right:
+def fix_survives(source, reviewed, merged, old, new, fix):
+    parent = source.git.parent(fix)
+    if parent is None:
         return False
-    try:
-        before, after = (Counter(content.decode("utf-8").splitlines()) for content in (left, right))
-    except UnicodeDecodeError:
-        logging.warning("Cannot verify cited patch survival across a rename with non-UTF-8 text: %s -> %s", old, new)
+    endpoints = ((reviewed, old), (merged, new))
+    entries = [source.git.tree_entry(revision, path)
+               for revision, path in (*endpoints, (parent, old), (fix, old))]
+    if any(entry is None or entry[0] not in {"100644", "100755"} or entry[1] != "blob" for entry in entries):
         return False
-    for patch in patches:
-        changes = Counter()
-        for hunk in patch_hunks(patch):
-            for line in hunk.splitlines():
-                if line.startswith(("+", "-")):
-                    changes[line[1:]] += 1 if line[0] == "+" else -1
-        changes = {line: count for line, count in changes.items() if count}
-        if changes and all((after[line] - before[line]) * (1 if count > 0 else -1) >= abs(count)
-                           for line, count in changes.items()):
-            return True
-    return False
+    reviewed_blob, merged_blob, before, after = (entry[2] for entry in entries)
+    if before == after or (reviewed_blob, merged_blob) != (before, after):
+        return False
+    for revision, path in endpoints:
+        content = source.git.file(revision, path)
+        if content is None or b"\0" in content:
+            return False
+        try:
+            content.decode("utf-8")
+        except UnicodeDecodeError:
+            logging.warning("Cannot verify cited fix across a rename with non-UTF-8 text: %s -> %s", old, new)
+            return False
+    return True
 
 
 def example_proof(bundle, pull, thread, example, source):
@@ -158,23 +157,32 @@ def build_example(bundle, pull, thread, decision, source):
     if example is None and status == "unverifiable":
         before = cited_paths(pull["repo"], thread["reviewed"], decision["evidence"])
         cited_fixes = {}
+        commit_prefix = f"https://github.com/{pull['repo']}/commit/"
         for index in bundle["threads"][thread["id"]]["records"].values():
             record = bundle["records"][index]
-            if (record["url"] in decision["evidence"]
-                    and record["url"].startswith(f"https://github.com/{pull['repo']}/commit/")):
+            url = record["url"]
+            if url not in decision["evidence"] or not url.startswith(commit_prefix):
+                continue
+            if fix := object_id(url[len(commit_prefix):]):
                 for patch in record.get("patches", ()):
                     if patch.get("patch"):
-                        cited_fixes.setdefault(patch["path"], []).append(patch["patch"])
+                        cited_fixes.setdefault(patch["path"], []).append(fix)
         if before.keys() & cited_fixes:
-            # Compare the reviewed tree with merge, not with the intermediate fix commit.
             renames = source.git.renames(thread["reviewed"], pull["merge"], ())
             for old, new, _ in renames:
-                if old not in before or old not in cited_fixes:
+                if old not in before:
                     continue
-                if not fix_survives(source, thread["reviewed"], pull["merge"], old, new, cited_fixes[old]):
-                    continue
-                links = [before[old], blob_url(pull["repo"], pull["merge"], new)]
-                example, status = paired_change(bundle, pull, thread, {"evidence": links}, evidence=source, strict=True)
+                for fix in cited_fixes.get(old, ()):
+                    try:
+                        survives = fix_survives(source, thread["reviewed"], pull["merge"], old, new, fix)
+                    except CommitUnavailable as error:
+                        logging.warning("Cited rename evidence unavailable for %s: %s", thread["url"], error)
+                        continue
+                    if survives:
+                        links = [before[old], blob_url(pull["repo"], pull["merge"], new)]
+                        example, status = paired_change(bundle, pull, thread, {"evidence": links},
+                                                        evidence=source, strict=True)
+                        break
                 if example is not None:
                     break
     if example is None:

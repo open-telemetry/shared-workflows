@@ -11,8 +11,9 @@ from unittest.mock import Mock, patch
 
 from archive import Archive, encode
 from assessment import RETRIEVAL_VERSION
-from collect_hosted import export_snapshot
-from fix_examples import backfill, build_example, capture_examples, fix_survives, saved_examples, validate_examples
+from collect_hosted import STAGING_REF, export_snapshot
+from fix_examples import (EXAMPLE_VERSION, backfill, build_example, capture_examples, fix_survives, saved_examples,
+                          validate_examples)
 from github_data import DataError, DeadlineExhausted, blob_url
 from git_evidence import CommitUnavailable, GitEvidence, GitUnavailable
 from prepared import PREPARED_VERSION, Evidence, digest
@@ -202,41 +203,56 @@ class FixExampleTests(unittest.TestCase):
             path = args.work / "archive.sqlite3"
             checkout, remote = shared_remote(root)
             with closing(Archive(path)) as archive:
-                fixture(archive)
+                first, first_assessment, bundle = fixture(archive)
                 second, assessment, _ = fixture(archive, number=2)
+                _, outside_assessment, _ = fixture(archive, number=3)
+                capture_examples(archive, first, first_assessment, bundle, root / "git")
                 shared = SharedData(archive, [REPO], remote=str(remote), cwd=checkout, snapshot=True,
                                     retrieval_git_root=root / "git")
                 shared.load()
                 shared.publish(include_assessments=True)
                 expected = shared.tip
 
+            invalid = {"version": 0}
+
             def open_snapshot(archive, expected, git_root):
                 shared = SharedData(archive, [REPO], remote=str(remote), cwd=checkout, snapshot=True,
                                     retrieval_git_root=git_root)
                 shared.load(expected)
+                with archive.db:
+                    archive.db.execute("""
+                        UPDATE judgments SET payload = ?
+                        WHERE repo = ? AND number = 1 AND stage = 'examples' AND fingerprint = ?
+                    """, (encode(invalid), REPO, first_assessment["input_digest"]))
+                archive.put_judgment(REPO, 3, "examples", outside_assessment["input_digest"], invalid)
                 return shared
-
-            def capture(archive, pull, *args, **kwargs):
-                if pull["number"] == 1:
-                    raise DataError("Cannot capture this PR")
-                return capture_examples(archive, pull, *args, **kwargs)
 
             output = StringIO()
             with (patch("collect_hosted.REPOS", (REPO,)), patch("collect_hosted.remote_tip", return_value=expected),
                   patch("collect_hosted.open_snapshot", side_effect=open_snapshot),
                   patch("collect_hosted.collect_batch", return_value={"failures": 0}),
                   patch("collect_hosted.git", side_effect=lambda *args: git_at(checkout, *args)),
-                  patch("fix_examples.capture_examples", side_effect=capture),
+                  patch("collect_hosted.eligible_pulls", return_value=[first, second]),
                   redirect_stdout(output), self.assertLogs(level="WARNING")):
                 self.assertEqual(export_snapshot(args), 1)
             report = json.loads(output.getvalue())
             self.assertTrue(report["updated"])
-            self.assertGreater(report["failures"], 0)
+            self.assertEqual(report["invalid_example_sidecars"], [f"https://github.com/{REPO}/pull/{n}" for n in (1, 3)])
+            self.assertEqual(report["fix_example_backfill"]["counts"]["failed_prs"], 1)
             self.assertTrue((args.artifact / "data.bundle").is_file())
             self.assertTrue((args.artifact / "snapshot.json").is_file())
             with closing(Archive(path, readonly=True)) as archive:
                 self.assertIn((REPO, "1"), archive.collection_retries("examples"))
-                self.assertEqual(saved_examples(archive, second, assessment)["threads"][0]["status"], "changed")
+                self.assertEqual(archive.get_judgment(REPO, 1, "examples", first_assessment["input_digest"]), invalid)
+                self.assertEqual(archive.get_judgment(REPO, 3, "examples", outside_assessment["input_digest"]), invalid)
+            first_path = (f"{REPO}/{DAY:%Y-%m}/1.examples.v{EXAMPLE_VERSION}."
+                          f"{first_assessment['input_digest']}.json")
+            self.assertEqual(git_at(checkout, "rev-parse", f"{STAGING_REF}:{first_path}"),
+                             git_at(checkout, "rev-parse", f"{expected}:{first_path}"))
+            sidecars = git_at(checkout, "ls-tree", "-r", "--name-only", STAGING_REF).splitlines()
+            self.assertIn(f"{REPO}/{DAY:%Y-%m}/2.examples.v{EXAMPLE_VERSION}.{assessment['input_digest']}.json", sidecars)
+            self.assertNotIn(f"{REPO}/{DAY:%Y-%m}/3.examples.v{EXAMPLE_VERSION}."
+                             f"{outside_assessment['input_digest']}.json", sidecars)
 
     def test_missing_commits_are_cached_but_transport_failures_are_retried(self):
         for message, status in (("not our ref", "unverifiable"), ("transport failed", "missing")):
@@ -379,8 +395,7 @@ class FixExampleTests(unittest.TestCase):
             git_at(checkout, "commit", "--quiet", "-m", "Rename Latin-1 fixture")
             renamed = git_at(checkout, "rev-parse", "HEAD")
             with self.assertLogs(level="WARNING"):
-                self.assertFalse(fix_survives(source, reviewed, renamed, "code.py", "renamed.py",
-                                              ["@@ -2 +2 @@\n-mode = 0\n+mode = 1\n"]))
+                self.assertFalse(fix_survives(source, reviewed, renamed, "code.py", "renamed.py", merged))
 
     def test_saved_failure_is_distinct_from_missing_and_only_explicitly_retried(self):
         with TemporaryDirectory() as work, closing(Archive(Path(work) / "archive.sqlite3")) as archive:
@@ -415,8 +430,11 @@ class FixExampleTests(unittest.TestCase):
             checkout, _ = shared_remote(root)
             old, new = "elasticsearch-api-client.yaml", "elasticsearch-native.yaml"
             prefix = "scenarios:\n  search:\n    spans:\n      attributes:\n"
-            before = prefix + "        http.response.status_code: 200\n" + "        db.operation.name: search\n" * 20
-            after = before.replace("        http.response.status_code: 200\n", "")
+            assertion = "        http.response.status_code: 200\n"
+            index = "  index:\n    spans:\n      attributes:\n"
+            before = (prefix + assertion + "        db.operation.name: search\n" * 20
+                      + index + assertion + "        db.operation.name: index\n")
+            after = before.replace(assertion, "", 1)
             (checkout / old).write_text(before, encoding="utf-8")
             git_at(checkout, "add", old)
             git_at(checkout, "commit", "--quiet", "-m", "Add HTTP assertion")
@@ -436,7 +454,7 @@ class FixExampleTests(unittest.TestCase):
                         "evidence": [blob_url(REPO, reviewed, old), blob_url(REPO, merged, "README.md"), cited]}
             bundle["threads"] = {"0": {"records": {"change-0": 0}}}
             bundle["records"] = [{"url": cited, "patches": [
-                {"path": old, "patch": "@@ -1 +0,0 @@\n-        http.response.status_code: 200\n"}]}]
+                {"path": old, "patch": git_at(checkout, "diff", reviewed, fixed, "--", old)}]}]
             assessment["threads"] = [decision]
             source = Evidence(root / "git", pull)
             source.git.path = checkout / ".git"
@@ -449,14 +467,17 @@ class FixExampleTests(unittest.TestCase):
             self.assertEqual(row["verification"]["merged"]["revision"], merged)
             self.assertEqual(row["citations"], decision["evidence"])
             self.assertIn(cited, row["example"]["urls"])
-            # Returning to the reviewed tree cannot reuse the historical fix as merge proof.
-            (checkout / new).write_text(before, encoding="utf-8")
-            git_at(checkout, "commit", "--quiet", "-am", "Restore HTTP assertion")
-            pull["merge"] = git_at(checkout, "rev-parse", "HEAD")
-            assessment["input_digest"] = "e" * 64
-            with patch("fix_examples.Evidence", return_value=source):
-                value = capture_examples(archive, pull, assessment, bundle, root / "git")
-            self.assertEqual(value["threads"], [{"id": "0", "status": "unverifiable"}])
+            self.assertFalse(fix_survives(source, fixed, merged, old, new, fixed))
+            for text, description in (
+                (before, "Restore the search assertion"),
+                (before.replace(index + assertion, index), "Remove the assertion from index instead"),
+            ):
+                with self.subTest(description=description):
+                    (checkout / new).write_text(text, encoding="utf-8")
+                    git_at(checkout, "commit", "--quiet", "-am", description)
+                    pull["merge"] = git_at(checkout, "rev-parse", "HEAD")
+                    self.assertEqual(build_example(bundle, pull, thread, decision, source),
+                                     {"id": "0", "status": "unverifiable"})
 
 
 if __name__ == "__main__":
