@@ -4,80 +4,17 @@ import re
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import sleep
-from typing import NamedTuple
+from uuid import uuid4
 
 from config import target_repository
-from github_data import DataError, GitHub, GitHubError, run_command
+from github_data import BudgetExhausted, DataError, GitHub, GitHubError, run_command
 from git_evidence import object_id
-from review_instructions import git, is_instruction
+from public_data import safe_payload
+from review_instructions import AUTHORING_INSTRUCTIONS, git, is_instruction
 
 
 BOT = "opentelemetrybot"
 BRANCH = "otelbot/copilot-review-instructions"
-PENDING = f"refs/heads/{BRANCH}-pending"
-OWNERSHIP = re.compile(r"(?m)^<!-- shared-workflows:copilot-review-instructions ([0-9a-f]{40}) -->$")
-
-
-class PendingPublication(NamedTuple):
-    ref: str
-    commit: str
-    number: int
-    marker: str | None
-
-
-def pending_publication(github, repo):
-    fork = f"{BOT}/{repo.split('/')[1]}"
-    try:
-        refs = github.get(f"repos/{fork}/git/matching-refs/{PENDING.removeprefix('refs/')}/")
-    except GitHubError as error:
-        if "HTTP 404" not in str(error):
-            raise
-        return None
-    if not refs:
-        return None
-    if len(refs) != 1:
-        raise DataError("Multiple pending instruction publications on the bot fork")
-    ref, commit = refs[0]["ref"], refs[0]["object"]["sha"]
-    match = re.fullmatch(re.escape(PENDING) + r"/(0|[1-9]\d*)/(none|[0-9a-f]{40})", ref)
-    if not match or not object_id(commit) or (match[1] != "0" and match[2] == "none"):
-        raise DataError("Invalid pending instruction publication on the bot fork")
-    return PendingPublication(ref, commit, int(match[1]), object_id(match[2]))
-
-
-def publishing_plan(github, repo, base, *, pending=None):
-    expected_fork = f"{BOT}/{repo.split('/')[1]}"
-    managed = None
-    for pull in github.rest_pages(f"repos/{repo}/pulls", state="open", base=base):
-        head = pull["head"]
-        if head["ref"] == BRANCH and (head["repo"] or {}).get("full_name", "").lower() == expected_fork:
-            marker = OWNERSHIP.search(pull.get("body") or "")
-            resuming = (
-                pending and pending.number == pull["number"] and pending.commit == head["sha"]
-                and marker and pending.marker == marker[1]
-            )
-            if not marker or (marker[1] != head["sha"] and not resuming) or pull["user"]["login"].lower() != BOT:
-                raise DataError(f"Not overwriting an unmanaged or manually changed bot PR: {pull['html_url']}")
-            if pending and (pending.commit != head["sha"] or pending.number not in (0, pull["number"])):
-                raise DataError(f"The managed PR does not match the pending publication: {pull['html_url']}")
-            if managed is not None:
-                raise DataError("Multiple managed PRs found for the bot branch")
-            managed = pull
-            continue
-        if any(is_instruction(file["filename"])
-               or is_instruction(file.get("previous_filename") or "")
-               for file in github.rest_pages(f"repos/{repo}/pulls/{pull['number']}/files")):
-            raise DataError(f"Another open PR changes Copilot instructions: {pull['html_url']}")
-
-    if managed is not None:
-        return managed, managed["head"]["sha"]
-    for closed in github.rest_pages(f"repos/{repo}/pulls", state="closed", base=base,
-                                    head=f"{BOT}:{BRANCH}", sort="created", direction="desc"):
-        marker = OWNERSHIP.search(closed.get("body") or "")
-        if marker and closed["user"]["login"].lower() == BOT:
-            if not github.get(f"repos/{repo}/pulls/{closed['number']}")["merged"]:
-                raise DataError(f"Not recreating a closed instruction PR: {closed['html_url']}")
-            return None, marker[1]
-    return None, None
 
 
 def push_fork(repo, github):
@@ -104,8 +41,8 @@ def push_fork(repo, github):
     return f"https://github.com/{fork}.git"
 
 
-def fork_head(url):
-    result = run_command(["git", "ls-remote", "--exit-code", url, f"refs/heads/{BRANCH}"])
+def fork_head(url, branch):
+    result = run_command(["git", "ls-remote", "--exit-code", url, f"refs/heads/{branch}"])
     if result.returncode == 2:
         return None
     head = result.stdout.partition("\t")[0]
@@ -114,17 +51,19 @@ def fork_head(url):
     return head
 
 
-def pr_body(commit):
+def pr_body(mode):
+    if mode == "incremental":
+        return ("Add or update Copilot instruction rules supported by addressed human findings "
+                "in the selected merge-date window. The authoring guide is unchanged.")
     return (
-        "This draft proposes a full reset of the repository's Copilot instructions. The new rules draw "
+        "Rebuild the repository's Copilot instructions. The rules draw "
         "on current repository guides and addressed human reviews and include the shared authoring guide.\n\n"
         "Instruction files not recreated here are deleted, including hand-written ones. `AGENTS.md` is "
-        "unchanged. Review the deletions and carry over any rules you want to keep before merging.\n\n"
-        f"<!-- shared-workflows:copilot-review-instructions {commit} -->"
+        "unchanged. Review the deletions and carry over any rules you want to keep before merging."
     )
 
 
-def apply_draft(repo, base, artifact, revision, upstream, previous, directory):
+def apply_draft(repo, base, artifact, revision, directory, *, incremental=False):
     path = directory / "draft.git"
     git("init", "--bare", "--quiet", str(path))
     git("fetch", "--quiet", "--no-tags", "--depth=1", f"https://github.com/{repo}.git",
@@ -135,22 +74,28 @@ def apply_draft(repo, base, artifact, revision, upstream, previous, directory):
     git("read-tree", actual, git_dir=path)
     git("apply", "--cached", "--check", "-", git_dir=path, binary=True, input=artifact)
     git("apply", "--cached", "-", git_dir=path, binary=True, input=artifact)
-    changed = git("diff", "--cached", "--name-only", "--no-renames", "--ignore-submodules=none",
-                  "-z", actual, "--", git_dir=path, binary=True)
-    for name in changed.decode("utf-8", errors="surrogateescape").split("\0")[:-1]:
+    records = git("diff", "--cached", "--raw", "--no-abbrev", "--no-renames", "--ignore-submodules=none",
+                  "-z", actual, "--", git_dir=path, binary=True).decode("utf-8").split("\0")[:-1]
+    for metadata, name in zip(records[::2], records[1::2], strict=True):
+        if not safe_payload(name):
+            raise DataError("A draft path failed the public-data check")
         if not is_instruction(name):
             raise DataError(f"Draft patch changes a non-instruction path: {name!r}")
+        if incremental and name == AUTHORING_INSTRUCTIONS:
+            raise DataError("An incremental patch cannot change the authoring guide")
+        _, mode, _, oid, status = metadata.split()
+        if status == "D":
+            if incremental:
+                raise DataError("An incremental patch cannot delete instruction files")
+            continue
+        if not mode.startswith("100"):
+            raise DataError(f"Draft instructions must be regular files: {name!r}")
+        text = git("cat-file", "blob", oid, git_dir=path, binary=True).decode("utf-8")
+        if "\0" in text or not safe_payload(text):
+            raise DataError(f"Draft instructions failed the text or public-data check: {name!r}")
     tree = git("write-tree", git_dir=path).strip()
-    if previous:
-        git("fetch", "--quiet", "--no-tags", "--depth=1", upstream,
-            f"refs/heads/{BRANCH}:refs/heads/previous", git_dir=path)
-        if git("rev-parse", "refs/heads/previous", git_dir=path).strip() != previous:
-            raise DataError("The bot branch changed during generation")
-        if git("rev-parse", f"{previous}^{{tree}}", git_dir=path).strip() == tree:
-            return path, None
-    parents = ["-p", previous, "-p", actual] if previous else ["-p", actual]
     commit = git("-c", f"user.name={BOT}", "-c", f"user.email={BOT}@users.noreply.github.com",
-                 "commit-tree", tree, *parents, "-m", "Generate Copilot review instructions",
+                 "commit-tree", tree, "-p", actual, "-m", "Generate Copilot review instructions",
                  "-m", "Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
                  git_dir=path).strip()
     return path, commit
@@ -178,41 +123,61 @@ def request_review(github, repo, number, commit):
     raise DataError("GitHub did not confirm the Copilot review request")
 
 
-def finish_publication(github, repo, base, managed, pending, url, directory):
-    commit = pending.commit
-    if fork_head(url) != commit:
-        raise DataError("The bot branch changed after the pending publication was pushed")
-    if managed:
-        path = f"repos/{repo}/pulls/{managed['number']}"
-        live = github.get(path)
-        body = live.get("body") or ""
-        marker = OWNERSHIP.search(body)
-        if (live["state"] != "open" or live["base"]["ref"] != base or not marker
-                or marker[1] not in {pending.marker if pending.number else None, commit}):
-            raise DataError(f"The managed PR changed while publishing: {managed['html_url']}")
-        if marker[1] != commit:
-            updated = body[:marker.start(1)] + commit + body[marker.end(1):]
-            pull = github.write("PATCH", path, {"body": updated})
-        else:
-            pull = live
-    else:
-        pull = github.write("POST", f"repos/{repo}/pulls", {
-            "title": "Generate Copilot review instructions", "body": pr_body(commit),
-            "head": f"{BOT}:{BRANCH}", "base": base, "draft": True,
-        })
-    print(pull["html_url"], flush=True)
-    if fork_head(url) != commit:
-        raise DataError("The generated commit could not be confirmed on the bot branch")
-    git("-c", "credential.helper=", "-c", "credential.helper=!gh auth git-credential",
-        "push", f"--force-with-lease={pending.ref}:{commit}", url, f":{pending.ref}", git_dir=directory)
-    try:
-        request_review(github, repo, pull["number"], commit)
-    except DataError as error:
-        print(f"::warning::{error}")
+def changed_lines(patch):
+    result, path, line = {}, None, 0
+    for text in patch.splitlines():
+        if text.startswith("+++ b/"):
+            path = text[6:]
+            result.setdefault(path, set())
+        elif match := re.match(r"@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@", text):
+            line = int(match[1])
+        elif path is not None and text.startswith("+") and not text.startswith("+++"):
+            result[path].add(line)
+            line += 1
+        elif text.startswith(" "):
+            line += 1
+    return result
 
 
-def publish(name, directory, *, dry_run):
-    repo, enabled = target_repository(name)
+def evidence_comments(github, repo, pull, commit, revision, directory, rules):
+    patch = git("diff", "--unified=0", "--no-renames", revision, commit, "--", git_dir=directory)
+    changed = changed_lines(patch)
+    by_anchor = {}
+    for row in rules:
+        path = row["file"]
+        lines = sorted(changed.get(path, ()))
+        anchor = row.get("line")
+        if anchor is None and lines:
+            text = git("show", f"{commit}:{path}", git_dir=directory).replace("\r\n", "\n")
+            first, *rest = row["rule"].split("\n")
+            rendered = "\n".join([f"- {first}", *("  " + line if line.strip() else "" for line in rest)])
+            matches = list(re.finditer(r"(?m)^" + re.escape(rendered) + r"(?=\n|$)", text))
+            if len(matches) == 1:
+                start = text[:matches[0].start()].count("\n") + 1
+                end = start + rendered.count("\n")
+                anchor = next((line for line in lines if start <= line <= end), None)
+        if anchor not in lines:
+            print(f"::warning::No changed-line evidence anchor for {row['id']}; use the evidence artifact")
+            continue
+        by_anchor.setdefault((path, anchor), []).append(row)
+
+    for (path, anchor), rows in by_anchor.items():
+        urls = dict.fromkeys(url for row in rows for source in row["sources"] for url in source["urls"])
+        body = "Evidence for this rule:\n\n" + "\n".join(f"- {url}" for url in urls)
+        quotes = dict.fromkeys(row["contract"]["quote"] for row in rows if row.get("contract"))
+        for quote in quotes:
+            body += "\n\n" + quote
+        try:
+            github.write("POST", f"repos/{repo}/pulls/{pull}/comments", {
+                "commit_id": commit, "path": path, "line": anchor, "side": "RIGHT", "body": body,
+            })
+        except GitHubError as error:
+            ids = ", ".join(dict.fromkeys(row["id"] for row in rows))
+            print(f"::warning::Evidence comment failed for {ids}; use the evidence artifact. {error}")
+
+
+def publish(name, directory, *, dry_run, incremental=False):
+    repo = target_repository(name)
     github = GitHub(max_rate_wait=10, max_requests=250)
     info = github.public(repo)
     if info["archived"] or info["disabled"]:
@@ -222,50 +187,41 @@ def publish(name, directory, *, dry_run):
     data = json.loads((directory / "copilot-instructions.evidence.json").read_text(encoding="utf-8"))
     if data["repo"] != repo or not object_id(data["revision"]):
         raise DataError("The draft does not match the dispatch repository")
+    mode = "incremental" if incremental else "full"
+    if data.get("mode") != mode or data.get("collection_complete") is not True:
+        raise DataError("The artifact has the wrong mode or incomplete collection")
+    if not safe_payload(data["rules"]):
+        raise DataError("The evidence artifact failed the public-data check")
     if not patch:
         print("No change to Copilot instructions. No PR needed.")
         return
     if dry_run:
-        try:
-            managed, _ = publishing_plan(github, repo, base)
-        except DataError as error:
-            print(f"Dry run: publishing would stop. {error}")
-        else:
-            action = f"update {managed['html_url']}" if managed else "open a draft PR from the bot's fork"
-            print(f"Dry run: would {action}. No repository changes made.")
-        return
-    if not enabled:
-        raise DataError(f"{repo} has not opted in to bot PRs")
-    pending = pending_publication(github, repo)
-    managed, last = publishing_plan(github, repo, base, pending=pending)
-    if pending:
-        if managed is None and (pending.number or last != pending.marker):
-            raise DataError("The target PR changed after the pending publication was pushed")
-        url = push_fork(repo, github)
-        with TemporaryDirectory() as work:
-            path = Path(work) / "draft.git"
-            git("init", "--bare", "--quiet", str(path))
-            finish_publication(github, repo, base, managed, pending, url, path)
+        print("Dry run: would open a ready-for-review PR on a fresh bot branch. No repository changes made.")
         return
     if github.get(f"repos/{repo}/git/ref/heads/{base}")["object"]["sha"] != data["revision"]:
         raise DataError("The target default branch advanced during generation; dispatch again")
     url = push_fork(repo, github)
-    previous = fork_head(url)
-    if (managed and previous != last) or (previous and previous != last):
-        raise DataError("The bot branch is missing, unmanaged, or changed since the last generated commit")
+    branch = f"{BRANCH}-{mode}-{uuid4().hex}"
     with TemporaryDirectory() as work:
-        path, commit = apply_draft(repo, base, patch, data["revision"], url,
-                                   previous if managed else None, Path(work))
-        if commit is None:
-            print("The bot branch already contains the generated instructions.")
-            return
-        number = managed["number"] if managed else 0
-        pending = PendingPublication(f"{PENDING}/{number}/{last or 'none'}", commit, number, last)
+        path, commit = apply_draft(repo, base, patch, data["revision"], Path(work), incremental=incremental)
         git("-c", "credential.helper=", "-c", "credential.helper=!gh auth git-credential",
-            "push", "--atomic", f"--force-with-lease=refs/heads/{BRANCH}:{previous or ''}",
-            f"--force-with-lease={pending.ref}:", url, f"{commit}:refs/heads/{BRANCH}",
-            f"{commit}:{pending.ref}", git_dir=path)
-        finish_publication(github, repo, base, managed, pending, url, path)
+            "push", f"--force-with-lease=refs/heads/{branch}:", url, f"{commit}:refs/heads/{branch}",
+            git_dir=path)
+        if fork_head(url, branch) != commit:
+            raise DataError("The generated commit could not be confirmed on the fresh bot branch")
+        pull = github.write("POST", f"repos/{repo}/pulls", {
+            "title": "Update Copilot review instructions" if incremental else "Generate Copilot review instructions",
+            "body": pr_body(mode), "head": f"{BOT}:{branch}", "base": base, "draft": False,
+        })
+        print(pull["html_url"], flush=True)
+        try:
+            request_review(github, repo, pull["number"], commit)
+        except DataError as error:
+            print(f"::warning::{error}")
+        try:
+            evidence_comments(github, repo, pull["number"], commit, data["revision"], path, data["rules"])
+        except BudgetExhausted as error:
+            print(f"::warning::{error}; use the evidence artifact for remaining citations")
 
 
 def main():
@@ -273,9 +229,10 @@ def main():
     parser.add_argument("--repository", required=True)
     parser.add_argument("--artifact", type=Path, required=True)
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--incremental", action="store_true")
     args = parser.parse_args()
     try:
-        publish(args.repository, args.artifact, dry_run=args.dry_run)
+        publish(args.repository, args.artifact, dry_run=args.dry_run, incremental=args.incremental)
     except (DataError, OSError, ValueError) as error:
         parser.exit(1, f"Instruction publishing stopped: {error}\n")
 

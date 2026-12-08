@@ -1569,7 +1569,9 @@ class InstructionDraftTests(unittest.TestCase):
     def test_tight_budget_preserves_supported_rules_that_catch_failures(self):
         sources = {
             "D1": {"kind": "guide", "text": "Migrations are safe to retry. Migration filenames use lowercase."},
-            "R1": {"kind": "review", "pr": 42, "path": "db/init.sql", "review": "Keep a backup before deleting."},
+            "R1": {"kind": "review", "pr": 42, "thread_id": "T1", "path": "db/init.sql",
+                   "review": "Keep a backup before deleting.",
+                   "change": "-DROP TABLE account;\n+CREATE TABLE backup AS SELECT * FROM account;"},
         }
         failure = {"scopes": ["db"], "rule": "Migrations tolerate retries.", "sources": ["D1"], "marker": None,
                    "impact": "behavior", "audit_example": "A retried backfill inserts duplicate account rows."}
@@ -1583,7 +1585,7 @@ class InstructionDraftTests(unittest.TestCase):
         self.assertEqual(data["candidates"], [failure])
         self.assertEqual(set(data["sources"]), {"D1"})
 
-    def test_promotion_requires_a_current_contract_or_more_than_one_pr(self):
+    def test_promotion_requires_a_current_contract_or_independent_findings(self):
         sources = {
             "D1": {"kind": "guide", "text": "Shared scenarios have no\n instrumentation setup."},
             "I1": {"kind": "instruction", "path": ".github/instructions/http.instructions.md",
@@ -1591,9 +1593,9 @@ class InstructionDraftTests(unittest.TestCase):
                    "text": "Shared scenarios have no instrumentation setup."},
             "I2": {"kind": "instruction", "path": ".github/copilot-instructions.md", "applyTo": [],
                    "text": "Shared scenarios have no instrumentation setup."},
-            "R1": {"kind": "review", "pr": 42, "path": "scenarios/http/java/Server.java"},
-            "R2": {"kind": "review", "pr": 42, "path": "scenarios/http/js/server.js"},
-            "R3": {"kind": "review", "pr": 65, "path": "scenarios/http/js/server.js"},
+            "R1": {"kind": "review", "pr": 42, "thread_id": "T1", "path": "scenarios/http/java/Server.java"},
+            "R2": {"kind": "review", "pr": 42, "thread_id": "T1", "path": "scenarios/http/js/server.js"},
+            "R3": {"kind": "review", "pr": 65, "thread_id": "T2", "path": "scenarios/http/js/server.js"},
             "C1": {"kind": "comparison", "path": "scenarios/database/java/Server.java"},
         }
         rule = {"scopes": ["scenarios"], "rule": "Shared scenarios are instrumented externally.",
@@ -1628,11 +1630,27 @@ class InstructionDraftTests(unittest.TestCase):
         self.assertEqual(promoted, [guide, scoped, mixed, global_rule, independent, compared])
         self.assertEqual(len(logs.output), 8)
 
+    def test_full_promotion_requires_corroboration_beyond_the_fixed_call_site(self):
+        rule = {"scopes": ["tools"], "rule": "Runners report rejected values.", "sources": ["R1"],
+                "contract": None, "audit_example": "A second runner hides a rejection and reports success."}
+        sources = {
+            "R1": {"kind": "review", "pr": 42, "thread_id": "T1", "path": "tools/runner.py",
+                   "current": "report(rejected)"},
+            "C1": {"kind": "comparison", "path": "tools/runner.py", "text": "report(rejected)"},
+            "C2": {"kind": "comparison", "path": "tools/other.py", "text": "report(rejected)"},
+        }
+        corroborated = dict(rule, sources=["C2", "R1"])
+        with self.assertLogs(level="WARNING"):
+            self.assertEqual(validate_rules(
+                [rule, dict(rule, sources=["C1", "R1"]), corroborated], ["tools"], sources, final=True,
+            ), [corroborated])
+        self.assertEqual(validate_rules([rule], ["tools"], sources, final=True, incremental=True), [rule])
+
     def test_pr_evidence_for_glob_scopes_matches_full_paths(self):
         sources = {
-            "R1": {"kind": "review", "pr": 42, "path": "README.md"},
-            "R2": {"kind": "review", "pr": 65, "path": "docs/local/setup/README.md"},
-            "R3": {"kind": "review", "pr": 83, "path": "docs/hosting/README.md"},
+            "R1": {"kind": "review", "pr": 42, "thread_id": "T1", "path": "README.md"},
+            "R2": {"kind": "review", "pr": 65, "thread_id": "T2", "path": "docs/local/setup/README.md"},
+            "R3": {"kind": "review", "pr": 83, "thread_id": "T3", "path": "docs/hosting/README.md"},
         }
         rule = {"scopes": ["glob:**/README.md"], "rule": "Setup instructions include a cleanup command.",
                 "sources": list(sources), "contract": None,
@@ -1674,7 +1692,7 @@ class InstructionDraftTests(unittest.TestCase):
             read=lambda paths: {p: files[p] for p in paths},
         )
         reviews = [dict(path=path, review="Keep HTTP instrumentation out of the workload.",
-                        change="-runner: internal\n+runner: http", urls=[], pr=number)
+                        change="-runner: internal\n+runner: http", urls=[], pr=number, thread_id=f"T{number}")
                    for number in (42, 65)]
 
         def answer(prompt, data):
@@ -1797,7 +1815,7 @@ class InstructionDraftTests(unittest.TestCase):
             rules = refine_rules(Mock(ask=answer), snapshot, [base, untouched], data)
         self.assertEqual(rules, [refined, untouched, added])
         self.assertIn("changes rule scope", logs.output[0])
-        self.assertIn("at least two PRs", logs.output[1])
+        self.assertIn("independent human findings", logs.output[1])
 
     def test_second_model_proposals_are_judged_before_merging(self):
         quote = "Retry delays use Retry-After when provided."
