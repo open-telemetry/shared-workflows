@@ -10,6 +10,12 @@ from pathlib import Path
 from typing import Any
 
 
+REVIEWERS = {
+    "sol": ("gpt-6.1-sol", "max"),
+    "opus": ("claude-opus-5.5", "high"),
+}
+
+
 # Force UTF-8 on parent stdout/stderr so unicode characters in subprocess
 # output don't crash the default cp1252 codec on Windows.
 for _stream in (sys.stdout, sys.stderr):

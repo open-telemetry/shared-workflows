@@ -572,8 +572,11 @@ a top-level comment to review the current head of a non-draft PR on an
 opted-in branch. This works before or after handoff and does not consume the
 automatic review. Post a new command to run it again.
 
-The review checks for correctness and simplifications in separate passes and
-verifies the findings before posting. It reads guidance from a separate,
+GPT-6.1 Sol and Claude Opus 5.5 each review the diff independently for correctness
+and worthwhile simplifications. They exchange findings and evidence, with one
+extra round for unresolved candidates. A finding can come from either model,
+but both must approve the same version of the comment before it can be posted.
+Disagreements are omitted. The review reads guidance from a separate,
 read-only checkout pinned to the target branch commit validated with the PR
 diff. The sandbox has no publishing credentials. `otelbot[bot]` publishes
 findings against the reviewed commit,

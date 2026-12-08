@@ -42,7 +42,7 @@ def publish_result(
     if expected_head and commit_id != expected_head:
         raise ValueError("Review result does not match the requested PR head")
     if not review["comments"]:
-        post_comment(f"{EXPERIMENT_NOTICE}\n\nNo findings on commit `{commit_id}`.")
+        post_comment(f"{EXPERIMENT_NOTICE}\n\nNo agreed findings on commit `{commit_id}`.")
         return
 
     with tempfile.TemporaryDirectory() as directory:

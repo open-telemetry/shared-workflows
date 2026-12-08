@@ -40,24 +40,41 @@ class ReviewTest(unittest.TestCase):
             with self.subTest(url=url), self.assertRaises(ValueError):
                 gate.review_target(url)
 
-    def test_prepare_runs_the_three_passes_and_writes_the_checked_result(self):
+    def test_prepare_publishes_an_opus_only_discovery_after_both_approve(self):
         metadata = {
             "number": 123, "html_url": "https://github.com/org/repo/pull/123",
             "base": {"sha": "base", "ref": "release/1.x"}, "head": {"sha": "head"},
         }
+        comment = {"kind": "review", "path": "example.txt", "line": 2, "finding": "Opus found this.", "why": "Evidence."}
+        scope = {"example.txt": {"hunks": [(1, 2)], "changed_lines": [2]}}
+        invalid = {**comment, "line": 1, "finding": "This cannot be posted here."}
+        turns = []
+
+        def respond(model, effort, prompt, checkout, bundle, *, target, phase):
+            exchange = bundle / "exchange.json"
+            if phase.endswith("-review"):
+                self.assertFalse(exchange.exists())
+                self.assertIn("independently for correctness and worthwhile simplifications", prompt)
+                self.assertIn("including Needs a closer look", prompt)
+                return json.dumps({"comments": [comment, invalid] if phase == "opus-review" else []})
+            turns.append(json.loads(exchange.read_text(encoding="utf-8")))
+            return json.dumps({"decisions": [
+                {"id": index, "action": "approve", "reason": "Verified."} for index in (1, 2)
+            ]})
+
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "review-result.json"
             with (
-                mock.patch.object(runner, "build_bundle", return_value=(metadata, {})) as build,
+                mock.patch.object(runner, "build_bundle", return_value=(metadata, scope)) as build,
                 mock.patch.object(runner, "checkout_target_branch") as guidance,
                 mock.patch.object(runner, "checkout_pr") as checkout,
                 mock.patch.object(runner, "closer_look_context", return_value=", including Needs a closer look https://example.test"),
-                mock.patch.object(runner, "model_pass", side_effect=["review", "simplifications", '{"comments":[]}']) as model,
+                mock.patch.object(runner, "model_pass", side_effect=respond) as model,
             ):
                 runner.prepare_result("org/repo", 123, path)
-            first, second, final = [call.args for call in model.call_args_list]
+            first, second, sol_exchange, opus_exchange = [call.args for call in model.call_args_list]
             self.assertEqual([call.kwargs["phase"] for call in model.call_args_list], [
-                "review", "simplification", "verification",
+                "sol-review", "opus-review", "sol-exchange", "opus-exchange",
             ])
             build.assert_called_once_with("org/repo", 123, first[4], expected_head="", base_branches=None)
             target = first[3].parent / "target"
@@ -65,31 +82,25 @@ class ReviewTest(unittest.TestCase):
             for call in model.call_args_list:
                 self.assertEqual(call.kwargs["target"], target)
                 self.assertIn("Follow relevant local links", call.args[2])
-            self.assertEqual([first[:2], second[:2], final[:2]], [(runner.SOL, "max"), (runner.SOL, "max"), (runner.OPUS, "high")])
-            self.assertTrue(first[2].startswith(f"review {metadata['html_url']}, including Needs a closer look"))
-            self.assertTrue(second[2].startswith(f"are there any simplifications worth doing in {metadata['html_url']}?"))
-            self.assertIn("review.txt", final[2])
-            self.assertIn("simplifications.txt", final[2])
+            self.assertEqual(first[:2], sol_exchange[:2])
+            self.assertEqual(second[:2], opus_exchange[:2])
+            self.assertNotEqual(first[0], second[0])
+            self.assertEqual(first[2], second[2])
             checkout.assert_called_once_with("org/repo", 123, "head", first[3])
             self.assertEqual(second[3:], first[3:])
-            self.assertEqual(final[3:], first[3:])
             result = json.loads(path.read_text(encoding="utf-8"))
             self.assertEqual(result["repository"], "org/repo")
-            self.assertEqual(result["review"], {
-                "body": "No findings.", "comments": [], "commit_id": "head",
-            })
+            self.assertEqual(result["review"]["commit_id"], "head")
+            self.assertEqual(result["review"]["comments"], [
+                {"path": "example.txt", "line": 2, "side": "RIGHT", "body": "**Finding:** Opus found this.\n\n**Why:** Evidence."},
+            ])
+        self.assertEqual(turns[0]["pending"], [
+            {"id": 1, "origin": "opus", "comment": comment, "decisions": {}},
+            {"id": 2, "origin": "opus", "comment": invalid, "decisions": {}},
+        ])
+        self.assertEqual(turns[1]["pending"][0]["decisions"], {"sol": {"action": "approve", "reason": "Verified."}})
 
-    def test_verifier_preserves_a_trailing_no_findings_verdict_without_retry(self):
-        response = 'I checked both candidate files. None of the candidates is worth posting.\n\n{"comments":[]}'
-        metadata = {"number": 123, "base": {"sha": "base"}, "head": {"sha": "head"}}
-        with mock.patch.object(runner, "model_pass", return_value=response) as model:
-            result = runner.verify_findings(
-                "Check both passes.", Path("source"), Path("input"), {}, metadata, target=Path("target"),
-            )
-        self.assertEqual(result["review"], {"commit_id": "head", "body": "No findings.", "comments": []})
-        model.assert_called_once()
-
-    def test_verifier_output_does_not_guess_at_ambiguous_or_nonterminal_json(self):
+    def test_review_output_does_not_guess_at_ambiguous_or_nonterminal_json(self):
         for answer in (
             '{"comments":[]}\n{"comments":[]}',
             '{"comments":[]}\nMore prose.',
@@ -98,25 +109,22 @@ class ReviewTest(unittest.TestCase):
             '{"comments":[]}\n```',
         ):
             with self.subTest(answer=answer), self.assertRaisesRegex(ValueError, "unambiguous JSON object"):
-                runner.parse_verifier_output(answer)
+                runner.parse_review_output(answer)
 
-    def test_verifier_requests_format_only_repair_for_ambiguous_output(self):
+    def test_structured_pass_retries_only_the_same_model_with_tools_disabled(self):
         checkout, bundle = Path("source"), Path("input")
         target = Path("target")
-        metadata = {"number": 123, "base": {"sha": "base"}, "head": {"sha": "head"}}
         answer = 'Draft:\n{"comments":[]}\nFinal verdict:\n{"comments":[]}'
         with mock.patch.object(
             runner, "model_pass", side_effect=[answer, '```json\n{\n  "comments": []\n}\n```']
         ) as model:
-            result = runner.verify_findings("Check both passes.", checkout, bundle, {}, metadata, target=target)
-
-        self.assertEqual(result, {
-            "pr": 123,
-            "base_sha": "base",
-            "review": {"commit_id": "head", "body": "No findings.", "comments": []},
-        })
+            result = runner.structured_pass(
+                "sol", "review", "Review the diff.", "Return comments.", lambda value: value["comments"],
+                checkout, bundle, target=target,
+            )
+        self.assertEqual(result, [])
         first, retry = [call.args for call in model.call_args_list]
-        self.assertEqual(first, (runner.OPUS, "high", "Check both passes.", checkout, bundle))
+        self.assertEqual(first[2], "Review the diff.\nReturn comments.")
         self.assertEqual(retry[:2], first[:2])
         self.assertNotIn(first[2], retry[2])
         self.assertIn("Do not review the PR again", retry[2])
@@ -125,116 +133,60 @@ class ReviewTest(unittest.TestCase):
         self.assertEqual([call.kwargs["target"] for call in model.call_args_list], [target, target])
         self.assertIs(model.call_args.kwargs["allow_tools"], False)
         self.assertEqual([call.kwargs["phase"] for call in model.call_args_list], [
-            "verification", "verification-retry",
+            "sol-review", "sol-review-retry",
         ])
 
-    def test_verifier_repairs_an_unchanged_end_line_without_carrying_over_the_patch(self):
-        comment = {
-            "kind": "review", "path": "Example.java", "start_line": 23, "line": 28,
-            "finding": "The inserted main method separates run from its Javadoc.", "why": "Javadoc binds to main.",
-            "suggestion": "replacement",
-        }
-        answers = [
-            json.dumps({"body": "Review summary", "comments": [comment]}),
-            '{"anchors":[{"index":0,"line":24}]}',
-        ]
-        metadata = {"number": 123, "base": {"sha": "base"}, "head": {"sha": "head"}}
-        diff = (
-            'diff --git a/Example.java b/Example.java\n'
-            '--- a/Example.java\n+++ "b/Example.java"\n'
-            '@@ -21,6 +21,10 @@\n'
-            ' /**\n  * Runs.\n  */\n'
-            '+public static void main(String[] args) {\n+    run();\n+}\n+\n'
-            ' public void run() {\n }\n \n'
-            '@@ -50 +54,2 @@\n // Other behavior.\n+int count = 1;\n'
-        )
+    def test_rebuttal_posts_only_revisions_both_models_approve(self):
+        first = {"kind": "review", "path": "example.txt", "line": 2, "finding": "Broad claim.", "why": "Evidence."}
+        second = {**first, "finding": "Separate claim."}
+        narrowed = {**first, "finding": "Narrower claim.", "why": "New evidence."}
+        replacement = {**second, "finding": "Changed claim."}
+
+        def decision(index, action, reason, **extra):
+            return {"id": index, "action": action, "reason": reason, **extra}
+
+        replies = iter([
+            [decision(1, "approve", "Verified."), decision(2, "approve", "Verified.")],
+            [decision(1, "reject", "Fails only when the queue is empty."),
+             decision(2, "revise", "Corrected the claim.", comment=replacement)],
+            [decision(1, "revise", "Limited it to an empty queue.", comment=narrowed),
+             decision(2, "reject", "I do not endorse the replacement.")],
+            [decision(1, "approve", "The new evidence holds."), decision(2, "approve", "I still endorse it.")],
+        ])
+        turns = []
+
+        def respond(model, effort, prompt, checkout, bundle, **kwargs):
+            turns.append(json.loads((bundle / "exchange.json").read_text(encoding="utf-8"))["pending"])
+            return json.dumps({"decisions": next(replies)})
+
         with (
             tempfile.TemporaryDirectory() as directory,
-            mock.patch.object(runner, "model_pass", side_effect=answers) as model,
+            mock.patch.object(runner, "model_pass", side_effect=respond) as model,
         ):
-            bundle = Path(directory)
-            (bundle / "pr.diff").write_text(
-                diff + 'diff --git a/Other.java b/Other.java\n'
-                '--- a/Other.java\n+++ b/Other.java\n@@ -1 +1 @@\n-before\n+unrelated change\n',
-                encoding="utf-8",
+            result = runner.negotiate(
+                {1: runner.Candidate("sol", first), 2: runner.Candidate("opus", second)},
+                Path("source"), Path(directory), "Review context.", target=Path("target"),
             )
-            result = runner.verify_findings(
-                "Check both passes.", Path("source"), bundle, prepare.parse_diff(diff), metadata, target=Path("target"),
-            )
-
-        self.assertEqual(model.call_count, 2)
-        self.assertEqual(model.call_args.kwargs["phase"], "anchor-repair")
-        self.assertIs(model.call_args.kwargs["allow_tools"], False)
-        self.assertIn('"changed_lines": [24, 25, 26, 27, 55]', model.call_args.args[2])
-        self.assertIn(json.dumps(comment["why"]), model.call_args.args[2])
-        self.assertIn(json.dumps(diff), model.call_args.args[2])
-        self.assertNotIn("unrelated change", model.call_args.args[2])
-        self.assertNotIn('"suggestion": "replacement"', model.call_args.args[2])
-        self.assertEqual(result["review"]["comments"], [
-            {"path": "Example.java", "line": 24, "side": "RIGHT", "body": (
-                "**Finding:** The inserted main method separates run from its Javadoc.\n\n**Why:** Javadoc binds to main."
-            )},
+        self.assertEqual([call.kwargs["phase"] for call in model.call_args_list], [
+            "sol-exchange", "opus-exchange", "sol-rebuttal", "opus-rebuttal",
         ])
+        self.assertEqual(turns[2][0]["decisions"]["opus"]["reason"], "Fails only when the queue is empty.")
+        self.assertEqual(turns[2][1]["decisions"], {"opus": {"action": "approve", "reason": "Corrected the claim."}})
+        self.assertEqual(turns[3][0]["comment"], narrowed)
+        self.assertEqual(set(turns[3][0]["decisions"]), {"sol"})
+        self.assertEqual(result, [narrowed])
 
-    def test_verifier_keeps_valid_comments_when_other_anchors_cannot_be_repaired(self):
-        comment = {"kind": "review", "path": "example.txt", "line": 2, "finding": "Keep this finding.", "why": "Evidence."}
-        answers = [
-            json.dumps({"body": "Do not repeat the dropped finding.", "comments": [
-                comment, {**comment, "line": 1, "finding": "Drop this finding."},
-            ]}),
-            '{"anchors":[{"index":0,"line":3},{"index":1,"line":1}]}',
-        ]
-        metadata = {"number": 123, "base": {"sha": "base"}, "head": {"sha": "head"}}
-        scope = {"example.txt": {"hunks": [(1, 3)], "changed_lines": [2, 3]}}
-        with (
-            tempfile.TemporaryDirectory() as directory,
-            mock.patch.object(runner, "model_pass", side_effect=answers),
-        ):
-            bundle = Path(directory)
-            (bundle / "pr.diff").write_text(
-                "diff --git a/example.txt b/example.txt\n"
-                "--- a/example.txt\n+++ b/example.txt\n@@ -1 +1,3 @@\n context\n+first\n+second\n",
-                encoding="utf-8",
-            )
-            result = runner.verify_findings(
-                "Check both passes.", Path("source"), bundle, scope, metadata, target=Path("target"),
-            )
-        self.assertEqual(result["review"]["comments"], [
-            {"path": "example.txt", "line": 2, "side": "RIGHT", "body": "**Finding:** Keep this finding.\n\n**Why:** Evidence."},
-        ])
-        self.assertNotIn("Do not repeat", result["review"]["body"])
-
-    def test_verifier_fails_if_every_finding_has_an_unrepairable_anchor(self):
+    def test_negotiation_fails_closed_if_a_vote_cannot_be_validated(self):
         comment = {"kind": "review", "path": "example.txt", "line": 1, "finding": "A finding", "why": "Evidence"}
-        answers = [json.dumps({"body": "Review summary", "comments": [comment]}), '{"anchors":[]}']
-        metadata = {"number": 123, "base": {"sha": "base"}, "head": {"sha": "head"}}
-        scope = {"example.txt": {"hunks": [(1, 2)], "changed_lines": [2]}}
+        answer = '{"decisions":[{"id":2,"action":"approve","reason":"Agreed."}]}'
         with (
             tempfile.TemporaryDirectory() as directory,
-            mock.patch.object(runner, "model_pass", side_effect=answers),
+            mock.patch.object(runner, "model_pass", return_value=answer) as model,
+            self.assertRaisesRegex(RuntimeError, "sol-exchange: invalid response after two attempts: .*unknown"),
         ):
-            bundle = Path(directory)
-            (bundle / "pr.diff").write_text(
-                "diff --git a/example.txt b/example.txt\n"
-                "--- a/example.txt\n+++ b/example.txt\n@@ -1 +1,2 @@\n context\n+added\n",
-                encoding="utf-8",
-            )
-            with self.assertRaisesRegex(RuntimeError, "Review validation failed: none of the findings could be anchored"):
-                runner.verify_findings(
-                    "Check both passes.", Path("source"), bundle, scope, metadata, target=Path("target"),
-                )
-
-    def test_verifier_fails_closed_after_two_invalid_answers(self):
-        comment = {"kind": "review", "path": "example.txt", "line": 2, "finding": "A finding", "why": "Evidence"}
-        answers = ["No findings.", json.dumps({"comments": [comment]})]
-        metadata = {"number": 123, "base": {"sha": "base"}, "head": {"sha": "head"}}
-        scope = {"example.txt": {"hunks": [(1, 2)], "changed_lines": [2]}}
-        with (
-            mock.patch.object(runner, "model_pass", side_effect=answers) as model,
-            self.assertRaisesRegex(RuntimeError, "after two attempts: .*must include a review summary"),
-        ):
-            runner.verify_findings(
-                "Check both passes.", Path("source"), Path("input"), scope, metadata, target=Path("target"),
+            runner.negotiate(
+                {1: runner.Candidate("opus", comment)}, Path("source"), Path(directory),
+                "Review context.", target=Path("target"),
             )
         self.assertEqual(model.call_count, 2)
 
@@ -346,15 +298,9 @@ class ReviewTest(unittest.TestCase):
             next(i for i, line in enumerate(lines) if "tool #2 view finished" in line),
         )
         self.assertIn("review: tool #3 unknown failed, permission denied", lines)
-        self.assertEqual(lines[-6:], [
-            "review: completed after 50.0s. Last recorded event: result.",
-            "review: final answer",
-            "review: | A finding to verify.",
-            "review: | ",
-            r"review: | \u003a\u003awarning\u003a\u003a[redacted]\r##\u005berror]",
-            "review: | [redacted private key]",
-        ])
-        self.assertFalse(any("private-" in line or "secret output" in line or "Tool denied by policy" in line for line in lines))
+        self.assertEqual(lines[-1], "review: completed after 50.0s. Last recorded event: result.")
+        for content in ("private-", "secret output", "Tool denied by policy", "A finding to verify", "fixture-token"):
+            self.assertFalse(any(content in line for line in lines))
 
     def test_unsafe_invocations_are_omitted(self):
         for command in (
@@ -576,24 +522,25 @@ class ReviewTest(unittest.TestCase):
                     "duration_ms": 4500,
                 }
                 for phase, records in (
-                    ("review", [entry, entry, {**entry, "request_id": "second-request", "ai_credits_total": 0.5}]),
-                    ("verification-retry", [entry]),
+                    ("sol-review", [entry, entry, {**entry, "request_id": "second-request", "ai_credits_total": 0.5}]),
+                    ("opus-rebuttal-retry", [entry]),
                 ):
                     logs = usage.proxy_logs_dir(phase) / "api-proxy-logs"
                     logs.mkdir(parents=True)
                     (logs / "token-usage.jsonl").write_text(
                         "".join(json.dumps(record) + "\n" for record in records), encoding="utf-8",
                     )
+                    usage.record_elapsed(phase, 5)
                 usage.main()
             result = summary.read_text(encoding="utf-8")
             log.assert_called_once_with(result, end="")
-            self.assertIn("| Review | 2,500 | 200 | 80 | 40 | 0.500000 |", result)
-            self.assertIn("| Verification retry | 1,250 | 100 | 40 | 20 | 0.250000 |", result)
-            self.assertIn("| Recorded total | 3,750 | 300 | 120 | 60 | 0.750000 |", result)
+            self.assertIn("| gpt-6.1-sol | Review | 2,500 | 200 | 80 | 40 | 0.500000 | 5.0s |", result)
+            self.assertIn("| claude-opus-5.5 | Rebuttal retry | 1,250 | 100 | 40 | 20 | 0.250000 | 5.0s |", result)
+            self.assertIn("| All | Total | 3,750 | 300 | 120 | 60 | 0.750000 | 10.0s |", result)
             self.assertNotIn("not for publication", result)
             self.assertEqual(requests.call_count, 3)
             requests.assert_any_call(
-                "Review request #2 in 4.5s: 1,250 input, 100 output, 40 cache read, "
+                "sol-review request #2 in 4.5s: 1,250 input, 100 output, 40 cache read, "
                 "20 cache write, 0.250000 estimated AI credits"
             )
             self.assertNotIn("not for publication", str(requests.call_args_list))
@@ -604,18 +551,18 @@ class ReviewTest(unittest.TestCase):
             mock.patch.object(usage, "progress") as diagnostic,
         ):
             with mock.patch.dict(os.environ, {"RUNNER_TEMP": directory}):
-                usage.proxy_logs_dir("review").mkdir(parents=True)
-                logs = usage.proxy_logs_dir("verification") / "api-proxy-logs"
+                usage.proxy_logs_dir("sol-review").mkdir(parents=True)
+                logs = usage.proxy_logs_dir("opus-exchange") / "api-proxy-logs"
                 logs.mkdir(parents=True)
                 (logs / "token-usage.jsonl").write_text(
                     '{"event":"token_usage","request_id":"r","input_tokens":8,"output_tokens":2,'
-                    '"cache_read_tokens":0,"cache_write_tokens":0}\n{"incomplete"\n', encoding="utf-8",
+                    '"cache_read_tokens":0}\n{"incomplete"\n', encoding="utf-8",
                 )
                 result = usage.summarize()
-        self.assertIn("| Review | Unavailable | Unavailable | Unavailable | Unavailable | Unavailable |", result)
-        self.assertIn("| Verification | 8 | 2 | 0 | 0 | Unavailable |", result)
-        self.assertIn("| Recorded total | 8 | 2 | 0 | 0 | Unavailable |", result)
-        diagnostic.assert_any_call("Verification request #1: 8 input, 2 output, 0 cache read, 0 cache write")
+        self.assertIn("| Review | Unavailable | Unavailable | Unavailable | Unavailable | Unavailable | Unavailable |", result)
+        self.assertIn("| Exchange | 8 | 2 | 0 | Unavailable | Unavailable | Unavailable |", result)
+        self.assertIn("| All | Partial total | 8 | 2 | 0 | Unavailable | Unavailable | Unavailable |", result)
+        diagnostic.assert_any_call("opus-exchange request #1: 8 input, 2 output, 0 cache read, cache write unavailable")
         self.assertEqual(diagnostic.call_count, 3)
 
     def test_only_the_latest_submitted_copilot_review_can_supply_a_hint(self):
@@ -743,7 +690,7 @@ class ReviewTest(unittest.TestCase):
                 post.publish_result("org/repo", 123, path)
             api.assert_called_once_with(
                 ["api", "-X", "POST", "repos/org/repo/issues/123/comments", "-f",
-                 f"body={post.EXPERIMENT_NOTICE}\n\nNo findings on commit `{commit_id}`."]
+                 f"body={post.EXPERIMENT_NOTICE}\n\nNo agreed findings on commit `{commit_id}`."]
             )
 
     def test_publisher_rejects_result_for_another_repository_or_pr(self):

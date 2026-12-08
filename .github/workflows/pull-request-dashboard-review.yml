@@ -59,7 +59,7 @@ jobs:
           owner: open-telemetry
           repositories: ${{ needs.gate.outputs.repo_name }}
           permission-pull-requests: read
-      - name: Review, simplify, and double-check
+      - name: Review independently and agree on findings
         env:
           GH_TOKEN: ${{ steps.read-token.outputs.token }}
           COPILOT_GITHUB_TOKEN: ${{ github.token }}

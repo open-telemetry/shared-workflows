@@ -106,10 +106,10 @@ def small_suggestion(
     return original != proposed and sum(j2 - j1 for op, _, _, j1, j2 in ops if op != "equal") < 15
 
 
-def validate_findings(findings: object) -> dict[str, Any]:
-    if not isinstance(findings, dict) or not isinstance(findings.get("comments"), list):
-        raise ValueError("Final findings must contain a comments array")
-    for raw in findings["comments"]:
+def validate_comments(comments: object) -> list[dict[str, Any]]:
+    if not isinstance(comments, list):
+        raise ValueError("Review findings must contain a comments array")
+    for raw in comments:
         if not isinstance(raw, dict):
             raise ValueError("Invalid final review comment")
         text_fields = ["finding"]
@@ -131,8 +131,15 @@ def validate_findings(findings: object) -> dict[str, Any]:
             raise ValueError("Invalid final review comment")
         if raw["kind"] == "question" and "suggestion" in raw:
             raise ValueError("Review questions must not include a suggestion")
+    return comments
+
+
+def validate_findings(findings: object) -> dict[str, Any]:
+    if not isinstance(findings, dict):
+        raise ValueError("Expected a review findings object")
+    comments = validate_comments(findings.get("comments"))
     body = findings.get("body")
-    if findings["comments"] and (not isinstance(body, str) or not body.strip()):
+    if comments and (not isinstance(body, str) or not body.strip()):
         raise ValueError("Final findings with comments must include a review summary")
     return findings
 
