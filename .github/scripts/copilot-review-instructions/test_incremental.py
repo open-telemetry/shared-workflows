@@ -216,9 +216,11 @@ class IncrementalInstructionTests(unittest.TestCase):
         rules = [dict(base, rule="Runners report errors and the rejected value."),
                  dict(base, rule="Runners preserve timeout details.")]
         target = next(ref for ref, row in existing_rules(files).items()
-                      if row["text"] == "- Runners report errors.")
+                      if row["text"].startswith("- Runners report errors."))
         model = Mock()
-        model.ask.return_value = [{"candidate": "N1", "target": target}, {"candidate": "N2", "target": None}]
+        revised = "- Runners report errors and the rejected value.\n\n   ```python\nnot_an_instruction()\n  ```"
+        model.ask.return_value = [{"candidate": "N1", "target": target, "rule": revised},
+                                  {"candidate": "N2", "target": None}]
         with patch("incremental_instructions.name_files", return_value={}):
             changed, evidence = incremental_files(model, snapshot, rules, sources)
         expected = files[scoped].replace("- Runners report errors.",
@@ -259,7 +261,8 @@ class IncrementalInstructionTests(unittest.TestCase):
             row = {"scopes": ["tools"], "rule": "Report errors and rejected values.",
                    "sources": ["R1"], "contract": None}
             model = Mock()
-            model.ask.return_value = [{"candidate": "N1", "target": "E2"}]
+            model.ask.return_value = [{"candidate": "N1", "target": "E2",
+                                       "rule": "- Report errors and rejected values."}]
             changed, evidence = incremental_files(model, snapshot, [row], sources)
             artifact, removed = snapshot.replacement(changed, root / "index", preserve=True)
             self.assertEqual(removed, [])
@@ -316,21 +319,57 @@ class IncrementalInstructionTests(unittest.TestCase):
                     with self.assertRaisesRegex(DataError, "not visible as a rule"):
                         verify_incremental_changes(files, expected, rows)
 
-    def test_incremental_edits_reject_fence_and_comment_markers(self):
+    def test_incremental_additions_reject_markers_and_updates_must_stay_one_closed_rule(self):
         original = "# Rules\n\nPreserve retries.\n\n- Keep this unrelated rule.\n"
         files = {ROOT_INSTRUCTIONS: original}
         snapshot = SimpleNamespace(entries=files, read=lambda paths: files)
         sources = {"R1": {"kind": "review", "path": "tools/a.py", "urls": []}}
+        row = {"scopes": [], "rule": "Preserve timeouts.", "sources": ["R1"], "contract": None}
         model = Mock()
         for rule in ("Preserve timeouts.\n\n```python\nexample()",
                      "Preserve timeouts.\n\n~~~text\nexample\n~~~",
                      "Preserve timeouts. <!--"):
-            for target in (None, "E1"):
-                with self.subTest(rule=rule, target=target):
-                    row = {"scopes": [], "rule": rule, "sources": ["R1"], "contract": None}
-                    model.ask.return_value = [{"candidate": "N1", "target": target}]
-                    with self.assertRaisesRegex(DataError, "fence markers or HTML comments"):
+            with self.subTest(rule=rule):
+                model.ask.return_value = [{"candidate": "N1", "target": None}]
+                with self.assertRaisesRegex(DataError, "fence markers or HTML comments"):
+                    incremental_files(model, snapshot, [dict(row, rule=rule)], sources)
+                model.ask.return_value = [{"candidate": "N1", "target": "E1", "rule": rule}]
+                with self.assertRaisesRegex(DataError, "closed Markdown rule|remain one visible rule"):
+                    incremental_files(model, snapshot, [row], sources)
+        for rule in ("Preserve retries.\n\n```python\nretry()\n```", "- Preserve retries and timeouts."):
+            with self.subTest(rule=rule):
+                model.ask.return_value = [{"candidate": "N1", "target": "E1", "rule": rule}]
+                with self.assertRaisesRegex(DataError, "remain one visible rule|block marker"):
+                    incremental_files(model, snapshot, [row], sources)
+
+    def test_update_revises_an_existing_rule_with_its_nested_example(self):
+        sources = {"R1": {"kind": "review", "path": "tools/a.py", "urls": []}}
+        row = {"scopes": [], "rule": "Report the final retry failure.", "sources": ["R1"], "contract": None}
+        model = Mock()
+        for indent in ("  ", "    "):
+            with self.subTest(indent=indent):
+                example = f"{indent}```java\n{indent}retry();\n\n{indent}```"
+                original = f"# Rules\n\n- Preserve retries.\n\n{example}\n\n- Keep this rule.\n"
+                files = {ROOT_INSTRUCTIONS: original}
+                snapshot = SimpleNamespace(entries=files, read=lambda paths: files)
+                targets = existing_rules(files)
+                self.assertEqual([target["text"] for target in targets.values()],
+                                 [f"- Preserve retries.\n\n{example}", "- Keep this rule."])
+                revised = (f"- Preserve retries and report the final failure.\n\n{indent}```java\n"
+                           f"{indent}retry();\n{indent}report(failure);\n{indent}```")
+                model.ask.return_value = [{"candidate": "N1", "target": "E1", "rule": revised}]
+                changed, evidence = incremental_files(model, snapshot, [row], sources)
+                self.assertEqual(changed, {ROOT_INSTRUCTIONS: original.replace(targets["E1"]["text"], revised)})
+                self.assertEqual((evidence[0]["candidate"], evidence[0]["rule"]), (row["rule"], revised))
+                verify_incremental_changes(files, changed, evidence)
+                for broken in (revised.removesuffix(f"{indent}```"),
+                               revised.replace(f"\n\n{indent}```java", "\n- Split rule.\n\n```java"),
+                               "- Preserve retries and report the final failure.\n- Another rule."):
+                    model.ask.return_value = [{"candidate": "N1", "target": "E1", "rule": broken}]
+                    with self.assertRaisesRegex(DataError, "closed Markdown rule|remain one visible rule"):
                         incremental_files(model, snapshot, [row], sources)
+                model.ask.return_value = [{"candidate": "N1", "target": "E1", "rule": targets["E1"]["text"]}]
+                self.assertEqual(incremental_files(model, snapshot, [row], sources), ({}, []))
 
     def test_indented_html_comments_are_not_update_targets_or_part_of_adjacent_rules(self):
         original = ("# Rules\r\n\r\n- Preserve retries.\r\n  <!--\r\n- Hidden example.\r\n   -->\r\n\r\n"
@@ -343,7 +382,7 @@ class IncrementalInstructionTests(unittest.TestCase):
         sources = {"R1": {"kind": "review", "path": "tools/a.py", "urls": []}}
         rule = {"scopes": [], "rule": "Preserve retries and timeouts.", "sources": ["R1"], "contract": None}
         model = Mock()
-        model.ask.return_value = [{"candidate": "N1", "target": "E1"}]
+        model.ask.return_value = [{"candidate": "N1", "target": "E1", "rule": "- Preserve retries and timeouts."}]
         changed, evidence = incremental_files(model, snapshot, [rule], sources)
         self.assertEqual(changed, {ROOT_INSTRUCTIONS: original.replace("Preserve retries.", rule["rule"])})
         verify_incremental_changes(files, changed, evidence)
@@ -355,7 +394,7 @@ class IncrementalInstructionTests(unittest.TestCase):
         sources = {"R1": {"kind": "review", "path": "tools/a.py", "urls": []}}
         rule = {"scopes": [], "rule": "Preserve retries and timeouts.", "sources": ["R1"], "contract": None}
         model = Mock()
-        model.ask.return_value = [{"candidate": "N1", "target": "E2"}]
+        model.ask.return_value = [{"candidate": "N1", "target": "E2", "rule": "- Preserve retries and timeouts."}]
         changed, evidence = incremental_files(model, snapshot, [rule], sources)
         self.assertEqual(changed, {ROOT_INSTRUCTIONS: "# First\n\n- Preserve retries.\n\n# Second\n\n"
                                                    "- Preserve retries and timeouts.\n"})
@@ -371,7 +410,7 @@ class IncrementalInstructionTests(unittest.TestCase):
         row = {"scopes": ["tools"], "rule": "Preserve retries and timeout details.",
                "sources": ["R1"], "contract": None}
         model = Mock()
-        model.ask.return_value = [{"candidate": "N1", "target": "E1"}]
+        model.ask.return_value = [{"candidate": "N1", "target": "E1", "rule": "- Preserve retries and timeouts."}]
         with self.assertRaisesRegex(DataError, "scope"):
             incremental_files(model, snapshot, [row], sources)
         model.ask.return_value = [{"candidate": "N1", "target": None}]
@@ -407,7 +446,7 @@ class IncrementalInstructionTests(unittest.TestCase):
         sources = {"R1": {"kind": "review", "path": "tools/a.py", "urls": []}}
         rule = {"rule": "Preserve retries.", "scopes": ["docs", "tools"], "sources": ["R1"], "contract": None}
         model = Mock()
-        model.ask.return_value = [{"candidate": "N1", "target": "E2"}]
+        model.ask.return_value = [{"candidate": "N1", "target": "E2", "rule": "- Preserve retries."}]
         changed, evidence = incremental_files(model, snapshot, [rule], sources)
         self.assertEqual(changed, {shared: files[shared].replace("Prefer retries.", "Preserve retries.")})
         self.assertEqual(evidence[0]["scopes"], ["docs", "tools"])
