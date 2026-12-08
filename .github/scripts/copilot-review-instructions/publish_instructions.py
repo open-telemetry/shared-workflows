@@ -123,29 +123,24 @@ def request_review(github, repo, number, commit):
     raise DataError("GitHub did not confirm the Copilot review request")
 
 
-def changed_lines(patch):
-    result, path, line = {}, None, 0
-    for text in patch.splitlines():
-        if text.startswith("+++ b/"):
-            path = text[6:]
-            result.setdefault(path, set())
-        elif match := re.match(r"@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@", text):
-            line = int(match[1])
-        elif path is not None and text.startswith("+") and not text.startswith("+++"):
-            result[path].add(line)
-            line += 1
-        elif text.startswith(" "):
-            line += 1
+def changed_lines(directory, revision, commit, path):
+    patch = git("diff", "--unified=0", "--inter-hunk-context=0", "--no-renames", "--no-color", "--no-ext-diff",
+                "--no-textconv", revision, commit, "--", f":(literal){path}", git_dir=directory)
+    result = set()
+    for start, count in re.findall(r"(?m)^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@(?: |$)", patch):
+        first = int(start)
+        result.update(range(first, first + int(count or "1")))
     return result
 
 
 def evidence_comments(github, repo, pull, commit, revision, directory, rules):
-    patch = git("diff", "--unified=0", "--no-renames", revision, commit, "--", git_dir=directory)
-    changed = changed_lines(patch)
+    changed = {path: changed_lines(directory, revision, commit, path) for path in dict.fromkeys(
+        row["file"] for row in rules
+    )}
     by_anchor = {}
     for row in rules:
         path = row["file"]
-        lines = sorted(changed.get(path, ()))
+        lines = changed[path]
         anchor = row.get("line")
         if anchor is None and lines:
             text = git("show", f"{commit}:{path}", git_dir=directory).replace("\r\n", "\n")
@@ -155,7 +150,7 @@ def evidence_comments(github, repo, pull, commit, revision, directory, rules):
             if len(matches) == 1:
                 start = text[:matches[0].start()].count("\n") + 1
                 end = start + rendered.count("\n")
-                anchor = next((line for line in lines if start <= line <= end), None)
+                anchor = min((line for line in lines if start <= line <= end), default=None)
         if anchor not in lines:
             print(f"::warning::No changed-line evidence anchor for {row['id']}; use the evidence artifact")
             continue

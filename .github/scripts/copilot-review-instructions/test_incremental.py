@@ -452,8 +452,8 @@ class IncrementalInstructionTests(unittest.TestCase):
 
     def test_evidence_combines_citations_on_the_same_file_and_line(self):
         scoped = ".github/instructions/tools.instructions.md"
-        diff = (f"+++ b/{ROOT_INSTRUCTIONS}\n@@ -0,0 +5 @@\n+- Merged rule.\n"
-                f"+++ b/{scoped}\n@@ -0,0 +5 @@\n+- Scoped rule.\n")
+        diffs = [f"+++ b/{path}\n@@ -0,0 +5 @@\n+- {rule}\n"
+                 for path, rule in ((ROOT_INSTRUCTIONS, "Merged rule."), (scoped, "Scoped rule."))]
         rows = [
             {"id": "first", "file": ROOT_INSTRUCTIONS, "line": 5, "contract": {"quote": "First excerpt."},
              "sources": [{"urls": ["review-1", "shared"]}]},
@@ -463,8 +463,10 @@ class IncrementalInstructionTests(unittest.TestCase):
              "sources": [{"urls": ["review-2", "shared"]}]},
         ]
         github = Mock()
-        with patch("publish_instructions.git", return_value=diff):
+        with patch("publish_instructions.git", side_effect=diffs) as diff:
             evidence_comments(github, "open-telemetry/example", 1, "a" * 40, "b" * 40, Path("repo.git"), rows)
+        self.assertEqual([call.args[-1] for call in diff.call_args_list],
+                         [f":(literal){ROOT_INSTRUCTIONS}", f":(literal){scoped}"])
         self.assertEqual(
             [(call.args[2]["path"], call.args[2]["line"], call.args[2]["body"])
              for call in github.write.call_args_list],
@@ -472,6 +474,39 @@ class IncrementalInstructionTests(unittest.TestCase):
                                    "\n\nFirst excerpt.\n\nSecond excerpt."),
              (scoped, 5, "Evidence for this rule:\n\n- scoped-review")],
         )
+
+    def test_evidence_anchors_use_hunk_new_ranges_not_patch_content(self):
+        with TemporaryDirectory() as work:
+            repo = Path(work)
+            git_at(repo, "init", "--quiet")
+            git_at(repo, "config", "user.name", "Fixture")
+            git_at(repo, "config", "user.email", "fixture@example.test")
+            git_at(repo, "config", "diff.interHunkContext", "100")
+            git_at(repo, "config", "color.diff", "always")
+            target = repo / ROOT_INSTRUCTIONS
+            target.parent.mkdir()
+            target.write_text("# Rules\n\nRemove this line.\n\nKeep this line.\n\nExisting text.\n", encoding="utf-8")
+            git_at(repo, "add", ".")
+            git_at(repo, "commit", "--quiet", "-m", "Original instructions")
+            revision = git_at(repo, "rev-parse", "HEAD")
+            target.write_text("# Rules\n\n\nKeep this line.\n\n++attempts;\n++ b/other.instructions.md\n"
+                              "+ Added illustrative line.\nExisting text.\n\n- Later cited rule.\n", encoding="utf-8")
+            git_at(repo, "add", ".")
+            git_at(repo, "commit", "--quiet", "-m", "Update instructions")
+            commit = git_at(repo, "rev-parse", "HEAD")
+            rows = [{"id": f"line-{line}", "file": ROOT_INSTRUCTIONS, "line": line,
+                     "sources": [{"urls": ["review"]}]} for line in (2, 6, 7, 8, 9)]
+            rows.append({"id": "later", "file": ROOT_INSTRUCTIONS, "rule": "Later cited rule.",
+                         "sources": [{"urls": ["review"]}]})
+            github = Mock()
+            with patch("builtins.print") as prints:
+                evidence_comments(github, "open-telemetry/example", 1, commit, revision, repo / ".git", rows)
+        self.assertEqual([(call.args[2]["path"], call.args[2]["line"]) for call in github.write.call_args_list],
+                         [(ROOT_INSTRUCTIONS, line) for line in (6, 7, 8, 11)])
+        self.assertEqual([call.args[0] for call in prints.call_args_list], [
+            "::warning::No changed-line evidence anchor for line-2; use the evidence artifact",
+            "::warning::No changed-line evidence anchor for line-9; use the evidence artifact",
+        ])
 
     def test_no_patch_or_preview_never_creates_or_inspects_a_pr(self):
         for empty, preview in ((True, False), (False, True)):
