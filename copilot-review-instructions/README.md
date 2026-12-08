@@ -33,9 +33,11 @@ The collector warns and skips PR records and prepared evidence that fail the pub
 
 ## Generate or update Copilot instructions
 
-Both generators analyze addressed human findings with paired reviewed and fixed code evidence. They reuse cited snapshots and diffs and can read the exact cited file revisions when the snapshot does not contain the change. Adding or removing an empty file counts as a change when both file states are verified. If the citations name different paths, the generators can recover the pair when Git identifies a rename between those paths. Duplicate comments and follow-ups to the same fix count once. One-off fixes, duplicate rules, and requirements already enforced by applicable PR CI are omitted.
+Both generators verify a change between the exact cited review and merge revisions before rendering an excerpt. They use archived snapshots or comparisons that cover those revisions and consult Git when the archive cannot prove the change. A cited intermediate commit alone does not prove that a fix survived to merge. If Git verifies a change with no usable text excerpt, such as adding or removing an empty file, the generators pass it to drafting as a file-change summary. If the citations name different paths, Git must verify a rename between those paths.
 
-Both workflows run only on manual dispatch from `main`. The target must be a public OpenTelemetry repository with complete evidence in the shared snapshot for the selected window. No separate opt-in is needed. If evidence is missing, add the repository to the collector list if needed and wait for backfill. Both workflows stop with an incomplete-collection error if any selected merge day is unconfirmed, eligible human reviews lack completed assessments, or an addressed finding lacks paired review/fix evidence. They do not treat missing evidence as a no-change result.
+Duplicate comments and follow-ups to the same fix count once. One-off fixes, duplicate rules, and requirements already enforced by applicable PR CI are omitted.
+
+Both workflows run only on manual dispatch from `main`. The target must be a public OpenTelemetry repository with complete evidence in the shared snapshot for the selected window. No separate opt-in is needed. If evidence is missing, add the repository to the collector list if needed and wait for backfill. Both workflows stop with an incomplete-collection error if any selected merge day is unconfirmed, eligible human reviews lack completed assessments, or an addressed finding lacks paired review/fix evidence. The error distinguishes an unchanged cited pair from one the workflow could not verify. Neither is reported as a no-change instruction draft.
 
 ### Generate the initial set or rebuild it
 

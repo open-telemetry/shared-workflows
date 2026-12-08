@@ -24,6 +24,7 @@ class GitEvidence:
         self.ready = False
         self.parent = lru_cache(maxsize=64)(self._parent)
         self.patch = lru_cache(maxsize=128)(self.patch)
+        self.tree_entry = lru_cache(maxsize=128)(self.tree_entry)
 
     def git(self, *args, binary=False, lazy=True, input=None):
         env = dict(os.environ, GIT_TERMINAL_PROMPT="0")
@@ -158,18 +159,28 @@ class GitEvidence:
         return [(before, after, status == "R100")
                 for status, before, after in zip(names[::3], names[1::3], names[2::3], strict=True)]
 
-    def patch(self, start, end, path, *, previous_path=None):
+    def patch(self, start, end, path, *, previous_path=None, binary=False):
         mode, paths = ("--find-renames", [previous_path, path]) if previous_path is not None else ("--no-renames", [path])
-        return self.git("diff", "--no-color", "--no-ext-diff", "--no-textconv", mode, start, end, "--", *paths)
+        return self.git("diff", "--no-color", "--no-ext-diff", "--no-textconv", mode, start, end, "--", *paths,
+                        binary=binary)
 
-    def file(self, revision, path):
+    def tree_entry(self, revision, path) -> tuple[str, str, str] | None:
         self.require(revision)
         item = self.git("ls-tree", "-z", revision, "--", path)
         if not item:
             return None
         metadata, _, name = item.rstrip("\0").partition("\t")
-        mode, kind, oid = metadata.split(" ")
-        if name != path or kind != "blob" or mode == "120000":
+        if name != path:
+            raise GitUnavailable(f"Unexpected Git tree path for {path!r}")
+        mode, kind, oid = metadata.split()
+        return mode, kind, oid
+
+    def file(self, revision, path):
+        entry = self.tree_entry(revision, path)
+        if entry is None:
+            return None
+        mode, kind, oid = entry
+        if kind != "blob" or mode == "120000":
             return b"\0"
         if int(self.git("cat-file", "-s", oid)) > 1_000_000:
             return b"\0"

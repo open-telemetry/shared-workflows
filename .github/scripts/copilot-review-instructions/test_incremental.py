@@ -148,15 +148,17 @@ class IncrementalInstructionTests(unittest.TestCase):
             result = {"threads": [{"status": "addressed"}]}
             change = {"path": "tools/a.py", "change": "-hidden\n+shown", "urls": ["before", "after"]}
             with (patch("review_instructions.saved_review", return_value=(result, {})) as saved,
-                  patch("review_instructions.paired_change", return_value=change)):
+                  patch("review_instructions.paired_change", return_value=(change, "changed"))):
                 examples, addressed = archived_examples(archive, repo, (first, last), **kwargs)
                 self.assertEqual([row["pr"] for row in examples], [2, 3])
                 self.assertEqual(addressed, 2)
                 self.assertEqual([call.args[1]["number"] for call in saved.call_args_list], [2, 3])
             with (patch("review_instructions.saved_review", return_value=(result, {})),
-                  patch("review_instructions.paired_change", return_value=None)):
-                with self.assertRaisesRegex(DataError, "no paired review/fix evidence"):
-                    archived_examples(archive, repo, (first, last), **kwargs)
+                  patch("review_instructions.paired_change") as paired):
+                for verdict in ("unchanged", "unverifiable"):
+                    paired.return_value = None, verdict
+                    with self.assertRaisesRegex(DataError, rf"no paired review/fix evidence .* \({verdict}\)"):
+                        archived_examples(archive, repo, (first, last), **kwargs)
 
     def test_missing_review_roots_are_incomplete_even_without_captured_threads(self):
         repo = "open-telemetry/example"

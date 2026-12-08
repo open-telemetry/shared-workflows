@@ -1194,34 +1194,89 @@ class InstructionDraftTests(unittest.TestCase):
                     "records": [{"url": url, "path": path, "state": "text", "text": text}
                                 for url, text in zip(urls, (old, new), strict=True)],
                 }
-                row = paired_change(bundle, pull, thread, {"evidence": urls})
+                row, verdict = paired_change(bundle, pull, thread, {"evidence": urls})
+                self.assertEqual(verdict, "changed")
                 self.assertEqual(row, {"path": path, "change": expected, "urls": [thread["url"], *urls]})
 
-    def test_cited_diff_recovers_change_outside_identical_archived_excerpts(self):
+    def test_exact_cited_comparison_proves_change_outside_identical_archived_excerpts(self):
         repo, path = REPOS[0], "tests/runner.py"
-        reviewed, merged, head = (letter * 40 for letter in "abc")
+        reviewed, merged = "a" * 40, "b" * 40
         thread = {"id": "t", "reviewed": reviewed, "path": path, "body": "Check discovery delay.",
                   "url": f"https://github.com/{repo}/pull/1#discussion_r123"}
         pull = {"repo": repo, "merge": merged}
         before, after = (blob_url(repo, rev, path) for rev in (reviewed, merged))
-        compare = f"https://github.com/{repo}/compare/{reviewed}...{head}"
+        compare = f"https://github.com/{repo}/compare/{reviewed}...{merged}"
         bundle = {
             "threads": {"t": {"records": {"reviewed-0": 0, "merged-0": 1, "comparison": 2}}},
             "records": [
                 {"url": url, "path": path, "state": "truncated", "text": "unchanged\n" * 1400}
                 for url in (before, after)
             ] + [{"url": compare, "status": "ahead", "patches": [
-                {"path": "unrelated.py", "patch": "@@ -0,0 +1 @@\n+check_discovery_delay()"},
-                {"path": path, "patch": '@@ -1,0 +2 @@\n+assert routes["discovery"]["java"]["delay"] == 30'},
+                {"path": "unrelated.py", "status": "added", "patch": "@@ -0,0 +1 @@\n+check_discovery_delay()"},
+                {"path": path, "status": "modified",
+                 "patch": '@@ -1,0 +2 @@\n+assert routes["discovery"]["java"]["delay"] == 30'},
             ]}],
         }
         source = Mock()
-        row = paired_change(bundle, pull, thread, {"evidence": [before, after, compare]}, evidence=source)
+        row, verdict = paired_change(bundle, pull, thread, {"evidence": [before, after, compare]}, evidence=source)
+        self.assertEqual(verdict, "changed")
         self.assertEqual(row["path"], path)
         self.assertEqual(row["change"], '+assert routes["discovery"]["java"]["delay"] == 30')
         self.assertEqual(row["urls"], [thread["url"], before, after, compare])
-        source.file.assert_not_called()
-        self.assertIsNone(paired_change(bundle, pull, thread, {"evidence": [before, after]}))
+        source.git.prepare.assert_not_called()
+        self.assertEqual(paired_change(bundle, pull, thread, {"evidence": [before, after]}), (None, "unverifiable"))
+
+    def test_historical_fix_is_not_proof_of_a_change_at_merge(self):
+        with TemporaryDirectory() as work:
+            root = Path(work)
+            _, pull, thread, source, _ = next(row for row in pilot_cases(root) if row[0] == "reverted fix")
+            repo, path, reviewed = pull["repo"], thread["path"], thread["reviewed"]
+            fixed = git_at(root, "rev-parse", "HEAD^")
+            historical = f"https://github.com/{repo}/commit/{fixed}"
+            (root / path).write_text("def is_adult(age):\n    return age > 18  # unchanged boundary\n",
+                                     encoding="utf-8", newline="")
+            git_at(root, "add", "--", path)
+            git_at(root, "commit", "--quiet", "-m", "Document the existing threshold")
+            changed = git_at(root, "rev-parse", "HEAD")
+            for merged in (pull["merge"], changed):
+                with self.subTest(merged=merged):
+                    urls = [blob_url(repo, rev, path) for rev in (reviewed, merged)]
+                    bundle = {
+                        "threads": {thread["id"]: {"records": {"reviewed-0": 0, "merged-0": 1, "change-0": 2}}},
+                        "records": [{"url": url, "path": path, "state": "truncated", "text": "Same excerpt"}
+                                    for url in urls] + [{
+                            "url": historical, "patches": [{"path": path, "status": "modified",
+                                                          "patch": "@@ -2 +2 @@\n-return age > 18\n+return age >= 18\n"}],
+                        }],
+                    }
+                    inputs = bundle, dict(pull, merge=merged), thread, {"evidence": [*urls, historical]}
+                    self.assertEqual(paired_change(*inputs), (None, "unverifiable"))
+                    if merged == pull["merge"]:
+                        with patch.object(source.git, "patch", side_effect=AssertionError("no endpoint change")):
+                            self.assertEqual(paired_change(*inputs, evidence=source), (None, "unchanged"))
+                    else:
+                        example, verdict = paired_change(*inputs, evidence=source)
+                        self.assertEqual(verdict, "changed")
+                        self.assertIn("+    return age > 18  # unchanged boundary", example["change"])
+                        self.assertNotIn(">=", example["change"])
+                        self.assertEqual(example["urls"], [thread["url"], *urls])
+
+    def test_mode_only_change_is_verified_without_a_text_hunk(self):
+        with TemporaryDirectory() as work:
+            root = Path(work)
+            _, pull, thread, source, _ = next(pilot_cases(root))
+            reviewed = git_at(root, "rev-parse", "HEAD")
+            path = thread["path"]
+            git_at(root, "update-index", "--chmod=+x", "--", path)
+            git_at(root, "commit", "--quiet", "-m", "Mark fixture executable")
+            merged = git_at(root, "rev-parse", "HEAD")
+            urls = [blob_url(pull["repo"], rev, path) for rev in (reviewed, merged)]
+            bundle = {"threads": {thread["id"]: {"records": {}}}, "records": []}
+            example, verdict = paired_change(bundle, dict(pull, merge=merged), dict(thread, reviewed=reviewed),
+                                             {"evidence": urls}, evidence=source)
+            self.assertEqual(verdict, "changed")
+            self.assertEqual(example, {"path": path, "urls": [thread["url"], *urls],
+                                       "change": f"[Verified file modified; no text excerpt available] {path}"})
 
     def test_one_sided_archived_patch_does_not_hide_the_fully_cited_fix(self):
         repo, path, comment_path = REPOS[0], "tools/runner.py", "docs/runner.md"
@@ -1238,12 +1293,14 @@ class InstructionDraftTests(unittest.TestCase):
             ]},
         ]}
         source = Mock()
-        source.file.return_value = {"state": "text"}
-        source.git.patch.return_value = "@@ -1 +1 @@\n-retry(1)\n+retry(2)\n"
-        row = paired_change(bundle, pull, thread, {"evidence": [comment, commit, before, after]}, evidence=source)
+        source.git.tree_entry.side_effect = [("100644", "blob", rev) for rev in (reviewed, merged)]
+        source.git.patch.return_value = b"@@ -1 +1 @@\n-retry(1)\n+retry(2)\n"
+        row, verdict = paired_change(bundle, pull, thread, {"evidence": [comment, commit, before, after]},
+                                     evidence=source)
+        self.assertEqual(verdict, "changed")
         self.assertEqual(row, {"path": path, "change": "-retry(1)\n+retry(2)",
                                "urls": [thread["url"], before, after]})
-        self.assertIsNone(paired_change(bundle, pull, thread, {"evidence": [comment, commit]}))
+        self.assertEqual(paired_change(bundle, pull, thread, {"evidence": [comment, commit]}), (None, "unverifiable"))
 
     def test_exact_cited_revisions_recover_an_added_file_outside_the_bundle(self):
         with TemporaryDirectory() as work:
@@ -1261,14 +1318,16 @@ class InstructionDraftTests(unittest.TestCase):
             before, after = (blob_url(pull["repo"], rev, path) for rev in (reviewed, merged))
             wrong = blob_url(pull["repo"], pull["head"], "adult.py")
             bundle = {"threads": {thread["id"]: {"records": {}}}, "records": []}
-            row = paired_change(bundle, pull, thread, {"evidence": [before, after, wrong]}, evidence=source)
+            row, verdict = paired_change(bundle, pull, thread, {"evidence": [before, after, wrong]}, evidence=source)
+            self.assertEqual(verdict, "changed")
             self.assertEqual(row["path"], path)
             self.assertEqual(row["change"], "+# Browser runner\n+\n+Install the browser runner.")
             self.assertEqual(row["urls"], [thread["url"], before, after])
-            with patch.object(source.git, "file", side_effect=UnicodeError("cannot decode")), \
-                    patch.object(source.git, "patch", side_effect=AssertionError("unreadable is not absent")):
-                source.file.cache_clear()
-                self.assertIsNone(paired_change(bundle, pull, thread, {"evidence": [before, after]}, evidence=source))
+            with (patch.object(source.git, "tree_entry", side_effect=UnicodeError("cannot decode")),
+                  patch.object(source.git, "patch", side_effect=AssertionError("unreadable is not absent")),
+                  self.assertLogs(level="WARNING")):
+                self.assertEqual(paired_change(bundle, pull, thread, {"evidence": [before, after]}, evidence=source),
+                                 (None, "unverifiable"))
 
     def test_empty_file_presence_is_paired_from_snapshots_or_exact_revisions(self):
         with TemporaryDirectory() as work:
@@ -1283,23 +1342,25 @@ class InstructionDraftTests(unittest.TestCase):
             git_at(root, "rm", "--quiet", "--", path)
             git_at(root, "commit", "--quiet", "-m", "Remove empty fixture")
             removed = git_at(root, "rev-parse", "HEAD")
-            for reviewed, merged, change in (
-                (absent, added, "+[empty file] empty.txt"),
-                (added, removed, "-[empty file] empty.txt"),
-                (absent, removed, None),
+            for reviewed, merged, archived_change, git_change in (
+                (absent, added, "+[empty file] empty.txt", "[Verified file added; no text excerpt available] empty.txt"),
+                (added, removed, "-[empty file] empty.txt", "[Verified file removed; no text excerpt available] empty.txt"),
+                (absent, removed, None, None),
             ):
                 thread = dict(thread, reviewed=reviewed, path=path)
                 urls = [blob_url(pull["repo"], revision, path) for revision in (reviewed, merged)]
                 records = [dict(source.file(revision, path), url=url, path=path)
                            for revision, url in zip((reviewed, merged), urls, strict=True)]
                 for archived in (True, False):
-                    with self.subTest(change=change, archived=archived):
+                    with self.subTest(merged=merged, archived=archived):
                         bundle = {
                             "threads": {thread["id"]: {"records": {"reviewed-0": 0, "merged-0": 1} if archived else {}}},
                             "records": records if archived else [],
                         }
-                        row = paired_change(bundle, dict(pull, merge=merged), thread, {"evidence": urls},
-                                            evidence=None if archived else source)
+                        row, verdict = paired_change(bundle, dict(pull, merge=merged), thread, {"evidence": urls},
+                                                     evidence=None if archived else source)
+                        change = archived_change if archived else git_change
+                        self.assertEqual(verdict, "unchanged" if change is None else "changed")
                         self.assertEqual(row, None if change is None else
                                          {"path": path, "change": change, "urls": [thread["url"], *urls]})
 
@@ -1326,14 +1387,15 @@ class InstructionDraftTests(unittest.TestCase):
             for merged, change in ((moved, "-old-runner.py\n+new-runner.py"), (updated, "+report(rejected)")):
                 with self.subTest(merged=merged):
                     after = blob_url(pull["repo"], merged, new_path)
-                    row = paired_change(bundle, dict(pull, merge=merged), thread,
-                                        {"evidence": [before, after]}, evidence=source)
+                    row, verdict = paired_change(bundle, dict(pull, merge=merged), thread,
+                                                 {"evidence": [before, after]}, evidence=source)
+                    self.assertEqual(verdict, "changed")
                     self.assertEqual(row["path"], new_path)
                     self.assertEqual(row["urls"], [thread["url"], before, after])
                     self.assertIn(change, row["change"])
             unrelated = blob_url(pull["repo"], updated, "adult.py")
-            self.assertIsNone(paired_change(bundle, dict(pull, merge=updated), thread,
-                                            {"evidence": [before, unrelated]}, evidence=source))
+            self.assertEqual(paired_change(bundle, dict(pull, merge=updated), thread,
+                                           {"evidence": [before, unrelated]}, evidence=source), (None, "unverifiable"))
 
     def test_draft_cites_checked_in_instructions_at_their_original_scope(self):
         with TemporaryDirectory() as work:

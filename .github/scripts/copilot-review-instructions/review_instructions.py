@@ -3,17 +3,20 @@ import logging
 import os
 import re
 from collections import defaultdict
+from dataclasses import dataclass
 from difflib import SequenceMatcher
 from fnmatch import fnmatchcase
 from itertools import zip_longest
 from pathlib import Path, PurePosixPath
+from subprocess import TimeoutExpired
+from typing import Literal
 from urllib.parse import unquote
 
 from archive import decode
 from assessment import ASSESSMENT_VERSION, RETRIEVAL_VERSION
 from copilot_model import MAX_INPUT, input_size
 from github_data import BudgetExhausted, DataError, GitHub, blob_url, run_command
-from git_evidence import GitUnavailable, object_id
+from git_evidence import object_id
 from prepared import Evidence, SUPPORTED_PREPARED_VERSIONS, bounded, digest, identifiers
 from public_data import redact_code_urls
 from shared_data import public_assessment, safe_payload
@@ -98,6 +101,7 @@ Use null if there is no reliable marker.
 For each review, read the comment and fix, then identify
 what would still go wrong if the fix took a different form. Look at the current file, its
 `comparisons` IDs, and the repository guides before deciding the wording and scope.
+A verified change summary without a text excerpt does not establish what the code did.
 Copilot instructions can support requirements they already state within
 their declared applyTo patterns. Do not widen a checked-in instruction or infer a new
 requirement from it.
@@ -122,6 +126,7 @@ After checking evidence, choose rules by their concrete consequences. Use discov
 examples and impact labels as suggestions, not proof. Prefer rules that prevent an
 actual failure over facts that are easier to quote. In particular, do not substitute
 a neighboring layout rule for a required behavior it cannot enforce.
+Do not infer a code behavior change from a file-change summary without a text excerpt.
 Each candidate's `marker_comparisons` contains inspected matches from across the
 checkout. Check which matches actually share the contract before choosing scope.
 Use the marker to find relevant code, not as proof that the contract is required.
@@ -474,12 +479,18 @@ def cited_paths(repo, revision, urls):
     return paths
 
 
-def snapshot_text(record):
-    if record.get("state") == "absent":
-        return ""
-    if record.get("state") == "text":
-        return record["text"]
-    return None
+@dataclass(frozen=True)
+class VerifiedChange:
+    before_path: str
+    path: str
+    urls: tuple[str, ...]
+    kind: Literal["added", "removed", "modified", "renamed"]
+    texts: tuple[str, str] | None = None
+    patch: str | None = None
+
+
+def change_kind(before, after):
+    return "added" if before is None else "removed" if after is None else "modified"
 
 
 def snapshot_hunks(before, after):
@@ -515,106 +526,127 @@ def patch_hunks(patch):
     return re.split(r"(?m)^@@ [^\n]* @@[^\n]*\n", patch)[1:]
 
 
-def paired_change(bundle, pull, thread, decision, *, evidence=None):
+def verify_changes(bundle, pull, thread, decision, evidence):
     reviewed, merged = thread["reviewed"], pull["merge"]
-    if reviewed == merged:
-        return None
-    cited = set(decision["evidence"])
-    records = {record["url"]: record
-               for index in bundle["threads"][thread["id"]]["records"].values()
-               if (record := bundle["records"][index])["url"] in cited}
-    before = cited_paths(pull["repo"], reviewed, decision["evidence"])
-    after = cited_paths(pull["repo"], merged, decision["evidence"])
-    pairs = {path: [url, after[path]] for path, url in before.items() if path in after}
-    symbols, terms = identifiers(thread["body"]), words(thread["body"])
-    candidates, complete = [], set()
-
-    def add(path, hunks, urls):
-        def weight(hunk):
-            changed = "\n".join(line[1:] for line in hunk.splitlines() if line.startswith(("+", "-")))
-            return 3 * len(symbols & identifiers(changed)) + len(terms & words(changed))
-
-        ranked = sorted(((weight(hunk), hunk) for hunk in hunks if
-                         any(line.startswith(("+", "-")) for line in hunk.splitlines())), key=lambda row: -row[0])
-        if ranked:
-            change = "\n\n".join(bounded(text.rstrip("\n"), 900) for _, text in ranked[:2])
-            candidates.append((ranked[0][0], path == thread["path"], path in pairs, path, change, urls))
-
-    def empty_presence_change(path, old, new):
-        if old.get("state") == "absent" and new.get("state") == "text" and new["text"] == "":
-            sign = "+"
-        elif new.get("state") == "absent" and old.get("state") == "text" and old["text"] == "":
-            sign = "-"
-        else:
-            return None
-        change = redact_code_urls(f"{sign}[empty file] {path}")
-        if safe_payload(change):
-            return change
-        logging.warning("Cited empty-file change did not pass the public-data check: %s", thread["url"])
-        return None
-
-    def recover(old_path, new_path, urls, *, unchanged=False):
-        rename = old_path != new_path
-        old, new = evidence.file(reviewed, old_path), evidence.file(merged, new_path)
-        readable = {"text", "truncated"} if rename else {"absent", "text", "truncated"}
-        if old["state"] not in readable or new["state"] not in readable:
-            return
-        if not rename and (change := empty_presence_change(new_path, old, new)):
-            add(new_path, [change], urls)
-            return
-        try:
-            if unchanged:
-                text = redact_code_urls(f"-{old_path}\n+{new_path}")
-                hunks = [text]
-            else:
-                text = redact_code_urls(evidence.git.patch(
-                    reviewed, merged, new_path, previous_path=old_path if rename else None,
-                ))
-                hunks = patch_hunks(text)
-        except (GitUnavailable, UnicodeError) as error:
-            logging.warning("Could not read cited diff for %s: %s", thread["url"], error)
-            return
-        if safe_payload(text):
-            add(new_path, hunks, urls)
-        else:
-            logging.warning("Cited diff did not pass the public-data check: %s", thread["url"])
-
-    for path, urls in pairs.items():
-        previous, current = (records.get(url, {}) for url in urls)
-        old, new = snapshot_text(previous), snapshot_text(current)
-        if old is not None and new is not None:
-            complete.add(path)
-            change = empty_presence_change(path, previous, current)
-            add(path, [change] if change else snapshot_hunks(old, new), urls)
-
-    for url in decision["evidence"]:
-        record = records.get(url, {})
-        if record.get("status") in {"behind", "diverged"}:
+    repo, citations = pull["repo"], set(decision["evidence"])
+    before, after = (cited_paths(repo, revision, decision["evidence"]) for revision in (reviewed, merged))
+    if reviewed == merged and before:
+        return [], "unchanged"
+    records = {record["url"]: record for index in bundle["threads"][thread["id"]]["records"].values()
+               if (record := bundle["records"][index])["url"] in citations}
+    exact_url = f"https://github.com/{repo}/compare/{reviewed}...{merged}"
+    comparison = records.get(exact_url, {})
+    exact = {item["path"]: item for item in comparison.get("patches", ())} if comparison.get("status") == "ahead" else {}
+    changes, pending = [], {}
+    for path, old_url in before.items():
+        if path not in after:
             continue
-        for item in record.get("patches", ()):
-            path = item["path"]
-            if path in pairs and path not in complete and item.get("patch"):
-                add(path, patch_hunks(item["patch"]), [*pairs[path], url])
+        urls = (old_url, after[path])
+        old, new = (records.get(url, {}) for url in urls)
+        states = (old.get("state"), new.get("state"))
+        if states == ("absent", "absent"):
+            continue
+        if all(state in {"absent", "text"} for state in states):
+            left = old["text"] if states[0] == "text" else None
+            right = new["text"] if states[1] == "text" else None
+            if left != right:
+                changes.append(VerifiedChange(path, path, urls, change_kind(left, right), (left or "", right or "")))
+                continue
+        item = exact.get(path, {})
+        if item.get("status") in {"added", "removed", "modified"}:
+            changes.append(VerifiedChange(path, path, (*urls, exact_url), item["status"], patch=item.get("patch") or ""))
+        else:
+            pending[path] = urls
 
-    if not candidates and evidence is not None:
-        for path, urls in pairs.items():
-            if path not in complete:
-                recover(path, path, urls)
-        old_paths, new_paths = before.keys() - after.keys(), after.keys() - before.keys()
-        if not candidates and old_paths and new_paths:
+    old_paths, new_paths = before.keys() - after.keys(), after.keys() - before.keys()
+    unknown = not (before.keys() & after.keys()) or bool(old_paths and new_paths)
+    if evidence is not None and (pending or not changes and old_paths and new_paths):
+        try:
+            evidence.git.prepare((reviewed, merged))
+        except (DataError, UnicodeError, TimeoutExpired) as error:
+            logging.warning("Could not verify cited revisions for %s: %s", thread["url"], error)
+            return changes, "changed" if changes else "unverifiable"
+        for path, urls in pending.items():
+            try:
+                left, right = (evidence.git.tree_entry(revision, path) for revision in (reviewed, merged))
+            except (DataError, UnicodeError, TimeoutExpired) as error:
+                logging.warning("Could not verify cited path %s for %s: %s", path, thread["url"], error)
+                unknown = True
+                continue
+            if any(entry is not None and entry[1] != "blob" for entry in (left, right)):
+                unknown = True
+                continue
+            if left != right:
+                changes.append(VerifiedChange(path, path, urls, change_kind(left, right)))
+        if not changes and old_paths and new_paths:
             try:
                 renames = evidence.git.renames(reviewed, merged, old_paths | new_paths)
-            except (GitUnavailable, UnicodeError) as error:
+            except (DataError, UnicodeError, TimeoutExpired) as error:
                 logging.warning("Could not verify cited rename for %s: %s", thread["url"], error)
             else:
                 for old_path, new_path, unchanged in renames:
                     if old_path in old_paths and new_path in new_paths:
-                        recover(old_path, new_path, [before[old_path], after[new_path]], unchanged=unchanged)
+                        changes.append(VerifiedChange(old_path, new_path, (before[old_path], after[new_path]),
+                                                      "renamed", patch="" if unchanged else None))
+    elif pending:
+        unknown = True
+    return changes, "changed" if changes else "unverifiable" if unknown else "unchanged"
 
-    if candidates:
-        _, _, _, path, change, urls = max(candidates, key=lambda row: row[:3])
-        return {"path": path, "change": change, "urls": [thread["url"], *urls]}
-    return None
+
+def render_change(change, thread, pull, evidence):
+    if change.texts is not None:
+        return snapshot_hunks(*change.texts)
+    patch = change.patch
+    if patch is None:
+        try:
+            patch = evidence.git.patch(thread["reviewed"], pull["merge"], change.path, binary=True,
+                                       previous_path=change.before_path if change.kind == "renamed" else None)
+            patch = redact_code_urls(patch.decode("utf-8"))
+        except (DataError, UnicodeError, TimeoutExpired) as error:
+            logging.warning("Could not render verified diff for %s: %s", thread["url"], error)
+            return ()
+    if not safe_payload(patch):
+        logging.warning("Cited diff did not pass the public-data check: %s", thread["url"])
+        return ()
+    return patch_hunks(patch)
+
+
+def change_summary(change):
+    if change.kind == "renamed":
+        return f"-{change.before_path}\n+{change.path}"
+    if change.texts == ("", ""):
+        sign = "+" if change.kind == "added" else "-"
+        return f"{sign}[empty file] {change.path}"
+    return f"[Verified file {change.kind}; no text excerpt available] {change.path}"
+
+
+def paired_change(bundle, pull, thread, decision, *, evidence=None):
+    verified, reason = verify_changes(bundle, pull, thread, decision, evidence)
+    symbols, terms = identifiers(thread["body"]), words(thread["body"])
+
+    def score(text):
+        return 3 * len(symbols & identifiers(text)) + len(terms & words(text))
+
+    candidates = []
+    for change in verified:
+        ranked = []
+        for hunk in render_change(change, thread, pull, evidence):
+            lines = [line[1:] for line in hunk.splitlines() if line.startswith(("+", "-"))]
+            if lines:
+                ranked.append((score("\n".join(lines)), hunk))
+        ranked.sort(key=lambda row: -row[0])
+        if ranked:
+            excerpt = "\n\n".join(bounded(text.rstrip("\n"), 900) for _, text in ranked[:2])
+        else:
+            excerpt = redact_code_urls(change_summary(change))
+        if not safe_payload(excerpt):
+            logging.warning("Verified change did not pass the public-data check: %s", thread["url"])
+            continue
+        relevance = (ranked[0][0] if ranked else 0, change.path == thread["path"], bool(ranked))
+        candidates.append((relevance, {"path": change.path, "change": excerpt, "urls": [thread["url"], *change.urls]}))
+    if not candidates:
+        return None, "unverifiable" if verified else reason
+    return max(candidates, key=lambda row: row[0])[1], "changed"
 
 
 def archived_examples(archive, repo, dates, *, human, bot_pr, require_complete=False, git_root=None):
@@ -644,11 +676,11 @@ def archived_examples(archive, repo, dates, *, human, bot_pr, require_complete=F
             body = thread["body"].strip()
             if not body or body.lower().startswith("@copilot"):
                 continue
-            change = paired_change(bundle, pull, thread, decision, evidence=evidence)
-            if change:
+            change, verdict = paired_change(bundle, pull, thread, decision, evidence=evidence)
+            if verdict == "changed":
                 examples.append(dict(change, review=bounded(body, 1_000), pr=pull["number"], thread_id=thread["id"]))
             elif require_complete:
-                raise DataError(f"Incomplete collection: no paired review/fix evidence for {thread['url']}")
+                raise DataError(f"Incomplete collection: no paired review/fix evidence for {thread['url']} ({verdict})")
     return examples, addressed
 
 
