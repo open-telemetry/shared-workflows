@@ -13,8 +13,9 @@ from github_data import DataError, GitHubError
 from incremental_instructions import existing_rules, incremental_files, verify_incremental_changes
 from publish_instructions import apply_draft, evidence_comments, publish
 from review_instructions import (
-    AUTHORING_INSTRUCTIONS, INCREMENTAL_FINALIZE, ROOT_INSTRUCTIONS, Snapshot, archived_examples, ask_rules,
-    consolidation_input, discover_rules, git, post_draft_input, validate_rules, validated_edits,
+    AUTHORING_INSTRUCTIONS, DEDUPLICATE_RULES, INCREMENTAL_FINALIZE, ROOT_INSTRUCTIONS, Snapshot,
+    archived_examples, ask_rules, consolidation_batches, consolidation_input, deduplicate_rules, discover_rules,
+    draft_rules, git, post_draft_input, validate_rules, validated_edits,
 )
 from scorecard import main as scorecard_main
 from test_scorecard import git_at
@@ -68,6 +69,118 @@ class IncrementalInstructionTests(unittest.TestCase):
         with self.assertRaisesRegex(DataError, "narrow the review window"):
             consolidation_input(["tools"], rules, sources, input_size(INCREMENTAL_FINALIZE, first) + 1_000,
                                 incremental=True)
+
+    def test_consolidation_batches_keep_every_candidate_and_its_evidence_within_the_byte_budget(self):
+        sources = {
+            ref: {"kind": "review", "path": f"tools/{ref}.py", "pr": index, "thread_id": ref,
+                  "review": "Report rejection details.", "change": "\u00e9\n" * 1_000}
+            for index, ref in enumerate(("R1", "R2", "R3"), 1)
+        }
+        sources["D1"] = {"kind": "guide", "path": "README.md", "text": "Report rejection details."}
+        rules = [{"scopes": ["tools"], "rule": f"Requirement {ref}", "sources": [ref, "D1"], "marker": None,
+                  "impact": "maintenance", "audit_example": "A runner hides rejection details."}
+                 for ref in ("R1", "R2", "R3")]
+        ci = {"files": {}, "omitted_count": 0}
+        first = consolidation_input(["tools"], rules[:1], sources, 30_000, incremental=True, ci=ci)
+        budget = input_size(INCREMENTAL_FINALIZE, first) + 1_000
+        batches = list(consolidation_batches(["tools"], rules, sources, budget, ci=ci))
+        self.assertEqual(len(batches), 3)
+        self.assertEqual([row for batch in batches for row in batch["candidates"]], rules)
+        for index, batch in enumerate(batches, 1):
+            self.assertLessEqual(input_size(INCREMENTAL_FINALIZE, batch), budget - 1_000)
+            self.assertEqual(set(batch["sources"]), {"D1", f"R{index}"})
+            self.assertEqual(batch["ci_context"], ci)
+            self.assertTrue(batch["incremental"])
+        with self.assertRaisesRegex(DataError, "No candidate rule fits"):
+            list(consolidation_batches(["tools"], rules, sources, budget - 1, ci=ci))
+
+    def test_deduplication_selects_existing_wording_and_keeps_citations_without_full_evidence(self):
+        first = {"scopes": ["tools"], "rule": "Runners report rejection details.", "sources": ["R1"],
+                 "contract": None, "audit_example": "A runner hides a rejected value and misleads its caller."}
+        second = dict(first, rule="Runners include rejection details.", sources=["R2"])
+        distinct = dict(first, rule="Runners send diagnostics to stderr.", sources=["R3"])
+        model = Mock()
+        model.ask.return_value = [["F2", "F1"], ["F3"]]
+        self.assertEqual(deduplicate_rules(model, [first, second, distinct]),
+                         [dict(second, sources=["R1", "R2"]), distinct])
+        prompt, data = model.ask.call_args.args
+        self.assertEqual(prompt, DEDUPLICATE_RULES)
+        self.assertEqual(data, {"rules": {
+            f"F{index}": {"scopes": row["scopes"], "rule": row["rule"]}
+            for index, row in enumerate((first, second, distinct), 1)
+        }})
+        with patch("review_instructions.MAX_INPUT", input_size(prompt, data) - 1):
+            with self.assertRaisesRegex(DataError, "Consolidated rule summaries exceed"):
+                deduplicate_rules(model, [first, second, distinct])
+        self.assertEqual(model.ask.call_count, 1)
+
+    def test_deduplication_rejects_missing_repeated_unknown_and_cross_scope_rules(self):
+        rules = [{"scopes": [scope], "rule": "Report rejection details.", "sources": [ref]}
+                 for scope, ref in (("tools", "R1"), ("docs", "R2"))]
+        for groups in (None, [["F1"]], [["F1"], ["F1", "F2"]], [["F1", "F1"], ["F2"]],
+                       [["F1"], ["F3"]], [["F1", "F2"]], [[], ["F1"], ["F2"]]):
+            with self.subTest(groups=groups), self.assertRaises(DataError):
+                deduplicate_rules(Mock(ask=Mock(return_value=groups)), rules)
+
+    def test_incremental_drafting_consolidates_and_edits_each_batch_before_global_deduplication(self):
+        candidates = [
+            {"scopes": ["tools"], "rule": text, "sources": [f"R{index}"],
+             "marker": {"kind": "path", "value": "runner"},
+             "impact": "behavior", "audit_example": "A runner hides rejection details and misleads its caller."}
+            for index, text in enumerate(("Report rejected values.", "Include rejection details.",
+                                          "Send diagnostics to stderr."), 1)
+        ]
+        sources = {
+            f"R{index}": {"kind": "review", "path": f"tools/{index}.py", "pr": index, "thread_id": str(index),
+                         "review": "Explain the rejection.\n" * 500, "change": "-hidden\n+shown\n" * 500}
+            for index in range(1, 4)
+        }
+        single = consolidation_input(["tools"], candidates[:1], sources, 180_000, incremental=True, ci={})
+        maximum = (input_size(INCREMENTAL_FINALIZE, single) + 2_000) * 3 // 2
+        finalized = []
+
+        def answer(prompt, data):
+            self.assertLessEqual(input_size(prompt, data), maximum)
+            if prompt == DEDUPLICATE_RULES:
+                self.assertEqual(len(data["rules"]), 3)
+                return [["F2", "F1"], ["F3"]]
+            self.assertEqual(prompt, INCREMENTAL_FINALIZE)
+            self.assertEqual(len(data["candidates"]), 1)
+            row = data["candidates"][0]
+            self.assertIn(row["sources"][0], data["sources"])
+            self.assertIn("other", data["scopes"])
+            self.assertTrue(row["marker_comparisons"])
+            for ref in row["marker_comparisons"]:
+                self.assertEqual(data["sources"][ref]["path"], "other/runner/main.py")
+            rule = {key: value for key, value in row.items()
+                    if key not in {"marker", "impact", "marker_comparisons"}}
+            rule["contract"] = None
+            finalized.append(rule)
+            return [rule]
+
+        def edit(prompt, data):
+            self.assertLessEqual(input_size(prompt, data), maximum - 14_000)
+            self.assertEqual(len(data["draft"]), 1)
+            return []
+
+        current = {"other/runner/main.py": "report(rejected)\n"}
+        snapshot = SimpleNamespace(entries={path: ("100644", "a" * 40, len(text))
+                                            for path, text in current.items()},
+                                   revision="a" * 40,
+                                   read=lambda paths: {path: current[path] for path in paths if path in current})
+        model, editor = Mock(ask=answer), Mock(ask=Mock(side_effect=edit))
+        with (patch("review_instructions.repository_sources", return_value=sources),
+              patch("review_instructions.known_scopes",
+                    side_effect=lambda paths, _: {"tools"} if isinstance(paths, dict) else {"other"}),
+              patch("review_instructions.discover_rules", return_value=candidates),
+              patch("review_instructions.ci_context", return_value={}),
+              patch("review_instructions.MAX_INPUT", maximum)):
+            rules, evidence = draft_rules(model, snapshot, "open-telemetry/example", [{}],
+                                         incremental=True, editor=editor)
+        self.assertEqual(len(finalized), 3)
+        self.assertEqual(editor.ask.call_count, 3)
+        self.assertEqual(rules, [dict(finalized[1], sources=["R1", "R2"]), finalized[2]])
+        self.assertIs(evidence, sources)
 
     def test_independent_findings_on_one_pr_survive_consolidation_and_editor_validation(self):
         findings = {"kind": "review", "pr": 1, "review": "Report the rejected value.",
