@@ -23,7 +23,7 @@ from prepared import PREPARED_VERSION, Evidence, PreparedEvidence, digest, pack_
 from public_data import redact_code_urls
 from review_instructions import (AUTHORING_GUIDE, AUTHORING_INSTRUCTIONS, DISCOVER, EDIT_DRAFT, FINALIZE, JUDGE_EDITS,
                                  NAME_FILES, Snapshot, archived_examples, ask_rules, ci_context, consolidation_input,
-                                 draft_rules, name_files, refine_rules, render_rules, validate_rules)
+                                 draft_rules, name_files, paired_change, refine_rules, render_rules, validate_rules)
 from scorecard import AUTOMATED, BASELINE, REPOS, Cohort, Stats, assess_cached, assessment_order, identity, main, render
 from shared_data import RecordRejected, SharedData, check_record, judgment_key, public_assessment
 
