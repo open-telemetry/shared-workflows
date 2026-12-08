@@ -28,12 +28,14 @@ def excerpt(state, query):
     text = state.get("text", "")
     if len(text) <= 2600:
         return state
-    matches = list(re.finditer(re.escape(query), text, flags=re.IGNORECASE)) if query else []
-    if matches:
-        pos = matches[0].start()
-        start = text.rfind("\n", max(0, pos - 900), pos)
-        if start < 0:
-            start = max(0, pos - 900)
+    match = re.search(re.escape(query), text, flags=re.IGNORECASE) if query else None
+    if match:
+        pos = match.start()
+        start = max(0, pos - 900)
+        if start:
+            newline = text.find("\n", start - 1, pos)
+            if newline != -1:
+                start = newline + 1
         text = f"[excerpt near line {text.count(chr(10), 0, pos) + 1}]\n" + text[start:start + 2600]
     return {"state": "truncated", "text": bounded(text, 2700)}
 

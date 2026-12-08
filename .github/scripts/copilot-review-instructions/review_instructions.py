@@ -9,7 +9,7 @@ from itertools import zip_longest
 from pathlib import Path, PurePosixPath
 
 from archive import decode
-from assessment import EXAMPLE_ASSESSMENT_VERSIONS
+from assessment import ASSESSMENT_VERSION, RETRIEVAL_VERSION
 from copilot_model import MAX_INPUT, input_size
 from github_data import BudgetExhausted, DataError, GitHub, blob_url, run_command
 from prepared import SUPPORTED_PREPARED_VERSIONS, bounded, digest
@@ -427,7 +427,7 @@ def saved_review(archive, pull):
         return None
     bundle_digests = {digest(bundle) for version in SUPPORTED_PREPARED_VERSIONS
                       if (bundle := archive.get_prepared(pull, version)) is not None}
-    for version in reversed(EXAMPLE_ASSESSMENT_VERSIONS):
+    for version in (RETRIEVAL_VERSION, ASSESSMENT_VERSION):
         for _, key, payload in artifacts:
             result = decode(payload)
             if result["assessment_version"] == version and result["evidence_digest"] in bundle_digests:

@@ -8,12 +8,14 @@ from review_examples import MAX_EXCERPT, select_example
 KINDS = ("bug", "test coverage gap", "improvement")
 OUTCOMES = ("addressed", "unaddressed", "unclear", "duplicate", "other")
 REASONING_EFFORTS = ("medium", "high")
-# Bump when the assessment rules change. Prepared evidence has its own digest.
+# Bump when the assessment rules or lookup evidence change. Prepared evidence has its own digest.
 ASSESSMENT_VERSION = digest("merge-state-examples-v1")
-RETRIEVAL_VERSION = digest("merge-state-lookup-examples-v1")
-EXAMPLE_ASSESSMENT_VERSIONS = (ASSESSMENT_VERSION, RETRIEVAL_VERSION)
+LEGACY_EXAMPLE_RETRIEVAL_VERSION = digest("merge-state-lookup-examples-v1")
+RETRIEVAL_VERSION = digest("merge-state-lookup-examples-v2")
+EXAMPLE_ASSESSMENT_VERSIONS = (ASSESSMENT_VERSION, LEGACY_EXAMPLE_RETRIEVAL_VERSION, RETRIEVAL_VERSION)
 LOCAL_ASSESSMENT_VERSIONS = (
-    digest("merge-state-lookup-v3"), digest("merge-state-lookup-retry-v4"), RETRIEVAL_VERSION,
+    digest("merge-state-lookup-v3"), digest("merge-state-lookup-retry-v4"),
+    LEGACY_EXAMPLE_RETRIEVAL_VERSION, RETRIEVAL_VERSION,
 )
 INITIAL_EVIDENCE_BYTES = 56_000
 CLASSIFICATION_BATCH_THREADS = 25

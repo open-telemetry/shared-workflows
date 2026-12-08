@@ -12,12 +12,13 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock, patch
 
 from archive import Archive, encode
-from assessment import (ASSESSMENT_VERSION, CLASSIFY, CLASSIFY_BATCH, DEDUPLICATE, JUDGE, LOOKUP_JUDGE,
+from assessment import (ASSESSMENT_VERSION, CLASSIFY, CLASSIFY_BATCH, DEDUPLICATE, JUDGE,
+                        LEGACY_EXAMPLE_RETRIEVAL_VERSION, LOOKUP_JUDGE,
                         LOCAL_ASSESSMENT_VERSIONS, RETRIEVAL_VERSION, assess, classify, judge)
 from copilot_model import AssessmentError, Copilot, InvalidModelJSON, input_size
 from github_data import BudgetExhausted, DataError, GitHub, RateLimitError, blob_url, run_command
 from git_evidence import CommitUnavailable, GitEvidence, GitUnavailable
-from outcome_evidence import OutcomeEvidence
+from outcome_evidence import OutcomeEvidence, excerpt
 from prepared import PREPARED_VERSION, Evidence, PreparedEvidence, digest, pack_changes, prepare
 from public_data import redact_code_urls
 from review_instructions import (AUTHORING_GUIDE, AUTHORING_INSTRUCTIONS, DISCOVER, EDIT_DRAFT, FINALIZE, JUDGE_EDITS,
@@ -927,6 +928,18 @@ class AssessmentTests(unittest.TestCase):
             self.assertFalse(changes["change-lookup-2-0"]["dated_after_publication"])
             self.assertIn("+    return age >= 18", changes["change-lookup-2-0"]["patches"][0]["patch"])
 
+    def test_lookup_excerpt_keeps_guard_before_targeted_match(self):
+        block = "    if is_local:\n        inference_calls = 0\n"
+        for prefix, first_line in (("", "    if is_local:"), ("# earlier code\n" * 200, "# earlier code")):
+            with self.subTest(file_start=not prefix):
+                source = prefix + block + "# later code\n" * 300
+                result = excerpt({"state": "text", "text": source}, "inference_calls")
+                _, code = result["text"].split("\n", 1)
+                self.assertEqual(code.splitlines()[0], first_line)
+                self.assertIn(block, code)
+                self.assertLessEqual(code.index("inference_calls"), 900)
+                self.assertLessEqual(len(result["text"]), 2700)
+
     def test_judge_validates_citations_against_retrieved_records_and_limits_requests(self):
         requested = {"lookup": {"action": "read", "path": "helper.py", "query": ""}}
         added = {f"{side}-lookup-0": {"url": side, "state": "text"} for side in ("reviewed", "merged")}
@@ -1262,6 +1275,11 @@ class InstructionDraftTests(unittest.TestCase):
             shared.load_record(f"{stem}.assessment.{old_key}.json",
                                SharedData.text_record(public_assessment(pull, legacy, old_key)))
             shared.load_record(f"{stem}.examples.v1.{old_key}.json", b"{}")
+            previous = dict(result, assessment_version=LEGACY_EXAMPLE_RETRIEVAL_VERSION)
+            previous_key = judgment_key("model", [LEGACY_EXAMPLE_RETRIEVAL_VERSION, pull, digest(bundle)], "high")
+            archive.put_judgment(repo, 1, "complete", previous_key, previous)
+            shared.load_record(f"{stem}.assessment.{previous_key}.json",
+                               SharedData.text_record(public_assessment(pull, previous, previous_key)))
             with self.assertRaisesRegex(DataError, "needs a current assessment"):
                 archived_examples(archive, repo, dates, require_complete=True, **kwargs)
 
