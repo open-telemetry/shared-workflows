@@ -16,9 +16,9 @@ from fix_examples import (EXAMPLE_VERSION, backfill, build_example, capture_exam
                           validate_examples)
 from github_data import DataError, DeadlineExhausted, blob_url
 from git_evidence import CommitUnavailable, GitEvidence, GitUnavailable
-from prepared import PREPARED_VERSION, Evidence, digest
+from prepared import PREPARED_VERSION, Evidence, digest, json_bytes
 from review_instructions import archived_examples
-from shared_data import SharedData, judgment_key, public_assessment
+from shared_data import SharedData, check_record, judgment_key, public_assessment
 from test_scorecard import git_at, shared_remote
 
 
@@ -128,10 +128,16 @@ class FixExampleTests(unittest.TestCase):
                 report = backfill(archive, [pull], Path(work) / "git")
             self.assertEqual(report["counts"], {"missing": 1})
             self.assertIsNone(saved_examples(archive, pull, assessment))
-            with patch("shared_data.MAX_RECORD_BYTES", 1), self.assertLogs(level="WARNING"):
+
+            def check_at_compact_size(path, blob, value):
+                with patch("shared_data.MAX_RECORD_BYTES", len(json_bytes(value))):
+                    check_record(path, blob, value)
+
+            with patch("shared_data.check_record", side_effect=check_at_compact_size), self.assertLogs(level="WARNING"):
                 report = backfill(archive, [pull], Path(work) / "git")
             self.assertEqual(report["counts"], {"missing": 1})
             self.assertIsNone(saved_examples(archive, pull, assessment))
+            self.assertIn((REPO, "1"), archive.collection_retries("examples"))
             self.assertEqual(backfill(archive, [pull], Path(work) / "git")["counts"], {"changed": 1})
 
     def test_unsupported_or_unchanged_git_proof_does_not_block_other_findings(self):

@@ -11,7 +11,7 @@ from time import monotonic
 from archive import Archive, encode
 from github_data import BudgetExhausted, DataError, blob_url, time_remaining
 from git_evidence import CommitUnavailable, object_id
-from prepared import Evidence, json_bytes
+from prepared import Evidence
 from public_data import safe_payload
 
 
@@ -233,9 +233,9 @@ def capture_examples(archive, pull, assessment, bundle, git_root, *, deadline=No
             # Leave transient failures pending so the next run can resume.
             continue
         candidate = {**value, "threads": list({**rows, thread["id"]: row}.values())}
-        from shared_data import RecordRejected, check_record
+        from shared_data import RecordRejected, SharedData, check_record
         try:
-            check_record(thread["url"], json_bytes(candidate), candidate)
+            check_record(thread["url"], SharedData.text_record(candidate), candidate)
         except RecordRejected as error:
             logging.warning("Fix example withheld for %s: %s", thread["url"], error)
             continue
