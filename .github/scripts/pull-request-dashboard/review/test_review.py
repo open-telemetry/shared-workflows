@@ -40,6 +40,66 @@ class ReviewTest(unittest.TestCase):
             with self.subTest(url=url), self.assertRaises(ValueError):
                 gate.review_target(url)
 
+    def test_only_native_dispatch_bypasses_repository_enrollment(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            output = root / "output"
+            config = root / "repositories.json"
+            write_json(config, [{"name": "enrolled", "pre_handoff_review_branches": ["main"]}])
+            with (
+                mock.patch.object(gate, "CONFIG", config),
+                mock.patch.dict(os.environ, {
+                    "GITHUB_OUTPUT": str(output), "PR_HEAD": "a" * 40,
+                }),
+            ):
+                for event, repo, request, branches, error in (
+                    ("workflow_dispatch", "other", "", None, None),
+                    ("repository_dispatch", "other", "comment-123", None, "not enabled"),
+                    ("repository_dispatch", "enrolled", "123", None, "authorized dashboard command"),
+                    ("repository_dispatch", "enrolled", "comment-123", None, None),
+                    ("repository_dispatch", "enrolled", "auto", ["main"], None),
+                ):
+                    with self.subTest(event=event, repo=repo, request=request), mock.patch.dict(os.environ, {
+                        "GITHUB_EVENT_NAME": event, "PR_REVIEW_REQUEST": request,
+                        "PR_URL": f"https://github.com/open-telemetry/{repo}/pull/123",
+                    }):
+                        output.unlink(missing_ok=True)
+                        if error:
+                            with self.assertRaisesRegex(ValueError, error):
+                                gate.main()
+                            self.assertFalse(output.exists())
+                        else:
+                            gate.main()
+                            values = dict(line.split("=", 1) for line in output.read_text(encoding="utf-8").splitlines())
+                            self.assertEqual(values["repo_name"], repo)
+                            self.assertEqual(json.loads(values["base_branches"]), branches)
+                            self.assertEqual(values["request"], request or "manual")
+                            self.assertEqual(values["expected_head"], "a" * 40 if request else "")
+
+    def test_manual_run_pins_draft_head_but_rejects_closed_or_private_prs(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "output"
+            with mock.patch.dict(os.environ, {
+                "GITHUB_OUTPUT": str(output), "PR_REPO": "open-telemetry/example",
+                "PR_NUMBER": "123", "PR_HEAD": "", "PR_REVIEW_BRANCHES": "null",
+            }):
+                for state, private, error in (
+                    ("closed", False, "not open"),
+                    ("open", True, "public repositories"),
+                    ("open", False, None),
+                ):
+                    with self.subTest(state=state, private=private), mock.patch.object(gate, "pr_metadata", return_value={
+                        "state": state, "draft": True, "base": {"ref": "release", "repo": {"private": private}},
+                        "head": {"sha": "b" * 40},
+                    }):
+                        if error:
+                            with self.assertRaisesRegex(RuntimeError, error):
+                                gate.pin_head()
+                            self.assertFalse(output.exists())
+                        else:
+                            gate.pin_head()
+                            self.assertEqual(output.read_text(encoding="utf-8"), f"head_sha={'b' * 40}\n")
+
     def test_prepare_runs_the_three_passes_and_writes_the_checked_result(self):
         metadata = {
             "number": 123, "html_url": "https://github.com/org/repo/pull/123",

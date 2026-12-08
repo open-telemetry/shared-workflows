@@ -11,7 +11,7 @@ from pathlib import Path
 
 from dashboard_override import (
     REVIEW_SUBCOMMAND,
-    is_authorized_commander,
+    can_request_dashboard_review,
     parse_dashboard_command,
 )
 from github_cli import GhCommandError, GhNotFoundError, run_gh_json
@@ -39,9 +39,8 @@ def authorized_review_commands(
         str(comment.database_id)
         for comment in comments
         if comment.database_id > 0
-        and not comment.actor.is_bot
         and parse_dashboard_command(comment) == REVIEW_SUBCOMMAND
-        and is_authorized_commander(comment.actor.login, author, approvers)
+        and can_request_dashboard_review(comment, author, approvers)
     )
 
 
@@ -101,14 +100,20 @@ def dispatch_reviews(
         return []
     errors: list[str] = []
     dispatches = load_review_dispatches(state_dir())
-    for result in accepted.results:
-        number = result.pr_number
-        if pr_number is not None and pr_number != number:
-            continue
-        facts = result.facts
-        requests = (
-            (("auto",) if facts.pre_handoff_review_pending else ()) + facts.manual_review_commands
+    targets = {
+        result.pr_number: (
+            result.facts.head_sha, result.facts.routing_input_fingerprint,
+            (("auto",) if result.facts.pre_handoff_review_pending else ()) + result.facts.manual_review_commands,
         )
+        for result in accepted.results
+        if pr_number is None or pr_number == result.pr_number
+    }
+    targets.update(
+        (number, (intent.head_sha, intent.routing_input_fingerprint, intent.commands))
+        for number, intent in accepted.draft_review_intents.items()
+        if pr_number is None or pr_number == number
+    )
+    for number, (head_sha, fingerprint, requests) in targets.items():
         requests = tuple(request for request in requests if f"{number}:{request}" not in dispatches)
         if not requests:
             continue
@@ -123,13 +128,15 @@ def dispatch_reviews(
             errors.append(f"PR #{number}: {error}")
             continue
         if (
-            snapshot.state != "OPEN" or snapshot.is_draft or not snapshot.head_sha
-            or snapshot.head_sha != facts.head_sha
-            or snapshot.routing_input_fingerprint != facts.routing_input_fingerprint
+            snapshot.state != "OPEN" or not snapshot.head_sha
+            or snapshot.head_sha != head_sha
+            or snapshot.routing_input_fingerprint != fingerprint
         ):
             print(f"Skipping stale dashboard review intent for PR #{number}", file=sys.stderr)
             continue
         for request in requests:
+            if request == "auto" and snapshot.is_draft:
+                continue
             key = f"{number}:{request}"
             reserved = False
             started = format_ts(utc_now())
@@ -151,8 +158,8 @@ def dispatch_reviews(
                     "event_type": REVIEW_EVENT,
                     "client_payload": {
                         "pr_url": f"https://github.com/{repo}/pull/{number}",
-                        "head": facts.head_sha,
-                        "request": request,
+                        "head": head_sha,
+                        "request": "auto" if request == "auto" else f"comment-{request}",
                     },
                 }
                 run_gh_json(
@@ -161,7 +168,7 @@ def dispatch_reviews(
                      "--input", "-"],
                     token=token, input_text=json.dumps(payload), retry=False,
                 )
-                print(f"Dispatched dashboard review {request} for PR #{number} at {facts.head_sha}")
+                print(f"Dispatched dashboard review {request} for PR #{number} at {head_sha}")
             except (GhCommandError, GhNotFoundError) as error:
                 # A rejected request cannot start a workflow. An uncertain send
                 # keeps its reservation and is never dispatched a second time.

@@ -37,6 +37,7 @@ from dashboard_contracts import (
     DashboardFacts,
     DashboardRoute,
     EvaluationDiagnostics,
+    DraftReviewIntent,
     EvaluationDraft,
     EvaluationFailure,
     EvaluationResult,
@@ -479,13 +480,26 @@ async def evaluate_pull_request(
         pr = pr_source.pull_request
         if pr.state != "OPEN":
             return None
+        author = effective_author(pr, pr_source.commits)
+        manual_review_commands = (
+            tuple(
+                command for command in authorized_review_commands(
+                    pr_source.issue_comments, author, config.approver_logins,
+                )
+                if command not in source.dispatched_review_commands
+            )
+            if config.pre_handoff_review_branches
+            else ()
+        )
         if pr.is_draft:
             return EvaluationDraft(
                 pr_number=number,
                 pr_title=pr.title,
                 pr_url=pr.url,
+                review_intent=DraftReviewIntent(
+                    pr.head_sha, build_routing_snapshot(pr_source).routing_input_fingerprint, manual_review_commands,
+                ) if manual_review_commands else None,
             )
-        author = effective_author(pr_source.pull_request, pr_source.commits)
         activity = build_activity_timeline(
             ActivityInput(pr_source, author, config.approver_logins)
         )
@@ -619,14 +633,8 @@ async def evaluate_pull_request(
         pending_actions = lifecycle.pending_actions
         review_threads = list(prepared_discussions.review_threads)
         top_level_items = list(prepared_discussions.top_level_items)
-        review_enabled = pr.base_branch in config.pre_handoff_review_branches
-        if review_enabled:
-            facts = facts.with_changes(manual_review_commands=tuple(
-                command for command in authorized_review_commands(
-                    pr_source.issue_comments, author, config.approver_logins,
-                )
-                if command not in source.dispatched_review_commands
-            ))
+        if manual_review_commands:
+            facts = facts.with_changes(manual_review_commands=manual_review_commands)
         routing_outcome = resolve_routing(
             RoutingInput(
                 facts=facts,
@@ -651,7 +659,7 @@ async def evaluate_pull_request(
                     if request.login in prepared_reviewers.pending_human_reviewer_logins
                 },
                 pre_handoff_review_enabled=(
-                    review_enabled
+                    pr.base_branch in config.pre_handoff_review_branches
                     and not source.already_handed_to_reviewers
                     and source.automatic_review_started_at != "failed"
                     and not automatic_review_reported(pr_source)

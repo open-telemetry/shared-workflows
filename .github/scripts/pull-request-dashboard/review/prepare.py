@@ -54,11 +54,10 @@ def parse_diff(diff: str) -> DiffScope:
     return files
 
 
-def build_bundle(
-    repo: str, pr: int, directory: Path, *, expected_head: str = "",
+def check_review_target(
+    metadata: dict[str, Any], *, expected_head: str = "",
     base_branches: list[str] | None = None,
-) -> tuple[dict[str, Any], DiffScope]:
-    metadata = pr_metadata(repo, pr)
+) -> None:
     if metadata["state"] != "open":
         raise RuntimeError("The PR is not open")
     if metadata["base"]["repo"]["private"] is not False:
@@ -69,6 +68,14 @@ def build_bundle(
         metadata.get("draft") is not False or metadata["base"]["ref"] not in base_branches
     ):
         raise RuntimeError("The PR is a draft or does not target an enabled dashboard review branch")
+
+
+def build_bundle(
+    repo: str, pr: int, directory: Path, *, expected_head: str = "",
+    base_branches: list[str] | None = None,
+) -> tuple[dict[str, Any], DiffScope]:
+    metadata = pr_metadata(repo, pr)
+    check_review_target(metadata, expected_head=expected_head, base_branches=base_branches)
     progress(f"Preparing review bundle in {directory}")
     diff = gh(
         ["api", "-H", "Accept: application/vnd.github.diff", f"repos/{repo}/pulls/{pr}"],
@@ -80,6 +87,7 @@ def build_bundle(
         or after["base"]["ref"] != metadata["base"]["ref"]
     ):
         raise RuntimeError("The PR changed while fetching the dashboard review diff")
+    check_review_target(after, base_branches=base_branches)
     (directory / "pr.diff").write_text(diff, encoding="utf-8", newline="")
     return metadata, parse_diff(diff)
 
