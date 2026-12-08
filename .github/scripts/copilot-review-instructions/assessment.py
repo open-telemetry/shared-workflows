@@ -1,16 +1,22 @@
 from copilot_model import MAX_INPUT, AssessmentError, InvalidModelJSON, input_size
-from github_data import instant
+from github_data import DataError, instant
 from outcome_evidence import LOOKUP_BYTES, LOOKUP_ROUNDS
 from prepared import PreparedEvidence, digest, json_bytes
+from review_examples import MAX_EXCERPT, select_example
 
 
 KINDS = ("bug", "test coverage gap", "improvement")
 OUTCOMES = ("addressed", "unaddressed", "unclear", "duplicate", "other")
 REASONING_EFFORTS = ("medium", "high")
-# Bump when the assessment rules change. Prepared evidence has its own digest.
-ASSESSMENT_VERSION = digest("merge-state-bytes-v3")
-RETRIEVAL_VERSION = digest("merge-state-lookup-retry-v4")
-LOCAL_ASSESSMENT_VERSIONS = (digest("merge-state-lookup-v3"), RETRIEVAL_VERSION)
+# Bump when the assessment rules or lookup evidence change. Prepared evidence has its own digest.
+ASSESSMENT_VERSION = digest("merge-state-examples-v1")
+LEGACY_EXAMPLE_RETRIEVAL_VERSION = digest("merge-state-lookup-examples-v1")
+RETRIEVAL_VERSION = digest("merge-state-lookup-examples-v2")
+EXAMPLE_ASSESSMENT_VERSIONS = (ASSESSMENT_VERSION, LEGACY_EXAMPLE_RETRIEVAL_VERSION, RETRIEVAL_VERSION)
+LOCAL_ASSESSMENT_VERSIONS = (
+    digest("merge-state-lookup-v3"), digest("merge-state-lookup-retry-v4"),
+    LEGACY_EXAMPLE_RETRIEVAL_VERSION, RETRIEVAL_VERSION,
+)
 INITIAL_EVIDENCE_BYTES = 56_000
 CLASSIFICATION_BATCH_THREADS = 25
 CHANGE_TIMINGS = ("dated_after_publication", "dated_at_or_before_publication", "unknown")
@@ -68,6 +74,16 @@ reviewed and merged file IDs. Choose unclear if the issue was never shown at the
 revision, the relevant code is missing, or the available evidence does not settle it.
 Snapshots may be truncated. Missing changes or paths are not evidence of no fix.
 
+For addressed, also select an example showing the issue and its resolution at merge.
+Use one reviewed and one merged snapshot from your evidence list. The paths can differ.
+Quote consecutive complete lines exactly as supplied, with indentation and without
+excerpt markers. Each quote may be at most MAX_EXCERPT characters. Quote comparable
+parts of the code, not different sections of an unchanged implementation. Use a null
+quote only for a snapshot marked absent, paired with code from the same path at the
+other revision. Use an empty string only for a confirmed empty file. If you cannot
+show the resolution with a reliable pair, set example to null, independent of status.
+Always set example to null for unaddressed or unclear.
+
 Separately, give the ID of a commit patch that explicitly changes the problematic
 behavior, or null if none shows the fix. A net comparison, merge patch or timestamp does
 not establish the chronology. For unaddressed, give a fix patch ID only if the issue
@@ -77,15 +93,18 @@ dates are not push times.
 
 Return only a JSON object. Cite exact keys of supplied evidence in evidence and fix:
 {"status":"addressed|unaddressed|unclear","evidence":["reviewed-0","merged-0"],
+ "example":{"reviewed":{"id":"reviewed-0","quote":"exact code"},
+            "merged":{"id":"merged-0","quote":"exact code"}},
  "fix":null,"regressed":false,"reason":"short explanation of what changed or remained"}
-"""
+""".replace("MAX_EXCERPT", str(MAX_EXCERPT))
 
 LOOKUP_JUDGE = JUDGE.replace("Do not use tools.", "") + """
-The first_pass_reason explains why the previous judgment was unclear. It is not evidence.
-If the supplied excerpts settle the specific finding, return the outcome. If relevant
-code is missing or a concrete sign of an earlier fix needs checking, you may instead
-request one lookup while lookups_remaining is positive. Do not look up dates merely to
-fill in unknown timing when the merge outcome is settled. Return just:
+The first_pass_reason describes the gap in the previous assessment. It is not evidence.
+If the supplied excerpts settle the finding and support any required example, return the
+outcome. If relevant code is missing from the judgment or example, or a concrete sign
+of an earlier fix needs checking, you may instead request one lookup while
+lookups_remaining is positive. Do not look up dates merely to fill in unknown timing
+when the merge outcome is settled. Return just:
 {"lookup":{"action":"search|read|history","path":null,"query":"literal text"}}
 Search uses a literal identifier or filename and a null path. Read takes an exact
 repository path and optionally a literal to focus the excerpts. History takes an exact
@@ -273,7 +292,7 @@ def judge(model, pull, thread, finding, records, *, retrieval=None):
     else:
         row, lookups = judge_with_lookups(model, thread, data, retrieval)
         records = data["evidence"]
-    result = judgment(row, records)
+    result = judgment(row, records, pull, thread)
     if lookups:
         result["lookups"] = lookups
     return result
@@ -306,7 +325,7 @@ def judge_with_lookups(model, thread, data, retrieval):
         lookups.append(entry)
 
 
-def judgment(row, records):
+def judgment(row, records, pull, thread):
     if not isinstance(row, dict) or row.get("status") not in OUTCOMES[:3]:
         raise AssessmentError("Judge returned an unexpected outcome")
     ids = row.get("evidence")
@@ -331,11 +350,21 @@ def judgment(row, records):
     if change and (status == "addressed" or regressed):
         timing = CHANGE_TIMINGS[0 if change["dated_after_publication"] else 1]
         ids.append(fix)
-    return {
+    result = {
         "status": status, "outcome_reason": reason,
         "change_timing": timing, "regressed": regressed,
         "evidence": [records[i]["url"] for i in dict.fromkeys(ids)],
     }
+    if status == "addressed":
+        result["example"] = None
+        if row.get("example") is not None:
+            try:
+                result["example"] = select_example(row["example"], pull, thread, ids, records)
+            except DataError as error:
+                result["example_issue"] = str(error)
+        else:
+            result["example_issue"] = "The assessment did not select a reviewed and merged example."
+    return result
 
 
 def classification_version():
@@ -369,13 +398,19 @@ def assess(bundle, model, pull, checkpoint, *, retrieval=None):
                          "change_timing": "unknown", "regressed": False}
             else:
                 first = checkpoint("judge", inputs, lambda: judge(model, pull, thread, finding, records))
-            if retrieval is not None and first["status"] == "unclear":
-                retry_finding = dict(finding, first_pass_reason=first["outcome_reason"])
+            needs_example = first["status"] == "addressed" and first["example"] is None
+            if retrieval is not None and (first["status"] == "unclear" or needs_example):
+                retry_finding = dict(finding, first_pass_reason=(
+                    first["example_issue"] if needs_example else first["outcome_reason"]
+                ))
                 retry_inputs = [retry_version, pull["repo"], pull["merge"], pull["head"],
                                 pull["merged"], thread, retry_finding, records]
                 result = checkpoint("judge-retry", retry_inputs, lambda: judge(
                     model, pull, thread, retry_finding, records, retrieval=retrieval))
-                finding.update(result, first_pass=first)
+                if needs_example and result["status"] == "unclear":
+                    finding.update(first)
+                else:
+                    finding.update(result, first_pass=first)
             else:
                 finding.update(first)
         finding["thread_url"] = thread["url"]

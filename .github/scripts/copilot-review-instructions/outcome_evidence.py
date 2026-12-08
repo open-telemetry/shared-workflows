@@ -1,7 +1,6 @@
 import re
-from subprocess import TimeoutExpired
 
-from github_data import BudgetExhausted, DataError, blob_url, instant
+from github_data import blob_url, instant
 from git_evidence import object_id
 from prepared import Evidence, bounded, change_record, json_bytes, pack_changes, path_score
 
@@ -29,19 +28,21 @@ def excerpt(state, query):
     text = state.get("text", "")
     if len(text) <= 2600:
         return state
-    matches = list(re.finditer(re.escape(query), text, flags=re.IGNORECASE)) if query else []
-    if matches:
-        pos = matches[0].start()
-        start = text.rfind("\n", max(0, pos - 900), pos)
-        if start < 0:
-            start = max(0, pos - 900)
+    match = re.search(re.escape(query), text, flags=re.IGNORECASE) if query else None
+    if match:
+        pos = match.start()
+        start = max(0, pos - 900)
+        if start:
+            newline = text.find("\n", start - 1, pos)
+            if newline != -1:
+                start = newline + 1
         text = f"[excerpt near line {text.count(chr(10), 0, pos) + 1}]\n" + text[start:start + 2600]
     return {"state": "truncated", "text": bounded(text, 2700)}
 
 
 class OutcomeEvidence:
     def __init__(self, git_root, pull, *, deadline=None):
-        self.source = Evidence(git_root, pull, deadline=deadline)
+        self.source = Evidence(git_root, pull, deadline=deadline, strict_reads=True)
         self.paths = None
 
     def snapshots(self, thread, path, query, suffix):
@@ -107,18 +108,13 @@ class OutcomeEvidence:
         if not valid_request(request):
             return {}, "Invalid lookup. Use a relative repository path or a short literal search term."
         action, path, query = (request[key] for key in ("action", "path", "query"))
-        try:
-            if action == "search":
-                records, note = self.search(thread, query, suffix)
-            elif action == "history":
-                records, note = self.history(thread, path, query, suffix)
-            else:
-                records = self.snapshots(thread, path, query, suffix)
-                note = "Read the requested file in the archived reviewed and merged revisions."
-        except BudgetExhausted:
-            raise
-        except (DataError, OSError, TimeoutExpired, UnicodeError):
-            return {}, "Git could not complete this lookup."
+        if action == "search":
+            records, note = self.search(thread, query, suffix)
+        elif action == "history":
+            records, note = self.history(thread, path, query, suffix)
+        else:
+            records = self.snapshots(thread, path, query, suffix)
+            note = "Read the requested file in the archived reviewed and merged revisions."
         if len(json_bytes(records)) > LOOKUP_BYTES:
             return {}, "Lookup result exceeded the output budget. Ask for a narrower search."
         return records, note

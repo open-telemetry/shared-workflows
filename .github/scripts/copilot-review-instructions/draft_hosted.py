@@ -1,7 +1,7 @@
 import argparse
 import os
 from contextlib import closing
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from archive import Archive
@@ -23,7 +23,7 @@ def main():
         if info["archived"] or info["disabled"]:
             raise DataError(f"{repo} is archived or disabled")
         start, _ = load_config()
-        through = datetime.now(timezone.utc).date()
+        through = datetime.now(timezone.utc).date() - timedelta(days=2)
         expected = remote_tip()
         if not expected:
             raise DataError("Run the review evidence collector before generating instructions")
@@ -32,7 +32,7 @@ def main():
             open_snapshot(archive, expected, None)
         result = scorecard_main([
             "draft-instructions", "--archive", str(archive_path), "--repo", repo,
-            "--window", str(start), str(through), "--min-examples", "2",
+            "--window", str(start), str(through), "--min-examples", "2", "--require-complete",
             "--model", "gpt-6.2-sol", "--reasoning-effort", "max",
             "--editor-model", "claude-opus-5.5", "--editor-reasoning-effort", "high",
             "--output-dir", str(args.artifact),

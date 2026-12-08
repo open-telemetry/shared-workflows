@@ -3,7 +3,7 @@ import logging
 import os
 import re
 from collections import defaultdict
-from difflib import SequenceMatcher
+from dataclasses import dataclass
 from fnmatch import fnmatchcase
 from itertools import zip_longest
 from pathlib import Path, PurePosixPath
@@ -12,7 +12,9 @@ from archive import decode
 from assessment import ASSESSMENT_VERSION, RETRIEVAL_VERSION
 from copilot_model import MAX_INPUT, input_size
 from github_data import BudgetExhausted, DataError, GitHub, blob_url, run_command
-from prepared import SUPPORTED_PREPARED_VERSIONS, bounded, digest, identifiers
+from prepared import SUPPORTED_PREPARED_VERSIONS, bounded, digest
+from public_data import redact_code_urls
+from review_examples import example_body, render_example
 from shared_data import public_assessment, safe_payload
 
 
@@ -422,74 +424,51 @@ def saved_review(archive, pull):
         ORDER BY stage DESC, fingerprint
     """, (pull["repo"], pull["number"])))
     if not artifacts:
-        return None, None
-    bundles = {digest(bundle): bundle for version in SUPPORTED_PREPARED_VERSIONS
-               if (bundle := archive.get_prepared(pull, version)) is not None}
+        return None
+    bundle_digests = {digest(bundle) for version in SUPPORTED_PREPARED_VERSIONS
+                      if (bundle := archive.get_prepared(pull, version)) is not None}
     for version in (RETRIEVAL_VERSION, ASSESSMENT_VERSION):
         for _, key, payload in artifacts:
             result = decode(payload)
-            if result["assessment_version"] == version and result["evidence_digest"] in bundles:
-                return public_assessment(pull, result, key), bundles[result["evidence_digest"]]
-    return None, None
+            if result["assessment_version"] == version and result["evidence_digest"] in bundle_digests:
+                return public_assessment(pull, result, key)
+    return None
 
 
 def words(text):
     return set(re.findall(r"\b[a-z_]\w{3,}\b", text.lower(), re.ASCII))
 
 
-def paired_change(bundle, thread, decision):
-    records = {key: bundle["records"][index]
-               for key, index in bundle["threads"][thread["id"]]["records"].items()}
-    cited = set(decision["evidence"])
-    symbols = identifiers(thread["body"])
-    terms = words(thread["body"])
-    candidates = []
-    for key, before in records.items():
-        if not key.startswith("reviewed-") or before["url"] not in cited:
-            continue
-        after = records.get(key.replace("reviewed-", "merged-", 1))
-        if not after or after["url"] not in cited or before["path"] != after["path"]:
-            continue
-        if not before.get("text") or not after.get("text") or before["text"] == after["text"]:
-            continue
-        old, new = before["text"].splitlines(), after["text"].splitlines()
-        hunks = []
-        for group in SequenceMatcher(None, old, new).get_grouped_opcodes(2):
-            change = "\n".join(line for kind, a, b, c, d in group
-                               for line in ([" " + s for s in old[a:b]] if kind == "equal" else
-                                            ["-" + s for s in old[a:b]] + ["+" + s for s in new[c:d]]))
-            weight = 3 * len(symbols & identifiers(change)) + len(terms & words(change))
-            hunks.append((weight, change))
-        if hunks:
-            ranked = sorted(hunks, key=lambda hunk: -hunk[0])
-            change = "\n\n".join(bounded(text, 900) for _, text in ranked[:2])
-            candidates.append((ranked[0][0], before["path"] == thread["path"], before, after, change))
-    if candidates:
-        _, _, before, after, change = max(candidates, key=lambda row: row[:2])
-        return {"path": before["path"], "change": change,
-                "urls": [thread["url"], before["url"], after["url"]]}
-    return None
-
-
-def archived_examples(archive, repo, dates, *, human, bot_pr):
+def archived_examples(archive, repo, dates, *, human, bot_pr, require_complete=False):
+    if require_complete:
+        pending = archive.pending_days(repo, *dates)
+        if pending:
+            raise DataError(f"Incomplete collection: {repo} has {len(pending)} unconfirmed merge days")
     authors = archive.pull_authors(repo, *dates)
     examples, addressed = [], 0
     for pull in archive.pulls(repo, *dates):
-        if bot_pr(*authors[pull["number"]]) or not pull["threads"]:
+        if bot_pr(*authors[pull["number"]]):
             continue
-        result, bundle = saved_review(archive, pull)
+        if require_complete and pull.get("missing_roots"):
+            raise DataError(f"Incomplete collection: {repo}#{pull['number']} has missing review roots")
+        if not pull["threads"]:
+            continue
+        result = saved_review(archive, pull)
         if result is None:
+            if require_complete and any(human(thread["author"]) for thread in pull["threads"]):
+                raise DataError(f"Incomplete collection: {repo}#{pull['number']} needs a current assessment")
             continue
         for thread, decision in zip(pull["threads"], result["threads"], strict=True):
             if decision["status"] != "addressed" or not human(thread["author"]):
                 continue
             addressed += 1
-            body = thread["body"].strip()
-            if not body or body.lower().startswith("@copilot"):
+            if not (body := example_body(thread)):
                 continue
-            change = paired_change(bundle, thread, decision)
-            if change:
-                examples.append(dict(change, review=bounded(body, 1_000), pr=pull["number"]))
+            if decision["example"] is not None:
+                examples.append(dict(render_example(decision["example"], thread), review=bounded(body, 1_000),
+                                     pr=pull["number"], thread_id=thread["id"]))
+            elif require_complete:
+                raise DataError(f"Incomplete collection: no verified fix example for {thread['url']} (unverifiable)")
     return examples, addressed
 
 

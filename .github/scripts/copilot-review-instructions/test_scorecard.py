@@ -12,12 +12,13 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock, patch
 
 from archive import Archive, encode
-from assessment import (ASSESSMENT_VERSION, CLASSIFY, CLASSIFY_BATCH, DEDUPLICATE, JUDGE, LOOKUP_JUDGE,
+from assessment import (ASSESSMENT_VERSION, CLASSIFY, CLASSIFY_BATCH, DEDUPLICATE, JUDGE,
+                        LEGACY_EXAMPLE_RETRIEVAL_VERSION, LOOKUP_JUDGE,
                         LOCAL_ASSESSMENT_VERSIONS, RETRIEVAL_VERSION, assess, classify, judge)
 from copilot_model import AssessmentError, Copilot, InvalidModelJSON, input_size
-from github_data import BudgetExhausted, DataError, GitHub, RateLimitError, run_command
-from git_evidence import GitEvidence
-from outcome_evidence import OutcomeEvidence
+from github_data import BudgetExhausted, DataError, GitHub, RateLimitError, blob_url, run_command
+from git_evidence import CommitUnavailable, GitEvidence, GitUnavailable
+from outcome_evidence import OutcomeEvidence, excerpt
 from prepared import PREPARED_VERSION, Evidence, PreparedEvidence, digest, pack_changes, prepare
 from public_data import redact_code_urls
 from review_instructions import (AUTHORING_GUIDE, AUTHORING_INSTRUCTIONS, DISCOVER, EDIT_DRAFT, FINALIZE, JUDGE_EDITS,
@@ -178,7 +179,8 @@ class CollectionTests(unittest.TestCase):
                               "reasoning_effort": effort, "evidence_digest": digest(bundle),
                               "threads": [
                                   {"id": "first", "kind": "bug", "status": status, "evidence": [link],
-                                   "reason": "Do not publish this model explanation"},
+                                   "reason": "Do not publish this model explanation",
+                                   **({"example": None} if status == "addressed" else {})},
                                   {"id": "duplicate", "kind": None, "status": "duplicate", "original": "first"},
                               ]}
                     writer.put_judgment(repo, 1, "complete", key, result)
@@ -220,12 +222,13 @@ class CollectionTests(unittest.TestCase):
                 ])
                 self.assertEqual(reader.get_judgment(repo, 1, "published", key)["reasoning_effort"], "high")
                 self.assertEqual(reader.get_judgment(repo, 1, "published", key)["threads"], [
-                    {"id": "first", "kind": "bug", "status": "addressed", "evidence": [link]},
+                    {"id": "first", "kind": "bug", "status": "addressed", "evidence": [link], "example": None},
                     {"id": "duplicate", "kind": None, "status": "duplicate", "original": "first"},
                 ])
                 retrieval_key = judgment_key(model, [RETRIEVAL_VERSION, pull, digest(bundle)], "high")
                 retrieval = dict(result, assessment_version=RETRIEVAL_VERSION, input_digest=retrieval_key,
-                                 threads=[dict(result["threads"][0], status="unaddressed"), result["threads"][1]])
+                                 threads=[{"id": "first", "kind": "bug", "status": "unaddressed", "evidence": [link]},
+                                          result["threads"][1]])
 
             with closing(Archive(local)) as writer:
                 writer.put_judgment(repo, 1, "complete", retrieval_key, retrieval)
@@ -565,6 +568,18 @@ class AssessmentTests(unittest.TestCase):
                 retrieval.lookup(thread, {"action": "read", "path": "README.md", "query": ""}, "0")
             self.assertEqual(command.call_args.kwargs["timeout"], 2)
 
+    def test_lookup_distinguishes_a_missing_commit_from_a_failed_read(self):
+        pull = {"repo": REPOS[0], "number": 1, "head": None, "merge": "a" * 40}
+        with TemporaryDirectory() as work:
+            retrieval = OutcomeEvidence(Path(work), pull)
+            request = {"action": "read", "path": "README.md", "query": ""}
+            with patch.object(retrieval.source.git, "file", side_effect=GitUnavailable("temporary failure")):
+                with self.assertRaisesRegex(GitUnavailable, "temporary failure"):
+                    retrieval.lookup({"reviewed": None}, request, "0")
+            with patch.object(retrieval.source.git, "file", side_effect=CommitUnavailable("gone")):
+                records, _ = retrieval.lookup({"reviewed": None}, request, "0")
+            self.assertEqual(records["merged-lookup-0"]["state"], "unavailable")
+
     def test_assess_runs_from_prepared_data_without_git_or_github(self):
         with TemporaryDirectory() as work:
             root = Path(work)
@@ -697,6 +712,11 @@ class AssessmentTests(unittest.TestCase):
             git.url = str(source)
             git.prepare([pull["head"], missing])
             self.assertEqual((git.checked, git.unavailable), ({pull["head"]}, {missing}))
+            with self.assertRaises(CommitUnavailable):
+                git.require(missing)
+            with self.assertRaises(GitUnavailable) as invalid:
+                git.require(None)
+            self.assertNotIsInstance(invalid.exception, CommitUnavailable)
             git = GitEvidence(root / "cache", REPOS[0], 1)
             git.url = str(root / "no-such-remote")
             with self.assertRaisesRegex(DataError, "Could not fetch evidence"):
@@ -908,6 +928,18 @@ class AssessmentTests(unittest.TestCase):
             self.assertFalse(changes["change-lookup-2-0"]["dated_after_publication"])
             self.assertIn("+    return age >= 18", changes["change-lookup-2-0"]["patches"][0]["patch"])
 
+    def test_lookup_excerpt_keeps_guard_before_targeted_match(self):
+        block = "    if is_local:\n        inference_calls = 0\n"
+        for prefix, first_line in (("", "    if is_local:"), ("# earlier code\n" * 200, "# earlier code")):
+            with self.subTest(file_start=not prefix):
+                source = prefix + block + "# later code\n" * 300
+                result = excerpt({"state": "text", "text": source}, "inference_calls")
+                _, code = result["text"].split("\n", 1)
+                self.assertEqual(code.splitlines()[0], first_line)
+                self.assertIn(block, code)
+                self.assertLessEqual(code.index("inference_calls"), 900)
+                self.assertLessEqual(len(result["text"]), 2700)
+
     def test_judge_validates_citations_against_retrieved_records_and_limits_requests(self):
         requested = {"lookup": {"action": "read", "path": "helper.py", "query": ""}}
         added = {f"{side}-lookup-0": {"url": side, "state": "text"} for side in ("reviewed", "merged")}
@@ -927,8 +959,13 @@ class AssessmentTests(unittest.TestCase):
             {"id": ident, "url": ident, "body": "Rejects adults.", "path": "adult.py", "opened": "time"}
             for ident in ("addressed", "unaddressed", "unclear", "other")
         ]
-        pull = {"repo": REPOS[0], "head": "head", "merge": "merge", "merged": "time", "threads": threads}
-        records = [{"url": side, "state": "text", "path": "adult.py"} for side in ("reviewed", "merged")]
+        for thread in threads:
+            thread["reviewed"] = "a" * 40
+        pull = {"repo": REPOS[0], "head": "b" * 40, "merge": "b" * 40, "merged": "time", "threads": threads}
+        records = [
+            {"url": blob_url(pull["repo"], revision * 40, "adult.py"), "state": "text", "path": "adult.py", "text": text}
+            for revision, text in (("a", "return age > 18"), ("b", "return age >= 18"))
+        ]
         bundle = {"records": records, "threads": {
             t["id"]: {"paths": ["adult.py"], "omitted_related_paths": 0,
                       "records": {"reviewed-0": 0, "merged-0": 1}}
@@ -937,6 +974,8 @@ class AssessmentTests(unittest.TestCase):
         rows = [{"id": t["id"], "kind": "other" if t["id"] == "other" else "bug", "reason": "Age check."}
                 for t in threads]
         citations = ["reviewed-0", "merged-0"]
+        example = {"reviewed": {"id": "reviewed-0", "quote": "return age > 18"},
+                   "merged": {"id": "merged-0", "quote": "return age >= 18"}}
         added = {f"{side}-lookup-0": {"url": f"{side}-helper", "state": "text"}
                  for side in ("reviewed", "merged")}
         request = {"action": "read", "path": "helper.py", "query": ""}
@@ -944,7 +983,8 @@ class AssessmentTests(unittest.TestCase):
         retrieval.lookup.return_value = added, "Read"
         model = Mock()
         model.ask.side_effect = [
-            rows, *({"status": t["id"], "reason": t["id"], "evidence": citations} for t in threads[:3]),
+            rows, {"status": "addressed", "reason": "Age guard corrected.", "evidence": citations, "example": example},
+            *({"status": t["id"], "reason": t["id"], "evidence": citations} for t in threads[1:3]),
             {"lookup": request}, {"status": "addressed", "reason": "Helper fixed it.", "evidence": list(added)},
         ]
         saved = {}
@@ -985,15 +1025,18 @@ class AssessmentTests(unittest.TestCase):
             retrieval = OutcomeEvidence(root, pull)
             retrieval.source = evidence
             request = {"action": "read", "path": "adult.py", "query": "is_adult"}
-            link = f"https://github.com/{pull['repo']}/blob/{pull['merge']}/adult.py"
             bundle = {"records": [], "threads": {thread["id"]: {"records": {}}}}
             model, effort = "test-model", "high"
             key = judgment_key(model, [RETRIEVAL_VERSION, pull, digest(bundle)], effort)
-            row = {
-                "id": thread["id"], "kind": "bug", "status": "addressed", "evidence": [link],
-                "first_pass": {"status": "unclear"}, "outcome_reason": "Local explanation",
-                "lookups": [{"request": request, "records": ["reviewed-lookup-0", "merged-lookup-0"]}],
-            }
+            reply = {"status": "addressed", "reason": "Local explanation",
+                     "evidence": ["reviewed-lookup-0", "merged-lookup-0"],
+                     "example": {"reviewed": {"id": "reviewed-lookup-0", "quote": "    return age > 18"},
+                                 "merged": {"id": "merged-lookup-0", "quote": "    return age >= 18"}}}
+            lookup_model = Mock()
+            lookup_model.ask.side_effect = [{"lookup": request}, reply]
+            row = dict(judge(lookup_model, pull, thread, {}, {}, retrieval=retrieval),
+                       id=thread["id"], kind="bug", first_pass={"status": "addressed", "example": None})
+            self.assertIsNotNone(row["example"])
             result = {"assessment_version": RETRIEVAL_VERSION, "model": model, "reasoning_effort": effort,
                       "evidence_digest": digest(bundle), "threads": [row]}
             with closing(Archive(root / "archive.sqlite3")) as archive:
@@ -1001,13 +1044,20 @@ class AssessmentTests(unittest.TestCase):
                 archive.put_judgment(pull["repo"], 1, "complete", key, result)
                 with patch("shared_data.OutcomeEvidence", return_value=retrieval):
                     [(_, _, record)] = shared.assessment_records(pull["repo"], 1, "1.json", pull, bundle)
-                self.assertEqual(record["threads"], [
-                    {"id": thread["id"], "kind": "bug", "status": "addressed", "evidence": [link]},
-                ])
+                [published] = record["threads"]
+                self.assertEqual(published["example"], row["example"])
+                self.assertEqual(published["evidence"], row["evidence"])
+                for key in ("lookups", "first_pass", "outcome_reason"):
+                    self.assertNotIn(key, published)
+                saved = row["example"]["merged"]["excerpt"]
+                row["example"]["merged"]["excerpt"] = saved + "  # didn't come from the file"
+                with self.assertRaisesRegex(DataError, "does not match consecutive lines"):
+                    public_assessment(pull, result, record["input_digest"], bundle=bundle, lookup=retrieval.lookup)
+                row["example"]["merged"]["excerpt"] = saved
                 for records in (["reviewed-lookup-0"], ["merged-lookup-1"]):
                     row["lookups"][0]["records"] = records
                     with self.assertRaises(DataError):
-                        public_assessment(pull, result, key, bundle=bundle, lookup=retrieval.lookup)
+                        public_assessment(pull, result, record["input_digest"], bundle=bundle, lookup=retrieval.lookup)
 
     @unittest.skipIf(sys.version_info < (3, 11), "SDK requires Python 3.11")
     def test_sdk_reuses_client_but_replaces_prompt_in_each_tool_free_session(self):
@@ -1118,15 +1168,58 @@ class AssessmentTests(unittest.TestCase):
         records["comparison"]["complete"] = True
         self.assertEqual(judge(FakeModel(reply), *args)["status"], "unaddressed")
 
+    def test_reworked_fix_uses_the_selected_source_lines_without_a_fix_commit(self):
+        repo = REPOS[0]
+        pull, thread = {"repo": repo, "merge": "b" * 40, "merged": "time"}, {"reviewed": "a" * 40}
+        before, after = "    return age > 18", "    return not is_minor(age)"
+        old = {"state": "text", "path": "adult.py", "url": blob_url(repo, thread["reviewed"], "adult.py"),
+               "text": f"def is_adult(age):\n{before}\n"}
+        new = {"state": "truncated", "path": "classifier.py", "url": blob_url(repo, pull["merge"], "classifier.py"),
+               "text": f"[excerpt near line 20]\n{after}\n[truncated]"}
+        records = {"reviewed-0": old, "merged-1": new}
+        reply = {"status": "addressed", "reason": "The rewritten guard delegates to the minor classifier.",
+                 "evidence": list(records), "example": {"reviewed": {"id": "reviewed-0", "quote": before},
+                                                        "merged": {"id": "merged-1", "quote": after}}}
+        row = judge(FakeModel(reply), pull, thread, {}, records)
+        example = row["example"]
+        self.assertEqual((row["status"], row["change_timing"]), ("addressed", "unknown"))
+        self.assertEqual(example["reviewed"]["excerpt"], before)
+        self.assertEqual(example["merged"], {"source": "merged-1", "path": new["path"], "url": new["url"],
+                                             "excerpt": after})
+        for quote in (after.strip(), "    return not is_minor(age + 1)", after + "\n[truncated]"):
+            with self.subTest(quote=quote):
+                reply["example"]["merged"]["quote"] = quote
+                row = judge(FakeModel(reply), pull, thread, {}, records)
+                self.assertEqual(row["status"], "addressed")
+                self.assertIsNone(row["example"])
+        reply["status"], reply["reason"] = "unaddressed", "The boundary was restored before merge."
+        self.assertNotIn("example", judge(FakeModel(reply), pull, thread, {}, records))
+
+    def test_missing_example_is_retried_without_losing_an_addressed_verdict(self):
+        with TemporaryDirectory() as work:
+            root = Path(work)
+            _, pull, thread, source, _ = next(pilot_cases(root))
+            bundle = prepare(pull, source)
+            model = Mock()
+            model.ask.side_effect = [
+                [{"id": thread["id"], "kind": "bug", "reason": "Age guard rejects adults."}],
+                {"status": "addressed", "reason": "The boundary is fixed.", "evidence": ["reviewed-0", "merged-0"],
+                 "example": None},
+                {"status": "unclear", "reason": "No more evidence for the example.", "evidence": []},
+            ]
+            [row] = assess(bundle, model, pull, lambda _, __, evaluate: evaluate(), retrieval=Mock())
+            self.assertEqual((row["status"], row["example"]), ("addressed", None))
+            self.assertEqual(model.ask.call_args.args[0], LOOKUP_JUDGE)
+
 
 class InstructionDraftTests(unittest.TestCase):
-    def test_examples_require_an_addressed_human_comment_and_cited_snapshot_pair(self):
+    def test_generation_requires_a_current_assessment_and_reuses_its_saved_example(self):
         repo = REPOS[0]
         base = f"https://github.com/{repo}"
         day = BASELINE[0].isoformat()
         threads = [
             {"id": ident, "opened": f"{day}T08:00:00Z", "url": f"{base}/pull/1#{ident}", "path": "runner.py",
-             "author": {"login": kind.lower(), "__typename": kind}, "body": body}
+             "author": {"login": kind.lower(), "__typename": kind}, "body": body, "reviewed": "a" * 40}
             for ident, kind, body in (
                 ("human", "User", "The runner hides the rejected value."),
                 ("bot", "Bot", "The runner hides the rejected value."),
@@ -1135,41 +1228,73 @@ class InstructionDraftTests(unittest.TestCase):
                 ("unpaired", "User", "The runner hides the rejected value."),
             )
         ]
-        pull = {"repo": repo, "number": 1, "merged": f"{day}T12:00:00Z", "threads": threads}
+        pull = {"repo": repo, "number": 1, "head": "b" * 40, "merge": "b" * 40,
+                "merged": f"{day}T12:00:00Z", "threads": threads}
         before, after = (f"{base}/blob/{rev * 40}/runner.py" for rev in "ab")
         bundle = {
             "version": PREPARED_VERSION, "input": digest(pull),
             "threads": {t["id"]: {"records": {"reviewed-0": 0, "merged-0": 1}} for t in threads},
             "records": [
-                {"path": "runner.py", "url": before, "text": "shown = None"},
-                {"path": "runner.py", "url": after, "text": "shown = rejected"},
+                {"path": "runner.py", "url": before, "state": "text", "text": "shown = None"},
+                {"path": "runner.py", "url": after, "state": "text", "text": "shown = rejected"},
             ],
         }
-        inputs = [RETRIEVAL_VERSION, pull, digest(bundle)]
-        key = judgment_key("model", inputs, "high")
+        key = judgment_key("model", [RETRIEVAL_VERSION, pull, digest(bundle)], "high")
+        decision = judge(FakeModel({
+            "status": "addressed", "reason": "The runner shows the rejected value.",
+            "evidence": ["reviewed-0", "merged-0"],
+            "example": {"reviewed": {"id": "reviewed-0", "quote": "shown = None"},
+                        "merged": {"id": "merged-0", "quote": "shown = rejected"}},
+        }), pull, threads[0], {}, {"reviewed-0": bundle["records"][0], "merged-0": bundle["records"][1]})
         result = {
             "assessment_version": RETRIEVAL_VERSION, "evidence_digest": digest(bundle),
             "model": "model", "reasoning_effort": "high",
             "threads": [
-                {"id": t["id"], "kind": "bug",
-                 "status": "unaddressed" if t["id"] == "unaddressed" else "addressed",
-                 "evidence": [before] if t["id"] == "unpaired" else [before, after]}
+                dict(decision, id=t["id"], kind="bug") if t["id"] != "unaddressed"
+                else {"id": t["id"], "kind": "bug", "status": "unaddressed", "evidence": [before, after]}
                 for t in threads
             ],
         }
+        result["threads"][-1]["example"] = None
+        dates = (BASELINE[0], BASELINE[0])
+        kwargs = dict(human=lambda author: author["__typename"] == "User",
+                      bot_pr=lambda login, kind: kind == "Bot")
         with TemporaryDirectory() as work, closing(Archive(Path(work) / "archive.sqlite3")) as archive:
             with archive.db:
                 archive.db.execute("INSERT INTO pulls VALUES (?, 1, ?, ?, ?)",
                                    (repo, day, pull["merged"], encode(pull)))
                 archive.db.execute("INSERT INTO pull_authors VALUES (?, 1, 'user', 'User')", (repo,))
+                archive.db.execute("INSERT INTO complete_days VALUES (?, ?)", (repo, day))
             archive.put_prepared(repo, 1, bundle)
-            archive.put_judgment(repo, 1, "published", key, result)
-            examples, addressed = archived_examples(
-                archive, repo, BASELINE, human=lambda author: identity(author, set(), set()) == "human",
-                bot_pr=lambda login, kind: kind == "Bot",
-            )
+            old_version = digest("merge-state-lookup-retry-v4")
+            old_key = judgment_key("model", [old_version, pull, digest(bundle)], "high")
+            legacy = dict(result, assessment_version=old_version,
+                          threads=[{k: v for k, v in row.items() if k != "example"} for row in result["threads"]])
+            stem = f"{repo}/{day[:7]}/1"
+            shared = SharedData(archive, [repo], snapshot=True, retrieval_git_root=Path(work) / "git")
+            shared.load_record(f"{stem}.assessment.{old_key}.json",
+                               SharedData.text_record(public_assessment(pull, legacy, old_key)))
+            shared.load_record(f"{stem}.examples.v1.{old_key}.json", b"{}")
+            previous = dict(result, assessment_version=LEGACY_EXAMPLE_RETRIEVAL_VERSION)
+            previous_key = judgment_key("model", [LEGACY_EXAMPLE_RETRIEVAL_VERSION, pull, digest(bundle)], "high")
+            archive.put_judgment(repo, 1, "complete", previous_key, previous)
+            shared.load_record(f"{stem}.assessment.{previous_key}.json",
+                               SharedData.text_record(public_assessment(pull, previous, previous_key)))
+            with self.assertRaisesRegex(DataError, "needs a current assessment"):
+                archived_examples(archive, repo, dates, require_complete=True, **kwargs)
+
+            with self.assertRaises(DataError):
+                public_assessment(pull, dict(result, threads=legacy["threads"]), key)
+            archive.put_judgment(repo, 1, "complete", key, result)
+            [(path, blob, _)] = shared.assessment_records(repo, 1, f"{stem}.json", pull, bundle)
+            shared.load_record(path, blob)
+            with patch("shared_data.OutcomeEvidence", side_effect=AssertionError("must not read historical Git")):
+                examples, addressed = archived_examples(archive, repo, dates, **kwargs)
+                with self.assertRaisesRegex(DataError, r"unpaired \(unverifiable\)"):
+                    archived_examples(archive, repo, dates, require_complete=True, **kwargs)
         self.assertEqual(addressed, 3)
         self.assertEqual(len(examples), 1)
+        self.assertEqual(examples[0]["thread_id"], threads[0]["id"])
         self.assertEqual(examples[0]["urls"], [threads[0]["url"], before, after])
         self.assertEqual(examples[0]["change"], "-shown = None\n+shown = rejected")
 
