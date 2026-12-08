@@ -2003,7 +2003,7 @@ class InstructionDraftTests(unittest.TestCase):
 
 
 class ReportTests(unittest.TestCase):
-    def test_offline_report_lists_only_unverified_human_examples_in_each_selected_window(self):
+    def test_offline_report_splits_addressed_human_findings_by_verified_example(self):
         first, follow_up, outside = "2026-10-15", "2026-10-16", "2026-10-17"
         repo, other_repo = REPOS[:2]
         reviewed, merged = "a" * 40, "b" * 40
@@ -2063,16 +2063,21 @@ class ReportTests(unittest.TestCase):
                                        "--custom-reviewer", "custom"]), 0)
             self.assertEqual(path.read_bytes(), original)
             html = output.read_text(encoding="utf-8")
-        section = html.split('<section aria-labelledby="unverified-examples">', 1)[1].split("</section>", 1)[0]
-        self.assertEqual(re.findall(r'href="([^"]+)"', section), [
-            f"https://github.com/{repo}/pull/1#discussion_r1",
-            f"https://github.com/{repo}/pull/2#discussion_r1",
-        ])
-        self.assertIn(f"Selected window | {first} to {first} UTC | 2 listed", section)
-        self.assertIn(f"Follow-up | {follow_up} to {follow_up} UTC | 1 listed", section)
-        self.assertIn(f"<td>{first}</td><td>tools/&lt;parser&gt;.py</td>", section)
-        self.assertNotIn("javascript:", section)
-        self.assertIn('<small class="rate-count">1 / 6</small>', html)
+        first_url = f"https://github.com/{repo}/pull/1#discussion_r1"
+        follow_up_url = f"https://github.com/{repo}/pull/2#discussion_r1"
+        for section_id, row_label in (("by-repository", "All repositories"), ("by-type", "Bug")):
+            with self.subTest(section=section_id):
+                section = html.split(f'<section aria-labelledby="{section_id}">', 1)[1].split("</section>", 1)[0]
+                self.assertIn("Addressed: verified example", section)
+                self.assertIn("Addressed: no verified example", section)
+                first_row, follow_up_row = re.findall(rf'<th scope="row">{row_label}</th>.*?</tr>', section)
+                self.assertIn('<td>1</td><td class="example-gaps"><details><summary>2</summary>', first_row)
+                self.assertIn('<td>0</td><td class="example-gaps"><details><summary>1</summary>', follow_up_row)
+                self.assertEqual(re.findall(r'href="([^"]+)"', first_row), [first_url])
+                self.assertEqual(re.findall(r'href="([^"]+)"', follow_up_row), [follow_up_url])
+                self.assertIn(f"<small>{first}</small><br>tools/&lt;parser&gt;.py", first_row)
+                self.assertIn('<small class="rate-count">1 / 6</small>', first_row)
+                self.assertNotIn("javascript:", section)
 
     def test_report_excludes_known_bot_prs_but_keeps_unknown_prs_and_bot_reviews(self):
         repo, day = REPOS[0], BASELINE[0].isoformat()
@@ -2236,7 +2241,7 @@ class ReportTests(unittest.TestCase):
         headline = html.split('<div class="headline">', 1)[1].split("</article>", 1)[0]
         self.assertEqual(re.findall(r'class="rate-value">([^<]+)', headline), ["0.75", "33.3%", "0.25", "0.0%"])
         empty_types = html.rsplit('<th scope="row">Bug</th>', 1)[1].split("</tr>", 1)[0]
-        self.assertEqual(empty_types.count('title="Not measured">&mdash;</td>'), 6)
+        self.assertEqual(empty_types.count('title="Not measured">&mdash;</td>'), 8)
         self.assertNotIn("N/M", html)
         self.assertNotIn("N/A", html)
         self.assertNotIn("All inline review threads", html)
