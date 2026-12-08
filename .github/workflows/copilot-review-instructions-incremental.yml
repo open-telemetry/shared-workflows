@@ -1,0 +1,36 @@
+name: Update Copilot review instructions
+
+on:
+  workflow_dispatch:
+    inputs:
+      repository:
+        description: Public OpenTelemetry repository name, without the owner.
+        required: true
+        type: string
+      start:
+        description: First UTC PR merge date, inclusive, YYYY-MM-DD.
+        required: true
+        type: string
+      end:
+        description: Last UTC PR merge date, inclusive, YYYY-MM-DD. Today and yesterday are unsettled.
+        required: true
+        type: string
+      preview:
+        description: Keep the patch as an artifact without publishing a bot PR.
+        default: false
+        type: boolean
+
+permissions: {}
+
+jobs:
+  run:
+    permissions:
+      contents: read
+      copilot-requests: write
+    uses: $/.github/workflows/copilot-review-instructions-run.yml
+    with:
+      repository: ${{ inputs.repository }}
+      incremental: true
+      start: ${{ inputs.start }}
+      end: ${{ inputs.end }}
+      preview: ${{ inputs.preview }}

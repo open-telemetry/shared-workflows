@@ -2,6 +2,9 @@ paths:
   .github/workflows/*.{yml,yaml}:
     ignore:
       - 'unknown permission scope "copilot-requests"'
+  .github/workflows/copilot-review-instructions{,-incremental}.yml:
+    ignore:
+      - 'reusable workflow call "\$/\.github/workflows/copilot-review-instructions-run\.yml" .*not following the format'
   .github/workflows/instruction-audit.yml:
     # actionlint does not yet recognize GitHub's self-repository syntax or queued concurrency.
     ignore:
