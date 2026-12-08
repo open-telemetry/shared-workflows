@@ -124,8 +124,10 @@ def verify_incremental_changes(before, after, rules):
             raise DataError("Incremental evidence must cite an in-window human finding")
         rule = row.get("rule")
         if (not isinstance(rule, str) or not rule.strip() or len(rule) > 720
-                or re.match(r"(?:[-+*]|\d{1,9}[.)]|#{1,6})(?:\s|$)|>|`{3,}|~{3,}", rule)):
+                or re.match(r"(?:[-+*]|\d{1,9}[.)]|#{1,6})(?:\s|$)|>", rule)):
             raise DataError("An incremental edit must contain one nonempty prose rule")
+        if any(marker in rule for marker in ("```", "~~~", "<!--")):
+            raise DataError("Incremental rules cannot contain fence markers or HTML comments")
         by_file.setdefault(row["file"], []).append(row)
     if set(by_file) != set(after):
         raise DataError("Incremental patch paths do not match the evidenced rules")

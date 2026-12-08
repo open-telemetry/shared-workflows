@@ -292,7 +292,7 @@ class IncrementalInstructionTests(unittest.TestCase):
 
     def test_incremental_addition_must_land_outside_existing_fenced_examples(self):
         sources = {"R1": {"kind": "review", "path": "tools/a.py", "urls": []}}
-        rule = {"scopes": [], "rule": "Preserve retries.\n\n```text\nretry()\n```",
+        rule = {"scopes": [], "rule": "Preserve retries with `retry()`.",
                 "sources": ["R1"], "contract": None}
         rules = [rule, dict(rule, rule="Report retry failures.")]
         model = Mock()
@@ -302,8 +302,7 @@ class IncrementalInstructionTests(unittest.TestCase):
                 original = "# Rules\r\n\r\n  ~~~~sh\r\nexample\r\n" + ending
                 files = {ROOT_INSTRUCTIONS: original}
                 snapshot = SimpleNamespace(entries=files, read=lambda paths: files)
-                expected = {ROOT_INSTRUCTIONS: original + "\r\n- Preserve retries.\r\n\r\n"
-                                                         "  ```text\r\n  retry()\r\n  ```\r\n\r\n"
+                expected = {ROOT_INSTRUCTIONS: original + "\r\n- Preserve retries with `retry()`.\r\n\r\n"
                                                          "- Report retry failures.\r\n"}
                 if visible:
                     changed, evidence = incremental_files(model, snapshot, rules, sources)
@@ -316,6 +315,22 @@ class IncrementalInstructionTests(unittest.TestCase):
                             for row in rules]
                     with self.assertRaisesRegex(DataError, "not visible as a rule"):
                         verify_incremental_changes(files, expected, rows)
+
+    def test_incremental_edits_reject_fence_and_comment_markers(self):
+        original = "# Rules\n\nPreserve retries.\n\n- Keep this unrelated rule.\n"
+        files = {ROOT_INSTRUCTIONS: original}
+        snapshot = SimpleNamespace(entries=files, read=lambda paths: files)
+        sources = {"R1": {"kind": "review", "path": "tools/a.py", "urls": []}}
+        model = Mock()
+        for rule in ("Preserve timeouts.\n\n```python\nexample()",
+                     "Preserve timeouts.\n\n~~~text\nexample\n~~~",
+                     "Preserve timeouts. <!--"):
+            for target in (None, "E1"):
+                with self.subTest(rule=rule, target=target):
+                    row = {"scopes": [], "rule": rule, "sources": ["R1"], "contract": None}
+                    model.ask.return_value = [{"candidate": "N1", "target": target}]
+                    with self.assertRaisesRegex(DataError, "fence markers or HTML comments"):
+                        incremental_files(model, snapshot, [row], sources)
 
     def test_indented_html_comments_are_not_update_targets_or_part_of_adjacent_rules(self):
         original = ("# Rules\r\n\r\n- Preserve retries.\r\n  <!--\r\n- Hidden example.\r\n   -->\r\n\r\n"

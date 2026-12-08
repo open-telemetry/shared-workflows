@@ -250,7 +250,9 @@ the proposed scopes. A current-code comparison alone does not support another sc
 Skip one-off fixes and rules already enforced by applicable PR CI.
 Do not duplicate existing requirements. You may propose a supported standalone
 addition or a targeted update to an existing rule, preserving all its valid details
-and scope. Never propose standalone deletions, unrelated rewrites, or an authoring
+and scope. Write prose with inline code only; do not include fence markers or HTML
+comments, even if the authoring guide allows fenced examples in full generation.
+Never propose standalone deletions, unrelated rewrites, or an authoring
 guide replacement. An empty result is valid when no supported change is needed.
 """
 INCREMENTAL_DISCOVER = DISCOVERY_TASK + INCREMENTAL_GUIDANCE

@@ -66,7 +66,7 @@ Use `YYYY-MM-DD`, no earlier than the configured collection start. Today and yes
 
 One addressed in-window finding can support a rule on its own if it identifies a requirement that applies beyond the original fix. The updater considers every such finding without requiring a second example. Current code, guides, and instructions help interpret findings, but cannot originate a rule. Without a quoted requirement from current guidance, the review and fix paths must support the proposed scope. A comparison alone cannot extend it. If the candidates do not fit the model's input, narrow the window.
 
-The patch may add a standalone rule or update one in place without changing its scope or losing valid requirements. It preserves unrelated text and the authoring guide. The publisher reconstructs the evidenced edits to reject unrelated changes. The run also rejects additions that would land inside an unclosed Markdown example.
+The patch may add a standalone rule or update one in place without changing its scope or losing valid requirements. Incremental rule text can use prose and inline code, but not fence markers or HTML comments. Existing examples and the authoring guide stay untouched. The publisher reconstructs the evidenced edits to reject unrelated changes. The run also rejects additions that would land inside an unclosed Markdown example.
 
 ### Drafting and publishing
 
