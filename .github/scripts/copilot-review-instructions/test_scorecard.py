@@ -1270,6 +1270,39 @@ class InstructionDraftTests(unittest.TestCase):
                 source.file.cache_clear()
                 self.assertIsNone(paired_change(bundle, pull, thread, {"evidence": [before, after]}, evidence=source))
 
+    def test_empty_file_presence_is_paired_from_snapshots_or_exact_revisions(self):
+        with TemporaryDirectory() as work:
+            root = Path(work)
+            _, pull, thread, source, _ = next(pilot_cases(root))
+            absent = git_at(root, "rev-parse", "HEAD")
+            path = "empty.txt"
+            (root / path).write_bytes(b"")
+            git_at(root, "add", "--", path)
+            git_at(root, "commit", "--quiet", "-m", "Add empty fixture")
+            added = git_at(root, "rev-parse", "HEAD")
+            git_at(root, "rm", "--quiet", "--", path)
+            git_at(root, "commit", "--quiet", "-m", "Remove empty fixture")
+            removed = git_at(root, "rev-parse", "HEAD")
+            for reviewed, merged, change in (
+                (absent, added, "+[empty file] empty.txt"),
+                (added, removed, "-[empty file] empty.txt"),
+                (absent, removed, None),
+            ):
+                thread = dict(thread, reviewed=reviewed, path=path)
+                urls = [blob_url(pull["repo"], revision, path) for revision in (reviewed, merged)]
+                records = [dict(source.file(revision, path), url=url, path=path)
+                           for revision, url in zip((reviewed, merged), urls, strict=True)]
+                for archived in (True, False):
+                    with self.subTest(change=change, archived=archived):
+                        bundle = {
+                            "threads": {thread["id"]: {"records": {"reviewed-0": 0, "merged-0": 1} if archived else {}}},
+                            "records": records if archived else [],
+                        }
+                        row = paired_change(bundle, dict(pull, merge=merged), thread, {"evidence": urls},
+                                            evidence=None if archived else source)
+                        self.assertEqual(row, None if change is None else
+                                         {"path": path, "change": change, "urls": [thread["url"], *urls]})
+
     def test_different_cited_paths_are_paired_only_for_a_verified_rename(self):
         with TemporaryDirectory() as work:
             root = Path(work)

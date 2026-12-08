@@ -540,11 +540,27 @@ def paired_change(bundle, pull, thread, decision, *, evidence=None):
             change = "\n\n".join(bounded(text.rstrip("\n"), 900) for _, text in ranked[:2])
             candidates.append((ranked[0][0], path == thread["path"], path in pairs, path, change, urls))
 
+    def empty_presence_change(path, old, new):
+        if old.get("state") == "absent" and new.get("state") == "text" and new["text"] == "":
+            sign = "+"
+        elif new.get("state") == "absent" and old.get("state") == "text" and old["text"] == "":
+            sign = "-"
+        else:
+            return None
+        change = redact_code_urls(f"{sign}[empty file] {path}")
+        if safe_payload(change):
+            return change
+        logging.warning("Cited empty-file change did not pass the public-data check: %s", thread["url"])
+        return None
+
     def recover(old_path, new_path, urls, *, unchanged=False):
         rename = old_path != new_path
-        states = (evidence.file(reviewed, old_path)["state"], evidence.file(merged, new_path)["state"])
+        old, new = evidence.file(reviewed, old_path), evidence.file(merged, new_path)
         readable = {"text", "truncated"} if rename else {"absent", "text", "truncated"}
-        if any(state not in readable for state in states):
+        if old["state"] not in readable or new["state"] not in readable:
+            return
+        if not rename and (change := empty_presence_change(new_path, old, new)):
+            add(new_path, [change], urls)
             return
         try:
             if unchanged:
@@ -564,10 +580,12 @@ def paired_change(bundle, pull, thread, decision, *, evidence=None):
             logging.warning("Cited diff did not pass the public-data check: %s", thread["url"])
 
     for path, urls in pairs.items():
-        old, new = (snapshot_text(records.get(url, {})) for url in urls)
+        previous, current = (records.get(url, {}) for url in urls)
+        old, new = snapshot_text(previous), snapshot_text(current)
         if old is not None and new is not None:
             complete.add(path)
-            add(path, snapshot_hunks(old, new), urls)
+            change = empty_presence_change(path, previous, current)
+            add(path, [change] if change else snapshot_hunks(old, new), urls)
 
     for url in decision["evidence"]:
         record = records.get(url, {})
