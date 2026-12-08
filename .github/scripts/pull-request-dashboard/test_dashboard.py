@@ -98,6 +98,7 @@ from classification_test_support import (
 from pull_request_source import (
     PullRequestSource,
     fetch_pull_request_source,
+    normalize_actor,
     normalize_pull_request_source,
 )
 from pull_request_evaluation import (
@@ -2419,6 +2420,10 @@ class PullRequestEvaluationTest(unittest.IsolatedAsyncioTestCase):
         self,
         fetch_raw: Mock,
     ) -> None:
+        reply = review_thread_comment(
+            body="This still needs the requested update.",
+            created_at="2026-08-16T09:00:00Z",
+        )
         fetch_raw.return_value = pull_request_source(
             pull_request=pull_request_metadata(head_sha="new-head"),
             issue_comments=(
@@ -2447,10 +2452,7 @@ class PullRequestEvaluationTest(unittest.IsolatedAsyncioTestCase):
                         body="Please update this.",
                         created_at="2026-08-16T07:00:00Z",
                     ),
-                    review_thread_comment(
-                        body="This still needs the requested update.",
-                        created_at="2026-08-16T09:00:00Z",
-                    ),
+                    reply,
                 ),
             ),),
         )
@@ -2465,6 +2467,21 @@ class PullRequestEvaluationTest(unittest.IsolatedAsyncioTestCase):
             reviewer_feedback_result=(classification,),
         )
 
+        human_source = fetch_raw.return_value
+        (thread,) = human_source.review_threads
+        bot_reply = replace(reply, actor=normalize_actor({"__typename": "Bot", "login": "otelbot"}))
+        fetch_raw.return_value = replace(
+            human_source,
+            review_threads=(replace(thread, comments=(thread.comments[0], bot_reply)),),
+        )
+        bot_result = await evaluate_pr({"number": 7}, classification_service=classifier)
+        self.assertIsInstance(bot_result, EvaluationSuccess)
+        assert isinstance(bot_result, EvaluationSuccess)
+        self.assertEqual(DashboardRoute.APPROVER, bot_result.route)
+        self.assertFalse(bot_result.facts.handoff.released)
+        self.assertEqual([], classifier.reviewer_feedback_requests)
+
+        fetch_raw.return_value = human_source
         result = await evaluate_pr(
             {"number": 7},
             classification_service=classifier,

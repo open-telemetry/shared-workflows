@@ -1023,6 +1023,7 @@ query($owner: String!, $name: String!, $number: Int!, $after: String) {
                             createdAt
                             lastEditedAt
                             author {
+                                __typename
                                 login
                             }
                             pullRequestReview {
@@ -1063,6 +1064,7 @@ query($thread_id: ID!, $after: String) {
                     createdAt
                     lastEditedAt
                     author {
+                        __typename
                         login
                     }
                     pullRequestReview {

@@ -680,7 +680,7 @@ class GithubCliTest(unittest.TestCase):
         self.assertEqual(graphql.call_count, 2)
     @patch("github_cli.gh_graphql")
     def test_requests_and_preserves_comment_edit_timestamps(self, graphql) -> None:
-        graphql.return_value = {
+        first_page = {
             "data": {
                 "repository": {
                     "pullRequest": {
@@ -693,7 +693,7 @@ class GithubCliTest(unittest.TestCase):
                                         "createdAt": "2026-08-20T08:00:00Z",
                                         "lastEditedAt": "2026-08-20T08:30:00Z",
                                     }],
-                                    "pageInfo": {"hasNextPage": False},
+                                    "pageInfo": {"hasNextPage": True, "endCursor": "cursor-1"},
                                 },
                             }],
                             "pageInfo": {"hasNextPage": False},
@@ -702,14 +702,29 @@ class GithubCliTest(unittest.TestCase):
                 }
             }
         }
+        second_page = {
+            "data": {"node": {"comments": {
+                "nodes": [{
+                    "id": "PRRC_2",
+                    "createdAt": "2026-08-20T09:00:00Z",
+                    "lastEditedAt": "2026-08-20T09:30:00Z",
+                }],
+                "pageInfo": {"hasNextPage": False},
+            }}}
+        }
+        graphql.side_effect = [first_page, second_page]
 
         threads = fetch_review_threads("open-telemetry", "example", 7)
 
         self.assertEqual(
-            "2026-08-20T08:30:00Z",
-            threads[0]["comments"]["nodes"][0]["lastEditedAt"],
+            ["2026-08-20T08:30:00Z", "2026-08-20T09:30:00Z"],
+            [comment["lastEditedAt"] for comment in threads[0]["comments"]["nodes"]],
         )
-        self.assertIn("lastEditedAt", graphql.call_args.args[0])
+        self.assertEqual(graphql.call_count, 2)
+        for query_call in graphql.call_args_list:
+            query = query_call.args[0]
+            self.assertIn("lastEditedAt", query)
+            self.assertRegex(query, r"author\s*\{\s*__typename\s+login\s*\}")
 
     @patch("github_cli.gh_graphql")
     def test_fetch_pr_issue_comments_rejects_missing_page_cursor(
