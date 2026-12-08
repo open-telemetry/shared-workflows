@@ -29,7 +29,6 @@ jobs:
   generate:
     if: github.repository == 'open-telemetry/shared-workflows' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 90
     permissions:
       contents: read
       copilot-requests: write
@@ -49,7 +48,6 @@ jobs:
 
       - name: Draft instructions
         id: draft
-        timeout-minutes: 85
         env:
           TARGET_REPOSITORY: ${{ inputs.repository }}
           INCREMENTAL: ${{ inputs.incremental }}

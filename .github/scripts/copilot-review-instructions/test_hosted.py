@@ -581,7 +581,6 @@ class InstructionPublishingTests(unittest.TestCase):
                 self.assertEqual(snapshot.call_args.args[3], (repo,))
                 draft_args = scorecard.call_args.args[0]
                 self.assertEqual(draft_args[draft_args.index("--trace-file") + 1], str(root / "copilot-trace.jsonl"))
-                self.assertEqual(draft_args[draft_args.index("--work-seconds") + 1], "4800")
                 self.assertEqual(output.read_text(encoding="utf-8"), f"publish={str(change and not preview).lower()}\n")
 
 

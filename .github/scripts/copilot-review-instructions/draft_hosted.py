@@ -11,9 +11,6 @@ from github_data import DataError, GitHub
 from scorecard import COMMAND_ERRORS, main as scorecard_main
 
 
-DRAFT_WORK_SECONDS = 80 * 60
-
-
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--repository", required=True)
@@ -48,7 +45,6 @@ def main():
             "--editor-model", "claude-opus-5.5", "--editor-reasoning-effort", "high",
             "--output-dir", str(args.artifact),
             "--trace-file", str(args.work / "copilot-trace.jsonl"),
-            "--work-seconds", str(DRAFT_WORK_SECONDS),
             *(["--incremental"] if args.incremental else []),
         ])
         if result:

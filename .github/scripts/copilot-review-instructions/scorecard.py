@@ -12,14 +12,13 @@ from statistics import median, quantiles
 from string import Template
 from subprocess import TimeoutExpired
 from tempfile import TemporaryDirectory
-from time import monotonic
 
 from archive import DEFAULT_ARCHIVE, Archive
 from assessment import (ASSESSMENT_VERSION, EXAMPLE_ASSESSMENT_VERSIONS, KINDS, REASONING_EFFORTS,
                         RETRIEVAL_VERSION, assess, needs_classification_batches)
 from config import collection_config
 from copilot_model import DEFAULT_REASONING_EFFORT, AssessmentSetupError, Copilot
-from github_data import DataError, DeadlineExhausted, GitHub, merge_timing, time_remaining, timing_instant
+from github_data import DataError, GitHub, merge_timing, time_remaining, timing_instant
 from incremental_instructions import incremental_files
 from model_trace import ModelTrace
 from outcome_evidence import OutcomeEvidence
@@ -612,8 +611,6 @@ def draft_instructions(args, parser):
         parser.error("window dates must be in order")
     if args.editor_reasoning_effort and not args.editor_model:
         parser.error("--editor-reasoning-effort requires --editor-model")
-    if args.work_seconds is not None and args.work_seconds <= 0:
-        parser.error("--work-seconds must be positive")
     with TemporaryDirectory(prefix="copilot-draft-trace-") as work:
         trace = ModelTrace(Path(work) / "copilot-trace.jsonl",
                            args.trace_file or args.output_dir / "copilot-trace.jsonl")
@@ -623,7 +620,6 @@ def draft_instructions(args, parser):
 def build_instruction_draft(args, dates, trace):
     editor_effort = args.editor_reasoning_effort or DEFAULT_REASONING_EFFORT
     repo = args.repo.lower()
-    deadline = monotonic() + args.work_seconds if args.work_seconds is not None else None
     complete = False
     try:
         if not args.archive.is_file():
@@ -642,9 +638,9 @@ def build_instruction_draft(args, dates, trace):
         with TemporaryDirectory() as work:
             root = Path(work)
             snapshot = Snapshot.fetch(repo, root / "repository.git")
-            with closing(Copilot(args.model, args.reasoning_effort, deadline=deadline, trace=trace)) as model:
+            with closing(Copilot(args.model, args.reasoning_effort, trace=trace)) as model:
                 if args.editor_model:
-                    with closing(Copilot(args.editor_model, editor_effort, deadline=deadline, trace=trace)) as editor:
+                    with closing(Copilot(args.editor_model, editor_effort, trace=trace)) as editor:
                         rules, sources = draft_rules(model, snapshot, repo, examples, editor=editor,
                                                      incremental=args.incremental)
                 else:
@@ -669,9 +665,6 @@ def build_instruction_draft(args, dates, trace):
             "removed_files": removed, "draft_files": sorted(files), "rules": evidence,
         }, ensure_ascii=False, indent=2) + "\n")
         complete = True
-    except DeadlineExhausted:
-        log("Instruction draft stopped: drafting time budget exhausted")
-        return 1
     except COMMAND_ERRORS as error:
         log(f"Instruction draft stopped: {error}")
         return 1
@@ -745,7 +738,6 @@ def main(argv=None):
                        help="also exclude review comments from this automation account")
     draft.add_argument("--output-dir", type=Path, default=Path(".scorecard", "instructions"))
     draft.add_argument("--trace-file", type=Path, help="save the Copilot trace here instead of in the output directory")
-    draft.add_argument("--work-seconds", type=int, help="drafting time budget, in seconds")
     draft.add_argument("--min-examples", type=int, default=0, help="minimum paired review examples required")
     draft.add_argument("--incremental", action="store_true", help="add or update only rules backed by in-window findings")
     draft.add_argument("--require-complete", action="store_true", help="stop on incomplete capture or review evidence")

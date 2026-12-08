@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 from time import monotonic
 from uuid import uuid4
 
+from copilot_model import json_response_text
 from public_data import safe_payload
 
 
@@ -20,6 +21,7 @@ METRICS = {
     "Cache-read tokens": "gen_ai.usage.cache_read.input_tokens",
     "Cache-write tokens": "gen_ai.usage.cache_write.input_tokens",
 }
+MESSAGE_ATTRIBUTES = ("gen_ai.input.messages", "gen_ai.output.messages", "gen_ai.system_instructions")
 
 
 def model_label(model):
@@ -33,6 +35,28 @@ def metric_value(attributes, metric, key):
     if metric == AI_CREDITS and type(value) is float and math.isfinite(value) and value >= 0:
         return value
     return None
+
+
+def safe_trace_messages(attributes, credentials):
+    # The SDK stores message objects as JSON strings, and response text may itself be JSON.
+    pending = [attributes.get(key) for key in MESSAGE_ATTRIBUTES]
+    while pending:
+        value = pending.pop()
+        if isinstance(value, dict):
+            pending.extend(value)
+            pending.extend(value.values())
+        elif isinstance(value, list):
+            pending.extend(value)
+        elif isinstance(value, str):
+            if not safe_payload(value) or any(token in value for token in credentials):
+                return False
+            text = json_response_text(value.strip()).lstrip()
+            if text.startswith(("{", "[", '"')):
+                try:
+                    pending.append(json.loads(text))
+                except json.JSONDecodeError:
+                    continue
+    return True
 
 
 @dataclass
@@ -114,16 +138,22 @@ class ModelTrace:
                 for number, line in enumerate(source, 1):
                     try:
                         record = json.loads(line)
-                    except ValueError:
+                    except (ValueError, RecursionError):
                         logging.warning("Skipping malformed Copilot trace record %d", number)
                         continue
-                    if not safe_payload(record) or any(token in line for token in credentials):
+                    attributes = record.get("attributes") if isinstance(record, dict) else None
+                    try:
+                        safe = (safe_payload(record) and not any(token in line for token in credentials)
+                                and (attributes is None or (isinstance(attributes, dict)
+                                     and safe_trace_messages(attributes, credentials))))
+                    except (UnicodeError, RecursionError):
+                        safe = False
+                    if not safe:
                         logging.warning("Withholding Copilot trace record %d that failed the public-data check", number)
                         continue
                     destination.write(line)
                     if not line.endswith("\n"):
                         destination.write("\n")
-                    attributes = record.get("attributes") if isinstance(record, dict) else None
                     if (not isinstance(attributes, dict) or record.get("parentSpanId")
                             or attributes.get("gen_ai.operation.name") != "invoke_agent"):
                         continue

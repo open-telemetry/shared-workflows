@@ -1210,6 +1210,26 @@ class AssessmentTests(unittest.TestCase):
         self.assertNotIn("public-response", logs.getvalue() + summary)
         session.abort.assert_awaited_once()
 
+    def test_trace_checks_json_encoded_messages_and_responses_before_export(self):
+        def record(field, role, content):
+            messages = json.dumps([{"role": role, "parts": [{"type": "text", "content": content}]}])
+            return json.dumps({"type": "span", "attributes": {field: messages}}) + "\n"
+
+        fake_key = "-----BEGIN PRIVATE KEY-----\n" + "A" * 40
+        public = record("gen_ai.output.messages", "assistant", '```json\n{"rule":"Check CI."}\n```')
+        unsafe_input = record("gen_ai.input.messages", "user", fake_key)
+        unsafe_output = record("gen_ai.output.messages", "assistant",
+                               f"```json\n{json.dumps({'rule': fake_key})}\n```")
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            trace = ModelTrace(root / "raw.jsonl", root / "artifact" / "trace.jsonl")
+            trace.source.write_text(unsafe_input + unsafe_output + public, encoding="utf-8", newline="")
+            with self.assertLogs(level="WARNING") as warnings:
+                trace.export()
+            self.assertEqual(trace.destination.read_bytes(), public.encode("utf-8"))
+        self.assertEqual(len(warnings.output), 2)
+        self.assertNotIn("PRIVATE KEY", "\n".join(warnings.output))
+
     def test_failed_draft_writes_actions_usage_summary(self):
         with TemporaryDirectory() as directory, redirect_stderr(StringIO()):
             root = Path(directory)

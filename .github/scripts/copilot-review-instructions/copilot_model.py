@@ -35,6 +35,11 @@ def input_size(instructions, data):
     return len(instructions.strip().encode("utf-8")) + len(evidence_prompt(data).encode("utf-8"))
 
 
+def json_response_text(text):
+    fence = re.fullmatch(r"```(?:json)?\s*\n(.*?)\n```", text, re.DOTALL)
+    return fence[1] if fence else text
+
+
 class Copilot:
     def __init__(self, model, reasoning_effort=DEFAULT_REASONING_EFFORT, *, deadline=None, max_requests=None,
                  trace=None):
@@ -148,7 +153,6 @@ class Copilot:
             time_remaining(self.deadline)
             raise AssessmentError(f"Copilot SDK request failed: {error}") from error
         try:
-            fence = re.fullmatch(r"```(?:json)?\s*\n(.*?)\n```", text, re.DOTALL)
-            return json.loads(fence[1] if fence else text)
+            return json.loads(json_response_text(text))
         except ValueError as error:
             raise InvalidModelJSON("Copilot did not return valid JSON") from error
