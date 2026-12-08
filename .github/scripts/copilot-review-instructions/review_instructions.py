@@ -600,7 +600,6 @@ def render_change(change, thread, pull, evidence, *, strict=False):
         try:
             patch = evidence.git.patch(thread["reviewed"], pull["merge"], change.path, binary=True,
                                        previous_path=change.before_path if change.kind == "renamed" else None)
-            patch = redact_code_urls(patch.decode("utf-8"))
         except BudgetExhausted:
             raise
         except (DataError, UnicodeError, TimeoutExpired) as error:
@@ -608,6 +607,12 @@ def render_change(change, thread, pull, evidence, *, strict=False):
                 raise
             logging.warning("Could not render verified diff for %s: %s", thread["url"], error)
             return ()
+        try:
+            patch = patch.decode("utf-8")
+        except UnicodeDecodeError:
+            logging.warning("Verified diff is not UTF-8 for %s (%s)", thread["url"], change.path)
+            return ()
+        patch = redact_code_urls(patch)
     if not safe_payload(patch):
         logging.warning("Cited diff did not pass the public-data check: %s", thread["url"])
         return ()
@@ -623,8 +628,9 @@ def change_summary(change):
     return f"[Verified file {change.kind}; no text excerpt available] {change.path}"
 
 
-def paired_change(bundle, pull, thread, decision, *, evidence=None, strict=False):
-    verified, reason = verify_changes(bundle, pull, thread, decision, evidence, strict=strict)
+def paired_change(bundle, pull, thread, decision, *, evidence=None, strict=False, snapshots_only=False):
+    verified, reason = verify_changes(bundle, pull, thread, decision, None if snapshots_only else evidence,
+                                      strict=strict)
     symbols, terms = identifiers(thread["body"]), words(thread["body"])
 
     def score(text):
@@ -632,6 +638,8 @@ def paired_change(bundle, pull, thread, decision, *, evidence=None, strict=False
 
     candidates = []
     for change in verified:
+        if snapshots_only and change.texts is None:
+            continue
         ranked = []
         for hunk in render_change(change, thread, pull, evidence, strict=strict):
             lines = [line[1:] for line in hunk.splitlines() if line.startswith(("+", "-"))]

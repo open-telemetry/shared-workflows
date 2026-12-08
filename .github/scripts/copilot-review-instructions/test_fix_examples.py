@@ -12,9 +12,9 @@ from unittest.mock import Mock, patch
 from archive import Archive, encode
 from assessment import RETRIEVAL_VERSION
 from collect_hosted import export_snapshot
-from fix_examples import backfill, build_example, capture_examples, saved_examples, validate_examples
+from fix_examples import backfill, build_example, capture_examples, fix_survives, saved_examples, validate_examples
 from github_data import DataError, DeadlineExhausted, blob_url
-from git_evidence import GitEvidence, GitUnavailable
+from git_evidence import CommitUnavailable, GitEvidence, GitUnavailable
 from prepared import PREPARED_VERSION, Evidence, digest
 from review_instructions import archived_examples
 from shared_data import SharedData, judgment_key, public_assessment
@@ -302,6 +302,85 @@ class FixExampleTests(unittest.TestCase):
             row = saved_examples(archive, pull, assessment)["threads"][0]
             self.assertEqual(row["example"]["path"], "code.py")
             self.assertEqual(row["verification"]["method"], "snapshots")
+
+    def test_ranked_comparison_falls_back_to_archived_snapshots_only_for_missing_commits(self):
+        entries = [("100644", "blob", revision * 40) for revision in "cd"]
+        for proof, path, method in (
+            (entries, "code.py", "git"),
+            (CommitUnavailable("not our ref"), "other.py", "snapshots"),
+            (GitUnavailable("transport failed"), None, None),
+        ):
+            with (self.subTest(proof=proof), TemporaryDirectory() as work,
+                  closing(Archive(Path(work) / "archive.sqlite3")) as archive):
+                pull, assessment, bundle = fixture(archive)
+                decision = assessment["threads"][0]
+                other_urls = [blob_url(REPO, revision * 40, "other.py") for revision in "ab"]
+                comparison = f"https://github.com/{REPO}/compare/{'a' * 40}...{'b' * 40}"
+                bundle["records"][1]["text"] = bundle["records"][0]["text"]
+                bundle["records"].extend([
+                    {"url": url, "path": "other.py", "state": "text", "text": text}
+                    for url, text in zip(other_urls, ("mode = 0\n", "mode = 1\n"), strict=True)
+                ] + [{"url": comparison, "status": "ahead", "patches": [
+                    {"path": "code.py", "status": "modified", "patch": "@@ -1 +1 @@\n-report(None)\n+report(rejected)\n"},
+                ]}])
+                bundle["threads"]["0"]["records"].update({"reviewed-1": 2, "merged-1": 3, "comparison": 4})
+                decision["evidence"] = [*decision["evidence"], *other_urls, comparison]
+                assessment = save_assessment(archive, pull, assessment, bundle)
+                source = Mock()
+                source.git.tree_entry.side_effect = proof
+                with patch("fix_examples.Evidence", return_value=source):
+                    report = backfill(archive, [pull], Path(work) / "git")
+                saved = saved_examples(archive, pull, assessment)
+                if path is None:
+                    self.assertEqual(report["counts"], {"missing": 1})
+                    self.assertIsNone(saved)
+                    self.assertIn((REPO, "1"), archive.collection_retries("examples"))
+                else:
+                    self.assertEqual(report["counts"], {"changed": 1})
+                    row = saved["threads"][0]
+                    self.assertEqual((row["example"]["path"], row["verification"]["method"]), (path, method))
+                    self.assertEqual(row["citations"], assessment["threads"][0]["evidence"])
+                    self.assertNotIn((REPO, "1"), archive.collection_retries("examples"))
+                self.assertEqual(source.git.tree_entry.call_count, 2 if method == "git" else 1)
+
+    def test_verified_non_utf8_change_saves_summary_but_is_not_rename_survival_proof(self):
+        with TemporaryDirectory() as work, closing(Archive(Path(work) / "archive.sqlite3")) as archive:
+            root = Path(work)
+            checkout, _ = shared_remote(root)
+            (checkout / "code.py").write_bytes(b"# caf\xe9\nmode = 0\n")
+            git_at(checkout, "add", "code.py")
+            git_at(checkout, "commit", "--quiet", "-m", "Add Latin-1 fixture")
+            reviewed = git_at(checkout, "rev-parse", "HEAD")
+            (checkout / "code.py").write_bytes(b"# caf\xe9\nmode = 1\n")
+            git_at(checkout, "commit", "--quiet", "-am", "Change mode")
+            merged = git_at(checkout, "rev-parse", "HEAD")
+            pull, assessment, bundle = fixture(archive)
+            pull.update(merge=merged, head=merged)
+            pull["threads"][0]["reviewed"] = reviewed
+            urls = [blob_url(REPO, revision, "code.py") for revision in (reviewed, merged)]
+            bundle["records"] = [{"url": url, "path": "code.py", "state": "unavailable"} for url in urls]
+            assessment["threads"][0]["evidence"] = urls
+            assessment = save_assessment(archive, pull, assessment, bundle)
+            source = Evidence(root / "git", pull)
+            source.git.path = checkout / ".git"
+            with (patch("fix_examples.Evidence", return_value=source),
+                  patch.object(source.git, "patch", side_effect=GitUnavailable("temporary failure")),
+                  self.assertLogs(level="WARNING")):
+                self.assertEqual(capture_examples(archive, pull, assessment, bundle, root / "git")["threads"], [])
+            with patch("fix_examples.Evidence", return_value=source), self.assertLogs(level="WARNING"):
+                value = capture_examples(archive, pull, assessment, bundle, root / "git")
+            row = value["threads"][0]
+            self.assertEqual(row["example"]["change"], "[Verified file modified; no text excerpt available] code.py")
+            self.assertEqual(row["verification"]["method"], "git")
+            for label, revision in (("reviewed", reviewed), ("merged", merged)):
+                self.assertEqual(row["verification"][label]["state"][2],
+                                 git_at(checkout, "rev-parse", f"{revision}:code.py"))
+            git_at(checkout, "mv", "code.py", "renamed.py")
+            git_at(checkout, "commit", "--quiet", "-m", "Rename Latin-1 fixture")
+            renamed = git_at(checkout, "rev-parse", "HEAD")
+            with self.assertLogs(level="WARNING"):
+                self.assertFalse(fix_survives(source, reviewed, renamed, "code.py", "renamed.py",
+                                              ["@@ -2 +2 @@\n-mode = 0\n+mode = 1\n"]))
 
     def test_saved_failure_is_distinct_from_missing_and_only_explicitly_retried(self):
         with TemporaryDirectory() as work, closing(Archive(Path(work) / "archive.sqlite3")) as archive:

@@ -103,7 +103,11 @@ def fix_survives(source, reviewed, merged, old, new, patches):
                    for revision, path in ((reviewed, old), (merged, new)))
     if left is None or right is None or b"\0" in left or b"\0" in right:
         return False
-    before, after = (Counter(content.decode("utf-8").splitlines()) for content in (left, right))
+    try:
+        before, after = (Counter(content.decode("utf-8").splitlines()) for content in (left, right))
+    except UnicodeDecodeError:
+        logging.warning("Cannot verify cited patch survival across a rename with non-UTF-8 text: %s -> %s", old, new)
+        return False
     for patch in patches:
         changes = Counter()
         for hunk in patch_hunks(patch):
@@ -115,6 +119,36 @@ def fix_survives(source, reviewed, merged, old, new, patches):
                            for line, count in changes.items()):
             return True
     return False
+
+
+def example_proof(bundle, pull, thread, example, source):
+    from review_instructions import cited_paths
+
+    old_paths = cited_paths(pull["repo"], thread["reviewed"], example["urls"])
+    old = next(iter(old_paths))
+    new = example["path"]
+    urls = [blob_url(pull["repo"], revision, path)
+            for revision, path in ((thread["reviewed"], old), (pull["merge"], new))]
+    records = {record["url"]: record for index in bundle["threads"][thread["id"]]["records"].values()
+               if (record := bundle["records"][index])["url"] in urls}
+    snapshots = [records.get(url, {}) for url in urls]
+    states = [{key: record[key] for key in ("state", "text") if key in record} for record in snapshots]
+    archived = (all(record.get("state") in {"absent", "text"} for record in snapshots)
+                and (old != new or states[0] != states[1]))
+    if not archived:
+        states = [list(entry) if entry is not None else None for revision, path in
+                  ((thread["reviewed"], old), (pull["merge"], new))
+                  for entry in [source.git.tree_entry(revision, path)]]
+        if (any(entry is not None and entry[1] != "blob" for entry in states)
+                or old == new and states[0] == states[1]):
+            logging.warning("Unsupported or unchanged Git proof for %s", thread["url"])
+            return None
+    proof = {"method": "snapshots" if archived else "git"}
+    for label, revision, path, url, state in zip(
+        ("reviewed", "merged"), (thread["reviewed"], pull["merge"]), (old, new), urls, states, strict=True
+    ):
+        proof[label] = {"revision": revision, "path": path, "url": url, "state": state}
+    return proof
 
 
 def build_example(bundle, pull, thread, decision, source):
@@ -143,36 +177,24 @@ def build_example(bundle, pull, thread, decision, source):
                 example, status = paired_change(bundle, pull, thread, {"evidence": links}, evidence=source, strict=True)
                 if example is not None:
                     break
-    row = {"id": thread["id"], "status": status}
     if example is None:
-        return row
-    old_paths = cited_paths(pull["repo"], thread["reviewed"], example["urls"])
-    old = next(iter(old_paths))
-    new = example["path"]
-    urls = [blob_url(pull["repo"], revision, path)
-            for revision, path in ((thread["reviewed"], old), (pull["merge"], new))]
-    records = {record["url"]: record for index in bundle["threads"][thread["id"]]["records"].values()
-               if (record := bundle["records"][index])["url"] in urls}
-    snapshots = [records.get(url, {}) for url in urls]
-    states = [{key: record[key] for key in ("state", "text") if key in record} for record in snapshots]
-    archived = (all(record.get("state") in {"absent", "text"} for record in snapshots)
-                and (old != new or states[0] != states[1]))
-    if not archived:
-        states = [list(entry) if entry is not None else None for revision, path in
-                  ((thread["reviewed"], old), (pull["merge"], new))
-                  for entry in [source.git.tree_entry(revision, path)]]
-        if (any(entry is not None and entry[1] != "blob" for entry in states)
-                or old == new and states[0] == states[1]):
-            logging.warning("Unsupported or unchanged Git proof for %s", thread["url"])
+        return {"id": thread["id"], "status": status}
+    try:
+        proof = example_proof(bundle, pull, thread, example, source)
+    except CommitUnavailable as error:
+        logging.warning("Archived commit unavailable for %s: %s", thread["url"], error)
+        example, _ = paired_change(bundle, pull, thread, decision, snapshots_only=True)
+        if example is None:
             return {"id": thread["id"], "status": "unverifiable"}
-    proof = dict(zip(("reviewed", "merged"), [
-        {"revision": revision, "path": path, "url": url, "state": state}
-        for revision, path, url, state in zip((thread["reviewed"], pull["merge"]), (old, new), urls, states)
-    ]))
-    row.update(example=dict(example, urls=list(dict.fromkeys([thread["url"], *urls, *decision["evidence"]]))),
-               verification={"method": "snapshots" if archived else "git", **proof},
-               citations=decision["evidence"])
-    return row
+        proof = example_proof(bundle, pull, thread, example, source)
+    if proof is None:
+        return {"id": thread["id"], "status": "unverifiable"}
+    urls = [proof[label]["url"] for label in ("reviewed", "merged")]
+    return {
+        "id": thread["id"], "status": "changed",
+        "example": dict(example, urls=list(dict.fromkeys([thread["url"], *urls, *decision["evidence"]]))),
+        "verification": proof, "citations": decision["evidence"],
+    }
 
 
 def capture_examples(archive, pull, assessment, bundle, git_root, *, deadline=None, retry_unverifiable=False):
