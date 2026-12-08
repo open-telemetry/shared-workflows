@@ -1,5 +1,6 @@
 import argparse
 import json
+import re
 import sqlite3
 import sys
 from collections import Counter
@@ -18,11 +19,13 @@ from assessment import (ASSESSMENT_VERSION, EXAMPLE_ASSESSMENT_VERSIONS, KINDS, 
                         RETRIEVAL_VERSION, assess, needs_classification_batches)
 from config import collection_config
 from copilot_model import DEFAULT_REASONING_EFFORT, AssessmentSetupError, Copilot
-from github_data import DataError, GitHub, merge_timing, time_remaining, timing_instant
+from github_data import DataError, GitHub, instant, merge_timing, time_remaining, timing_instant
 from incremental_instructions import incremental_files
 from model_trace import ModelTrace
 from outcome_evidence import OutcomeEvidence
 from prepared import Evidence, SUPPORTED_PREPARED_VERSIONS, digest, prepare
+from public_data import safe_payload
+from review_examples import example_body
 from review_instructions import Snapshot, archived_examples, draft_rules, name_files, render_rules
 from shared_data import SNAPSHOT_REF, SharedData, check_record, judgment_key, public_assessment
 
@@ -68,6 +71,26 @@ class Rate:
         return self.numerator / self.denominator
 
 
+@dataclass(frozen=True)
+class UnverifiedExample:
+    pr: str
+    merged_day: str
+    path: str
+    url: str | None
+
+    @classmethod
+    def from_thread(cls, pull, thread):
+        repo, number = pull["repo"], pull["number"]
+        prefix = f"https://github.com/{repo}/pull/{number}#"
+        url = thread.get("url")
+        if not isinstance(url, str) or not re.fullmatch(re.escape(prefix) + r"discussion_r[0-9]+", url):
+            url = None
+        path = thread.get("path")
+        merged_day = instant(pull["merged"]).astimezone(timezone.utc).date().isoformat()
+        return cls(f"{repo}#{number}", merged_day,
+                   path if isinstance(path, str) and path and safe_payload(path) else "Path unavailable", url)
+
+
 @dataclass
 class Stats:
     prs: int = 0
@@ -78,6 +101,7 @@ class Stats:
     findings: Counter = field(default_factory=Counter)
     excluded_bot_prs: int = 0
     merge_seconds: list[float] = field(default_factory=list)
+    unverified_examples: list[UnverifiedExample] = field(default_factory=list)
 
     def collect(self, pull, rows, custom, other_bots):
         self.prs += 1
@@ -92,6 +116,9 @@ class Stats:
                 continue
             if row["kind"]:
                 self.findings[group, row["kind"], row["status"]] += 1
+                if (group == "human" and row["status"] == "addressed"
+                        and "example" in row and row["example"] is None and example_body(thread)):
+                    self.unverified_examples.append(UnverifiedExample.from_thread(pull, thread))
 
     def __add__(self, other):
         return Stats(
@@ -101,6 +128,7 @@ class Stats:
             self.findings + other.findings,
             self.excluded_bot_prs + other.excluded_bot_prs,
             self.merge_seconds + other.merge_seconds,
+            self.unverified_examples + other.unverified_examples,
         )
 
     @property
@@ -293,8 +321,21 @@ def findings_summary(window, total):
     return sum(measured, start=Stats()), len(measured)
 
 
+def unverified_examples_table(label, examples):
+    if not examples:
+        return f"<p>{escape(label)}: No unverified examples in the selected assessments.</p>"
+    body = []
+    for example in examples:
+        thread = escape(example.pr)
+        if example.url:
+            thread = f'<a href="{escape(example.url)}">{thread}</a>'
+        body.append(f'<tr><th scope="row">{thread}</th>{cell(example.merged_day)}{cell(example.path)}</tr>')
+    return table(f"{label} | {len(examples):,} listed",
+                 "<tr>" + headers(["Review thread", "Merged (UTC)", "File"]) + "</tr>", "".join(body))
+
+
 def render(cohorts, custom, model, version=ASSESSMENT_VERSION, reasoning_effort=DEFAULT_REASONING_EFFORT):
-    overview, main, types, timings = [], [], [], []
+    overview, main, types, timings, unverified = [], [], [], [], []
     for window in cohorts:
         stats = window.total
         counted = sum(stats.threads.values())
@@ -322,12 +363,14 @@ def render(cohorts, custom, model, version=ASSESSMENT_VERSION, reasoning_effort=
         main.append(main_table(window.label, window.repos, stats))
         types.append(types_table(types_caption, findings))
         timings.append(timing_rows(window.label, window.repos, stats))
+        unverified.append(unverified_examples_table(window.label, stats.unverified_examples))
     custom_reviewers = f" Configured: {', '.join(sorted(custom))}." if custom else ""
     legacy = version == digest("compact-sdk-v1") or version == (
         "83e7535cd200dbab733f135ce12a8fa9b38789b2f77e6530066135a137b19313")
     repo_count = len({repo for window in cohorts for repo in window.repos})
     return Template(TEMPLATE.read_text(encoding="utf-8")).substitute(
         overview="".join(overview), main="".join(main), types="".join(types), timings="".join(timings),
+        unverified="".join(unverified),
         repositories=f"{repo_count} public {'repository' if repo_count == 1 else 'repositories'}",
         custom_reviewers=escape(custom_reviewers),
         addressed_definition=("A matching change was made after the review opened and survived at merge."

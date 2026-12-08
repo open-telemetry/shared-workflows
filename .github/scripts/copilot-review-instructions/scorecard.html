@@ -173,6 +173,9 @@ td .rate.unaddressed::before {
   background: var(--cp-highlight);
 }
 .missing { color: var(--cp-text-muted); }
+.example-gaps { margin-top: 12px; }
+.example-gaps a { color: var(--cp-link); }
+.example-gaps :is(th, td):last-child { text-align: left; overflow-wrap: anywhere; }
 summary { cursor: pointer; font-size: 1.125rem; font-weight: 700; }
 summary:focus-visible { outline: 2px solid var(--cp-accent); outline-offset: 4px; }
 .term-groups {
@@ -218,6 +221,11 @@ summary:focus-visible { outline: 2px solid var(--cp-accent); outline-offset: 4px
   <section aria-labelledby="by-type">
     <h2 id="by-type">Findings by type</h2>
     <div class="pair">$types</div>
+  </section>
+  <section aria-labelledby="unverified-examples">
+    <h2 id="unverified-examples">Addressed human findings without a verified example</h2>
+    <p>The selected assessments found these issues addressed but could not verify a before-and-after example. They still count as addressed.</p>
+    <div class="pair example-gaps">$unverified</div>
   </section>
   <aside>
     <details>
