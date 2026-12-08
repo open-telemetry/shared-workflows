@@ -36,6 +36,7 @@ from pull_request_evaluation import (
     PullRequestEvaluationInput,
     evaluate_pull_request,
 )
+from pull_request_source import normalize_reviews
 from routing_snapshot import RoutingSnapshot
 from state import decode_dashboard_state, encode_dashboard_state
 
@@ -82,7 +83,14 @@ class PreHandoffEvaluationTest(unittest.IsolatedAsyncioTestCase):
 
     async def test_result_needs_bot_identity_and_all_review_threads_before_handoff(self):
         bot = actor("otelbot[bot]")
-        review = review_source(actor=bot, finding_count=1, body=AUTO_REVIEW_MARKER)
+        (review,) = normalize_reviews([{
+            "fullDatabaseId": "42",
+            "author": {"login": "otelbot", "__typename": "Bot"},
+            "comments": {"totalCount": 1},
+            "state": "COMMENTED",
+            "body": AUTO_REVIEW_MARKER,
+            "submittedAt": NOW.isoformat(),
+        }])
         initial = await self.evaluate(pull_request_source(
             issue_comments=(issue_comment(body=AUTO_REVIEW_MARKER),),
             reviews=(review,),

@@ -2032,6 +2032,7 @@ class GithubCliTest(unittest.TestCase):
         self.assertIn("comments {", review_query)
         self.assertIn("totalCount", review_query)
         self.assertIn("lastEditedAt", review_query)
+        self.assertIn("__typename", review_query)
         self.assertEqual(graphql.call_args_list[1].args[1]["after"], "cursor-1")
         self.assertEqual(graphql.call_count, 2)
 

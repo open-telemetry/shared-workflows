@@ -361,6 +361,7 @@ query($owner: String!, $name: String!, $number: Int!, $after: String) {
                     updatedAt
                     lastEditedAt
                     author {
+                        __typename
                         login
                     }
                 }
