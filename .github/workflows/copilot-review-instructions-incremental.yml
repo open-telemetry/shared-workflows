@@ -27,7 +27,7 @@ jobs:
     permissions:
       contents: read
       copilot-requests: write
-    uses: ./.github/workflows/copilot-review-instructions-run.yml
+    uses: $/.github/workflows/copilot-review-instructions-run.yml
     with:
       repository: ${{ inputs.repository }}
       incremental: true
