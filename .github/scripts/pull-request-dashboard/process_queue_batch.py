@@ -27,6 +27,7 @@ from telemetry import session as telemetry_session
 SCRIPT_DIR = Path(__file__).resolve().parent
 OWNER = "open-telemetry"
 MAX_ATTEMPTS = 3
+INITIAL_BACKFILL_REQUEUE_DELAY_MS = 60_000
 
 
 class LeaseMonitor:
@@ -132,6 +133,7 @@ class Claim:
     attempts: int
     trigger_events: tuple[str, ...] = ()
     kind: str = "refresh"
+    status_comment_continuation: bool | None = None
 
 
 @dataclass(frozen=True)
@@ -162,9 +164,14 @@ def parse_claims(raw: Any) -> list[Claim]:
             attempts=non_negative_int(value.get("attempts", 0), "attempts"),
             trigger_events=string_tuple(value.get("triggerEvents"), "triggerEvents"),
             kind=value.get("kind", "refresh"),
+            status_comment_continuation=value.get("statusCommentContinuation"),
         )
         if not isinstance(claim.kind, str) or claim.kind not in {"refresh", "backfill", "reminders"}:
             raise ValueError(f"claim {claim.item_key} has an invalid kind")
+        if "statusCommentContinuation" in value and (
+            claim.kind != "backfill" or not isinstance(claim.status_comment_continuation, bool)
+        ):
+            raise ValueError(f"claim {claim.item_key} has an invalid status comment continuation")
         if not isinstance(claim.head_sha, str):
             raise ValueError(f"claim {claim.item_key} has an invalid head SHA")
         if claim.kind != "refresh" and (claim.pr_number is not None or claim.head_sha):
@@ -241,12 +248,14 @@ def process_claims(
     dead_letters = sum(result["outcome"] == "dead" for result in results)
     retries = sum(result["outcome"] == "retry" for result in results)
     continues = sum(result["outcome"] == "continue" for result in results)
+    requeues = sum(result["outcome"] == "requeue" for result in results)
     return (
         {
             "claims": len(claims),
             "work_items": len(work_items),
-            "successes": len(results) - retries - dead_letters - continues,
+            "successes": len(results) - retries - dead_letters - continues - requeues,
             "continues": continues,
+            "requeues": requeues,
             "retries": retries,
             "dead_letters": dead_letters,
         },
@@ -289,7 +298,7 @@ def resolve_work_items(
 
 def coalesce_acknowledgments(results: list[dict[str, Any]]) -> list[dict[str, Any]]:
     combined: dict[str, dict[str, Any]] = {}
-    severity = {"success": 0, "continue": 1, "retry": 2, "dead": 3}
+    severity = {"success": 0, "continue": 1, "requeue": 1, "retry": 2, "dead": 3}
     for result in results:
         key = result["itemKey"]
         previous = combined.get(key)
@@ -426,6 +435,9 @@ class DashboardBatchProcessor:
             "REQUIRE_CLEAN_COPILOT_REVIEW_BRANCHES_JSON": json.dumps(
                 config.get("require_clean_copilot_review_branches", [])
             ),
+            "AUTHOR_REMINDER_AFTER_BUSINESS_DAYS": str(
+                config.get("author_reminder_after_business_days", 5)
+            ),
             "CLOSE_STALE_AFTER_DAYS": str(config.get("close_stale_after_days", 0)),
             "CLOSE_STALE_EXEMPT_LABELS_JSON": json.dumps(
                 config.get("close_stale_exempt_labels", [])
@@ -438,7 +450,11 @@ class DashboardBatchProcessor:
         ready: list[WorkItem] = []
         failed_updates: set[tuple[str, int | None]] = set()
         reminders = [item for item in items if item.kind == "reminders"]
-        items = [item for item in items if item.kind != "reminders"]
+        status_comments = [
+            item for item in items
+            if all(claim.status_comment_continuation is True for claim in item.claims)
+        ]
+        items = [item for item in items if item.kind != "reminders" and item not in status_comments]
 
         try:
             initial_backfill_complete = not items or self._initial_backfill_complete(
@@ -456,7 +472,18 @@ class DashboardBatchProcessor:
                 if self.lease_check:
                     self.lease_check()
                 if item.kind == "refresh" and not initial_backfill_complete:
-                    results.extend(acknowledgment(claim, "success") for claim in item.claims)
+                    print(
+                        f"{repository}: initial backfill incomplete; "
+                        f"deferring refresh for PR #{item.pr_number}",
+                        file=sys.stderr,
+                    )
+                    results.extend(
+                        acknowledgment(
+                            claim, "requeue",
+                            retry_after_ms=INITIAL_BACKFILL_REQUEUE_DELAY_MS,
+                        )
+                        for claim in item.claims
+                    )
                     continue
                 item_env = dict(env)
                 if item.kind == "backfill" and any(
@@ -486,16 +513,17 @@ class DashboardBatchProcessor:
                         if initial_backfill_complete:
                             ready.append(item)
 
-        if ready or reminders:
+        if ready or reminders or status_comments:
             try:
                 with self.delivery_lease(repository):
                     results.extend(self._deliver_repository(
-                        repository, state_branch, config, env, ready, reminders, failed_updates
+                        repository, state_branch, config, env, ready, reminders,
+                        status_comments, failed_updates,
                     ))
             except Exception as error:
                 results.extend(
                     result
-                    for item in ready + reminders
+                    for item in ready + reminders + status_comments
                     for result in failure_acknowledgments(item.claims, error)
                 )
         return results
@@ -508,13 +536,14 @@ class DashboardBatchProcessor:
         env: dict[str, str],
         ready: list[WorkItem],
         reminders: list[WorkItem],
+        status_comments: list[WorkItem],
         failed_updates: set[tuple[str, int | None]],
     ) -> list[dict[str, Any]]:
         results: list[dict[str, Any]] = []
-        successful: list[WorkItem] = []
+        successful: list[tuple[WorkItem, bool]] = []
         publish_needed = False
         for item in ready:
-            delivery_active, delivery_error, full_generation = self._deliver(
+            delivery_active, delivery_error, full_generation, continue_comments = self._deliver(
                 repository, item.pr_number, state_branch, env
             )
             publish_needed = delivery_active or publish_needed
@@ -534,19 +563,30 @@ class DashboardBatchProcessor:
                 except Exception as error:
                     results.extend(failure_acknowledgments(item.claims, error))
                     continue
-            successful.append(item)
+            successful.append((item, continue_comments))
 
         if publish_needed:
             try:
                 self._publish(repository, state_branch, config, env)
             except Exception as error:
-                for item in successful:
+                for item, _ in successful:
                     results.extend(failure_acknowledgments(item.claims, error))
                 successful = []
 
-        for item in successful:
+        for item, continue_comments in successful:
             if (item.kind, item.pr_number) not in failed_updates:
-                results.extend(acknowledgment(claim, "success") for claim in item.claims)
+                results.extend(status_comment_acknowledgment(claim, continue_comments) for claim in item.claims)
+        for item in status_comments:
+            active, error, _, continue_comments = self._deliver(
+                repository, None, state_branch, env, status_comments_only=True
+            )
+            if error is not None or not active:
+                results.extend(failure_acknowledgments(
+                    item.claims,
+                    error or RuntimeError("dashboard delivery rejected the execution's versions"),
+                ))
+            else:
+                results.extend(status_comment_acknowledgment(claim, continue_comments) for claim in item.claims)
         for item in reminders:
             try:
                 self._run(
@@ -625,7 +665,19 @@ class DashboardBatchProcessor:
         pr_number: int | None,
         state_branch: str,
         env: dict[str, str],
-    ) -> tuple[bool, Exception | None, int]:
+        *,
+        status_comments_only: bool = False,
+    ) -> tuple[bool, Exception | None, int, bool]:
+        script = self.script_dir / (
+            "continue_status_comments.py" if status_comments_only else "delivery.py"
+        )
+        if status_comments_only and not script.is_file():
+            print(
+                f"{repository}: selected dashboard release cannot resume status comments; "
+                "leaving pending comments for the next backfill",
+                file=sys.stderr,
+            )
+            return True, None, 0, False
         with tempfile.NamedTemporaryFile(delete=False) as github_output:
             output_path = Path(github_output.name)
         try:
@@ -633,7 +685,7 @@ class DashboardBatchProcessor:
             try:
                 command = [
                     self.python_executable,
-                    str(self.script_dir / "delivery.py"),
+                    str(script),
                     "--state-branch",
                     state_branch,
                     "--delivery-state-branch",
@@ -654,7 +706,12 @@ class DashboardBatchProcessor:
                 if "=" in line
             )
             generation = int(output.get("full_publish_generation", "0"))
-            return output.get("active") == "true", error, generation if error is None else 0
+            return (
+                output.get("active") == "true",
+                error,
+                generation if error is None else 0,
+                error is None and output.get("continue_status_comments") == "true",
+            )
         finally:
             output_path.unlink(missing_ok=True)
 
@@ -750,6 +807,12 @@ def acknowledgment(
         "error": error[:1000],
         "retryAfterMs": retry_after_ms,
     }
+
+
+def status_comment_acknowledgment(claim: Claim, continue_comments: bool) -> dict[str, Any]:
+    if claim.kind == "backfill" and claim.status_comment_continuation is not None and continue_comments:
+        return {**acknowledgment(claim, "continue"), "continueStatusComments": True}
+    return acknowledgment(claim, "success")
 
 
 def failure_acknowledgments(

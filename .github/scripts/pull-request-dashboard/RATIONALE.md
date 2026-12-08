@@ -131,7 +131,7 @@ the implementation understandable and operationally cheap.
 
 - Dashboard calculations and delivery intent are stored on a worker-owned git
   branch rather than in the live dashboard issue body.
-- Notification receipts, author-nudge and Copilot-request receipts,
+- Notification and author-nudge receipts, the Copilot dispatch journal,
   status-comment rollout progress, and delivery-version claims are stored on a
   publisher-owned delivery branch. Both branches keep files namespaced by
   target repository.
@@ -147,9 +147,9 @@ the implementation understandable and operationally cheap.
   durable compare-and-swap boundary.
 - The first publisher copies compatible receipt state from the accepted branch
   before writing a delivery-state marker. Existing notification history,
-  pending reminders, Copilot requests, status-comment rollout work, and version
-  claims therefore move without a gap. Later publishers reconcile immutable
-  worker intent with receipts instead of copying mutable files back.
+  pending reminders, Copilot attempts, status-comment rollout work, and version
+  claims therefore move without a gap. Later publishers read accepted intent
+  without writing back to the accepted branch.
 - A missing repository state branch is bootstrapped by non-PR backfills. The
   dashboard state records when every open non-draft PR has been populated at
   least once. Targeted PR runs, dashboard publishing, status comments, and
@@ -364,8 +364,8 @@ the implementation understandable and operationally cheap.
   top of the waiting-on-authors section as the stalest item on the board.
 - A held PR remains in the author reminder flow. Most holds clear quickly, but a
   hold can also mean that automation never started or that the author is stuck.
-  After the standard seven-day wait, the reminder links to the live status and
-  offers the reviewer-routing command as a break-glass handoff. Reviewer Slack
+  After the configured business-day interval, the reminder links to the live
+  status and offers the reviewer-routing command as a break-glass handoff. Reviewer Slack
   notification still waits until the route actually reaches reviewers.
 - While a PR stays on a route where someone other than the author owes it a
   response, its wait age only moves back, never forward. The fallback for those
@@ -489,16 +489,13 @@ the implementation understandable and operationally cheap.
   four-hour timeout remains a backstop for reviews that never report.
 - GitHub's quota-exhausted notice is a failed attempt even though GitHub records
   it as a review of the current head. It does not count as a completed review
-  or confirm delivery. Without a configured fallback token, it immediately
-  releases the Copilot gate and disables automatic requests for that PR,
-  including after later pushes. Required checks and actionable feedback still
-  apply, including Copilot threads that still need author action.
+  or confirm delivery. GitHub does not identify which requester paid for the
+  review, so a quota notice does not permanently disable requests.
 - The optional `COPILOT_REVIEW_FALLBACK_TOKEN` changes the requester after quota
-  exhaustion and keeps the Copilot gate active under its normal rules. The
-  fallback records existing quota notice IDs before requesting, so only a new
-  notice exhausts it. An exhausted fallback permanently stops automatic
-  requests for that PR and immediately releases only the Copilot gate. A genuine
-  current-head review still counts if the PR also has a quota-failure notice.
+  exhaustion. An idle quota-blocked cycle releases the Copilot gate while
+  fallback credentials are absent. Restoring credentials can start a new retry
+  window without resetting the request count. Required checks and actionable
+  feedback still apply.
 - A first-review request is reachable only where a re-request already is — the
   pull request would otherwise route to reviewers or maintainers, and Copilot is
   not already a pending requested reviewer.
@@ -508,42 +505,23 @@ the implementation understandable and operationally cheap.
   here, so a review is never spent on code CI is about to reject. Waiting for
   pending checks only delayed the request by however long the suite took, on top
   of the hour the missing review had already cost.
-- For the same reason the recorded request is fingerprinted without the checks.
-  The fingerprint exists to discard a request whose routing has since changed,
-  and a request made while CI runs would otherwise be discarded by the next
-  check to finish, one pass at a time, for as long as the suite lasted.
-- Delivery re-validates the review state against live data and discards the
-  request when a review already covers the current head, which is what
-  happens when one lands between the observation and the delivery.
-- A request counts as delivered only once GitHub shows Copilot as a pending
-  reviewer. The mutation answers with success even when GitHub records nothing:
-  on one pull request it accepted the same request every hour for nineteen
-  hours and created no review request at all, and the pull request stayed held
-  on its author until a person requested the review by hand. Stamping the
-  request from the mutation's own answer hides that completely, because success
-  is silent and only discards are logged.
-- The read back is retried a few times, because GitHub takes a moment to record
-  a request it did accept. A Copilot review of the current head is accepted as
-  the same proof, since a short review can finish and take Copilot out of the
-  pending requests again before the read.
-- A request GitHub dropped is left undelivered, so the next pass sends it again
-  and logs the miss. It needs no alarm of its own: the pull request stays held
-  while the review is missing, and the hold expiring is what reports it.
-- The reviewers column marks Copilot pending only where the gate applies and a
-  review is genuinely in flight — a requested re-review, or the automatic first
-  review on a PR the Copilot gate is holding because Copilot has never reviewed
-  it. The gate scope is part of the meaning, not just a hold: a requested human
-  reviewer who has not responded is left off the row entirely, so Copilot earns
-  a place only where its review is what the PR is waiting on. A hold alone is
-  not enough either, because unsettled required checks hold a route too. Marking
-  every outstanding gate instead puts the icon on nearly every row, because a
-  stale review is the ordinary state between a push and the next re-review, and
-  an icon that is always present says nothing about which PRs are actually
-  waiting.
-- Copilot appears in the reviewers column only for unresolved inline feedback
-  or a pending review that holds the PR. It reviews nearly every PR, so completed
-  participation alone adds noise rather than identifying work that remains.
-  This is a display filter only; review state and routing still use all feedback.
+- The intent fingerprint excludes checks. Otherwise each finished check could
+  invalidate the intent. Delivery still checks for live failures and skips the
+  send if Copilot is pending or already reviewed the current head.
+- The dispatch journal records a reservation before delivery calls GitHub. A
+  returned success is not a review and does not guarantee GitHub will show
+  Copilot as pending. The journal blocks immediate duplicates while the worker
+  waits for GitHub to show what happened. If the review never arrives, the
+  routing hold expires and reports the stall.
+- The reviewers column marks Copilot pending when its gate is outstanding and
+  GitHub lists it as requested. A held handoff can show the badge sooner, as
+  soon as the dashboard plans to request a missing or stale review or has a
+  dispatch in flight. A stale review or a hold alone is not enough: the author
+  may still have work to do, CI may be the only gate, or the dashboard may not
+  be able to request another review.
+- Otherwise, Copilot appears only for unresolved inline feedback. Completed
+  participation alone adds noise. This filter affects only display; routing
+  still uses all feedback.
 - An effective reviewer-routing override is a break-glass handoff. It bypasses
   required checks, Copilot review, merge conflicts, and discussion actions across
   later pushes. The approval threshold determines whether it waits on reviewers
@@ -658,16 +636,21 @@ the implementation understandable and operationally cheap.
   deleted source comments authoritative without additional reconciliation.
   Cached classifications avoid repeated LLM calls, while dashboard state
   retains the author reply already observed for each item.
-- In normal routing, an explicit author reply is the only thing that closes a
-  top-level item. Commits, PR title edits, and PR description edits are not tied
-  to the item they would close, so a push alone never closes feedback. The
-  break-glass reviewer command is the deliberate bulk exception: it retires
-  top-level items at or before its cutoff while leaving review threads open.
+- In normal routing, an explicit author reply closes a top-level item. Commits,
+  PR title edits, and PR description edits are not tied to the item they would
+  close, so a push alone never closes feedback. The break-glass reviewer command
+  retires top-level items at or before its cutoff while leaving review threads
+  open.
   The status comment lists the exact open discussions and explains how to give
   each one an outcome, which makes an explicit reply both cheap and unambiguous.
   An author's explicit commitment to future work in the current PR is a
   self-deferral, not a completed reply, so the item continues waiting on the
   author.
+- Once GitHub confirms the PR has no merge conflicts, the dashboard retires
+  recognized top-level conflict-resolution requests except formal requests
+  for changes. It records which version of each comment was cleared. A later
+  conflict still blocks merging but does not reopen an unchanged request,
+  even if the PR went through draft in between.
 - Each model call classifies up to ten uncached top-level feedback items
   independently, while retaining a separate cache entry for every item. A
   refresh processes at most 200 such items per PR. Exceeding that cap means the
@@ -689,13 +672,10 @@ the implementation understandable and operationally cheap.
   merged into one cache entry per author comment. Completed reply evidence
   retains the source comment id as well as its timestamp, so comments created in
   the same second cannot be confused.
-- "Unclear" remains classifier vocabulary but is not a route. It collapses onto
-  the author when a pending action is built: when the classifier cannot tell
-  what a discussion needs, the author is the one who can clarify it. There is no
-  separate label for feedback blocked on a dependency, decision, or event
-  outside this repository, because the author still has to drive it. A route for
-  that case would name nobody, could not be nudged, and would outrank approvals,
-  leaving blocked PRs unowned.
+- A new top-level item needs a concrete next step for the author before it
+  can affect routing. A merge hold, external dependency, or reviewer decision
+  does not assign work to the author on its own. An unclear follow-up to an
+  already actionable item does not close it.
 - A concrete reviewer report that tests still fail, CI still reproduces the
   defect, or the proposed fix remains broken is an author action even without
   request wording. It is evidence that the change is not ready, not a status
@@ -722,22 +702,14 @@ the implementation understandable and operationally cheap.
   mentions is treated as an addressee. Naming it explicitly is what lets the
   prompt distinguish a design question put to a maintainer, whose next move is
   that maintainer's, from feedback that merely mentions one. The item still
-  waits on the author whenever it also requests, suggests, or directs a change,
-  so the addressee never overrides real feedback.
-- A review summary that only refers to the review it introduces needs nothing
-  from the author. That covers where its comments came from, how much weight to
-  give them, and that the author is free to disagree with them, and it equally
-  covers a summary that counts those comments, describes their severity, or
-  names the topics they cover. Those comments are already independent items, so
-  treating the summary as feedback asks the author to answer a note about
-  comments each tracked on their own, and its invitation to push back would
-  outlive every one of them. The classifier's ambiguity fail-safe otherwise
-  sends these to the author whenever the wording reads as a request, so the
-  prompt names them. A summary is ordinary feedback only when its own body adds
-  a request, question, objection, or blocker beyond referring to those comments.
-  Accepted tradeoff: a summary stays non-blocking even when it says the review
-  contains requests, so a reviewer whose only actionable point is in the summary
-  should post it as its own comment.
+  waits on the author when it also gives them a concrete task, so the addressee
+  does not override an independent request.
+- A review summary that only introduces or points to inline comments adds no
+  author action. That includes describing their source, count, severity, or
+  topics, or inviting the author to disagree with them. Inline comments are
+  independent items. When a summary itself describes a concrete defect or
+  names a task for the author, the classifier evaluates it on its own without
+  assuming the same feedback appears inline.
 - The author reply that closed an item is retained in the cached PR result. It
   is reused only when it is newer than the item's effective content timestamp.
   Editing an older request with new work therefore reopens the item when the
@@ -788,7 +760,7 @@ the implementation understandable and operationally cheap.
 - A confirmed 404 from the pull request lookup removes that status-comment
   target from the pending rollout. Other lookup and comment-write failures stay
   pending and fail delivery.
-- The dashboard issue is rendered from `dashboard-state.json` and the target
+- The dashboard issue is rendered from `dashboard-routing-state.json` and the target
   repository's current open PR list after delivery. Worker advancement does not
   invalidate an in-progress publish or trigger a retry loop. The resulting issue
   can briefly show snapshot A after workers accept B. A later targeted

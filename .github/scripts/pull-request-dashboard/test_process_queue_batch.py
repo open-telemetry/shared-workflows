@@ -523,6 +523,41 @@ class QueueBatchTest(unittest.TestCase):
 
         self.assertNotEqual(runner_temps["a"], runner_temps["b"])
 
+    def test_repository_workers_use_repository_reminder_intervals(self) -> None:
+        intervals: dict[str, str] = {}
+
+        def initial_backfill(
+            repository: str, _state_branch: str, env: dict[str, str],
+        ) -> bool:
+            intervals[repository] = env["AUTHOR_REMINDER_AFTER_BUSINESS_DAYS"]
+            return False
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            config_path = root / "repositories.json"
+            config_path.write_text(
+                json.dumps([
+                    {"name": "a", "author_reminder_after_business_days": 2},
+                    {"name": "b"},
+                ]),
+                encoding="utf-8",
+            )
+            processor = process_queue_batch.DashboardBatchProcessor(
+                config_path, script_dir=root / "scripts",
+            )
+            with mock.patch.object(
+                processor, "_initial_backfill_complete", side_effect=initial_backfill,
+            ):
+                for repository in ("a", "b"):
+                    processor.process_repository(
+                        repository,
+                        [WorkItem(repository, 1, (
+                            claim(f"{repository}#pr:1", repository, pr_number=1),
+                        ))],
+                    )
+
+        self.assertEqual({"a": "2", "b": "5"}, intervals)
+
     def test_initial_backfill_is_checked_once_for_all_repository_items(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             config_path = Path(directory) / "repositories.json"
@@ -551,7 +586,67 @@ class QueueBatchTest(unittest.TestCase):
 
         initial_backfill_complete.assert_called_once()
         update_dashboard.assert_not_called()
-        self.assertEqual([result["outcome"] for result in results], ["success", "success"])
+        self.assertEqual([result["outcome"] for result in results], ["requeue", "requeue"])
+        self.assertEqual([result["retryAfterMs"] for result in results], [60_000, 60_000])
+
+    def test_refresh_is_requeued_until_initial_backfill_finishes(self) -> None:
+        initialized = False
+        scripts = []
+        acknowledgments = []
+
+        class Client:
+            def call(self, action: str, **payload: object) -> dict[str, object]:
+                if action == "heartbeat":
+                    return {"dispatcher": True, "leaseDurationMs": 900_000}
+                if action == "acquire-delivery":
+                    return {"acquired": True, "leaseGeneration": 7}
+                if action == "release-delivery":
+                    return {"released": True}
+                acknowledgments.append(payload)
+                return {"status": "removed" if initialized else "requeued"}
+
+        def run(command: list[str], _lease_check, **_kwargs):
+            script = Path(command[1]).name
+            scripts.append(script)
+            if script == "delivery.py":
+                output = Path(command[command.index("--github-output") + 1])
+                output.write_text("active=true\nfull_publish_generation=0\n", encoding="utf-8")
+            return subprocess.CompletedProcess(
+                command, 0,
+                stdout=f"{str(initialized).lower()}\n" if script == "state.py" else "",
+                stderr="",
+            )
+
+        pending = Claim("example#pr:680", 1, "example", 680, "", 2)
+        with tempfile.TemporaryDirectory() as directory:
+            config = Path(directory) / "repositories.json"
+            config.write_text('[{"name":"example"}]', encoding="utf-8")
+            with mock.patch.object(process_queue_batch, "run_monitored", side_effect=run):
+                for _ in range(process_queue_batch.MAX_ATTEMPTS + 1):
+                    summary, _results = process_claims(
+                        [pending], Path(directory) / "results.json", Client(), 1, "live",
+                        config_path=config,
+                    )
+                    self.assertEqual(summary["successes"], 0)
+                    self.assertEqual(summary["requeues"], 1)
+                    self.assertEqual(summary["retries"], 0)
+                    self.assertEqual(summary["dead_letters"], 0)
+                    self.assertEqual(acknowledgments[-1]["outcome"], "requeue")
+                    self.assertEqual(acknowledgments[-1]["retryAfterMs"], 60_000)
+
+                self.assertEqual(set(scripts), {"state.py"})
+                initialized = True
+                summary, _results = process_claims(
+                    [pending], Path(directory) / "results.json", Client(), 1, "live",
+                    config_path=config,
+                )
+
+        self.assertEqual(summary["successes"], 1)
+        self.assertEqual(summary["requeues"], 0)
+        self.assertEqual(acknowledgments[-1]["outcome"], "success")
+        self.assertIn("dashboard.py", scripts)
+        self.assertIn("delivery.py", scripts)
+        self.assertIn("publish_dashboard.py", scripts)
 
     def test_repository_failure_does_not_suppress_other_results(self) -> None:
         items = [
@@ -697,7 +792,7 @@ class QueueBatchTest(unittest.TestCase):
                     processor,
                     "_deliver",
                     side_effect=lambda _repo, number, *_args: (
-                        lifecycle.append(f"deliver-{number}") or (True, None, 0)
+                        lifecycle.append(f"deliver-{number}") or (True, None, 0, False)
                     ),
                 ),
                 mock.patch.object(
@@ -722,6 +817,59 @@ class QueueBatchTest(unittest.TestCase):
         )
         self.assertEqual([result["outcome"] for result in results], ["success", "success"])
 
+    def test_status_comment_follow_up_reuses_the_backfill_claim_without_repeating_backfill(self) -> None:
+        lifecycle: list[str] = []
+
+        @contextmanager
+        def delivery_lease(_repository: str):
+            lifecycle.append("acquire")
+            yield
+            lifecycle.append("release")
+
+        with tempfile.TemporaryDirectory() as directory:
+            config = Path(directory) / "repositories.json"
+            config.write_text('[{"name":"example"}]', encoding="utf-8")
+            processor = process_queue_batch.DashboardBatchProcessor(config, delivery_lease=delivery_lease)
+
+            def batch(continuation: bool | None, generation: int) -> list[dict[str, Any]]:
+                work = Claim(
+                    "example#backfill", generation, "example", None, "", 0,
+                    kind="backfill", status_comment_continuation=continuation,
+                )
+                return processor.process_repository("example", [WorkItem("example", None, (work,), "backfill")])
+
+            with (
+                mock.patch.object(processor, "_initial_backfill_complete", return_value=True),
+                mock.patch.object(processor, "_update_dashboard") as calculate,
+                mock.patch.object(
+                    processor, "_deliver",
+                    side_effect=[
+                        (True, None, 0, True), (True, None, 0, True),
+                        (True, None, 0, False),
+                    ],
+                ) as deliver,
+                mock.patch.object(processor, "_publish") as publish,
+            ):
+                first = batch(False, 1)
+                second = batch(True, 2)
+                last = batch(True, 3)
+
+        self.assertEqual(["acquire", "release"] * 3, lifecycle)
+        calculate.assert_called_once()
+        publish.assert_called_once()
+        self.assertEqual([{}, {"status_comments_only": True}, {"status_comments_only": True}],
+                         [call.kwargs for call in deliver.call_args_list])
+        self.assertEqual(
+            [("continue", True), ("continue", True), ("success", None)],
+            [(result["outcome"], result.get("continueStatusComments")) for result in first + second + last],
+        )
+
+    def test_status_comment_follow_up_is_not_sent_to_legacy_queue(self) -> None:
+        legacy = Claim("example#backfill", 1, "example", None, "", 0, kind="backfill")
+        result = process_queue_batch.status_comment_acknowledgment(legacy, True)
+        self.assertEqual("success", result["outcome"])
+        self.assertNotIn("continueStatusComments", result)
+
     def test_delivery_lease_release_failure_retries_instead_of_acknowledging_success(self) -> None:
         @contextmanager
         def delivery_lease(_repository: str):
@@ -738,7 +886,7 @@ class QueueBatchTest(unittest.TestCase):
             with (
                 mock.patch.object(processor, "_initial_backfill_complete", return_value=True),
                 mock.patch.object(processor, "_update_dashboard"),
-                mock.patch.object(processor, "_deliver", return_value=(True, None, 0)),
+                mock.patch.object(processor, "_deliver", return_value=(True, None, 0, False)),
                 mock.patch.object(processor, "_publish"),
             ):
                 results = process_queue_batch.coalesce_acknowledgments(
@@ -749,9 +897,9 @@ class QueueBatchTest(unittest.TestCase):
 
     def test_queue_skips_issue_publication_already_completed_by_full_delivery(self) -> None:
         for deliveries, expected_generations in (
-            ([(True, None, 5)], [5]),
-            ([(True, None, 0), (True, None, 5)], [5]),
-            ([(True, None, 5), (True, None, 6)], [5, 6]),
+            ([(True, None, 5, False)], [5]),
+            ([(True, None, 0, False), (True, None, 5, False)], [5]),
+            ([(True, None, 5, False), (True, None, 6, False)], [5, 6]),
         ):
             with self.subTest(deliveries=deliveries), tempfile.TemporaryDirectory() as directory:
                 config_path = Path(directory) / "repositories.json"
@@ -792,7 +940,7 @@ class QueueBatchTest(unittest.TestCase):
             with (
                 mock.patch.object(processor, "_initial_backfill_complete", return_value=True),
                 mock.patch.object(processor, "_update_dashboard"),
-                mock.patch.object(processor, "_deliver", return_value=(False, None, 0)),
+                mock.patch.object(processor, "_deliver", return_value=(False, None, 0, False)),
             ):
                 results = processor.process_repository("example", [item])
         self.assertEqual(results[0]["outcome"], "retry")
@@ -814,7 +962,7 @@ class QueueBatchTest(unittest.TestCase):
                 mock.patch.object(
                     processor, "_deliver",
                     side_effect=lambda _repo, number, *_args: (
-                        lifecycle.append(f"deliver-{number}") or (True, None, 5 if number == 1 else 0)
+                        lifecycle.append(f"deliver-{number}") or (True, None, 5 if number == 1 else 0, False)
                     ),
                 ),
                 mock.patch.object(processor, "_publish", side_effect=lambda *_args: lifecycle.append("publish")),
@@ -848,7 +996,7 @@ class QueueBatchTest(unittest.TestCase):
                 mock.patch.object(processor, "_update_dashboard"),
                 mock.patch.object(
                     processor, "_deliver",
-                    side_effect=[(True, None, 5), (True, RuntimeError("status comments failed"), 0)],
+                    side_effect=[(True, None, 5, False), (True, RuntimeError("status comments failed"), 0, False)],
                 ),
                 mock.patch.object(processor, "_publish", side_effect=lambda *_args: lifecycle.append("publish")),
                 mock.patch.object(
@@ -874,7 +1022,7 @@ class QueueBatchTest(unittest.TestCase):
             with (
                 mock.patch.object(processor, "_initial_backfill_complete", return_value=True),
                 mock.patch.object(processor, "_update_dashboard"),
-                mock.patch.object(processor, "_deliver", return_value=(True, None, 5)),
+                mock.patch.object(processor, "_deliver", return_value=(True, None, 5, False)),
                 mock.patch.object(processor, "_publish") as publish,
                 mock.patch.object(
                     processor, "_complete_full_publish", side_effect=RuntimeError("receipt push failed"),
@@ -895,7 +1043,7 @@ class QueueBatchTest(unittest.TestCase):
             with (
                 mock.patch.object(processor, "_initial_backfill_complete", return_value=True),
                 mock.patch.object(processor, "_update_dashboard"),
-                mock.patch.object(processor, "_deliver", return_value=(True, None, 5)),
+                mock.patch.object(processor, "_deliver", return_value=(True, None, 5, False)),
                 mock.patch.object(processor, "_publish", side_effect=RuntimeError("issue unavailable")),
                 mock.patch.object(processor, "_complete_full_publish") as acknowledge,
             ):

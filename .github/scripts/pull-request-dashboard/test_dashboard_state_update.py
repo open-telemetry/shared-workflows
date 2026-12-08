@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import FrozenInstanceError
+from dataclasses import FrozenInstanceError, replace
 import unittest
 
 from dashboard_contracts import DashboardRoute
@@ -195,7 +195,13 @@ class DashboardStateUpdateTest(unittest.TestCase):
         self.assertTrue(acceptance.effects.clear_backfill_failure)
 
     def test_converted_to_draft_removes_stale_routing_and_queues_update(self) -> None:
-        starting = stored(7, DashboardRoute.AUTHOR)
+        starting = replace(
+            stored(7, DashboardRoute.AUTHOR),
+            top_level_history={
+                "conflict": {"conflict_cleared_revision": "revision"},
+                "other": {"evidence": {"reply": "2026-08-16T08:00:00Z"}},
+            },
+        )
         state = dashboard_state(starting)
         prepared = prepare_dashboard_update(state, {7}, 7)
 
@@ -208,6 +214,10 @@ class DashboardStateUpdateTest(unittest.TestCase):
         self.assertIsNone(acceptance.accepted_result)
         self.assertEqual((), acceptance.dashboard_state.results)
         self.assertTrue(acceptance.dashboard_state.is_draft(7))
+        self.assertEqual(
+            {7: {"conflict": "revision"}},
+            acceptance.dashboard_state.draft_conflict_clearances,
+        )
         self.assertTrue(acceptance.effects.persist_dashboard_state)
         self.assertTrue(acceptance.effects.enqueue_status_comment)
 
@@ -232,7 +242,10 @@ class DashboardStateUpdateTest(unittest.TestCase):
         self.assertFalse(acceptance.dashboard_state.is_draft(7))
 
     def test_closed_draft_removes_marker_and_queues_terminal_update(self) -> None:
-        state = dashboard_state(draft_pr_numbers=frozenset({7}))
+        state = replace(
+            dashboard_state(draft_pr_numbers=frozenset({7})),
+            draft_conflict_clearances={7: {"conflict": "revision"}},
+        )
         prepared = prepare_dashboard_update(state, {7}, 7)
 
         acceptance = accept_dashboard_update(
@@ -242,6 +255,7 @@ class DashboardStateUpdateTest(unittest.TestCase):
 
         self.assertIs(acceptance.disposition, DashboardUpdateDisposition.APPLIED)
         self.assertFalse(acceptance.dashboard_state.is_draft(7))
+        self.assertEqual({}, acceptance.dashboard_state.draft_conflict_clearances)
         self.assertTrue(acceptance.effects.persist_dashboard_state)
         self.assertTrue(acceptance.effects.enqueue_status_comment)
 

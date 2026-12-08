@@ -336,6 +336,60 @@ test("backfill continuation survives deployment and completes without consuming 
   assert.equal((await redeployed.itemStatus(next)).status, "queued");
 });
 
+test("status comment continuation yields to older work and preserves the backfill request", async () => {
+  const { queue, store } = fixture("maintenance");
+  const request = await queue.enqueue({ repository: "a", kind: "backfill" });
+  await queue.enqueue({ repository: "b", kind: "backfill" });
+  const dispatcher = await queue.requestDispatcher();
+  const worker = { generation: dispatcher.generation, workerId: "worker" };
+  await queue.activateDispatcher(worker);
+  const [first] = await queue.claimWave({ ...worker, limit: 1 });
+  assert.equal(first.statusCommentContinuation, false);
+  await queue.acknowledge({
+    ...first, ...worker, outcome: "continue", continueStatusComments: true, operationId: "first",
+  });
+
+  const redeployed = new DashboardQueue({ store, now: queue.now, lane: "maintenance" });
+  const [other, resumed] = await redeployed.claimWave({ ...worker, limit: 2 });
+  assert.equal(other.repository, "b");
+  assert.equal(resumed.repository, "a");
+  assert.equal(resumed.statusCommentContinuation, true);
+  assert.ok(resumed.claimGeneration > first.claimGeneration);
+  assert.equal((await redeployed.itemStatus(request)).status, "inflight");
+  await assert.rejects(redeployed.acknowledge({
+    ...first, ...worker, outcome: "success",
+  }), /stale or unauthorized/);
+  await redeployed.acknowledge({
+    ...resumed, ...worker, outcome: "success", operationId: "completed",
+  });
+  assert.equal((await redeployed.itemStatus(request)).status, "completed");
+});
+
+test("a fresh backfill supersedes a queued or in-flight status comment continuation", async () => {
+  for (const inflight of [false, true]) {
+    const { queue } = fixture("maintenance");
+    const item = { repository: "a", kind: "backfill", triggerEvent: "schedule" };
+    await queue.enqueue(item);
+    const { generation } = await queue.requestDispatcher();
+    const worker = { generation, workerId: "worker" };
+    await queue.activateDispatcher(worker);
+    const [first] = await queue.claimWave(worker);
+    await queue.acknowledge({
+      ...first, ...worker, outcome: "continue", continueStatusComments: true,
+    });
+    const current = inflight ? (await queue.claimWave(worker))[0] : null;
+    await queue.enqueue({ ...item, triggerEvent: "workflow_dispatch" });
+    if (current) {
+      await queue.acknowledge({
+        ...current, ...worker, outcome: "continue", continueStatusComments: true,
+      });
+    }
+    const [next] = await queue.claimWave(worker);
+    assert.equal(next.statusCommentContinuation, false);
+    assert.deepEqual(next.triggerEvents, ["schedule", "workflow_dispatch"]);
+  }
+});
+
 test("pausing recovery preserves legacy refresh records without dispatching", async () => {
   const { queue, store, advance } = fixture();
   await queue.enqueue({ repository: "example", prNumber: 1 });
@@ -621,8 +675,9 @@ test("claim wave rejects invalid repository filters", async () => {
   }
 });
 
-test("replays an identical acknowledgment after its response is lost", async () => {
-  const { queue } = fixture();
+test("replays an identical acknowledgment after its response is lost", async (t) => {
+  const log = t.mock.method(console, "log", () => {});
+  const { queue, store } = fixture();
   await queue.enqueue({
     repository: "example",
     prNumber: 123,
@@ -648,11 +703,25 @@ test("replays an identical acknowledgment after its response is lost", async () 
   };
 
   assert.deepEqual(await queue.acknowledge(acknowledgment), { status: "removed" });
+  assert.equal(log.mock.callCount(), 0);
+  const persisted = structuredClone(store.entries);
   assert.deepEqual(await queue.acknowledge(acknowledgment), { status: "removed" });
+  assert.deepEqual(store.entries, persisted);
+  assert.deepEqual(log.mock.calls.map(({ arguments: [line] }) => JSON.parse(line)), [{
+    event: "dashboard_queue_acknowledgment_replayed",
+    lane: "live",
+    itemKey: claim.itemKey,
+    claimGeneration: claim.claimGeneration,
+    operationId: acknowledgment.operationId,
+    status: "removed",
+  }]);
   await assert.rejects(
     queue.acknowledge({ ...acknowledgment, outcome: "retry" }),
     /conflicting acknowledgment retry/,
   );
+  assert.equal(log.mock.callCount(), 1);
+  assert.equal((await queue.recoverExpiredLeases()).recoveredItems, 0);
+  assert.equal(log.mock.callCount(), 1);
 });
 
 test("replays a committed finish without reclaiming its dispatch", async () => {
@@ -824,7 +893,8 @@ test("expired item leases reject acknowledgments", async () => {
   );
 });
 
-test("expired leases are recovered and dispatch is requested", async () => {
+test("expired leases are recovered and dispatch is requested", async (t) => {
+  const log = t.mock.method(console, "log", () => {});
   const { queue, advance } = fixture();
   await queue.enqueue({
     repository: "example",
@@ -837,7 +907,7 @@ test("expired leases are recovered and dispatch is requested", async () => {
     generation: request.generation,
     workerId: "worker",
   });
-  await queue.claimWave({
+  const [claim] = await queue.claimWave({
     generation: request.generation,
     workerId: "worker",
   });
@@ -848,9 +918,21 @@ test("expired leases are recovered and dispatch is requested", async () => {
   assert.equal(recovery.recoveredDispatcher, true);
   assert.equal(recovery.requested, true);
   assert.equal((await queue.stats()).queued, 1);
+  assert.deepEqual(log.mock.calls.map(({ arguments: [line] }) => JSON.parse(line)), [{
+    event: "dashboard_queue_item_recovery",
+    lane: "live",
+    itemKey: claim.itemKey,
+    claimGeneration: claim.claimGeneration,
+    dispatcherGeneration: request.generation,
+    workerId: "worker",
+    status: "requeued",
+  }]);
+  await queue.recoverExpiredLeases();
+  assert.equal(log.mock.callCount(), 1);
 });
 
-test("repeatedly abandoned items stop being recovered", async () => {
+test("repeatedly abandoned items stop being recovered", async (t) => {
+  const log = t.mock.method(console, "log", () => {});
   const { queue, advance } = fixture();
   await queue.enqueue({
     repository: "example",
@@ -860,16 +942,19 @@ test("repeatedly abandoned items stop being recovered", async () => {
   });
 
   let abandoned = 0;
+  const expiredClaims = [];
   for (let round = 0; round < 6 && abandoned === 0; round += 1) {
     const request = await queue.requestDispatcher(`request-${round}`);
+    const workerId = `worker-${round}`;
     await queue.activateDispatcher({
       generation: request.generation,
-      workerId: `worker-${round}`,
+      workerId,
     });
     await queue.claimWave({
       generation: request.generation,
-      workerId: `worker-${round}`,
+      workerId,
     });
+    expiredClaims.push({ dispatcherGeneration: request.generation, workerId });
     advance(1_001);
     abandoned = (await queue.recoverExpiredLeases()).abandonedItems;
   }
@@ -879,6 +964,66 @@ test("repeatedly abandoned items stop being recovered", async () => {
   assert.equal(stats.queued, 0);
   assert.equal(stats.inflight, 0);
   assert.equal(stats.deadLetters, 1);
+  const events = log.mock.calls.map(({ arguments: [line] }) => JSON.parse(line));
+  assert.equal(events.length, queue.maxRecoveryAttempts);
+  assert.deepEqual(events.map((event) => event.status), [
+    "requeued", "requeued", "requeued", "requeued", "abandoned",
+  ]);
+  assert.deepEqual(
+    events.map(({ dispatcherGeneration, workerId }) => ({ dispatcherGeneration, workerId })),
+    expiredClaims,
+  );
+  assert.equal(new Set(events.map((event) => event.dispatcherGeneration)).size, events.length);
+  assert.deepEqual(new Set(events.map((event) => event.workerId)).size, events.length);
+  assert.equal(new Set(events.map((event) => event.itemKey)).size, 1);
+  assert.equal(new Set(events.map((event) => event.claimGeneration)).size, 1);
+  assert.deepEqual(events.at(-1), {
+    event: "dashboard_queue_item_recovery",
+    lane: "live",
+    itemKey: "example#pr:123",
+    claimGeneration: 1,
+    ...expiredClaims.at(-1),
+    status: "abandoned",
+  });
+});
+
+test("maintenance recovery logs only committed claims after CAS retries", async (t) => {
+  const log = t.mock.method(console, "log", () => {});
+  const { queue, store, advance } = fixture("maintenance");
+  const item = await queue.enqueue({ repository: "example", kind: "backfill" });
+  const request = await queue.requestDispatcher();
+  await queue.activateDispatcher({ generation: request.generation, workerId: "worker" });
+  const [claim] = await queue.claimWave({ generation: request.generation, workerId: "worker" });
+  advance(1_001);
+
+  const set = store.set.bind(store);
+  let writes = 0;
+  const failedSet = t.mock.method(store, "set", async () => ({ modified: false }));
+  await assert.rejects(queue.recoverExpiredLeases(), /compare-and-swap retries exhausted/);
+  assert.equal(failedSet.mock.callCount(), queue.casAttempts);
+  assert.equal(log.mock.callCount(), 0);
+  assert.equal(store.entries.get(item.shardKey).value.items[item.itemKey].phase, "inflight");
+
+  failedSet.mock.mockImplementation(async (...args) => {
+    writes += 1;
+    return writes === 1 ? { modified: false } : set(...args);
+  });
+  const recovery = await queue.recoverExpiredLeases({ requestSuccessor: false });
+  assert.equal(recovery.recoveredItems, 1);
+  assert.equal(recovery.abandonedItems, 0);
+  assert.deepEqual(log.mock.calls.map(({ arguments: [line] }) => JSON.parse(line)), [{
+    event: "dashboard_queue_item_recovery",
+    lane: "maintenance",
+    itemKey: claim.itemKey,
+    claimGeneration: claim.claimGeneration,
+    dispatcherGeneration: request.generation,
+    workerId: "worker",
+    status: "requeued",
+  }]);
+  const stored = store.entries.get(item.shardKey).value;
+  assert.equal(stored.items[item.itemKey].attempts, 1);
+  assert.equal(stored.items[item.itemKey].claimedGeneration, null);
+  assert.deepEqual(stored.acknowledgments, {});
 });
 
 test("dead letters remove active work and retain bounded diagnostics", async () => {
@@ -1055,6 +1200,93 @@ test("requeue returns an unstarted item without consuming retries or completing 
   assert.equal(available.attempts, 2);
 });
 
+test("delayed requeue keeps refreshes pending without dispatching or claiming them early", async () => {
+  const { queue, advance } = fixture();
+  const request = await queue.enqueue({
+    repository: "example",
+    prNumber: 680,
+    triggerEvent: "issue_comment",
+  });
+  const dispatcher = await queue.requestDispatcher("request");
+  await queue.activateDispatcher({ generation: dispatcher.generation, workerId: "worker" });
+  const [claimed] = await queue.claimWave({ generation: dispatcher.generation, workerId: "worker" });
+  await queue.acknowledge({
+    ...claimed,
+    generation: dispatcher.generation,
+    workerId: "worker",
+    outcome: "requeue",
+    retryAfterMs: 500,
+  });
+
+  assert.equal((await queue.itemStatus(request)).status, "queued");
+  const coalesced = await queue.enqueue({
+    repository: "example",
+    prNumber: 680,
+    triggerEvent: "pull_request",
+  });
+  assert.equal(coalesced.requestId, request.requestId);
+  advance(499);
+  assert.equal(await queue.hasRunnableItems(), false);
+  assert.deepEqual(await queue.claimWave({
+    generation: dispatcher.generation, workerId: "worker",
+  }), []);
+
+  advance(1);
+  assert.equal(await queue.hasRunnableItems(), true);
+  const [available] = await queue.claimWave({
+    generation: dispatcher.generation, workerId: "worker",
+  });
+  assert.equal(available.attempts, 0);
+  assert.deepEqual(available.triggerEvents, ["issue_comment", "pull_request"]);
+  await queue.acknowledge({
+    ...available,
+    generation: dispatcher.generation,
+    workerId: "worker",
+    outcome: "success",
+    operationId: "completed-refresh",
+  });
+  assert.equal((await queue.itemStatus(request)).status, "completed");
+});
+
+test("delayed requeue honors its delay when a webhook arrives during processing", async () => {
+  const { queue, advance } = fixture();
+  const request = await queue.enqueue({
+    repository: "example", prNumber: 680, triggerEvent: "issue_comment",
+  });
+  const dispatcher = await queue.requestDispatcher("request");
+  await queue.activateDispatcher({ generation: dispatcher.generation, workerId: "worker" });
+  const [claimed] = await queue.claimWave({ generation: dispatcher.generation, workerId: "worker" });
+  const followUp = await queue.enqueue({
+    repository: "example", prNumber: 680, triggerEvent: "pull_request",
+  });
+  await queue.acknowledge({
+    ...claimed,
+    generation: dispatcher.generation,
+    workerId: "worker",
+    outcome: "requeue",
+    retryAfterMs: 500,
+  });
+
+  assert.equal((await queue.itemStatus(request)).status, "queued");
+  advance(499);
+  assert.deepEqual(await queue.claimWave({
+    generation: dispatcher.generation, workerId: "worker",
+  }), []);
+  assert.equal((await queue.finishDispatcher({
+    generation: dispatcher.generation, workerId: "worker",
+  })).requested, false);
+
+  advance(1);
+  const successor = await queue.requestDispatcher("next-request");
+  await queue.activateDispatcher({ generation: successor.generation, workerId: "next-worker" });
+  const [available] = await queue.claimWave({
+    generation: successor.generation, workerId: "next-worker",
+  });
+  assert.equal(available.claimGeneration, followUp.generation);
+  assert.equal(available.attempts, 0);
+  assert.deepEqual(available.triggerEvents, ["issue_comment", "pull_request"]);
+});
+
 test("requeue gives a dirty follow-up generation a fresh retry budget", async () => {
   const { queue, store } = fixture();
   const request = await queue.enqueue({
@@ -1166,7 +1398,8 @@ test("requeue acknowledgment is fenced by the active item lease", async () => {
   assert.equal((await queue.itemStatus(request)).status, "queued");
 });
 
-test("expired recovery preserves a dirty generation at the attempt ceiling", async () => {
+test("expired recovery preserves a dirty generation at the attempt ceiling", async (t) => {
+  const log = t.mock.method(console, "log", () => {});
   const { queue, advance } = fixture();
   await queue.enqueue({
     repository: "example",
@@ -1212,6 +1445,15 @@ test("expired recovery preserves a dirty generation at the attempt ceiling", asy
   const stats = await queue.stats();
   assert.equal(stats.queued, 1);
   assert.equal(stats.deadLetters, 0);
+  assert.deepEqual(JSON.parse(log.mock.calls.at(-1).arguments[0]), {
+    event: "dashboard_queue_item_recovery",
+    lane: "live",
+    itemKey: "example#pr:123",
+    claimGeneration: 1,
+    dispatcherGeneration: request.generation,
+    workerId: "worker-final",
+    status: "requeued",
+  });
 });
 
 test("a stored entry without an ETag never becomes a blind overwrite", async () => {

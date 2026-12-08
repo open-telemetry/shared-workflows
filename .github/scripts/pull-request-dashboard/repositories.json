@@ -35,6 +35,7 @@
   {
     "name": "opentelemetry-java-instrumentation",
     "approver_teams": ["java-instrumentation-approvers"],
+    "author_reminder_after_business_days": 2,
     "require_clean_copilot_review_branches": ["main"]
   },
   {
@@ -94,7 +95,8 @@
   },
   {
     "name": "semantic-conventions-conformance",
-    "approver_teams": ["semconv-conformance-approvers"]
+    "approver_teams": ["semconv-conformance-approvers"],
+    "require_clean_copilot_review_branches": ["main"]
   },
   {
     "name": "semantic-conventions-genai",
@@ -129,8 +131,17 @@
     "non_blocking_check_patterns": [
       "codecov/*",
       "govulncheck (*)",
+      "Done (Check Consistency)"
+    ]
+  },
+  {
+    "name": "opentelemetry-go-compile-contrib",
+    "approver_teams": ["go-compile-instrumentation-approvers"],
+    "labels_to_display": ["scope:*", "effort:*", "dependencies", "AI/ML *"],
+    "non_blocking_check_patterns": [
+      "codecov/*",
+      "govulncheck (*)",
       "Done (Check Consistency)",
-      "Done (Verify Bundle)",
       "Done (LatestLibBuild Tests)"
     ]
   },

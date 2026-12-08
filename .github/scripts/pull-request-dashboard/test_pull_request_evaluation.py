@@ -5,8 +5,10 @@ from datetime import datetime, timezone
 import unittest
 from unittest.mock import patch
 
+from dashboard import build_dashboard_update_for_pr
 from dashboard_contracts import (
     DashboardRoute,
+    DashboardState,
     EvaluationDraft,
     EvaluationFailure,
     EvaluationSuccess,
@@ -17,15 +19,18 @@ from classification_policy import (
     ClassificationFailure,
     ClassificationSuccess,
     DiscussionAction,
+    DiscussionClassifications,
     DiscussionIdentity,
     DiscussionKind,
 )
 from classification_test_support import FakeClassificationOperation
+from dashboard_state_update import accept_dashboard_update
 from dashboard_test_support import (
     actor,
     check_source,
     commit_source,
     dashboard_facts,
+    issue_comment,
     pull_request_metadata,
     pull_request_source,
     review_source,
@@ -33,6 +38,7 @@ from dashboard_test_support import (
 )
 from discussion_lifecycle import resolve_discussions
 from github_cli import TransientGhError
+from pr_status_comment import render_status_comment
 from pull_request_source import normalize_pull_request_source
 from pull_request_evaluation import (
     PullRequestEvaluationConfig,
@@ -41,6 +47,13 @@ from pull_request_evaluation import (
     _handoff_feedback_routes_to_author,
     _is_maintenance_bot_author,
     evaluate_pull_request,
+)
+from state import (
+    decode_dashboard_state,
+    decode_stored_result,
+    encode_dashboard_state,
+    encode_stored_result,
+    stored_result,
 )
 
 
@@ -107,6 +120,147 @@ class PullRequestEvaluationContractTest(unittest.IsolatedAsyncioTestCase):
             config.required_approvals = 2  # type: ignore[misc]
         with self.assertRaises(FrozenInstanceError):
             source.previous_result = stored_dashboard_result()  # type: ignore[misc]
+
+    @patch("pull_request_evaluation.fetch_pull_request_source")
+    async def test_conflict_warning_survives_unknown_until_github_confirms_clearance(
+        self,
+        fetch_source,
+    ) -> None:
+        pr = pull_request_metadata(base_branch="feature")
+        previous = None
+        for mergeable, checks, expected_conflicts in (
+            ("CONFLICTING", (), "yes"),
+            ("UNKNOWN", (check_source(state="FAILURE", bucket="fail"),), "yes"),
+            ("UNKNOWN", (), "yes"),
+            ("MERGEABLE", (), "no"),
+        ):
+            with self.subTest(mergeable=mergeable, checks=checks):
+                fetch_source.return_value = pull_request_source(
+                    pull_request=replace(pr, mergeable=mergeable, merge_state_status=""),
+                    checks=checks,
+                )
+                result = await evaluate_pull_request(
+                    evaluation_config(),
+                    PullRequestEvaluationInput(7, previous),
+                    FakeClassificationOperation(),
+                )
+
+                assert isinstance(result, EvaluationSuccess)
+                previous = decode_stored_result(
+                    encode_stored_result(stored_result(result)),
+                )
+                self.assertEqual(expected_conflicts, previous.facts.conflicts)
+                body = render_status_comment({"state": "open"}, previous).lower()
+                if expected_conflicts == "yes":
+                    self.assertIn("merge conflicts", body)
+                else:
+                    self.assertNotIn("merge conflicts", body)
+                self.assertEqual(bool(checks), "required status check failures" in body)
+
+    @patch("pull_request_evaluation.fetch_pull_request_source")
+    async def test_cleared_conflict_feedback_stays_retired_when_conflicts_return(
+        self,
+        fetch_source,
+    ) -> None:
+        pr = pull_request_metadata(base_branch="feature", merge_state_status="")
+        original = issue_comment(
+            actor=actor("reviewer"),
+            body="Please merge the latest main and resolve the formatting conflicts.",
+        )
+        fresh = replace(original, database_id=2, url="https://example.test/comment/2")
+        edited = replace(original, body="There are new conflicts. Please resolve them.")
+        state = DashboardState()
+        for mergeable, draft, comments, action_urls in (
+            ("CONFLICTING", False, (original,), (original.url,)),
+            ("UNKNOWN", False, (original,), (original.url,)),
+            ("MERGEABLE", False, (original,), ()),
+            ("CONFLICTING", False, (original,), ()),
+            ("CONFLICTING", True, (original,), ()),
+            ("CONFLICTING", False, (original,), ()),
+            ("CONFLICTING", False, (original, fresh), (fresh.url,)),
+            ("CONFLICTING", False, (edited, fresh), (edited.url, fresh.url)),
+        ):
+            with self.subTest(mergeable=mergeable, draft=draft, action_urls=action_urls):
+                fetch_source.return_value = pull_request_source(
+                    pull_request=replace(pr, mergeable=mergeable, is_draft=draft),
+                    issue_comments=comments,
+                    reviews=(review_source(state="APPROVED"),),
+                )
+                classifier = FakeClassificationOperation(DiscussionClassifications(
+                    (),
+                    tuple(
+                        ClassificationSuccess(
+                            DiscussionIdentity(
+                                f"pr-issue-comment-{comment.database_id}",
+                                DiscussionKind.TOP_LEVEL_FEEDBACK,
+                            ),
+                            ActionDecision(DiscussionAction.AUTHOR, "Resolve conflicts."),
+                        )
+                        for comment in comments
+                    ),
+                    (),
+                ))
+                update = await build_dashboard_update_for_pr(
+                    "owner/repo", "owner", "repo", {7}, {"reviewer"},
+                    7, "model", 1, [], state,
+                    classification_service=classifier,
+                )
+
+                state = decode_dashboard_state(
+                    encode_dashboard_state(accept_dashboard_update(update, state).dashboard_state),
+                )
+                self.assertEqual(draft, state.is_draft(7))
+                result = state.result_for(7)
+                if draft:
+                    self.assertIsNone(result)
+                    self.assertEqual([], classifier.requests)
+                    continue
+                assert result is not None
+                self.assertEqual(
+                    action_urls, result.facts.author_action_top_level_feedback_urls,
+                )
+                self.assertEqual(
+                    DashboardRoute.AUTHOR if action_urls else DashboardRoute.MAINTAINER,
+                    result.route,
+                )
+                self.assertEqual(
+                    "no" if mergeable == "MERGEABLE" else "yes", result.facts.conflicts,
+                )
+
+    @patch("pull_request_evaluation.fetch_pull_request_source")
+    async def test_unknown_does_not_inherit_a_conflict_without_matching_refs(
+        self,
+        fetch_source,
+    ) -> None:
+        pr = pull_request_metadata(mergeable="UNKNOWN", merge_state_status="")
+        previous = dashboard_facts(
+            conflicts="yes",
+            head_sha=pr.head_sha,
+            conflict_base_branch=pr.base_branch,
+        )
+        for case, observed, prior in (
+            ("first observation", pr, None),
+            ("previously clear", pr, replace(previous, conflicts="no")),
+            ("new head", replace(pr, head_sha="different"), previous),
+            ("missing head", replace(pr, head_sha=""), replace(previous, head_sha="")),
+            ("retargeted", replace(pr, base_branch="other"), previous),
+            ("missing base", replace(pr, base_branch=""), previous),
+            ("legacy result", pr, replace(previous, conflict_base_branch="")),
+        ):
+            with self.subTest(case=case):
+                fetch_source.return_value = pull_request_source(pull_request=observed)
+                result = await evaluate_pull_request(
+                    evaluation_config(),
+                    PullRequestEvaluationInput(
+                        7,
+                        stored_dashboard_result(7, facts=prior) if prior is not None else None,
+                    ),
+                    FakeClassificationOperation(),
+                )
+
+                assert isinstance(result, EvaluationSuccess)
+                self.assertEqual("unknown", result.facts.conflicts)
+                self.assertEqual("", result.facts.conflict_base_branch)
 
     @patch("pull_request_evaluation.fetch_pull_request_source")
     async def test_success_uses_the_effective_copilot_author(

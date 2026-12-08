@@ -412,23 +412,39 @@ class RenderTest(unittest.TestCase):
         self.assertEqual("Copilot&nbsp;⏳\u2060💬", cell)
 
     def test_stale_copilot_review_without_a_request_is_not_pending(self) -> None:
-        # Nothing is in flight, so the row would otherwise claim a wait that no
-        # one is serving.
         cell = reviewers_cell_text(dashboard_facts(
             reviewers=[{"login": "reviewer", "approved": True}],
             copilot_review_outstanding=True,
             copilot_review_exists=True,
-            copilot_review_requested=False,
+            copilot_review_unreported=True,
+            route_held_for_gates=True,
         ))
 
         self.assertEqual("reviewer&nbsp;✅", cell)
 
+    def test_held_pr_shows_copilot_before_github_reports_the_rereview_request(self) -> None:
+        for request_status in (
+            {"copilot_review_request_needed": True},
+            {"copilot_review_request_in_flight": True},
+        ):
+            with self.subTest(request_status=request_status):
+                cell = reviewers_cell_text(dashboard_facts(
+                    reviewers=[{"login": "reviewer", "approved": True}],
+                    copilot_review_exists=True,
+                    copilot_review_outstanding=True,
+                    copilot_review_unreported=True,
+                    route_held_for_gates=True,
+                    **request_status,
+                ))
+
+                self.assertEqual("Copilot&nbsp;⏳<br>reviewer&nbsp;✅", cell)
+
     def test_held_pr_awaiting_the_first_review_request_is_pending(self) -> None:
         cell = reviewers_cell_text(dashboard_facts(
             reviewers=[{"login": "reviewer", "approved": True}],
-            copilot_review_requested=False,
-            copilot_review_exists=False,
             copilot_review_outstanding=True,
+            copilot_review_unreported=True,
+            copilot_review_request_needed=True,
             route_held_for_gates=True,
         ))
 
@@ -437,10 +453,20 @@ class RenderTest(unittest.TestCase):
     def test_unheld_pr_awaiting_the_first_review_is_not_pending(self) -> None:
         cell = reviewers_cell_text(dashboard_facts(
             reviewers=[{"login": "reviewer", "approved": True}],
-            copilot_review_requested=False,
-            copilot_review_exists=False,
             copilot_review_outstanding=True,
-            route_held_for_gates=False,
+            copilot_review_unreported=True,
+            copilot_review_request_needed=True,
+        ))
+
+        self.assertEqual("reviewer&nbsp;✅", cell)
+
+    def test_held_pr_without_a_deliverable_first_review_request_is_not_pending(self) -> None:
+        cell = reviewers_cell_text(dashboard_facts(
+            reviewers=[{"login": "reviewer", "approved": True}],
+            copilot_review_outstanding=True,
+            copilot_review_unreported=True,
+            copilot_review_request_limit_reason="requests",
+            route_held_for_gates=True,
         ))
 
         self.assertEqual("reviewer&nbsp;✅", cell)

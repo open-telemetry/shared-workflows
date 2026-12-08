@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import Enum
 
@@ -29,6 +30,14 @@ class PreparedDashboardUpdate:
     starting_dashboard_state: DashboardState
     starting_result: StoredDashboardResult | None
     starting_is_draft: bool
+
+    @property
+    def starting_draft_conflict_clearances(self) -> Mapping[str, str]:
+        if not self.starting_is_draft:
+            return {}
+        return self.starting_dashboard_state.draft_conflict_clearances.get(
+            self.pr_number, {},
+        )
 
     def with_evaluated_result(
         self,
@@ -134,6 +143,8 @@ def accept_dashboard_update(
     slot_changed = (
         latest_result != prepared.starting_result
         or latest_is_draft != prepared.starting_is_draft
+        or dashboard_state.draft_conflict_clearances.get(pr_number, {})
+        != prepared.starting_draft_conflict_clearances
     )
     evaluated_result = update.evaluated_result
 

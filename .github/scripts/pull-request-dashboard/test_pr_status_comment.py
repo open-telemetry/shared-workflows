@@ -4,22 +4,26 @@ import tempfile
 import unittest
 from datetime import datetime, timezone
 from pathlib import Path
-from unittest.mock import Mock, patch
+from unittest.mock import Mock, call, patch
 from urllib.parse import parse_qs, urlparse
 
 import pr_status_comment
 from dashboard_contracts import (
+    DashboardCommandReply,
     DashboardRoute,
+    HandoffTarget,
+    RoutingHandoff,
     EvaluationFailure,
     StoredDashboardResult,
 )
+from dashboard_override import DashboardOverrideInput, command_reply_marker, dashboard_override_facts
 from dashboard_test_support import (
     dashboard_facts,
     dashboard_state,
     evaluation_failure,
     stored_dashboard_result,
 )
-from dashboard_status import status_reviewer_handoff_clearance
+from pull_request_source import normalize_issue_comments
 
 
 def status_result(
@@ -116,13 +120,12 @@ class RenderStatusCommentTest(unittest.TestCase):
             self.pr(),
             status_result(
                 DashboardRoute.AUTHOR,
-                dashboard_override_bound_command_id=12,
-                dashboard_override_head_sha="abcdef123456",
+                handoff=RoutingHandoff(command_id=12, head_sha="abcdef123456", released=True),
                 dashboard_top_level_feedback_cutoff="2026-08-16T08:00:00Z",
-                dashboard_override_cleared_by_feedback=True,
             ),
         )
         comment = {
+            "id": 7,
             "user": {"login": "opentelemetry-pr-dashboard[bot]"},
             "body": body,
         }
@@ -142,10 +145,10 @@ class RenderStatusCommentTest(unittest.TestCase):
             "12:2026-08-16T08:00:00Z -->",
             body,
         )
-        self.assertEqual(
-            (98, "no-status-marker"),
-            status_reviewer_handoff_clearance([
+        recovered = dashboard_override_facts(
+            DashboardOverrideInput(normalize_issue_comments([
                 {
+                    "id": 8,
                     "user": {"login": "alice"},
                     "body": (
                         f"{pr_status_comment.STATUS_MARKER}\n"
@@ -154,6 +157,7 @@ class RenderStatusCommentTest(unittest.TestCase):
                     ),
                 },
                 {
+                    "id": 9,
                     "user": {"login": "opentelemetry-pr-dashboard[bot]"},
                     "body": (
                         "<!-- pull-request-dashboard-reviewer-handoff-cleared:"
@@ -161,8 +165,12 @@ class RenderStatusCommentTest(unittest.TestCase):
                     ),
                 },
                 comment,
-            ]),
+            ])),
+            "alice",
         )
+        self.assertEqual(98, recovered.handoff.command_id)
+        self.assertEqual("no-status-marker", recovered.handoff.head_sha)
+        self.assertTrue(recovered.handoff.released)
 
     def test_optional_status_markers_have_stable_order(self) -> None:
         body = pr_status_comment.render_status_comment(
@@ -170,9 +178,7 @@ class RenderStatusCommentTest(unittest.TestCase):
             status_result(
                 DashboardRoute.AUTHOR,
                 author_nudge_episode_id="abc123",
-                dashboard_override_bound_command_id=12,
-                dashboard_override_head_sha="abcdef123456",
-                dashboard_override_cleared_by_feedback=True,
+                handoff=RoutingHandoff(command_id=12, head_sha="abcdef123456", released=True),
             ),
         )
 
@@ -198,8 +204,9 @@ class RenderStatusCommentTest(unittest.TestCase):
         )
 
     def test_clearance_recovery_prefers_the_latest_marker_for_a_command(self) -> None:
-        def status_comment(head: str, updated_at: str) -> dict[str, object]:
+        def status_comment(comment_id: int, head: str, updated_at: str) -> dict[str, object]:
             return {
+                "id": comment_id,
                 "user": {"login": "opentelemetry-pr-dashboard[bot]"},
                 "updated_at": updated_at,
                 "body": (
@@ -209,13 +216,16 @@ class RenderStatusCommentTest(unittest.TestCase):
                 ),
             }
 
-        self.assertEqual(
-            (12, "current-head"),
-            status_reviewer_handoff_clearance([
-                status_comment("current-head", "2026-08-25T09:00:00Z"),
-                status_comment("old-head", "2026-08-25T08:00:00Z"),
-            ]),
+        recovered = dashboard_override_facts(
+            DashboardOverrideInput(normalize_issue_comments([
+                status_comment(13, "current-head", "2026-08-25T09:00:00Z"),
+                status_comment(14, "old-head", "2026-08-25T08:00:00Z"),
+            ])),
+            "alice",
         )
+        self.assertEqual(12, recovered.handoff.command_id)
+        self.assertEqual("current-head", recovered.handoff.head_sha)
+        self.assertTrue(recovered.handoff.released)
 
     def test_recovers_episode_from_normalized_dashboard_bot_comment(self) -> None:
         marker = pr_status_comment.author_nudge_episode_marker("abc123")
@@ -251,7 +261,7 @@ class RenderStatusCommentTest(unittest.TestCase):
             datetime(2026, 7, 18, 12, 35, 1, tzinfo=timezone.utc),
         ],
     )
-    def test_status_last_refreshed_changes_for_identical_status(self, _utc_now: Mock) -> None:
+    def test_render_uses_current_refresh_time(self, _utc_now: Mock) -> None:
         first_body = pr_status_comment.render_status_comment(
             self.pr(),
             status_result(),
@@ -416,7 +426,7 @@ class RenderStatusCommentTest(unittest.TestCase):
 
         self.assertIn(
             "Wait for the required status checks to report; this pull request "
-            "moves to reviewers once the results are clean.",
+            "moves to reviewers once the results pass.",
             body,
         )
         self.assertIn(
@@ -772,7 +782,7 @@ class RenderStatusCommentTest(unittest.TestCase):
         self.assertIn("- **Top-level threads:** [20]", body)
         self.assertIn(
             "- _Showing 20 of 22 feedback links; "
-            "resolve the remaining items from the pull request's conversation._",
+            "find the rest in the pull request's conversation._",
             body,
         )
         self.assertNotIn(top_level_feedback_urls[-1], body)
@@ -797,7 +807,7 @@ class RenderStatusCommentTest(unittest.TestCase):
         self.assertNotIn("Top-level threads", body)
         self.assertIn(
             "- _Showing 20 of 21 feedback links; "
-            "resolve the remaining items from the pull request's conversation._",
+            "find the rest in the pull request's conversation._",
             body,
         )
 
@@ -849,8 +859,8 @@ class RenderStatusCommentTest(unittest.TestCase):
         expected_summaries = {
             "approver": ("Waiting on reviewers", "Review the latest changes."),
             "maintainer": ("Waiting on maintainers", "Merge when ready."),
-            "transient-failure": ("Waiting on the pull request dashboard maintainers", "Determine the next action."),
-            "unknown": ("Waiting on the pull request dashboard maintainers", "Determine the next action."),
+            "transient-failure": ("Waiting on the pull request dashboard maintainers", "The dashboard couldn't evaluate this pull request. If this persists, report it below."),
+            "unknown": ("Waiting on the pull request dashboard maintainers", "The dashboard couldn't evaluate this pull request. If this persists, report it below."),
         }
 
         for route, (headline, next_step) in expected_summaries.items():
@@ -867,6 +877,8 @@ class RenderStatusCommentTest(unittest.TestCase):
 
 
 class UpsertStatusCommentTest(unittest.TestCase):
+    pr = {"state": "open", "html_url": "https://github.com/open-telemetry/example/pull/1"}
+
     def setUp(self) -> None:
         self.commands: list[list[str]] = []
         self.run_gh_patch = patch.object(
@@ -881,19 +893,66 @@ class UpsertStatusCommentTest(unittest.TestCase):
 
     @patch.object(pr_status_comment, "managed_status_comments", return_value=[])
     def test_creates_first_status_comment(self, _comments: object) -> None:
-        pr_status_comment.upsert_status_comment("open-telemetry/example", 1, "body")
+        pr_status_comment.upsert_status_comment("open-telemetry/example", 1, self.pr, None)
 
         self.assertEqual("POST", self.commands[0][3])
 
-    @patch.object(
-        pr_status_comment,
-        "managed_status_comments",
-        return_value=[{"id": 7, "body": "body"}],
-    )
-    def test_does_not_update_unchanged_comment(self, _comments: object) -> None:
-        pr_status_comment.upsert_status_comment("open-telemetry/example", 1, "body")
+    def test_does_not_update_unchanged_comment(self) -> None:
+        result = status_result(DashboardRoute.AUTHOR, author_nudge_episode_id="episode")
+        existing_body = pr_status_comment.render_status_comment(
+            self.pr, result, refreshed_at="2026-07-18 12:34 UTC"
+        )
+        with patch.object(
+            pr_status_comment, "managed_status_comments",
+            return_value=[{"id": 7, "body": existing_body}],
+        ):
+            pr_status_comment.upsert_status_comment(
+                "open-telemetry/example", 1, self.pr, result
+            )
 
         self.assertEqual([], self.commands)
+
+    @patch.object(
+        pr_status_comment, "utc_now",
+        return_value=datetime(2026, 11, 25, 21, 46, tzinfo=timezone.utc),
+    )
+    def test_publishes_meaningful_changes_with_current_bookkeeping(
+        self, _now: Mock
+    ) -> None:
+        result = status_result(
+            DashboardRoute.AUTHOR,
+            author_nudge_episode_id="current-episode",
+            author_action_review_thread_urls=(f"{self.pr['html_url']}#discussion_r1",),
+        )
+        old_body = pr_status_comment.render_status_comment(
+            self.pr, result, revision="22", refreshed_at="2026-11-24 23:27 UTC"
+        )
+        for old_text, changed_text in (
+            ("Respond to", "Address"),
+            ("Waiting on the author", "Waiting on reviewers"),
+            ("/dashboard route:reviewers", "/dashboard route:approver"),
+            ("#discussion_r1", "#discussion_r2"),
+            ("current-episode", "previous-episode"),
+            ("incorrect-pr-dashboard-result.md", "old-report-template.md"),
+            ("What+looks+incorrect", "Describe+the+problem"),
+        ):
+            with self.subTest(old_text=old_text):
+                existing_body = old_body.replace(old_text, changed_text)
+                self.assertNotEqual(old_body, existing_body)
+                self.commands.clear()
+                with patch.object(
+                    pr_status_comment, "managed_status_comments",
+                    return_value=[{"id": 7, "body": existing_body}],
+                ):
+                    pr_status_comment.upsert_status_comment(
+                        "open-telemetry/example", 1, self.pr, result
+                    )
+
+                self.assertEqual(["PATCH"], [command[3] for command in self.commands])
+                self.assertEqual(
+                    f"body={pr_status_comment.render_status_comment(self.pr, result)}",
+                    self.commands[0][-1],
+                )
 
     @patch.object(
         pr_status_comment,
@@ -927,7 +986,8 @@ class UpsertStatusCommentTest(unittest.TestCase):
         pr_status_comment.upsert_status_comment(
             "open-telemetry/example",
             1,
-            "body",
+            self.pr,
+            None,
             preserve_clearance=True,
         )
 
@@ -948,12 +1008,66 @@ class UpsertStatusCommentTest(unittest.TestCase):
             self.commands[0][-1],
         )
 
+    def test_copies_author_release_to_surviving_status_comment(self) -> None:
+        status = pr_status_comment.STATUS_MARKER
+        app = {"slug": pr_status_comment.DASHBOARD_APP_SLUG}
+        release = (
+            "<!-- pull-request-dashboard-override-ack:"
+            "author-released:12:bound-head:2026-08-16T09:00:00Z -->"
+        )
+        cutoff = (
+            "<!-- pull-request-dashboard-top-level-feedback-cutoff:"
+            "12:2026-08-16T08:00:00Z -->"
+        )
+        primary = {"id": 7, "performed_via_github_app": app, "body": f"{status}\nOld status"}
+        duplicate = {
+            "id": 8,
+            "performed_via_github_app": app,
+            "body": f"{status}\n{release}\n{cutoff}",
+        }
+        with patch.object(
+            pr_status_comment, "managed_status_comments", return_value=[primary, duplicate]
+        ):
+            pr_status_comment.upsert_status_comment(
+                "open-telemetry/example", 1, self.pr, status_result(), preserve_clearance=True
+            )
+
+        self.assertEqual(
+            [
+                ["PATCH", "repos/open-telemetry/example/issues/comments/7"],
+                ["DELETE", "repos/open-telemetry/example/issues/comments/8"],
+            ],
+            [command[3:5] for command in self.commands],
+        )
+        patched_body = self.commands[0][-1].removeprefix("body=")
+        self.assertIn(release, patched_body)
+        self.assertIn(cutoff, patched_body)
+        comments = normalize_issue_comments([
+            {
+                "id": 6,
+                "performed_via_github_app": app,
+                "body": (
+                    "<!-- pull-request-dashboard-override-ack:"
+                    "author:12:bound-head:2026-08-16T09:00:00Z -->"
+                ),
+            },
+            {**primary, "body": patched_body},
+        ])
+        restored = dashboard_override_facts(
+            DashboardOverrideInput(comments), "alice", head_sha="bound-head"
+        )
+        self.assertEqual(12, restored.handoff.command_id)
+        self.assertEqual("bound-head", restored.handoff.head_sha)
+        self.assertIs(HandoffTarget.AUTHOR, restored.handoff.target)
+        self.assertTrue(restored.handoff.released)
+        self.assertEqual("2026-08-16T08:00:00Z", restored.top_level_feedback_cutoff)
+
     @patch.object(pr_status_comment, "managed_status_comments", return_value=[])
     def test_does_not_create_comment_when_creation_is_disabled(
         self, _comments: object
     ) -> None:
         pr_status_comment.upsert_status_comment(
-            "open-telemetry/example", 1, "body", create=False
+            "open-telemetry/example", 1, self.pr, None, create=False
         )
 
         self.assertEqual([], self.commands)
@@ -965,7 +1079,8 @@ class UpsertStatusCommentTest(unittest.TestCase):
         pr_status_comment.upsert_status_comment(
             "open-telemetry/example",
             1,
-            "body",
+            self.pr,
+            None,
             create=False,
             locked=True,
         )
@@ -981,7 +1096,7 @@ class UpsertStatusCommentTest(unittest.TestCase):
         self, _comments: object
     ) -> None:
         pr_status_comment.upsert_status_comment(
-            "open-telemetry/example", 1, "body", create=False
+            "open-telemetry/example", 1, self.pr, None, create=False
         )
 
         self.assertEqual(["PATCH"], [command[3] for command in self.commands])
@@ -1007,16 +1122,11 @@ class UpsertStatusCommentTest(unittest.TestCase):
     def test_status_update_preserves_handoff_clearance(
         self, _comments: object
     ) -> None:
-        body = (
-            f"{pr_status_comment.STATUS_MARKER}\n"
-            "<!-- pull-request-dashboard-status-revision:4 -->\n"
-            "## Pull request dashboard status"
-        )
-
         pr_status_comment.upsert_status_comment(
             "open-telemetry/example",
             1,
-            body,
+            self.pr,
+            None,
             create=False,
             preserve_clearance=True,
         )
@@ -1024,13 +1134,13 @@ class UpsertStatusCommentTest(unittest.TestCase):
         self.assertIn(
             "body="
             f"{pr_status_comment.STATUS_MARKER}\n"
-            "<!-- pull-request-dashboard-status-revision:4 -->\n"
+            f"<!-- pull-request-dashboard-status-revision:{pr_status_comment.STATUS_COMMENT_REVISION} -->\n"
             "<!-- pull-request-dashboard-override-ack:"
             "12:bound-head:2026-08-16T08:00:00Z -->\n"
             "<!-- pull-request-dashboard-reviewer-handoff-cleared:"
             "12:bound-head -->\n"
             "## Pull request dashboard status",
-            self.commands[0],
+            self.commands[0][-1],
         )
 
     @patch.object(
@@ -1055,25 +1165,23 @@ class UpsertStatusCommentTest(unittest.TestCase):
         # A status comment written before the dashboard recorded the
         # acknowledgement carries no cutoff to recover, so preserving the
         # acknowledgement must not duplicate the rendered one.
-        body = (
-            f"{pr_status_comment.STATUS_MARKER}\n"
-            "<!-- pull-request-dashboard-status-revision:4 -->\n"
-            "<!-- pull-request-dashboard-override-ack:"
-            "12:bound-head:2026-08-16T08:00:00Z -->\n"
-            "<!-- pull-request-dashboard-reviewer-handoff-cleared:"
-            "12:bound-head -->\n"
-            "## Pull request dashboard status"
+        result = status_result(
+            handoff=RoutingHandoff(
+                command_id=12, head_sha="bound-head",
+                since="2026-08-16T08:00:00Z", released=True,
+            ),
         )
 
         pr_status_comment.upsert_status_comment(
             "open-telemetry/example",
             1,
-            body,
+            self.pr,
+            result,
             create=False,
             preserve_clearance=True,
         )
 
-        patched_body = self.commands[0][-1]
+        patched_body = self.commands[0][-1].split("\n\n<details>", maxsplit=1)[0]
         self.assertEqual(
             1,
             patched_body.count("<!-- pull-request-dashboard-override-ack:"),
@@ -1097,7 +1205,8 @@ class UpsertStatusCommentTest(unittest.TestCase):
             pr_status_comment.upsert_status_comment(
                 "open-telemetry/example",
                 1,
-                "body",
+                self.pr,
+                None,
                 create=False,
                 locked=True,
             )
@@ -1236,6 +1345,103 @@ class ManagedStatusCommentsTest(unittest.TestCase):
 
 
 class RolloutStateTest(unittest.TestCase):
+    def test_continuation_defers_a_pr_until_the_dashboard_acknowledges_its_command(self) -> None:
+        repo = "open-telemetry/example"
+        result = stored_dashboard_result(
+            pr_number=1,
+            facts=dashboard_facts(dashboard_command_replies=(
+                DashboardCommandReply(comment_id=7, kind="routed", route=DashboardRoute.APPROVER),
+            )),
+        )
+        reply = {"id": 8, "body": command_reply_marker(7)}
+        rollout = {
+            "target_revision": pr_status_comment.STATUS_COMMENT_REVISION,
+            "pending_pr_numbers": [1],
+        }
+        with (
+            patch.object(pr_status_comment, "load_dashboard_state_cache", return_value=dashboard_state(result)),
+            patch.object(pr_status_comment, "load_status_comment_rollout_state", return_value=rollout),
+            patch.object(pr_status_comment, "save_status_comment_rollout_state") as save,
+            patch.object(pr_status_comment, "run_gh") as write,
+            patch.object(pr_status_comment, "gh_api", side_effect=[
+                {"state": "open"}, [reply],
+                {"state": "open"}, [{**reply, "performed_via_github_app": {"slug": "opentelemetry-pr-dashboard"}}],
+            ]),
+        ):
+            errors = pr_status_comment.update_status_comments_from_state(
+                repo, {1}, defer_unacknowledged_commands=True,
+            )
+            self.assertEqual([], errors)
+            self.assertEqual([1], save.call_args.args[0]["pending_pr_numbers"])
+            write.assert_not_called()
+
+            errors = pr_status_comment.update_status_comments_from_state(
+                repo, {1}, defer_unacknowledged_commands=True,
+            )
+            self.assertEqual([], errors)
+            self.assertEqual([], save.call_args.args[0]["pending_pr_numbers"])
+            write.assert_called_once()
+
+    def test_bookkeeping_only_rollout_completes_without_editing_comments(self) -> None:
+        repo = "open-telemetry/example"
+        pulls = {
+            n: {"state": "open", "html_url": f"https://github.com/{repo}/pull/{n}"}
+            for n in (1, 2)
+        }
+        results = {
+            1: stored_dashboard_result(pr_number=1, route=DashboardRoute.APPROVER),
+            2: stored_dashboard_result(
+                pr_number=2,
+                route=DashboardRoute.AUTHOR,
+                facts=dashboard_facts(author_action_review_thread_urls=tuple(
+                    f"{pulls[2]['html_url']}?{'a' * 200}#discussion_r{n}"
+                    for n in range(20)
+                )),
+            ),
+        }
+        existing_comments = {
+            n: [{
+                "id": n,
+                "body": pr_status_comment.render_status_comment(
+                    pulls[n], results[n], revision="9", refreshed_at="2026-07-18 12:34 UTC"
+                ),
+            }]
+            for n in pulls
+        }
+        self.assertIn("Status+comment+truncated", existing_comments[2][0]["body"])
+        intents = {"1": "intent-1", "2": "intent-2"}
+        rollout = {
+            "target_revision": 9,
+            "completed_revision": 9,
+            "pending_pr_numbers": [],
+            "_accepted_intent_revisions": intents,
+        }
+        with (
+            patch.object(pr_status_comment, "run_gh") as run_gh,
+            patch.object(
+                pr_status_comment, "gh_api",
+                side_effect=lambda path: pulls[int(path.rsplit("/", 1)[1])],
+            ),
+            patch.object(
+                pr_status_comment, "managed_status_comments",
+                side_effect=lambda _repo, number: existing_comments[number],
+            ),
+            patch.object(pr_status_comment, "load_status_comment_rollout_state", return_value=rollout),
+            patch.object(
+                pr_status_comment, "load_dashboard_state_cache",
+                return_value=dashboard_state(*results.values()),
+            ),
+            patch.object(pr_status_comment, "save_status_comment_rollout_state") as save_rollout,
+        ):
+            errors = pr_status_comment.update_status_comments_from_state(repo, set(pulls))
+
+        self.assertEqual([], errors)
+        run_gh.assert_not_called()
+        saved = save_rollout.call_args.args[0]
+        self.assertEqual([], saved["pending_pr_numbers"])
+        self.assertEqual(pr_status_comment.STATUS_COMMENT_REVISION, saved["completed_revision"])
+        self.assertEqual(intents, saved["delivered_intent_revisions"])
+
     @patch.object(pr_status_comment, "STATUS_COMMENT_ROLLOUT_BATCH_SIZE", 2)
     @patch.object(pr_status_comment, "save_status_comment_rollout_state")
     @patch.object(pr_status_comment, "publish_pr_status")
@@ -1633,10 +1839,13 @@ class RolloutStateTest(unittest.TestCase):
         save_rollout: Mock,
     ) -> None:
         open_pr_numbers = set(range(1, 56))
+        order = Mock()
+        order.attach_mock(save_rollout, "save")
 
         status = pr_status_comment.update_status_comments_from_state(
             "open-telemetry/example",
             open_pr_numbers,
+            on_progress=order.resume,
         )
 
         self.assertEqual([], status)
@@ -1647,6 +1856,29 @@ class RolloutStateTest(unittest.TestCase):
         saved_state = save_rollout.call_args.args[0]
         self.assertEqual([51, 52, 53, 54, 55], saved_state["pending_pr_numbers"])
         self.assertEqual(0, saved_state["completed_revision"])
+        self.assertEqual([call.save(saved_state), call.resume()], order.mock_calls)
+
+    def test_rollout_does_not_continue_if_all_comments_are_deferred(self) -> None:
+        progress = Mock()
+        with (
+            patch.object(pr_status_comment, "load_dashboard_state_cache", return_value=dashboard_state()),
+            patch.object(pr_status_comment, "load_status_comment_rollout_state", return_value={
+                "target_revision": pr_status_comment.STATUS_COMMENT_REVISION,
+                "pending_pr_numbers": [1, 2],
+            }),
+            patch.object(pr_status_comment, "save_status_comment_rollout_state") as save,
+            patch.object(
+                pr_status_comment, "publish_pr_status",
+                side_effect=pr_status_comment.StatusCommentDeferred("PR is locked"),
+            ),
+        ):
+            errors = pr_status_comment.update_status_comments_from_state(
+                "open-telemetry/example", {1, 2}, on_progress=progress,
+            )
+
+        self.assertEqual([], errors)
+        self.assertEqual([1, 2], save.call_args.args[0]["pending_pr_numbers"])
+        progress.assert_not_called()
 
     @patch.object(pr_status_comment, "save_status_comment_rollout_state")
     @patch.object(pr_status_comment, "publish_pr_status")

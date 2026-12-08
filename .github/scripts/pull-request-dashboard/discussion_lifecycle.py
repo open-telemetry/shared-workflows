@@ -1,7 +1,8 @@
 from __future__ import annotations
 
+import hashlib
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from enum import Enum
 from typing import Any, TypedDict
@@ -17,6 +18,7 @@ from classification_policy import (
     is_automation_command_comment,
     is_conflict_resolution_comment,
 )
+from dashboard_contracts import CONFLICT_CLEARED_REVISION
 from pull_request_activity import (
     is_substantive_activity,
     reviewer_actor_login,
@@ -50,6 +52,7 @@ class PreparedDiscussions:
     review_threads: tuple[dict[str, Any], ...]
     top_level_items: tuple[dict[str, Any], ...]
     top_level_author_comment_items: tuple[dict[str, Any], ...]
+    conflict_clearances: dict[str, dict[str, str]] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -60,6 +63,7 @@ class DiscussionLifecycleOutcome:
     top_level_history: dict[str, dict[str, Any]]
     failed_classifications: tuple[ClassificationFailure, ...]
     mode: LifecycleMode
+    latest_completed_author_reply_at: datetime | None = None
 
     def dashboard_fields(self) -> dict[str, Any]:
         fields = {
@@ -118,7 +122,7 @@ def _discussion_comment(
         "timestamp": timestamp,
         "actor": actor,
         "actor_role": role_for(actor, author, reviewers),
-        "body": truncate(body),
+        "body": body,
         "positive_reactors": sorted(positive_reactors or set()),
     }
     if activity_timestamp and activity_timestamp != timestamp:
@@ -175,11 +179,16 @@ def _positive_reaction_logins(
     return logins
 
 
-def _group_review_threads(source: DiscussionInput) -> list[dict[str, Any]]:
+def _group_review_threads(
+    source: DiscussionInput,
+    *,
+    author_handoff_cutoff: datetime | None = None,
+) -> list[dict[str, Any]]:
     discussions: list[dict[str, Any]] = []
     reviewers = set(source.reviewers)
-    for discussion in source.review_threads:
-        if discussion.is_resolved or discussion.is_outdated:
+    resolved_only = author_handoff_cutoff is not None
+    for index, discussion in enumerate(source.review_threads, start=1):
+        if discussion.is_outdated or discussion.is_resolved != resolved_only:
             continue
         raw_comments = discussion.comments
         ordered = sorted(raw_comments, key=lambda comment: comment.created_at)
@@ -201,18 +210,26 @@ def _group_review_threads(source: DiscussionInput) -> list[dict[str, Any]]:
             comment["actor_role"] == "author" for comment in comments
         ):
             continue
+        if author_handoff_cutoff is not None and not any(
+            comment["actor_role"] == "author"
+            and (
+                parse_ts(comment.get("activity_timestamp") or comment["timestamp"])
+                or _MIN_TIMESTAMP
+            ) > author_handoff_cutoff
+            for comment in comments
+        ):
+            continue
         latest_activity_comment = _latest_activity_comment(comments)
         discussions.append(
             _add_discussion_facts(
                 {
                     "discussion_id": (
-                        discussion.node_id
-                        or f"review-discussion-{len(discussions) + 1}"
+                        discussion.node_id or f"review-discussion-{index}"
                     ),
                     "discussion_kind": "review-comment-thread",
                     "path": discussion.path or None,
                     "line": discussion.line,
-                    "resolved": False,
+                    "resolved": discussion.is_resolved,
                     "discussion_url": (
                         root_comment.url if root_comment is not None else ""
                     ),
@@ -263,11 +280,6 @@ def _derive_top_level_items(source: DiscussionInput) -> list[dict[str, Any]]:
             and comment["actor_role"] in ("approver", "outsider")
             and comment["body"]
             and not is_automation_command_comment(comment["body"])
-            and not (
-                state != "CHANGES_REQUESTED"
-                and source.conflicts == "no"
-                and is_conflict_resolution_comment(comment["body"])
-            )
         ):
             items.append(
                 _add_discussion_facts(
@@ -392,15 +404,45 @@ def _top_level_items_after_cutoff(
     ]
 
 
+def _partition_conflict_feedback(
+    items: list[dict[str, Any]],
+    conflicts: str,
+    previous_history: Mapping[str, Any],
+) -> tuple[list[dict[str, Any]], dict[str, dict[str, str]]]:
+    active = []
+    clearances = {}
+    for item in items:
+        body = item["comments"][0]["body"]
+        if (
+            item["review_state"] != "CHANGES_REQUESTED"
+            and is_conflict_resolution_comment(body)
+        ):
+            discussion_id = item["discussion_id"]
+            revision = hashlib.sha256(
+                f"{_top_level_feedback_timestamp(item)}\n{body}".encode("utf-8")
+            ).hexdigest()
+            entry = previous_history.get(discussion_id) or {}
+            if conflicts == "no" or entry.get(CONFLICT_CLEARED_REVISION) == revision:
+                clearances[discussion_id] = {CONFLICT_CLEARED_REVISION: revision}
+                continue
+        active.append(item)
+    return active, clearances
+
+
 def prepare_discussions(
     source: DiscussionInput,
     *,
     top_level_feedback_cutoff: str = "",
+    previous_history: Mapping[str, Any] | None = None,
 ) -> PreparedDiscussions:
     review_threads = _group_review_threads(source)
-    top_level_items = _top_level_items_after_cutoff(
-        _derive_top_level_items(source),
-        top_level_feedback_cutoff,
+    top_level_items, conflict_clearances = _partition_conflict_feedback(
+        _top_level_items_after_cutoff(
+            _derive_top_level_items(source),
+            top_level_feedback_cutoff,
+        ),
+        source.conflicts,
+        previous_history or {},
     )
     top_level_author_comment_items = _derive_top_level_author_comment_items(
         source,
@@ -410,7 +452,14 @@ def prepare_discussions(
         tuple(review_threads),
         tuple(top_level_items),
         tuple(top_level_author_comment_items),
+        conflict_clearances,
     )
+
+
+def prepare_author_handoff_reply_threads(
+    source: DiscussionInput, since: datetime
+) -> tuple[dict[str, Any], ...]:
+    return tuple(_group_review_threads(source, author_handoff_cutoff=since))
 
 
 def _filter_handoff_feedback(
@@ -485,10 +534,17 @@ def prepare_reviewer_handoff_feedback(
     source: DiscussionInput,
     override_since: str,
     pr_author: str,
+    *,
+    previous_history: Mapping[str, Any] | None = None,
 ) -> PreparedDiscussions:
+    top_level_items, _ = _partition_conflict_feedback(
+        _derive_top_level_items(source),
+        source.conflicts,
+        previous_history or {},
+    )
     prepared = PreparedDiscussions(
         tuple(_group_review_threads(source)),
-        tuple(_derive_top_level_items(source)),
+        tuple(top_level_items),
         (),
     )
     return reviewer_handoff_feedback(prepared, override_since, pr_author)
@@ -577,34 +633,30 @@ def _author_comment_outcomes(
 
 
 def _author_reply_is_superseded(
-    outcomes: list[AuthorCommentOutcome],
+    latest_handoff: AuthorCommentOutcome | None,
     source_id: int | None,
     timestamp: str,
-    feedback_id: str,
 ) -> bool:
-    return any(
-        outcome["feedback_id"] == feedback_id
-        and outcome["action"] == "author"
+    return (
+        latest_handoff is not None
         and (
-            outcome["timestamp"] > timestamp
+            latest_handoff["timestamp"] > timestamp
             or (
-                outcome["timestamp"] == timestamp
+                latest_handoff["timestamp"] == timestamp
                 and (
                     source_id is None
-                    or outcome["source_id"] >= source_id
+                    or latest_handoff["source_id"] >= source_id
                 )
             )
         )
-        for outcome in outcomes
     )
 
 
 def _should_restore_author_reply(
-    outcomes: list[AuthorCommentOutcome],
+    latest_handoff: AuthorCommentOutcome | None,
     source_state: AuthorCommentSourceState | None,
     source_id: int | None,
     timestamp: str,
-    feedback_id: str,
 ) -> bool:
     if source_state is not None and source_id is not None:
         if (
@@ -613,32 +665,10 @@ def _should_restore_author_reply(
         ):
             return False
     return not _author_reply_is_superseded(
-        outcomes,
+        latest_handoff,
         source_id,
         timestamp,
-        feedback_id,
     )
-
-
-def _completed_author_reply_after(
-    feedback_id: str,
-    root_timestamp: str,
-    outcomes: list[AuthorCommentOutcome],
-) -> tuple[str, int | None] | None:
-    for outcome in outcomes:
-        if (
-            outcome["timestamp"] > root_timestamp
-            and outcome["action"] == "none"
-            and outcome["feedback_id"] == feedback_id
-            and not _author_reply_is_superseded(
-                outcomes,
-                outcome["source_id"],
-                outcome["timestamp"],
-                feedback_id,
-            )
-        ):
-            return outcome["timestamp"], outcome["source_id"]
-    return None
 
 
 def _latest_author_comment_handoff(
@@ -669,8 +699,16 @@ def _collect_author_evidence(
     previous_entry: dict[str, Any],
     author_comment_outcomes: list[AuthorCommentOutcome],
     author_comment_source_state: AuthorCommentSourceState | None,
-) -> tuple[dict[str, str], int | None]:
+) -> tuple[dict[str, str], int | None, datetime | None]:
+    feedback_id = discussion["discussion_id"]
     feedback_timestamp = _top_level_feedback_timestamp(discussion)
+    latest_handoff = next(
+        (
+            outcome for outcome in reversed(author_comment_outcomes)
+            if outcome["feedback_id"] == feedback_id and outcome["action"] == "author"
+        ),
+        None,
+    )
     evidence: dict[str, str] = {}
     reply_source_id: int | None = None
     previous_reply = (previous_entry.get("evidence") or {}).get("reply") or ""
@@ -678,25 +716,29 @@ def _collect_author_evidence(
     if (
         previous_reply > feedback_timestamp
         and _should_restore_author_reply(
-            author_comment_outcomes,
+            latest_handoff,
             author_comment_source_state,
             previous_reply_source_id
             if isinstance(previous_reply_source_id, int)
             else None,
             previous_reply,
-            discussion["discussion_id"],
         )
     ):
         evidence["reply"] = previous_reply
         reply_source_id = previous_reply_source_id
 
-    completed_reply = _completed_author_reply_after(
-        discussion["discussion_id"],
-        feedback_timestamp,
-        author_comment_outcomes,
-    )
-    if completed_reply:
-        timestamp, source_id = completed_reply
+    # History keeps the earliest reply. The handoff uses the latest reply
+    # confirmed by this refresh, which can differ from restored history.
+    latest_reply_at = None
+    for outcome in author_comment_outcomes:
+        if outcome["feedback_id"] != feedback_id or outcome["action"] != "none":
+            continue
+        timestamp = outcome["timestamp"]
+        source_id = outcome["source_id"]
+        if timestamp <= feedback_timestamp or _author_reply_is_superseded(
+            latest_handoff, source_id, timestamp
+        ):
+            continue
         if (
             not evidence.get("reply")
             or timestamp < evidence["reply"]
@@ -704,7 +746,12 @@ def _collect_author_evidence(
         ):
             evidence["reply"] = timestamp
             reply_source_id = source_id
-    return evidence, reply_source_id
+        reply_at = parse_ts(timestamp)
+        if reply_at is not None and (
+            latest_reply_at is None or reply_at > latest_reply_at
+        ):
+            latest_reply_at = reply_at
+    return evidence, reply_source_id, latest_reply_at
 
 
 def _pending_action_for(action: str) -> str:
@@ -730,9 +777,9 @@ def _review_thread_pending_actions(
         discussion = by_id.get(discussion_id)
         action = decision.action
         comments = (discussion or {}).get("comments") or []
-        if action is not DiscussionAction.NONE and comments:
+        if action in (DiscussionAction.AUTHOR, DiscussionAction.REVIEWER) and comments:
             entry = {
-                "action": _pending_action_for(action.value),
+                "action": action.value,
                 "since": (
                     classification.since
                     or comments[-1].get("timestamp")
@@ -755,10 +802,11 @@ def _advance_top_level_actions(
     previous_history: dict[str, dict[str, Any]],
     author_comment_outcomes: list[AuthorCommentOutcome],
     author_comment_source_state: AuthorCommentSourceState | None,
-) -> tuple[dict[str, dict[str, Any]], dict[str, dict[str, Any]]]:
+) -> tuple[dict[str, dict[str, Any]], dict[str, dict[str, Any]], datetime | None]:
     by_id = _discussions_by_id(top_level_items)
     pending_actions: dict[str, dict[str, Any]] = {}
     top_level_history: dict[str, dict[str, Any]] = {}
+    latest_reply_at = None
     for classification in classifications:
         discussion = by_id.get(classification.identity.discussion_id)
         decision = classification.decision
@@ -780,12 +828,16 @@ def _advance_top_level_actions(
         ):
             continue
         previous_entry = previous_history.get(discussion["discussion_id"]) or {}
-        evidence, reply_source_id = _collect_author_evidence(
+        evidence, reply_source_id, reply_at = _collect_author_evidence(
             discussion,
             previous_entry,
             author_comment_outcomes,
             author_comment_source_state,
         )
+        if reply_at is not None and (
+            latest_reply_at is None or reply_at > latest_reply_at
+        ):
+            latest_reply_at = reply_at
         if evidence:
             top_level_history[discussion["discussion_id"]] = {"evidence": evidence}
             if reply_source_id is not None:
@@ -809,13 +861,30 @@ def _advance_top_level_actions(
             "action": _pending_action_for(action.value),
             "since": root_timestamp,
         }
-    return pending_actions, top_level_history
+    return pending_actions, top_level_history, latest_reply_at
+
+
+def latest_completed_inline_reply_at(
+    classifications: tuple[ClassificationResult, ...],
+) -> datetime | None:
+    return max(
+        (
+            reply_at
+            for classification in classifications
+            if not classification.failed
+            and not classification.deferred
+            and isinstance(classification.decision, ActionDecision)
+            and classification.decision.action is DiscussionAction.REVIEWER
+            and (reply_at := parse_ts(classification.since)) is not None
+        ),
+        default=None,
+    )
 
 
 def resolve_discussions(
     prepared: PreparedDiscussions,
     classifications: DiscussionClassifications | None,
-    previous_history: dict[str, dict[str, Any]] | None = None,
+    previous_history: Mapping[str, Any] | None = None,
     *,
     mode: LifecycleMode = LifecycleMode.CLASSIFY,
 ) -> DiscussionLifecycleOutcome:
@@ -827,7 +896,7 @@ def resolve_discussions(
             prepared,
             DiscussionClassifications.empty(),
             {},
-            history,
+            history | prepared.conflict_clearances,
             (),
             mode,
         )
@@ -865,18 +934,31 @@ def resolve_discussions(
         prepared.review_threads,
         classifications.review_threads,
     )
-    top_level_pending_actions, top_level_history = _advance_top_level_actions(
+    (
+        top_level_pending_actions,
+        top_level_history,
+        top_level_reply_at,
+    ) = _advance_top_level_actions(
         prepared.top_level_items,
         classifications.top_level_items,
         history,
         author_comment_outcomes,
         author_comment_source_state,
     )
+    inline_reply_at = latest_completed_inline_reply_at(classifications.review_threads)
+    latest_completed_author_reply_at = max(
+        (
+            reply_at for reply_at in (inline_reply_at, top_level_reply_at)
+            if reply_at is not None
+        ),
+        default=None,
+    )
     return DiscussionLifecycleOutcome(
         prepared,
         classifications,
         review_thread_pending_actions | top_level_pending_actions,
-        top_level_history,
+        top_level_history | prepared.conflict_clearances,
         (),
         mode,
+        latest_completed_author_reply_at=latest_completed_author_reply_at,
     )
