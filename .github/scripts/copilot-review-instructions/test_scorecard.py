@@ -1,3 +1,4 @@
+import asyncio
 import json
 import os
 import re
@@ -1080,7 +1081,7 @@ class AssessmentTests(unittest.TestCase):
         for call, session, prompt in zip(client.create_session.await_args_list, sessions, (CLASSIFY, JUDGE), strict=True):
             self.assertEqual(call.kwargs, {"model": "model", "reasoning_effort": "medium", "available_tools": [],
                                            "system_message": {"mode": "replace", "content": prompt.strip()}})
-            session.send_and_wait.assert_awaited_once()
+            session.send_and_wait.assert_awaited_once_with("Evidence JSON:\n{}", timeout=180)
             session.disconnect.assert_awaited_once()
         client.stop.assert_awaited_once()
 
@@ -1116,6 +1117,29 @@ class AssessmentTests(unittest.TestCase):
             with self.assertRaises(BudgetExhausted):
                 model.ask(JUDGE, {})
         client.create_session.assert_awaited_once()
+
+    def test_sdk_can_wait_without_a_request_deadline_and_still_bounds_cleanup(self):
+        session = AsyncMock()
+        session.send_and_wait.side_effect = [
+            SimpleNamespace(data=SimpleNamespace(content='{"ok":true}')), TimeoutError("transport timed out"),
+        ]
+        client = Mock(create_session=AsyncMock(return_value=session), stop=AsyncMock())
+        sdk = SimpleNamespace(CopilotClient=Mock(return_value=client), JsonRpcError=RuntimeError)
+        with (patch.dict("sys.modules", {"copilot": sdk}),
+              patch.dict(os.environ, {"COPILOT_GITHUB_TOKEN": "test"}),
+              patch("copilot_model.asyncio.timeout", wraps=asyncio.timeout) as app_timeout,
+              patch("copilot_model.asyncio.wait_for", wraps=asyncio.wait_for) as cleanup,
+              closing(Copilot("model", limit_request_time=False)) as model):
+            self.assertEqual(model.ask(CLASSIFY, {}), {"ok": True})
+            with self.assertRaisesRegex(AssessmentError, "Copilot SDK request failed: transport timed out"):
+                model.ask(JUDGE, {})
+        self.assertEqual([call.args for call in app_timeout.call_args_list], [(None,), (None,)])
+        self.assertEqual([call.kwargs["timeout"] for call in session.send_and_wait.await_args_list],
+                         [float("inf"), float("inf")])
+        self.assertEqual([call.args[1] for call in cleanup.await_args_list], [10, 10, 10, 10])
+        session.abort.assert_awaited_once()
+        self.assertEqual(session.disconnect.await_count, 2)
+        client.stop.assert_awaited_once()
 
     def test_sdk_request_budget_counts_invalid_json_and_stops_before_another_request(self):
         session = AsyncMock()

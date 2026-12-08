@@ -43,14 +43,16 @@ def json_response_text(text):
 
 class Copilot:
     def __init__(self, model, reasoning_effort=DEFAULT_REASONING_EFFORT, *, deadline=None, max_requests=None,
-                 trace=None):
+                 trace=None, limit_request_time=True):
         self.model = model
         self.reasoning_effort = reasoning_effort
         self.deadline = deadline
         self.max_requests = max_requests
         self.trace = trace
         self.requests = 0
-        self._request_timeout = MAX_REASONING_REQUEST_TIMEOUT if reasoning_effort == "max" else REQUEST_TIMEOUT
+        self._request_timeout = None
+        if limit_request_time:
+            self._request_timeout = MAX_REASONING_REQUEST_TIMEOUT if reasoning_effort == "max" else REQUEST_TIMEOUT
         self._runner = None
 
     def start(self):
@@ -98,7 +100,8 @@ class Copilot:
                     system_message={"mode": "replace", "content": instructions.strip()},
                     **({"session_id": session_id, "enable_session_telemetry": True} if session_id else {}),
                 )
-                response = await session.send_and_wait(prompt, timeout=timeout)
+                # The SDK adds this timeout to its clock, so an unbounded wait needs infinity, not None.
+                response = await session.send_and_wait(prompt, timeout=float("inf") if timeout is None else timeout)
         except (TimeoutError, asyncio.CancelledError):
             if session is not None:
                 await asyncio.wait_for(session.abort(), CLEANUP_TIMEOUT)
@@ -139,18 +142,21 @@ class Copilot:
         if not safe_payload(data):
             raise AssessmentError("The evidence failed the public-data check")
         self.start()
-        timeout = min(self._request_timeout, time_remaining(self.deadline))
+        remaining = time_remaining(self.deadline)
+        timeout = self._request_timeout
+        if self.deadline is not None:
+            timeout = remaining if timeout is None else min(timeout, remaining)
         self.requests += 1
         trace_request = self.trace.request(stage, self.model) if self.trace is not None else nullcontext()
         try:
             with trace_request as session_id:
                 text = self._runner.run(self._ask(instructions, evidence_prompt(data), timeout, session_id))
-        except TimeoutError as error:
-            if timeout < self._request_timeout:
-                raise DeadlineExhausted("Collection time budget exhausted") from error
-            raise AssessmentError(f"{self.model} ({self.reasoning_effort}) timed out after "
-                                  f"{self._request_timeout} seconds") from error
         except self._sdk_errors as error:
+            if isinstance(error, TimeoutError) and timeout is not None:
+                if self._request_timeout is None or timeout < self._request_timeout:
+                    raise DeadlineExhausted("Collection time budget exhausted") from error
+                raise AssessmentError(f"{self.model} ({self.reasoning_effort}) timed out after "
+                                      f"{self._request_timeout} seconds") from error
             time_remaining(self.deadline)
             raise AssessmentError(f"Copilot SDK request failed: {error}") from error
         try:
