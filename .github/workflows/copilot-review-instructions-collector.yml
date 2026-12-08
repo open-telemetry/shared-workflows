@@ -25,7 +25,6 @@ jobs:
   collect:
     if: github.repository == 'open-telemetry/shared-workflows' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 45
     permissions:
       contents: read
       copilot-requests: write

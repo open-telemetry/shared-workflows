@@ -26,6 +26,7 @@ BUNDLE_REF = "refs/heads/copilot-review-instructions-snapshot"
 STAGING_REF = "refs/copilot-review-instructions/staged-data"
 ASSESSOR = "gpt-6.2-sol"
 LIVE_DAYS = 2
+ADMISSION_SECONDS = 30 * 60
 EARLY_RETRY_SECONDS = 300
 
 
@@ -125,8 +126,12 @@ def assessment_queue(archive, model, start, today, *, settled_end=None):
     return fresh, retries, coverage
 
 
-def collect_batch(archive, args, start, today, git_root):
-    github = GitHub(max_rate_wait=0, max_requests=args.max_requests)
+def collect_batch(archive, args, start, today, git_root, *, admit_until):
+    def check_admission():
+        if monotonic() >= admit_until:
+            raise BudgetExhausted("30-minute collection admission window elapsed")
+
+    github = GitHub(max_rate_wait=0, max_requests=args.max_requests, before_request=check_admission)
     failures = 0
     rejected_prs = []
     capture_pause = None
@@ -145,6 +150,7 @@ def collect_batch(archive, args, start, today, git_root):
     def capture_for(repo, label, operation, *params, **kwargs):
         nonlocal failures
         try:
+            check_admission()
             return operation(github, repo, *params, **kwargs)
         except (BudgetExhausted, RateLimitError):
             raise
@@ -165,13 +171,13 @@ def collect_batch(archive, args, start, today, git_root):
         capture_pause = str(error)
         log(f"Capture paused: {error}")
 
-    details = assess_batch(archive, args, start, today, git_root)
+    details = assess_batch(archive, args, start, today, git_root, check_admission=check_admission)
     details["failures"] += failures
     details["public_data_rejections"].update(pr_records=len(rejected_prs), pr_paths=rejected_prs)
     return dict(details, api_requests=github.requests, capture_pause=capture_pause)
 
 
-def assess_batch(archive, args, start, end, git_root, *, deadline=None, settled_end=None):
+def assess_batch(archive, args, start, end, git_root, *, deadline=None, settled_end=None, check_admission=None):
     failures = 0
     rejected_evidence = []
     assessment_pause = None
@@ -197,6 +203,8 @@ def assess_batch(archive, args, start, end, git_root, *, deadline=None, settled_
             attempting = False
             item_deadline = deadline
             try:
+                if check_admission is not None:
+                    check_admission()
                 time_remaining(deadline)
                 bundle = archive.get_prepared(pull)
                 if (bundle is None and args.max_evidence is not None and len(prepared) >= args.max_evidence
@@ -296,6 +304,7 @@ def reassess_snapshot(args):
 
 
 def export_snapshot(args):
+    admit_until = monotonic() + ADMISSION_SECONDS
     start, _ = collection_config()
     today = datetime.now(timezone.utc).date()
     expected = remote_tip()
@@ -304,7 +313,7 @@ def export_snapshot(args):
     git_root = args.work / "git"
     with closing(Archive(args.work / "archive.sqlite3")) as archive:
         shared = open_snapshot(archive, expected, git_root, REPOS)
-        details = collect_batch(archive, args, start, today, git_root)
+        details = collect_batch(archive, args, start, today, git_root, admit_until=admit_until)
         details["repository_snapshot_rejections"] = []
 
         def reject_repository(repo, error):

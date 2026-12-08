@@ -49,7 +49,8 @@ class HostedCollectionTests(unittest.TestCase):
             github.pull_authors.side_effect = lambda _, pending: [
                 (n, {"login": "person", "__typename": "User"}) for n in pending
             ]
-            result = collect_batch(archive, args, day, day + timedelta(days=2), args.work / "git")
+            result = collect_batch(archive, args, day, day + timedelta(days=2), args.work / "git",
+                                   admit_until=float("inf"))
             self.assertEqual(result["failures"], 0)
             self.assertEqual(result["public_data_rejections"], {
                 "pr_records": 1, "prepared_evidence": 1, "pr_paths": [f"{repo}/2026-10/1.json"],
@@ -96,7 +97,7 @@ class HostedCollectionTests(unittest.TestCase):
               patch("collect_hosted.capture_days", return_value=[(repo, day, day) for repo in repos]),
               patch("collect_hosted.assessment_queue", return_value=([], [], {})),
               patch("collect_hosted.Copilot")):
-            result = collect_batch(archive, args, day, day, Path("git"))
+            result = collect_batch(archive, args, day, day, Path("git"), admit_until=float("inf"))
         self.assertEqual(result["failures"], 2)
         self.assertEqual([call.args[1] for call in archive.capture.call_args_list], list(repos))
         self.assertEqual([call.args[1] for call in archive.capture_authors.call_args_list], list(repos))
@@ -109,11 +110,77 @@ class HostedCollectionTests(unittest.TestCase):
         with (patch("collect_hosted.capture_days", return_value=[(repo, day, day) for repo in REPOS]),
               patch("collect_hosted.assessment_queue", return_value=([], [], {})),
               patch("collect_hosted.Copilot")):
-            result = collect_batch(archive, args, day, day, Path("git"))
+            result = collect_batch(archive, args, day, day, Path("git"), admit_until=float("inf"))
         self.assertEqual(result["failures"], 0)
         self.assertEqual(result["capture_pause"], "request budget reached")
         archive.capture.assert_called_once()
         archive.capture_authors.assert_not_called()
+
+    def test_cutoff_stops_capture_before_its_next_request_and_leaves_partial_day_pending(self):
+        day = date(2026, 10, 4)
+        today = day + timedelta(days=2)
+        repo = REPOS[0]
+        stamp = f"{day}T08:00:00Z"
+        pull = {"repo": repo, "number": 1, "merged": stamp, "threads": []}
+        args = SimpleNamespace(max_requests=180, max_backfill_days=1, max_assessments=None, max_model_requests=None)
+
+        def capture_pulls(github, _repo, _pending):
+            github.get("first")
+            yield pull, (0, 0), None
+            clock.return_value = 1800
+            github.get("second")
+            self.fail("started another capture request at the cutoff")
+
+        with (TemporaryDirectory() as work, closing(Archive(Path(work) / "data.sqlite3")) as archive,
+              patch.object(archive, "capture_authors") as authors,
+              patch("collect_hosted.monotonic", return_value=1799) as clock,
+              patch("collect_hosted.capture_days", return_value=[(repo, day, day)]),
+              patch.object(GitHub, "merged", return_value={1: stamp, 2: stamp}),
+              patch.object(GitHub, "pulls", capture_pulls),
+              patch("github_data.run_command",
+                    return_value=SimpleNamespace(stdout="HTTP/2 200\n\n{}", stderr="", returncode=0)) as request):
+            result = collect_batch(archive, args, day, today, Path(work) / "git", admit_until=1800)
+            self.assertEqual(list(archive.pulls(repo, day, day)), [pull])
+            self.assertEqual(archive.pending_days(repo, day, day), [day])
+        request.assert_called_once()
+        self.assertIsNone(request.call_args.kwargs["deadline"])
+        authors.assert_not_called()
+        self.assertEqual(result["api_requests"], 1)
+        self.assertEqual(result["failures"], 0)
+        self.assertEqual(result["capture_pause"], "30-minute collection admission window elapsed")
+
+    def test_cutoff_allows_admitted_pr_to_finish_after_evidence_preparation_crosses_it(self):
+        day = date(2026, 10, 4)
+        repo = REPOS[0]
+        pulls = [{"repo": repo, "number": number, "merged": f"{day}T08:00:00Z"} for number in (1, 2)]
+        args = SimpleNamespace(max_requests=180, max_backfill_days=0, max_model_requests=None, max_assessments=None,
+                               max_evidence=None, work=Path("work"))
+        archive = Mock()
+        archive.get_prepared.return_value = None
+        coverage = {repo: {"assessed_prs": 0, "pending_prs": 0, "oldest_pending_at": None}}
+
+        def prepare_pr(_pull, _evidence):
+            clock.return_value = 1800
+            return {}
+
+        with (patch("collect_hosted.monotonic", return_value=1799) as clock,
+              patch("collect_hosted.capture_days", return_value=[]),
+              patch("collect_hosted.assessment_queue", return_value=(pulls, [], coverage)),
+              patch("collect_hosted.Evidence") as evidence,
+              patch("collect_hosted.prepare", side_effect=prepare_pr) as prepare,
+              patch("collect_hosted.assess_cached", return_value=([], True)) as assess):
+            result = collect_batch(archive, args, day, day, args.work / "git", admit_until=1800)
+        self.assertEqual(prepare.call_args.args[0], pulls[0])
+        prepare.assert_called_once()
+        self.assertIsNone(evidence.call_args.kwargs["deadline"])
+        assess.assert_called_once()
+        self.assertEqual(assess.call_args.args[3], pulls[0])
+        self.assertIsNone(assess.call_args.kwargs["deadline"])
+        archive.defer_retry.assert_not_called()
+        self.assertEqual(result["completed_assessments"], 1)
+        self.assertEqual(coverage[repo]["pending_prs"], 1)
+        self.assertEqual(result["failures"], 0)
+        self.assertEqual(result["assessment_pause"], "30-minute collection admission window elapsed")
 
     def test_assessment_budget_pause_stops_the_batch_without_marking_it_failed(self):
         day = date(2026, 10, 4)
@@ -130,7 +197,7 @@ class HostedCollectionTests(unittest.TestCase):
               patch("collect_hosted.assess_cached", side_effect=[
                   (None, False), (None, False), (None, False), ([], True), BudgetExhausted("expired"),
               ]) as assess):
-            result = collect_batch(archive, args, day, day, args.work / "git")
+            result = collect_batch(archive, args, day, day, args.work / "git", admit_until=float("inf"))
         self.assertEqual(result["assessment_attempts"], 2)
         self.assertEqual(result["completed_assessments"], 1)
         self.assertEqual(result["failures"], 0)
@@ -164,8 +231,8 @@ class HostedCollectionTests(unittest.TestCase):
                                        (repo, number, str(day), stamp, encode(pull)))
                     archive.db.execute("INSERT INTO pull_authors VALUES (?, ?, 'person', 'User')", (repo, number))
 
-            first = collect_batch(archive, args, day, today, args.work / "git")
-            second = collect_batch(archive, args, day, today, args.work / "git")
+            first = collect_batch(archive, args, day, today, args.work / "git", admit_until=float("inf"))
+            second = collect_batch(archive, args, day, today, args.work / "git", admit_until=float("inf"))
             self.assertEqual((first["failures"], second["failures"]), (1, 0))
             self.assertEqual([call.args[3]["number"] for call in assess.call_args_list if call.args[5]], [1, 2])
             self.assertEqual(set(archive.collection_retries("assessments")), {(repo, "1")})
@@ -199,7 +266,7 @@ class HostedCollectionTests(unittest.TestCase):
                       patch.object(archive, "get_prepared", return_value={}),
                       patch("collect_hosted.Copilot"),
                       patch("collect_hosted.assess_cached", side_effect=[(None, False)] * 2 + [([], True)] * 2)):
-                    collect_batch(archive, args, day, day, args.work / "git")
+                    collect_batch(archive, args, day, day, args.work / "git", admit_until=float("inf"))
                 second = shared.publish()
                 self.assertEqual(json.loads(git_at(checkout, "show", f"{second}:{repo}/{COLLECTION_RETRIES}")), {})
 
@@ -235,7 +302,7 @@ class HostedCollectionTests(unittest.TestCase):
                     archive.db.execute("INSERT INTO pull_authors VALUES (?, ?, 'person', 'User')", (name, number))
             self.assertEqual([pull["number"] for pull in eligible_pulls(archive, start, today)], [4, 1, 5, 2, 3])
 
-    def test_unbounded_run_prepares_work_and_gives_the_oldest_retry_an_early_slot(self):
+    def test_run_without_dispatch_caps_prepares_work_and_gives_the_oldest_retry_an_early_slot(self):
         day = date(2026, 10, 4)
         today = day + timedelta(days=3)
         repo = REPOS[0]
@@ -262,13 +329,12 @@ class HostedCollectionTests(unittest.TestCase):
 
         with (patch("collect_hosted.capture_days", return_value=[]),
               patch("collect_hosted.eligible_pulls", return_value=pulls),
-              patch("collect_hosted.monotonic", side_effect=AssertionError("no collector deadline")),
               patch("collect_hosted.Evidence") as evidence,
               patch("collect_hosted.Copilot", wraps=Copilot) as model,
               patch("collect_hosted.GitHub", wraps=GitHub) as github,
               patch("collect_hosted.prepare", return_value={}),
               patch("collect_hosted.assess_cached", side_effect=assessment) as assess):
-            result = collect_batch(archive, args, day, today, Path("git"))
+            result = collect_batch(archive, args, day, today, Path("git"), admit_until=float("inf"))
         self.assertIsNone(github.call_args.kwargs.get("deadline"))
         self.assertFalse(model.call_args.kwargs["limit_request_time"])
         self.assertTrue(all(call.kwargs.get("deadline") is None for call in evidence.call_args_list))
@@ -380,7 +446,7 @@ class HostedCollectionTests(unittest.TestCase):
                   BudgetExhausted("Model request budget exhausted"),
               ]) as assess):
             archive.defer_retry(repo, "assessments", 2)
-            result = collect_batch(archive, args, day, day, Path("git"))
+            result = collect_batch(archive, args, day, day, Path("git"), admit_until=float("inf"))
         self.assertEqual([call.args[3]["number"] for call in assess.call_args_list if call.args[5]], [1, 2])
         self.assertEqual(result["assessment_pause"], "Model request budget exhausted")
         self.assertEqual(result["repositories"][repo]["pending_prs"], 2)
