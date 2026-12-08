@@ -1,0 +1,93 @@
+name: Incremental Copilot review pilot 0dca5ced
+
+on:
+  push:
+    branches:
+      - trask-incremental-review-pilot-0dca5ced
+
+permissions: {}
+
+concurrency:
+  group: copilot-review-instructions-pilot-0dca5ced
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    if: github.repository == 'open-telemetry/shared-workflows' && github.ref == 'refs/heads/trask-incremental-review-pilot-0dca5ced'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      copilot-requests: write
+    outputs:
+      publish: ${{ steps.draft.outputs.publish }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.15"
+
+      - name: Install Copilot SDK
+        run: python -m pip install -r .github/scripts/copilot-review-instructions/requirements.txt
+
+      - name: Draft incremental instructions
+        id: draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COPILOT_GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python -u .github/scripts/copilot-review-instructions/draft_hosted.py \
+            --repository semantic-conventions-conformance \
+            --incremental --start 2026-10-15 --end 2026-11-15 \
+            --work "$RUNNER_TEMP/copilot-review-instructions-work" \
+            --artifact "$RUNNER_TEMP/pr-review-instructions"
+
+      - name: Report an empty patch
+        if: steps.draft.outputs.publish != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python .github/scripts/copilot-review-instructions/publish_instructions.py \
+            --repository semantic-conventions-conformance --incremental \
+            --artifact "$RUNNER_TEMP/pr-review-instructions" --dry-run \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: copilot-review-instructions
+          path: ${{ runner.temp }}/pr-review-instructions
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: generate
+    if: github.repository == 'open-telemetry/shared-workflows' && github.ref == 'refs/heads/trask-incremental-review-pilot-0dca5ced' && needs.generate.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    environment: copilot-review-instructions-pilot-0dca5ced
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: copilot-review-instructions
+          path: ${{ runner.temp }}/pr-review-instructions
+
+      - name: Open a bot PR ready for review
+        env:
+          GH_TOKEN: ${{ secrets.OPENTELEMETRYBOT_GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          python3 .github/scripts/copilot-review-instructions/publish_instructions.py \
+            --repository semantic-conventions-conformance --incremental \
+            --artifact "$RUNNER_TEMP/pr-review-instructions" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
