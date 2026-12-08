@@ -6,10 +6,12 @@ import re
 import sys
 from contextlib import contextmanager
 from dataclasses import dataclass, field
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from time import monotonic
 from uuid import uuid4
 
-from copilot_model import json_response_text
+from copilot_model import EVIDENCE_JSON_PREFIX, json_response_text
 from public_data import safe_payload
 
 
@@ -50,7 +52,7 @@ def safe_trace_messages(attributes, credentials):
         elif isinstance(value, str):
             if not safe_payload(value) or any(token in value for token in credentials):
                 return False
-            text = json_response_text(value.strip()).lstrip()
+            text = json_response_text(value.strip()).removeprefix(EVIDENCE_JSON_PREFIX).lstrip()
             if text.startswith(("{", "[", '"')):
                 try:
                     pending.append(json.loads(text))
@@ -104,6 +106,12 @@ class ModelTrace:
         self.destination = destination
         self.started = monotonic()
         self.calls: dict[str, ModelCall] = {}
+
+    @classmethod
+    @contextmanager
+    def temporary(cls, destination):
+        with TemporaryDirectory(prefix="copilot-trace-") as directory:
+            yield cls(Path(directory) / "copilot-trace.jsonl", destination)
 
     @contextmanager
     def request(self, stage, configured_model):
@@ -171,7 +179,7 @@ class ModelTrace:
             del roots[session_id]
         return {session_id: attributes for session_id, (_, attributes) in roots.items()}
 
-    def write_summary(self, *, complete):
+    def write_summary(self, *, complete, operation="Draft"):
         roots = self.export()
         groups = {}
         total = Totals()
@@ -183,10 +191,10 @@ class ModelTrace:
             total.add(attributes, call)
 
         lines = ["", "### Copilot model usage", "",
-                 f"Draft elapsed: {monotonic() - self.started:.1f} s. "
+                 f"{operation} elapsed: {monotonic() - self.started:.1f} s. "
                  "Usage comes from the root invocation spans in the Copilot trace."]
         if not complete:
-            lines.extend(["", "The draft did not finish. Totals cover only observed calls."])
+            lines.extend(["", f"The {operation.lower()} did not finish. Totals cover only observed calls."])
         if groups:
             lines.extend(["", "| Stage | Model | Traced/started | " + " | ".join(METRICS) + " | Call wall seconds |",
                           "|" + "---|" * (4 + len(METRICS))])

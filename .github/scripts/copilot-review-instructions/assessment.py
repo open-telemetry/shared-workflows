@@ -207,7 +207,8 @@ def cross_batch_duplicates(model, threads, findings):
     ]}
     if input_size(DEDUPLICATE, data) > MAX_INPUT:
         raise AssessmentError("PR-wide duplicate summaries exceed the model input budget")
-    return retry_model_response(lambda: apply_duplicate_links(model.ask(DEDUPLICATE, data), candidates, findings))
+    return retry_model_response(lambda: apply_duplicate_links(
+        model.ask(DEDUPLICATE, data, stage="deduplication"), candidates, findings))
 
 
 def apply_duplicate_links(rows, candidates, findings):
@@ -233,14 +234,15 @@ def classify(model, pull, checkpoint=None):
     data = {"threads": items}
     if fits_single_classification(items):
         return retry_model_response(lambda: parse_classifications(
-            threads, model.ask(CLASSIFY, data), allow_duplicates=True))
+            threads, model.ask(CLASSIFY, data, stage="classification"), allow_duplicates=True))
     by_id = {thread["id"]: thread for thread in threads}
     findings = []
     for batch in classification_batches(items):
         def evaluate(batch=batch):
             batch_threads = [by_id[item["id"]] for item in batch]
             return retry_model_response(lambda: parse_classifications(
-                batch_threads, model.ask(CLASSIFY_BATCH, {"threads": batch}), allow_duplicates=False))
+                batch_threads, model.ask(CLASSIFY_BATCH, {"threads": batch}, stage="classification batch"),
+                allow_duplicates=False))
 
         findings.extend(checkpoint("classify-batch", [classification_version(), batch], evaluate)
                         if checkpoint else evaluate())
@@ -287,7 +289,7 @@ def judge(model, pull, thread, finding, records, *, retrieval=None):
         return {"status": "unclear", "outcome_reason": "Required code evidence exceeds the assessment input budget.",
                 "evidence": [], "change_timing": "unknown", "regressed": False}
     if retrieval is None:
-        row = retry_model_response(lambda: model.ask(JUDGE, data))
+        row = retry_model_response(lambda: model.ask(JUDGE, data, stage="judgment"))
         lookups = []
     else:
         row, lookups = judge_with_lookups(model, thread, data, retrieval)
@@ -305,7 +307,8 @@ def judge_with_lookups(model, thread, data, retrieval):
     for remaining in range(LOOKUP_ROUNDS, -1, -1):
         data.update(lookups_remaining=remaining, lookups=lookups)
         prompt = LOOKUP_JUDGE if remaining and input_size(LOOKUP_JUDGE, data) + LOOKUP_BYTES + 1024 <= MAX_INPUT else JUDGE
-        row = retry_model_response(lambda: model.ask(prompt, data))
+        stage = "lookup judgment" if prompt == LOOKUP_JUDGE else "judgment"
+        row = retry_model_response(lambda: model.ask(prompt, data, stage=stage))
         if not isinstance(row, dict) or "lookup" not in row:
             return row, lookups
         if prompt == JUDGE:

@@ -1,8 +1,9 @@
 import json
 import os
 import unittest
-from contextlib import closing
+from contextlib import closing, redirect_stderr
 from datetime import date, timedelta
+from io import StringIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import monotonic
@@ -15,6 +16,7 @@ from config import collection_config, target_repository
 from copilot_model import AssessmentError, Copilot
 from github_data import BudgetExhausted, DataError, DeadlineExhausted, GitHub, GitHubError
 from draft_hosted import main as draft_main
+from model_trace import ModelTrace
 from publish_instructions import BOT, BRANCH, apply_draft, publish
 from review_instructions import git
 from scorecard import REPOS
@@ -96,8 +98,10 @@ class HostedCollectionTests(unittest.TestCase):
         with (patch("collect_hosted.REPOS", repos),
               patch("collect_hosted.capture_days", return_value=[(repo, day, day) for repo in repos]),
               patch("collect_hosted.assessment_queue", return_value=([], [], {})),
-              patch("collect_hosted.Copilot")):
-            result = collect_batch(archive, args, day, day, Path("git"), admit_until=float("inf"))
+              patch("collect_hosted.Copilot") as model):
+            trace = Mock(spec=ModelTrace)
+            result = collect_batch(archive, args, day, day, Path("git"), admit_until=float("inf"), trace=trace)
+        self.assertIs(model.call_args.kwargs["trace"], trace)
         self.assertEqual(result["failures"], 2)
         self.assertEqual([call.args[1] for call in archive.capture.call_args_list], list(repos))
         self.assertEqual([call.args[1] for call in archive.capture_authors.call_args_list], list(repos))
@@ -391,6 +395,45 @@ class HostedCollectionTests(unittest.TestCase):
                 self.assertEqual(collector_main(), 0)
             limits = export.call_args.args[0]
             self.assertEqual((limits.max_assessments, limits.max_evidence, limits.max_model_requests), (7, 0, 20))
+
+    def test_failed_collection_keeps_checked_trace_and_usage_separate_from_snapshot(self):
+        def fail_batch(*_args, admit_until, trace):
+            with trace.request("classification", "test-model") as session:
+                root = {"type": "span", "spanId": "root", "attributes": {
+                    "gen_ai.operation.name": "invoke_agent",
+                    "gen_ai.conversation.id": session,
+                    "gen_ai.usage.input_tokens": 6,
+                    "gen_ai.input.messages": json.dumps([{"content": "public evidence"}]),
+                }}
+                blocked = {"type": "span", "spanId": "blocked", "attributes": {
+                    "gen_ai.output.messages": json.dumps([{"content": "private-token"}]),
+                }}
+                trace.source.write_text(json.dumps(root) + "\n" + json.dumps(blocked) + "\n", encoding="utf-8")
+            raise DataError("collection failed")
+
+        with TemporaryDirectory() as directory, redirect_stderr(StringIO()) as logs:
+            work = Path(directory)
+            trace_file, summary = work / "checked.jsonl", work / "summary"
+            with (patch("sys.argv", ["collect_hosted.py", "collect", "--work", str(work),
+                                     "--artifact", str(work / "snapshot"), "--trace-file", str(trace_file)]),
+                  patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": str(summary), "GH_TOKEN": "private-token"}),
+                  patch("collect_hosted.remote_tip", return_value=""),
+                  patch("collect_hosted.open_snapshot"),
+                  patch("collect_hosted.collect_batch", side_effect=fail_batch) as collect,
+                  self.assertLogs(level="WARNING") as warnings):
+                self.assertEqual(collector_main(), 1)
+            trace = collect.call_args.kwargs["trace"]
+            self.assertFalse(trace.source.exists())
+            self.assertFalse((work / "snapshot" / "snapshot.json").exists())
+            artifact = trace_file.read_text(encoding="utf-8")
+            usage = summary.read_text(encoding="utf-8")
+
+        self.assertIn("public evidence", artifact)
+        self.assertIn("call=1 stage=classification", logs.getvalue())
+        self.assertIn("The collection did not finish.", usage)
+        self.assertIn("| classification | test-model | 1/1 | unavailable | 6 |", usage)
+        self.assertNotIn("public evidence", logs.getvalue() + usage)
+        self.assertNotIn("private-token", artifact + logs.getvalue() + usage + "\n".join(warnings.output))
 
     def test_early_retry_yields_to_fresh_work_and_resumes_within_same_attempt_limit(self):
         day = date(2026, 10, 4)

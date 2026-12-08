@@ -35,6 +35,8 @@ Before saving or assessing evidence, the collector replaces literal URL credenti
 
 The collector warns and skips PR records and prepared evidence that fail the publication checks without failing the run for those records alone. It saves the rest of the batch and retries skipped PR records without marking their merge days complete. A repository's capture or author lookup error does not stop collection for other repositories. If a repository's combined metadata cannot be published, the run reports a failure, keeps that repository's previous snapshot, and publishes the other repositories' progress.
 
+The collector logs the stage and session ID before each Copilot call. Its Actions summary reports usage by stage and model from the trace's root invocation spans. After success or failure, Actions uploads **copilot-review-instructions-collector-trace** for seven days if the runner is still available. The collector checks decoded prompts and responses for credentials before upload and keeps the trace separate from the published evidence snapshot.
+
 ## Generate or update Copilot instructions
 
 Both generators reuse the source-verified review and fix excerpts saved with current assessments. They do not fetch historical code or ask the drafting model to reconstruct the fix.
