@@ -37,12 +37,12 @@ def input_size(instructions, data):
 
 class Copilot:
     def __init__(self, model, reasoning_effort=DEFAULT_REASONING_EFFORT, *, deadline=None, max_requests=None,
-                 usage=None):
+                 trace=None):
         self.model = model
         self.reasoning_effort = reasoning_effort
         self.deadline = deadline
         self.max_requests = max_requests
-        self.usage = usage
+        self.trace = trace
         self.requests = 0
         self._request_timeout = MAX_REASONING_REQUEST_TIMEOUT if reasoning_effort == "max" else REQUEST_TIMEOUT
         self._runner = None
@@ -68,6 +68,10 @@ class Copilot:
         self._directory = TemporaryDirectory()
         directory = self._directory.name
         env.update(HOME=directory, USERPROFILE=directory, XDG_CONFIG_HOME=directory, CI="true")
+        if self.trace is not None:
+            env.update(COPILOT_OTEL_ENABLED="true", COPILOT_OTEL_EXPORTER_TYPE="file",
+                       COPILOT_OTEL_FILE_EXPORTER_PATH=str(self.trace.source),
+                       OTEL_INSTRUMENTATION_GENAI_CAPTURE_CONTENT="SPAN_ONLY")
         self._sdk_errors = (JsonRpcError, RuntimeError, OSError, TimeoutError)
         try:
             self._client = CopilotClient(
@@ -79,16 +83,15 @@ class Copilot:
             raise AssessmentSetupError(f"Could not initialize Copilot SDK: {error}") from error
         self._runner = asyncio.Runner()
 
-    async def _ask(self, instructions, prompt, timeout, on_event):
+    async def _ask(self, instructions, prompt, timeout, session_id):
         session = None
         try:
             async with asyncio.timeout(timeout):
                 session = await self._client.create_session(
                     model=self.model, reasoning_effort=self.reasoning_effort, available_tools=[],
                     system_message={"mode": "replace", "content": instructions.strip()},
+                    **({"session_id": session_id, "enable_session_telemetry": True} if session_id else {}),
                 )
-                if on_event is not None:
-                    session.on(on_event)
                 response = await session.send_and_wait(prompt, timeout=timeout)
         except (TimeoutError, asyncio.CancelledError):
             if session is not None:
@@ -132,10 +135,10 @@ class Copilot:
         self.start()
         timeout = min(self._request_timeout, time_remaining(self.deadline))
         self.requests += 1
-        usage_request = self.usage.request(stage, self.model) if self.usage is not None else nullcontext()
+        trace_request = self.trace.request(stage, self.model) if self.trace is not None else nullcontext()
         try:
-            with usage_request as on_event:
-                text = self._runner.run(self._ask(instructions, evidence_prompt(data), timeout, on_event))
+            with trace_request as session_id:
+                text = self._runner.run(self._ask(instructions, evidence_prompt(data), timeout, session_id))
         except TimeoutError as error:
             if timeout < self._request_timeout:
                 raise DeadlineExhausted("Collection time budget exhausted") from error

@@ -1,10 +1,11 @@
+import json
 import os
 import re
 import sys
 import unittest
 from collections import Counter
 from contextlib import closing, redirect_stderr
-from datetime import date, timedelta
+from datetime import date
 from io import StringIO
 from pathlib import Path
 from subprocess import TimeoutExpired
@@ -19,7 +20,7 @@ from assessment import (ASSESSMENT_VERSION, CLASSIFY, CLASSIFY_BATCH, DEDUPLICAT
 from copilot_model import AssessmentError, Copilot, InvalidModelJSON, input_size
 from github_data import BudgetExhausted, DataError, GitHub, RateLimitError, blob_url, run_command
 from git_evidence import CommitUnavailable, GitEvidence, GitUnavailable
-from model_usage import ModelUsage
+from model_trace import ModelTrace
 from outcome_evidence import OutcomeEvidence, excerpt
 from prepared import PREPARED_VERSION, Evidence, PreparedEvidence, digest, pack_changes, prepare
 from public_data import redact_code_urls
@@ -1130,57 +1131,83 @@ class AssessmentTests(unittest.TestCase):
             self.assertEqual(model.requests, 1)
         client.create_session.assert_awaited_once()
 
-    def test_draft_usage_logs_completed_calls_before_response_and_marks_missing_or_interrupted_usage(self):
-        session = Mock(on=Mock(), send_and_wait=AsyncMock(), abort=AsyncMock(), disconnect=AsyncMock())
+    def test_draft_uses_root_trace_usage_and_keeps_public_content_out_of_the_summary(self):
+        session = Mock(send_and_wait=AsyncMock(), abort=AsyncMock(), disconnect=AsyncMock())
         client = Mock(create_session=AsyncMock(return_value=session), stop=AsyncMock())
         sdk = SimpleNamespace(CopilotClient=Mock(return_value=client), JsonRpcError=RuntimeError)
-        usage = ModelUsage()
         logs = StringIO()
-        response = SimpleNamespace(data=SimpleNamespace(content='{"result": "private-response"}'))
+        response = SimpleNamespace(data=SimpleNamespace(content='{"result": "public-response"}'))
 
-        def emit(model, status, credits, **metrics):
-            data = dict(model=model, input_tokens=10, output_tokens=2, cache_read_tokens=0, cache_write_tokens=None,
-                        duration=timedelta(milliseconds=250), cost=99, ai_credits_status=SimpleNamespace(value=status),
-                        copilot_usage=SimpleNamespace(total_nano_aiu=credits))
-            session.on.call_args.args[0](SimpleNamespace(
-                type=SimpleNamespace(value="assistant.usage"), data=SimpleNamespace(**(data | metrics))))
+        def record(operation, span_id, model, *, parent=None, **metrics):
+            session_id = client.create_session.await_args.kwargs["session_id"]
+            return json.dumps({"type": "span", "name": operation, "spanId": span_id, "parentSpanId": parent,
+                               "attributes": {
+                "gen_ai.operation.name": operation, "gen_ai.conversation.id": session_id,
+                "gen_ai.request.model": model, **metrics,
+            }})
 
-        async def discovery(*args, **kwargs):
-            emit("actual-draft-model", "complete", 0, cache_write_tokens=3)
-            emit("actual-draft-model", "unavailable", 0)
-            self.assertIn("model=actual-draft-model Reported AI credits=0,", logs.getvalue())
-            self.assertIn("Reported AI credits=unavailable", logs.getvalue())
+        def emit(*records):
+            with trace.source.open("a", encoding="utf-8") as output:
+                output.write("\n".join(records) + "\n")
+
+        async def discovery(prompt, *, timeout):
+            self.assertIn("stage=discovery model=draft-model", logs.getvalue())
+            self.assertIn(" started", logs.getvalue())
+            metrics = {"github.copilot.nano_aiu": 125_000_000.0, "gen_ai.usage.input_tokens": 10,
+                       "gen_ai.usage.output_tokens": 2, "gen_ai.usage.cache_read.input_tokens": 0,
+                       "gen_ai.input.messages": prompt, "gen_ai.output.messages": response.data.content}
+            root = record("invoke_agent", "draft-root", "actual-draft-model", **metrics)
+            emit(root, root, record("chat", "draft-chat", "actual-draft-model", parent="draft-root", **metrics),
+                 record("invoke_agent", "draft-child", "actual-draft-model", parent="draft-root", **metrics))
             return response
 
-        async def interrupted(*args, **kwargs):
-            emit("actual-editor-model", "partial", 125_000_000, output_tokens=None)
+        async def interrupted(prompt, *, timeout):
+            emit(record("invoke_agent", "edit-root", "actual-editor-model",
+                        **{"github.copilot.nano_aiu": 10_000_000, "gen_ai.usage.input_tokens": 3}))
             raise TimeoutError
 
-        with (TemporaryDirectory() as directory, redirect_stderr(logs),
-              patch.dict("sys.modules", {"copilot": sdk}),
-              patch.dict(os.environ, {"COPILOT_GITHUB_TOKEN": "private-token",
-                                      "GITHUB_STEP_SUMMARY": str(Path(directory) / "summary")}),
-              closing(Copilot("draft-model", usage=usage)) as draft,
-              closing(Copilot("editor-model", usage=usage)) as editor):
-            session.send_and_wait.side_effect = discovery
-            draft.ask("private-prompt", {"review": "private-evidence"}, stage="discovery")
-            session.send_and_wait.side_effect = interrupted
-            with self.assertRaisesRegex(AssessmentError, "timed out"):
-                editor.ask("private-prompt", {}, stage="editing")
-            session.send_and_wait.side_effect = None
-            session.send_and_wait.return_value = response
-            draft.ask("private-prompt", {}, stage="file naming")
-            usage.write_summary(complete=False)
-            summary = (Path(directory) / "summary").read_text(encoding="utf-8")
+        async def unchecked(prompt, *, timeout):
+            emit(record("invoke_agent", "unsafe-root", "draft-model",
+                        **{"gen_ai.output.messages": "private-token", "github.copilot.nano_aiu": 10_000_000}))
+            return response
 
+        with TemporaryDirectory() as directory, redirect_stderr(logs):
+            root = Path(directory)
+            trace = ModelTrace(root / "raw.jsonl", root / "artifact" / "trace.jsonl")
+            summary_file = root / "summary"
+            with (patch.dict("sys.modules", {"copilot": sdk}),
+                  patch.dict(os.environ, {"COPILOT_GITHUB_TOKEN": "private-token",
+                                          "GITHUB_STEP_SUMMARY": str(summary_file)})):
+                with (closing(Copilot("draft-model", trace=trace)) as draft,
+                      closing(Copilot("editor-model", trace=trace)) as editor):
+                    session.send_and_wait.side_effect = discovery
+                    draft.ask("public-prompt", {"review": "public-evidence"}, stage="discovery")
+                    session.send_and_wait.side_effect = interrupted
+                    with self.assertRaisesRegex(AssessmentError, "timed out"):
+                        editor.ask("public-prompt", {}, stage="editing")
+                    session.send_and_wait.side_effect = unchecked
+                    draft.ask("public-prompt", {}, stage="file naming")
+                with self.assertLogs(level="WARNING") as warnings:
+                    trace.write_summary(complete=False)
+                summary = summary_file.read_text(encoding="utf-8")
+                artifact = trace.destination.read_text(encoding="utf-8")
+
+        self.assertEqual(sdk.CopilotClient.call_args.kwargs["env"]["OTEL_INSTRUMENTATION_GENAI_CAPTURE_CONTENT"],
+                         "SPAN_ONLY")
+        self.assertTrue(client.create_session.await_args.kwargs["enable_session_telemetry"])
+        session.on.assert_not_called()
         self.assertIn("The draft did not finish.", summary)
-        self.assertIn("| discovery | actual-draft-model | 2 | 0 (partial) | 20 | 4 | 0 | 3 (partial) | 0.5 |", summary)
-        self.assertIn("| editing | actual-editor-model | 1 | 0.125 (partial) | 10 (partial) | unavailable |", summary)
-        self.assertIn("| file naming | draft-model | 0 | unavailable | unavailable |", summary)
-        self.assertIn("| Total |  | 3 | 0.125 (partial) | 30 (partial) | 4 (partial) |", summary)
-        self.assertIn("coverage incomplete (request interrupted)", logs.getvalue())
-        self.assertIn("coverage incomplete (no usage events)", logs.getvalue())
-        self.assertNotIn("private-", logs.getvalue() + summary)
+        self.assertIn("| discovery | actual-draft-model | 1/1 | 0.125 | 10 | 2 | 0 | unavailable |", summary)
+        self.assertIn("| editing | actual-editor-model | 1/1 | 0.01 (partial) | 3 (partial) | unavailable |", summary)
+        self.assertIn("| file naming | draft-model | 0/1 | unavailable | unavailable |", summary)
+        self.assertIn("| Total |  | 2/3 | 0.135 (partial) | 13 (partial) | 2 (partial) |", summary)
+        self.assertIn("interrupted after", logs.getvalue())
+        self.assertIn("failed the public-data check", "\n".join(warnings.output))
+        self.assertIn("public-evidence", artifact)
+        self.assertIn("public-response", artifact)
+        self.assertNotIn("private-token", artifact + logs.getvalue() + summary + "\n".join(warnings.output))
+        self.assertNotIn("public-evidence", logs.getvalue() + summary)
+        self.assertNotIn("public-response", logs.getvalue() + summary)
         session.abort.assert_awaited_once()
 
     def test_failed_draft_writes_actions_usage_summary(self):
