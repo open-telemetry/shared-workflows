@@ -738,7 +738,8 @@ def main(argv=None):
     draft.add_argument("--trace-file", type=Path, help="save the Copilot trace here instead of in the output directory")
     draft.add_argument("--min-examples", type=int, default=0, help="minimum paired review examples required")
     draft.add_argument("--incremental", action="store_true", help="add or update only rules backed by in-window findings")
-    draft.add_argument("--require-complete", action="store_true", help="stop on incomplete capture or review evidence")
+    draft.add_argument("--require-complete", action="store_true",
+                       help="require confirmed merge days, review roots, and current assessments")
 
     args = parser.parse_args(argv)
     return args.run(args, parser)

@@ -43,9 +43,11 @@ Both generators reuse the source-verified review and fix excerpts saved with cur
 
 Duplicate comments and follow-ups to the same fix count once. One-off fixes, duplicate rules, and requirements already enforced by applicable PR CI are omitted.
 
-Both workflows run only on manual dispatch from `main`. The target must be a public OpenTelemetry repository with complete evidence in the shared snapshot for the selected window. If the collector lacks evidence for that window, add the repository to the collection list if it is not already there and wait for backfill.
+Both workflows run only on manual dispatch from `main`. The target must be a public OpenTelemetry repository covered by the shared snapshot for the selected window. If the collector has not captured that window, add the repository to the collection list if it is not already there and wait for backfill.
 
-Both workflows stop if a selected merge day is unconfirmed, eligible human reviews lack a current assessment, or an eligible addressed finding lacks a verified example. A legacy assessment requires reassessment. An `unverifiable` example means the current assessment found the issue addressed but could not verify a source pair. Neither condition produces a no-change draft.
+Both workflows stop if a selected merge day is unconfirmed, required review roots are missing, or eligible human reviews lack a current assessment. A legacy assessment requires reassessment.
+
+If a current assessment finds that an eligible human review finding was addressed but cannot verify a before-and-after example, both workflows skip that finding and continue with the verified examples. The Actions warning links to the archived review thread so you can inspect the skipped finding.
 
 ### Reassess a staged snapshot
 
