@@ -510,7 +510,7 @@ def prepare_result(
             repo, pr, bundle, expected_head=expected_head, base_branches=base_branches
         )
         target = root / "target"
-        checkout_target_branch(repo, metadata["base"]["ref"], target)
+        checkout_target_branch(repo, metadata["base"]["ref"], metadata["base"]["sha"], target)
         checkout = root / "source"
         checkout_pr(repo, pr, metadata["head"]["sha"], checkout)
         url = metadata["html_url"]

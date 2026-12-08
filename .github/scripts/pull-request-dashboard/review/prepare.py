@@ -73,10 +73,13 @@ def build_bundle(
     diff = gh(
         ["api", "-H", "Accept: application/vnd.github.diff", f"repos/{repo}/pulls/{pr}"],
     ).stdout
-    if expected_head:
-        after = pr_metadata(repo, pr)
-        if after["head"]["sha"] != expected_head or after["base"]["sha"] != metadata["base"]["sha"]:
-            raise RuntimeError("The PR changed while fetching the dashboard review diff")
+    after = pr_metadata(repo, pr)
+    if (
+        after["head"]["sha"] != metadata["head"]["sha"]
+        or after["base"]["sha"] != metadata["base"]["sha"]
+        or after["base"]["ref"] != metadata["base"]["ref"]
+    ):
+        raise RuntimeError("The PR changed while fetching the dashboard review diff")
     (directory / "pr.diff").write_text(diff, encoding="utf-8", newline="")
     return metadata, parse_diff(diff)
 

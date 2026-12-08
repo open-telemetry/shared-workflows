@@ -34,7 +34,7 @@ def checkout_ref(repo: str, ref: str, checkout: Path, *, expected_head: str | No
     git("fetch", "--quiet", "--depth=1", "--no-tags", f"https://github.com/{repo}.git", ref)
     head = git("rev-parse", "FETCH_HEAD")
     if expected_head is not None and head != expected_head:
-        raise RuntimeError("The PR head changed before checkout; start a new run")
+        raise RuntimeError(f"Expected {ref} at {expected_head}, but fetched {head}; start a new run")
     git("checkout", "--quiet", "--detach", head)
     return head
 
@@ -45,9 +45,11 @@ def checkout_pr(repo: str, pr: int, head: str, checkout: Path) -> None:
     checkout_ref(repo, f"refs/pull/{pr}/head", checkout, expected_head=head)
 
 
-def checkout_target_branch(repo: str, branch: str, target: Path) -> None:
-    head = checkout_ref(repo, f"refs/heads/{branch}", target)
-    progress(f"Target branch {branch} checked out at {head}")
+def checkout_target_branch(repo: str, branch: str, base_sha: str, target: Path) -> None:
+    if not re.fullmatch(r"[a-f0-9]{40}", base_sha):
+        raise ValueError("Invalid PR base SHA")
+    checkout_ref(repo, base_sha, target, expected_head=base_sha)
+    progress(f"Target branch {branch} checked out at {base_sha}")
 
 
 def run_in_sandbox(

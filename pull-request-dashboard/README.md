@@ -570,8 +570,9 @@ automatic review. Post a new command to run it again.
 
 The review checks for correctness and simplifications in separate passes and
 verifies the findings before posting. It reads guidance from a separate,
-read-only checkout of the target branch. The sandbox has no publishing
-credentials. `otelbot[bot]` publishes findings against the reviewed commit,
+read-only checkout pinned to the target branch commit validated with the PR
+diff. The sandbox has no publishing credentials. `otelbot[bot]` publishes
+findings against the reviewed commit,
 and the dashboard applies the same discussion rules as it does for Copilot
 review findings. A clean review lets normal routing continue, as does a failed
 review or one that has not reported after four hours. The target must be a

@@ -190,7 +190,8 @@ class ReviewBundleTest(unittest.TestCase):
     def test_bundle_writes_only_the_diff_from_the_target_repository(self):
         metadata = {
             "state": "open", "html_url": "https://github.com/org/repo/pull/123",
-            "base": {"repo": {"private": False}}, "head": {"sha": "head"},
+            "base": {"ref": "main", "sha": "base", "repo": {"private": False}},
+            "head": {"sha": "head"},
         }
         diff = (
             b"diff --git a/example.txt b/example.txt\n+++ b/example.txt\n"
@@ -241,6 +242,24 @@ class ReviewBundleTest(unittest.TestCase):
                 "org/repo", 123, Path("bundle"), expected_head="a" * 40, base_branches=["main"],
             )
         gh.assert_not_called()
+
+    def test_bundle_rejects_retargeting_even_when_base_sha_is_unchanged(self):
+        metadata = {
+            "state": "open", "draft": False,
+            "base": {"ref": "main", "sha": "b" * 40, "repo": {"private": False}},
+            "head": {"sha": "a" * 40},
+        }
+        retargeted = {**metadata, "base": {**metadata["base"], "ref": "release"}}
+        with (
+            tempfile.TemporaryDirectory() as directory,
+            mock.patch.object(prepare, "pr_metadata", side_effect=[metadata, retargeted]),
+            mock.patch.object(prepare, "gh"),
+            self.assertRaisesRegex(RuntimeError, "The PR changed while fetching"),
+        ):
+            prepare.build_bundle(
+                "org/repo", 123, Path(directory),
+                expected_head="a" * 40, base_branches=["main", "release"],
+            )
 
 
 if __name__ == "__main__":

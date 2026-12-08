@@ -61,7 +61,7 @@ class ReviewTest(unittest.TestCase):
             ])
             build.assert_called_once_with("org/repo", 123, first[4], expected_head="", base_branches=None)
             target = first[3].parent / "target"
-            guidance.assert_called_once_with("org/repo", "release/1.x", target)
+            guidance.assert_called_once_with("org/repo", "release/1.x", metadata["base"]["sha"], target)
             for call in model.call_args_list:
                 self.assertEqual(call.kwargs["target"], target)
                 self.assertIn("Follow relevant local links", call.args[2])
@@ -480,18 +480,18 @@ class ReviewTest(unittest.TestCase):
     def test_checkout_rejects_a_moved_pr_head(self):
         response = subprocess.CompletedProcess([], 0, stdout="e" * 40 + "\n")
         with tempfile.TemporaryDirectory() as directory, mock.patch.object(sandbox, "run", return_value=response) as git:
-            with self.assertRaisesRegex(RuntimeError, "PR head changed"):
+            with self.assertRaisesRegex(RuntimeError, "Expected refs/pull/123/head"):
                 sandbox.checkout_pr("org/repo", 123, "d" * 40, Path(directory) / "checkout")
             self.assertEqual(git.call_count, 3)
             self.assertEqual(git.call_args.args[0][-2:], ["rev-parse", "FETCH_HEAD"])
 
-    def test_target_checkout_pins_the_tip_of_the_named_target_branch(self):
+    def test_target_checkout_fetches_the_validated_base_sha_not_the_live_branch(self):
         response = subprocess.CompletedProcess([], 0, stdout="e" * 40 + "\n")
         with tempfile.TemporaryDirectory() as directory, mock.patch.object(sandbox, "run", return_value=response) as git:
             target = Path(directory) / "target"
-            sandbox.checkout_target_branch("org/repo", "release/1.x", target)
+            sandbox.checkout_target_branch("org/repo", "release/1.x", "e" * 40, target)
             self.assertEqual(
-                git.call_args_list[1].args[0][-2:], ["https://github.com/org/repo.git", "refs/heads/release/1.x"],
+                git.call_args_list[1].args[0][-2:], ["https://github.com/org/repo.git", "e" * 40],
             )
             self.assertEqual(git.call_args.args[0][-4:], ["checkout", "--quiet", "--detach", "e" * 40])
 
