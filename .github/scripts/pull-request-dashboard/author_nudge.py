@@ -136,6 +136,7 @@ def waiting_on_author(
     return (
         isinstance(result, StoredDashboardResult)
         and result.route is DashboardRoute.AUTHOR
+        and not result.facts.pre_handoff_review_pending
     )
 
 

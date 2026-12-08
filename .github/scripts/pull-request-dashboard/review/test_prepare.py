@@ -226,6 +226,22 @@ class ReviewBundleTest(unittest.TestCase):
             prepare.build_bundle("org/private", 123, Path("bundle"))
         gh.assert_not_called()
 
+    def test_bundle_rejects_a_different_head_from_the_dashboard_intent(self):
+        metadata = {
+            "state": "open", "draft": False,
+            "base": {"ref": "main", "repo": {"private": False}},
+            "head": {"sha": "b" * 40},
+        }
+        with (
+            mock.patch.object(prepare, "pr_metadata", return_value=metadata),
+            mock.patch.object(prepare, "gh") as gh,
+            self.assertRaisesRegex(RuntimeError, "PR head changed"),
+        ):
+            prepare.build_bundle(
+                "org/repo", 123, Path("bundle"), expected_head="a" * 40, base_branches=["main"],
+            )
+        gh.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()

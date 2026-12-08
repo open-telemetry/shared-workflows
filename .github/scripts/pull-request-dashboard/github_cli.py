@@ -1024,6 +1024,9 @@ query($owner: String!, $name: String!, $number: Int!, $after: String) {
                             author {
                                 login
                             }
+                            pullRequestReview {
+                                fullDatabaseId
+                            }
                             reactionGroups {
                                 content
                                 # Keep this page small to limit GitHub GraphQL
@@ -1060,6 +1063,9 @@ query($thread_id: ID!, $after: String) {
                     lastEditedAt
                     author {
                         login
+                    }
+                    pullRequestReview {
+                        fullDatabaseId
                     }
                     reactionGroups {
                         content

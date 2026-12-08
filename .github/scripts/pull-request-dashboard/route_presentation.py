@@ -80,6 +80,8 @@ def unreported_gate_phrase(facts: DashboardFacts) -> str:
     # findings holds it but has reported, so naming it would send the reader
     # after a gate that arrived.
     gates = []
+    if facts.pre_handoff_review_pending:
+        gates.append("the dashboard review")
     if required_checks_unreported(facts):
         gates.append("the required status checks")
     if facts.copilot_review_unreported:
@@ -94,6 +96,8 @@ def held_gate_phrase(facts: DashboardFacts) -> str:
     # review, which has already arrived. A held route always has one of these,
     # so the phrase is never empty while the pull request is held.
     gates = []
+    if facts.pre_handoff_review_pending:
+        gates.append("the dashboard review")
     if required_checks_unreported(facts):
         gates.append("the required status checks")
     if facts.copilot_review_unreported:

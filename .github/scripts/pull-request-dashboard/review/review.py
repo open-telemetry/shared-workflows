@@ -497,13 +497,18 @@ def verify_findings(
     return prepare_review(findings, checkout, diff_scope, metadata)
 
 
-def prepare_result(repo: str, pr: int, result_path: Path) -> None:
+def prepare_result(
+    repo: str, pr: int, result_path: Path, *, expected_head: str = "",
+    base_branches: list[str] | None = None,
+) -> None:
     with tempfile.TemporaryDirectory(prefix="pr-review-", dir=os.environ.get("RUNNER_TEMP")) as directory:
         root = Path(directory)
         bundle = root / "input"
         bundle.mkdir()
         shutil.copyfile(Path(__file__).with_name("launch-copilot.sh"), bundle / "launch-copilot.sh")
-        metadata, diff_scope = build_bundle(repo, pr, bundle)
+        metadata, diff_scope = build_bundle(
+            repo, pr, bundle, expected_head=expected_head, base_branches=base_branches
+        )
         target = root / "target"
         checkout_target_branch(repo, metadata["base"]["ref"], target)
         checkout = root / "source"
@@ -582,12 +587,20 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("repo")
     parser.add_argument("pr", type=int)
-    parser.add_argument("mode", choices=["prepare", "post"])
+    parser.add_argument("mode", choices=["prepare", "post", "failure"])
     parser.add_argument("path", type=Path)
     args = parser.parse_args()
     try:
-        action = prepare_result if args.mode == "prepare" else publish_result
-        action(args.repo, args.pr, args.path)
+        if args.mode == "prepare":
+            prepare_result(
+                args.repo, args.pr, args.path, expected_head=os.environ["PR_HEAD"],
+                base_branches=json.loads(os.environ["PR_REVIEW_BRANCHES"]),
+            )
+        else:
+            publish_result(
+                args.repo, args.pr, args.path, request=os.environ["PR_REVIEW_REQUEST"],
+                expected_head=os.environ["PR_HEAD"], failed=args.mode == "failure",
+            )
     except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
         sys.exit(f"Review failed: {error}")
 

@@ -770,6 +770,7 @@ class StateTest(unittest.TestCase):
                     "version": DASHBOARD_STATE_VERSION,
                     "initial_backfill_complete": False,
                     "draft_pr_numbers": [],
+                    "reviewer_handoffs": [],
                     "prs": {},
                 },
             )
@@ -1406,10 +1407,16 @@ class StateTest(unittest.TestCase):
             **persisted,
             "version": DASHBOARD_STATE_VERSION,
             "draft_pr_numbers": [],
+            "reviewer_handoffs": [123],
         }
         expected["prs"]["123"]["facts"]["author_can_act"] = True
         del expected["prs"]["123"]["facts"]["copilot_first_review_missing_since"]
         facts = expected["prs"]["123"]["facts"]
+        facts.update(
+            pre_handoff_review_since="",
+            pre_handoff_review_pending=False,
+            manual_review_commands=[],
+        )
         facts["handoff"] = {
             "command_id": facts.pop("dashboard_override_bound_command_id"),
             "head_sha": facts.pop("dashboard_override_head_sha"),
@@ -1423,11 +1430,11 @@ class StateTest(unittest.TestCase):
     def test_notification_state_version_is_independent(self) -> None:
         self.assertEqual(BACKFILL_STATE_VERSION, 3)
         self.assertEqual(NOTIFICATION_STATE_VERSION, 3)
-        self.assertEqual(DASHBOARD_STATE_VERSION, 32)
+        self.assertEqual(DASHBOARD_STATE_VERSION, 33)
         self.assertEqual(DASHBOARD_STATE_COMPATIBLE_VERSIONS, (20, 21, 23))
         self.assertEqual(STATUS_COMMENT_ROLLOUT_STATE_VERSION, 3)
-        self.assertEqual(STATUS_COMMENT_REVISION, 25)
-        self.assertEqual(AUTHOR_NUDGE_STATE_VERSION, 6)
+        self.assertEqual(STATUS_COMMENT_REVISION, 26)
+        self.assertEqual(AUTHOR_NUDGE_STATE_VERSION, 7)
         self.assertEqual(COPILOT_REVIEW_REQUEST_STATE_VERSION, 15)
 
     def test_version_fifteen_dashboard_state_is_regenerated(self) -> None:
@@ -1508,7 +1515,7 @@ class StateTest(unittest.TestCase):
                 "delivered_completion_ids": ["completed-episode"],
             },
         }
-        for version in (4, 5):
+        for version in (4, 5, 6):
             with (
                 self.subTest(version=version),
                 tempfile.TemporaryDirectory() as temp_dir,
@@ -1523,7 +1530,7 @@ class StateTest(unittest.TestCase):
                 save_author_nudges(load_author_nudges())
 
                 self.assertEqual(
-                    {"version": 6, "prs": entries},
+                    {"version": AUTHOR_NUDGE_STATE_VERSION, "prs": entries},
                     json.loads(author_nudge_state_path().read_text(encoding="utf-8")),
                 )
 

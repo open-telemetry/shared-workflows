@@ -64,6 +64,7 @@ from discussion_lifecycle import (
     resolve_discussions,
 )
 from github_cli import TransientGhError
+from pre_handoff_review import automatic_review_reported, authorized_review_commands
 from pull_request_author import effective_author
 from pull_request_source import (
     Actor,
@@ -136,6 +137,7 @@ class PullRequestEvaluationConfig:
     require_clean_copilot_review_branches: frozenset[str] = frozenset()
     copilot_review_fallback_available: bool = False
     copilot_review_cycle: CopilotReviewCycle | None = None
+    pre_handoff_review_branches: frozenset[str] = frozenset()
 
 
 @dataclass(frozen=True)
@@ -143,6 +145,9 @@ class PullRequestEvaluationInput:
     pr_number: int
     previous_result: StoredDashboardResult | None = None
     draft_conflict_clearances: Mapping[str, str] = field(default_factory=dict)
+    already_handed_to_reviewers: bool = False
+    automatic_review_started_at: str = ""
+    dispatched_review_commands: frozenset[str] = frozenset()
 
     def __post_init__(self) -> None:
         if self.pr_number <= 0:
@@ -614,6 +619,14 @@ async def evaluate_pull_request(
         pending_actions = lifecycle.pending_actions
         review_threads = list(prepared_discussions.review_threads)
         top_level_items = list(prepared_discussions.top_level_items)
+        review_enabled = pr.base_branch in config.pre_handoff_review_branches
+        if review_enabled:
+            facts = facts.with_changes(manual_review_commands=tuple(
+                command for command in authorized_review_commands(
+                    pr_source.issue_comments, author, config.approver_logins,
+                )
+                if command not in source.dispatched_review_commands
+            ))
         routing_outcome = resolve_routing(
             RoutingInput(
                 facts=facts,
@@ -637,6 +650,21 @@ async def evaluate_pull_request(
                     for request in pr_source.review_requests
                     if request.login in prepared_reviewers.pending_human_reviewer_logins
                 },
+                pre_handoff_review_enabled=(
+                    review_enabled
+                    and not source.already_handed_to_reviewers
+                    and source.automatic_review_started_at != "failed"
+                    and not automatic_review_reported(pr_source)
+                    and (
+                        bool(source.automatic_review_started_at)
+                        or not any(
+                            review.submitted_at and not review.actor.is_bot
+                            and review.actor.login.lower() != author.lower()
+                            for review in pr_source.reviews
+                        )
+                    )
+                ),
+                automatic_review_started_at=source.automatic_review_started_at,
             )
         )
         route = routing_outcome.route

@@ -24,6 +24,7 @@ from github_cli import (
     repo_state_key,
 )
 from notify_slack import notify_slack_from_state
+from pre_handoff_review import dispatch_reviews
 from pr_status_comment import (
     update_status_comments_from_state,
     update_targeted_status_comment_from_state,
@@ -324,27 +325,32 @@ def deliver_with_state(
     if status != 0:
         return status
     if active_versions and not status_comments_only:
-        def commit_copilot_state(update: Callable[[], int]) -> None:
+        def commit_review_state(update: Callable[[], int]) -> None:
             def guarded_update() -> int:
                 nonlocal active_versions
                 if not claim_delivery_versions():
                     active_versions = False
-                    raise RuntimeError("newer dashboard delivery versions are active; Copilot dispatch stopped")
+                    raise RuntimeError("newer dashboard delivery versions are active; review dispatch stopped")
                 return update()
 
             status = state_branch.push_state_changes(
                 state_dir,
-                "Record Copilot review dispatch",
+                "Record dashboard review dispatch state",
                 guarded_update,
                 state_branch=delivery_branch,
                 add_paths=[repo_key],
             )
             if status != 0:
-                raise RuntimeError(f"Copilot dispatch state could not be durably saved: status {status}")
+                raise RuntimeError(f"Review dispatch state could not be durably saved: status {status}")
 
         run_delivery_action(
             "Copilot reviews",
-            lambda: deliver_copilot_review_requests(repo, commit_copilot_state),
+            lambda: deliver_copilot_review_requests(repo, commit_review_state),
+            errors,
+        )
+        run_delivery_action(
+            "Pre-handoff reviews",
+            lambda: dispatch_reviews(repo, pr_number, commit_review_state),
             errors,
         )
     if github_output is not None:

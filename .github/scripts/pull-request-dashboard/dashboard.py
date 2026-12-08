@@ -308,6 +308,7 @@ from pull_request_evaluation import (
     PullRequestEvaluationInput,
     evaluate_pull_request,
 )
+from pre_handoff_review import load_review_dispatches
 from state import (
     empty_state,
     enqueue_status_comment_update,
@@ -345,6 +346,8 @@ async def build_dashboard_update_for_pr(
     *,
     classification_service: ClassificationOperation,
     copilot_review_cycle: CopilotReviewCycle | None = None,
+    pre_handoff_review_branches: frozenset[str] = frozenset(),
+    review_dispatches: dict[str, str] | None = None,
 ) -> DashboardStateUpdate:
     print(f"refreshing dashboard state for PR #{pr_number}", file=sys.stderr)
     prepared_update = prepare_dashboard_update(
@@ -352,6 +355,8 @@ async def build_dashboard_update_for_pr(
         open_pr_numbers,
         pr_number,
     )
+    review_dispatches = review_dispatches or {}
+    review_prefix = f"{pr_number}:"
     trigger_pr_result = await evaluate_pull_request(
         PullRequestEvaluationConfig(
             repo=repo,
@@ -368,11 +373,18 @@ async def build_dashboard_update_for_pr(
                 os.environ.get("COPILOT_REVIEW_FALLBACK_AVAILABLE") == "true"
             ),
             copilot_review_cycle=copilot_review_cycle,
+            pre_handoff_review_branches=pre_handoff_review_branches,
         ),
         PullRequestEvaluationInput(
             pr_number=pr_number,
             previous_result=prepared_update.starting_result,
             draft_conflict_clearances=prepared_update.starting_draft_conflict_clearances,
+            already_handed_to_reviewers=pr_number in dashboard_state.reviewer_handoffs,
+            automatic_review_started_at=review_dispatches.get(f"{review_prefix}auto", ""),
+            dispatched_review_commands=frozenset(
+                key.removeprefix(review_prefix)
+                for key in review_dispatches if key.startswith(review_prefix)
+            ),
         ),
         classification_service,
     )
@@ -737,6 +749,8 @@ async def build_targeted_dashboard_update(
         copilot_review_cycle=getattr(args, "copilot_review_cycles", {}).get(
             str(args.pr_number)
         ),
+        pre_handoff_review_branches=frozenset(getattr(args, "pre_handoff_review_branch", None) or ()),
+        review_dispatches=getattr(args, "review_dispatches", None),
     )
 
 
@@ -879,6 +893,8 @@ async def update_dashboard_for_backfill(
                 copilot_review_cycle=getattr(args, "copilot_review_cycles", {}).get(
                     str(pr_number)
                 ),
+                pre_handoff_review_branches=frozenset(getattr(args, "pre_handoff_review_branch", None) or ()),
+                review_dispatches=getattr(args, "review_dispatches", None),
             )
         finally:
             state_branch.remove_existing_state_dir(state_dir)
@@ -958,6 +974,7 @@ async def update_dashboard_for_backfill(
 
 async def update_dashboard_via_state_branch(args: argparse.Namespace, state_dir: Path) -> int:
     args.copilot_review_cycles = {}
+    args.review_dispatches = {}
     state_branch.configure_git()
     for branch in (state_branch.delivery_state_branch(args.state_branch), args.state_branch):
         with state_branch.accepted_state_dir(branch, required=False) as checkout:
@@ -968,6 +985,7 @@ async def update_dashboard_via_state_branch(args: argparse.Namespace, state_dir:
             if not repo_dir.is_dir():
                 continue
             args.copilot_review_cycles = load_copilot_review_cycles_from(repo_dir)
+            args.review_dispatches = load_review_dispatches(repo_dir)
             break
     async with CopilotSdkModelRunner() as runner:
         service = ClassificationService(runner, DEFAULT_CLASSIFICATION_CACHE_STORE)
@@ -1016,6 +1034,13 @@ def main() -> int:
         dest="require_clean_copilot_review_branches",
         metavar="BRANCH",
         help="require a clean Copilot review before reviewer or maintainer handoff for PRs targeting this base branch; repeat as needed",
+    )
+    parser.add_argument(
+        "--pre-handoff-review-branch",
+        action="append",
+        default=[],
+        metavar="BRANCH",
+        help="enable the dashboard review for PRs targeting this base branch; repeat as needed",
     )
     parser.add_argument(
         "--prepare-author-nudges",

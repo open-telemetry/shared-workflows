@@ -59,7 +59,7 @@ class ReviewTest(unittest.TestCase):
             self.assertEqual([call.kwargs["phase"] for call in model.call_args_list], [
                 "review", "simplification", "verification",
             ])
-            build.assert_called_once_with("org/repo", 123, first[4])
+            build.assert_called_once_with("org/repo", 123, first[4], expected_head="", base_branches=None)
             target = first[3].parent / "target"
             guidance.assert_called_once_with("org/repo", "release/1.x", target)
             for call in model.call_args_list:
@@ -779,6 +779,7 @@ class ReviewTest(unittest.TestCase):
             })
             with (
                 mock.patch("sys.argv", ["review.py", "org/repo", "123", "post", str(path)]),
+                mock.patch.dict(os.environ, {"PR_REVIEW_REQUEST": "auto", "PR_HEAD": "a" * 40}),
                 mock.patch.object(post, "gh_json", side_effect=subprocess.CalledProcessError(1, ["gh", "api"])) as api,
                 self.assertRaisesRegex(SystemExit, "Review failed"),
             ):

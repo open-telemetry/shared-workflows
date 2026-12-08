@@ -657,6 +657,8 @@ class DashboardBatchProcessor:
                 command.extend(["--non-blocking-check-pattern", pattern])
             for branch in config.get("require_clean_copilot_review_branches", []):
                 command.extend(["--require-clean-copilot-review-branch", branch])
+            for branch in config.get("pre_handoff_review_branches", []):
+                command.extend(["--pre-handoff-review-branch", branch])
             self._run(command, env=env)
 
     def _deliver(

@@ -54,7 +54,7 @@ FULL_PUBLISH_DELIVERED_FILE = "full-publish-delivered.json"
 # dashboard-routing-state.json: accepted PR routing results and backfill readiness.
 # Routing facts carry conditional before/after Copilot cycle updates.
 # Routing facts record the base branch of a confirmed merge conflict.
-DASHBOARD_STATE_VERSION = 32
+DASHBOARD_STATE_VERSION = 33
 DASHBOARD_STATE_COMPATIBLE_VERSIONS = (20, 21, 23)
 # Rendering of the repository-wide dashboard issue.
 DASHBOARD_RENDER_REVISION = 1
@@ -63,7 +63,7 @@ BACKFILL_STATE_VERSION = 3
 # notification-state.json: pending and delivered Slack notification records.
 NOTIFICATION_STATE_VERSION = 3
 # author-nudge-state.json: waiting episodes and delivered author reminders.
-AUTHOR_NUDGE_STATE_VERSION = 6
+AUTHOR_NUDGE_STATE_VERSION = 7
 # Delivery version for Copilot request intents in the accepted routing snapshot.
 COPILOT_REVIEW_REQUEST_STATE_VERSION = 15
 # copilot-review-dispatch-state.json: dispatch journal, with a shared delivery
@@ -73,7 +73,8 @@ COPILOT_REVIEW_FALLBACK_STATE_VERSION = 11
 STATUS_COMMENT_ROLLOUT_STATE_VERSION = 3
 # Status-comment rendering and delivery behavior. Hourly runs check all open
 # PRs when the revision changes.
-STATUS_COMMENT_REVISION = 25
+STATUS_COMMENT_REVISION = 26
+PRE_HANDOFF_REVIEW_STATE_VERSION = 1
 FULL_PUBLISH_STATE_VERSION = 1
 INITIAL_BACKFILL_COMPLETE_KEY = "initial_backfill_complete"
 _state_dir: Path | None = None
@@ -881,6 +882,15 @@ def decode_dashboard_facts(value: Any) -> DashboardFacts:
             value.get("route_held_for_gates", _MISSING),
             "facts.route_held_for_gates",
         ),
+        pre_handoff_review_since=_string(
+            value.get("pre_handoff_review_since", _MISSING), "facts.pre_handoff_review_since"
+        ),
+        pre_handoff_review_pending=_boolean(
+            value.get("pre_handoff_review_pending", _MISSING), "facts.pre_handoff_review_pending"
+        ),
+        manual_review_commands=_string_tuple(
+            value.get("manual_review_commands", _MISSING), "facts.manual_review_commands"
+        ),
         waiting_since=_string(
             value.get("waiting_since", _MISSING),
             "facts.waiting_since",
@@ -938,6 +948,9 @@ def encode_dashboard_facts(facts: DashboardFacts) -> dict[str, Any]:
         "required_checks_settled": facts.required_checks_settled,
         "route_hold_expired": facts.route_hold_expired,
         "route_held_for_gates": facts.route_held_for_gates,
+        "pre_handoff_review_since": facts.pre_handoff_review_since,
+        "pre_handoff_review_pending": facts.pre_handoff_review_pending,
+        "manual_review_commands": list(facts.manual_review_commands),
         "waiting_since": facts.waiting_since,
         "waiting_age_basis": facts.waiting_age_basis,
         "author_action_review_thread_urls": list(
@@ -1113,7 +1126,15 @@ def decode_dashboard_state(value: Mapping[str, Any]) -> DashboardState:
         results=tuple(results),
         draft_pr_numbers=draft_pr_numbers,
         draft_conflict_clearances=draft_conflict_clearances,
+        reviewer_handoffs=frozenset(_reviewer_handoff_numbers(value)),
     )
+
+
+def _reviewer_handoff_numbers(value: Mapping[str, Any]) -> list[int]:
+    numbers = value.get("reviewer_handoffs", [])
+    if not isinstance(numbers, list) or any(type(number) is not int or number <= 0 for number in numbers):
+        raise ValueError("reviewer handoffs must be a list of positive PR numbers")
+    return numbers
 
 
 def encode_dashboard_state(state: DashboardState) -> dict[str, Any]:
@@ -1121,6 +1142,7 @@ def encode_dashboard_state(state: DashboardState) -> dict[str, Any]:
         "version": DASHBOARD_STATE_VERSION,
         INITIAL_BACKFILL_COMPLETE_KEY: state.initial_backfill_complete,
         "draft_pr_numbers": sorted(state.draft_pr_numbers),
+        "reviewer_handoffs": sorted(state.reviewer_handoffs),
         "prs": {
             str(result.pr_number): encode_stored_result(result)
             for result in state.results
@@ -1138,7 +1160,7 @@ def load_dashboard_state_cache() -> DashboardState | None:
     path = dashboard_state_path()
     if path.exists():
         state = load_state_file(
-            path, DASHBOARD_STATE_VERSION, compatible_versions=(27, 28, 29, 30, 31),
+            path, DASHBOARD_STATE_VERSION, compatible_versions=(27, 28, 29, 30, 31, 32),
         )
     else:
         state = load_state_file(
@@ -1198,7 +1220,7 @@ def load_author_nudge_state_file(path: Path) -> dict[str, Any]:
     state = load_state_file(
         path,
         AUTHOR_NUDGE_STATE_VERSION,
-        compatible_versions=(2, 3, 4, 5),
+        compatible_versions=(2, 3, 4, 5, 6),
     )
     if state is None or not isinstance(state.get("prs"), dict):
         return {}
