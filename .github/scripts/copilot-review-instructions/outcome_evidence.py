@@ -1,7 +1,6 @@
 import re
-from subprocess import TimeoutExpired
 
-from github_data import BudgetExhausted, DataError, blob_url, instant
+from github_data import blob_url, instant
 from git_evidence import object_id
 from prepared import Evidence, bounded, change_record, json_bytes, pack_changes, path_score
 
@@ -41,7 +40,7 @@ def excerpt(state, query):
 
 class OutcomeEvidence:
     def __init__(self, git_root, pull, *, deadline=None):
-        self.source = Evidence(git_root, pull, deadline=deadline)
+        self.source = Evidence(git_root, pull, deadline=deadline, strict_reads=True)
         self.paths = None
 
     def snapshots(self, thread, path, query, suffix):
@@ -107,18 +106,13 @@ class OutcomeEvidence:
         if not valid_request(request):
             return {}, "Invalid lookup. Use a relative repository path or a short literal search term."
         action, path, query = (request[key] for key in ("action", "path", "query"))
-        try:
-            if action == "search":
-                records, note = self.search(thread, query, suffix)
-            elif action == "history":
-                records, note = self.history(thread, path, query, suffix)
-            else:
-                records = self.snapshots(thread, path, query, suffix)
-                note = "Read the requested file in the archived reviewed and merged revisions."
-        except BudgetExhausted:
-            raise
-        except (DataError, OSError, TimeoutExpired, UnicodeError):
-            return {}, "Git could not complete this lookup."
+        if action == "search":
+            records, note = self.search(thread, query, suffix)
+        elif action == "history":
+            records, note = self.history(thread, path, query, suffix)
+        else:
+            records = self.snapshots(thread, path, query, suffix)
+            note = "Read the requested file in the archived reviewed and merged revisions."
         if len(json_bytes(records)) > LOOKUP_BYTES:
             return {}, "Lookup result exceeded the output budget. Ask for a narrower search."
         return records, note

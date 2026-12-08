@@ -15,14 +15,14 @@ from tempfile import TemporaryDirectory
 
 from archive import DEFAULT_ARCHIVE, Archive
 from config import OWNER, load_config
-from assessment import (ASSESSMENT_VERSION, KINDS, REASONING_EFFORTS, RETRIEVAL_VERSION, assess,
-                        needs_classification_batches)
+from assessment import (ASSESSMENT_VERSION, EXAMPLE_ASSESSMENT_VERSIONS, KINDS, REASONING_EFFORTS,
+                        RETRIEVAL_VERSION, assess, needs_classification_batches)
 from copilot_model import DEFAULT_REASONING_EFFORT, AssessmentSetupError, Copilot
 from github_data import DataError, GitHub, merge_timing, time_remaining, timing_instant
 from outcome_evidence import OutcomeEvidence
 from prepared import Evidence, SUPPORTED_PREPARED_VERSIONS, digest, prepare
 from review_instructions import Snapshot, archived_examples, draft_rules, name_files, render_rules
-from shared_data import SNAPSHOT_REF, SharedData, judgment_key
+from shared_data import SNAPSHOT_REF, SharedData, check_record, judgment_key, public_assessment
 
 
 REPOS = tuple(f"{OWNER}/{name}" for name in load_config()[1])
@@ -352,6 +352,8 @@ def assess_cached(archive, bundle, model, pull, audit, allow_model, version, *, 
     if not allow_model and version != ASSESSMENT_VERSION:
         bundles.extend(archive.get_prepared(pull, v) for v in reversed(SUPPORTED_PREPARED_VERSIONS[:-1]))
     for saved_bundle in bundles:
+        if saved_bundle is None:
+            continue
         key = fingerprint([version, pull, digest(saved_bundle)])
         saved = (archive.get_judgment(repo, number, "published", key)
                  or archive.get_judgment(repo, number, "complete", key))
@@ -380,6 +382,9 @@ def assess_cached(archive, bundle, model, pull, audit, allow_model, version, *, 
         "model": model.model, "reasoning_effort": model.reasoning_effort,
         "merge": pull["merge"], "evidence_digest": digest(bundle), "threads": rows,
     }
+    if version in EXAMPLE_ASSESSMENT_VERSIONS:
+        record = public_assessment(pull, result, key)
+        check_record(f"{repo}#{number} assessment", SharedData.text_record(record), record)
     write_atomic(audit / repo / str(number) / f"{key}.json", json.dumps(result, indent=2) + "\n")
     archive.put_judgment(repo, number, "complete", key, result)
     return rows, True
@@ -696,7 +701,7 @@ def main(argv=None):
     assessment.add_argument("--prioritize-oversized", action="store_true",
                             help="assess PRs that need classification batches first in each window")
     assessment.add_argument("--retrieve-evidence", action="store_true",
-                            help="retry unclear outcomes with bounded read-only Git lookups")
+                            help="retry unclear outcomes and missing examples with bounded read-only Git lookups")
     report.add_argument("--assessment-version", default=RETRIEVAL_VERSION, help=argparse.SUPPRESS)
     report.add_argument("--repo", action="append", choices=REPOS, metavar="OWNER/NAME",
                         help="include only this repository (repeat to include more)")

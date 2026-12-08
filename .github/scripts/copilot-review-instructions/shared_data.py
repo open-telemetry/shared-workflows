@@ -7,14 +7,14 @@ from io import BytesIO
 from uuid import uuid4
 
 from archive import decode, encode
-from assessment import (CHANGE_TIMINGS, KINDS, LOCAL_ASSESSMENT_VERSIONS, OUTCOMES, REASONING_EFFORTS,
-                        RETRIEVAL_VERSION)
-from fix_examples import EXAMPLE_VERSION, validate_examples
+from assessment import (CHANGE_TIMINGS, EXAMPLE_ASSESSMENT_VERSIONS, KINDS, LOCAL_ASSESSMENT_VERSIONS,
+                        OUTCOMES, REASONING_EFFORTS, RETRIEVAL_VERSION)
 from github_data import DataError, instant, line_counts, merge_timing, run_command
 from git_evidence import object_id
 from outcome_evidence import LOOKUP_ROUNDS, OutcomeEvidence, valid_request
 from prepared import SUPPORTED_PREPARED_VERSIONS, digest, json_bytes
 from public_data import safe_payload
+from review_examples import validate_example
 
 
 SHARED_REMOTE = "https://github.com/open-telemetry/shared-workflows.git"
@@ -26,7 +26,7 @@ FORMAT = {"format": 1}
 HASH = r"[0-9a-f]{64}"
 ASSESSMENT_FILE = rf"\.assessment\.({HASH})\.json"
 EVIDENCE_FILE = r"\.evidence(?:\.v([2-9]|[1-9]\d+))?\.json\.gz"
-EXAMPLES_FILE = re.compile(rf"(\d{{4}}-\d{{2}})/([1-9]\d*)\.examples\.v{EXAMPLE_VERSION}\.({HASH})\.json")
+LEGACY_EXAMPLES_FILE = re.compile(rf"\d{{4}}-\d{{2}}/[1-9]\d*\.examples\.v1\.{HASH}\.json")
 PR_FILE = re.compile(rf"(\d{{4}}-\d{{2}})/([1-9]\d*)(\.json|{ASSESSMENT_FILE}|{EVIDENCE_FILE})")
 MAX_RECORD_BYTES = 16_000_000
 
@@ -46,29 +46,31 @@ def judgment_key(model, inputs, reasoning_effort):
     return sha256(json.dumps([model, reasoning_effort, inputs], sort_keys=True).encode()).hexdigest()
 
 
-def _replay_citations(thread, row, lookup):
+def _replay_records(thread, row, lookup):
     first = row.get("first_pass")
     lookups = row.get("lookups")
-    if (not isinstance(first, dict) or first.get("status") != "unclear"
+    if (not isinstance(first, dict)
+            or not (first.get("status") == "unclear"
+                    or first.get("status") == "addressed" and "example" in first and first["example"] is None)
             or not isinstance(lookups, list) or not 1 <= len(lookups) <= LOOKUP_ROUNDS):
-        return set()
-    urls = set()
+        return {}
+    replayed = {}
     for i, entry in enumerate(lookups):
         if not isinstance(entry, dict):
-            return set()
+            return {}
         ids = entry.get("records")
         if not isinstance(ids, list) or any(not isinstance(ident, str) for ident in ids):
-            return set()
+            return {}
         if not ids:
             continue
         request = entry.get("request")
         if not valid_request(request):
-            return set()
+            return {}
         records, _ = lookup(thread, request, str(i))
         if not set(ids) <= records.keys():
-            return set()
-        urls.update(records[ident]["url"] for ident in ids)
-    return urls
+            return {}
+        replayed.update((ident, records[ident]) for ident in ids)
+    return replayed
 
 
 def public_assessment(pull, result, key, *, bundle=None, lookup=None):
@@ -98,6 +100,10 @@ def public_assessment(pull, result, key, *, bundle=None, lookup=None):
         if not (kind in KINDS and status in OUTCOMES[:3] or kind is None and status in OUTCOMES[3:]):
             invalid()
         decision = {"id": thread["id"], "kind": kind, "status": status}
+        with_example = version in EXAMPLE_ASSESSMENT_VERSIONS and status == "addressed"
+        if with_example != ("example" in row):
+            invalid()
+        example = row.get("example")
         if status == "duplicate":
             original = row.get("original")
             if (not isinstance(original, str) or original not in originals
@@ -121,13 +127,26 @@ def public_assessment(pull, result, key, *, bundle=None, lookup=None):
                 for link in links
             ):
                 invalid()
+            records = None
             if bundle is not None:
                 refs = bundle["threads"][thread["id"]]["records"]
-                allowed = {bundle["records"][index]["url"] for index in refs.values()}
-                extra = set(links) - allowed
-                if extra and (version != RETRIEVAL_VERSION or lookup is None
-                              or not extra <= _replay_citations(thread, row, lookup)):
+                records = {ident: bundle["records"][index] for ident, index in refs.items()}
+                allowed = {record["url"] for record in records.values()}
+                needs_replay = not set(links) <= allowed or (
+                    isinstance(example, dict)
+                    and any(isinstance(endpoint, dict) and isinstance(endpoint.get("source"), str)
+                            and endpoint["source"] not in records for endpoint in example.values())
+                )
+                if needs_replay and version == RETRIEVAL_VERSION and lookup is not None:
+                    replayed = _replay_records(thread, row, lookup)
+                    allowed.update(record["url"] for record in replayed.values())
+                    records.update(replayed)
+                if not set(links) <= allowed:
                     invalid()
+            if with_example:
+                if example is not None:
+                    validate_example(example, pull, thread, links, records=records)
+                decision["example"] = example
             decision["evidence"] = links
         decisions.append(decision)
     return {"input_digest": key, "assessment_version": version, "evidence_digest": evidence,
@@ -194,7 +213,7 @@ class SharedData:
         if MANIFEST not in entries or any(size > MAX_RECORD_BYTES for _, size in entries.values()):
             raise DataError("Shared data branch is missing a manifest or contains an oversized file")
         ordered = sorted(entries, key=lambda path: (
-            path != MANIFEST, ".examples." in path, ".assessment." in path, path.endswith(".gz"), path))
+            path != MANIFEST, ".assessment." in path, path.endswith(".gz"), path))
         with self.archive.db:
             for path, blob in self.blobs([(path, entries[path][0]) for path in ordered]):
                 if self.snapshot and self.inactive_record(path):
@@ -210,7 +229,7 @@ class SharedData:
                 and f"{owner}/{name}" not in self.repositories
                 and (record in {"coverage.json", "line-changes.json", "merge-timing.json",
                                 "pr-authors.json", COLLECTION_RETRIES}
-                     or PR_FILE.fullmatch(record) or EXAMPLES_FILE.fullmatch(record)))
+                     or PR_FILE.fullmatch(record) or LEGACY_EXAMPLES_FILE.fullmatch(record)))
 
     @staticmethod
     def pull_file(repo, day, number):
@@ -291,11 +310,13 @@ class SharedData:
             )}
             rows = []
             for queue, attempts in records.items():
+                if queue == "examples":
+                    continue
                 if not isinstance(attempts, dict) or any(
                     type(at) is not int or not 0 < at < 2 ** 63 for at in attempts.values()
                 ):
                     raise DataError(f"Invalid collection retry records: {path}")
-                if queue in {"assessments", "examples"} and not attempts.keys() <= numbers:
+                if queue == "assessments" and not attempts.keys() <= numbers:
                     raise DataError(f"Invalid collection retry PR numbers: {path}")
                 if queue == "backfill":
                     try:
@@ -307,18 +328,7 @@ class SharedData:
             self.archive.db.execute("DELETE FROM collection_retries WHERE repo = ?", (repo,))
             self.archive.db.executemany("INSERT INTO collection_retries VALUES (?, ?, ?, ?)", rows)
             return
-        examples = EXAMPLES_FILE.fullmatch(relative)
-        if examples:
-            month, number, key = examples.groups()
-            number = int(number)
-            row = self.archive.db.execute("SELECT merged_day, payload FROM pulls WHERE repo = ? AND number = ?",
-                                          (repo, number)).fetchone()
-            assessment = self.archive.get_judgment(repo, number, "published", key)
-            if not row or not row[0].startswith(month + "-") or assessment is None:
-                raise DataError(f"Fix examples have no matching assessment: {path}")
-            value = validate_examples(decode(row[1]), assessment, json.loads(blob))
-            self.archive.db.execute("INSERT OR REPLACE INTO judgments VALUES (?, ?, ?, ?, ?)",
-                                    (repo, number, "examples", key, encode(value)))
+        if LEGACY_EXAMPLES_FILE.fullmatch(relative):
             return
         parsed = PR_FILE.fullmatch(relative)
         if not parsed:
@@ -356,7 +366,7 @@ class SharedData:
         self.archive.db.execute("INSERT OR REPLACE INTO prepared_evidence VALUES (?, ?, ?, ?, ?)",
                                 (repo, number, bundle["version"], bundle["input"], encode(bundle)))
 
-    def local_records(self, include_assessments, repositories, *, on_invalid_examples=None):
+    def local_records(self, include_assessments, repositories):
         for repo in repositories:
             complete = self.archive.db.execute("SELECT day FROM complete_days WHERE repo = ? ORDER BY day",
                                               (repo,))
@@ -381,7 +391,8 @@ class SharedData:
                     yield f"{repo}/pr-authors.json", self.text_record(authors), authors
                 retries = {}
                 for queue, item, at in self.archive.db.execute(
-                    "SELECT queue, item, attempted_at FROM collection_retries WHERE repo = ?", (repo,),
+                    "SELECT queue, item, attempted_at FROM collection_retries WHERE repo = ? AND queue != 'examples'",
+                    (repo,),
                 ):
                     retries.setdefault(queue, {})[item] = at
                 path = f"{repo}/{COLLECTION_RETRIES}"
@@ -397,7 +408,6 @@ class SharedData:
                     raise DataError("Invalid local PR identity")
                 name = self.pull_file(repo, day, number)
                 yield name, self.text_record(pull), pull
-                available_assessments = set()
                 for version in SUPPORTED_PREPARED_VERSIONS:
                     evidence = self.archive.get_prepared(pull, version)
                     if evidence is None:
@@ -409,30 +419,7 @@ class SharedData:
                     yield (name.removesuffix(".json") + f".evidence{suffix}.json.gz",
                            gzip.compress(data, mtime=0), evidence)
                     if include_assessments and pull["threads"]:
-                        for record in self.assessment_records(repo, number, name, pull, evidence):
-                            available_assessments.add(record[0])
-                            yield record
-                if include_assessments:
-                    for key, payload in self.archive.db.execute("""
-                        SELECT fingerprint, payload FROM judgments
-                        WHERE repo = ? AND number = ? AND stage = 'examples' ORDER BY fingerprint
-                    """, (repo, number)):
-                        assessment_path = name.removesuffix(".json") + f".assessment.{key}.json"
-                        if assessment_path not in self.imported and assessment_path not in available_assessments:
-                            continue
-                        assessment = (self.archive.get_judgment(repo, number, "published", key)
-                                      or self.archive.get_judgment(repo, number, "complete", key))
-                        assessment = public_assessment(pull, assessment, key)
-                        value = decode(payload)
-                        try:
-                            examples = validate_examples(pull, assessment, value)
-                        except DataError as error:
-                            if on_invalid_examples is None:
-                                raise
-                            on_invalid_examples(repo, number, error)
-                            continue
-                        path = name.removesuffix(".json") + f".examples.v{EXAMPLE_VERSION}.{key}.json"
-                        yield path, self.text_record(examples), examples
+                        yield from self.assessment_records(repo, number, name, pull, evidence)
 
     def assessment_records(self, repo, number, name, pull, evidence):
         evidence_digest = digest(evidence)
@@ -460,10 +447,13 @@ class SharedData:
                 if version != RETRIEVAL_VERSION or self.retrieval_git_root is None:
                     continue
                 lookup = replay
-            record = public_assessment(pull, result, key, bundle=evidence, lookup=lookup)
+            try:
+                record = public_assessment(pull, result, key, bundle=evidence, lookup=lookup)
+            except DataError as error:
+                raise RecordRejected(f"{path}: {error}") from error
             yield path, self.text_record(record), record
 
-    def prepare_commit(self, ref, *, include_assessments=False, on_rejected_repository=None, on_invalid_examples=None):
+    def prepare_commit(self, ref, *, include_assessments=False, on_rejected_repository=None):
         if self.tip is None:
             raise DataError("Load the current data branch before publishing")
         identity = self.git("var", "GIT_COMMITTER_IDENT")
@@ -473,7 +463,7 @@ class SharedData:
         stream.extend(message)
         stream.extend(f"\nfrom {self.tip}\n".encode())
         seen = {path: value for path, value in self.imported.items()
-                if re.search(ASSESSMENT_FILE + "$", path) or EXAMPLES_FILE.fullmatch(path.split("/", 2)[-1])}
+                if re.search(ASSESSMENT_FILE + "$", path) or LEGACY_EXAMPLES_FILE.fullmatch(path.split("/", 2)[-1])}
 
         def append_records(records):
             start = len(stream)
@@ -495,7 +485,7 @@ class SharedData:
         append_records([(MANIFEST, self.text_record(FORMAT), None)])
         for repo in sorted(self.repositories):
             try:
-                append_records(self.local_records(include_assessments, [repo], on_invalid_examples=on_invalid_examples))
+                append_records(self.local_records(include_assessments, [repo]))
             except RecordRejected as error:
                 if not self.snapshot or on_rejected_repository is None:
                     raise

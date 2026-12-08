@@ -22,11 +22,11 @@ Assessments prioritize the latest merges in each repo. After the first untried P
 
 The snapshot saves accepted prepared evidence, but not partial model judgments. A retry in a later run starts the model assessment over, so an assessment that needs more time than a single run can give it will not complete.
 
-Addressed assessments also have versioned fix-example sidecars keyed to the unchanged assessment and evidence digests. Each example stores the concrete change, original assessment citations, exact reviewed and merged paths and revisions, and either archived file contents or verified Git blob identities. Example collection does not rescore reviews. It gets up to five minutes before assessment work and uses any time left afterward. It saves each completed thread separately, so a later run resumes without reconstructing accepted examples. PRs interrupted by the deadline or a temporary Git failure move behind untried PRs on the next run.
+The assessment model decides whether the issue is gone and selects a reviewed and merged excerpt in the same judgment. A rewritten or moved fix can qualify. A reverted fix does not. Git and archived snapshots establish where the quoted lines came from, not whether two implementations are equivalent. A fix commit can establish timing but is not required for an example.
 
-Commits GitHub definitively no longer serves are saved as unverifiable unless archived snapshots still prove a change. If a verified Git diff is not UTF-8, the collector saves a file-change summary instead of a text excerpt. Rejected new examples stay pending without blocking other findings. A per-PR backfill error leaves that PR deferred and reports a run failure, but collection continues. Export reports and skips invalid local example sidecars, retaining any valid published copy and publishing other accepted progress.
+If prepared evidence is insufficient, the model can request bounded read-only Git lookups. The collector saves the selected excerpts with their paths and exact revision links in the same record as the verdict. If the finding is addressed but no usable pair can be verified, the record explicitly has no example. A temporary lookup failure or exhausted budget leaves the PR pending for a later attempt instead.
 
-Run summaries distinguish capture coverage for settled UTC days from assessment coverage for collected eligible PRs. They show assessment attempts and completions, Copilot request counts, the oldest pending PR's merge time and age by repository, and records withheld by publication checks. Coverage describes the collection result before publication; if a repository snapshot is rejected, the summary names the repository and the published snapshot retains its previous records.
+Run summaries distinguish capture coverage for settled UTC days from assessment coverage for collected eligible PRs. They show assessment attempts and completions, Copilot request counts, the oldest pending PR by repository, and counts of verified and unverifiable human examples and unclear human findings. Coverage describes the collection result before publication; if a repository snapshot is rejected, the summary names the repository and the published snapshot retains its previous records.
 
 The workflow owns the `otelbot/copilot-review-instructions-data` branch. Its first run loads a pinned snapshot of the previous archive as a seed. Subsequent runs read and replace the shared-workflows snapshot with a lease on its previous revision. Do not publish to the old archive or hand-edit the new branch. The archive stores public review text, code excerpts and validated outcomes so older assessments can still be used if the originals change. Newly published records go through the secret check; model explanations and intermediate judgments are not published.
 
@@ -36,10 +36,9 @@ The collector warns and skips PR records and prepared evidence that fail the pub
 
 ## Generate Copilot instructions
 
-The generator consumes saved fix examples without looking up historical code in Git. The collector verifies changes against archived snapshots or exact review and merge revisions. It ranks verified cited renames alongside other changes. To verify an uncited rename, the reviewed and merged text files must exactly match the cited fix's before and after blobs. If Git verifies a change with no usable text excerpt, such as adding or removing an empty file, the saved example contains a file-change summary.
+The generator reuses the examples saved with current assessments. It does not look up historical code in Git or ask a model to reconstruct the fix.
 
-Generation covers the configured collection start through two UTC days before dispatch. It stops if any selected merge day is unconfirmed, eligible human reviews lack completed assessments, or an addressed finding lacks a verified fix example. The error distinguishes a missing example, including older snapshots awaiting backfill, from an unchanged cited pair or an attempted but unverifiable pair.
-
+Generation covers the configured collection start through two UTC days before dispatch. It stops if any selected merge day is unconfirmed, eligible human reviews lack current assessments, or an addressed finding lacks a verified example. A legacy assessment requires reassessment; an `unverifiable` example means the current assessment is complete but could not prove the source pair.
 The generator treats checked-in Copilot instructions as repository guidance. It can retain a rule they explicitly state without finding the same rule in another source. It honors the existing `applyTo` patterns when it cites a scoped instruction. New requirements or broader coverage still need independent support from another repository guide or two addressed PRs.
 
 The patch replaces the full set: `.github/copilot-instructions.md` and any `*.instructions.md` files under `.github/instructions/`. It deletes files the draft doesn't recreate, including hand-written ones. It leaves `AGENTS.md` unchanged. Review the deletions and carry over any rules you want to keep before applying or merging the patch.
@@ -59,20 +58,19 @@ Collection does not opt a repository in to bot PRs. Until `publish_instructions`
 
 If the bot pushes the draft branch but the PR write fails, retry the publish job. The bot uses a temporary ref on its fork to finish that exact update. Do not edit the recovery ref or the ownership marker in the PR body.
 
-### Backfill examples locally
+### Reassess a staged snapshot
 
-From `.github/scripts/copilot-review-instructions`, load a local snapshot copy and backfill an inclusive UTC merge-date window without model calls or publication:
+From `.github/scripts/copilot-review-instructions`, load a separate local copy and reassess an inclusive UTC merge-date window. Use the collector's Copilot SDK requirements and a token with Copilot access.
 
 ```sh
 python scorecard.py load-data --archive local/archive.sqlite3
-python fix_examples.py --archive local/archive.sqlite3 --git-root local/git \
-  --repo open-telemetry/semantic-conventions-conformance \
-  --start 2026-10-15 --end 2026-11-15
+python collect_hosted.py reassess --work local --start 2026-10-15 --end 2026-11-15 \
+  --max-assessments 25 --work-seconds 1500
 ```
 
-Repeat the second command to resume. `--work-seconds` bounds each attempt, and `--repo` can be repeated. The JSON report lists unresolved thread URLs and distinguishes missing work from saved `unchanged` or `unverifiable` results. A paused or incomplete backfill exits nonzero. `--retry-unverifiable` explicitly retries saved unverifiable results; ordinary reruns leave them alone. Existing verdicts and prepared evidence stay unchanged.
+Repeat only the reassess command to resume. It reuses archived PR inputs, prepared evidence, and checkpoints in that local database. Legacy verdicts are not reused for the new assessment. Each batch prints capture, assessment, and example coverage as JSON. Pass `--max-assessments 0` to report coverage without running the model.
 
-Deploy the collector and generator together on `main`, then let the collector publish the new sidecars before generating instructions against older evidence. Local backfill never updates the live snapshot. Do not copy its database or hand-publish its records to the collector branch.
+Review staged coverage before deploying. Reassessment never writes the live snapshot. After deploying the collector and generator together, let the collector publish current assessments before generating instructions for a historical window.
 
 ## Administrator setup
 

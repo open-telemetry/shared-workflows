@@ -272,8 +272,36 @@ class HostedCollectionTests(unittest.TestCase):
         self.assertEqual(result["repositories"][repo], {
             "settled_capture_days": 2, "confirmed_capture_days": 1, "prs_missing_author": 1,
             "eligible_prs": 13, "assessed_prs": 12, "pending_prs": 1,
+            "verified_human_examples": 0, "unverifiable_human_examples": 0, "unclear_human_findings": 0,
             "oldest_pending_at": f"{day}T05:00:00+00:00", "oldest_pending_age_days": 3,
         })
+
+    def test_reassessment_uses_the_inclusive_window_without_capture_or_publication(self):
+        with TemporaryDirectory() as work, closing(Archive(Path(work) / "archive.sqlite3")) as archive:
+            repo = REPOS[0]
+            days = ("2026-10-03", "2026-10-04", "2026-10-05", "2026-10-06")
+            with archive.db:
+                for number, day in enumerate(days, 1):
+                    stamp = f"{day}T08:00:00Z"
+                    pull = {"repo": repo, "number": number, "merged": stamp, "threads": [
+                        {"body": "Report the failure.", "author": {"__typename": "User", "login": "reviewer"}},
+                    ]}
+                    archive.db.execute("INSERT INTO pulls VALUES (?, ?, ?, ?, ?)",
+                                       (repo, number, day, stamp, encode(pull)))
+                    archive.db.execute("INSERT INTO pull_authors VALUES (?, ?, 'person', 'User')", (repo, number))
+                archive.db.executemany("INSERT INTO complete_days VALUES (?, ?)", [(repo, day) for day in days])
+
+            saved = [{"status": "addressed", "example": None}]
+            with (patch("collect_hosted.GitHub", side_effect=AssertionError("no capture")),
+                  patch("collect_hosted.remote_tip", side_effect=AssertionError("no snapshot access")),
+                  patch("collect_hosted.assess_cached", return_value=(saved, False)) as assess,
+                  patch("builtins.print") as output,
+                  patch("sys.argv", ["collect_hosted.py", "reassess", "--work", work,
+                                     "--start", days[1], "--end", days[2], "--max-assessments", "0"])):
+                self.assertEqual(collector_main(), 0)
+            self.assertEqual({call.args[3]["number"] for call in assess.call_args_list}, {2, 3})
+            coverage = json.loads(output.call_args.args[0])["repositories"][repo]
+            self.assertEqual((coverage["confirmed_capture_days"], coverage["unverifiable_human_examples"]), (2, 2))
 
     def test_dispatch_limits_are_opt_in(self):
         command = ["collect_hosted.py", "collect", "--work", "work", "--artifact", "artifact"]

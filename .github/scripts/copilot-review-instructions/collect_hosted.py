@@ -1,7 +1,7 @@
 import argparse
 import json
 from contextlib import closing
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from itertools import chain, zip_longest
 from pathlib import Path
 from time import monotonic
@@ -10,13 +10,13 @@ from archive import Archive
 from assessment import RETRIEVAL_VERSION
 from config import load_config
 from copilot_model import AssessmentError, AssessmentSetupError, Copilot
-from fix_examples import backfill
 from github_data import (BudgetExhausted, DataError, DeadlineExhausted, GitHub, RateLimitError, instant, run_command,
                          time_remaining)
 from git_evidence import object_id
 from prepared import Evidence, json_bytes, prepare
+from review_examples import example_body
 from review_instructions import git
-from scorecard import COMMAND_ERRORS, REPOS, assess_cached, is_bot_pr_author, log
+from scorecard import COMMAND_ERRORS, REPOS, assess_cached, identity, is_bot_pr_author, log
 from shared_data import SHARED_REMOTE, SNAPSHOT_REF, RecordRejected, SharedData, check_record
 
 
@@ -80,8 +80,22 @@ def eligible_pulls(archive, start, today):
                     yield pull
 
 
-def assessment_queue(archive, model, start, today):
-    settled_end = today - timedelta(days=LIVE_DAYS)
+def count_examples(pull, rows, stats):
+    if not rows:
+        return
+    for thread, row in zip(pull["threads"], rows, strict=True):
+        if identity(thread["author"], set(), set()) != "human" or not example_body(thread):
+            continue
+        if row["status"] == "addressed":
+            key = "verified_human_examples" if row["example"] is not None else "unverifiable_human_examples"
+            stats[key] += 1
+        elif row["status"] == "unclear":
+            stats["unclear_human_findings"] += 1
+
+
+def assessment_queue(archive, model, start, today, *, settled_end=None):
+    if settled_end is None:
+        settled_end = today - timedelta(days=LIVE_DAYS)
     settled_days = max(0, (settled_end - start).days + 1)
     coverage = {
         repo: {
@@ -89,6 +103,7 @@ def assessment_queue(archive, model, start, today):
             "confirmed_capture_days": settled_days - len(archive.pending_days(repo, start, settled_end)),
             "prs_missing_author": len(archive.pending_authors(repo, start, today)),
             "eligible_prs": 0, "assessed_prs": 0, "pending_prs": 0,
+            "verified_human_examples": 0, "unverifiable_human_examples": 0, "unclear_human_findings": 0,
             "oldest_pending_at": None, "oldest_pending_age_days": None,
         } for repo in REPOS
     }
@@ -101,6 +116,7 @@ def assessment_queue(archive, model, start, today):
         saved, _ = assess_cached(archive, bundle, model, pull, None, False, RETRIEVAL_VERSION)
         if saved is not None:
             coverage[repo]["assessed_prs"] += 1
+            count_examples(pull, saved, coverage[repo])
         elif (repo, str(number)) in deferred:
             retries.append(pull)
         else:
@@ -112,9 +128,8 @@ def assessment_queue(archive, model, start, today):
 def collect_batch(archive, args, start, today, git_root, deadline):
     github = GitHub(max_rate_wait=0, max_requests=args.max_requests, deadline=deadline)
     failures = 0
-    rejected_prs, rejected_evidence = [], []
-    capture_pause, assessment_pause = None, None
-    prepared, attempted, completed = set(), set(), set()
+    rejected_prs = []
+    capture_pause = None
 
     def accept_pull(pull, day):
         path = SharedData.pull_file(pull["repo"], day.isoformat(), pull["number"])
@@ -150,8 +165,19 @@ def collect_batch(archive, args, start, today, git_root, deadline):
         capture_pause = str(error)
         log(f"Capture paused: {error}")
 
+    details = assess_batch(archive, args, start, today, git_root, deadline)
+    details["failures"] += failures
+    details["public_data_rejections"].update(pr_records=len(rejected_prs), pr_paths=rejected_prs)
+    return dict(details, api_requests=github.requests, capture_pause=capture_pause)
+
+
+def assess_batch(archive, args, start, end, git_root, deadline, *, settled_end=None):
+    failures = 0
+    rejected_evidence = []
+    assessment_pause = None
+    prepared, attempted, completed = set(), set(), set()
     model = Copilot(ASSESSOR, deadline=deadline, max_requests=args.max_model_requests)
-    fresh, retries, coverage = assessment_queue(archive, model, start, today)
+    fresh, retries, coverage = assessment_queue(archive, model, start, end, settled_end=settled_end)
     resume = []
     retry_slice = None
     ordered = chain(
@@ -193,11 +219,12 @@ def collect_batch(archive, args, start, today, git_root, deadline):
                 time_remaining(item_deadline)
                 attempted.add(key)
                 attempting = True
-                _, created = assess_cached(archive, bundle, model, pull, args.work / "audit", True,
-                                          RETRIEVAL_VERSION, git_root=git_root, deadline=item_deadline)
+                rows, created = assess_cached(archive, bundle, model, pull, args.work / "audit", True,
+                                             RETRIEVAL_VERSION, git_root=git_root, deadline=item_deadline)
                 if created:
                     completed.add(key)
                     coverage[repo]["assessed_prs"] += 1
+                    count_examples(pull, rows, coverage[repo])
                     if slot in {"early", "resume"} and retry_slice is not None:
                         retry_slice["completed"] = True
                 archive.clear_retry(repo, "assessments", number)
@@ -219,9 +246,11 @@ def collect_batch(archive, args, start, today, git_root, deadline):
                 break
             except RecordRejected as error:
                 archive.defer_retry(repo, "assessments", number)
-                log(f"{repo}#{number}: prepared evidence rejected: {error}")
-                log(f"::warning::Prepared evidence withheld: {repo}#{number}")
-                rejected_evidence.append(f"{repo}#{number}")
+                log(f"::warning::{error}")
+                if key in attempted:
+                    failures += 1
+                else:
+                    rejected_evidence.append(f"{repo}#{number}")
             except COMMAND_ERRORS as error:
                 if attempting:
                     archive.defer_retry(repo, "assessments", number)
@@ -243,14 +272,25 @@ def collect_batch(archive, args, start, today, git_root, deadline):
         merged = instant(pull["merged"]).astimezone(timezone.utc)
         if stats["oldest_pending_at"] is None or merged.isoformat() < stats["oldest_pending_at"]:
             stats["oldest_pending_at"] = merged.isoformat()
-            stats["oldest_pending_age_days"] = (today - merged.date()).days
-    return {"api_requests": github.requests, "model_requests": model.requests, "prepared_attempts": len(prepared),
+            stats["oldest_pending_age_days"] = (end - merged.date()).days
+    return {"model_requests": model.requests, "prepared_attempts": len(prepared),
             "assessment_attempts": len(attempted), "completed_assessments": len(completed),
             "early_retry_slice": retry_slice,
-            "capture_pause": capture_pause, "assessment_pause": assessment_pause, "failures": failures,
-            "public_data_rejections": {"pr_records": len(rejected_prs), "prepared_evidence": len(rejected_evidence),
-                                       "pr_paths": rejected_prs, "evidence_prs": rejected_evidence},
+            "assessment_pause": assessment_pause, "failures": failures,
+            "public_data_rejections": {"prepared_evidence": len(rejected_evidence),
+                                       "evidence_prs": rejected_evidence},
             "repositories": coverage}
+
+
+def reassess_snapshot(args):
+    path = args.work / "archive.sqlite3"
+    if not path.is_file():
+        raise DataError(f"Load a snapshot into {path} before reassessment")
+    with closing(Archive(path)) as archive:
+        details = assess_batch(archive, args, args.start, args.end, args.work / "git",
+                               monotonic() + args.work_seconds, settled_end=args.end)
+    print(json.dumps(dict(details, window=[args.start.isoformat(), args.end.isoformat()])))
+    return int(bool(details["failures"]))
 
 
 def export_snapshot(args):
@@ -263,32 +303,15 @@ def export_snapshot(args):
     git_root = args.work / "git"
     with closing(Archive(args.work / "archive.sqlite3")) as archive:
         shared = open_snapshot(archive, expected, git_root)
-        examples = backfill(archive, eligible_pulls(archive, start, today), git_root,
-                            deadline=min(deadline, monotonic() + EARLY_RETRY_SECONDS))
         details = collect_batch(archive, args, start, today, git_root, deadline)
-        details["fix_example_backfill"] = examples
-        details["fix_examples_after_assessment"] = backfill(
-            archive, eligible_pulls(archive, start, today), git_root, deadline=deadline)
-        details["failures"] += sum(result["counts"].get("failed_prs", 0) for result in (
-            examples, details["fix_examples_after_assessment"],
-        ))
         details["repository_snapshot_rejections"] = []
-        details["invalid_example_sidecars"] = []
 
         def reject_repository(repo, error):
             log(f"Keeping the previous snapshot for {repo}: {error}")
             details["repository_snapshot_rejections"].append(repo)
             details["failures"] += 1
 
-        def reject_examples(repo, number, error):
-            log(f"Skipping invalid fix examples for {repo}#{number}: {error}")
-            url = f"https://github.com/{repo}/pull/{number}"
-            if url not in details["invalid_example_sidecars"]:
-                details["invalid_example_sidecars"].append(url)
-                details["failures"] += 1
-
-        shared.prepare_commit(STAGING_REF, include_assessments=True, on_rejected_repository=reject_repository,
-                              on_invalid_examples=reject_examples)
+        shared.prepare_commit(STAGING_REF, include_assessments=True, on_rejected_repository=reject_repository)
         tree = git("rev-parse", f"{STAGING_REF}^{{tree}}").strip()
         if expected and tree == git("rev-parse", f"{expected}^{{tree}}").strip():
             print(json.dumps({**details, "updated": False}))
@@ -324,27 +347,37 @@ def main():
     parser = argparse.ArgumentParser()
     commands = parser.add_subparsers(dest="command", required=True)
     snapshot = commands.add_parser("collect")
-    snapshot.add_argument("--work", type=Path, required=True)
     snapshot.add_argument("--artifact", type=Path, required=True)
     snapshot.add_argument("--max-requests", type=int, default=180)
     snapshot.add_argument("--max-backfill-days", type=int, default=3)
-    snapshot.add_argument("--max-evidence", type=int)
-    snapshot.add_argument("--max-assessments", type=int)
-    snapshot.add_argument("--max-model-requests", type=int)
-    snapshot.add_argument("--work-seconds", type=int, default=1500)
+    reassess = commands.add_parser("reassess", help="reassess a staged archive without capture or publication")
+    reassess.add_argument("--start", type=date.fromisoformat, required=True)
+    reassess.add_argument("--end", type=date.fromisoformat, required=True)
+    for command in (snapshot, reassess):
+        command.add_argument("--work", type=Path, required=True)
+        command.add_argument("--max-evidence", type=int)
+        command.add_argument("--max-assessments", type=int, default=25 if command is reassess else None)
+        command.add_argument("--max-model-requests", type=int)
+        command.add_argument("--work-seconds", type=int, default=1500)
     publisher = commands.add_parser("publish")
     publisher.add_argument("--artifact", type=Path, required=True)
     args = parser.parse_args()
-    if args.command == "collect" and (
+    if args.command in {"collect", "reassess"} and (
         any(limit is not None and limit < 0 for limit in (
-            args.max_backfill_days, args.max_evidence, args.max_assessments, args.max_model_requests
+            args.max_evidence, args.max_assessments, args.max_model_requests,
         ))
-        or args.max_requests < 1 or args.work_seconds < 1
+        or args.work_seconds < 1
     ):
-        parser.error("Collection budgets must be nonnegative, with positive request and time limits")
+        parser.error("Assessment limits must be nonnegative, with a positive time limit")
+    if args.command == "collect" and (args.max_backfill_days < 0 or args.max_requests < 1):
+        parser.error("Collection budgets require nonnegative backfill days and a positive request limit")
+    if args.command == "reassess" and not args.start <= args.end <= datetime.now(timezone.utc).date() - timedelta(days=2):
+        parser.error("Reassessment dates must be in order and no later than two UTC days before today")
     try:
         if args.command == "collect":
             return export_snapshot(args)
+        if args.command == "reassess":
+            return reassess_snapshot(args)
         publish_snapshot(args.artifact)
     except COMMAND_ERRORS as error:
         log(f"Review evidence {args.command} stopped: {error}")
