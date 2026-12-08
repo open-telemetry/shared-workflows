@@ -682,8 +682,9 @@ def archived_examples(archive, repo, dates, *, human, bot_pr, require_complete=F
             change, verdict = paired_change(bundle, pull, thread, decision, evidence=evidence)
             if verdict == "changed":
                 examples.append(dict(change, review=bounded(body, 1_000), pr=pull["number"], thread_id=thread["id"]))
-            elif require_complete:
-                raise DataError(f"Incomplete collection: no paired review/fix evidence for {thread['url']} ({verdict})")
+            else:
+                logging.warning("Skipping comment without paired review/fix evidence: %s (%s)",
+                                thread["url"], verdict)
     return examples, addressed
 
 

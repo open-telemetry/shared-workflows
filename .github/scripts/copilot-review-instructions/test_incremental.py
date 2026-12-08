@@ -122,7 +122,7 @@ class IncrementalInstructionTests(unittest.TestCase):
         with self.assertLogs(level="WARNING"):
             self.assertEqual(validated_edits([{"target": None, "replacement": row}], payload), [])
 
-    def test_collection_requires_complete_days_assessments_and_pairs_and_filters_merge_dates(self):
+    def test_collection_requires_complete_days_and_assessments_and_filters_merge_dates(self):
         repo = "open-telemetry/example"
         first, last = date(2026, 10, 4), date(2026, 10, 5)
         with TemporaryDirectory() as work, closing(Archive(Path(work) / "archive.sqlite3")) as archive:
@@ -156,9 +156,12 @@ class IncrementalInstructionTests(unittest.TestCase):
             with (patch("review_instructions.saved_review", return_value=(result, {})),
                   patch("review_instructions.paired_change") as paired):
                 for verdict in ("unchanged", "unverifiable"):
-                    paired.return_value = None, verdict
-                    with self.assertRaisesRegex(DataError, rf"no paired review/fix evidence .* \({verdict}\)"):
-                        archived_examples(archive, repo, (first, last), **kwargs)
+                    paired.side_effect = [(None, verdict), (change, "changed")]
+                    with self.assertLogs(level="WARNING") as logged:
+                        examples, addressed = archived_examples(archive, repo, (first, last), **kwargs)
+                    self.assertEqual([row["pr"] for row in examples], [3])
+                    self.assertEqual(addressed, 2)
+                    self.assertIn(f"{pulls[1]['threads'][0]['url']} ({verdict})", logged.output[0])
 
     def test_missing_review_roots_are_incomplete_even_without_captured_threads(self):
         repo = "open-telemetry/example"
