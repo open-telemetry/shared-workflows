@@ -799,9 +799,9 @@ class AssessmentTests(unittest.TestCase):
                 saved[key] = evaluate()
             return saved[key]
 
-        def ask(prompt, data):
+        def ask(prompt, data, *, stage):
             self.assertLessEqual(input_size(prompt, data), 3500)
-            calls.append(prompt)
+            calls.append((prompt, stage))
             if prompt == DEDUPLICATE:
                 self.assertEqual([row["id"] for row in data["findings"]], ["a", "b", "c"])
                 return links
@@ -812,13 +812,14 @@ class AssessmentTests(unittest.TestCase):
         pull = {"threads": threads}
         with patch("assessment.MAX_INPUT", 3500):
             rows = classify(model, pull, checkpoint)
-            self.assertEqual(calls, [CLASSIFY_BATCH, CLASSIFY_BATCH, CLASSIFY_BATCH, DEDUPLICATE])
+            self.assertEqual(calls, [(CLASSIFY_BATCH, "classification batch")] * 3
+                             + [(DEDUPLICATE, "deduplication")])
             self.assertEqual((rows[2]["original"], rows[2]["original_url"]), ("a", "url-a"))
             links.append({"id": "b", "original": "c", "reason": "Invalid chain."})
             calls.clear()
             with self.assertRaisesRegex(AssessmentError, "earlier original"):
                 classify(model, pull, checkpoint)
-            self.assertEqual(calls, [DEDUPLICATE])
+            self.assertEqual(calls, [(DEDUPLICATE, "deduplication")])
 
     def test_classification_retries_one_invalid_response_without_accepting_wrong_threads(self):
         thread = {"id": "a", "url": "url-a", "path": "test.py", "opened": "2026-10-01T00:00:00Z",
@@ -856,7 +857,7 @@ class AssessmentTests(unittest.TestCase):
             for n in range(51)
         ]
         model = Mock()
-        model.ask.side_effect = lambda _, data: [
+        model.ask.side_effect = lambda _, data, *, stage: [
             {"id": thread["id"], "kind": "other", "reason": "Thanks."} for thread in data["threads"]
         ]
         self.assertEqual([row["id"] for row in classify(model, {"threads": threads})],
@@ -1218,16 +1219,19 @@ class AssessmentTests(unittest.TestCase):
         fake_key = "-----BEGIN PRIVATE KEY-----\n" + "A" * 40
         public = record("gen_ai.output.messages", "assistant", '```json\n{"rule":"Check CI."}\n```')
         unsafe_input = record("gen_ai.input.messages", "user", fake_key)
+        unsafe_evidence = record("gen_ai.input.messages", "user",
+                                 "Evidence JSON:\n" + json.dumps({"evidence": fake_key}))
         unsafe_output = record("gen_ai.output.messages", "assistant",
                                f"```json\n{json.dumps({'rule': fake_key})}\n```")
         with TemporaryDirectory() as directory:
             root = Path(directory)
             trace = ModelTrace(root / "raw.jsonl", root / "artifact" / "trace.jsonl")
-            trace.source.write_text(unsafe_input + unsafe_output + public, encoding="utf-8", newline="")
+            trace.source.write_text(unsafe_input + unsafe_evidence + unsafe_output + public,
+                                    encoding="utf-8", newline="")
             with self.assertLogs(level="WARNING") as warnings:
                 trace.export()
             self.assertEqual(trace.destination.read_bytes(), public.encode("utf-8"))
-        self.assertEqual(len(warnings.output), 2)
+        self.assertEqual(len(warnings.output), 3)
         self.assertNotIn("PRIVATE KEY", "\n".join(warnings.output))
 
     def test_failed_draft_writes_actions_usage_summary(self):

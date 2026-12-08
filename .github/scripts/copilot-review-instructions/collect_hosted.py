@@ -13,6 +13,7 @@ from copilot_model import AssessmentError, AssessmentSetupError, Copilot
 from github_data import (BudgetExhausted, DataError, DeadlineExhausted, GitHub, RateLimitError, instant, run_command,
                          time_remaining)
 from git_evidence import object_id
+from model_trace import ModelTrace
 from prepared import Evidence, json_bytes, prepare
 from review_examples import example_body
 from review_instructions import git
@@ -125,7 +126,7 @@ def assessment_queue(archive, model, start, today, *, settled_end=None):
     return fresh, retries, coverage
 
 
-def collect_batch(archive, args, start, today, git_root, deadline):
+def collect_batch(archive, args, start, today, git_root, deadline, *, trace=None):
     github = GitHub(max_rate_wait=0, max_requests=args.max_requests, deadline=deadline)
     failures = 0
     rejected_prs = []
@@ -165,18 +166,18 @@ def collect_batch(archive, args, start, today, git_root, deadline):
         capture_pause = str(error)
         log(f"Capture paused: {error}")
 
-    details = assess_batch(archive, args, start, today, git_root, deadline)
+    details = assess_batch(archive, args, start, today, git_root, deadline, trace=trace)
     details["failures"] += failures
     details["public_data_rejections"].update(pr_records=len(rejected_prs), pr_paths=rejected_prs)
     return dict(details, api_requests=github.requests, capture_pause=capture_pause)
 
 
-def assess_batch(archive, args, start, end, git_root, deadline, *, settled_end=None):
+def assess_batch(archive, args, start, end, git_root, deadline, *, settled_end=None, trace=None):
     failures = 0
     rejected_evidence = []
     assessment_pause = None
     prepared, attempted, completed = set(), set(), set()
-    model = Copilot(ASSESSOR, deadline=deadline, max_requests=args.max_model_requests)
+    model = Copilot(ASSESSOR, deadline=deadline, max_requests=args.max_model_requests, trace=trace)
     fresh, retries, coverage = assessment_queue(archive, model, start, end, settled_end=settled_end)
     resume = []
     retry_slice = None
@@ -293,7 +294,7 @@ def reassess_snapshot(args):
     return int(bool(details["failures"]))
 
 
-def export_snapshot(args):
+def export_snapshot(args, *, trace=None):
     deadline = monotonic() + args.work_seconds
     start, _ = collection_config()
     today = datetime.now(timezone.utc).date()
@@ -303,7 +304,7 @@ def export_snapshot(args):
     git_root = args.work / "git"
     with closing(Archive(args.work / "archive.sqlite3")) as archive:
         shared = open_snapshot(archive, expected, git_root, REPOS)
-        details = collect_batch(archive, args, start, today, git_root, deadline)
+        details = collect_batch(archive, args, start, today, git_root, deadline, trace=trace)
         details["repository_snapshot_rejections"] = []
 
         def reject_repository(repo, error):
@@ -348,6 +349,7 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     snapshot = commands.add_parser("collect")
     snapshot.add_argument("--artifact", type=Path, required=True)
+    snapshot.add_argument("--trace-file", type=Path, help="save the checked Copilot trace to this file")
     snapshot.add_argument("--max-requests", type=int, default=180)
     snapshot.add_argument("--max-backfill-days", type=int, default=3)
     reassess = commands.add_parser("reassess", help="reassess a staged archive without capture or publication")
@@ -375,7 +377,16 @@ def main():
         parser.error("Reassessment dates must be in order and no later than two UTC days before today")
     try:
         if args.command == "collect":
-            return export_snapshot(args)
+            if args.trace_file is None:
+                return export_snapshot(args)
+            with ModelTrace.temporary(args.trace_file) as trace:
+                complete = False
+                try:
+                    result = export_snapshot(args, trace=trace)
+                    complete = result == 0
+                    return result
+                finally:
+                    trace.write_summary(complete=complete, operation="Collection")
         if args.command == "reassess":
             return reassess_snapshot(args)
         publish_snapshot(args.artifact)

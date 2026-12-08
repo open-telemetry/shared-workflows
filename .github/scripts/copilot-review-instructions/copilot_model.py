@@ -13,6 +13,7 @@ MAX_INPUT = 180_000
 REQUEST_TIMEOUT = 180
 MAX_REASONING_REQUEST_TIMEOUT = 600
 CLEANUP_TIMEOUT = 10
+EVIDENCE_JSON_PREFIX = "Evidence JSON:\n"
 
 
 class AssessmentError(DataError):
@@ -28,7 +29,7 @@ class InvalidModelJSON(AssessmentError):
 
 
 def evidence_prompt(data):
-    return "Evidence JSON:\n" + json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+    return EVIDENCE_JSON_PREFIX + json.dumps(data, ensure_ascii=False, separators=(",", ":"))
 
 
 def input_size(instructions, data):

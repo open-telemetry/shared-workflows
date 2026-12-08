@@ -611,9 +611,7 @@ def draft_instructions(args, parser):
         parser.error("window dates must be in order")
     if args.editor_reasoning_effort and not args.editor_model:
         parser.error("--editor-reasoning-effort requires --editor-model")
-    with TemporaryDirectory(prefix="copilot-draft-trace-") as work:
-        trace = ModelTrace(Path(work) / "copilot-trace.jsonl",
-                           args.trace_file or args.output_dir / "copilot-trace.jsonl")
+    with ModelTrace.temporary(args.trace_file or args.output_dir / "copilot-trace.jsonl") as trace:
         return build_instruction_draft(args, dates, trace)
 
 
