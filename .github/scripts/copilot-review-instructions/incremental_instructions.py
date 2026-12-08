@@ -36,7 +36,7 @@ def incremental_files(model, snapshot, rules, sources):
     payload = {"candidates": candidates, "existing_files": files}
     if input_size(PLACE_RULES, payload) > MAX_INPUT:
         raise DataError("Existing instructions exceed the incremental placement budget; no patch written")
-    proposals = model.ask(PLACE_RULES, payload)
+    proposals = model.ask(PLACE_RULES, payload, stage="file proposals")
     if not isinstance(proposals, dict):
         raise DataError("Incremental placement must return an object keyed by instruction file path")
 

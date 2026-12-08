@@ -563,7 +563,7 @@ class InstructionPublishingTests(unittest.TestCase):
                   TemporaryDirectory() as work, patch("draft_hosted.GitHub") as github,
                   patch("draft_hosted.remote_tip", return_value="a" * 40),
                   patch("draft_hosted.open_snapshot") as snapshot,
-                  patch("draft_hosted.scorecard_main", return_value=0),
+                  patch("draft_hosted.scorecard_main", return_value=0) as scorecard,
                   patch("draft_hosted.datetime") as clock):
                 clock.now.return_value.date.return_value = date(2026, 10, 4)
                 github.return_value.public.return_value = {"archived": False, "disabled": False}
@@ -579,6 +579,8 @@ class InstructionPublishingTests(unittest.TestCase):
                     self.assertEqual(draft_main(), 0)
                 github.return_value.public.assert_called_once_with(repo)
                 self.assertEqual(snapshot.call_args.args[3], (repo,))
+                draft_args = scorecard.call_args.args[0]
+                self.assertEqual(draft_args[draft_args.index("--trace-file") + 1], str(root / "copilot-trace.jsonl"))
                 self.assertEqual(output.read_text(encoding="utf-8"), f"publish={str(change and not preview).lower()}\n")
 
 

@@ -2,6 +2,7 @@ import asyncio
 import json
 import os
 import re
+from contextlib import nullcontext
 from tempfile import TemporaryDirectory
 
 from github_data import BudgetExhausted, DataError, DeadlineExhausted, time_remaining
@@ -34,12 +35,19 @@ def input_size(instructions, data):
     return len(instructions.strip().encode("utf-8")) + len(evidence_prompt(data).encode("utf-8"))
 
 
+def json_response_text(text):
+    fence = re.fullmatch(r"```(?:json)?\s*\n(.*?)\n```", text, re.DOTALL)
+    return fence[1] if fence else text
+
+
 class Copilot:
-    def __init__(self, model, reasoning_effort=DEFAULT_REASONING_EFFORT, *, deadline=None, max_requests=None):
+    def __init__(self, model, reasoning_effort=DEFAULT_REASONING_EFFORT, *, deadline=None, max_requests=None,
+                 trace=None):
         self.model = model
         self.reasoning_effort = reasoning_effort
         self.deadline = deadline
         self.max_requests = max_requests
+        self.trace = trace
         self.requests = 0
         self._request_timeout = MAX_REASONING_REQUEST_TIMEOUT if reasoning_effort == "max" else REQUEST_TIMEOUT
         self._runner = None
@@ -65,6 +73,10 @@ class Copilot:
         self._directory = TemporaryDirectory()
         directory = self._directory.name
         env.update(HOME=directory, USERPROFILE=directory, XDG_CONFIG_HOME=directory, CI="true")
+        if self.trace is not None:
+            env.update(COPILOT_OTEL_ENABLED="true", COPILOT_OTEL_EXPORTER_TYPE="file",
+                       COPILOT_OTEL_FILE_EXPORTER_PATH=str(self.trace.source),
+                       OTEL_INSTRUMENTATION_GENAI_CAPTURE_CONTENT="SPAN_ONLY")
         self._sdk_errors = (JsonRpcError, RuntimeError, OSError, TimeoutError)
         try:
             self._client = CopilotClient(
@@ -76,13 +88,14 @@ class Copilot:
             raise AssessmentSetupError(f"Could not initialize Copilot SDK: {error}") from error
         self._runner = asyncio.Runner()
 
-    async def _ask(self, instructions, prompt, timeout):
+    async def _ask(self, instructions, prompt, timeout, session_id):
         session = None
         try:
             async with asyncio.timeout(timeout):
                 session = await self._client.create_session(
                     model=self.model, reasoning_effort=self.reasoning_effort, available_tools=[],
                     system_message={"mode": "replace", "content": instructions.strip()},
+                    **({"session_id": session_id, "enable_session_telemetry": True} if session_id else {}),
                 )
                 response = await session.send_and_wait(prompt, timeout=timeout)
         except (TimeoutError, asyncio.CancelledError):
@@ -114,7 +127,7 @@ class Copilot:
                 self._directory.cleanup()
                 self._runner = None
 
-    def ask(self, instructions, data):
+    def ask(self, instructions, data, *, stage="unspecified"):
         from shared_data import safe_payload
 
         time_remaining(self.deadline)
@@ -127,8 +140,10 @@ class Copilot:
         self.start()
         timeout = min(self._request_timeout, time_remaining(self.deadline))
         self.requests += 1
+        trace_request = self.trace.request(stage, self.model) if self.trace is not None else nullcontext()
         try:
-            text = self._runner.run(self._ask(instructions, evidence_prompt(data), timeout))
+            with trace_request as session_id:
+                text = self._runner.run(self._ask(instructions, evidence_prompt(data), timeout, session_id))
         except TimeoutError as error:
             if timeout < self._request_timeout:
                 raise DeadlineExhausted("Collection time budget exhausted") from error
@@ -138,7 +153,6 @@ class Copilot:
             time_remaining(self.deadline)
             raise AssessmentError(f"Copilot SDK request failed: {error}") from error
         try:
-            fence = re.fullmatch(r"```(?:json)?\s*\n(.*?)\n```", text, re.DOTALL)
-            return json.loads(fence[1] if fence else text)
+            return json.loads(json_response_text(text))
         except ValueError as error:
             raise InvalidModelJSON("Copilot did not return valid JSON") from error

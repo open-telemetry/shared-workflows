@@ -29,7 +29,6 @@ jobs:
   generate:
     if: github.repository == 'open-telemetry/shared-workflows' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 90
     permissions:
       contents: read
       copilot-requests: write
@@ -69,6 +68,16 @@ jobs:
           python -u .github/scripts/copilot-review-instructions/draft_hosted.py \
             --repository "$TARGET_REPOSITORY" --work "$RUNNER_TEMP/copilot-review-instructions-work" \
             --artifact "$RUNNER_TEMP/pr-review-instructions" "${args[@]}"
+
+      - name: Upload Copilot trace
+        if: ${{ !cancelled() && steps.draft.outcome != 'skipped' }}
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: copilot-review-instructions-trace
+          path: ${{ runner.temp }}/copilot-review-instructions-work/copilot-trace.jsonl
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Preview the publishing decision
         if: steps.draft.outputs.publish != 'true'

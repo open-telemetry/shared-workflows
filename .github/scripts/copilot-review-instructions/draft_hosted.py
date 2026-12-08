@@ -44,6 +44,7 @@ def main():
             "--model", "gpt-6.2-sol", "--reasoning-effort", "max",
             "--editor-model", "claude-opus-5.5", "--editor-reasoning-effort", "high",
             "--output-dir", str(args.artifact),
+            "--trace-file", str(args.work / "copilot-trace.jsonl"),
             *(["--incremental"] if args.incremental else []),
         ])
         if result:

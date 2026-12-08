@@ -20,6 +20,7 @@ from config import collection_config
 from copilot_model import DEFAULT_REASONING_EFFORT, AssessmentSetupError, Copilot
 from github_data import DataError, GitHub, merge_timing, time_remaining, timing_instant
 from incremental_instructions import incremental_files
+from model_trace import ModelTrace
 from outcome_evidence import OutcomeEvidence
 from prepared import Evidence, SUPPORTED_PREPARED_VERSIONS, digest, prepare
 from review_instructions import Snapshot, archived_examples, draft_rules, name_files, render_rules
@@ -610,8 +611,16 @@ def draft_instructions(args, parser):
         parser.error("window dates must be in order")
     if args.editor_reasoning_effort and not args.editor_model:
         parser.error("--editor-reasoning-effort requires --editor-model")
+    with TemporaryDirectory(prefix="copilot-draft-trace-") as work:
+        trace = ModelTrace(Path(work) / "copilot-trace.jsonl",
+                           args.trace_file or args.output_dir / "copilot-trace.jsonl")
+        return build_instruction_draft(args, dates, trace)
+
+
+def build_instruction_draft(args, dates, trace):
     editor_effort = args.editor_reasoning_effort or DEFAULT_REASONING_EFFORT
     repo = args.repo.lower()
+    complete = False
     try:
         if not args.archive.is_file():
             raise DataError("Archive does not exist. Run `python scorecard.py load-data` first.")
@@ -629,9 +638,9 @@ def draft_instructions(args, parser):
         with TemporaryDirectory() as work:
             root = Path(work)
             snapshot = Snapshot.fetch(repo, root / "repository.git")
-            with closing(Copilot(args.model, args.reasoning_effort)) as model:
+            with closing(Copilot(args.model, args.reasoning_effort, trace=trace)) as model:
                 if args.editor_model:
-                    with closing(Copilot(args.editor_model, editor_effort)) as editor:
+                    with closing(Copilot(args.editor_model, editor_effort, trace=trace)) as editor:
                         rules, sources = draft_rules(model, snapshot, repo, examples, editor=editor,
                                                      incremental=args.incremental)
                 else:
@@ -655,9 +664,12 @@ def draft_instructions(args, parser):
             "paired_examples": len(examples), "addressed_findings": addressed,
             "removed_files": removed, "draft_files": sorted(files), "rules": evidence,
         }, ensure_ascii=False, indent=2) + "\n")
+        complete = True
     except COMMAND_ERRORS as error:
         log(f"Instruction draft stopped: {error}")
         return 1
+    finally:
+        trace.write_summary(complete=complete)
     print(patch_path)
     return 0
 
@@ -725,6 +737,7 @@ def main(argv=None):
     draft.add_argument("--other-bot", action="append", default=[], metavar="LOGIN",
                        help="also exclude review comments from this automation account")
     draft.add_argument("--output-dir", type=Path, default=Path(".scorecard", "instructions"))
+    draft.add_argument("--trace-file", type=Path, help="save the Copilot trace here instead of in the output directory")
     draft.add_argument("--min-examples", type=int, default=0, help="minimum paired review examples required")
     draft.add_argument("--incremental", action="store_true", help="add or update only rules backed by in-window findings")
     draft.add_argument("--require-complete", action="store_true", help="stop on incomplete capture or review evidence")

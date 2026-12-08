@@ -1,10 +1,12 @@
+import json
 import os
 import re
 import sys
 import unittest
 from collections import Counter
-from contextlib import closing
+from contextlib import closing, redirect_stderr
 from datetime import date
+from io import StringIO
 from pathlib import Path
 from subprocess import TimeoutExpired
 from tempfile import TemporaryDirectory
@@ -18,6 +20,7 @@ from assessment import (ASSESSMENT_VERSION, CLASSIFY, CLASSIFY_BATCH, DEDUPLICAT
 from copilot_model import AssessmentError, Copilot, InvalidModelJSON, input_size
 from github_data import BudgetExhausted, DataError, GitHub, RateLimitError, blob_url, run_command
 from git_evidence import CommitUnavailable, GitEvidence, GitUnavailable
+from model_trace import ModelTrace
 from outcome_evidence import OutcomeEvidence, excerpt
 from prepared import PREPARED_VERSION, Evidence, PreparedEvidence, digest, pack_changes, prepare
 from public_data import redact_code_urls
@@ -86,7 +89,7 @@ class FakeModel:
     def __init__(self, result):
         self.result = result
 
-    def ask(self, prompt, evidence):
+    def ask(self, prompt, evidence, *, stage=None):
         return self.result
 
 
@@ -1128,6 +1131,118 @@ class AssessmentTests(unittest.TestCase):
             self.assertEqual(model.requests, 1)
         client.create_session.assert_awaited_once()
 
+    def test_draft_uses_root_trace_usage_and_keeps_public_content_out_of_the_summary(self):
+        session = Mock(send_and_wait=AsyncMock(), abort=AsyncMock(), disconnect=AsyncMock())
+        client = Mock(create_session=AsyncMock(return_value=session), stop=AsyncMock())
+        sdk = SimpleNamespace(CopilotClient=Mock(return_value=client), JsonRpcError=RuntimeError)
+        logs = StringIO()
+        response = SimpleNamespace(data=SimpleNamespace(content='{"result": "public-response"}'))
+
+        def record(operation, span_id, model, *, parent=None, **metrics):
+            session_id = client.create_session.await_args.kwargs["session_id"]
+            return json.dumps({"type": "span", "name": operation, "spanId": span_id, "parentSpanId": parent,
+                               "attributes": {
+                "gen_ai.operation.name": operation, "gen_ai.conversation.id": session_id,
+                "gen_ai.request.model": model, **metrics,
+            }})
+
+        def emit(*records):
+            with trace.source.open("a", encoding="utf-8") as output:
+                output.write("\n".join(records) + "\n")
+
+        async def discovery(prompt, *, timeout):
+            self.assertIn("stage=discovery model=draft-model", logs.getvalue())
+            self.assertIn(" started", logs.getvalue())
+            metrics = {"github.copilot.nano_aiu": 125_000_000.0, "gen_ai.usage.input_tokens": 10,
+                       "gen_ai.usage.output_tokens": 2, "gen_ai.usage.cache_read.input_tokens": 0,
+                       "gen_ai.input.messages": prompt, "gen_ai.output.messages": response.data.content}
+            root = record("invoke_agent", "draft-root", "actual-draft-model", **metrics)
+            emit(root, root, record("chat", "draft-chat", "actual-draft-model", parent="draft-root", **metrics),
+                 record("invoke_agent", "draft-child", "actual-draft-model", parent="draft-root", **metrics))
+            return response
+
+        async def interrupted(prompt, *, timeout):
+            emit(record("invoke_agent", "edit-root", "actual-editor-model",
+                        **{"github.copilot.nano_aiu": 10_000_000, "gen_ai.usage.input_tokens": 3}))
+            raise TimeoutError
+
+        async def unchecked(prompt, *, timeout):
+            emit(record("invoke_agent", "unsafe-root", "draft-model",
+                        **{"gen_ai.output.messages": "private-token", "github.copilot.nano_aiu": 10_000_000}))
+            return response
+
+        with TemporaryDirectory() as directory, redirect_stderr(logs):
+            root = Path(directory)
+            trace = ModelTrace(root / "raw.jsonl", root / "artifact" / "trace.jsonl")
+            summary_file = root / "summary"
+            with (patch.dict("sys.modules", {"copilot": sdk}),
+                  patch.dict(os.environ, {"COPILOT_GITHUB_TOKEN": "private-token",
+                                          "GITHUB_STEP_SUMMARY": str(summary_file)})):
+                with (closing(Copilot("draft-model", trace=trace)) as draft,
+                      closing(Copilot("editor-model", trace=trace)) as editor):
+                    session.send_and_wait.side_effect = discovery
+                    draft.ask("public-prompt", {"review": "public-evidence"}, stage="discovery")
+                    session.send_and_wait.side_effect = interrupted
+                    with self.assertRaisesRegex(AssessmentError, "timed out"):
+                        editor.ask("public-prompt", {}, stage="editing")
+                    session.send_and_wait.side_effect = unchecked
+                    draft.ask("public-prompt", {}, stage="file naming")
+                with self.assertLogs(level="WARNING") as warnings:
+                    trace.write_summary(complete=False)
+                summary = summary_file.read_text(encoding="utf-8")
+                artifact = trace.destination.read_text(encoding="utf-8")
+
+        self.assertEqual(sdk.CopilotClient.call_args.kwargs["env"]["OTEL_INSTRUMENTATION_GENAI_CAPTURE_CONTENT"],
+                         "SPAN_ONLY")
+        self.assertTrue(client.create_session.await_args.kwargs["enable_session_telemetry"])
+        session.on.assert_not_called()
+        self.assertIn("The draft did not finish.", summary)
+        self.assertIn("| discovery | actual-draft-model | 1/1 | 0.125 | 10 | 2 | 0 | unavailable |", summary)
+        self.assertIn("| editing | actual-editor-model | 1/1 | 0.01 (partial) | 3 (partial) | unavailable |", summary)
+        self.assertIn("| file naming | draft-model | 0/1 | unavailable | unavailable |", summary)
+        self.assertIn("| Total |  | 2/3 | 0.135 (partial) | 13 (partial) | 2 (partial) |", summary)
+        self.assertIn("interrupted after", logs.getvalue())
+        self.assertIn("failed the public-data check", "\n".join(warnings.output))
+        self.assertIn("public-evidence", artifact)
+        self.assertIn("public-response", artifact)
+        self.assertNotIn("private-token", artifact + logs.getvalue() + summary + "\n".join(warnings.output))
+        self.assertNotIn("public-evidence", logs.getvalue() + summary)
+        self.assertNotIn("public-response", logs.getvalue() + summary)
+        session.abort.assert_awaited_once()
+
+    def test_trace_checks_json_encoded_messages_and_responses_before_export(self):
+        def record(field, role, content):
+            messages = json.dumps([{"role": role, "parts": [{"type": "text", "content": content}]}])
+            return json.dumps({"type": "span", "attributes": {field: messages}}) + "\n"
+
+        fake_key = "-----BEGIN PRIVATE KEY-----\n" + "A" * 40
+        public = record("gen_ai.output.messages", "assistant", '```json\n{"rule":"Check CI."}\n```')
+        unsafe_input = record("gen_ai.input.messages", "user", fake_key)
+        unsafe_output = record("gen_ai.output.messages", "assistant",
+                               f"```json\n{json.dumps({'rule': fake_key})}\n```")
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            trace = ModelTrace(root / "raw.jsonl", root / "artifact" / "trace.jsonl")
+            trace.source.write_text(unsafe_input + unsafe_output + public, encoding="utf-8", newline="")
+            with self.assertLogs(level="WARNING") as warnings:
+                trace.export()
+            self.assertEqual(trace.destination.read_bytes(), public.encode("utf-8"))
+        self.assertEqual(len(warnings.output), 2)
+        self.assertNotIn("PRIVATE KEY", "\n".join(warnings.output))
+
+    def test_failed_draft_writes_actions_usage_summary(self):
+        with TemporaryDirectory() as directory, redirect_stderr(StringIO()):
+            root = Path(directory)
+            summary = root / "summary"
+            with patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": str(summary)}):
+                self.assertEqual(main([
+                    "draft-instructions", "--archive", str(root / "missing.sqlite3"), "--repo",
+                    "open-telemetry/example", "--window", "2026-10-04", "2026-10-04",
+                    "--output-dir", str(root / "output"),
+                ]), 1)
+            self.assertIn("The draft did not finish.", summary.read_text(encoding="utf-8"))
+            self.assertIn("No model requests were recorded.", summary.read_text(encoding="utf-8"))
+
     def test_judge_preserves_core_evidence_when_dropping_optional_context(self):
         records = {
             "reviewed-0": {"url": "reviewed", "state": "text", "path": "a"},
@@ -1335,7 +1450,7 @@ class InstructionDraftTests(unittest.TestCase):
                         "sources": ["I2"], "audit_example": "An installation guide omits its setup command."}
             retained_candidate = dict(retained, marker=None, impact="maintenance")
 
-            def answer(prompt, data):
+            def answer(prompt, data, *, stage):
                 if prompt != DISCOVER:
                     self.assertIn(AUTHORING_GUIDE, prompt)
                     self.assertEqual(data["ci_context"]["files"], {
@@ -1558,6 +1673,7 @@ class InstructionDraftTests(unittest.TestCase):
             self.assertEqual(ask_rules(model, DISCOVER, {"scopes": ["tools"], "sources": {"D1": {}}}), [valid])
         self.assertIn("tools/*", logs.output[0])
         self.assertIn("tools/*", model.ask.call_args.args[0])
+        self.assertEqual([call.kwargs["stage"] for call in model.ask.call_args_list], ["discovery", "discovery"])
 
     def test_invalid_marker_does_not_discard_candidate(self):
         rule = {"scopes": ["tools"], "rule": "Runners keep diagnostics separate.",
@@ -1695,7 +1811,7 @@ class InstructionDraftTests(unittest.TestCase):
                         change="-runner: internal\n+runner: http", urls=[], pr=number, thread_id=f"T{number}")
                    for number in (42, 65)]
 
-        def answer(prompt, data):
+        def answer(prompt, data, *, stage):
             if prompt == EDIT_DRAFT:
                 return []
             sources = data["sources"]
@@ -1752,7 +1868,7 @@ class InstructionDraftTests(unittest.TestCase):
             git_at(repo, "commit", "--quiet", "-m", "Create scope fixture")
             rule = {"scopes": ["scenarios"], "rule": "External runners use a separate collector.", "sources": ["D1"]}
 
-            def answer(prompt, data):
+            def answer(prompt, data, *, stage):
                 if prompt == EDIT_DRAFT:
                     return []
                 if prompt == DISCOVER:
@@ -1799,7 +1915,7 @@ class InstructionDraftTests(unittest.TestCase):
                    "text": guide[:100], "applyTo": ["workers/**"]},
         }}
 
-        def answer(prompt, payload):
+        def answer(prompt, payload, *, stage):
             self.assertEqual(prompt, EDIT_DRAFT)
             self.assertIn(line, payload["sources"]["D1"]["text"])
             self.assertIn(addition_line, payload["sources"]["I1"]["text"])
@@ -1834,7 +1950,8 @@ class InstructionDraftTests(unittest.TestCase):
         editor.ask.return_value = [{"target": "F1", "replacement": proposed},
                                    {"target": None, "replacement": extra}]
 
-        def judge(prompt, payload):
+        def judge(prompt, payload, *, stage):
+            self.assertEqual(stage, "judging")
             self.assertEqual(prompt, JUDGE_EDITS)
             self.assertIn(AUTHORING_GUIDE, prompt)
             self.assertEqual(payload["ci_context"], data["ci_context"])

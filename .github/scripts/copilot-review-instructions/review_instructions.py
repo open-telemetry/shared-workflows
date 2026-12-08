@@ -789,13 +789,14 @@ def promotion_failure(row, sources, *, incremental=False):
 
 
 def ask_rules(model, prompt, data, *, final=False):
-    value = model.ask(prompt, data)
+    stage = "consolidation" if final else "discovery"
+    value = model.ask(prompt, data, stage=stage)
     incremental = data.get("incremental", False)
     try:
         return validate_rules(value, data["scopes"], data["sources"], final=final, incremental=incremental)
     except DataError as error:
         correction = f"\nThe previous draft was invalid: {error}. Return a complete corrected draft."
-    return validate_rules(model.ask(prompt + correction, data), data["scopes"], data["sources"],
+    return validate_rules(model.ask(prompt + correction, data, stage=stage), data["scopes"], data["sources"],
                           final=final, incremental=incremental, omit_unknown_scopes=True)
 
 
@@ -939,7 +940,7 @@ def deduplicate_rules(model, rules):
     data = {"rules": {ref: {"scopes": row["scopes"], "rule": row["rule"]} for ref, row in indexed.items()}}
     if input_size(DEDUPLICATE_RULES, data) > MAX_INPUT:
         raise DataError("Consolidated rule summaries exceed the model input budget; narrow the review window")
-    groups = model.ask(DEDUPLICATE_RULES, data)
+    groups = model.ask(DEDUPLICATE_RULES, data, stage="deduplication")
     if not isinstance(groups, list):
         raise DataError("Rule deduplication must return an array of ID groups")
     seen, result = set(), []
@@ -1045,7 +1046,7 @@ def validated_edits(actions, payload):
 def judge_edits(model, payload, edits):
     proposals = {f"P{index}": edit for index, edit in enumerate(edits, 1)}
     prompt = INCREMENTAL_JUDGE if payload.get("incremental") else JUDGE_EDITS
-    decisions = model.ask(prompt, dict(payload, proposals=proposals))
+    decisions = model.ask(prompt, dict(payload, proposals=proposals), stage="judging")
     if not isinstance(decisions, list):
         raise DataError("Post-draft judgments must be a JSON array")
     approved, seen = [], set()
@@ -1080,7 +1081,7 @@ def refine_rules(model, snapshot, rules, data, *, editor=None):
     draft = {f"F{index}": row for index, row in enumerate(rules, 1)}
     payload = post_draft_input(snapshot, draft, data, adjudicate=editor is not None)
     prompt = INCREMENTAL_EDIT if data.get("incremental") else EDIT_DRAFT
-    edits = validated_edits((editor if editor is not None else model).ask(prompt, payload), payload)
+    edits = validated_edits((editor if editor is not None else model).ask(prompt, payload, stage="editing"), payload)
     logger = logging.getLogger(__name__)
     if editor is not None and edits:
         logger.debug("The editor proposed %d validated edits", len(edits))
@@ -1212,7 +1213,7 @@ def name_files(model, snapshot, rules):
     if input_size(NAME_FILES, data) > MAX_INPUT:
         data["existing"] = []
     try:
-        answer = model.ask(NAME_FILES, data)
+        answer = model.ask(NAME_FILES, data, stage="file naming")
     except BudgetExhausted:
         raise
     except DataError as error:
