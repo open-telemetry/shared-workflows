@@ -264,6 +264,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import json
 import os
 import sys
 from dataclasses import dataclass
@@ -749,7 +750,7 @@ async def build_targeted_dashboard_update(
         copilot_review_cycle=getattr(args, "copilot_review_cycles", {}).get(
             str(args.pr_number)
         ),
-        pre_handoff_review_branches=frozenset(getattr(args, "pre_handoff_review_branch", None) or ()),
+        pre_handoff_review_branches=getattr(args, "pre_handoff_review_branches", frozenset()),
         review_dispatches=getattr(args, "review_dispatches", None),
     )
 
@@ -893,7 +894,7 @@ async def update_dashboard_for_backfill(
                 copilot_review_cycle=getattr(args, "copilot_review_cycles", {}).get(
                     str(pr_number)
                 ),
-                pre_handoff_review_branches=frozenset(getattr(args, "pre_handoff_review_branch", None) or ()),
+                pre_handoff_review_branches=getattr(args, "pre_handoff_review_branches", frozenset()),
                 review_dispatches=getattr(args, "review_dispatches", None),
             )
         finally:
@@ -1036,13 +1037,6 @@ def main() -> int:
         help="require a clean Copilot review before reviewer or maintainer handoff for PRs targeting this base branch; repeat as needed",
     )
     parser.add_argument(
-        "--pre-handoff-review-branch",
-        action="append",
-        default=[],
-        metavar="BRANCH",
-        help="enable the dashboard review for PRs targeting this base branch; repeat as needed",
-    )
-    parser.add_argument(
         "--prepare-author-nudges",
         action="store_true",
         help="queue due author nudges from accepted dashboard results",
@@ -1056,6 +1050,15 @@ def main() -> int:
     args = parser.parse_args()
     if args.required_approvals < 1:
         parser.error("--required-approvals must be at least 1")
+    try:
+        review_branches = json.loads(os.environ.get("PRE_HANDOFF_REVIEW_BRANCHES_JSON", "[]"))
+    except json.JSONDecodeError as error:
+        parser.error(f"invalid PRE_HANDOFF_REVIEW_BRANCHES_JSON: {error}")
+    if not isinstance(review_branches, list) or not all(
+        isinstance(branch, str) and branch for branch in review_branches
+    ):
+        parser.error("PRE_HANDOFF_REVIEW_BRANCHES_JSON must be a JSON array of branch names")
+    args.pre_handoff_review_branches = frozenset(review_branches)
     with state_branch.temporary_state_dir() as state_dir:
         repo_key = repo_state_key(args.repo) if args.repo else repo_state_key(detect_repo())
         set_state_dir(state_dir / repo_key)

@@ -563,6 +563,10 @@ feedback, and the clean Copilot review gate if enabled. It skips PRs already
 known to have reached reviewers and respects `/dashboard route:reviewers` as a
 bypass. Pushes, drafts, and reopened PRs do not reset an automatic dispatch.
 
+The opt-in takes effect once the repository's processor release supports
+dashboard reviews. Older stable releases ignore the setting and continue
+refreshing normally.
+
 The PR author or a member of `approver_teams` can post `/dashboard review` in
 a top-level comment to review the current head of a non-draft PR on an
 opted-in branch. This works before or after handoff and does not consume the

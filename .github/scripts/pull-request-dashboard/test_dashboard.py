@@ -4593,6 +4593,20 @@ class BackfillFailureIsolationTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(DashboardRoute.APPROVER, saved_result.route)
         self.assertFalse(save_dashboard.call_args.args[2])
 
+    def test_main_reads_review_opt_in_from_queue_environment(self) -> None:
+        with (
+            tempfile.TemporaryDirectory() as temp_dir,
+            patch("sys.argv", ["dashboard.py", "--state-branch", "state", "--repo", "repo",
+                               "--approver-team", "approvers"]),
+            patch.dict(os.environ, {"PRE_HANDOFF_REVIEW_BRANCHES_JSON": '["main","release/v2"]'}),
+            patch("dashboard.state_branch.temporary_state_dir") as temporary_state_dir,
+            patch("dashboard.update_dashboard_via_state_branch", return_value=0) as update,
+        ):
+            temporary_state_dir.return_value.__enter__.return_value = Path(temp_dir)
+            self.assertEqual(main(), 0)
+
+        self.assertEqual(update.call_args.args[0].pre_handoff_review_branches, {"main", "release/v2"})
+
     def test_emits_initial_backfill_status_only_for_accepted_state_outcomes(self) -> None:
         for status, should_emit in (
             (0, True),
