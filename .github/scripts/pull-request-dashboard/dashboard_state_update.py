@@ -145,6 +145,8 @@ def accept_dashboard_update(
         or latest_is_draft != prepared.starting_is_draft
         or dashboard_state.draft_conflict_clearances.get(pr_number, {})
         != prepared.starting_draft_conflict_clearances
+        or (pr_number in dashboard_state.reviewer_handoffs)
+        != (pr_number in prepared.starting_dashboard_state.reviewer_handoffs)
     )
     evaluated_result = update.evaluated_result
 

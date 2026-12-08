@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from collections.abc import Sequence
+from collections.abc import Sequence, Set
 from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 
@@ -24,6 +24,7 @@ DASHBOARD_COMMAND_PREFIX = "/dashboard"
 DASHBOARD_OVERRIDE_COMMAND = "/dashboard route:reviewers"
 DASHBOARD_OVERRIDE_SUBCOMMAND = "route:reviewers"
 AUTHOR_OVERRIDE_SUBCOMMAND = "route:author"
+REVIEW_SUBCOMMAND = "review"
 COMMAND_REPLY_MARKER_PREFIX = "<!-- pull-request-dashboard-command-reply:"
 _COMMAND_REPLY_MARKER_RE = re.compile(
     r"<!-- pull-request-dashboard-command-reply:(\d+) -->"
@@ -107,7 +108,7 @@ def dashboard_command_body_remainder(comment: IssueComment) -> str | None:
     return "\n".join([first_line[2] if len(first_line) > 2 else "", *lines[1:]]).strip()
 
 
-def is_authorized_commander(login: str, author: str, reviewers: set[str] | None) -> bool:
+def is_authorized_commander(login: str, author: str, reviewers: Set[str] | None) -> bool:
     low = (login or "").lower()
     return bool(low) and (low == author.lower() or low in (reviewers or set()))
 
@@ -135,7 +136,9 @@ def _inspect_commands(
             continue
 
         commenter = comment.actor.login
-        if subcommand not in (DASHBOARD_OVERRIDE_SUBCOMMAND, AUTHOR_OVERRIDE_SUBCOMMAND):
+        if subcommand == REVIEW_SUBCOMMAND and is_authorized_commander(commenter, author, reviewers):
+            continue
+        if subcommand not in (DASHBOARD_OVERRIDE_SUBCOMMAND, AUTHOR_OVERRIDE_SUBCOMMAND, REVIEW_SUBCOMMAND):
             kind = "unknown_command"
         elif not is_authorized_commander(commenter, author, reviewers):
             kind = "unauthorized"
@@ -518,7 +521,7 @@ def render_command_reply(
         attempted = DASHBOARD_COMMAND_PREFIX + (f" {subcommand}" if subcommand else "")
         message = (
             f"`{attempted}` is not a recognized dashboard command. Use "
-            "`/dashboard route:author` or `/dashboard route:reviewers`."
+            "`/dashboard route:author`, `/dashboard route:reviewers`, or `/dashboard review`."
         )
     else:
         # A reply the dashboard never posts, such as a cleared_by_feedback reply

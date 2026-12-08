@@ -184,6 +184,9 @@ class DashboardFacts:
     route_held_since: str | None = None
     route_hold_expired: bool = False
     route_held_for_gates: bool = False
+    pre_handoff_review_since: str = ""
+    pre_handoff_review_pending: bool = False
+    manual_review_commands: tuple[str, ...] = ()
     waiting_since: str = ""
     waiting_age_basis: str = ""
     author_nudge_episode_id: str | None = None
@@ -214,6 +217,7 @@ class DashboardFacts:
             tuple(self.author_action_top_level_feedback_urls),
         )
         object.__setattr__(self, "reviewers", tuple(self.reviewers))
+        object.__setattr__(self, "manual_review_commands", tuple(self.manual_review_commands))
 
     def with_changes(self, **changes: Any) -> DashboardFacts:
         return replace(self, **changes)
@@ -384,6 +388,7 @@ class DashboardState:
     draft_conflict_clearances: Mapping[int, Mapping[str, str]] = field(
         default_factory=dict,
     )
+    reviewer_handoffs: frozenset[int] = frozenset()
 
     def __post_init__(self) -> None:
         results = tuple(sorted(self.results, key=lambda result: result.pr_number))
@@ -404,6 +409,14 @@ class DashboardState:
             raise ValueError("draft conflict clearances require a tracked draft PR")
         object.__setattr__(self, "results", results)
         object.__setattr__(self, "draft_pr_numbers", draft_pr_numbers)
+        object.__setattr__(
+            self,
+            "reviewer_handoffs",
+            frozenset(self.reviewer_handoffs) | {
+                result.pr_number for result in results
+                if result.route in (DashboardRoute.APPROVER, DashboardRoute.MAINTAINER)
+            },
+        )
         object.__setattr__(
             self,
             "draft_conflict_clearances",

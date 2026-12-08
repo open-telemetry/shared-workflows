@@ -300,6 +300,7 @@ class ReviewThreadComment:
     updated_at: str = ""
     actor: Actor = field(default_factory=Actor)
     reaction_groups: tuple[ReactionGroup, ...] = ()
+    review_id: int = 0
 
     @property
     def effective_content_timestamp(self) -> str:
@@ -668,6 +669,7 @@ def normalize_review_threads(values: Any) -> tuple[ReviewThread, ...]:
                 node_id=_text(comment.get("id") or comment.get("node_id")),
                 url=_text(comment.get("url") or comment.get("html_url")),
                 body=str(comment.get("body") or ""),
+                review_id=_integer(_mapping(comment.get("pullRequestReview")).get("fullDatabaseId")),
                 created_at=_text(
                     comment.get("createdAt") or comment.get("created_at")
                 ),

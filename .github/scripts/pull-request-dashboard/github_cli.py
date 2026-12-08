@@ -361,6 +361,7 @@ query($owner: String!, $name: String!, $number: Int!, $after: String) {
                     updatedAt
                     lastEditedAt
                     author {
+                        __typename
                         login
                     }
                 }
@@ -1022,7 +1023,11 @@ query($owner: String!, $name: String!, $number: Int!, $after: String) {
                             createdAt
                             lastEditedAt
                             author {
+                                __typename
                                 login
+                            }
+                            pullRequestReview {
+                                fullDatabaseId
                             }
                             reactionGroups {
                                 content
@@ -1059,7 +1064,11 @@ query($thread_id: ID!, $after: String) {
                     createdAt
                     lastEditedAt
                     author {
+                        __typename
                         login
+                    }
+                    pullRequestReview {
+                        fullDatabaseId
                     }
                     reactionGroups {
                         content
