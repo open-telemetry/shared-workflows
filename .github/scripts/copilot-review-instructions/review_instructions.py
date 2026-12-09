@@ -235,10 +235,14 @@ update must originate from at least one supplied addressed human review finding.
 All supplied reviews are from PRs merged in the requested inclusive UTC window.
 Do not mine older reviews or originate candidates from code, guides, or instructions
 alone. Those are context for generality, scope, exceptions, and avoiding duplicates.
-Analyze every supplied finding. One addressed finding with paired review/fix evidence
-can support a rule on its own when it identifies a concrete requirement that applies
-beyond the original fix. Do not require a second finding or comparable code. Explain
-the reusable requirement and keep the rule within the scope the evidence supports.
+Analyze every supplied finding and judge whether it would make a good rule for this
+repository. One addressed finding with paired review/fix evidence can support a rule
+on its own. A good rule states an expectation specific to this repository that future
+changes of a recognizable kind will run into again. Reject it if it only applies to
+the code that was fixed, or if it repeats general programming advice a reviewer would
+give without knowing this repository. Use the current code and guides to confirm that
+this kind of change happens outside the fixed code. A finding that points to an
+existing convention is stronger evidence than one that introduces a new convention.
 Without a quoted contract from current guidance, use review/fix paths to support
 the proposed scopes. A current-code comparison alone does not support another scope.
 Skip one-off fixes and rules already enforced by applicable PR CI.
