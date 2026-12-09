@@ -26,12 +26,14 @@ def main():
         info = GitHub().public(repo)
         if info["archived"] or info["disabled"]:
             raise DataError(f"{repo} is archived or disabled")
-        start, _ = collection_config()
-        through = datetime.now(timezone.utc).date() - timedelta(days=2)
-        if args.incremental:
-            if args.start is None or args.end is None or not start <= args.start <= args.end <= through:
-                raise DataError(f"Use ordered UTC merge dates from {start} through {through}; later days are unsettled")
-            start, through = args.start, args.end
+        collection_start, _ = collection_config()
+        settled_through = datetime.now(timezone.utc).date() - timedelta(days=2)
+        start = args.start or collection_start
+        through = args.end or settled_through
+        if ((args.incremental and (args.start is None or args.end is None))
+                or not collection_start <= start <= through <= settled_through):
+            raise DataError(f"Use ordered UTC merge dates from {collection_start} through {settled_through}; "
+                            "later days are unsettled")
         expected = remote_tip()
         if not expected:
             raise DataError("Run the review evidence collector before generating instructions")

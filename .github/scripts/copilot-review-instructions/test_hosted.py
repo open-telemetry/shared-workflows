@@ -692,8 +692,58 @@ class InstructionPublishingTests(unittest.TestCase):
                 github.return_value.public.assert_called_once_with(repo)
                 self.assertEqual(snapshot.call_args.args[3], (repo,))
                 draft_args = scorecard.call_args.args[0]
+                self.assertEqual(draft_args[draft_args.index("--window") + 1:draft_args.index("--window") + 3],
+                                 ["2026-10-01" if incremental else "2026-01-01", "2026-10-02"])
                 self.assertEqual(draft_args[draft_args.index("--trace-file") + 1], str(root / "copilot-trace.jsonl"))
                 self.assertEqual(output.read_text(encoding="utf-8"), f"publish={str(change and not preview).lower()}\n")
+
+    def test_full_generation_accepts_optional_date_bounds(self):
+        for bounds, expected in (
+                (["--start", "2026-07-01"], ["2026-07-01", "2026-12-07"]),
+                (["--end", "2026-11-15"], ["2026-01-01", "2026-11-15"]),
+                (["--start", "2026-07-01", "--end", "2026-11-15"], ["2026-07-01", "2026-11-15"])):
+            with (self.subTest(bounds=bounds), TemporaryDirectory() as work,
+                  patch("draft_hosted.GitHub") as github,
+                  patch("draft_hosted.remote_tip", return_value="a" * 40),
+                  patch("draft_hosted.open_snapshot"),
+                  patch("draft_hosted.scorecard_main", return_value=0) as scorecard,
+                  patch("draft_hosted.datetime") as clock):
+                clock.now.return_value.date.return_value = date(2026, 12, 9)
+                github.return_value.public.return_value = {"archived": False, "disabled": False}
+                root = Path(work)
+                (root / "copilot-instructions.patch").write_bytes(b"patch")
+                args = ["draft_hosted.py", "--repository", "example", "--work", work, "--artifact", work, *bounds]
+                with patch("sys.argv", args), patch.dict(os.environ, {"GITHUB_OUTPUT": str(root / "output")}):
+                    self.assertEqual(draft_main(), 0)
+                draft_args = scorecard.call_args.args[0]
+                self.assertEqual(draft_args[draft_args.index("--window") + 1:draft_args.index("--window") + 3],
+                                 expected)
+                self.assertIn("--require-complete", draft_args)
+                self.assertNotIn("--incremental", draft_args)
+
+    def test_manual_generation_rejects_invalid_or_incomplete_date_windows(self):
+        for bounds in (
+                ["--start", "2025-12-31"],
+                ["--start", "2026-11-15", "--end", "2026-07-01"],
+                ["--start", "2026-12-08"],
+                ["--end", "2026-12-08"],
+                ["--end", "2026-12-09"],
+                ["--incremental"],
+                ["--incremental", "--start", "2026-07-01"],
+                ["--incremental", "--end", "2026-11-15"]):
+            with (self.subTest(bounds=bounds), patch("draft_hosted.GitHub") as github,
+                  patch("draft_hosted.remote_tip") as remote,
+                  patch("draft_hosted.scorecard_main") as scorecard,
+                  patch("draft_hosted.datetime") as clock, redirect_stderr(StringIO()) as errors):
+                clock.now.return_value.date.return_value = date(2026, 12, 9)
+                github.return_value.public.return_value = {"archived": False, "disabled": False}
+                args = ["draft_hosted.py", "--repository", "example", "--work", "work", "--artifact", "work", *bounds]
+                with patch("sys.argv", args), self.assertRaises(SystemExit) as stopped:
+                    draft_main()
+                self.assertEqual(stopped.exception.code, 1)
+                self.assertIn("Use ordered UTC merge dates from 2026-01-01 through 2026-12-07", errors.getvalue())
+                remote.assert_not_called()
+                scorecard.assert_not_called()
 
 
 

@@ -70,7 +70,17 @@ gh workflow run copilot-review-instructions.yml \
   --repo open-telemetry/shared-workflows -f repository=semantic-conventions-conformance
 ```
 
-Generation covers the configured collection start through two UTC days before dispatch. The full generator can originate candidates from documented guidance without a review finding. It honors the `applyTo` patterns of checked-in rules. A review-backed rule needs either two independent findings or one finding with comparable current code in another file that shows the convention applies beyond the original fix.
+Generation defaults to the configured collection start through two UTC days before dispatch. Set optional `start` and `end` inputs to select an inclusive UTC PR merge-date window:
+
+```sh
+gh workflow run copilot-review-instructions.yml \
+  --repo open-telemetry/shared-workflows -f repository=semantic-conventions-genai \
+  -f start=2026-07-01 -f end=2026-12-07
+```
+
+Either input can be omitted to keep its default. Use `YYYY-MM-DD`, no earlier than the configured collection start and no later than two UTC days before dispatch. Selected days must have complete evidence.
+
+The full generator can originate candidates from documented guidance without a review finding. It honors the `applyTo` patterns of checked-in rules. A review-backed rule needs either two independent findings or one finding with comparable current code in another file that shows the convention applies beyond the original fix.
 
 The patch replaces `.github/copilot-instructions.md` and the `*.instructions.md` files under `.github/instructions/`, including the path-scoped authoring guide. It deletes files the draft doesn't recreate, including hand-written files. It leaves `AGENTS.md` unchanged. Review the deletions and carry over any rules you want to keep before merging.
 
