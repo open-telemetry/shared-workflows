@@ -4,9 +4,9 @@ See the [README](./README.md) to enroll a repository or run Generate or Update.
 
 ## Evidence requirements
 
-Before dispatching Generate or Update, confirm the published snapshot has complete capture for the selected UTC merge dates, current assessments for eligible human reviews, and verified review and fix excerpts for eligible addressed findings. The [collector workflow](https://github.com/open-telemetry/shared-workflows/actions/workflows/copilot-review-instructions-collector.yml) reports coverage before publication. Check that the repository's snapshot was accepted; a rejected repository can still have its previous records on the branch.
+Before dispatching Generate or Update, confirm the published snapshot has complete capture for the selected UTC merge dates, required review roots, and current assessments for eligible human reviews. The [collector workflow](https://github.com/open-telemetry/shared-workflows/actions/workflows/copilot-review-instructions-collector.yml) reports coverage before publication. Check that the repository's snapshot was accepted; a rejected repository can still have its previous records on the branch.
 
-Do not hand-edit `otelbot/copilot-review-instructions-data` or write to the previous archive to fill a gap. Reassess legacy evidence and resolve missing source verification before using it. Keep trace artifacts separate from the published snapshot.
+Do not hand-edit `otelbot/copilot-review-instructions-data` or write to the previous archive to fill a gap. Reassess legacy evidence before dispatching. To investigate an addressed finding skipped for missing source verification, follow the archived review thread link in the Actions warning. Keep trace artifacts separate from the published snapshot.
 
 ### Reassess a staged snapshot
 

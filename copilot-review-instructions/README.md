@@ -17,7 +17,9 @@ Keep the configured UTC start date and the other repository entries. The hourly 
 
 ## Generate or update Copilot instructions
 
-Run either workflow manually from `main` in `open-telemetry/shared-workflows`. If you lack write access here, ask a maintainer to run it. Wait for [complete evidence](./operations.md#evidence-requirements) for the selected window. The run stops if a day is unconfirmed, an eligible review has not been assessed, or an addressed finding lacks a verified example.
+Run either workflow manually from `main` in `open-telemetry/shared-workflows`. If you lack write access here, ask a maintainer to run it. Wait for [complete evidence](./operations.md#evidence-requirements) for the selected window. The run stops if a day is unconfirmed, a required review root is missing, or an eligible human review lacks a current assessment.
+
+If an addressed finding lacks a verified before-and-after example, the workflow skips it and continues. An Actions warning links to the archived review thread.
 
 ### Generate the initial set or rebuild it
 
