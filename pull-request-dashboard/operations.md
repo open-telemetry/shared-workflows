@@ -57,6 +57,6 @@ Run the [reviewer-feedback scorer](../.github/scripts/pull-request-dashboard/eva
 
 Keep `OTEL_GITHUB_STEP_NAME` equal to the step's `name:` and verify the Collector's [GitHub receiver](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/githubreceiver) has `receiver.githubreceiver.UseCheckRunID` enabled so the spans link.
 
-Set `GHA_OTLP_ENDPOINT` to the base URL, without `/v1/traces` or `/v1/logs`.
+For optional telemetry export, make two GitHub Actions secrets available to the dashboard jobs: `GHA_OTLP_ENDPOINT` for the collector's base URL without `/v1/traces` or `/v1/logs`, and `GHA_OTLP_TOKEN` for the bearer token.
 
 Install telemetry dependencies with the GitHub OIDC token variables removed. Keep the OTLP authorization header out of the environment used to prepare processor code and out of the Copilot CLI subprocess.
