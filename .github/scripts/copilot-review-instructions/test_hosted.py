@@ -1,11 +1,13 @@
 import json
 import os
+import shutil
 import unittest
 from contextlib import closing, redirect_stderr
 from datetime import date, timedelta
 from io import StringIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from textwrap import dedent
 from time import monotonic
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
@@ -14,7 +16,7 @@ from archive import Archive, encode
 from collect_hosted import assess_batch, capture_days, collect_batch, eligible_pulls, main as collector_main
 from config import collection_config, target_repository
 from copilot_model import AssessmentError, Copilot
-from github_data import BudgetExhausted, DataError, DeadlineExhausted, GitHub, GitHubError
+from github_data import BudgetExhausted, DataError, DeadlineExhausted, GitHub, GitHubError, run_command
 from draft_hosted import main as draft_main
 from model_trace import ModelTrace
 from publish_instructions import BOT, BRANCH, apply_draft, publish
@@ -558,6 +560,44 @@ class HostedCollectionTests(unittest.TestCase):
 
 
 class InstructionPublishingTests(unittest.TestCase):
+    def test_manual_callers_forward_only_the_publishing_secret(self):
+        workflows = Path(__file__).resolve().parents[2] / "workflows"
+        for name in ("copilot-review-instructions.yml", "copilot-review-instructions-incremental.yml"):
+            with self.subTest(workflow=name):
+                caller = (workflows / name).read_text(encoding="utf-8")
+                self.assertIn("uses: $/.github/workflows/copilot-review-instructions-run.yml", caller)
+                self.assertEqual(caller.split("    secrets:\n", 1)[1].split("    with:\n", 1)[0],
+                                 "      OPENTELEMETRYBOT_GITHUB_TOKEN: "
+                                 "${{ secrets.OPENTELEMETRYBOT_GITHUB_TOKEN }}\n")
+        reusable = (workflows / "copilot-review-instructions-run.yml").read_text(encoding="utf-8")
+        secret = reusable.split("    secrets:\n      OPENTELEMETRYBOT_GITHUB_TOKEN:\n", 1)[1]
+        self.assertIn("        required: false\n", secret.split("\npermissions:", 1)[0])
+        generate, publish_job = reusable.split("\n  publish:\n", 1)
+        self.assertNotIn("secrets.OPENTELEMETRYBOT_GITHUB_TOKEN", generate)
+        self.assertIn("if: needs.generate.outputs.publish == 'true'", publish_job)
+        self.assertIn("    environment: protected\n", publish_job)
+        self.assertIn("    steps:\n      - name: Check publishing token\n"
+                      "        env:\n          GH_TOKEN: ${{ secrets.OPENTELEMETRYBOT_GITHUB_TOKEN }}\n",
+                      publish_job)
+
+    def test_publishing_token_check_rejects_missing_tokens_without_printing_them(self):
+        workflow = Path(__file__).resolve().parents[2] / "workflows" / "copilot-review-instructions-run.yml"
+        publish_job = workflow.read_text(encoding="utf-8").split("\n  publish:\n", 1)[1]
+        check = dedent(publish_job.split("        run: |\n", 1)[1].split("\n      - uses:", 1)[0])
+        for token in (None, "", "test-publishing-token"):
+            with self.subTest(token_present=bool(token)):
+                env = dict(os.environ)
+                env.pop("GH_TOKEN", None)
+                if token is not None:
+                    env["GH_TOKEN"] = token
+                result = run_command([shutil.which("bash"), "-c", check], env=env)
+                self.assertEqual(result.returncode, 0 if token else 1, result.stderr)
+                if token:
+                    self.assertEqual(result.stdout, "")
+                else:
+                    self.assertIn("::error::OPENTELEMETRYBOT_GITHUB_TOKEN is required", result.stdout)
+                self.assertNotIn("test-publishing-token", result.stdout + result.stderr)
+
     def test_draft_rejects_renames_from_outside_instruction_paths(self):
         repo = REPOS[0]
         url = f"https://github.com/{repo}.git"

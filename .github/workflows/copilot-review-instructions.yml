@@ -20,6 +20,8 @@ jobs:
       contents: read
       copilot-requests: write
     uses: $/.github/workflows/copilot-review-instructions-run.yml
+    secrets:
+      OPENTELEMETRYBOT_GITHUB_TOKEN: ${{ secrets.OPENTELEMETRYBOT_GITHUB_TOKEN }}
     with:
       repository: ${{ inputs.repository }}
       preview: ${{ inputs.preview }}
