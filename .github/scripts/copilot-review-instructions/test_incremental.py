@@ -393,19 +393,21 @@ class IncrementalInstructionTests(unittest.TestCase):
             candidate = {"scopes": [], "rule": "Report rejected values.", "sources": ["R1"], "contract": None}
             scoped = ".github/instructions/tools.instructions.md"
             proposed = {
-                ROOT_INSTRUCTIONS: "# Error reporting\n\n1. Preserve retries.\n2. Report rejected values.\n",
+                ROOT_INSTRUCTIONS: "# Error reporting\n\n1. Preserve retries.\n2. Report rejected values.\n"
+                                   "   Include the field name.\n",
                 scoped: '---\napplyTo: "tools/**"\n---\n\n- Report runner timeouts.\n',
             }
             model = Mock()
             model.ask.return_value = {
-                ROOT_INSTRUCTIONS: {"content": proposed[ROOT_INSTRUCTIONS], "citations": [{"candidate": "N1", "line": 4}]},
-                scoped: {"content": proposed[scoped], "citations": [{"candidate": "N2", "line": 5}]},
+                ROOT_INSTRUCTIONS: {"content": proposed[ROOT_INSTRUCTIONS],
+                                    "citations": [{"candidate": "N1", "line": 4, "end_line": 5}]},
+                scoped: {"content": proposed[scoped], "citations": [{"candidate": "N2", "line": 5, "end_line": 5}]},
             }
             candidates = [candidate, dict(candidate, scopes=["tools"], rule="Report runner timeouts.")]
             changed, evidence = incremental_files(model, snapshot, candidates, sources)
             self.assertEqual(changed, proposed)
-            self.assertEqual([(row["file"], row["line"], row["sources"]) for row in evidence],
-                             [(ROOT_INSTRUCTIONS, 4, [sources["R1"]]), (scoped, 5, [sources["R1"]])])
+            self.assertEqual([(row["file"], row["line"], row["end_line"], row["sources"]) for row in evidence],
+                             [(ROOT_INSTRUCTIONS, 4, 5, [sources["R1"]]), (scoped, 5, 5, [sources["R1"]])])
             artifact, removed = snapshot.replacement(changed, root / "index", preserve=True)
             self.assertEqual(removed, [])
 
@@ -433,13 +435,16 @@ class IncrementalInstructionTests(unittest.TestCase):
         snapshot = SimpleNamespace(entries={}, read=lambda _: {})
         sources = {"R1": {"kind": "review", "path": "tools/a.py", "urls": ["review"]}}
         candidate = {"scopes": [], "rule": "Report errors.", "sources": ["R1"], "contract": None}
-        proposal = {"content": "- Report errors.\n", "citations": [{"candidate": "N1", "line": 1}]}
+        proposal = {"content": "- Report errors.\n", "citations": [{"candidate": "N1", "line": 1, "end_line": 1}]}
         model = Mock()
         for path, value, error in (
             (AUTHORING_INSTRUCTIONS, proposal, "instruction files"),
             (".github/instructions/../../other.instructions.md", proposal, "instruction files"),
             (ROOT_INSTRUCTIONS, dict(proposal, content=f"Sample `Bearer {'a' * 32}`.\n"), "public-data check"),
-            (ROOT_INSTRUCTIONS, dict(proposal, citations=[{"candidate": "N2", "line": 1}]), "supplied candidate"),
+            (ROOT_INSTRUCTIONS, dict(proposal, citations=[{"candidate": "N2", "line": 1, "end_line": 1}]),
+             "supplied candidate"),
+            (ROOT_INSTRUCTIONS, dict(proposal, citations=[{"candidate": "N1", "line": 1, "end_line": 2}]),
+             "valid rule line range"),
         ):
             with self.subTest(path=path, error=error):
                 model.ask.return_value = {path: value}
@@ -464,16 +469,18 @@ class IncrementalInstructionTests(unittest.TestCase):
         self.assertEqual(github.write.call_args_list[0].args[2]["body"].count("- review"), 1)
         self.assertEqual(sum("evidence artifact" in call.args[0] for call in prints.call_args_list), 2)
 
-    def test_evidence_combines_citations_on_the_same_file_and_line(self):
+    def test_evidence_combines_citations_on_the_same_file_and_range(self):
         scoped = ".github/instructions/tools.instructions.md"
-        diffs = [f"+++ b/{path}\n@@ -0,0 +5 @@\n+- {rule}\n"
-                 for path, rule in ((ROOT_INSTRUCTIONS, "Merged rule."), (scoped, "Scoped rule."))]
+        diffs = [
+            f"+++ b/{ROOT_INSTRUCTIONS}\n@@ -5 +5,2 @@\n - Merged rule.\n+  Example.\n",
+            f"+++ b/{scoped}\n@@ -0,0 +5 @@\n+- Scoped rule.\n",
+        ]
         rows = [
-            {"id": "first", "file": ROOT_INSTRUCTIONS, "line": 5, "contract": {"quote": "First excerpt."},
+            {"id": "first", "file": ROOT_INSTRUCTIONS, "line": 5, "end_line": 6, "contract": {"quote": "First excerpt."},
              "sources": [{"urls": ["review-1", "shared"]}]},
             {"id": "scoped", "file": scoped, "line": 5, "contract": None,
              "sources": [{"urls": ["scoped-review"]}]},
-            {"id": "second", "file": ROOT_INSTRUCTIONS, "line": 5, "contract": {"quote": "Second excerpt."},
+            {"id": "second", "file": ROOT_INSTRUCTIONS, "line": 5, "end_line": 6, "contract": {"quote": "Second excerpt."},
              "sources": [{"urls": ["review-2", "shared"]}]},
         ]
         github = Mock()
@@ -482,14 +489,15 @@ class IncrementalInstructionTests(unittest.TestCase):
         self.assertEqual([call.args[-1] for call in diff.call_args_list],
                          [f":(literal){ROOT_INSTRUCTIONS}", f":(literal){scoped}"])
         self.assertEqual(
-            [(call.args[2]["path"], call.args[2]["line"], call.args[2]["body"])
+            [(call.args[2]["path"], call.args[2].get("start_line"), call.args[2].get("start_side"),
+              call.args[2]["line"], call.args[2]["body"])
              for call in github.write.call_args_list],
-            [(ROOT_INSTRUCTIONS, 5, "Evidence for this rule:\n\n- review-1\n- shared\n- review-2"
-                                   "\n\nFirst excerpt.\n\nSecond excerpt."),
-             (scoped, 5, "Evidence for this rule:\n\n- scoped-review")],
+            [(ROOT_INSTRUCTIONS, 5, "RIGHT", 6, "Evidence for this rule:\n\n- review-1\n- shared\n- review-2"
+                                               "\n\nFirst excerpt.\n\nSecond excerpt."),
+             (scoped, None, None, 5, "Evidence for this rule:\n\n- scoped-review")],
         )
 
-    def test_evidence_anchors_use_hunk_new_ranges_not_patch_content(self):
+    def test_evidence_anchors_use_diff_lines_and_fall_back_for_rules_outside_the_diff(self):
         with TemporaryDirectory() as work:
             repo = Path(work)
             git_at(repo, "init", "--quiet")
@@ -499,27 +507,35 @@ class IncrementalInstructionTests(unittest.TestCase):
             git_at(repo, "config", "color.diff", "always")
             target = repo / ROOT_INSTRUCTIONS
             target.parent.mkdir()
-            target.write_text("# Rules\n\nRemove this line.\n\nKeep this line.\n\nExisting text.\n", encoding="utf-8")
+            original = "# Rules\n\nRemove this line.\n\nKeep this line.\n\nExisting text.\n"
+            original += "".join(f"  Existing continuation {line}.\n" for line in range(8))
+            target.write_text(original, encoding="utf-8")
             git_at(repo, "add", ".")
             git_at(repo, "commit", "--quiet", "-m", "Original instructions")
             revision = git_at(repo, "rev-parse", "HEAD")
-            target.write_text("# Rules\n\n\nKeep this line.\n\n++attempts;\n++ b/other.instructions.md\n"
-                              "+ Added illustrative line.\nExisting text.\n\n- Later cited rule.\n", encoding="utf-8")
+            text = original.replace("Remove this line.\n", "").replace(
+                "Existing text.", "- Long rule.\n++attempts;\n++ b/other.instructions.md\n+ Added illustrative line.")
+            target.write_text(text + "\n- Later cited rule.\n  Example.\n", encoding="utf-8")
             git_at(repo, "add", ".")
             git_at(repo, "commit", "--quiet", "-m", "Update instructions")
             commit = git_at(repo, "rev-parse", "HEAD")
-            rows = [{"id": f"line-{line}", "file": ROOT_INSTRUCTIONS, "line": line,
-                     "sources": [{"urls": ["review"]}]} for line in (2, 6, 7, 8, 9)]
-            rows.append({"id": "later", "file": ROOT_INSTRUCTIONS, "rule": "Later cited rule.",
-                         "sources": [{"urls": ["review"]}]})
+            rows = [
+                {"id": "context-only", "line": 10},
+                {"id": "long", "line": 6, "end_line": 17},
+                {"id": "plus-prefixed", "line": 8},
+                {"id": "later", "rule": "Later cited rule.\nExample."},
+            ]
+            rows = [dict(row, file=ROOT_INSTRUCTIONS, sources=[{"urls": ["review"]}]) for row in rows]
             github = Mock()
             with patch("builtins.print") as prints:
                 evidence_comments(github, "open-telemetry/example", 1, commit, revision, repo / ".git", rows)
-        self.assertEqual([(call.args[2]["path"], call.args[2]["line"]) for call in github.write.call_args_list],
-                         [(ROOT_INSTRUCTIONS, line) for line in (6, 7, 8, 11)])
+        self.assertEqual(
+            [(call.args[2]["path"], call.args[2].get("start_line"), call.args[2]["line"])
+             for call in github.write.call_args_list],
+            [(ROOT_INSTRUCTIONS, None, 6), (ROOT_INSTRUCTIONS, None, 8), (ROOT_INSTRUCTIONS, 19, 20)],
+        )
         self.assertEqual([call.args[0] for call in prints.call_args_list], [
-            "::warning::No changed-line evidence anchor for line-2; use the evidence artifact",
-            "::warning::No changed-line evidence anchor for line-9; use the evidence artifact",
+            "::warning::No changed-line evidence anchor for context-only; use the evidence artifact",
         ])
 
     def test_no_patch_or_preview_never_creates_or_inspects_a_pr(self):

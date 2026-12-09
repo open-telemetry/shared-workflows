@@ -17,9 +17,12 @@ possible. Use .github/copilot-instructions.md for repository-wide rules and
 Do not edit the authoring guide or rewrite unrelated text.
 Return a JSON object keyed by changed file path. For each file return its complete new
 text and citations, for example {"content": "...", "citations": [{"candidate": "N1",
-"line": 12}]}. Cite the supplied candidate for each added or revised rule and give
-the 1-based number of a changed line in the resulting file. Use the same line for
-all candidates cited for a single rule. Omit unchanged files.
+"line": 12, "end_line": 15}]}. Cite the supplied candidate for each added or revised
+rule. In the resulting file, give the first and last 1-based lines of the entire
+rule, including any continuations or examples, but no neighboring rules or headings.
+At least one line in the range must change. For a single-line rule, give the same
+start and end. Use the same range for all candidates cited for a single rule.
+Omit unchanged files.
 Return {} if no changes are needed.
 """ + INCREMENTAL_GUIDANCE
 
@@ -54,13 +57,15 @@ def incremental_files(model, snapshot, rules, sources):
         if text == files.get(path):
             continue
         changed[path] = text
+        line_count = text.count("\n") + bool(text and not text.endswith("\n"))
         for citation in citations:
             if not isinstance(citation, dict):
-                raise DataError("An incremental citation must identify a candidate and line")
-            ref, line = citation.get("candidate"), citation.get("line")
-            if not isinstance(ref, str) or ref not in candidates or type(line) is not int or line < 1:
-                raise DataError("An incremental citation must identify a supplied candidate and positive line number")
-            evidence.append(dict(rule_evidence(candidates[ref], sources), file=path, line=line))
+                raise DataError("An incremental citation must identify a candidate and line range")
+            ref, start, end = citation.get("candidate"), citation.get("line"), citation.get("end_line")
+            if (not isinstance(ref, str) or ref not in candidates or type(start) is not int
+                    or type(end) is not int or not 1 <= start <= end <= line_count):
+                raise DataError("An incremental citation must identify a supplied candidate and valid rule line range")
+            evidence.append(dict(rule_evidence(candidates[ref], sources), file=path, line=start, end_line=end))
     if not safe_payload(evidence):
         raise DataError("Incremental citations failed the public-data check")
     return changed, evidence

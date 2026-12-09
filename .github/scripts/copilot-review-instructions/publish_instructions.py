@@ -123,26 +123,34 @@ def request_review(github, repo, number, commit):
     raise DataError("GitHub did not confirm the Copilot review request")
 
 
-def changed_lines(directory, revision, commit, path):
-    patch = git("diff", "--unified=0", "--inter-hunk-context=0", "--no-renames", "--no-color", "--no-ext-diff",
+def diff_lines(directory, revision, commit, path):
+    patch = git("diff", "--unified=3", "--inter-hunk-context=0", "--no-renames", "--no-color", "--no-ext-diff",
                 "--no-textconv", revision, commit, "--", f":(literal){path}", git_dir=directory)
-    result = set()
-    for start, count in re.findall(r"(?m)^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@(?: |$)", patch):
-        first = int(start)
-        result.update(range(first, first + int(count or "1")))
-    return result
+    changed, hunks = set(), []
+    line = 0
+    for text in patch.split("\n"):
+        if match := re.match(r"@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@(?: |$)", text):
+            start, count = match.groups()
+            line = int(start)
+            hunks.append(range(line, line + int(count or "1")))
+        elif hunks and text.startswith(("+", " ")):
+            if text.startswith("+"):
+                changed.add(line)
+            line += 1
+    return changed, hunks
 
 
 def evidence_comments(github, repo, pull, commit, revision, directory, rules):
-    changed = {path: changed_lines(directory, revision, commit, path) for path in dict.fromkeys(
+    diffs = {path: diff_lines(directory, revision, commit, path) for path in dict.fromkeys(
         row["file"] for row in rules
     )}
     by_anchor = {}
     for row in rules:
         path = row["file"]
-        lines = changed[path]
-        anchor = row.get("line")
-        if anchor is None and lines:
+        lines, hunks = diffs[path]
+        start = row.get("line")
+        end = row.get("end_line", start)
+        if start is None and lines:
             text = git("show", f"{commit}:{path}", git_dir=directory).replace("\r\n", "\n")
             first, *rest = row["rule"].split("\n")
             rendered = "\n".join([f"- {first}", *("  " + line if line.strip() else "" for line in rest)])
@@ -150,22 +158,25 @@ def evidence_comments(github, repo, pull, commit, revision, directory, rules):
             if len(matches) == 1:
                 start = text[:matches[0].start()].count("\n") + 1
                 end = start + rendered.count("\n")
-                anchor = min((line for line in lines if start <= line <= end), default=None)
-        if anchor not in lines:
+        anchor = min((line for line in lines if start is not None and start <= line <= end), default=None)
+        if anchor is None:
             print(f"::warning::No changed-line evidence anchor for {row['id']}; use the evidence artifact")
             continue
-        by_anchor.setdefault((path, anchor), []).append(row)
+        if not any(start in hunk and end in hunk for hunk in hunks):
+            start = end = anchor
+        by_anchor.setdefault((path, start, end), []).append(row)
 
-    for (path, anchor), rows in by_anchor.items():
+    for (path, start, end), rows in by_anchor.items():
         urls = dict.fromkeys(url for row in rows for source in row["sources"] for url in source["urls"])
         body = "Evidence for this rule:\n\n" + "\n".join(f"- {url}" for url in urls)
         quotes = dict.fromkeys(row["contract"]["quote"] for row in rows if row.get("contract"))
         for quote in quotes:
             body += "\n\n" + quote
+        comment = {"commit_id": commit, "path": path, "line": end, "side": "RIGHT", "body": body}
+        if start != end:
+            comment.update(start_line=start, start_side="RIGHT")
         try:
-            github.write("POST", f"repos/{repo}/pulls/{pull}/comments", {
-                "commit_id": commit, "path": path, "line": anchor, "side": "RIGHT", "body": body,
-            })
+            github.write("POST", f"repos/{repo}/pulls/{pull}/comments", comment)
         except GitHubError as error:
             ids = ", ".join(dict.fromkeys(row["id"] for row in rows))
             print(f"::warning::Evidence comment failed for {ids}; use the evidence artifact. {error}")
