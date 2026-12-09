@@ -37,6 +37,8 @@ Generate replaces `.github/copilot-instructions.md` and the `*.instructions.md` 
 
 Run [Update Copilot review instructions](https://github.com/open-telemetry/shared-workflows/actions/workflows/copilot-review-instructions-incremental.yml) with the repository name and inclusive UTC merge dates in `YYYY-MM-DD` format. Start no earlier than the configured collection date and exclude today and yesterday. Update leaves instruction files it does not propose changing in place.
 
+Each proposed rule starts from an addressed human finding in that window. One finding is enough when the rule states a repository-specific expectation that future changes will run into again. Fixes that only apply to the changed code and general programming advice are skipped, so a window with no such findings produces no patch.
+
 ```sh
 gh workflow run copilot-review-instructions-incremental.yml \
   --repo open-telemetry/shared-workflows --ref main \
