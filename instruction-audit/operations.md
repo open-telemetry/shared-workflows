@@ -20,7 +20,7 @@ Keep target builds and tests inside the worker sandbox. Host steps must not exec
 
 ## Java cutover gates
 
-Java is enrolled with a five-PR cap. The first hourly scan after this cutover can open fix PRs without a separate opt-in. Complete these steps in order:
+Java is enrolled with a four-PR cap. The first hourly scan after this cutover can open fix PRs without a separate opt-in. Complete these steps in order:
 
 1. Before merging the cutover, confirm that protected publication is configured and central auditing and continuation work on `main`.
 2. Stop new pilot dispatches and wait for every pilot continuation and publication to finish. The central publication cap does not coordinate with a running pilot. Keep the pilot state branch intact for rollback.

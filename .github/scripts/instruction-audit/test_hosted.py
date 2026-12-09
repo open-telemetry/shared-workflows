@@ -630,7 +630,7 @@ class PublicationTest(unittest.TestCase):
         self.assertNotIn("/git/refs", events)
         self.assertNotIn("/pulls", events)
         output.assert_not_called()
-        self.assertEqual(cap.call_args_list, [unittest.mock.call(REPO, 5)] * 2)
+        self.assertEqual(cap.call_args_list, [unittest.mock.call(REPO, 4)] * 2)
         events.clear()
         cap.side_effect = lambda *_: events.append("cap")
 
