@@ -636,6 +636,7 @@ class InstructionPublishingTests(unittest.TestCase):
                   patch("publish_instructions.push_fork", return_value=fork),
                   patch("publish_instructions.fork_head", return_value=commit),
                   patch("publish_instructions.apply_draft", return_value=(Path("draft.git"), commit)) as apply,
+                  patch("publish_instructions.incremental_title", return_value="Update review instructions"),
                   patch("publish_instructions.git") as push,
                   patch("publish_instructions.evidence_comments"),
                   patch("publish_instructions.request_review")):
@@ -670,6 +671,7 @@ class InstructionPublishingTests(unittest.TestCase):
               patch("publish_instructions.push_fork", return_value=fork),
               patch("publish_instructions.fork_head", return_value=commit),
               patch("publish_instructions.apply_draft", return_value=(Path("draft.git"), commit)),
+              patch("publish_instructions.incremental_title", return_value="Update review instructions"),
               patch("publish_instructions.git"), patch("publish_instructions.evidence_comments") as comments,
               patch("publish_instructions.request_review") as review, patch("builtins.print") as prints):
             path = Path(work)

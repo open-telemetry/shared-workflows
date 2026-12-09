@@ -14,8 +14,9 @@ from assessment import RETRIEVAL_VERSION
 from copilot_model import input_size
 from github_data import DataError, GitHubError, blob_url
 from incremental_instructions import incremental_files
+from incremental_updates import relevant_context, route_findings
 from prepared import PREPARED_VERSION, digest
-from publish_instructions import apply_draft, evidence_comments, publish
+from publish_instructions import apply_draft, evidence_comments, incremental_title, pr_body, publish
 from review_instructions import (
     AUTHORING_INSTRUCTIONS, DEDUPLICATE_RULES, INCREMENTAL_FINALIZE, ROOT_INSTRUCTIONS, Snapshot,
     archived_examples, ask_rules, consolidation_batches, consolidation_input, deduplicate_rules, discover_rules,
@@ -27,6 +28,130 @@ from test_scorecard import git_at
 
 
 class IncrementalInstructionTests(unittest.TestCase):
+    def test_destination_selection_includes_assertions_docs_code_and_ci_without_claiming_completeness(self):
+        files = {
+            "tools/runner.py": "def reject_value(value):\n    return value\n",
+            "tests/test_runner.py": "def test_reject_value():\n    assert reject_value('bad') == 'bad'\n",
+            "docs/README.md": "# Runners\n\nThe reject_value result preserves the rejected input.\n",
+            ".github/workflows/test.yml": "on: pull_request\njobs:\n  test:\n    steps:\n      - run: pytest tests\n",
+        }
+        snapshot = SimpleNamespace(
+            entries={path: ("100644", "a" * 40, len(text)) for path, text in files.items()}, revision="a" * 40,
+            read=lambda paths: {path: files[path] for path in paths if path in files},
+            containing=lambda term: [path for path, text in files.items() if term in text],
+        )
+        finding = {"path": "tools/runner.py", "pr": 1, "thread_id": "T1", "urls": ["review", "before", "after"],
+                   "review": "Preserve reject_value's input.", "change": "-return None\n+return value"}
+        model = Mock()
+        model.ask.return_value = {"destination": "none", "reason": "The assertion already covers this requirement.",
+                                  "audit_example": None, "file": None}
+        selected, edits, decisions = route_findings(model, snapshot, "open-telemetry/example", [finding])
+        self.assertEqual((selected, edits), ([], []))
+        payload = model.ask.call_args.args[1]
+        self.assertIn("assert reject_value", payload["current_context"]["files"]["tests/test_runner.py"]["text"])
+        self.assertIn("docs/README.md", payload["current_context"]["files"])
+        self.assertIn("tools/runner.py", payload["current_context"]["files"])
+        self.assertIn(".github/workflows/test.yml", payload["ci_context"]["files"])
+        self.assertIn("unknown, not absent", payload["current_context"]["limitations"])
+        self.assertEqual(decisions[0]["destination"], "none")
+        self.assertEqual(relevant_context(snapshot, "open-telemetry/example", finding)["revision"], "a" * 40)
+
+    def test_docs_only_draft_and_noop_output_with_maintainer_review(self):
+        with TemporaryDirectory() as work:
+            root = Path(work)
+            repo = root / "repo"
+            repo.mkdir()
+            git_at(repo, "init", "--quiet", "-b", "main")
+            git_at(repo, "config", "core.autocrlf", "false")
+            git_at(repo, "config", "user.name", "Fixture")
+            git_at(repo, "config", "user.email", "fixture@example.test")
+            (repo / "README.md").write_text("# Report\n\nFindings include closed reviews.\n",
+                                          encoding="utf-8", newline="")
+            git_at(repo, "add", ".")
+            git_at(repo, "commit", "--quiet", "-m", "Fixture")
+            snapshot = Snapshot(repo / ".git")
+            archive = root / "archive.sqlite3"
+            with closing(Archive(archive)):
+                pass
+            review = "https://github.com/open-telemetry/example/pull/1#discussion_r1"
+            finding = {"path": "README.md", "pr": 1, "thread_id": "T1", "urls": [review, "before", "after"],
+                       "review": "Clarify Findings.", "change": "-closed\n+verified"}
+            content = "# Report\n\nFindings include reviews.\n\n## Interpretation\n\nA finding has a verified fix.\n"
+            model = Mock()
+            model.ask.side_effect = [
+                {"destination": "docs", "file": "README.md", "reason": "Clarify what the report counts.",
+                 "audit_example": None},
+                {"README.md": {"content": content, "citations": [{"candidate": "E1", "line": 7}]}},
+                {"destination": "none", "file": None, "reason": "Already covered.", "audit_example": None},
+            ]
+            output, noop = root / "output", root / "noop"
+            args = ["draft-instructions", "--archive", str(archive), "--repo", "open-telemetry/example",
+                    "--window", "2026-10-04", "2026-10-04", "--incremental", "--output-dir"]
+            with (patch("scorecard.Snapshot.fetch", return_value=snapshot),
+                  patch("scorecard.archived_examples", return_value=([finding], 1)),
+                  patch("scorecard.Copilot", return_value=model),
+                  patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": str(root / "summary")})):
+                self.assertEqual(scorecard_main([*args, str(output)]), 0)
+                self.assertEqual(scorecard_main([*args, str(noop)]), 0)
+            self.assertEqual(model.ask.call_count, 3)
+            self.assertEqual((noop / "copilot-instructions.patch").read_bytes(), b"")
+            artifact = (output / "copilot-instructions.patch").read_bytes()
+            data = json.loads((output / "copilot-instructions.evidence.json").read_text(encoding="utf-8"))
+            self.assertNotIn("edits", data)
+            self.assertEqual(data["draft_files"], ["README.md"])
+            self.assertIn(review, pr_body("incremental", data["rules"]))
+            self.assertIn("Clarify what the report counts.", pr_body("incremental", data["rules"]))
+            self.assertEqual(model.ask.call_args_list[1].args[1]["existing_files"]["README.md"],
+                             "# Report\n\nFindings include closed reviews.\n")
+
+            def local_git(*args, **kwargs):
+                return git(*(repo.as_uri() if arg == "https://github.com/open-telemetry/example.git" else arg
+                             for arg in args), **kwargs)
+
+            with patch("publish_instructions.git", side_effect=local_git):
+                directory, commit = apply_draft("open-telemetry/example", "main", artifact, snapshot.revision,
+                                               root / "publish", incremental=True)
+                self.assertEqual(git("show", f"{commit}:README.md", git_dir=directory), content)
+                self.assertEqual(incremental_title(directory, snapshot.revision, commit, data["rules"]),
+                                 "Update docs")
+
+    def test_incremental_publisher_leaves_content_review_to_maintainers(self):
+        with TemporaryDirectory() as work:
+            root = Path(work)
+            repo = root / "repo"
+            repo.mkdir()
+            git_at(repo, "init", "--quiet", "-b", "main")
+            git_at(repo, "config", "core.autocrlf", "false")
+            git_at(repo, "config", "user.name", "Fixture")
+            git_at(repo, "config", "user.email", "fixture@example.test")
+            (repo / "runner.go").write_text("package runner\n\nvar value = 1\n", encoding="utf-8", newline="")
+            git_at(repo, "add", ".")
+            git_at(repo, "commit", "--quiet", "-m", "Fixture")
+            snapshot = Snapshot(repo / ".git")
+            content = "package runner\n\n// Callers consume the configured value.\nvar value = 2\n"
+            update = {"kind": "comment", "file": "runner.go", "reason": "Explain the configuration.",
+                      "finding": {"path": "runner.go", "urls": ["review", "before", "after"]}, "evidence": {}}
+            model = Mock(ask=Mock(return_value={
+                "runner.go": {"content": content, "citations": [{"candidate": "E1", "line": 3}]},
+            }))
+            files, evidence = incremental_files(model, snapshot, [], {}, updates=[update])
+            artifact, _ = snapshot.replacement(files, root / "index", preserve=True)
+
+            def local_git(*args, **kwargs):
+                return git(*(repo.as_uri() if arg == "https://github.com/open-telemetry/example.git" else arg
+                             for arg in args), **kwargs)
+
+            with patch("publish_instructions.git", side_effect=local_git):
+                directory, commit = apply_draft("open-telemetry/example", "main", artifact, snapshot.revision,
+                                               root / "publish", incremental=True)
+                self.assertEqual(git("show", f"{commit}:runner.go", git_dir=directory), content)
+                self.assertEqual(incremental_title(directory, snapshot.revision, commit, evidence), "Update comments")
+                with self.assertRaisesRegex(DataError, "non-instruction"):
+                    apply_draft("open-telemetry/example", "main", artifact, snapshot.revision, root / "full")
+                with self.assertRaisesRegex(DataError, "advanced"):
+                    apply_draft("open-telemetry/example", "main", artifact, "b" * 40,
+                                root / "stale", incremental=True)
+
     def test_one_finding_without_corroboration_supports_a_scoped_incremental_rule(self):
         rule = {"scopes": ["tools/runner"], "rule": "Runners report the rejected value.",
                 "sources": ["R1"], "contract": None,
@@ -175,6 +300,7 @@ class IncrementalInstructionTests(unittest.TestCase):
         snapshot = SimpleNamespace(entries={path: ("100644", "a" * 40, len(text))
                                             for path, text in current.items()},
                                    revision="a" * 40,
+                                   containing=lambda _: [],
                                    read=lambda paths: {path: current[path] for path in paths if path in current})
         model, editor = Mock(ask=answer), Mock(ask=Mock(side_effect=edit))
         with (patch("review_instructions.repository_sources", return_value=sources),
@@ -306,6 +432,7 @@ class IncrementalInstructionTests(unittest.TestCase):
             with (patch("scorecard.Snapshot.fetch", return_value=snapshot) as fetch,
                   patch("scorecard.Copilot"), patch("scorecard.log") as log,
                   patch("scorecard.draft_rules", return_value=([], {})) as draft,
+                  patch("scorecard.route_findings", return_value=(expected, [], [])),
                   patch("scorecard.render_rules", return_value=({}, [])),
                   patch.dict(os.environ, {"GITHUB_ACTIONS": "true"})):
                 for mode, flag in modes.items():
@@ -436,8 +563,8 @@ class IncrementalInstructionTests(unittest.TestCase):
         proposal = {"content": "- Report errors.\n", "citations": [{"candidate": "N1", "line": 1}]}
         model = Mock()
         for path, value, error in (
-            (AUTHORING_INSTRUCTIONS, proposal, "instruction files"),
-            (".github/instructions/../../other.instructions.md", proposal, "instruction files"),
+            (AUTHORING_INSTRUCTIONS, proposal, "authoring guide"),
+            (".github/instructions/../../other.instructions.md", proposal, "repository path"),
             (ROOT_INSTRUCTIONS, dict(proposal, content=f"Sample `Bearer {'a' * 32}`.\n"), "public-data check"),
             (ROOT_INSTRUCTIONS, dict(proposal, citations=[{"candidate": "N2", "line": 1}]), "supplied candidate"),
         ):

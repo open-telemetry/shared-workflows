@@ -35,7 +35,7 @@ Generate replaces `.github/copilot-instructions.md` and the `*.instructions.md` 
 
 ### Update rules from a merge-date window
 
-Run [Update Copilot review instructions](https://github.com/open-telemetry/shared-workflows/actions/workflows/copilot-review-instructions-incremental.yml) with the repository name and inclusive UTC merge dates in `YYYY-MM-DD` format. Start no earlier than the configured collection date and exclude today and yesterday. Update leaves instruction files it does not propose changing in place.
+Run [Update Copilot review instructions](https://github.com/open-telemetry/shared-workflows/actions/workflows/copilot-review-instructions-incremental.yml) with the repository name and inclusive UTC merge dates in `YYYY-MM-DD` format. Start no earlier than the configured collection date and exclude today and yesterday. Update leaves instruction files it does not propose changing in place. Each addressed finding can support a durable review instruction, a small clarification in existing documentation, a nearby explanatory comment, or no change.
 
 ```sh
 gh workflow run copilot-review-instructions-incremental.yml \
@@ -43,10 +43,12 @@ gh workflow run copilot-review-instructions-incremental.yml \
   -f repository=semantic-conventions-conformance -f start=2026-10-01 -f end=2026-10-31
 ```
 
+Update includes useful docs and comments in the same PR, even when no instruction changes are needed. The model prefers focused clarifications at existing homes. Maintainers review the resulting patch; the workflow does not enforce paragraph boundaries, comment syntax, or comment-only changes. If no edit is needed, it opens no PR.
+
 ### Review the output
 
 By default, a nonempty patch opens a ready-for-review PR from a new branch on `opentelemetrybot`'s fork. The workflow requests Copilot review and tries to post evidence citations as inline comments. Neither workflow updates an existing PR or merges one. Set `preview` to `true` to get the patch and evidence as run artifacts without publishing a PR.
 
-Check the proposed rules against the inline citations before merging. Use the run's evidence artifact for any citations that were not posted. If publication was not confirmed, check the run and bot fork before dispatching again.
+Check the proposed edits against the inline citations before merging. An incremental PR explains why each edit belongs in its chosen destination and links its originating review. Use the run's evidence artifact for detailed evidence and any citations that were not posted. If publication was not confirmed, check the run and bot fork before dispatching again.
 
 See the [operations guide](./operations.md) for administrator setup, evidence collection and reassessment, and troubleshooting.

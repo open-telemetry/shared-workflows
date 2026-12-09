@@ -51,10 +51,29 @@ def fork_head(url, branch):
     return head
 
 
-def pr_body(mode):
+def pr_body(mode, edits=()):
     if mode == "incremental":
-        return ("Add or update Copilot instruction rules supported by addressed human findings "
-                "in the selected merge-date window. The authoring guide is unchanged.")
+        body = ("Preserve useful requirements from addressed human findings in the selected merge-date window "
+                "in review instructions or small edits to existing docs and comments. The authoring guide is unchanged.")
+        for row in edits:
+            reason = (row.get("reason") or row.get("rule")) if isinstance(row, dict) else None
+            if (not isinstance(row, dict) or not isinstance(row.get("file"), str)
+                    or not isinstance(row.get("sources"), list)
+                    or not isinstance(reason, str) or not reason.strip()):
+                raise DataError("Incremental PR evidence needs a destination, explanation, and review sources")
+            for source in row["sources"]:
+                if (not isinstance(source, dict) or not isinstance(source.get("urls"), list)
+                        or not all(isinstance(url, str) for url in source["urls"])):
+                    raise DataError("Incremental PR evidence has invalid source URLs")
+            reviews = dict.fromkeys(url for source in row["sources"] if source.get("kind") == "review"
+                                    for url in source["urls"][:1])
+            if not reviews:
+                raise DataError("Incremental PR edits must link an originating human review")
+            reason = " ".join(reason.split())
+            body += f"\n\n- `{row['file']}`: {reason} " + " ".join(
+                f"[Originating review]({url})" for url in reviews
+            )
+        return body
     return (
         "Rebuild the repository's Copilot instructions. The rules draw "
         "on current repository guides and addressed human reviews and include the shared authoring guide.\n\n"
@@ -79,26 +98,38 @@ def apply_draft(repo, base, artifact, revision, directory, *, incremental=False)
     for metadata, name in zip(records[::2], records[1::2], strict=True):
         if not safe_payload(name):
             raise DataError("A draft path failed the public-data check")
-        if not is_instruction(name):
+        if not incremental and not is_instruction(name):
             raise DataError(f"Draft patch changes a non-instruction path: {name!r}")
         if incremental and name == AUTHORING_INSTRUCTIONS:
             raise DataError("An incremental patch cannot change the authoring guide")
         _, mode, _, oid, status = metadata.split()
         if status == "D":
-            if incremental:
-                raise DataError("An incremental patch cannot delete instruction files")
             continue
         if not mode.startswith("100"):
-            raise DataError(f"Draft instructions must be regular files: {name!r}")
+            raise DataError(f"Draft files must be regular files: {name!r}")
         text = git("cat-file", "blob", oid, git_dir=path, binary=True).decode("utf-8")
         if "\0" in text or not safe_payload(text):
-            raise DataError(f"Draft instructions failed the text or public-data check: {name!r}")
+            raise DataError(f"Draft files failed the text or public-data check: {name!r}")
     tree = git("write-tree", git_dir=path).strip()
     commit = git("-c", f"user.name={BOT}", "-c", f"user.email={BOT}@users.noreply.github.com",
                  "commit-tree", tree, "-p", actual, "-m", "Generate Copilot review instructions",
                  "-m", "Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
                  git_dir=path).strip()
     return path, commit
+
+
+def incremental_title(directory, revision, commit, edits):
+    paths = git("diff", "--name-only", "-z", revision, commit, "--", git_dir=directory).split("\0")
+    kinds = []
+    if any(is_instruction(path) for path in paths if path):
+        kinds.append("review instructions")
+    if any(row.get("kind") == "docs" for row in edits):
+        kinds.append("docs")
+    if any(row.get("kind") == "comment" for row in edits):
+        kinds.append("comments")
+    if not kinds:
+        raise DataError("Incremental patch has no accepted destinations")
+    return "Update " + ", ".join(kinds[:-1]) + (" and " if len(kinds) > 1 else "") + kinds[-1]
 
 
 def request_review(github, repo, number, commit):
@@ -185,10 +216,13 @@ def publish(name, directory, *, dry_run, incremental=False):
     mode = "incremental" if incremental else "full"
     if data.get("mode") != mode or data.get("collection_complete") is not True:
         raise DataError("The artifact has the wrong mode or incomplete collection")
-    if not safe_payload(data["rules"]):
+    if not isinstance(data["rules"], list) or not safe_payload(data["rules"]):
         raise DataError("The evidence artifact failed the public-data check")
+    body = pr_body(mode, data["rules"]) if incremental else pr_body(mode)
+    if not safe_payload(body):
+        raise DataError("The generated PR body failed the public-data check")
     if not patch:
-        print("No change to Copilot instructions. No PR needed.")
+        print("No qualifying changes. No PR needed.")
         return
     if dry_run:
         print("Dry run: would open a ready-for-review PR on a fresh bot branch. No repository changes made.")
@@ -199,14 +233,17 @@ def publish(name, directory, *, dry_run, incremental=False):
     branch = f"{BRANCH}-{mode}-{uuid4().hex}"
     with TemporaryDirectory() as work:
         path, commit = apply_draft(repo, base, patch, data["revision"], Path(work), incremental=incremental)
+        title = (incremental_title(path, data["revision"], commit, data["rules"])
+                 if incremental else "Generate Copilot review instructions")
         git("-c", "credential.helper=", "-c", "credential.helper=!gh auth git-credential",
             "push", f"--force-with-lease=refs/heads/{branch}:", url, f"{commit}:refs/heads/{branch}",
             git_dir=path)
         if fork_head(url, branch) != commit:
             raise DataError("The generated commit could not be confirmed on the fresh bot branch")
         pull = github.write("POST", f"repos/{repo}/pulls", {
-            "title": "Update Copilot review instructions" if incremental else "Generate Copilot review instructions",
-            "body": pr_body(mode), "head": f"{BOT}:{branch}", "base": base, "draft": False,
+            "title": title,
+            "body": body,
+            "head": f"{BOT}:{branch}", "base": base, "draft": False,
         })
         print(pull["html_url"], flush=True)
         try:

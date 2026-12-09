@@ -18,6 +18,8 @@ Check staged coverage before deploying evidence changes. Deploy the collector an
 
 Before merging a generated PR, check the changed rules against their citations. Use the evidence JSON artifact if citations did not appear in inline comments. For an incremental update, also verify that unrelated rules and scopes remain intact.
 
+Incremental destination decisions use bounded checkout evidence, including test assertions and CI context where found; uninspected coverage remains unknown. Maintainers review docs and comment changes in the generated PR, including any unintended executable changes. The workflow retains revision pinning and public-data checks, but does not independently reconstruct or classify the patch.
+
 If a branch push or PR creation cannot be confirmed, inspect the run, the bot fork, and the target's PRs before dispatching again. Another dispatch uses a fresh branch and won't recover a PR that already exists.
 
 ## Administrator setup

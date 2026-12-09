@@ -242,6 +242,10 @@ the reusable requirement and keep the rule within the scope the evidence support
 Without a quoted contract from current guidance, use review/fix paths to support
 the proposed scopes. A current-code comparison alone does not support another scope.
 Skip one-off fixes and rules already enforced by applicable PR CI.
+Inspect coverage_context's actual assertions and current docs/comments alongside
+ci_context before deciding there is a review gap. These are bounded searches, not
+proof that uninspected coverage is absent. An audit example must show why a useful
+repository-specific requirement remains worth reviewing elsewhere today.
 Do not duplicate existing requirements. You may propose a supported standalone
 addition or a targeted update to an existing rule, preserving all its valid details
 and scope. Prefer concise prose and inline code for new rules. Preserve useful
@@ -273,6 +277,11 @@ def is_instruction(path):
         and path.isprintable() and "\\" not in path
         and all(part not in {"", ".", ".."} for part in path.split("/"))
     )
+
+
+def is_repository_path(path):
+    return (isinstance(path, str) and path.isprintable() and "\\" not in path
+            and all(part not in {"", ".", ".."} for part in path.split("/")))
 
 
 def instruction_apply_to(text):
@@ -436,8 +445,8 @@ class Snapshot:
         self.git("read-tree", self.revision, index=index)
         updates = [f"0 {'0' * 40}\t{path}\0" for path in removed]
         for path, text in sorted(files.items()):
-            if not is_instruction(path):
-                raise DataError(f"Not a Copilot instruction path: {path}")
+            if not is_repository_path(path) or not preserve and not is_instruction(path):
+                raise DataError(f"Invalid draft path: {path!r}")
             oid = self.git("hash-object", "-w", "--stdin", binary=True,
                            input=text.encode("utf-8")).decode("ascii").strip()
             mode = self.entries[path][0] if preserve and path in self.entries else "100644"
@@ -912,6 +921,8 @@ def consolidation_input(scopes, candidates, sources, budget, *, ci=None, increme
                 summary[ref] = {k: source[k] for k in ("kind", "path", "pr", "thread_id", "review", "change")}
                 if "current" in source:
                     summary[ref]["current"] = source["current"]
+                if "coverage_context" in source:
+                    summary[ref]["coverage_context"] = source["coverage_context"]
             else:
                 summary[ref] = {k: v for k, v in source.items() if k != "urls"}
             added.append(ref)
@@ -1145,6 +1156,12 @@ def draft_rules(model, snapshot, repo, examples, *, editor=None, incremental=Fal
     sources = repository_sources(snapshot, repo, examples)
     if incremental and not examples:
         return [], sources
+    if incremental:
+        from incremental_updates import relevant_context
+
+        for source in sources.values():
+            if source["kind"] == "review" and "coverage_context" not in source:
+                source["coverage_context"] = relevant_context(snapshot, repo, source)
     inspected = {source["path"] for source in sources.values() if source["kind"] != "instruction"}
     declared = {scope for source in sources.values() if source["kind"] == "instruction"
                 for scope in instruction_scopes(source["applyTo"])}

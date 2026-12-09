@@ -20,6 +20,7 @@ from config import collection_config
 from copilot_model import DEFAULT_REASONING_EFFORT, AssessmentSetupError, Copilot
 from github_data import DataError, GitHub, merge_timing, time_remaining, timing_instant
 from incremental_instructions import incremental_files
+from incremental_updates import route_findings
 from model_trace import ModelTrace
 from outcome_evidence import OutcomeEvidence
 from prepared import Evidence, SUPPORTED_PREPARED_VERSIONS, digest, prepare
@@ -637,14 +638,20 @@ def build_instruction_draft(args, dates, trace):
             root = Path(work)
             snapshot = Snapshot.fetch(repo, root / "repository.git")
             with closing(Copilot(args.model, args.reasoning_effort, trace=trace)) as model:
+                edits, decisions = [], []
+                selected = examples
                 if args.editor_model:
                     with closing(Copilot(args.editor_model, editor_effort, trace=trace)) as editor:
-                        rules, sources = draft_rules(model, snapshot, repo, examples, editor=editor,
+                        if args.incremental:
+                            selected, edits, decisions = route_findings(model, snapshot, repo, examples, editor=editor)
+                        rules, sources = draft_rules(model, snapshot, repo, selected, editor=editor,
                                                      incremental=args.incremental)
                 else:
-                    rules, sources = draft_rules(model, snapshot, repo, examples, incremental=args.incremental)
+                    if args.incremental:
+                        selected, edits, decisions = route_findings(model, snapshot, repo, examples)
+                    rules, sources = draft_rules(model, snapshot, repo, selected, incremental=args.incremental)
                 if args.incremental:
-                    files, evidence = incremental_files(model, snapshot, rules, sources)
+                    files, evidence = incremental_files(model, snapshot, rules, sources, updates=edits)
                 else:
                     names = name_files(model, snapshot, rules)
                     files, evidence = render_rules(rules, sources, names)
@@ -661,6 +668,7 @@ def build_instruction_draft(args, dates, trace):
                if args.editor_model else {}),
             "paired_examples": len(examples), "addressed_findings": addressed,
             "removed_files": removed, "draft_files": sorted(files), "rules": evidence,
+            **({"decisions": decisions} if args.incremental else {}),
         }, ensure_ascii=False, indent=2) + "\n")
         complete = True
     except COMMAND_ERRORS as error:
