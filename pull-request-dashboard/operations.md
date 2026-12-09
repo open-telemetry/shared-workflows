@@ -1,6 +1,6 @@
 # Maintaining the pull request dashboard
 
-- Use the [webhook and queue runbook](../.github/scripts/pull-request-dashboard/webhook-setup.md) for GitHub App setup, queue progress and recovery, pausing writes, and data branch snapshots.
+- Use [webhook setup](./webhook-setup.md) for the Netlify bridge, GitHub Apps, queue internals, and queue progress lookups.
 - See the [processor context](../.github/scripts/pull-request-dashboard/context.md) for state files, live and maintenance lanes, delivery ownership, and module boundaries.
 - See the [design rationale](../.github/scripts/pull-request-dashboard/rationale.md) for routing and delivery tradeoffs.
 
@@ -24,6 +24,54 @@ Revert the promotion PR to return stable repositories to an earlier processor re
 Keep the processor CLI compatible with the currently pinned stable release. `repositories.json` changes must be additive for one promotion cycle. Promote code that handles a rename or removal before changing the live configuration.
 
 Older publishers used `large_repo: true` to cap each non-draft section at 100 rows and omit drafts. The automatic publisher ignores the flag. Keep existing `large_repo` entries and `--large-repo` forwarding until automatic sizing is promoted to stable. Remove the compatibility flag only after promotion.
+
+## Pausing execution
+
+These steps change production behavior and require operator approval. Pause execution before an incompatible change to execution lanes, delivery ownership, or acknowledgment fencing. Also pause for any standalone command that writes dashboard state, GitHub, or Slack, such as a direct draft-status update or a reminder write sweep. Dry-run reminder sweeps don't need a pause.
+
+1. Pause the bridge first, independently of GitHub's current mode:
+
+   ```sh
+   gh workflow run pull-request-dashboard-deploy-webhook.yml \
+     --repo open-telemetry/shared-workflows --ref main \
+     -f execution_mode=paused
+   ```
+
+   Wait for that deployment to finish. Webhooks now persist refreshes without requesting a dispatcher.
+2. Set GitHub's mode to paused:
+
+   ```sh
+   gh variable set PR_DASHBOARD_EXECUTION_MODE \
+     --repo open-telemetry/shared-workflows --body paused
+   ```
+
+   Already claimed work can finish with its existing heartbeat and receipts. A paused finish releases ownership without dispatching a successor. New scheduled and manual backfills and sweeps still enqueue.
+3. Let every running drain in both lanes finish, including runs waiting for a runner. Inspect all jobs, not only enqueue completion. Cancelling a specific run requires separate approval. Do not run workers with different ownership rules concurrently or rerun old workflow attempts.
+4. Deploy the change or run the maintenance command. A main-branch merge that changes bridge files deploys the bridge using the paused repository setting, so confirm that deployment completed in paused mode. For a separate deployment, use the `execution_mode=paused` override. Keep execution paused until a maintenance command exits. Queued items, request IDs, generations, control items, and completion receipts stay in their shards. No migration or deletion is needed.
+5. Restore GitHub's repository variable to `owned`, then deploy the bridge with `execution_mode=owned`. The paused bridge accepts work during that interval but grants no new claims. A new enqueue or scheduled recovery starts each lane independently.
+6. Follow live and maintenance work in both release channels through completion. Confirm immutable code refs, delivery receipts, full-publication progress, and queue age.
+
+Recover execution problems while paused, or roll forward. A processor-code rollback must respect the accepted-state and delivery-version guards. Do not discard receipts or restore old Git history to make older code publish.
+
+### Lease loss and delivery limits
+
+The heartbeat monitor stops execution before lease expiry and terminates the subprocess tree on lease loss. Expired or superseded workers cannot activate, claim, heartbeat, or acknowledge newer work. Failed work retries the combined processing path with bounded backoff. Repeated abandonment eventually becomes a dead letter rather than an endless redispatch.
+
+Delivery is not exactly once. A GitHub or Slack call can succeed immediately before worker death or receipt persistence failure. Existing comment markers, live-state reconciliation, and durable delivery receipts suppress ordinary duplicates, but that external-success/receipt-loss window remains.
+
+## Data branch snapshots
+
+Writers replace `otelbot/github-actions-queue-data`, `otelbot/pull-request-dashboard-state/*`, and `otelbot/pull-request-dashboard-delivery/*` with parentless commits containing their complete current trees. CI records, collection checkpoints, dashboard state, and delivery acknowledgements live in those files, not in branch history.
+
+Snapshot commits have a monotonically increasing `Data-snapshot-generation` trailer. Dashboard fetches use it to reject stale snapshots, and every push uses the exact SHA loaded before processing as its force-with-lease expectation. A rejected dashboard update refetches and reapplies its changes. A rejected collector push fails the job, and the next run resumes from the accepted checkpoint. Unchanged snapshots do not create commits.
+
+Readers compare snapshot generations, reject conflicting generations, and keep a newer local ref when a fetch returns a stale head. They reject ordinary history appended after a snapshot, including in a fresh checkout. The collector fetches full history for heads without snapshot metadata so it can detect appended history even when its initial fetch was shallow.
+
+### Recovery and clone size
+
+Restoring an old backup can discard CI checkpoints or repeat notifications. Recover the latest accepted complete tree instead, with a snapshot generation higher than the current head and an exact lease against that head. Any recovery write must follow [Pausing execution](#pausing-execution). Keep historical backups outside this repository rather than advertising refs that retain old data history.
+
+Existing clones keep old history in local refs, reflogs, and packed objects. A fresh clone is the safest way to reclaim that space. GitHub may retain unreachable objects and pull request refs separately.
 
 ## Copilot review delivery
 

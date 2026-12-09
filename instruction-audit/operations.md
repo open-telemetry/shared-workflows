@@ -49,8 +49,6 @@ Java remains enrolled for audit-only operation. Do not enable central publicatio
 3. Before central dispatch, confirm existing central runs are done. Keep central progress, or manually reset the central cursor to check all rules again. Do not copy the pilot cursor.
 4. With maintainer agreement, enable publication and inspect the first real ready-for-review PR from `opentelemetrybot`'s fork. Verify required checks start, whether GitHub requests maintainer approval, and whether secret-dependent or fork-gated jobs are skipped. Approve a run only after reviewing its code. Do not switch to `pull_request_target` or expose secrets to fork code to bypass this gate.
 
-On November 25, 2026, Java's Actions approval policy reported `first_time_contributors_new_to_github`, and its default workflow permission was `read`. Its main PR build subscribes to `pull_request` opened, synchronize, and reopened events without excluding forks. These settings alone do not prove the bot's first fork PR will run all required checks.
-
 ## Development
 
 The review driver and runner setup come from the Java pilot. Central runs do not use the pilot caller, replay mode, or temporary Java PR cap.

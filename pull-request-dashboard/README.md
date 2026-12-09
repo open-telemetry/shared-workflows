@@ -56,6 +56,6 @@ See [Using the pull request dashboard](./using-the-dashboard.md) for badge meani
 
 Run the [Pull request dashboard workflow](https://github.com/open-telemetry/shared-workflows/actions/workflows/pull-request-dashboard.yml) from `main` with `repository` set to the target name and all other inputs blank. Leaving `repository` blank queues work for every enrolled repository. If you lack write access to `shared-workflows`, ask a maintainer to run it.
 
-A successful run means the queue accepted the backfill, not that it published the dashboard. Use the IDs from the run summary to [check progress](../.github/scripts/pull-request-dashboard/webhook-setup.md#5-workflow-dispatch-contract).
+A successful run means the queue accepted the backfill, not that it published the dashboard. Use the IDs from the run summary to [check progress](./webhook-setup.md#5-workflow-dispatch-contract).
 
 For webhook setup, rollout, and recovery, see the [operations guide](./operations.md).

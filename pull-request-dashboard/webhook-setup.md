@@ -1,4 +1,4 @@
-# Pull Request Dashboard Webhook Setup
+# Pull request dashboard webhook setup
 
 ## 1. Netlify webhook bridge
 
@@ -255,9 +255,8 @@ the existing scope and the private key's secret setting. If an older Netlify
 project still has the deprecated `OTELBOT_SHARED_WORKFLOWS_APP_ID`, remove it
 once in Netlify's environment settings after confirming the client ID is set.
 The deploy workflow does not remove unrelated or deprecated variables.
-After deploying this owned-only bridge, remove the obsolete
-`PR_DASHBOARD_QUEUE_MODE` Netlify variable from every context where it is set.
-The bridge ignores it and the deploy workflow no longer installs it.
+The bridge ignores `PR_DASHBOARD_QUEUE_MODE`. Delete it from any Netlify
+context where it is still set.
 
 Deploy contexts:
 
@@ -340,151 +339,3 @@ Target input rules:
 - The central workflow validates repository and target inputs before use.
   Enqueue also validates the trigger event and rejects owner-prefixed
   repository names, conflicting PR/head inputs, and malformed targets.
-
-## 6. Deployment and maintenance
-
-These operations change production behavior and require operator approval.
-Do not promote a release or cancel unrelated runs as part of execution retirement.
-Execution retirement does not change the stable release pin.
-It removes the direct-dispatch and return-to-legacy execution paths, not stored
-data compatibility. Existing GitHub comments, nudge episodes, delivery receipts,
-and accepted-state JSON remain intact. Schema 1 PR/head refresh records remain
-readable and claimable by owned workers.
-
-### Deploy the legacy execution cleanup
-
-Production already uses owned execution, and legacy writers have retired.
-This cleanup does not require another pause-and-retire window. Current owned
-workers already send dispatcher generations and use the same ownership
-contract. In-flight owned workers can finish during deployment.
-
-The main-branch merge automatically deploys the bridge using the repository's
-execution mode. After deployment, remove obsolete `PR_DASHBOARD_QUEUE_MODE`
-Netlify values. Keep existing queued
-items, request IDs, generations, control items, and completion receipts in their
-shards. No migration, deletion, release, or promotion is needed.
-
-### Pause for incompatible ownership changes or manual maintenance
-
-Use this procedure before an incompatible change to execution lanes, delivery
-ownership, or acknowledgment fencing, or before a standalone command writes
-without queue ownership:
-
-1. Pause the bridge first, independently of GitHub's current mode:
-
-   ```sh
-   gh workflow run pull-request-dashboard-deploy-webhook.yml \
-     --repo open-telemetry/shared-workflows --ref main \
-     -f execution_mode=paused
-   ```
-
-   Wait for that deployment to finish. Webhooks now persist refreshes without
-   requesting a dispatcher.
-2. Set GitHub's mode to paused:
-
-   ```sh
-   gh variable set PR_DASHBOARD_EXECUTION_MODE \
-     --repo open-telemetry/shared-workflows --body paused
-   ```
-
-   Already claimed work can finish with its existing heartbeat and receipts;
-   paused finish releases ownership without dispatching a successor. New
-   scheduled/manual backfills and sweeps still enqueue.
-3. Let every pre-upgrade drain in both lanes finish, including runs waiting for
-   a runner and any old direct writers or reminder sweeps. Inspect all jobs,
-   not only enqueue completion. Retiring a specific old run requires separate
-   cancellation approval. Do not run workers with different ownership rules
-   concurrently or rerun retired workflow attempts.
-4. Deploy the incompatible change only after those writers have retired.
-   A main-branch merge that changes bridge files automatically deploys the bridge
-   using the paused repository setting. Confirm that deployment completed in
-   paused mode; if a separate deployment is needed, use the `execution_mode=paused`
-   override. For manual maintenance, keep execution paused until the command exits.
-   Keep existing queued items, request IDs, generations, control items, and
-   completion receipts in their shards. No migration or deletion is needed.
-5. Restore GitHub's repository variable to `owned`, then deploy the bridge with
-   `execution_mode=owned`. The paused bridge accepts work during that interval
-   but grants no new claims. A new enqueue or scheduled recovery starts each
-   lane independently.
-6. Follow live and maintenance work in both release channels through completion.
-   Confirm immutable code refs, delivery receipts, full-publication progress,
-   and queue age. Do not release or promote dashboard code for this retirement.
-
-There is no supported `legacy` mode after retirement. Recover execution problems
-while paused or roll forward. Any separate processor-code rollback must respect
-the accepted-state and delivery-version guards. Do not discard receipts or
-restore old Git history to make older code publish. Data storage remains
-permanently snapshot-only.
-
-### Manual maintenance
-
-Any standalone command that writes dashboard state, GitHub, or Slack must use
-the same pause-and-retire procedure. This includes direct draft-status updates
-and reminder write sweeps. Keep the bridge paused for the whole maintenance
-command and resume only after it exits. Dry-run reminder sweeps remain safe
-without acquiring ownership.
-
-### Lease-loss and delivery limits
-
-The heartbeat monitor stops execution before lease expiry and terminates the
-subprocess tree on lease loss. Expired or superseded workers cannot activate,
-claim, heartbeat, or acknowledge newer work. Failed work retries the combined
-processing path with bounded backoff; repeated abandonment eventually becomes a
-dead letter rather than an endless redispatch.
-
-Delivery is not exactly once. A GitHub or Slack call can succeed immediately
-before worker death or receipt persistence failure. Existing comment markers,
-live-state reconciliation, and durable delivery receipts suppress ordinary
-duplicates, but that external-success/receipt-loss window remains.
-
-## 7. Data branch snapshots
-
-The snapshot cutover is complete. Writers always replace
-`otelbot/github-actions-queue-data`, `otelbot/pull-request-dashboard-state/*`,
-and `otelbot/pull-request-dashboard-delivery/*` with parentless commits
-containing their complete current trees. Historical CI records, collection
-checkpoints, dashboard state, and delivery acknowledgements remain in the files.
-The cutover preserved the current trees; it did not migrate stored JSON schemas
-or remove payload compatibility.
-
-Snapshot commits have a monotonically increasing `Data-snapshot-generation`
-trailer. Dashboard fetches use it to reject stale snapshots, and every push
-uses the exact SHA loaded before processing as its force-with-lease expectation.
-A rejected dashboard update refetches and reapplies its changes. A rejected
-collector push fails the job; the next run resumes from the accepted checkpoint.
-Unchanged snapshots do not create commits. The first snapshot compacts a legacy
-branch even when its files have not changed.
-
-Readers compare snapshot generations, reject conflicting generations, and keep
-a newer local ref when a fetch returns a stale head. They reject ordinary
-history appended after a snapshot, including in a fresh checkout. The collector
-fetches full history for heads without snapshot metadata so the writer can
-detect appended history even when its initial fetch was shallow.
-
-### Retired rollout flag
-
-The unconditional snapshot helper is released and promoted, and older writers
-have retired. Workflows and processors no longer require
-`DATA_BRANCH_SNAPSHOTS`. After the workflow environment cleanup is merged,
-the obsolete repository variable can be deleted without weakening snapshot
-safety. Do not rerun older workflow attempts or roll back to processors that
-require the flag.
-
-This cleanup does not change stable/canary selection or release pins. It needs
-no pause, release, promotion, compaction, or data migration.
-
-### Recovery and clone size
-
-Snapshots are permanent; changing an environment variable does not restore
-the ancestry-based protocol. Restoring an old backup can discard CI checkpoints
-or repeat notifications. Recover the latest accepted complete tree instead,
-with a snapshot generation higher than the current head and an exact lease
-against that head. Any recovery write must follow the pause-and-retire procedure
-in section 6. Keep historical backups outside this repository rather than
-advertising refs that retain old data history.
-
-Compaction removes old history from the generated branch refs, not from
-existing clones. A fresh clone avoids that history once no advertised branch
-or tag retains it. Existing clones also retain local refs, reflogs, and packed
-objects; a fresh clone is the safest way to reclaim that space. GitHub may
-retain unreachable objects and pull request refs separately.

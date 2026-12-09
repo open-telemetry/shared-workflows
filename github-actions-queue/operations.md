@@ -8,7 +8,7 @@ and what the collector can miss.
 Data writers always retain only the latest parentless Git snapshot of the data
 branch. All historical job measurements in the current files, collection
 checkpoints, and report inputs remain intact. See the
-[shared storage requirements](../.github/scripts/pull-request-dashboard/webhook-setup.md#7-data-branch-snapshots).
+[shared storage requirements](../pull-request-dashboard/operations.md#data-branch-snapshots).
 
 ## GitHub Pages
 
