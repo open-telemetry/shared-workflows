@@ -1,11 +1,13 @@
 import json
 import os
+import shutil
 import unittest
 from contextlib import closing, redirect_stderr
 from datetime import date, timedelta
 from io import StringIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from textwrap import dedent
 from time import monotonic
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
@@ -14,7 +16,7 @@ from archive import Archive, encode
 from collect_hosted import assess_batch, capture_days, collect_batch, eligible_pulls, main as collector_main
 from config import collection_config, target_repository
 from copilot_model import AssessmentError, Copilot
-from github_data import BudgetExhausted, DataError, DeadlineExhausted, GitHub, GitHubError
+from github_data import BudgetExhausted, DataError, DeadlineExhausted, GitHub, GitHubError, run_command
 from draft_hosted import main as draft_main
 from model_trace import ModelTrace
 from publish_instructions import BOT, BRANCH, apply_draft, publish
@@ -558,6 +560,44 @@ class HostedCollectionTests(unittest.TestCase):
 
 
 class InstructionPublishingTests(unittest.TestCase):
+    def test_manual_callers_forward_only_the_publishing_secret(self):
+        workflows = Path(__file__).resolve().parents[2] / "workflows"
+        for name in ("copilot-review-instructions.yml", "copilot-review-instructions-incremental.yml"):
+            with self.subTest(workflow=name):
+                caller = (workflows / name).read_text(encoding="utf-8")
+                self.assertIn("uses: $/.github/workflows/copilot-review-instructions-run.yml", caller)
+                self.assertEqual(caller.split("    secrets:\n", 1)[1].split("    with:\n", 1)[0],
+                                 "      OPENTELEMETRYBOT_GITHUB_TOKEN: "
+                                 "${{ secrets.OPENTELEMETRYBOT_GITHUB_TOKEN }}\n")
+        reusable = (workflows / "copilot-review-instructions-run.yml").read_text(encoding="utf-8")
+        secret = reusable.split("    secrets:\n      OPENTELEMETRYBOT_GITHUB_TOKEN:\n", 1)[1]
+        self.assertIn("        required: false\n", secret.split("\npermissions:", 1)[0])
+        generate, publish_job = reusable.split("\n  publish:\n", 1)
+        self.assertNotIn("secrets.OPENTELEMETRYBOT_GITHUB_TOKEN", generate)
+        self.assertIn("if: needs.generate.outputs.publish == 'true'", publish_job)
+        self.assertIn("    environment: protected\n", publish_job)
+        self.assertIn("    steps:\n      - name: Check publishing token\n"
+                      "        env:\n          GH_TOKEN: ${{ secrets.OPENTELEMETRYBOT_GITHUB_TOKEN }}\n",
+                      publish_job)
+
+    def test_publishing_token_check_rejects_missing_tokens_without_printing_them(self):
+        workflow = Path(__file__).resolve().parents[2] / "workflows" / "copilot-review-instructions-run.yml"
+        publish_job = workflow.read_text(encoding="utf-8").split("\n  publish:\n", 1)[1]
+        check = dedent(publish_job.split("        run: |\n", 1)[1].split("\n      - uses:", 1)[0])
+        for token in (None, "", "test-publishing-token"):
+            with self.subTest(token_present=bool(token)):
+                env = dict(os.environ)
+                env.pop("GH_TOKEN", None)
+                if token is not None:
+                    env["GH_TOKEN"] = token
+                result = run_command([shutil.which("bash"), "-c", check], env=env)
+                self.assertEqual(result.returncode, 0 if token else 1, result.stderr)
+                if token:
+                    self.assertEqual(result.stdout, "")
+                else:
+                    self.assertIn("::error::OPENTELEMETRYBOT_GITHUB_TOKEN is required", result.stdout)
+                self.assertNotIn("test-publishing-token", result.stdout + result.stderr)
+
     def test_draft_rejects_renames_from_outside_instruction_paths(self):
         repo = REPOS[0]
         url = f"https://github.com/{repo}.git"
@@ -692,8 +732,58 @@ class InstructionPublishingTests(unittest.TestCase):
                 github.return_value.public.assert_called_once_with(repo)
                 self.assertEqual(snapshot.call_args.args[3], (repo,))
                 draft_args = scorecard.call_args.args[0]
+                self.assertEqual(draft_args[draft_args.index("--window") + 1:draft_args.index("--window") + 3],
+                                 ["2026-10-01" if incremental else "2026-01-01", "2026-10-02"])
                 self.assertEqual(draft_args[draft_args.index("--trace-file") + 1], str(root / "copilot-trace.jsonl"))
                 self.assertEqual(output.read_text(encoding="utf-8"), f"publish={str(change and not preview).lower()}\n")
+
+    def test_full_generation_accepts_optional_date_bounds(self):
+        for bounds, expected in (
+                (["--start", "2026-07-01"], ["2026-07-01", "2026-12-07"]),
+                (["--end", "2026-11-15"], ["2026-01-01", "2026-11-15"]),
+                (["--start", "2026-07-01", "--end", "2026-11-15"], ["2026-07-01", "2026-11-15"])):
+            with (self.subTest(bounds=bounds), TemporaryDirectory() as work,
+                  patch("draft_hosted.GitHub") as github,
+                  patch("draft_hosted.remote_tip", return_value="a" * 40),
+                  patch("draft_hosted.open_snapshot"),
+                  patch("draft_hosted.scorecard_main", return_value=0) as scorecard,
+                  patch("draft_hosted.datetime") as clock):
+                clock.now.return_value.date.return_value = date(2026, 12, 9)
+                github.return_value.public.return_value = {"archived": False, "disabled": False}
+                root = Path(work)
+                (root / "copilot-instructions.patch").write_bytes(b"patch")
+                args = ["draft_hosted.py", "--repository", "example", "--work", work, "--artifact", work, *bounds]
+                with patch("sys.argv", args), patch.dict(os.environ, {"GITHUB_OUTPUT": str(root / "output")}):
+                    self.assertEqual(draft_main(), 0)
+                draft_args = scorecard.call_args.args[0]
+                self.assertEqual(draft_args[draft_args.index("--window") + 1:draft_args.index("--window") + 3],
+                                 expected)
+                self.assertIn("--require-complete", draft_args)
+                self.assertNotIn("--incremental", draft_args)
+
+    def test_manual_generation_rejects_invalid_or_incomplete_date_windows(self):
+        for bounds in (
+                ["--start", "2025-12-31"],
+                ["--start", "2026-11-15", "--end", "2026-07-01"],
+                ["--start", "2026-12-08"],
+                ["--end", "2026-12-08"],
+                ["--end", "2026-12-09"],
+                ["--incremental"],
+                ["--incremental", "--start", "2026-07-01"],
+                ["--incremental", "--end", "2026-11-15"]):
+            with (self.subTest(bounds=bounds), patch("draft_hosted.GitHub") as github,
+                  patch("draft_hosted.remote_tip") as remote,
+                  patch("draft_hosted.scorecard_main") as scorecard,
+                  patch("draft_hosted.datetime") as clock, redirect_stderr(StringIO()) as errors):
+                clock.now.return_value.date.return_value = date(2026, 12, 9)
+                github.return_value.public.return_value = {"archived": False, "disabled": False}
+                args = ["draft_hosted.py", "--repository", "example", "--work", "work", "--artifact", "work", *bounds]
+                with patch("sys.argv", args), self.assertRaises(SystemExit) as stopped:
+                    draft_main()
+                self.assertEqual(stopped.exception.code, 1)
+                self.assertIn("Use ordered UTC merge dates from 2026-01-01 through 2026-12-07", errors.getvalue())
+                remote.assert_not_called()
+                scorecard.assert_not_called()
 
 
 

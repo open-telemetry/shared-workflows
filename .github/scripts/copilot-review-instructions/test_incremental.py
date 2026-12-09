@@ -1,8 +1,9 @@
 import json
 import os
 import unittest
-from contextlib import closing
+from contextlib import closing, redirect_stdout
 from datetime import date
+from io import StringIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
@@ -242,7 +243,7 @@ class IncrementalInstructionTests(unittest.TestCase):
         with self.assertLogs(level="WARNING"):
             self.assertEqual(validated_edits([{"target": None, "replacement": row}], payload), [])
 
-    def test_draft_modes_reuse_saved_judgments_and_block_missing_evidence_in_window(self):
+    def test_draft_modes_skip_unverified_examples_and_use_verified_examples_in_window(self):
         repo = "open-telemetry/example"
         first, last = date(2026, 10, 4), date(2026, 10, 5)
         path, review = "tools/a.py", "Report the rejected value."
@@ -290,32 +291,38 @@ class IncrementalInstructionTests(unittest.TestCase):
                 archive.put_judgment(repo, pull["number"], stage, key,
                                      public_assessment(pull, result, key, bundle=bundle))
 
-            save(pulls[1], "published", pair)
-            save(pulls[2], "complete", None)
+            save(pulls[1], "complete", None)
+            save(pulls[2], "published", pair)
             args = ["draft-instructions", "--archive", str(Path(work) / "archive.sqlite3"),
                     "--repo", repo, "--window", str(first), str(last)]
             modes = {"full": "--require-complete", "incremental": "--incremental"}
+            unverified = pulls[1]["threads"][0]["url"]
+            warning = ("::warning::Skipping addressed review finding with no verified fix example. "
+                       f"Inspect the archived thread: {unverified}")
+            verified = pulls[2]["threads"][0]
+            expected = [{"path": path, "change": "-hidden\n+shown", "urls": [verified["url"], before, after],
+                         "review": review, "pr": pulls[2]["number"], "thread_id": verified["id"]}]
             snapshot = Mock(revision="c" * 40, replacement=Mock(return_value=(b"", [])))
             with (patch("scorecard.Snapshot.fetch", return_value=snapshot) as fetch,
                   patch("scorecard.Copilot"), patch("scorecard.log") as log,
                   patch("scorecard.draft_rules", return_value=([], {})) as draft,
-                  patch("scorecard.render_rules", return_value=({}, []))):
-                for flag in modes.values():
-                    with self.subTest(flag=flag, example_missing=True):
-                        self.assertEqual(scorecard_main([*args, flag]), 1)
-                        self.assertIn(f"no verified fix example for {pulls[2]['threads'][0]['url']} (unverifiable)",
-                                      log.call_args.args[0])
+                  patch("scorecard.render_rules", return_value=({}, [])),
+                  patch.dict(os.environ, {"GITHUB_ACTIONS": "true"})):
+                for mode, flag in modes.items():
+                    with self.subTest(mode=mode):
+                        output = Path(work) / mode
+                        command = [*args, flag, "--output-dir", str(output)]
+                        fetch.reset_mock()
+                        draft.reset_mock()
+                        with redirect_stdout(StringIO()) as stdout:
+                            self.assertEqual(scorecard_main([*command, "--min-examples", "2"]), 1)
+                        self.assertEqual(stdout.getvalue().splitlines(), [warning])
+                        self.assertIn("Need at least 2 paired review examples; only 1 available", log.call_args.args[0])
                         fetch.assert_not_called()
                         draft.assert_not_called()
-
-                save(pulls[2], "published", pair)
-                expected = [{"path": path, "change": "-hidden\n+shown", "urls": [thread["url"], before, after],
-                             "review": review, "pr": pull["number"], "thread_id": thread["id"]}
-                            for pull in pulls[1:3] for thread in pull["threads"]]
-                for mode, flag in modes.items():
-                    with self.subTest(mode=mode, example_missing=False):
-                        output = Path(work) / mode
-                        self.assertEqual(scorecard_main([*args, flag, "--output-dir", str(output)]), 0)
+                        with redirect_stdout(StringIO()) as stdout:
+                            self.assertEqual(scorecard_main([*command, "--min-examples", "1"]), 0)
+                        self.assertEqual(stdout.getvalue().splitlines(), [warning, str(output / "copilot-instructions.patch")])
                         self.assertEqual(draft.call_args.args[3], expected)
                         self.assertEqual(draft.call_args.kwargs["incremental"], mode == "incremental")
 

@@ -503,7 +503,12 @@ def archived_examples(archive, repo, dates, *, human, bot_pr, require_complete=F
                 examples.append(dict(render_example(decision["example"], thread), review=bounded(body, 1_000),
                                      pr=pull["number"], thread_id=thread["id"]))
             elif require_complete:
-                raise DataError(f"Incomplete collection: no verified fix example for {thread['url']} (unverifiable)")
+                message = ("Skipping addressed review finding with no verified fix example. "
+                           f"Inspect the archived thread: {thread['url']}")
+                if os.environ.get("GITHUB_ACTIONS") == "true":
+                    print(f"::warning::{message}", flush=True)
+                else:
+                    logging.warning("%s", message)
     return examples, addressed
 
 

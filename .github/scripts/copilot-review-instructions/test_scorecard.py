@@ -1398,7 +1398,9 @@ class InstructionDraftTests(unittest.TestCase):
                 for t in threads
             ],
         }
-        result["threads"][-1]["example"] = None
+        for row in result["threads"]:
+            if row["id"] in {"bot", "delegate", "unpaired"}:
+                row["example"] = None
         dates = (BASELINE[0], BASELINE[0])
         kwargs = dict(human=lambda author: author["__typename"] == "User",
                       bot_pr=lambda login, kind: kind == "Bot")
@@ -1431,10 +1433,14 @@ class InstructionDraftTests(unittest.TestCase):
             archive.put_judgment(repo, 1, "complete", key, result)
             [(path, blob, _)] = shared.assessment_records(repo, 1, f"{stem}.json", pull, bundle)
             shared.load_record(path, blob)
-            with patch("shared_data.OutcomeEvidence", side_effect=AssertionError("must not read historical Git")):
-                examples, addressed = archived_examples(archive, repo, dates, **kwargs)
-                with self.assertRaisesRegex(DataError, r"unpaired \(unverifiable\)"):
-                    archived_examples(archive, repo, dates, require_complete=True, **kwargs)
+            with (patch("shared_data.OutcomeEvidence", side_effect=AssertionError("must not read historical Git")),
+                  patch.dict(os.environ, {"GITHUB_ACTIONS": "false"}),
+                  self.assertLogs(level="WARNING") as warnings):
+                examples, addressed = archived_examples(archive, repo, dates, require_complete=True, **kwargs)
+        self.assertEqual(warnings.output, [
+            "WARNING:root:Skipping addressed review finding with no verified fix example. "
+            f"Inspect the archived thread: {base}/pull/1#unpaired",
+        ])
         self.assertEqual(addressed, 3)
         self.assertEqual(len(examples), 1)
         self.assertEqual(examples[0]["thread_id"], threads[0]["id"])
