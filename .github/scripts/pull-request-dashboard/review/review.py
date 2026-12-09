@@ -20,7 +20,7 @@ from typing import Any
 from common import gh_json, progress, write_json
 from post import publish_result
 from prepare import DiffScope, build_bundle, prepare_review, right_side_path, valid_diff_anchor, validate_findings
-from sandbox import AGENT_TIMEOUT_MINUTES, checkout_pr, checkout_target_branch, run_in_sandbox
+from sandbox import AGENT_TIMEOUT_MINUTES, checkout_commit, run_in_sandbox
 
 
 SOL = "gpt-6.1-sol"
@@ -55,22 +55,23 @@ def is_copilot_reviewer(login: str) -> bool:
 
 
 def latest_copilot_review(
-    reviews: list[list[dict[str, Any]]],
+    reviews: list[list[dict[str, Any]]], head_sha: str,
 ) -> dict[str, Any] | None:
     return max(
         (
             review for page in reviews for review in page
-            if review.get("submitted_at") and is_copilot_reviewer((review.get("user") or {}).get("login") or "")
+            if review.get("commit_id") == head_sha and review.get("submitted_at")
+            and is_copilot_reviewer((review.get("user") or {}).get("login") or "")
         ),
         key=lambda review: review["submitted_at"],
         default=None,
     )
 
 
-def closer_look_context(repo: str, pr: int, bundle: Path) -> str:
+def closer_look_context(repo: str, pr: int, bundle: Path, head_sha: str) -> str:
     endpoint = f"repos/{repo}/pulls/{pr}/reviews"
     reviews = gh_json(["api", "--paginate", "--slurp", f"{endpoint}?per_page=100"])
-    review = latest_copilot_review(reviews)
+    review = latest_copilot_review(reviews, head_sha)
     if not review:
         return ""
     pages = gh_json(["api", "--paginate", "--slurp", f"{endpoint}/{review['id']}/comments?per_page=100"])
@@ -498,7 +499,7 @@ def verify_findings(
 
 
 def prepare_result(
-    repo: str, pr: int, result_path: Path, *, expected_head: str = "",
+    repo: str, pr: int, result_path: Path, *, head_sha: str, base_sha: str,
     base_branches: list[str] | None = None,
 ) -> None:
     with tempfile.TemporaryDirectory(prefix="pr-review-", dir=os.environ.get("RUNNER_TEMP")) as directory:
@@ -507,17 +508,18 @@ def prepare_result(
         bundle.mkdir()
         shutil.copyfile(Path(__file__).with_name("launch-copilot.sh"), bundle / "launch-copilot.sh")
         metadata, diff_scope = build_bundle(
-            repo, pr, bundle, expected_head=expected_head, base_branches=base_branches
+            repo, pr, bundle, head_sha=head_sha, base_sha=base_sha, base_branches=base_branches,
         )
         target = root / "target"
-        checkout_target_branch(repo, metadata["base"]["ref"], metadata["base"]["sha"], target)
+        checkout_commit(repo, base_sha, target)
         checkout = root / "source"
-        checkout_pr(repo, pr, metadata["head"]["sha"], checkout)
+        checkout_commit(repo, head_sha, checkout)
         url = metadata["html_url"]
-        permalink = f"https://github.com/{repo}/blob/{metadata['head']['sha']}/PATH#L10-L12"
-        hint = closer_look_context(repo, pr, bundle)
+        permalink = f"https://github.com/{repo}/blob/{head_sha}/PATH#L10-L12"
+        hint = closer_look_context(repo, pr, bundle, head_sha)
         context = f"""
-Read {bundle / 'pr.diff'} and use the PR checkout for source and tests. Do not run code from the target checkout.
+Review only the pinned PR snapshot at {head_sha}. Read {bundle / 'pr.diff'} and use the PR checkout for source and tests.
+Do not fetch the live PR diff or run code from the target checkout.
 Find review guidance in the read-only target branch checkout: .github/copilot-instructions.md, REVIEW.md,
 the nearest AGENTS.md for each changed file, and .github/instructions/**/*.instructions.md.
 Apply path-specific instructions only to changed paths matching their applyTo globs, and skip files with excludeAgent: code-review.
@@ -593,13 +595,14 @@ def main() -> None:
     try:
         if args.mode == "prepare":
             prepare_result(
-                args.repo, args.pr, args.path, expected_head=os.environ["PR_HEAD"],
+                args.repo, args.pr, args.path, head_sha=os.environ["PR_HEAD"], base_sha=os.environ["PR_BASE"],
                 base_branches=json.loads(os.environ["PR_REVIEW_BRANCHES"]),
             )
         else:
             publish_result(
                 args.repo, args.pr, args.path, request=os.environ["PR_REVIEW_REQUEST"],
-                expected_head=os.environ["PR_HEAD"], failed=args.mode == "failure",
+                expected_head=os.environ["PR_HEAD"], expected_base=os.environ["PR_BASE"],
+                failed=args.mode == "failure",
             )
     except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
         sys.exit(f"Review failed: {error}")

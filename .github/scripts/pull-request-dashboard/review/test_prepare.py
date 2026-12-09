@@ -187,11 +187,11 @@ class ReviewBundleTest(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "different PR target"):
                 common.pr_metadata("org/repo", 123)
 
-    def test_bundle_writes_only_the_diff_from_the_target_repository(self):
+    def test_bundle_uses_pinned_merge_base_diff_after_head_and_base_advance(self):
         metadata = {
             "state": "open", "html_url": "https://github.com/org/repo/pull/123",
-            "base": {"ref": "main", "sha": "base", "repo": {"private": False}},
-            "head": {"sha": "head"},
+            "base": {"ref": "main", "sha": "c" * 40, "repo": {"private": False}},
+            "head": {"sha": "d" * 40},
         }
         diff = (
             b"diff --git a/example.txt b/example.txt\n+++ b/example.txt\n"
@@ -204,17 +204,20 @@ class ReviewBundleTest(unittest.TestCase):
 
         with (
             tempfile.TemporaryDirectory() as directory,
-            mock.patch.object(prepare, "pr_metadata", return_value=metadata),
+            mock.patch.object(prepare, "pr_metadata", return_value=metadata) as pr_metadata,
             mock.patch.object(common, "run", side_effect=emit_diff) as gh_run,
         ):
             bundle = Path(directory)
-            result, scope = prepare.build_bundle("org/repo", 123, bundle)
-            self.assertEqual(result, metadata)
+            result, scope = prepare.build_bundle("org/repo", 123, bundle, head_sha="a" * 40, base_sha="b" * 40)
+            self.assertEqual(result["head"]["sha"], "a" * 40)
+            self.assertEqual(result["base"]["sha"], "b" * 40)
+            pr_metadata.assert_called_once_with("org/repo", 123)
             self.assertEqual(scope, {"example.txt": {"changed_lines": [1, 2], "hunks": [(1, 2)]}})
             self.assertEqual({path.name for path in bundle.iterdir()}, {"pr.diff"})
             self.assertEqual((bundle / "pr.diff").read_bytes(), diff)
             gh_run.assert_called_once_with(
-                ["gh", "api", "-H", "Accept: application/vnd.github.diff", "repos/org/repo/pulls/123"],
+                ["gh", "api", "-H", "Accept: application/vnd.github.diff",
+                 f"repos/org/repo/compare/{'b' * 40}...{'a' * 40}"],
             )
 
     def test_bundle_rejects_private_targets_before_fetching_the_diff(self):
@@ -224,42 +227,33 @@ class ReviewBundleTest(unittest.TestCase):
             mock.patch.object(prepare, "gh") as gh,
             self.assertRaisesRegex(RuntimeError, "only available for public repositories"),
         ):
-            prepare.build_bundle("org/private", 123, Path("bundle"))
+            prepare.build_bundle("org/private", 123, Path("bundle"), head_sha="a" * 40, base_sha="b" * 40)
         gh.assert_not_called()
 
-    def test_bundle_rejects_a_different_head_from_the_dashboard_intent(self):
+    def test_bundle_does_not_repin_if_workflow_omits_a_sha(self):
+        with (
+            mock.patch.object(prepare, "pr_metadata") as pr_metadata,
+            self.assertRaisesRegex(ValueError, "full head and base SHAs"),
+        ):
+            prepare.build_bundle("org/repo", 123, Path("bundle"), head_sha="a" * 40, base_sha="")
+        pr_metadata.assert_not_called()
+
+    def test_automatic_bundle_still_rejects_a_nonenabled_target_branch(self):
         metadata = {
             "state": "open", "draft": False,
-            "base": {"ref": "main", "repo": {"private": False}},
-            "head": {"sha": "b" * 40},
+            "base": {"ref": "release", "sha": "b" * 40, "repo": {"private": False}},
+            "head": {"sha": "a" * 40},
         }
         with (
             mock.patch.object(prepare, "pr_metadata", return_value=metadata),
             mock.patch.object(prepare, "gh") as gh,
-            self.assertRaisesRegex(RuntimeError, "PR head changed"),
+            self.assertRaisesRegex(RuntimeError, "enabled dashboard review branch"),
         ):
             prepare.build_bundle(
-                "org/repo", 123, Path("bundle"), expected_head="a" * 40, base_branches=["main"],
+                "org/repo", 123, Path("bundle"),
+                head_sha="a" * 40, base_sha="b" * 40, base_branches=["main"],
             )
         gh.assert_not_called()
-
-    def test_bundle_rejects_retargeting_even_when_base_sha_is_unchanged(self):
-        metadata = {
-            "state": "open", "draft": False,
-            "base": {"ref": "main", "sha": "b" * 40, "repo": {"private": False}},
-            "head": {"sha": "a" * 40},
-        }
-        retargeted = {**metadata, "base": {**metadata["base"], "ref": "release"}}
-        with (
-            tempfile.TemporaryDirectory() as directory,
-            mock.patch.object(prepare, "pr_metadata", side_effect=[metadata, retargeted]),
-            mock.patch.object(prepare, "gh"),
-            self.assertRaisesRegex(RuntimeError, "The PR changed while fetching"),
-        ):
-            prepare.build_bundle(
-                "org/repo", 123, Path(directory),
-                expected_head="a" * 40, base_branches=["main", "release"],
-            )
 
 
 if __name__ == "__main__":

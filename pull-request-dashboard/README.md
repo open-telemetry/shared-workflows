@@ -29,7 +29,7 @@ Only `name` and `approver_teams` are required. Set the other fields only if you 
 | `labels_to_display` | `[]` | Case-sensitive label names or globs to display next to PR titles. Only use public labels because badge URLs include the label name and color. |
 | `non_blocking_check_patterns` | `[]` | Check-name globs for optional failures to show in the status comment. They do not affect routing. |
 | `require_clean_copilot_review_branches` | `[]` | Base branches where the dashboard requests and normally waits for a Copilot review of the current head before handoff. |
-| `pre_handoff_review_branches` | `[]` | Base branches that enable the [one-time dashboard review](./using-the-dashboard.md#one-time-dashboard-review) and `/dashboard review`, independently of the Copilot review gate. |
+| `pre_handoff_review_branches` | `[]` | Base branches that enable the [one-time dashboard review](./using-the-dashboard.md#one-time-dashboard-review), independently of the Copilot review gate. A nonempty list enables `/dashboard review` across the repository. |
 | `author_reminder_after_business_days` | `5` | Positive integer. Business days a PR must wait on its author before the dashboard posts a reminder, counting Monday through Friday in UTC. |
 | `close_stale_after_days` | Disabled | Calendar days after the later of a reminder or the latest substantive human activity before the dashboard can close a PR still waiting on its author. It will not close a PR that has not received a reminder. |
 | `close_stale_exempt_labels` | `[]` | Exact, case-sensitive labels that exempt a PR from automatic closure. |
@@ -42,13 +42,13 @@ See [rollout compatibility](./operations.md#changing-the-workflow) before changi
 
 Start with the PR's status comment to see what is blocking it. A merge conflict is shown separately and does not by itself put the PR with the author. When feedback asks you to act, reply with what you did or decided. A promise to do more work leaves the action with you.
 
-The PR author or a member of a configured approver team can post one of these commands in a top-level PR comment:
+Post commands in a top-level PR comment. The PR author and configured approvers can use the routing commands. Only configured approvers can request a review:
 
 | Command | When to use it |
 | --- | --- |
 | `/dashboard route:author` | Put the PR back with its author, for example when more work is planned. |
 | `/dashboard route:reviewers` | Hand the PR to reviewers or maintainers without waiting for dashboard blockers. GitHub's merge protections still apply. |
-| `/dashboard review` | Request a dashboard review of the current head of a non-draft PR on an opted-in base branch. |
+| `/dashboard review` | Request a dashboard review on any open PR in an opted-in repository, including drafts and PRs targeting other branches. |
 
 See [Using the pull request dashboard](./using-the-dashboard.md) for badge meanings, how replies change who's waiting, and when the dashboard sends reminders or closes PRs.
 

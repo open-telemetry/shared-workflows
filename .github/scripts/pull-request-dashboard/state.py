@@ -5,6 +5,7 @@ import hashlib
 import json
 import sys
 from collections.abc import Collection, Iterable, Mapping
+from dataclasses import replace
 from datetime import timezone
 from pathlib import Path
 from typing import Any, cast
@@ -19,6 +20,7 @@ from dashboard_contracts import (
     DashboardFacts,
     DashboardRoute,
     DashboardState,
+    DraftReviewIntent,
     EvaluationSuccess,
     ReviewerSummary,
     StoredDashboardResult,
@@ -54,7 +56,8 @@ FULL_PUBLISH_DELIVERED_FILE = "full-publish-delivered.json"
 # dashboard-routing-state.json: accepted PR routing results and backfill readiness.
 # Routing facts carry conditional before/after Copilot cycle updates.
 # Routing facts record the base branch of a confirmed merge conflict.
-DASHBOARD_STATE_VERSION = 33
+# Draft review intents are tracked separately from routed PRs.
+DASHBOARD_STATE_VERSION = 34
 DASHBOARD_STATE_COMPATIBLE_VERSIONS = (20, 21, 23)
 # Rendering of the repository-wide dashboard issue.
 DASHBOARD_RENDER_REVISION = 1
@@ -239,6 +242,7 @@ def load_state_file(
     current_version: int,
     *,
     compatible_versions: tuple[int, ...] = (),
+    preserve_version: bool = False,
 ) -> dict[str, Any] | None:
     if not path.exists():
         return None
@@ -259,7 +263,8 @@ def load_state_file(
         )
         return None
     data = {k: v for k, v in data.items() if not str(k).startswith("_")}
-    data["version"] = current_version
+    if not preserve_version:
+        data["version"] = current_version
     return data
 
 
@@ -1082,6 +1087,9 @@ def decode_dashboard_state(value: Mapping[str, Any]) -> DashboardState:
                 raw_result,
                 pr_number_hint=pr_number,
             )
+            # Only current-version manual intents are known to require approver membership.
+            if value.get("version") != DASHBOARD_STATE_VERSION and result.facts.manual_review_commands:
+                result = replace(result, facts=result.facts.with_changes(manual_review_commands=()))
             results.append(result)
             decoded_pr_numbers.add(pr_number)
         except (TypeError, ValueError) as error:
@@ -1119,6 +1127,23 @@ def decode_dashboard_state(value: Mapping[str, Any]) -> DashboardState:
             )
         elif revisions:
             draft_conflict_clearances[number] = revisions
+    raw_intents = value.get("draft_review_intents", {})
+    if not isinstance(raw_intents, dict):
+        raise ValueError("draft review intents must be an object")
+    draft_review_intents = {}
+    for number in draft_pr_numbers:
+        raw_intent = raw_intents.get(str(number))
+        if raw_intent is None:
+            continue
+        if not isinstance(raw_intent, dict):
+            raise ValueError(f"draft review intent for PR #{number} must be an object")
+        draft_review_intents[number] = DraftReviewIntent(
+            head_sha=_string(raw_intent.get("head_sha", _MISSING), "draft review head_sha"),
+            routing_input_fingerprint=_string(
+                raw_intent.get("routing_input_fingerprint", _MISSING), "draft review routing_input_fingerprint"
+            ),
+            commands=_string_tuple(raw_intent.get("commands", _MISSING), "draft review commands"),
+        )
     return DashboardState(
         initial_backfill_complete=(
             value.get(INITIAL_BACKFILL_COMPLETE_KEY) is True
@@ -1127,6 +1152,7 @@ def decode_dashboard_state(value: Mapping[str, Any]) -> DashboardState:
         draft_pr_numbers=draft_pr_numbers,
         draft_conflict_clearances=draft_conflict_clearances,
         reviewer_handoffs=frozenset(_reviewer_handoff_numbers(value)),
+        draft_review_intents=draft_review_intents,
     )
 
 
@@ -1153,6 +1179,15 @@ def encode_dashboard_state(state: DashboardState) -> dict[str, Any]:
             str(number): dict(revisions)
             for number, revisions in state.draft_conflict_clearances.items()
         }
+    if state.draft_review_intents:
+        value["draft_review_intents"] = {
+            str(number): {
+                "head_sha": intent.head_sha,
+                "routing_input_fingerprint": intent.routing_input_fingerprint,
+                "commands": list(intent.commands),
+            }
+            for number, intent in state.draft_review_intents.items()
+        }
     return value
 
 
@@ -1160,13 +1195,15 @@ def load_dashboard_state_cache() -> DashboardState | None:
     path = dashboard_state_path()
     if path.exists():
         state = load_state_file(
-            path, DASHBOARD_STATE_VERSION, compatible_versions=(27, 28, 29, 30, 31, 32),
+            path, DASHBOARD_STATE_VERSION, compatible_versions=(27, 28, 29, 30, 31, 32, 33),
+            preserve_version=True,
         )
     else:
         state = load_state_file(
             path.with_name("dashboard-state.json"),
             DASHBOARD_STATE_VERSION,
             compatible_versions=DASHBOARD_STATE_COMPATIBLE_VERSIONS,
+            preserve_version=True,
         )
     if state is None:
         return None

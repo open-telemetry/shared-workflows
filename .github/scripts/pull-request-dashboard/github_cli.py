@@ -323,7 +323,7 @@ def gh_pr_view(repo: str, number: int) -> dict[str, Any]:
     fields = ",".join([
         "id", "number", "title", "body", "url", "author", "state", "isDraft",
         "mergeable", "mergeStateStatus", "createdAt", "updatedAt", "headRefOid",
-        "headRefName", "headRepository", "reviewDecision", "assignees", "baseRefName",
+        "headRefName", "headRepository", "reviewDecision", "assignees", "baseRefName", "baseRefOid",
         "labels",
     ])
     cmd = ["gh", "pr", "view", str(number), "--repo", repo, "--json", fields]

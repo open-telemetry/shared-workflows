@@ -273,6 +273,7 @@ class RoutingSnapshotTest(unittest.TestCase):
             7,
             (),
             include_commits=False,
+            include_draft_comments=False,
         )
 
 

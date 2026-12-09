@@ -71,7 +71,18 @@ If a missing review holds a handoff for four hours, the dashboard stops waiting 
 
 On branches listed in `pre_handoff_review_branches`, an extra review runs before the first handoff to reviewers or maintainers. It waits for required checks, author actions, and any configured Copilot review gate. It skips PRs that already reached reviewers and does not reset on a push, draft conversion, or reopen. `/dashboard route:reviewers` bypasses it.
 
-The PR author or a member of an `approver_teams` team can post `/dashboard review` in a top-level comment to review the current head of a non-draft PR on an opted-in branch. This does not consume the automatic review. Post a new command to run it again.
+In a repository with a nonempty `pre_handoff_review_branches` list, a member of an `approver_teams` team can post `/dashboard review` in a top-level comment on any open PR, including drafts and PRs targeting other branches. Approvers can use it on their own PRs. Authorship alone does not grant permission.
+
+Anyone with permission to dispatch workflows in `shared-workflows` can run **Pull request dashboard review** from `main` and supply the PR URL:
+
+```sh
+gh workflow run pull-request-dashboard-review.yml -R open-telemetry/shared-workflows \
+  --ref main -f pr_url=https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/123
+```
+
+Direct dispatch works on any open PR in a public OpenTelemetry repository with `otelbot` installed. It does not require dashboard opt-in or target-repository approver membership. Neither manual entry point consumes the automatic review.
+
+The dashboard pins the PR head and target branch commits when it dispatches the review. **Run workflow** pins both when the review job starts. The review compares those commits from their merge base and reads guidance from the pinned target. A later push does not change the snapshot.
 
 `otelbot[bot]` posts verified findings against the reviewed commit. Findings follow the same discussion rules as Copilot feedback. A clean or failed review, or one that has not reported after four hours, lets normal routing continue. The target must be a public OpenTelemetry repository with `otelbot` installed. The setting takes effect when the repository's processor release supports dashboard reviews.
 

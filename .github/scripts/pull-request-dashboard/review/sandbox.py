@@ -9,14 +9,16 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from common import progress, run, write_json
+from common import COMMIT_SHA, progress, run, write_json
 from usage import proxy_logs_dir
 
 
 AGENT_TIMEOUT_MINUTES = 60
 
 
-def checkout_ref(repo: str, ref: str, checkout: Path, *, expected_head: str | None = None) -> str:
+def checkout_commit(repo: str, sha: str, checkout: Path) -> None:
+    if not COMMIT_SHA.fullmatch(sha):
+        raise ValueError("Expected a full commit SHA for checkout")
     checkout.mkdir()
     env = {
         **os.environ,
@@ -31,25 +33,11 @@ def checkout_ref(repo: str, ref: str, checkout: Path, *, expected_head: str | No
         ).stdout.strip()
 
     git("init", "--quiet", "--template=")
-    git("fetch", "--quiet", "--depth=1", "--no-tags", f"https://github.com/{repo}.git", ref)
+    git("fetch", "--quiet", "--depth=1", "--no-tags", f"https://github.com/{repo}.git", sha)
     head = git("rev-parse", "FETCH_HEAD")
-    if expected_head is not None and head != expected_head:
-        raise RuntimeError(f"Expected {ref} at {expected_head}, but fetched {head}; start a new run")
+    if head != sha:
+        raise RuntimeError(f"Expected commit {sha}, but fetched {head}")
     git("checkout", "--quiet", "--detach", head)
-    return head
-
-
-def checkout_pr(repo: str, pr: int, head: str, checkout: Path) -> None:
-    if not re.fullmatch(r"[a-f0-9]{40}", head):
-        raise ValueError("Invalid PR head SHA")
-    checkout_ref(repo, f"refs/pull/{pr}/head", checkout, expected_head=head)
-
-
-def checkout_target_branch(repo: str, branch: str, base_sha: str, target: Path) -> None:
-    if not re.fullmatch(r"[a-f0-9]{40}", base_sha):
-        raise ValueError("Invalid PR base SHA")
-    checkout_ref(repo, base_sha, target, expected_head=base_sha)
-    progress(f"Target branch {branch} checked out at {base_sha}")
 
 
 def run_in_sandbox(
