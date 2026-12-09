@@ -158,11 +158,13 @@ Permission rationale:
 | Pull requests | Read and write | Required to subscribe to PR review/comment/thread events; read PR details, reviews, review comments, commits, and GraphQL review threads; and create the dashboard-managed PR status comment, which is a pull request conversation comment. |
 | Members | Read | Reads approver-team membership configured in `repositories.json`. |
 
-The dashboard does not create inline review comments, submit reviews, or resolve
-review threads. It manages one PR conversation comment (create, update, and
-duplicate cleanup) through the issue-comments API. Because that comment lives on
-a pull request, GitHub governs writing it with the `Pull requests` permission;
-`Issues: read and write` covers only the separate dashboard issue.
+The target repository app does not create inline review comments, submit reviews,
+or resolve review threads. It uses the issue-comments API to manage the live PR
+status comment. The app uses `Pull requests: read and write` for PR comments
+and `Issues: read and write` for the separate dashboard issue.
+
+The separate [dashboard review workflow](./using-the-dashboard.md#one-time-dashboard-review)
+uses `otelbot` to submit reviews and post inline findings.
 
 Subscribe to events:
 

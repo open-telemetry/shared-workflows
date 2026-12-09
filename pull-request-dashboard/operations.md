@@ -69,7 +69,9 @@ Readers compare snapshot generations, reject conflicting generations, and keep a
 
 ### Recovery and clone size
 
-Restoring an old backup can discard CI checkpoints or repeat notifications. Recover the latest accepted complete tree instead, with a snapshot generation higher than the current head and an exact lease against that head. Any recovery write must follow [Pausing execution](#pausing-execution). Keep historical backups outside this repository rather than advertising refs that retain old data history.
+Before writing a recovery snapshot, stop and drain the writer for the affected branch. For dashboard state and delivery branches, follow [Pausing execution](#pausing-execution). For `otelbot/github-actions-queue-data`, follow [Pausing the collector](../github-actions-queue/operations.md#pausing-the-collector).
+
+Restoring an old backup can discard CI checkpoints or repeat notifications. Recover the latest accepted complete tree instead, with a snapshot generation higher than the current head and an exact lease against that head. Keep historical backups outside this repository rather than advertising refs that retain old data history.
 
 Existing clones keep old history in local refs, reflogs, and packed objects. A fresh clone is the safest way to reclaim that space. GitHub may retain unreachable objects and pull request refs separately.
 

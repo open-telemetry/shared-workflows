@@ -10,6 +10,17 @@ branch. All historical job measurements in the current files, collection
 checkpoints, and report inputs remain intact. See the
 [shared storage requirements](../pull-request-dashboard/operations.md#data-branch-snapshots).
 
+### Pausing the collector
+
+With operator approval, open the [queue collector workflow](https://github.com/open-telemetry/shared-workflows/actions/workflows/github-actions-queue-collector.yml)
+in GitHub Actions and select **Disable workflow** before writing a recovery
+snapshot to `otelbot/github-actions-queue-data`. Wait for all queued and
+running collector runs to finish. Pausing the pull request dashboard doesn't
+stop the collector.
+
+Re-enable the workflow after recovery. The next run resumes from the
+checkpoint in the recovered snapshot.
+
 ## GitHub Pages
 
 The collector incrementally updates `report-state.json.gz` and daily report

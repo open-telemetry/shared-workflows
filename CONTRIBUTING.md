@@ -16,7 +16,7 @@ New workflows are welcome, and anyone in the OpenTelemetry community can propose
 Shared workflows in this repo come in two shapes. Pick the one that fits your use case:
 
 - **Reusable workflow** — a workflow that other repos call directly via [`uses:`](https://docs.github.com/en/actions/using-workflows/reusing-workflows). The workflow runs in the *calling* repository's context. Example: [`zizmor.yml`](./.github/workflows/zizmor.yml).
-- **Centrally-executed workflow** — a workflow that runs *from this repo* against an opted-in list of target repositories. The workflow runs in this repository's context and accesses target repos via the GitHub API. Example: [`pull-request-dashboard/`](./pull-request-dashboard/) plus `pull-request-dashboard*.yml`.
+- **Centrally-executed workflow** — a workflow that runs *from this repo* and accesses target repositories via the GitHub API. It can use an opt-in list like the [pull request dashboard](./pull-request-dashboard/) or discover eligible repositories automatically like the [GitHub Actions queue collector](./github-actions-queue/).
 
 > Workflows that this repo runs only for its own checks (such as [`codeql.yml`](./.github/workflows/codeql.yml)) are **not** shared. They have no companion docs folder.
 
@@ -44,7 +44,7 @@ uses: open-telemetry/shared-workflows/.github/workflows/<workflow-name>.yml@<sha
 
 #### Centrally-executed workflow
 
-The consumer-facing `README.md` lives in a root folder named after the workflow. The scripts, workflow YAML files, and per-workflow `repositories.json` opt-in list stay under `.github/` because the workflow executes inside this repository.
+The consumer-facing `README.md` lives in a root folder named after the workflow. The scripts and workflow YAML files stay under `.github/`. For opt-in workflows, put `repositories.json` alongside the scripts.
 
 ```
 <workflow-name>/
@@ -56,11 +56,11 @@ The consumer-facing `README.md` lives in a root folder named after the workflow.
     <workflow-name>-<other>.yml      # sibling YAMLs for the same workflow
   scripts/
     <workflow-name>/
-      repositories.json              # per-workflow opt-in list
+      repositories.json              # only for opt-in workflows
       <workflow scripts...>          # flat, no scripts/ subfolder
 ```
 
-Each centrally-executed workflow has its **own `repositories.json`**, so opting in is per workflow — a repository only appears in the workflows it chose to use.
+Each opt-in workflow must have its own `repositories.json`. Adding a repository to that list does not enroll it in any other workflow.
 
 ### The workflow's README
 
@@ -85,7 +85,7 @@ When you add a new workflow, also add a row to the workflows table in the [main 
 
 ## Using a shared workflow
 
-To use one of the workflows in this repo, find it in the workflows table in the [main README](./README.md) and follow the README in that workflow's root folder. Each workflow's README documents the exact steps — typically either adding your repository to that workflow's `repositories.json` or calling the workflow from your own repo via `uses:`.
+Find the workflow in the [catalog](./README.md#workflows) and follow its README to call it or opt in. Workflows marked **Automatic** need no setup in the target repository.
 
 ## Release process
 

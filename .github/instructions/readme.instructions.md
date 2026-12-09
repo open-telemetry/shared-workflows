@@ -22,5 +22,5 @@ applyTo: "README.md,*/README.md"
 - Call out actions the workflow takes in target repositories, such as posting comments or closing PRs.
 - Keep behavior that changes what users should do, such as when a successful run has only queued
   work rather than finished it.
-- Put implementation details, state formats, deployment, troubleshooting, and recovery in linked
-  reference or operations docs, not the README.
+- Keep implementation details out of the README.
+- Link to reference or operations guides for details readers need beyond the README.
