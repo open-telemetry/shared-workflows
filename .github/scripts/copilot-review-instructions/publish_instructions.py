@@ -1,4 +1,5 @@
 import argparse
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -9,8 +10,8 @@ from uuid import uuid4
 from config import target_repository
 from github_data import BudgetExhausted, DataError, GitHub, GitHubError, run_command
 from git_evidence import object_id
-from public_data import safe_payload
-from review_instructions import AUTHORING_INSTRUCTIONS, git, is_instruction
+from public_data import copilot_credentials, safe_payload
+from review_instructions import AUTHORING_INSTRUCTIONS, DRAFT_VERSION, git, is_instruction, is_repository_path
 
 
 BOT = "opentelemetrybot"
@@ -51,34 +52,14 @@ def fork_head(url, branch):
     return head
 
 
-def pr_body(mode, edits=()):
+def pr_body(mode, title):
     if mode == "incremental":
-        body = ("Preserve useful requirements from addressed human findings in the selected merge-date window "
-                "in review instructions or small edits to existing docs and comments. The authoring guide is unchanged.")
-        for row in edits:
-            reason = (row.get("reason") or row.get("rule")) if isinstance(row, dict) else None
-            if (not isinstance(row, dict) or not isinstance(row.get("file"), str)
-                    or not isinstance(row.get("sources"), list)
-                    or not isinstance(reason, str) or not reason.strip()):
-                raise DataError("Incremental PR evidence needs a destination, explanation, and review sources")
-            for source in row["sources"]:
-                if (not isinstance(source, dict) or not isinstance(source.get("urls"), list)
-                        or not all(isinstance(url, str) for url in source["urls"])):
-                    raise DataError("Incremental PR evidence has invalid source URLs")
-            reviews = dict.fromkeys(url for source in row["sources"] if source.get("kind") == "review"
-                                    for url in source["urls"][:1])
-            if not reviews:
-                raise DataError("Incremental PR edits must link an originating human review")
-            reason = " ".join(reason.split())
-            body += f"\n\n- `{row['file']}`: {reason} " + " ".join(
-                f"[Originating review]({url})" for url in reviews
-            )
-        return body
+        return (f"Update {title.removeprefix('Update ')} based on addressed human reviews in the selected merge "
+                "window. Inline comments explain the edits and link to the reviews. The authoring guide is unchanged.")
     return (
-        "Rebuild the repository's Copilot instructions. The rules draw "
-        "on current repository guides and addressed human reviews and include the shared authoring guide.\n\n"
-        "Instruction files not recreated here are deleted, including hand-written ones. `AGENTS.md` is "
-        "unchanged. Review the deletions and carry over any rules you want to keep before merging."
+        "Apply the bundled authoring guide to the existing Copilot instructions. Keep their requirements except "
+        "where the cited PR checks already enforce them.\n\n"
+        "This does not use PR history or change `AGENTS.md`."
     )
 
 
@@ -96,17 +77,17 @@ def apply_draft(repo, base, artifact, revision, directory, *, incremental=False)
     records = git("diff", "--cached", "--raw", "--no-abbrev", "--no-renames", "--ignore-submodules=none",
                   "-z", actual, "--", git_dir=path, binary=True).decode("utf-8").split("\0")[:-1]
     for metadata, name in zip(records[::2], records[1::2], strict=True):
-        if not safe_payload(name):
+        if not is_repository_path(name) or not safe_payload(name):
             raise DataError("A draft path failed the public-data check")
         if not incremental and not is_instruction(name):
             raise DataError(f"Draft patch changes a non-instruction path: {name!r}")
         if incremental and name == AUTHORING_INSTRUCTIONS:
             raise DataError("An incremental patch cannot change the authoring guide")
-        _, mode, _, oid, status = metadata.split()
+        old_mode, mode, _, oid, status = metadata.split()
+        if any(value != "000000" and not value.startswith("100") for value in (old_mode[1:], mode)):
+            raise DataError(f"Draft files must be regular files: {name!r}")
         if status == "D":
             continue
-        if not mode.startswith("100"):
-            raise DataError(f"Draft files must be regular files: {name!r}")
         text = git("cat-file", "blob", oid, git_dir=path, binary=True).decode("utf-8")
         if "\0" in text or not safe_payload(text):
             raise DataError(f"Draft files failed the text or public-data check: {name!r}")
@@ -119,17 +100,13 @@ def apply_draft(repo, base, artifact, revision, directory, *, incremental=False)
 
 
 def incremental_title(directory, revision, commit, edits):
-    paths = git("diff", "--name-only", "-z", revision, commit, "--", git_dir=directory).split("\0")
-    kinds = []
-    if any(is_instruction(path) for path in paths if path):
-        kinds.append("review instructions")
-    if any(row.get("kind") == "docs" for row in edits):
-        kinds.append("docs")
-    if any(row.get("kind") == "comment" for row in edits):
-        kinds.append("comments")
-    if not kinds:
+    paths = set(git("diff", "--name-only", "-z", revision, commit, "--", git_dir=directory).split("\0")) - {""}
+    kinds = {row.get("kind") for row in edits if row.get("file") in paths}
+    names = [name for kind, name in (("instruction", "review instructions"), ("docs", "docs"), ("comment", "comments"))
+             if kind in kinds or kind == "instruction" and any(is_instruction(path) for path in paths)]
+    if not names:
         raise DataError("Incremental patch has no accepted destinations")
-    return "Update " + ", ".join(kinds[:-1]) + (" and " if len(kinds) > 1 else "") + kinds[-1]
+    return "Update " + ", ".join(names[:-1]) + (" and " if len(names) > 1 else "") + names[-1]
 
 
 def request_review(github, repo, number, commit):
@@ -154,48 +131,41 @@ def request_review(github, repo, number, commit):
     raise DataError("GitHub did not confirm the Copilot review request")
 
 
-def changed_lines(directory, revision, commit, path):
+def changed_lines(directory, revision, commit, path, *, side="RIGHT"):
     patch = git("diff", "--unified=0", "--inter-hunk-context=0", "--no-renames", "--no-color", "--no-ext-diff",
                 "--no-textconv", revision, commit, "--", f":(literal){path}", git_dir=directory)
     result = set()
-    for start, count in re.findall(r"(?m)^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@(?: |$)", patch):
+    for before, removed, after, added in re.findall(r"(?m)^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(?: |$)", patch):
+        start, count = (before, removed) if side == "LEFT" else (after, added)
         first = int(start)
         result.update(range(first, first + int(count or "1")))
     return result
 
 
-def evidence_comments(github, repo, pull, commit, revision, directory, rules):
-    changed = {path: changed_lines(directory, revision, commit, path) for path in dict.fromkeys(
-        row["file"] for row in rules
-    )}
+def evidence_comments(github, repo, pull, commit, revision, directory, edits):
+    changed = {}
     by_anchor = {}
-    for row in rules:
-        path = row["file"]
-        lines = changed[path]
-        anchor = row.get("line")
-        if anchor is None and lines:
-            text = git("show", f"{commit}:{path}", git_dir=directory).replace("\r\n", "\n")
-            first, *rest = row["rule"].split("\n")
-            rendered = "\n".join([f"- {first}", *("  " + line if line.strip() else "" for line in rest)])
-            matches = list(re.finditer(r"(?m)^" + re.escape(rendered) + r"(?=\n|$)", text))
-            if len(matches) == 1:
-                start = text[:matches[0].start()].count("\n") + 1
-                end = start + rendered.count("\n")
-                anchor = min((line for line in lines if start <= line <= end), default=None)
+    for row in edits:
+        path, anchor, side = row["file"], row["line"], row["side"]
+        if not row.get("sources") and not row.get("ci"):
+            continue
+        if (path, side) not in changed:
+            changed[path, side] = changed_lines(directory, revision, commit, path, side=side)
+        lines = changed[path, side]
         if anchor not in lines:
             print(f"::warning::No changed-line evidence anchor for {row['id']}; use the evidence artifact")
             continue
-        by_anchor.setdefault((path, anchor), []).append(row)
+        by_anchor.setdefault((path, anchor, side), []).append(row)
 
-    for (path, anchor), rows in by_anchor.items():
-        urls = dict.fromkeys(url for row in rows for source in row["sources"] for url in source["urls"])
-        body = "Evidence for this rule:\n\n" + "\n".join(f"- {url}" for url in urls)
-        quotes = dict.fromkeys(row["contract"]["quote"] for row in rows if row.get("contract"))
-        for quote in quotes:
-            body += "\n\n" + quote
+    for (path, anchor, side), rows in by_anchor.items():
+        urls = dict.fromkeys(source["urls"][0] for row in rows for source in row.get("sources", []))
+        urls.update(dict.fromkeys(claim[key] for row in rows for claim in row.get("ci", [])
+                                 for key in ("workflow", "check")))
+        reasons = dict.fromkeys(" ".join(row["reason"].split()) for row in rows if row.get("reason"))
+        body = "\n\n".join(["Evidence for this change:", *reasons, "\n".join(f"- {url}" for url in urls)])
         try:
             github.write("POST", f"repos/{repo}/pulls/{pull}/comments", {
-                "commit_id": commit, "path": path, "line": anchor, "side": "RIGHT", "body": body,
+                "commit_id": commit, "path": path, "line": anchor, "side": side, "body": body,
             })
         except GitHubError as error:
             ids = ", ".join(dict.fromkeys(row["id"] for row in rows))
@@ -211,16 +181,18 @@ def publish(name, directory, *, dry_run, incremental=False):
     base = info["default_branch"]
     patch = (directory / "copilot-instructions.patch").read_bytes()
     data = json.loads((directory / "copilot-instructions.evidence.json").read_text(encoding="utf-8"))
-    if data["repo"] != repo or not object_id(data["revision"]):
+    if not isinstance(data, dict) or data.get("repo") != repo or not object_id(data.get("revision")):
         raise DataError("The draft does not match the dispatch repository")
-    mode = "incremental" if incremental else "full"
-    if data.get("mode") != mode or data.get("collection_complete") is not True:
-        raise DataError("The artifact has the wrong mode or incomplete collection")
-    if not isinstance(data["rules"], list) or not safe_payload(data["rules"]):
-        raise DataError("The evidence artifact failed the public-data check")
-    body = pr_body(mode, data["rules"]) if incremental else pr_body(mode)
-    if not safe_payload(body):
-        raise DataError("The generated PR body failed the public-data check")
+    mode = "incremental" if incremental else "generate"
+    if (data.get("version") != DRAFT_VERSION or data.get("mode") != mode
+            or data.get("generation_complete") is not True
+            or incremental and data.get("collection_complete") is not True):
+        raise DataError("The artifact has the wrong version or mode, or generation is incomplete")
+    if data.get("patch_sha256") != hashlib.sha256(patch).hexdigest():
+        raise DataError("The patch does not match the selected draft")
+    if not isinstance(data.get("edits"), list) or not safe_payload([data, patch.decode("utf-8")],
+                                                                 credentials=copilot_credentials()):
+        raise DataError("The draft artifact failed the public-data check")
     if not patch:
         print("No qualifying changes. No PR needed.")
         return
@@ -229,12 +201,12 @@ def publish(name, directory, *, dry_run, incremental=False):
         return
     if github.get(f"repos/{repo}/git/ref/heads/{base}")["object"]["sha"] != data["revision"]:
         raise DataError("The target default branch advanced during generation; dispatch again")
-    url = push_fork(repo, github)
     branch = f"{BRANCH}-{mode}-{uuid4().hex}"
     with TemporaryDirectory() as work:
         path, commit = apply_draft(repo, base, patch, data["revision"], Path(work), incremental=incremental)
-        title = (incremental_title(path, data["revision"], commit, data["rules"])
-                 if incremental else "Generate Copilot review instructions")
+        title = (incremental_title(path, data["revision"], commit, data["edits"])
+                 if incremental else "Align Copilot review instructions with the authoring guide")
+        url = push_fork(repo, github)
         git("-c", "credential.helper=", "-c", "credential.helper=!gh auth git-credential",
             "push", f"--force-with-lease=refs/heads/{branch}:", url, f"{commit}:refs/heads/{branch}",
             git_dir=path)
@@ -242,7 +214,7 @@ def publish(name, directory, *, dry_run, incremental=False):
             raise DataError("The generated commit could not be confirmed on the fresh bot branch")
         pull = github.write("POST", f"repos/{repo}/pulls", {
             "title": title,
-            "body": body,
+            "body": pr_body(mode, title),
             "head": f"{BOT}:{branch}", "base": base, "draft": False,
         })
         print(pull["html_url"], flush=True)
@@ -251,7 +223,7 @@ def publish(name, directory, *, dry_run, incremental=False):
         except DataError as error:
             print(f"::warning::{error}")
         try:
-            evidence_comments(github, repo, pull["number"], commit, data["revision"], path, data["rules"])
+            evidence_comments(github, repo, pull["number"], commit, data["revision"], path, data["edits"])
         except BudgetExhausted as error:
             print(f"::warning::{error}; use the evidence artifact for remaining citations")
 

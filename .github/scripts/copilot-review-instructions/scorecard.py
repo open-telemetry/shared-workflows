@@ -1,4 +1,5 @@
 import argparse
+import asyncio
 import json
 import sqlite3
 import sys
@@ -18,13 +19,13 @@ from assessment import (ASSESSMENT_VERSION, EXAMPLE_ASSESSMENT_VERSIONS, KINDS, 
                         RETRIEVAL_VERSION, assess, needs_classification_batches)
 from config import collection_config
 from copilot_model import DEFAULT_REASONING_EFFORT, AssessmentSetupError, Copilot
+from generate_instructions import generate
 from github_data import DataError, GitHub, merge_timing, time_remaining, timing_instant
-from incremental_instructions import incremental_files
-from incremental_updates import route_findings
 from model_trace import ModelTrace
 from outcome_evidence import OutcomeEvidence
 from prepared import Evidence, SUPPORTED_PREPARED_VERSIONS, digest, prepare
-from review_instructions import Snapshot, archived_examples, draft_rules, name_files, render_rules
+from public_data import copilot_credentials, safe_payload
+from review_instructions import DRAFT_VERSION, Snapshot, archived_examples
 from shared_data import SNAPSHOT_REF, SharedData, check_record, judgment_key, public_assessment
 
 
@@ -607,69 +608,59 @@ def build_report(args, parser):
 
 
 def draft_instructions(args, parser):
-    dates = tuple(args.window)
-    if dates[0] > dates[1]:
-        parser.error("window dates must be in order")
-    if args.editor_reasoning_effort and not args.editor_model:
-        parser.error("--editor-reasoning-effort requires --editor-model")
+    if args.incremental:
+        if not args.window or args.window[0] > args.window[1]:
+            parser.error("Update needs an ordered --window START END")
+    elif args.window or args.other_bot or args.min_examples:
+        parser.error("Only Update (--incremental) accepts review history inputs")
     with ModelTrace.temporary(args.trace_file or args.output_dir / "copilot-trace.jsonl") as trace:
-        return build_instruction_draft(args, dates, trace)
+        return build_instruction_draft(args, trace)
 
 
-def build_instruction_draft(args, dates, trace):
-    editor_effort = args.editor_reasoning_effort or DEFAULT_REASONING_EFFORT
+def build_instruction_draft(args, trace):
     repo = args.repo.lower()
+    models = ((args.model, args.reasoning_effort), (args.editor_model, args.editor_reasoning_effort))
+    patch_path = args.output_dir / "copilot-instructions.patch"
+    evidence_path = args.output_dir / "copilot-instructions.evidence.json"
     complete = False
     try:
-        if not args.archive.is_file():
-            raise DataError("Archive does not exist. Run `python scorecard.py load-data` first.")
-        with closing(Archive(args.archive, readonly=True)) as archive:
-            logins = {login.lower() for login in args.other_bot}
-            examples, addressed = archived_examples(
-                archive, repo, dates, human=lambda author: identity(author, set(), logins) == "human",
-                bot_pr=is_bot_pr_author, require_complete=args.require_complete or args.incremental,
-            )
-        log(f"{repo}: {len(examples)} paired examples from {addressed} addressed human findings")
-        if len(examples) < args.min_examples:
-            raise DataError(f"Need at least {args.min_examples} paired review examples; only {len(examples)} available")
-        if not examples and not args.incremental:
-            log("No paired review examples; drafting from repository guides only")
+        evidence_path.unlink(missing_ok=True)
+        patch_path.unlink(missing_ok=True)
+        examples = []
+        history = {}
+        if args.incremental:
+            if not args.archive.is_file():
+                raise DataError("Archive does not exist. Run `python scorecard.py load-data` first.")
+            with closing(Archive(args.archive, readonly=True)) as archive:
+                logins = {login.lower() for login in args.other_bot}
+                examples, addressed = archived_examples(
+                    archive, repo, args.window, human=lambda author: identity(author, set(), logins) == "human",
+                    bot_pr=is_bot_pr_author, require_complete=True,
+                )
+            log(f"{repo}: {len(examples)} paired examples from {addressed} addressed human findings")
+            if len(examples) < args.min_examples:
+                raise DataError(f"Need at least {args.min_examples} paired review examples; only {len(examples)} available")
+            history = {"window": [day.isoformat() for day in args.window], "collection_complete": True,
+                       "paired_examples": len(examples), "addressed_findings": addressed}
         with TemporaryDirectory() as work:
             root = Path(work)
             snapshot = Snapshot.fetch(repo, root / "repository.git")
-            with closing(Copilot(args.model, args.reasoning_effort, trace=trace)) as model:
-                edits, decisions = [], []
-                selected = examples
-                if args.editor_model:
-                    with closing(Copilot(args.editor_model, editor_effort, trace=trace)) as editor:
-                        if args.incremental:
-                            selected, edits, decisions = route_findings(model, snapshot, repo, examples, editor=editor)
-                        rules, sources = draft_rules(model, snapshot, repo, selected, editor=editor,
-                                                     incremental=args.incremental)
-                else:
-                    if args.incremental:
-                        selected, edits, decisions = route_findings(model, snapshot, repo, examples)
-                    rules, sources = draft_rules(model, snapshot, repo, selected, incremental=args.incremental)
-                if args.incremental:
-                    files, evidence = incremental_files(model, snapshot, rules, sources, updates=edits)
-                else:
-                    names = name_files(model, snapshot, rules)
-                    files, evidence = render_rules(rules, sources, names)
-            patch, removed = snapshot.replacement(files, root / "draft.index", preserve=args.incremental)
+            draft, resolution, turns = asyncio.run(generate(snapshot, root, repo, examples, models, trace,
+                                                             incremental=args.incremental))
+            if draft.patch:
+                snapshot.check_patch(draft.patch, root / "final.index")
         args.output_dir.mkdir(parents=True, exist_ok=True)
-        patch_path = args.output_dir / "copilot-instructions.patch"
-        patch_path.write_bytes(patch)
-        write_atomic(args.output_dir / "copilot-instructions.evidence.json", json.dumps({
-            "repo": repo, "revision": snapshot.revision, "window": [day.isoformat() for day in dates],
-            "mode": "incremental" if args.incremental else "full", "collection_complete": True
-            if args.require_complete or args.incremental else None,
-            "model": args.model, "reasoning_effort": args.reasoning_effort,
-            **({"editor_model": args.editor_model, "editor_reasoning_effort": editor_effort}
-               if args.editor_model else {}),
-            "paired_examples": len(examples), "addressed_findings": addressed,
-            "removed_files": removed, "draft_files": sorted(files), "rules": evidence,
-            **({"decisions": decisions} if args.incremental else {}),
-        }, ensure_ascii=False, indent=2) + "\n")
+        metadata = {
+            "version": DRAFT_VERSION, "repo": repo, "revision": snapshot.revision,
+            "mode": "incremental" if args.incremental else "generate", "generation_complete": True,
+            "patch_sha256": draft.digest, "resolution": resolution, "reason": draft.reason, "turns": turns,
+            "models": [{"model": name, "reasoning_effort": effort} for name, effort in models],
+            "edits": draft.edits, "skipped": draft.skipped, **history,
+        }
+        if not safe_payload(metadata, credentials=copilot_credentials()):
+            raise DataError("The final draft evidence failed the public-data check")
+        patch_path.write_bytes(draft.patch)
+        write_atomic(evidence_path, json.dumps(metadata, ensure_ascii=False, indent=2) + "\n")
         complete = True
     except COMMAND_ERRORS as error:
         log(f"Instruction draft stopped: {error}")
@@ -690,7 +681,7 @@ def main(argv=None):
                                 description="Use --retrieve-evidence to match the default report. Without it, "
                                             "assessments use only prepared evidence.")
     report = sub.add_parser("report", help="render a report offline from the archive")
-    draft = sub.add_parser("draft-instructions", help="draft a local replacement for a public repo's Copilot rules")
+    draft = sub.add_parser("draft-instructions", help="align existing instructions or update them from verified reviews")
     for command in (capture, authors, load, assessment, report, draft):
         command.add_argument("--archive", type=Path, default=DEFAULT_ARCHIVE)
 
@@ -734,20 +725,18 @@ def main(argv=None):
     draft.set_defaults(run=draft_instructions)
     draft.add_argument("--repo", required=True, metavar="OWNER/NAME", help="public github.com repository")
     draft.add_argument("--window", nargs=2, type=date.fromisoformat, metavar=("START", "END"),
-                       default=BASELINE, help="inclusive UTC merge dates (default: baseline)")
+                       help="inclusive UTC merge dates (Update only)")
     draft.add_argument("--model", default="gpt-6.2-sol", help="GitHub Copilot CLI model ID (default: %(default)s)")
-    draft.add_argument("--reasoning-effort", choices=(*REASONING_EFFORTS, "max"), default=DEFAULT_REASONING_EFFORT)
-    draft.add_argument("--editor-model", help="optional second Copilot model to propose edits for the draft model to judge")
+    draft.add_argument("--reasoning-effort", choices=(*REASONING_EFFORTS, "max"), default="max")
+    draft.add_argument("--editor-model", default="claude-opus-5.5", help="second author (default: %(default)s)")
     draft.add_argument("--editor-reasoning-effort", choices=(*REASONING_EFFORTS, "max"),
-                       help="reasoning effort for the second model (default: high)")
+                       default=DEFAULT_REASONING_EFFORT, help="reasoning effort for the second author (default: high)")
     draft.add_argument("--other-bot", action="append", default=[], metavar="LOGIN",
                        help="also exclude review comments from this automation account")
     draft.add_argument("--output-dir", type=Path, default=Path(".scorecard", "instructions"))
     draft.add_argument("--trace-file", type=Path, help="save the Copilot trace here instead of in the output directory")
-    draft.add_argument("--min-examples", type=int, default=0, help="minimum paired review examples required")
-    draft.add_argument("--incremental", action="store_true", help="add or update only rules backed by in-window findings")
-    draft.add_argument("--require-complete", action="store_true",
-                       help="require confirmed merge days, review roots, and current assessments")
+    draft.add_argument("--min-examples", type=int, default=0, help="minimum paired review examples (Update only)")
+    draft.add_argument("--incremental", action="store_true", help="update guidance from verified in-window findings")
 
     args = parser.parse_args(argv)
     return args.run(args, parser)

@@ -1,6 +1,6 @@
 # Copilot review instructions
 
-The collector gathers review evidence from merged PRs in enrolled public OpenTelemetry repositories. Maintainers can use that evidence to generate or update Copilot review instructions in their repository.
+Maintainers can align a public OpenTelemetry repository's Copilot instructions with the shared authoring guide, or update its guidance using review evidence from merged PRs.
 
 ## Collect review evidence
 
@@ -17,25 +17,23 @@ Keep the configured UTC start date and the other repository entries. The hourly 
 
 ## Generate or update Copilot instructions
 
-Run either workflow manually from `main` in `open-telemetry/shared-workflows`. If you lack write access here, ask a maintainer to run it. Wait for [complete evidence](./operations.md#evidence-requirements) for the selected window. The run stops if a day is unconfirmed, a required review root is missing, or an eligible human review lacks a current assessment.
+Run either workflow manually from `main` in `open-telemetry/shared-workflows`. If you lack write access here, ask a maintainer to run it.
 
-If an addressed finding lacks a verified before-and-after example, the workflow skips it and continues. An Actions warning links to the archived review thread.
+### Align existing instructions with the authoring guide
 
-### Generate the initial set or rebuild it
-
-Run [Generate Copilot review instructions](https://github.com/open-telemetry/shared-workflows/actions/workflows/copilot-review-instructions.yml) with the repository name. By default, it uses evidence from the configured collection start through two UTC days before dispatch. Set either optional `start` or `end` input to narrow the inclusive UTC merge-date window. Use `YYYY-MM-DD`; an omitted bound keeps its default.
+Run [Generate Copilot review instructions](https://github.com/open-telemetry/shared-workflows/actions/workflows/copilot-review-instructions.yml) with the repository name. Generate does not use PR history or require collector enrollment.
 
 ```sh
 gh workflow run copilot-review-instructions.yml \
   --repo open-telemetry/shared-workflows --ref main \
-  -f repository=semantic-conventions-conformance -f start=2026-07-01
+  -f repository=semantic-conventions-conformance
 ```
 
-Generate replaces `.github/copilot-instructions.md` and the `*.instructions.md` files under `.github/instructions/`. It can delete hand-written files it does not recreate. Review the deletions and carry forward any rules you want to keep. It leaves `AGENTS.md` untouched.
+Generate installs the bundled authoring guide and reorganizes, reformats, or deduplicates existing instructions. It does not add requirements. It can remove or narrow requirements that applicable PR checks demonstrably enforce, with citations to the checks. Only `.github/copilot-instructions.md` and `*.instructions.md` files under `.github/instructions/` can change. It leaves `AGENTS.md` untouched.
 
 ### Update rules from a merge-date window
 
-Run [Update Copilot review instructions](https://github.com/open-telemetry/shared-workflows/actions/workflows/copilot-review-instructions-incremental.yml) with the repository name and inclusive UTC merge dates in `YYYY-MM-DD` format. Start no earlier than the configured collection date and exclude today and yesterday. Update leaves instruction files it does not propose changing in place. Each addressed finding can support a durable review instruction, a small clarification in existing documentation, a nearby explanatory comment, or no change.
+Run [Update Copilot review instructions](https://github.com/open-telemetry/shared-workflows/actions/workflows/copilot-review-instructions-incremental.yml) with the repository name and inclusive UTC merge dates in `YYYY-MM-DD` format. Start no earlier than the configured collection date and exclude today and yesterday. Wait for [complete evidence](./operations.md#evidence-requirements) for the window. If an addressed finding lacks a verified before-and-after example, Update skips it and links to the archived review in an Actions warning.
 
 ```sh
 gh workflow run copilot-review-instructions-incremental.yml \
@@ -43,12 +41,12 @@ gh workflow run copilot-review-instructions-incremental.yml \
   -f repository=semantic-conventions-conformance -f start=2026-10-01 -f end=2026-10-31
 ```
 
-Update includes useful docs and comments in the same PR, even when no instruction changes are needed. The model prefers focused clarifications at existing homes. Maintainers review the resulting patch; the workflow does not enforce paragraph boundaries, comment syntax, or comment-only changes. If no edit is needed, it opens no PR.
+One addressed finding can support a durable review instruction, a small clarification in existing documentation, or a nearby explanatory comment. Update includes useful docs and comments in the same PR, even when no instruction changes are needed. It leaves the authoring guide unchanged.
 
 ### Review the output
 
-By default, a nonempty patch opens a ready-for-review PR from a new branch on `opentelemetrybot`'s fork. The workflow requests Copilot review and tries to post evidence citations as inline comments. Neither workflow updates an existing PR or merges one. Set `preview` to `true` to get the patch and evidence as run artifacts without publishing a PR.
+By default, a nonempty patch opens a ready-for-review PR from a new branch on `opentelemetrybot`'s fork. The workflow requests Copilot review and tries to post evidence citations as inline comments. Neither workflow updates an existing PR or merges one. An empty patch opens no PR. Set `preview` to `true` to get the patch and evidence as run artifacts without publishing a PR.
 
-Check the proposed edits against the inline citations before merging. An incremental PR explains why each edit belongs in its chosen destination and links its originating review. Use the run's evidence artifact for detailed evidence and any citations that were not posted. If publication was not confirmed, check the run and bot fork before dispatching again.
+Check the proposed edits against the inline citations before merging. On an incremental PR, each inline citation also explains why the edit belongs in its chosen destination. Use the run's evidence artifact for detailed evidence and any citations that were not posted. If publication was not confirmed, check the run and bot fork before dispatching again.
 
 See the [operations guide](./operations.md) for administrator setup, evidence collection and reassessment, and troubleshooting.

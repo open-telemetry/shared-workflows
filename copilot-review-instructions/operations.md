@@ -4,7 +4,7 @@ See the [README](./README.md) to enroll a repository or run Generate or Update.
 
 ## Evidence requirements
 
-Before dispatching Generate or Update, confirm the published snapshot has complete capture for the selected UTC merge dates, required review roots, and current assessments for eligible human reviews. The [collector workflow](https://github.com/open-telemetry/shared-workflows/actions/workflows/copilot-review-instructions-collector.yml) reports coverage before publication. Check that the repository's snapshot was accepted; a rejected repository can still have its previous records on the branch.
+Before dispatching Update, confirm the published snapshot has complete capture for the selected UTC merge dates, required review roots, and current assessments for eligible human reviews. The [collector workflow](https://github.com/open-telemetry/shared-workflows/actions/workflows/copilot-review-instructions-collector.yml) reports coverage before publication. Check that the repository's snapshot was accepted; a rejected repository can still have its previous records on the branch. Generate does not read this snapshot.
 
 Do not hand-edit `otelbot/copilot-review-instructions-data` or write to the previous archive to fill a gap. Reassess legacy evidence before dispatching. To investigate an addressed finding skipped for missing source verification, follow the archived review thread link in the Actions warning. Keep trace artifacts separate from the published snapshot.
 
@@ -12,13 +12,15 @@ Do not hand-edit `otelbot/copilot-review-instructions-data` or write to the prev
 
 Use `scorecard.py load-data` to load `archive.sqlite3` into a separate local directory. Pass that directory to `collect_hosted.py reassess --work` with the dates to check. Resume by rerunning only `reassess` against the same local copy. Use `--max-assessments 0` to check coverage without making model calls.
 
-Check staged coverage before deploying evidence changes. Deploy the collector and both generators together on `main`, then wait for the collector to publish current assessments before generating instructions for a historical window.
+Check staged coverage before deploying evidence changes. Deploy the collector and Update together on `main`, then wait for the collector to publish current assessments before running Update for a historical window.
 
 ## Publication
 
 Before merging a generated PR, check the changed rules against their citations. Use the evidence JSON artifact if citations did not appear in inline comments. For an incremental update, also verify that unrelated rules and scopes remain intact.
 
-Incremental destination decisions use bounded checkout evidence, including test assertions and CI context where found; uninspected coverage remains unknown. Maintainers review docs and comment changes in the generated PR, including any unintended executable changes. The workflow retains revision pinning and public-data checks, but does not independently reconstruct or classify the patch.
+Sol and Opus inspect the same pinned revision in separate drafts. They review each other's patches and reasons for skipped findings. If neither accepts a peer patch unchanged after three rounds, Opus must explicitly select the final draft. A failed or budget-exhausted draft cannot publish. The Actions summary reports model usage, and the run's trace artifact can help diagnose failed drafting.
+
+The agents inspect actual test assertions and PR check applicability as needed. Uninspected coverage remains unknown. Maintainers review docs and comment changes in Update, including any unintended executable changes. The publisher rejects stale revisions and checks for public data, but does not classify the patch as prose or comments. If the base advanced, dispatch again to draft against the current revision.
 
 If a branch push or PR creation cannot be confirmed, inspect the run, the bot fork, and the target's PRs before dispatching again. Another dispatch uses a fresh branch and won't recover a PR that already exists.
 
