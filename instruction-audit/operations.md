@@ -6,9 +6,11 @@ See the [README](./README.md) to enroll a repository or run an audit.
 
 In publish mode, a rule that fails twice is set aside for the rest of the pass. Check the run summary to see whether a failed rule will be retried. Do not rerun an old workflow job. A code change or scope-only instruction change does not reopen an already checked rule.
 
-To recheck all rules, stop new central dispatches and wait for runs that can write the cursor to finish. Replace `cursor.json` on `otelbot/instruction-audit-state-<repository>` in **shared-workflows** with `{}`, then resume with the hourly scan or a manual dispatch. Before rolling back, use the empty cursor format expected by the revision you are restoring.
+Before any cursor reset, stop new central dispatches and wait for all runs that can write the cursor to finish. Check `cursor.json` on `otelbot/instruction-audit-state-<repository>` in **shared-workflows**. Do not reset it while `recovery` contains a publication hold.
 
-Do not reset the cursor to clear an unconfirmed publication. Check the original run, the bot fork's branch, and any matching open or closed PR for the audit's ownership marker. If the outcome is still uncertain, leave the hold in place. Do not delete or overwrite the branch until you establish whether GitHub accepted the creation request.
+If a publication is unconfirmed, check the original run, the bot fork's branch, and any matching open or closed PR for the audit's ownership marker. If the outcome is still uncertain, leave the hold in place. Do not delete or overwrite the branch until you establish whether GitHub accepted the creation request.
+
+Once no holds remain, replace `cursor.json` with `{}` to recheck all rules, then resume with the hourly scan or a manual dispatch. For a rollback, use the empty cursor format expected by the revision you are restoring.
 
 ## Publication boundary
 

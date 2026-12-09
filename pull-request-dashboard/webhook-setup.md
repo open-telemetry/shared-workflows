@@ -155,14 +155,14 @@ Permission rationale:
 | Contents | Read | Reads PR commits and repository metadata needed by pull/commit APIs. |
 | Issues | Read and write | Finds, creates, and updates the dashboard issue. |
 | Metadata | Read | Required by GitHub for GitHub App repository access. |
-| Pull requests | Read and write | Required to subscribe to PR review/comment/thread events; read PR details, reviews, review comments, commits, and GraphQL review threads; and create the dashboard-managed PR status comment, which is a pull request conversation comment. |
+| Pull requests | Read and write | Lets the app subscribe to PR review, comment, and thread events and read PR details, reviews, comments, commits, and GraphQL review threads. Write access lets it request Copilot reviews and close stale PRs when configured. |
 | Members | Read | Reads approver-team membership configured in `repositories.json`. |
 
-The target repository app does not create inline review comments, submit reviews,
-or resolve review threads. It uses the issue-comments API to manage the live PR
-status comment. Because that comment is on a pull request, GitHub requires
-`Pull requests: read and write` to write it, even through the issue-comments API.
-`Issues: read and write` covers only the separate dashboard issue.
+The target repository app manages the live PR status comment through the
+[issue-comments API](https://docs.github.com/en/rest/issues/comments#create-an-issue-comment).
+GitHub documents either `Issues: read and write` or `Pull requests: read and write`
+for that endpoint. The app does not create inline review comments, submit
+reviews, or resolve review threads.
 
 The separate [dashboard review workflow](./using-the-dashboard.md#one-time-dashboard-review)
 uses `otelbot` to submit reviews and post inline findings.
