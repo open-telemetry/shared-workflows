@@ -17,7 +17,7 @@ Each workflow's README has its setup steps. See [`CONTRIBUTING.md`](./CONTRIBUTI
 | [First-time contributor](./first-time-pr/) | Posts a welcome comment on a first-time contributor's pull request and can add a label. | Reusable workflow |
 | [FOSSA](./fossa/) | Runs [FOSSA](https://fossa.com/) license and dependency scanning. | Reusable workflow |
 | [GitHub Actions queue data](./github-actions-queue/) | Collects per-job queue times for the [queue-time dashboard](https://open-telemetry.github.io/shared-workflows/github-actions-queue/). | Automatic |
-| [Instruction audit](./instruction-audit/) | Audits a repository against its Copilot instructions and can open fix pull requests. | Hourly opt-in or manual dispatch |
+| [Instruction audit](./instruction-audit/) | Audits a repository against its Copilot instructions and can open fix pull requests. | Opt-in |
 | [OSSF Scorecard](./scorecard/) | Runs [OpenSSF Scorecard](https://github.com/ossf/scorecard) for the badge and code scanning. | Reusable workflow |
 | [Pull request dashboard](./pull-request-dashboard/) | Maintains a pull request triage dashboard issue and optional Slack notifications. | Opt-in |
 | [Survey on merged PR](./survey-on-merged-pr/) | Posts a survey link when a new contributor's pull request is merged. | Reusable workflow |
