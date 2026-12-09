@@ -575,7 +575,7 @@ class InstructionPublishingTests(unittest.TestCase):
         generate, publish_job = reusable.split("\n  publish:\n", 1)
         self.assertNotIn("secrets.OPENTELEMETRYBOT_GITHUB_TOKEN", generate)
         self.assertIn("if: needs.generate.outputs.publish == 'true'", publish_job)
-        self.assertIn("    environment: protected\n", publish_job)
+        self.assertIn("    environment: copilot-review-instructions-incremental-pilot\n", publish_job)
         self.assertIn("    steps:\n      - name: Check publishing token\n"
                       "        env:\n          GH_TOKEN: ${{ secrets.OPENTELEMETRYBOT_GITHUB_TOKEN }}\n",
                       publish_job)

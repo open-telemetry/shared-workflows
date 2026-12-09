@@ -26,12 +26,16 @@ on:
 permissions: {}
 
 concurrency:
-  group: copilot-review-instructions-run-${{ inputs.repository }}
+  group: copilot-review-instructions-pilot-${{ inputs.repository }}
   cancel-in-progress: false
 
 jobs:
   generate:
-    if: github.repository == 'open-telemetry/shared-workflows' && github.ref == 'refs/heads/main'
+    if: >-
+      github.repository == 'open-telemetry/shared-workflows' &&
+      github.ref == 'refs/heads/trask-incremental-instructions-run' &&
+      github.event_name == 'workflow_dispatch' &&
+      inputs.incremental
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -117,7 +121,7 @@ jobs:
     needs: generate
     if: needs.generate.outputs.publish == 'true'
     runs-on: ubuntu-latest
-    environment: protected
+    environment: copilot-review-instructions-incremental-pilot
     timeout-minutes: 20
     permissions:
       contents: read

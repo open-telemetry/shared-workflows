@@ -17,7 +17,7 @@ Keep the configured UTC start date and the other repository entries. The hourly 
 
 ## Generate or update Copilot instructions
 
-Run either workflow manually from `main` in `open-telemetry/shared-workflows`. If you lack write access here, ask a maintainer to run it. Wait for [complete evidence](./operations.md#evidence-requirements) for the selected window. The run stops if a day is unconfirmed, a required review root is missing, or an eligible human review lacks a current assessment.
+Run the workflows manually in `open-telemetry/shared-workflows`. Use `main` for Generate and `trask-incremental-instructions-run` to test Update on this temporary branch. If you lack write access here, ask a maintainer to run it. Wait for [complete evidence](./operations.md#evidence-requirements) for the selected window. The run stops if a day is unconfirmed, a required review root is missing, or an eligible human review lacks a current assessment.
 
 If an addressed finding lacks a verified before-and-after example, the workflow skips it and continues. An Actions warning links to the archived review thread.
 
@@ -41,7 +41,7 @@ Each proposed rule starts from an addressed human finding in that window. One fi
 
 ```sh
 gh workflow run copilot-review-instructions-incremental.yml \
-  --repo open-telemetry/shared-workflows --ref main \
+  --repo open-telemetry/shared-workflows --ref trask-incremental-instructions-run \
   -f repository=semantic-conventions-conformance -f start=2026-10-01 -f end=2026-10-31
 ```
 
