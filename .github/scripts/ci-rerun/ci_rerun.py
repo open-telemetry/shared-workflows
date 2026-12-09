@@ -103,14 +103,14 @@ def rerun_failed_jobs(api: Actions, run_id: int, attempt: int, failed_job_limit:
 
 @dataclass(frozen=True)
 class Recovery:
-    workflow: str
+    workflow_filename: str
     job: str
     run_id: int
     failed_job_id: int
     passed_job_id: int
 
 
-def recoveries(api: Actions, run: dict) -> Iterator[Recovery]:
+def recoveries(api: Actions, workflow_filename: str, run: dict) -> Iterator[Recovery]:
     if run["run_attempt"] < 2:
         return
     path = f"runs/{run['id']}"
@@ -144,7 +144,7 @@ def recoveries(api: Actions, run: dict) -> Iterator[Recovery]:
         if not actor or actor["login"] != GITHUB_ACTIONS_BOT:
             continue
         for job in passed:
-            yield Recovery(run["name"], job["name"], run["id"], failed[job["name"]], job["id"])
+            yield Recovery(workflow_filename, job["name"], run["id"], failed[job["name"]], job["id"])
 
 
 def summary_cell(value: str) -> str:
@@ -157,7 +157,7 @@ def summary_cell(value: str) -> str:
 def render_report(recoveries: Iterator[Recovery], repository: str) -> str:
     groups = defaultdict(list)
     for recovery in recoveries:
-        groups[recovery.workflow, recovery.job].append(recovery)
+        groups[recovery.workflow_filename, recovery.job].append(recovery)
 
     lines = [
         "# CI flake report",
@@ -170,7 +170,7 @@ def render_report(recoveries: Iterator[Recovery], repository: str) -> str:
         return "\n".join([*lines, "No jobs recovered on an automatic retry.", ""])
 
     lines += [
-        "| Workflow | Job | Recoveries | Recent examples |",
+        "| Workflow file | Job | Recoveries | Recent examples |",
         "| --- | --- | ---: | --- |",
     ]
     ordered = sorted(groups.items(), key=lambda item: (-len(item[1]), item[0]))
@@ -195,7 +195,7 @@ def report(api: Actions, workflows: list[str], now: datetime) -> str:
             recovery
             for workflow in workflows
             for run in api.workflow_runs(workflow, start, end)
-            for recovery in recoveries(api, run)
+            for recovery in recoveries(api, workflow, run)
         ),
         api.repository,
     )

@@ -83,9 +83,9 @@ class ReportTest(unittest.TestCase):
             {"triggering_actor": {"login": "maintainer"}, "conclusion": "success"},
         ]
 
-        result = list(recoveries(api, {"id": 42, "name": "CI", "run_attempt": 3}))
+        result = list(recoveries(api, "ci.yml", {"id": 42, "run_attempt": 3}))
 
-        self.assertEqual(result, [Recovery("CI", "test (linux)", 42, 10, 20)])
+        self.assertEqual(result, [Recovery("ci.yml", "test (linux)", 42, 10, 20)])
         self.assertEqual(api.get.call_args_list, [call("runs/42/attempts/2"), call("runs/42/attempts/3")])
 
     def test_summary_groups_recoveries_and_quotes_job_names_without_markdown_injection(self):
@@ -106,10 +106,29 @@ class ReportTest(unittest.TestCase):
         summary = report(api, ["ci.yml"], now)
 
         api.workflow_runs.assert_called_once_with("ci.yml", now - timedelta(days=30), now)
-        self.assertIn("| CI | build &#124; &#64;owner &#60;img&#62; | 2 |", summary)
+        self.assertIn("| ci&#46;yml | build &#124; &#64;owner &#60;img&#62; | 2 |", summary)
         self.assertIn("[Fail](https://github.com/example/repo/actions/runs/42/job/10)", summary)
         self.assertIn("[Pass](https://github.com/example/repo/actions/runs/43/job/20)", summary)
         self.assertEqual(api.pages.call_count, 2)
+
+    def test_workflow_files_with_the_same_display_name_get_separate_rows(self):
+        api = Mock(spec=Actions)
+        api.repository = "example/repo"
+        api.workflow_runs.side_effect = [
+            [{"id": 42, "name": "CI", "run_attempt": 2}],
+            [{"id": 43, "name": "CI", "run_attempt": 2}],
+        ]
+        api.pages.return_value = [job("test", job_id=10), job("test", 2, "success", 20)]
+        api.get.return_value = {"triggering_actor": {"login": "github-actions[bot]"}}
+
+        summary = report(api, ["build.yml", "lint.yml"], datetime(2026, 12, 9, tzinfo=UTC))
+
+        rows = [row for row in summary.splitlines() if " | test | " in row]
+        self.assertEqual(len(rows), 2)
+        self.assertIn("| build&#46;yml | test | 1 |", rows[0])
+        self.assertIn("/runs/42/job/", rows[0])
+        self.assertIn("| lint&#46;yml | test | 1 |", rows[1])
+        self.assertIn("/runs/43/job/", rows[1])
 
     def test_report_splits_a_capped_search_so_both_sides_are_visible(self):
         api = Actions("example/repo")

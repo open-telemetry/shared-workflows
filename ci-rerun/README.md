@@ -55,6 +55,6 @@ jobs:
 
 Go to **Actions > CI flake report**, open the latest run, and select **Summary**. The report runs every Monday at 08:23 UTC. You can also select **Run workflow** to get a fresh report.
 
-The summary covers runs started in the last 30 days. It groups recoveries by workflow and job name, with counts and up to three examples that link to the failed and passing jobs. A recovery can point to a flaky test or runner problem; the report does not determine the cause.
+The summary covers runs started in the last 30 days. It groups recoveries by workflow filename and job name, with counts and up to three examples that link to the failed and passing jobs. A recovery can point to a flaky test or runner problem; the report does not determine the cause.
 
 The report counts a job when it changes from `failure` to `success` in consecutive attempts of the same run and GitHub attributes the retry to `github-actions[bot]`. This includes retries made by other workflows using the built-in token, but excludes manual retries. It skips required-status jobs and job names that aren't unique within an attempt. The report uses GitHub's retained run history and makes no changes to the repository.
