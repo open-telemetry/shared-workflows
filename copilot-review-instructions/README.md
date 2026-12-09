@@ -47,6 +47,6 @@ gh workflow run copilot-review-instructions-incremental.yml \
 
 By default, a nonempty patch opens a ready-for-review PR from a new branch on `opentelemetrybot`'s fork. The workflow requests Copilot review and tries to post evidence citations as inline comments. Neither workflow updates an existing PR or merges one. Set `preview` to `true` to get the patch and evidence as run artifacts without publishing a PR.
 
-Check the proposed rules against the inline citations before merging. Use the run's evidence artifact for any citations that were not posted. If publication was not confirmed, check the run and bot fork before dispatching again.
+Check the proposed rules against the inline citations before merging. Citations cover the whole rule when it fits in one diff hunk. Otherwise they point to a changed line in the rule. Use the run's evidence artifact for any citations that were not posted. If publication was not confirmed, check the run and bot fork before dispatching again.
 
 See the [operations guide](./operations.md) for administrator setup, evidence collection and reassessment, and troubleshooting.
