@@ -17,7 +17,7 @@ Add a lowercase repository name without an owner prefix to [the audit's `reposit
 | Setting | Default | What it controls |
 | --- | --- | --- |
 | `max_open_audit_prs` | `2` | Maximum open audit PRs for this repository. Must be a positive integer. |
-| `max_audit_workers` | `5` | Maximum workers for this repository, further limited by available PR slots. Must be an integer from 1 to 10. |
+| `max_audit_workers` | `4` | Maximum workers for this repository, further limited by available PR slots. Must be an integer from 1 to 10. |
 
 ## Run the audit
 

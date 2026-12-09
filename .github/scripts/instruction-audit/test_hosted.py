@@ -34,7 +34,7 @@ class EnrollmentTest(unittest.TestCase):
             path = Path(directory) / "repositories.json"
             path.write_text('{"repositories":{"example":{}}}', encoding="utf-8")
             self.assertEqual(hosted.settings("example", path),
-                             {"max_open_audit_prs": 2, "max_audit_workers": 5})
+                             {"max_open_audit_prs": 2, "max_audit_workers": 4})
             self.assertEqual(hosted.settings("not-enrolled", path), hosted.settings("example", path))
             for entry in ({"publish_audit_fixes": False}, {"max_open_audit_prs": True},
                           {"max_open_audit_prs": 0}, {"max_audit_workers": True}, {"max_audit_workers": 0},
@@ -51,7 +51,7 @@ class EnrollmentTest(unittest.TestCase):
             self.assertEqual(hosted.settings("workers", path),
                              {"max_open_audit_prs": 2, "max_audit_workers": 10})
             self.assertEqual(hosted.settings("prs", path),
-                             {"max_open_audit_prs": 8, "max_audit_workers": 5})
+                             {"max_open_audit_prs": 8, "max_audit_workers": 4})
 
     @patch.object(audit, "output")
     @patch.dict(os.environ, {"GITHUB_EVENT_NAME": "schedule", "TARGET_REPOSITORY": PILOT})
@@ -167,7 +167,7 @@ class RollingTest(unittest.TestCase):
         self.state = {}
         self.head = None
         self.completed = set()
-        self.config = {"max_open_audit_prs": 20, "max_audit_workers": 5}
+        self.config = hosted.settings(PILOT) | {"max_open_audit_prs": 20}
         self.source = "".join(f"- Rule {i}.\n" for i in range(12))
         self.enterContext(patch.object(audit, "summary"))
         self.enterContext(patch.object(hosted, "read_state", side_effect=lambda _: (self.head, copy.deepcopy(self.state))))
@@ -247,9 +247,9 @@ class RollingTest(unittest.TestCase):
         self.assertEqual(self.settle(first, "1", "published"), [])
         self.assertEqual(self.state["outcomes"], {first["rule"]: "done", later["rule"]: "done"})
 
-    def test_raising_the_pr_limit_does_not_raise_the_five_worker_default(self):
+    def test_raising_the_pr_limit_does_not_raise_the_four_worker_default(self):
         _, _, tickets = self.start("1")
-        self.assertEqual(len(tickets), 4)
+        self.assertEqual(len(tickets), 3)
         self.slots.assert_called_with(REPO, 20, token="")
 
     def test_worker_override_is_bounded_by_free_pr_slots(self):
