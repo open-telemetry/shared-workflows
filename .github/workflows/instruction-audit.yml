@@ -242,6 +242,7 @@ jobs:
       actions: read
       contents: read
       copilot-requests: write
+      id-token: write
     uses: $/.github/workflows/instruction-audit-reviewer.lock.yml
     with:
       repository: ${{ needs.prepare.outputs.repository }}
