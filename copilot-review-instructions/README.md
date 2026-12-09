@@ -21,12 +21,12 @@ Run either workflow manually from `main` in `open-telemetry/shared-workflows`. I
 
 ### Generate the initial set or rebuild it
 
-Run [Generate Copilot review instructions](https://github.com/open-telemetry/shared-workflows/actions/workflows/copilot-review-instructions.yml) with the repository name. It uses evidence from the collection start through two UTC days before dispatch.
+Run [Generate Copilot review instructions](https://github.com/open-telemetry/shared-workflows/actions/workflows/copilot-review-instructions.yml) with the repository name. By default, it uses evidence from the configured collection start through two UTC days before dispatch. Set either optional `start` or `end` input to narrow the inclusive UTC merge-date window. Use `YYYY-MM-DD`; an omitted bound keeps its default.
 
 ```sh
 gh workflow run copilot-review-instructions.yml \
   --repo open-telemetry/shared-workflows --ref main \
-  -f repository=semantic-conventions-conformance
+  -f repository=semantic-conventions-conformance -f start=2026-07-01
 ```
 
 Generate replaces `.github/copilot-instructions.md` and the `*.instructions.md` files under `.github/instructions/`. It can delete hand-written files it does not recreate. Review the deletions and carry forward any rules you want to keep. It leaves `AGENTS.md` untouched.

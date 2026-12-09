@@ -64,7 +64,13 @@ jobs:
           set -euo pipefail
           args=()
           if [[ "$INCREMENTAL" == true ]]; then
-            args+=(--incremental --start "$START" --end "$END")
+            args+=(--incremental)
+          fi
+          if [[ -n "$START" ]]; then
+            args+=(--start "$START")
+          fi
+          if [[ -n "$END" ]]; then
+            args+=(--end "$END")
           fi
           if [[ "$PREVIEW" == true ]]; then
             args+=(--preview)
