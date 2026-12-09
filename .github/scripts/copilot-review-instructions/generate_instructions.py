@@ -6,7 +6,7 @@ from uuid import uuid4
 
 from copilot_model import AssessmentError, CLEANUP_TIMEOUT, MAX_INPUT, create_sdk_client, json_response_text, stop_sdk_client
 from github_data import BudgetExhausted, DataError
-from instruction_workspace import InstructionWorkspace
+from instruction_workspace import InstructionWorkspace, git_lines
 from public_data import copilot_credentials, safe_payload
 from review_instructions import AUTHORING_GUIDE, AUTHORING_INSTRUCTIONS, is_instruction
 
@@ -30,8 +30,10 @@ could not inspect is unknown. Do not infer coverage or its absence from a bounde
 Write UTF-8 draft files through write_file and inspect the exact Git diff with draft_diff.
 Only record entries for paths you actually changed. Use the narrowest supported scope and
 avoid duplicates. For each edit give one brief rationale and an anchor: "file" is the
-repository path, "line" is a changed line number (null if no suitable line), and "side" is
-"RIGHT" for a new line or "LEFT" for a removed line. Cite base evidence as {"path": "...",
+repository path, "line" and "end_line" are the first and last Git line numbers of the
+whole rule or edit, and "side" is "RIGHT" for the resulting file or "LEFT" for the original.
+Include at least one changed line and no neighboring rules. Use the same number for a
+single line, or null for both when no anchor is suitable. Cite base evidence as {"path": "...",
 "line": 12}, after reading that line from the pinned original with read_file. In Generate
 edits and Update skips, cite each CI coverage claim in "ci" with "requirement" (only the
 part enforced), "workflow" (the trigger or job reference), and "check" (the actual assertion
@@ -53,13 +55,15 @@ other PRs. Keep the authoring guide unchanged.
 
 Use a Copilot "instruction" for a durable repository-specific review gap. Include an
 "audit_example" that describes a realistic future violation elsewhere in the supported
-scope and its concrete consequence. Do not claim that the violation exists. Describe the
-requirement, not the original fix's implementation. Cite pinned context that supports the
-scope, especially if extending it beyond the original site. A similar path or identifier
-alone does not justify extending scope. Keep unrelated rules and scope patterns intact.
+scope and its concrete consequence. Do not claim that the violation exists. Verify from
+current code or guidance that the kind of change occurs beyond the original fix. Prefer
+requirements that already apply over new conventions. Describe the requirement, not the
+original fix's implementation. Cite the current contract that supports any scope beyond
+the review and fix paths. Similar code alone does not justify a wider scope. Keep unrelated
+rules and scope patterns intact.
 Skip stale, generic, already documented, or demonstrably enforced guidance.
 
-In the final JSON, each edit has exactly "file", "line", "side", "reason", "kind",
+In the final JSON, each edit has exactly "file", "line", "end_line", "side", "reason", "kind",
 "findings" (a nonempty array of supplied finding IDs), "audit_example" (null for docs
 and comments), and "context" (an array of pinned evidence references). Each "skipped"
 entry has "finding" (one supplied ID), "reason", and "ci". Link findings by ID, not URL.
@@ -75,7 +79,7 @@ pruning decision. A file may disappear only if all its rules are preserved elsew
 are proven redundant. Do not change AGENTS.md or any non-instruction file. The workflow
 updates the authoring guide separately; do not edit it or include it in your edit list.
 
-In the final JSON, each edit has exactly "file", "line", "side", "reason", and "ci".
+In the final JSON, each edit has exactly "file", "line", "end_line", "side", "reason", and "ci".
 Do not return skipped findings.
 """
 
@@ -155,14 +159,18 @@ def candidate(workspace, reply):
 
     for row in array(reply["edits"], "edits"):
         attributes = "kind findings audit_example context" if updates else "ci"
-        fields(row, f"file line side reason {attributes}", "edit")
-        path, line, side = row["file"], row["line"], row["side"]
+        fields(row, f"file line end_line side reason {attributes}", "edit")
+        path, start, end, side = row["file"], row["line"], row["end_line"], row["side"]
         if not isinstance(path, str) or path not in workspace.changes or path == AUTHORING_INSTRUCTIONS:
             raise DataError("Edit evidence must refer to a changed draft file")
-        if side not in ("RIGHT", "LEFT") or line is not None and (type(line) is not int or line < 1):
-            raise DataError("Invalid changed-line reference")
+        if side not in ("RIGHT", "LEFT"):
+            raise DataError("Invalid changed-line side")
+        if start is not None or end is not None:
+            text = workspace.original(path) if side == "LEFT" else workspace.changes[path]
+            if type(start) is not int or type(end) is not int or not text or not 1 <= start <= end <= len(git_lines(text)):
+                raise DataError("Invalid changed-line range")
         files.add(path)
-        edit = {"id": f"E{len(edits) + 1}", "file": path, "line": line, "side": side,
+        edit = {"id": f"E{len(edits) + 1}", "file": path, "line": start, "end_line": end, "side": side,
                 "reason": note(row["reason"], "edit reason")}
         if updates:
             kind = row["kind"]
@@ -196,7 +204,7 @@ def candidate(workspace, reply):
         if used != workspace.findings.keys():
             raise DataError("The proposal did not account for all review findings")
     elif AUTHORING_INSTRUCTIONS in workspace.changes:
-        edits.append({"id": "guide", "file": AUTHORING_INSTRUCTIONS, "line": None, "side": "RIGHT",
+        edits.append({"id": "guide", "file": AUTHORING_INSTRUCTIONS, "line": None, "end_line": None, "side": "RIGHT",
                       "kind": "instruction", "reason": "Install the bundled instruction authoring guide.", "ci": []})
     return Candidate(dict(workspace.changes), workspace.patch(), reason, edits, skipped, notes)
 

@@ -122,7 +122,7 @@ def proposal(*edits, skipped=None, reason="The edited guidance has a current use
 
 
 def edit(path, reason, *, line, side="RIGHT", **evidence):
-    return {"file": path, "line": line, "reason": reason, "side": side, **evidence}
+    return {"file": path, "line": line, "end_line": line, "reason": reason, "side": side, **evidence}
 
 
 async def inspect_peer(session):
@@ -349,6 +349,9 @@ class AgenticInstructionTests(unittest.TestCase):
                 workspace.write_file(path, "Do not accept.")
         workspace.write_file(ROOT_INSTRUCTIONS, "")
         workspace.read_file(WORKFLOW)
+        with self.assertRaisesRegex(DataError, "Invalid changed-line range"):
+            candidate(workspace, proposal(edit(ROOT_INSTRUCTIONS, "Range exceeds the original file.",
+                                               line=1, end_line=2, side="LEFT", ci=[])))
         with self.assertRaisesRegex(DataError, "line read from the pinned checkout"):
             candidate(workspace, proposal(edit(ROOT_INSTRUCTIONS, "Already enforced.", line=1, side="LEFT", ci=[{
                 "requirement": "The response ID is stable.",
@@ -393,10 +396,11 @@ class AgenticInstructionTests(unittest.TestCase):
     def test_inline_comments_group_origins_and_fall_back_for_missing_anchors_and_failed_posts(self):
         gh = Mock()
         gh.write.side_effect = GitHubError("comment permission denied")
-        rows = [{"id": f"E{index}", "file": ROOT_INSTRUCTIONS, "line": line, "side": "RIGHT",
+        rows = [{"id": f"E{index}", "file": ROOT_INSTRUCTIONS, "line": line, "end_line": line, "side": "RIGHT",
                  "sources": [{"urls": [review, "historical-fix"]}]} for index, (line, review) in enumerate(
                      [(3, REVIEW), (3, finding(2)["urls"][0]), (4, REVIEW)], 1)]
-        with patch("publish_instructions.git", return_value="@@ -3 +3 @@\n"), patch("builtins.print") as prints:
+        with (patch("publish_instructions.git", return_value="@@ -3 +3 @@\n-old\n+new\n"),
+              patch("builtins.print") as prints):
             evidence_comments(gh, REPO, 1, "a" * 40, "b" * 40, Path("repo.git"), rows)
         gh.write.assert_called_once()
         body = gh.write.call_args.args[2]["body"]
@@ -404,3 +408,19 @@ class AgenticInstructionTests(unittest.TestCase):
         self.assertIn(finding(2)["urls"][0], body)
         self.assertNotIn("historical-fix", body)
         self.assertEqual(sum("evidence artifact" in call.args[0] for call in prints.call_args_list), 2)
+
+    def test_inline_evidence_can_cover_the_full_rule_on_either_diff_side(self):
+        original = "# Rules\n\n- Report rejects.\n  Include the field name.\n" + "".join(
+            f"  Continuation {line}.\n" for line in range(8))
+        snapshot = pinned_repo(self.root, {ROOT_INSTRUCTIONS: original})
+        patch_bytes = snapshot.patch({ROOT_INSTRUCTIONS: original.replace("name.", "path.")}, self.root / "index")
+        directory, commit = self.apply(snapshot, patch_bytes, incremental=True)
+        rows = [dict(edit(ROOT_INSTRUCTIONS, "Clarify the existing rule.", line=3, end_line=end, side=side,
+                          sources=[{"urls": [REVIEW]}]), id=f"E{index}")
+                for index, (side, end) in enumerate((("RIGHT", 5), ("LEFT", 5), ("RIGHT", 10)), 1)]
+        gh = Mock()
+        evidence_comments(gh, REPO, 1, commit, snapshot.revision, directory, rows)
+        comments = [call.args[2] for call in gh.write.call_args_list]
+        self.assertEqual([(row.get("start_line"), row.get("start_side"), row["line"], row["side"])
+                          for row in comments], [(3, "RIGHT", 5, "RIGHT"), (3, "LEFT", 5, "LEFT"),
+                                                 (None, None, 4, "RIGHT")])

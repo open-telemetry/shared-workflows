@@ -131,42 +131,54 @@ def request_review(github, repo, number, commit):
     raise DataError("GitHub did not confirm the Copilot review request")
 
 
-def changed_lines(directory, revision, commit, path, *, side="RIGHT"):
-    patch = git("diff", "--unified=0", "--inter-hunk-context=0", "--no-renames", "--no-color", "--no-ext-diff",
+def diff_lines(directory, revision, commit, path, *, side):
+    patch = git("diff", "--unified=3", "--inter-hunk-context=0", "--no-renames", "--no-color", "--no-ext-diff",
                 "--no-textconv", revision, commit, "--", f":(literal){path}", git_dir=directory)
-    result = set()
-    for before, removed, after, added in re.findall(r"(?m)^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(?: |$)", patch):
-        start, count = (before, removed) if side == "LEFT" else (after, added)
-        first = int(start)
-        result.update(range(first, first + int(count or "1")))
-    return result
+    changed, hunks = set(), []
+    marker = "-" if side == "LEFT" else "+"
+    line = 0
+    for text in patch.split("\n"):
+        if match := re.match(r"@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(?: |$)", text):
+            before, removed, after, added = match.groups()
+            start, count = (before, removed) if side == "LEFT" else (after, added)
+            line = int(start)
+            hunks.append(range(line, line + int(count or "1")))
+        elif hunks and text.startswith((marker, " ")):
+            if text.startswith(marker):
+                changed.add(line)
+            line += 1
+    return changed, hunks
 
 
 def evidence_comments(github, repo, pull, commit, revision, directory, edits):
-    changed = {}
+    diffs = {}
     by_anchor = {}
     for row in edits:
-        path, anchor, side = row["file"], row["line"], row["side"]
+        path, start, end, side = row["file"], row["line"], row["end_line"], row["side"]
         if not row.get("sources") and not row.get("ci"):
             continue
-        if (path, side) not in changed:
-            changed[path, side] = changed_lines(directory, revision, commit, path, side=side)
-        lines = changed[path, side]
-        if anchor not in lines:
+        if (path, side) not in diffs:
+            diffs[path, side] = diff_lines(directory, revision, commit, path, side=side)
+        lines, hunks = diffs[path, side]
+        anchor = min((line for line in lines if start is not None and start <= line <= end), default=None)
+        if anchor is None:
             print(f"::warning::No changed-line evidence anchor for {row['id']}; use the evidence artifact")
             continue
-        by_anchor.setdefault((path, anchor, side), []).append(row)
+        if not any(start in hunk and end in hunk for hunk in hunks):
+            start = end = anchor
+        by_anchor.setdefault((path, start, end, side), []).append(row)
 
-    for (path, anchor, side), rows in by_anchor.items():
+    for (path, start, end, side), rows in by_anchor.items():
         urls = dict.fromkeys(source["urls"][0] for row in rows for source in row.get("sources", []))
         urls.update(dict.fromkeys(claim[key] for row in rows for claim in row.get("ci", [])
                                  for key in ("workflow", "check")))
         reasons = dict.fromkeys(" ".join(row["reason"].split()) for row in rows if row.get("reason"))
         body = "\n\n".join(["Evidence for this change:", *reasons, "\n".join(f"- {url}" for url in urls)])
+        comment = {"commit_id": commit, "path": path, "line": end, "side": side, "body": body}
+        if start != end:
+            comment.update(start_line=start, start_side=side)
         try:
-            github.write("POST", f"repos/{repo}/pulls/{pull}/comments", {
-                "commit_id": commit, "path": path, "line": anchor, "side": side, "body": body,
-            })
+            github.write("POST", f"repos/{repo}/pulls/{pull}/comments", comment)
         except GitHubError as error:
             ids = ", ".join(dict.fromkeys(row["id"] for row in rows))
             print(f"::warning::Evidence comment failed for {ids}; use the evidence artifact. {error}")
