@@ -11,9 +11,9 @@ from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 from archive import Archive
+from draft_checkout import DraftCheckout
 from generate_instructions import candidate
 from github_data import DataError, GitHubError, blob_url
-from instruction_workspace import InstructionWorkspace
 from model_trace import ModelTrace
 from publish_instructions import apply_draft, evidence_comments, incremental_title, publish
 from review_instructions import (
@@ -32,21 +32,30 @@ OPUS = "claude-opus-5.5"
 DOC = "Findings include only verified fixes."
 
 
+class ReadRequest(SimpleNamespace):
+    resolved_path = None
+
+
 class FakeSession:
     def __init__(self, config, steps):
         self.session_id = config["session_id"]
-        self.tools = {tool.name: tool for tool in config["tools"]}
         self.config = config
+        self.checkout = Path(config["working_directory"])
+        self.evidence = self.checkout.parent / "evidence"
+        self.rpc = SimpleNamespace(permissions=SimpleNamespace(configure=self.configure))
         self.steps = iter(steps)
         self.turns = []
         self.aborted = False
         self.closed = False
 
-    async def call(self, name, **arguments):
-        result = await self.tools[name].handler(SimpleNamespace(arguments=arguments))
-        if result.result_type != "success":
-            raise DataError(result.text_result_for_llm)
-        return json.loads(result.text_result_for_llm)
+    async def configure(self, settings):
+        self.paths = settings.paths
+
+    def read_evidence(self, name):
+        return json.loads((self.evidence / name).read_text(encoding="utf-8"))
+
+    def write(self, path, text):
+        (self.checkout / path).write_text(text, encoding="utf-8", newline="")
 
     def on(self, handler):
         self.handler = handler
@@ -79,9 +88,13 @@ def sdk_drafts(sol, opus):
         assert all(session.closed for session in sessions.values())
 
     client = SimpleNamespace(create_session=create_session, stop=stop)
-    fake_sdk = {"copilot": SimpleNamespace(Tool=SimpleNamespace, ToolResult=lambda **values: SimpleNamespace(
-        **{"result_type": "success", **values}
-    )), "copilot.generated.rpc": SimpleNamespace(PermissionDecisionReject=object)}
+    fake_sdk = {
+        "copilot.generated.rpc": SimpleNamespace(
+            PermissionDecisionApproveOnce=lambda: "approve-once", PermissionDecisionReject=lambda: "reject",
+            PermissionPathsConfig=SimpleNamespace, PermissionsConfigureParams=SimpleNamespace,
+        ),
+        "copilot.generated.session_events": SimpleNamespace(PermissionRequestRead=ReadRequest),
+    }
     with (patch("generate_instructions.create_sdk_client", return_value=(client, Mock(), (TimeoutError,))),
           patch.dict("sys.modules", fake_sdk),
           patch.object(ModelTrace, "turn_context", return_value=nullcontext())):
@@ -125,14 +138,7 @@ def edit(path, reason, *, line, side="RIGHT", **evidence):
     return {"file": path, "line": line, "end_line": line, "reason": reason, "side": side, **evidence}
 
 
-async def inspect_peer(session):
-    diff = await session.call("draft_diff", view="peer")
-    notes = await session.call("peer_decisions")
-    return diff["text"], notes["items"]
-
-
-async def accept(session, _prompt):
-    await inspect_peer(session)
+async def accept(_session, _prompt):
     return {"action": "accept", "reason": "The peer verified the scope and evidence."}
 
 
@@ -176,29 +182,38 @@ class AgenticInstructionTests(unittest.TestCase):
             return apply_draft(REPO, "main", patch_bytes, revision or snapshot.revision,
                                self.root / "publish", incremental=incremental)
 
+    def checkout(self, snapshot, *, incremental):
+        base = self.root / "original"
+        snapshot.checkout(base, self.root / "original.index")
+        return DraftCheckout(snapshot, base, self.root / "author", REPO, {}, incremental=incremental)
+
     def test_independent_drafts_exchange_patch_and_skipped_findings_then_publish_docs_only(self):
-        snapshot = pinned_repo(self.root, {"README.md": "# Report\n\nFindings include closed reviews.\n",
+        baseline = "# Report\n\nFindings include closed reviews.\n"
+        sol_doc = "Findings include confirmed resolutions."
+        snapshot = pinned_repo(self.root, {"README.md": baseline,
                                            WORKFLOW: "on: pull_request\n", TEST: "assert runner('bad') == 'bad'\n"})
         sol_started, opus_started = asyncio.Event(), asyncio.Event()
 
         async def sol(session, prompt):
             self.assertIn(snapshot.revision, prompt)
+            self.assertFalse((session.checkout / ".git").exists())
+            session.write("README.md", "# Report\n\n" + sol_doc + "\n")
             sol_started.set()
             await asyncio.wait_for(opus_started.wait(), 2)
-            self.assertEqual(len((await session.call("review_findings"))["items"]), 2)
-            self.assertEqual((await session.call("draft_diff"))["text"], "")
-            return proposal(skipped=[skip("F1", "I did not find a home."), skip("F2", "Already enforced.")])
+            self.assertEqual([row["id"] for row in session.read_evidence("findings.json")], ["F1", "F2"])
+            self.assertEqual((session.checkout / "README.md").read_text(encoding="utf-8"), "# Report\n\n" + sol_doc + "\n")
+            return proposal(edit("README.md", "Describe the resolved findings.", line=3, kind="docs",
+                                 findings=["F1"], audit_example=None, context=[]),
+                            skipped=[skip("F2", "Already enforced.")])
 
         async def opus(session, prompt):
             self.assertIn(snapshot.revision, prompt)
             opus_started.set()
             await asyncio.wait_for(sol_started.wait(), 2)
-            self.assertEqual(len((await session.call("review_findings"))["items"]), 2)
-            self.assertEqual((await session.call("draft_diff"))["text"], "")
-            self.assertEqual((await session.call("search_files", text="runner"))["items"], [TEST])
-            self.assertIn("assert runner", (await session.call("read_file", path=TEST))["text"])
-            self.assertIn("pull_request", (await session.call("read_file", path=WORKFLOW))["text"])
-            await session.call("write_file", path="README.md", start_line=3, end_line=4, text=DOC + "\n")
+            self.assertEqual([row["id"] for row in session.read_evidence("findings.json")], ["F1", "F2"])
+            self.assertEqual((session.checkout / "README.md").read_text(encoding="utf-8"), baseline)
+            self.assertIn("assert runner", (session.checkout / TEST).read_text(encoding="utf-8"))
+            session.write("README.md", "# Report\n\n" + DOC + "\n")
             return proposal(edit("README.md", "Clarify what the report counts.", line=3, kind="docs",
                                  findings=["F1"], audit_example=None, context=[]), skipped=[
                 skip("F2", "PR checks reject the incorrect result.", ci=[{
@@ -208,19 +223,32 @@ class AgenticInstructionTests(unittest.TestCase):
             ])
 
         async def sol_peer(session, _prompt):
-            patch_text, notes = await inspect_peer(session)
-            self.assertIn("+" + DOC, patch_text)
-            self.assertEqual(notes[-1]["skipped"]["finding"], "F2")
-            self.assertEqual((await session.call("draft_diff", view="previous"))["text"], "")
+            self.assertEqual((session.checkout / "README.md").read_text(encoding="utf-8"), "# Report\n\n" + DOC + "\n")
+            self.assertIn("+" + DOC, (session.evidence / "peer.patch").read_text(encoding="utf-8"))
+            self.assertEqual(session.read_evidence("peer.json")["skipped"][0]["finding"], "F2")
+            self.assertIn("+" + sol_doc, (session.evidence / "previous.patch").read_text(encoding="utf-8"))
             return {"action": "accept", "reason": "The current Findings paragraph is the right home."}
 
-        with sdk_drafts([sol, sol_peer], [opus]) as sessions:
+        with (patch.dict(os.environ, {"COPILOT_GITHUB_TOKEN": "synthetic-test-canary"}),
+              sdk_drafts([sol, sol_peer], [opus]) as sessions):
             self.assertEqual(self.draft(snapshot, [finding(1), finding(2)]), 0)
             self.assertEqual([len(sessions[model].turns) for model in (SOL, OPUS)], [2, 1])
             for session in sessions.values():
-                self.assertEqual(set(session.config["available_tools"]), session.tools.keys())
+                self.assertNotIn("tools", session.config)
+                self.assertNotIn("bash", session.config["available_tools"])
                 self.assertFalse(session.config["enable_config_discovery"])
+                self.assertFalse(session.paths.include_temp_directory)
+                self.assertEqual(Path(session.paths.workspace_path), session.checkout)
                 self.assertTrue(session.closed)
+            session = sessions[SOL]
+            permission = session.config["on_permission_request"]
+            self.assertEqual(permission(ReadRequest(path="../evidence/peer.patch"), {}), "approve-once")
+            self.assertEqual(permission(ReadRequest(path="../../original/README.md"), {}), "approve-once")
+            self.assertEqual(permission(ReadRequest(path=str(sessions[OPUS].checkout / "README.md")), {}), "reject")
+            self.assertEqual(permission(SimpleNamespace(file_name=str(session.evidence / "peer.patch")), {}), "reject")
+            check_result = session.config["hooks"]["on_post_tool_use"]
+            self.assertEqual(asyncio.run(check_result({"toolResult": {"textResultForLlm": "synthetic-test-canary"}},
+                                                      {}))["modifiedResult"]["resultType"], "failure")
         patch_bytes, data = self.artifact()
         self.assertEqual(data["resolution"], "agreement")
         self.assertEqual(data["skipped"][0]["ci"][0]["check"], f"{blob_url(REPO, snapshot.revision, TEST)}#L1")
@@ -237,21 +265,16 @@ class AgenticInstructionTests(unittest.TestCase):
 
         def propose(text):
             async def step(session, _prompt):
-                if len(session.turns) == 1:
-                    await session.call("review_findings")
-                else:
-                    await inspect_peer(session)
-                await session.call("write_file", path="README.md", text=text + "\n")
+                session.write("README.md", text + "\n")
                 return proposal(edit("README.md", text, line=1, kind="docs", findings=["F1"],
                                      audit_example=None, context=[]), skipped=[])
             return step
 
         async def discard(session, prompt):
-            self.assertIn('action "select"', prompt)
-            await inspect_peer(session)
-            await session.call("reset_draft", to="initial")
+            self.assertIn('action "discard"', prompt)
+            self.assertEqual((session.checkout / "README.md").read_text(encoding="utf-8"), "Sol text.\n")
             return proposal(skipped=[skip("F1", "The README already explains this.")],
-                            reason="Neither candidate adds useful guidance.", action="select")
+                            reason="Neither candidate adds useful guidance.", action="discard")
 
         with sdk_drafts([propose("Sol text.")] * 3, [propose("Opus text.")] * 2 + [discard]) as sessions:
             self.assertEqual(self.draft(snapshot, [finding(1)]), 0)
@@ -260,6 +283,7 @@ class AgenticInstructionTests(unittest.TestCase):
         self.assertEqual(patch_bytes, b"")
         self.assertTrue(data["generation_complete"])
         self.assertEqual((data["resolution"], data["reason"]), ("opus", "Neither candidate adds useful guidance."))
+        self.assertEqual(data["turns"][-1]["action"], "select")
         with patch("publish_instructions.GitHub") as gh:
             gh.return_value.public.return_value = {"archived": False, "disabled": False, "default_branch": "main"}
             publish("example", self.output, dry_run=False, incremental=True)
@@ -272,13 +296,11 @@ class AgenticInstructionTests(unittest.TestCase):
             client.assert_not_called()
         self.assertEqual(self.artifact()[0], b"")
 
-        async def first(session, _prompt):
-            await session.call("review_findings")
+        async def first(_session, _prompt):
             return proposal(skipped=[skip("F1", "Already documented.")])
 
         async def contradict(session, _prompt):
-            await inspect_peer(session)
-            await session.call("write_file", path="README.md", text="Changed prose.\n")
+            session.write("README.md", "Changed prose.\n")
             return {"action": "accept", "reason": "Looks good."}
 
         with sdk_drafts([first, contradict], [first]):
@@ -290,8 +312,7 @@ class AgenticInstructionTests(unittest.TestCase):
     def test_failed_required_model_does_not_become_a_completed_noop(self):
         snapshot = pinned_repo(self.root, {"README.md": "Existing prose.\n"})
 
-        async def first(session, _prompt):
-            await session.call("review_findings")
+        async def first(_session, _prompt):
             return proposal(skipped=[skip("F1", "Already documented.")])
 
         async def timeout(_session, _prompt):
@@ -310,13 +331,12 @@ class AgenticInstructionTests(unittest.TestCase):
                                            TEST: "assert response['id'] == 'stable'\n"})
 
         async def rewrite(session, _prompt):
-            self.assertNotIn("review_findings", session.tools)
-            files = (await session.call("list_files", instructions_only=True))["items"]
+            self.assertFalse((session.evidence / "findings.json").exists())
+            files = [entry.relative_to(session.checkout).as_posix()
+                     for entry in (session.checkout / ".github").rglob("*.md")]
             self.assertCountEqual(files, [ROOT_INSTRUCTIONS, scoped, AUTHORING_INSTRUCTIONS])
-            self.assertEqual((await session.call("read_file", path=ROOT_INSTRUCTIONS))["text"], existing)
-            for file in (WORKFLOW, TEST):
-                await session.call("read_file", path=file)
-            await session.call("write_file", path=ROOT_INSTRUCTIONS, text="- Log version changes.\n")
+            self.assertEqual((session.checkout / ROOT_INSTRUCTIONS).read_text(encoding="utf-8"), existing)
+            session.write(ROOT_INSTRUCTIONS, "- Log version changes.\n")
             return proposal(edit(ROOT_INSTRUCTIONS, "PR checks require a stable ID; logging remains unchecked.",
                                  line=1, side="LEFT", ci=[{
                                      "requirement": "The response ID is stable.",
@@ -339,34 +359,51 @@ class AgenticInstructionTests(unittest.TestCase):
         self.assertEqual((published["side"], published["line"]), ("LEFT", 1))
         self.assertIn(f"{blob_url(REPO, snapshot.revision, TEST)}#L1", published["body"])
 
-    def test_unread_ci_evidence_and_non_instruction_generate_paths_are_rejected(self):
+    def test_invalid_citations_and_non_instruction_generate_paths_are_rejected(self):
         snapshot = pinned_repo(self.root, {ROOT_INSTRUCTIONS: "Keep a stable response ID.\n",
                                            "AGENTS.md": "Do not change this.\n", WORKFLOW: "on: pull_request\n",
                                            TEST: "assert response['id'] == 'stable'\n"})
-        workspace = InstructionWorkspace(snapshot, self.root / "index", REPO, {}, incremental=False)
-        for path in ("AGENTS.md", "../escape.md", AUTHORING_INSTRUCTIONS):
-            with self.subTest(path=path), self.assertRaisesRegex(DataError, "cannot change that path"):
-                workspace.write_file(path, "Do not accept.")
-        workspace.write_file(ROOT_INSTRUCTIONS, "")
-        workspace.read_file(WORKFLOW)
+        workspace = self.checkout(snapshot, incremental=False)
+        for path, message in [("AGENTS.md", "cannot change that path"),
+                              (AUTHORING_INSTRUCTIONS, "guide cannot be changed")]:
+            target = workspace.path / path
+            original = target.read_bytes()
+            target.write_bytes(b"Do not accept.")
+            with self.subTest(path=path), self.assertRaisesRegex(DataError, message):
+                workspace.capture()
+            target.write_bytes(original)
+        (workspace.path / ROOT_INSTRUCTIONS).write_bytes(b"")
+        changes = workspace.capture()
+        self.assertIsNone(changes[ROOT_INSTRUCTIONS])
         with self.assertRaisesRegex(DataError, "Invalid changed-line range"):
             candidate(workspace, proposal(edit(ROOT_INSTRUCTIONS, "Range exceeds the original file.",
-                                               line=1, end_line=2, side="LEFT", ci=[])))
-        with self.assertRaisesRegex(DataError, "line read from the pinned checkout"):
+                                               line=1, end_line=2, side="LEFT", ci=[])), changes)
+        with self.assertRaisesRegex(DataError, "valid line from the pinned checkout"):
             candidate(workspace, proposal(edit(ROOT_INSTRUCTIONS, "Already enforced.", line=1, side="LEFT", ci=[{
                 "requirement": "The response ID is stable.",
-                "workflow": {"path": WORKFLOW, "line": 1}, "check": {"path": TEST, "line": 1},
-            }])))
+                "workflow": {"path": WORKFLOW, "line": 1}, "check": {"path": TEST, "line": 2},
+            }])), changes)
 
-    def test_repository_tools_use_git_line_numbers(self):
+    def test_checkout_preserves_blob_bytes_and_git_line_numbers_for_large_text(self):
         first_line = 'name = "first\u2028second"\n'
-        snapshot = pinned_repo(self.root, {TEST: first_line + "assert name"})
-        workspace = InstructionWorkspace(snapshot, self.root / "index", REPO, {}, incremental=True)
-        self.assertEqual(workspace.read_file(TEST, start_line=2)["text"], "assert name")
-        self.assertEqual(workspace.reference({"path": TEST, "line": 2}),
-                         f"{blob_url(REPO, snapshot.revision, TEST)}#L2")
-        workspace.write_file(TEST, "# Use the configured name.\n", start_line=2, end_line=2)
-        self.assertEqual(workspace.read_file(TEST)["text"], first_line + "# Use the configured name.\nassert name")
+        text = first_line + "# " + "a" * 110_000 + "\nassert name"
+        snapshot = pinned_repo(self.root, {TEST: text, ".gitattributes": "*.py text eol=crlf\n"})
+        workspace = self.checkout(snapshot, incremental=True)
+        self.assertEqual((workspace.path / TEST).read_bytes(), text.encode("utf-8"))
+        self.assertEqual(workspace.reference({"path": TEST, "line": 3}),
+                         f"{blob_url(REPO, snapshot.revision, TEST)}#L3")
+        self.assertEqual(workspace.capture(), {})
+
+    def test_checkout_omits_symlinks_and_rejects_binary_changes(self):
+        snapshot = pinned_repo(self.root, {"file.bin": "binary\0data"})
+        link = snapshot.git("hash-object", "-w", "--stdin", binary=True, input=b"../outside.txt").decode().strip()
+        git_at(snapshot.path.parent, "update-index", "--add", "--cacheinfo", f"120000,{link},symbolic-link")
+        git_at(snapshot.path.parent, "commit", "--quiet", "-m", "Add a symbolic link")
+        workspace = self.checkout(Snapshot(snapshot.path), incremental=True)
+        self.assertNotIn("symbolic-link", {entry.name for entry in workspace.path.iterdir()})
+        (workspace.path / "file.bin").unlink()
+        with self.assertRaisesRegex(DataError, "Expected public UTF-8 draft text"):
+            workspace.capture()
 
     def test_update_publisher_leaves_content_review_to_maintainers_but_pins_revision_and_modes(self):
         snapshot = pinned_repo(self.root, {"runner.go": "package runner\n\nvar value = 1\n"})

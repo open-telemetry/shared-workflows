@@ -48,11 +48,11 @@ class Snapshot:
     def __init__(self, path):
         self.path = path
         self.revision = self.git("rev-parse", "HEAD").strip()
-        self.entries = {}
-        for row in self.git("ls-tree", "-rlz", self.revision).split("\0")[:-1]:
+        self.modes = {}
+        for row in self.git("ls-tree", "-rz", self.revision, binary=True).decode("utf-8").split("\0")[:-1]:
             metadata, _, name = row.partition("\t")
-            mode, kind, oid, size = metadata.split()
-            self.entries[name] = (mode, oid, int(size) if kind == "blob" else None)
+            self.modes[name] = metadata.split()[0]
+        self.files = {name for name, mode in self.modes.items() if mode.startswith("100") and is_repository_path(name)}
 
     def git(self, *args, **kwargs):
         return git(*args, git_dir=self.path, **kwargs)
@@ -64,44 +64,15 @@ class Snapshot:
             f"https://github.com/{repo}.git", str(path))
         return cls(path)
 
-    def read(self, paths):
-        records = [(path, oid) for path in dict.fromkeys(paths) if path in self.entries
-                   for mode, oid, size in [self.entries[path]]
-                   if mode.startswith("100") and size <= 100_000]
-        if not records:
-            return {}
-        request = "".join(f"{oid}\n" for _, oid in records).encode("ascii")
-        blobs = self.git("cat-file", "--batch", binary=True, input=request)
-        result, offset = {}, 0
-        for path, oid in records:
-            size = self.entries[path][2]
-            head = f"{oid} blob {size}\n".encode("ascii")
-            end = offset + len(head) + size
-            if not blobs.startswith(head, offset) or blobs[end:end + 1] != b"\n":
-                raise DataError("Unexpected Git blob in the pinned repository")
-            try:
-                text = blobs[offset + len(head):end].decode("utf-8")
-            except UnicodeDecodeError:
-                logging.warning("Skipping a non-UTF-8 blob in the pinned repository")
-            else:
-                if "\0" not in text:
-                    result[path] = text
-                else:
-                    logging.warning("Skipping a binary blob in the pinned repository")
-            offset = end + 1
-        return result
-
-    def containing(self, literal):
-        result = run_command([
-            "git", "--no-pager", "--git-dir", str(self.path), "grep", "-ilzF", "-I", "-e",
-            literal, self.revision, "--",
-        ])
-        if result.returncode == 1:
-            return []
-        if result.returncode:
-            raise DataError("Git could not search the pinned repository")
-        prefix = self.revision + ":"
-        return [path.removeprefix(prefix) for path in result.stdout.split("\0") if path]
+    def checkout(self, directory, index):
+        directory.mkdir()
+        attributes = self.path / "info" / "attributes"
+        attributes.parent.mkdir(exist_ok=True)
+        # Materialize the pinned blob bytes without repository checkout filters or line conversions.
+        attributes.write_bytes(b"* -text -crlf -eol -ident -filter -working-tree-encoding\n")
+        self.git("read-tree", self.revision, index=index)
+        self.git("--work-tree", str(directory), "checkout-index", "-z", "--stdin", index=index, binary=True,
+                 input="".join(f"{name}\0" for name in sorted(self.files)).encode("utf-8"))
 
     def patch(self, changes, index):
         if not changes:
@@ -111,15 +82,14 @@ class Snapshot:
         for path, text in sorted(changes.items()):
             if not is_repository_path(path):
                 raise DataError("Invalid draft path")
-            entry = self.entries.get(path)
-            if entry is not None and not entry[0].startswith("100"):
+            mode = self.modes.get(path, "100644")
+            if not mode.startswith("100"):
                 raise DataError("Draft changes must target regular files")
             if text is None:
                 updates.append(f"0 {'0' * len(self.revision)}\t{path}\0")
                 continue
             oid = self.git("hash-object", "-w", "--stdin", binary=True,
                            input=text.encode("utf-8")).decode("ascii").strip()
-            mode = entry[0] if entry is not None else "100644"
             updates.append(f"{mode} {oid}\t{path}\0")
         self.git("update-index", "-z", "--index-info", index=index, binary=True,
                  input="".join(updates).encode("utf-8"))

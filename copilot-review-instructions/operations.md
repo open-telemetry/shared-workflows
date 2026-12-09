@@ -18,7 +18,7 @@ Check staged coverage before deploying evidence changes. Deploy the collector an
 
 Before merging a generated PR, check the changed rules against their citations. Use the evidence JSON artifact if citations did not appear in inline comments. For an incremental update, also verify that unrelated rules and scopes remain intact.
 
-Sol and Opus inspect the same pinned revision in separate drafts. They review each other's patches and reasons for skipped findings. If neither accepts a peer patch unchanged after three rounds, Opus must explicitly select the final draft. A failed or budget-exhausted draft cannot publish. The Actions summary reports model usage, and the run's trace artifact can help diagnose failed drafting.
+Sol and Opus start in separate checkouts of the same pinned revision. They use Copilot's built-in file tools, without shell, network, or Git tools. The workflow builds the patches and passes each peer patch and its evidence as read-only files. If neither accepts a peer patch unchanged after three rounds, Opus must explicitly select or discard the final draft. A failed draft cannot publish. The Actions summary reports model usage, and the run's trace artifact can help diagnose failed drafting.
 
 The agents inspect actual test assertions and PR check applicability as needed. Uninspected coverage remains unknown. Maintainers review docs and comment changes in Update, including any unintended executable changes. The publisher rejects stale revisions and checks for public data, but does not classify the patch as prose or comments. If the base advanced, dispatch again to draft against the current revision.
 
