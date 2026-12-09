@@ -22,9 +22,9 @@ jobs:
   refill-targets:
     if: >-
       github.repository == 'open-telemetry/shared-workflows' &&
-      github.ref == 'refs/heads/trask-conformance-audit-pilot' &&
+      github.ref == 'refs/heads/trask-genai-audit-pilot' &&
       github.run_attempt == 1 && github.event_name == 'workflow_dispatch' &&
-      inputs.repository == 'semantic-conventions-conformance' && inputs.continuation == ''
+      inputs.repository == 'semantic-conventions-genai' && inputs.continuation == ''
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -67,9 +67,9 @@ jobs:
   prepare:
     if: >-
       github.repository == 'open-telemetry/shared-workflows' &&
-      github.ref == 'refs/heads/trask-conformance-audit-pilot' &&
+      github.ref == 'refs/heads/trask-genai-audit-pilot' &&
       github.run_attempt == 1 && github.event_name == 'workflow_dispatch' &&
-      inputs.repository == 'semantic-conventions-conformance' && inputs.continuation != ''
+      inputs.repository == 'semantic-conventions-genai' && inputs.continuation != ''
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # Match the group held by the previous workflow for its entire run.
@@ -291,7 +291,7 @@ jobs:
     needs: complete
     if: ${{ !cancelled() && needs.complete.result == 'success' && needs.complete.outputs.work == 'true' }}
     runs-on: ubuntu-latest
-    environment: conformance-audit-pilot
+    environment: genai-audit-pilot
     timeout-minutes: 10
     concurrency:
       group: instruction-audit-${{ inputs.repository }}
