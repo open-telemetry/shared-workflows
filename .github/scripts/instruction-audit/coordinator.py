@@ -296,7 +296,7 @@ def dispatch(repo, tickets):
     for ticket in tickets:
         try:
             response = audit.api(hosted.CENTRAL, "/actions/workflows/instruction-audit.yml/dispatches",
-                                 method="POST", body={"ref": "main", "return_run_details": True,
+                                 method="POST", body={"ref": "trask-conformance-audit-pilot", "return_run_details": True,
                                                       "inputs": {"repository": repo.split("/")[1],
                                                                  "continuation": ticket}})
             if response is not None:

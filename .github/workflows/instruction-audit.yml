@@ -1,8 +1,6 @@
 name: Central instruction audit
 
 on:
-  schedule:
-    - cron: '17 * * * *'
   workflow_dispatch:
     inputs:
       repository:
@@ -23,9 +21,10 @@ env:
 jobs:
   refill-targets:
     if: >-
-      github.repository == 'open-telemetry/shared-workflows' && github.ref == 'refs/heads/main' &&
-      github.run_attempt == 1 &&
-      (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.continuation == ''))
+      github.repository == 'open-telemetry/shared-workflows' &&
+      github.ref == 'refs/heads/trask-conformance-audit-pilot' &&
+      github.run_attempt == 1 && github.event_name == 'workflow_dispatch' &&
+      inputs.repository == 'semantic-conventions-conformance' && inputs.continuation == ''
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -67,8 +66,10 @@ jobs:
 
   prepare:
     if: >-
-      github.event_name == 'workflow_dispatch' && inputs.continuation != '' &&
-      github.repository == 'open-telemetry/shared-workflows' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+      github.repository == 'open-telemetry/shared-workflows' &&
+      github.ref == 'refs/heads/trask-conformance-audit-pilot' &&
+      github.run_attempt == 1 && github.event_name == 'workflow_dispatch' &&
+      inputs.repository == 'semantic-conventions-conformance' && inputs.continuation != ''
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # Match the group held by the previous workflow for its entire run.
@@ -242,6 +243,8 @@ jobs:
       actions: read
       contents: read
       copilot-requests: write
+      id-token: write
+      pull-requests: read
     uses: $/.github/workflows/instruction-audit-reviewer.lock.yml
     with:
       repository: ${{ needs.prepare.outputs.repository }}
@@ -288,7 +291,7 @@ jobs:
     needs: complete
     if: ${{ !cancelled() && needs.complete.result == 'success' && needs.complete.outputs.work == 'true' }}
     runs-on: ubuntu-latest
-    environment: protected
+    environment: conformance-audit-pilot
     timeout-minutes: 10
     concurrency:
       group: instruction-audit-${{ inputs.repository }}
