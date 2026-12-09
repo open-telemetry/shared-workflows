@@ -64,12 +64,7 @@ Each centrally-executed workflow has its **own `repositories.json`**, so opting 
 
 ### The workflow's README
 
-The README at the root of the workflow's folder is the contract between the workflow and the repositories that use it. It must describe:
-
-- **What** the workflow does, in plain language.
-- **How a repository uses it.** Document the model that fits the workflow:
-  - **Opt-in via `repositories.json`** — list the required and optional fields a repository entry must include, and show an example entry.
-  - **Consume via `uses:`** — show the snippet a calling repo adds to its own workflow file, including any inputs or secrets it must pass.
+Write the workflow README for the people who use the workflow, and link to separate docs for maintainer detail. See [`.github/instructions/readme.instructions.md`](.github/instructions/readme.instructions.md) for what a README must cover.
 
 ### Code ownership
 

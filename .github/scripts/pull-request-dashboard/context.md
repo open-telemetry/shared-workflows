@@ -70,7 +70,7 @@ delivery receipts retain their existing Git compare-and-swap transactions.
 `PR_DASHBOARD_EXECUTION_MODE` must explicitly select `paused` or `owned`.
 The Netlify bridge rejects missing or invalid values. Its deployment override
 can keep the bridge paused independently of GitHub's repository setting.
-`WEBHOOK_SETUP.md` describes deployment and the pause procedure for incompatible
+[Webhook setup](./webhook-setup.md) describes deployment and the pause procedure for incompatible
 ownership changes or manual maintenance. Removing retired legacy execution
 does not require pausing compatible owned workers.
 
