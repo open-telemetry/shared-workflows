@@ -14,6 +14,7 @@ Each workflow's README has its setup steps. See [`CONTRIBUTING.md`](./CONTRIBUTI
 | ---- | ----------- | ---------- |
 | [Changelog](./chloggen/) | Requires a validated `.chloggen` entry instead of direct changelog edits. | Reusable workflow |
 | [Copilot review instructions](./copilot-review-instructions/) | Generates or updates Copilot review instructions from pull request review history. | Opt-in |
+| [Failed CI reruns](./ci-rerun/) | Retries failed workflow jobs and reports jobs that pass on retry. | Reusable workflow |
 | [First-time contributor](./first-time-pr/) | Posts a welcome comment on a first-time contributor's pull request and can add a label. | Reusable workflow |
 | [FOSSA](./fossa/) | Runs [FOSSA](https://fossa.com/) license and dependency scanning. | Reusable workflow |
 | [GitHub Actions queue data](./github-actions-queue/) | Collects per-job queue times for the [queue-time dashboard](https://open-telemetry.github.io/shared-workflows/github-actions-queue/). | Automatic |
