@@ -1,0 +1,62 @@
+# Maintaining the pull request dashboard
+
+- Use [webhook setup](./webhook-setup.md) for the Netlify bridge, GitHub Apps, queue internals, and queue progress lookups.
+- See the [processor context](../.github/scripts/pull-request-dashboard/context.md) for state files, live and maintenance lanes, delivery ownership, and module boundaries.
+- See the [design rationale](../.github/scripts/pull-request-dashboard/rationale.md) for routing and delivery tradeoffs.
+
+## Staged rollout
+
+### Promoting a change
+
+Confirm that the [canary drains](../.github/workflows/pull-request-dashboard-drain.yml) ran the intended commit and published the expected updates. Cut a release with the [Release workflow](https://github.com/open-telemetry/shared-workflows/actions/workflows/release.yml), then run [Promote pull request dashboard](https://github.com/open-telemetry/shared-workflows/actions/workflows/promote-pull-request-dashboard.yml) from `main` with the release tag. Verify the promotion PR pins the expected commit in [`stable-release.json`](../.github/scripts/pull-request-dashboard/stable-release.json) before merging it. Promotion does not redeploy the webhook bridge.
+
+### Rolling back
+
+Revert the promotion PR only if the previous stable processor can read the current accepted state and delivery receipts. Otherwise, roll forward. Do not discard receipts or restore old Git history to make older code publish. Reverting the promotion does not change canary code.
+
+### Changing the workflow
+
+Canary and stable processors both read the live `repositories.json`. Keep the processor CLI compatible with the pinned stable release. Promote code that handles a configuration rename or removal before changing the file.
+
+Keep existing `large_repo` entries, `--large-repo` forwarding, and support for that flag until automatic sizing is promoted to stable.
+
+## Pausing execution
+
+Pausing requires operator approval. Pause before incompatible changes to execution lanes, delivery ownership, or acknowledgment fencing. Also pause for standalone commands that write dashboard state, GitHub, or Slack. Dry-run reminder sweeps don't need a pause.
+
+1. Run the [webhook deploy workflow](../.github/workflows/pull-request-dashboard-deploy-webhook.yml) from `main` with `execution_mode=paused`. Confirm the bridge deployed successfully in paused mode before changing GitHub's mode.
+2. Set the `PR_DASHBOARD_EXECUTION_MODE` repository variable to `paused`. This pauses execution, not enqueueing.
+3. Wait for all existing drains in both lanes to finish, including runs waiting for a runner. Check the drain jobs, not just the enqueue runs. Cancelling a run requires separate approval. Do not run workers with incompatible ownership rules together or rerun old workflow attempts.
+4. Make the change or run the maintenance command while paused. Verify any automatic bridge deployment also used `paused`. For a separate deployment, pass `execution_mode=paused` explicitly. Leave queued work and its receipts intact.
+5. Set GitHub's repository variable back to `owned` before deploying the bridge with `execution_mode=owned`.
+6. In both release channels, verify that live and maintenance drains use the intended code refs. Check full dashboard publication, queue acknowledgments, delivery receipts, and queue age before declaring the system recovered.
+
+## Incomplete delivery
+
+Check [queue progress](./webhook-setup.md#5-workflow-dispatch-contract), live GitHub or Slack state, and delivery receipts before replaying a failed write. A write can succeed before the worker records its receipt.
+
+## Data branch snapshots
+
+Use parentless snapshots for `otelbot/github-actions-queue-data`, `otelbot/pull-request-dashboard-state/*`, and `otelbot/pull-request-dashboard-delivery/*`. Do not append ordinary commits. Follow [Pausing execution](#pausing-execution) before repairing a dashboard state or delivery branch.
+
+Recover the latest accepted complete tree, including checkpoints or delivery receipts. An old backup can discard progress or cause duplicate notifications. Use a `Data-snapshot-generation` higher than the current head's and an exact Git lease against that head. If the lease rejects the push, reassess the repair against the new head before retrying.
+
+Keep historical backups outside this repository so backup refs don't retain the discarded history.
+
+## Copilot review delivery
+
+Check the PR and `copilot-review-dispatch-state.json` on the delivery branch before treating a request without a confirmed response as unsent. Do not clear reservations to force a retry. Preserve older attempt and receipt files while pinned processors still use them.
+
+If you configure `COPILOT_REVIEW_FALLBACK_TOKEN`, use a token authorized to request reviews. GitHub's quota notices don't identify the requester that paid for a review. Don't assume a notice after a fallback request means that requester is exhausted. Changing credentials does not cancel a request already in flight.
+
+## Running classifier evaluation locally
+
+Run the [reviewer-feedback scorer](../.github/scripts/pull-request-dashboard/eval/score_reviewer_feedback.py) with a token that has Copilot access, not the dashboard App's installation token. For `--routing-overrides` examples, follow the feedback link and status timestamp to assess the cited item itself. A handoff after a reply or actual work doesn't show that the original item was non-actionable. The scorer does not replay the full discussion or routing decision.
+
+## Telemetry
+
+Keep `OTEL_GITHUB_STEP_NAME` equal to the step's `name:` and verify the Collector's [GitHub receiver](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/githubreceiver) has `receiver.githubreceiver.UseCheckRunID` enabled so the spans link.
+
+For optional telemetry export, make two GitHub Actions secrets available to the dashboard jobs: `GHA_OTLP_ENDPOINT` for the collector's base URL without `/v1/traces` or `/v1/logs`, and `GHA_OTLP_TOKEN` for the bearer token.
+
+Install telemetry dependencies with the GitHub OIDC token variables removed. Keep the OTLP authorization header out of the environment used to prepare processor code and out of the Copilot CLI subprocess.

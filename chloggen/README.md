@@ -63,12 +63,3 @@ jobs:
       skip-labels: 'dependencies,Skip Changelog,internal'
       skip-actors: 'dependabot[bot],renovate[bot],otelbot[bot]'
 ```
-
-## Skipping the check
-
-A pull request skips every check in this workflow (other than the job itself running) when either of these is true:
-
-- It has one of the labels in the `skip-labels` input (`dependencies` or `Skip Changelog` by default).
-- Its title contains the `skip-title-marker` input's value (`[chore]` by default).
-
-The job itself is always skipped when the triggering actor is in the `skip-actors` input (`dependabot[bot]` or `renovate[bot]` by default).
