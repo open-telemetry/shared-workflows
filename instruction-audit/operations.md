@@ -4,7 +4,7 @@ See the [README](./README.md) to enroll a repository or run an audit.
 
 ## Recovery
 
-Before starting a new pass, check the run summary for the retry decision. Do not rerun an old workflow job. A code change or scope-only instruction change does not reopen an already checked rule.
+In publish mode, a rule that fails twice is set aside for the rest of the pass. Check the run summary to see whether a failed rule will be retried. Do not rerun an old workflow job. A code change or scope-only instruction change does not reopen an already checked rule.
 
 To recheck all rules, stop new central dispatches and wait for runs that can write the cursor to finish. Replace `cursor.json` on `otelbot/instruction-audit-state-<repository>` in **shared-workflows** with `{}`, then resume with the hourly scan or a manual dispatch. Before rolling back, use the empty cursor format expected by the revision you are restoring.
 

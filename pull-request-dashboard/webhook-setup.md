@@ -160,8 +160,9 @@ Permission rationale:
 
 The target repository app does not create inline review comments, submit reviews,
 or resolve review threads. It uses the issue-comments API to manage the live PR
-status comment. The app uses `Pull requests: read and write` for PR comments
-and `Issues: read and write` for the separate dashboard issue.
+status comment. Because that comment is on a pull request, GitHub requires
+`Pull requests: read and write` to write it, even through the issue-comments API.
+`Issues: read and write` covers only the separate dashboard issue.
 
 The separate [dashboard review workflow](./using-the-dashboard.md#one-time-dashboard-review)
 uses `otelbot` to submit reviews and post inline findings.
