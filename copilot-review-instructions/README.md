@@ -112,7 +112,7 @@ If a branch push or PR creation cannot be confirmed, check the run and bot fork 
 
 - Allow Actions to make [Copilot SDK requests billed to the organization](https://docs.github.com/en/copilot/how-tos/copilot-sdk/auth/server-to-server-tokens). No personal Copilot token is needed.
 - Allow the `protected` environment to write the snapshot branch from `main`. Keep `main` protected from direct workflow pushes.
-- To publish bot PRs, make `OPENTELEMETRYBOT_GITHUB_TOKEN` available to the `protected` environment. The token only goes to the publish step. The bot needs fork and PR permissions, not write access to target repositories.
+- To publish bot PRs, make `OPENTELEMETRYBOT_GITHUB_TOKEN` available as an organization or repository Actions secret, or as a secret in the `protected` environment. Both manual callers explicitly forward this secret to the reusable workflow. Only the protected publish job reads it, and that job stops before checkout if the token is missing. Preview runs and empty patches do not require it. The bot needs fork and PR permissions, not write access to target repositories.
 
 Run the scanner and generator tests locally from `.github/scripts/copilot-review-instructions`:
 
