@@ -47,6 +47,8 @@ Adding `reviewer_stale` or `draft_stale` enables that policy. Both accept `warn_
 
 A delivered warning starts the close interval. A fresh live PR update invalidates that warning and restarts inactivity. Posting the warning itself does not restart the clock. Warnings are separate for author, reviewer, and draft states and cannot authorize closure in another state. Maintainer-routed PRs have no stale warning or automatic closure.
 
+Bot-authored PRs never receive author reminders, stale warnings, or automatic closure. This exclusion is unconditional and uses the live REST author's `type: "Bot"`, not a username pattern or dependency label. Automation running through a regular user account is not automatically exempt; use label exemptions when needed.
+
 The author reminder still defaults to five continuous business days waiting on the author, counted in UTC. Author closure remains disabled unless configured. Set `author_stale.close_after_days` to `0` to disable it explicitly. Missing or invalid live timestamps never permit closure.
 
 #### Proposed GenAI configuration
@@ -68,14 +70,12 @@ This complete entry is a proposal, not a live opt-in. It preserves GenAI's exist
   "reviewer_stale": {
     "warn_after_days": 21,
     "close_after_days": 7,
-    "exempt_labels": ["dependencies"],
     "warning_message": "This PR has had no activity for 21 days and will close in 7 days.\n\nIf you'd like to pursue the proposal, share this PR in [#otel-genai-instrumentation](https://cloud-native.slack.com/archives/C06KR7ARS3X) with a short summary of the problem it solves, and ask if others have a similar need. You can also add it to the [GenAI SIG agenda](https://docs.google.com/document/d/1EKIeDgBGXQPGehUigIRLwAUpRGa7-1kXB736EaYuJ2M/edit) and join a [meeting](https://github.com/open-telemetry/community/blob/main/sigs.md#semantic-conventions-and-instrumentation-genai) to discuss it.\n",
     "close_message": "Closed because of inactivity.\n\nIf you'd like to pursue the proposal, share this PR in [#otel-genai-instrumentation](https://cloud-native.slack.com/archives/C06KR7ARS3X) with a short summary of the problem it solves, and ask if others have a similar need. You can also add it to the [GenAI SIG agenda](https://docs.google.com/document/d/1EKIeDgBGXQPGehUigIRLwAUpRGa7-1kXB736EaYuJ2M/edit) and join a [meeting](https://github.com/open-telemetry/community/blob/main/sigs.md#semantic-conventions-and-instrumentation-genai) to discuss it.\n\nIf there's interest in the proposal and agreement on how to proceed, an approver can reopen this PR, or you can open a new PR that reflects the discussion and links back to this one.\n"
   },
   "draft_stale": {
     "warn_after_days": 21,
-    "close_after_days": 7,
-    "exempt_labels": ["dependencies"]
+    "close_after_days": 7
   }
 }
 ```

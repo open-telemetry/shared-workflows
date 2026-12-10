@@ -99,6 +99,8 @@ The newest authorized routing command takes precedence. When a handoff ends, nor
 
 ## Author reminders and stale closure
 
+PRs whose live GitHub author has REST `type: "Bot"` are always excluded from author reminders, stale warnings, and automatic closure. No option or dependency label is required. Regular user accounts used for automation are not automatically excluded.
+
 When a PR has waited on its author for the configured interval, the dashboard posts one reminder linking to the current blockers. The clock counts Monday through Friday in UTC. Weekends pause it, but holidays do not. For example, a wait starting Friday at noon UTC reaches two business days on Tuesday at noon UTC.
 
 When the author wait ends, the dashboard marks the reminder outdated. If the PR later returns to the author, a new interval begins. Hourly runs send a due reminder when they next refresh the PR.

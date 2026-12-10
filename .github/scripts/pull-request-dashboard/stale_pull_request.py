@@ -66,7 +66,11 @@ def matching_live_state(
     repo: str, number: int, pr: dict[str, Any],
     mode: str, result: StoredDashboardResult | None,
 ) -> bool:
-    if pr.get("state") != "open" or pr.get("draft") is not (mode == "draft"):
+    if (
+        pr.get("state") != "open"
+        or pr.get("draft") is not (mode == "draft")
+        or (pr.get("user") or {}).get("type") == "Bot"
+    ):
         return False
     head = (pr.get("head") or {}).get("sha")
     if not head:
@@ -231,6 +235,10 @@ def deliver_stale_pull_requests(
         entry = dict(entries.get(key) or {})
         try:
             pr = gh_api(f"/repos/{repo}/pulls/{number}") or {}
+            if (pr.get("user") or {}).get("type") == "Bot":
+                entries.pop(key, None)
+                entry = {}
+                continue
             result = dashboard.result_for(number)
             mode = "draft" if pr.get("draft") is True else (
                 "reviewer" if number not in failed and result is not None

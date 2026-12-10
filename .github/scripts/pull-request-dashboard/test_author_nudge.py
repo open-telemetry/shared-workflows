@@ -53,6 +53,24 @@ def author_result(route: str = "author", **fact_changes: object):
 
 
 class AuthorNudgePolicyTest(unittest.TestCase):
+    def test_bot_author_does_not_receive_a_reminder(self) -> None:
+        with (
+            patch.object(author_nudge, "existing_nudge_comment", return_value=None),
+            patch.object(author_nudge, "gh_api", return_value={
+                "state": "open", "draft": False,
+                "user": {"login": "automation", "type": "Bot"},
+            }),
+            patch.object(author_nudge, "publish_pr_status") as status,
+            patch.object(author_nudge, "run_gh") as post,
+        ):
+            delivered = author_nudge.ensure_nudge(
+                "open-telemetry/example", 1, author_result(),
+                build_dashboard_state(author_result()), "2026-07-01T00:00:00Z", NOW,
+            )
+        self.assertIsNone(delivered)
+        status.assert_not_called()
+        post.assert_not_called()
+
     def test_closure_exemption_does_not_suppress_author_reminder(self) -> None:
         with (
             patch.dict(os.environ, {"CLOSE_STALE_EXEMPT_LABELS_JSON": '["never-stale"]'}),
@@ -1863,6 +1881,18 @@ class StaleCloseTest(unittest.TestCase):
         )
 
         run_gh.assert_not_called()
+
+    def test_bot_author_cannot_be_closed_even_after_a_delivered_reminder(self) -> None:
+        run_gh, _saved = self.deliver(pr={
+            "user": {"login": "automation", "type": "Bot"},
+        })
+        self.assertEqual([], run_gh.all_calls)
+
+    def test_machine_user_author_is_not_implicitly_exempt(self) -> None:
+        run_gh, _saved = self.deliver(pr={
+            "user": {"login": "automation", "type": "User"},
+        })
+        self.assertEqual(3, len(run_gh.all_calls))
 
     def test_changed_routing_input_prevents_close(self) -> None:
         run_gh, _saved = self.deliver(snapshot=routing_snapshot(fingerprint="newer"))

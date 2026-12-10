@@ -457,7 +457,11 @@ def close_stale_pull_request(
     ):
         return False
     pr = gh_api(f"/repos/{repo}/pulls/{pr_number}") or {}
-    if pr.get("state") != "open" or pr.get("draft"):
+    if (
+        pr.get("state") != "open"
+        or pr.get("draft")
+        or (pr.get("user") or {}).get("type") == "Bot"
+    ):
         return False
     activity_at = live_timestamp(pr.get("updated_at"))
     if activity_at is None:
@@ -598,7 +602,11 @@ def ensure_nudge(
         return None
 
     pr = gh_api(f"/repos/{repo}/pulls/{pr_number}") or {}
-    if pr.get("state") != "open" or pr.get("draft"):
+    if (
+        pr.get("state") != "open"
+        or pr.get("draft")
+        or (pr.get("user") or {}).get("type") == "Bot"
+    ):
         return None
 
     publish_pr_status(repo, pr_number, dashboard_state)

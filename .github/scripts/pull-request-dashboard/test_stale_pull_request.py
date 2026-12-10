@@ -38,6 +38,7 @@ class StalePullRequestTest(unittest.TestCase):
         self.pr = {
             "state": "open", "draft": False, "head": {"sha": "head"},
             "labels": [], "updated_at": "2026-06-01T00:00:00Z",
+            "user": {"login": "alice", "type": "User"},
         }
         self.route = "approver"
         self.comments = []
@@ -186,6 +187,34 @@ class StalePullRequestTest(unittest.TestCase):
                 self.assertEqual([], self.deliver())
                 self.assertEqual([], self.commands)
 
+    def test_bot_authors_are_exempt_from_warning_and_closure_in_both_states(self) -> None:
+        for draft in (False, True):
+            with self.subTest(draft=draft):
+                self.reset_episode()
+                self.pr["draft"] = draft
+                self.pr["user"] = {"login": "automation", "type": "Bot"}
+                self.assertEqual([], self.deliver())
+                self.assertEqual([], self.commands)
+                self.pr["user"] = {"login": "alice", "type": "User"}
+                self.deliver()
+                self.pr["user"] = {"login": "automation", "type": "Bot"}
+                self.advance(days=7)
+                self.assertEqual([], self.deliver())
+                self.assertEqual(1, len(self.comments))
+                self.assertEqual("open", self.pr["state"])
+
+    def test_machine_user_authors_are_not_implicitly_exempt(self) -> None:
+        for draft in (False, True):
+            with self.subTest(draft=draft):
+                self.reset_episode()
+                self.pr["draft"] = draft
+                self.pr["user"] = {"login": "automation", "type": "User"}
+                self.assertEqual([], self.deliver())
+                self.assertEqual(1, len(self.comments))
+                self.advance(days=7)
+                self.assertEqual([], self.deliver())
+                self.assertEqual("closed", self.pr["state"])
+
     def test_failed_backfill_does_not_use_retained_reviewer_result(self) -> None:
         state.save_state_file(
             self.root / state.BACKFILL_STATE_FILE,
@@ -217,6 +246,7 @@ class StalePullRequestTest(unittest.TestCase):
         self.now = NOW
         self.route = "approver"
         self.pr.update(state="open", draft=False, updated_at="2026-06-01T00:00:00Z")
+        self.pr["user"] = {"login": "alice", "type": "User"}
         self.comments.clear()
         self.commands.clear()
         self.events.clear()
@@ -342,6 +372,7 @@ class StalePullRequestTest(unittest.TestCase):
             {"head": {"sha": "new-head"}},
             {"labels": [{"name": "dependencies"}]},
             {"updated_at": None},
+            {"user": {"login": "automation", "type": "Bot"}},
         ):
             with self.subTest(changes=changes):
                 self.reset_episode()
