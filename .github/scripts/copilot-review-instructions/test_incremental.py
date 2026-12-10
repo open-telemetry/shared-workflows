@@ -326,6 +326,35 @@ class AgenticInstructionTests(unittest.TestCase):
             self.assertTrue(sessions[OPUS].aborted)
         self.assertFalse(self.output.exists())
 
+    def test_turn_events_reject_failed_or_substituted_replies(self):
+        snapshot = pinned_repo(self.root, {"README.md": "Existing prose.\n"})
+
+        def usage(**fields):
+            return "assistant.usage", {"model": OPUS, "content_filter_triggered": False, "finish_reason": "stop",
+                                       **fields}
+
+        cases = {
+            "error": (("session.error", {}), 1),
+            "aborted": (("session.idle", {"aborted": True}), 1),
+            "filtered": (usage(content_filter_triggered=True), 1),
+            "truncated": (usage(finish_reason="length"), 1),
+            "refused": (usage(finish_reason="refusal"), 1),
+            "substituted": (usage(model="claude-sonnet-5"), 1),
+            "requested model": (usage(), 0),
+        }
+        for name, ((kind, data), status) in cases.items():
+            async def emit(session, _prompt, kind=kind, data=data):
+                session.handler(SimpleNamespace(agent_id=None, type=SimpleNamespace(value=kind),
+                                                data=SimpleNamespace(**data)))
+                return proposal(skipped=[skip("F1", "Already documented.")])
+
+            async def first(_session, _prompt):
+                return proposal(skipped=[skip("F1", "Already documented.")])
+
+            with self.subTest(name), sdk_drafts([first, accept], [emit]):
+                self.assertEqual(self.draft(snapshot, [finding(1)]), status)
+                self.assertEqual(self.output.exists(), status == 0)
+
     def test_generate_prunes_only_cited_coverage_and_preserves_other_files(self):
         existing = "Require the stable ID and log version changes.\n"
         scoped = ".github/instructions/tool.instructions.md"
