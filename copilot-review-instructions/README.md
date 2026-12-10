@@ -49,6 +49,6 @@ Update includes useful docs and comments in the same PR, even when no instructio
 
 By default, a nonempty patch opens a ready-for-review PR from a new branch on `opentelemetrybot`'s fork. The workflow requests Copilot review and tries to post evidence citations as inline comments. Neither workflow updates an existing PR or merges one. An empty patch opens no PR. Set `preview` to `true` to get the patch and evidence as run artifacts without publishing a PR.
 
-Check the proposed edits against the inline citations before merging. Citations cover the whole rule or edit when it fits in one diff hunk. Otherwise they point to a changed line. Update citations also explain why the edit belongs there. Use the run's evidence artifact for details and any citations that were not posted. If publication was not confirmed, check the run and bot fork before dispatching again.
+Check the proposed edits against the inline citations before merging. Citations cover the whole rule or edit when GitHub supports commenting on the full range. Otherwise they point to a changed line. Update citations also explain why the edit belongs there. Use the run's evidence artifact for details and any citations that were not posted. If publication was not confirmed, check the run and bot fork before dispatching again.
 
 See the [operations guide](./operations.md) for administrator setup, evidence collection and reassessment, and troubleshooting.

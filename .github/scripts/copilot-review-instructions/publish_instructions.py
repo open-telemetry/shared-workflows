@@ -163,7 +163,8 @@ def evidence_comments(github, repo, pull, commit, revision, directory, edits):
         if anchor is None:
             print(f"::warning::No changed-line evidence anchor for {row['id']}; use the evidence artifact")
             continue
-        if not any(start in hunk and end in hunk for hunk in hunks):
+        left_context_endpoint = side == "LEFT" and (start not in lines or end not in lines)
+        if left_context_endpoint or not any(start in hunk and end in hunk for hunk in hunks):
             start = end = anchor
         by_anchor.setdefault((path, start, end, side), []).append(row)
 

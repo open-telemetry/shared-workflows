@@ -498,14 +498,21 @@ class AgenticInstructionTests(unittest.TestCase):
         original = "# Rules\n\n- Report rejects.\n  Include the field name.\n" + "".join(
             f"  Continuation {line}.\n" for line in range(8))
         snapshot = pinned_repo(self.root, {ROOT_INSTRUCTIONS: original})
-        patch_bytes = snapshot.patch({ROOT_INSTRUCTIONS: original.replace("name.", "path.")}, self.root / "index")
+        updated = original.replace("Report rejects.", "Report invalid input.").replace("name.", "path.")
+        patch_bytes = snapshot.patch({ROOT_INSTRUCTIONS: updated}, self.root / "index")
         directory, commit = self.apply(snapshot, patch_bytes, incremental=True)
-        rows = [dict(edit(ROOT_INSTRUCTIONS, "Clarify the existing rule.", line=3, end_line=end, side=side,
+        ranges = (("RIGHT", 3, 5), ("LEFT", 3, 4), ("LEFT", 2, 4), ("LEFT", 4, 5), ("RIGHT", 3, 10))
+        rows = [dict(edit(ROOT_INSTRUCTIONS, "Clarify the existing rule.", line=start, end_line=end, side=side,
                           sources=[{"urls": [REVIEW]}]), id=f"E{index}")
-                for index, (side, end) in enumerate((("RIGHT", 5), ("LEFT", 5), ("RIGHT", 10)), 1)]
+                for index, (side, start, end) in enumerate(ranges, 1)]
         gh = Mock()
         evidence_comments(gh, REPO, 1, commit, snapshot.revision, directory, rows)
         comments = [call.args[2] for call in gh.write.call_args_list]
         self.assertEqual([(row.get("start_line"), row.get("start_side"), row["line"], row["side"])
-                          for row in comments], [(3, "RIGHT", 5, "RIGHT"), (3, "LEFT", 5, "LEFT"),
-                                                 (None, None, 4, "RIGHT")])
+                          for row in comments], [
+            (3, "RIGHT", 5, "RIGHT"),
+            (3, "LEFT", 4, "LEFT"),
+            (None, None, 3, "LEFT"),
+            (None, None, 4, "LEFT"),
+            (None, None, 3, "RIGHT"),
+        ])
