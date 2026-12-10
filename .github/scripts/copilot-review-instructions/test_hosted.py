@@ -1,3 +1,4 @@
+import hashlib
 import json
 import os
 import shutil
@@ -20,7 +21,7 @@ from github_data import BudgetExhausted, DataError, DeadlineExhausted, GitHub, G
 from draft_hosted import main as draft_main
 from model_trace import ModelTrace
 from publish_instructions import BOT, BRANCH, apply_draft, publish
-from review_instructions import git
+from review_instructions import DRAFT_VERSION, SOL_PATCH_NAME, git
 from scorecard import REPOS
 from shared_data import COLLECTION_RETRIES, SharedData
 from test_scorecard import git_at, shared_remote
@@ -560,6 +561,16 @@ class HostedCollectionTests(unittest.TestCase):
 
 
 class InstructionPublishingTests(unittest.TestCase):
+    def artifact(self, path, repo, revision, *, incremental, complete=True):
+        artifact = b"nonempty patch"
+        (path / "copilot-instructions.patch").write_bytes(artifact)
+        (path / "copilot-instructions.evidence.json").write_text(json.dumps({
+            "version": DRAFT_VERSION, "repo": repo, "revision": revision, "patch_sha256": hashlib.sha256(artifact).hexdigest(),
+            "mode": "incremental" if incremental else "generate", "generation_complete": complete,
+            "resolution": "agreement", "edits": [],
+            **({"collection_complete": True} if incremental else {}),
+        }), encoding="utf-8")
+
     def test_manual_callers_forward_only_the_publishing_secret(self):
         workflows = Path(__file__).resolve().parents[2] / "workflows"
         for name in ("copilot-review-instructions.yml", "copilot-review-instructions-incremental.yml"):
@@ -614,8 +625,8 @@ class InstructionPublishingTests(unittest.TestCase):
                 return git(*(remote.as_uri() if arg == url else arg for arg in args), **kwargs)
 
             with patch("publish_instructions.git", side_effect=local_git):
-                artifact = git("diff", "--cached", "--binary", git_dir=checkout / ".git", binary=True)
-                git_dir, commit = apply_draft(repo, "data", artifact, revision, root)
+                valid = git("diff", "--cached", "--binary", git_dir=checkout / ".git", binary=True)
+                git_dir, commit = apply_draft(repo, valid, revision, root)
                 self.assertEqual(git("show", f"{commit}:{instruction}", git_dir=git_dir), "Review rules\n")
 
                 scoped = ".github/instructions/schema.instructions.md"
@@ -624,11 +635,13 @@ class InstructionPublishingTests(unittest.TestCase):
                 artifact = git("diff", "--cached", "--binary", "--find-renames",
                                git_dir=checkout / ".git", binary=True)
                 with self.assertRaisesRegex(DataError, r"non-instruction path: 'schema\.json'"):
-                    apply_draft(repo, "data", artifact, revision, root)
+                    apply_draft(repo, artifact, revision, root)
+                with self.assertRaisesRegex(DataError, r"non-instruction path: 'schema\.json'"):
+                    apply_draft(repo, valid, revision, root, sol_patch=artifact)
 
     def test_both_modes_publish_ready_prs_on_fresh_branches_without_inspecting_other_prs(self):
         repo = "open-telemetry/not-in-backfill"
-        base, commit = "a" * 40, "c" * 40
+        revision, commit = "a" * 40, "c" * 40
         fork = f"https://github.com/{BOT}/{repo.split('/')[1]}.git"
         for incremental in (False, True):
             with (self.subTest(incremental=incremental), TemporaryDirectory() as work,
@@ -636,30 +649,32 @@ class InstructionPublishingTests(unittest.TestCase):
                   patch("publish_instructions.push_fork", return_value=fork),
                   patch("publish_instructions.fork_head", return_value=commit),
                   patch("publish_instructions.apply_draft", return_value=(Path("draft.git"), commit)) as apply,
+                  patch("publish_instructions.incremental_title", return_value="Update review instructions"),
                   patch("publish_instructions.git") as push,
                   patch("publish_instructions.evidence_comments"),
                   patch("publish_instructions.request_review")):
                 path = Path(work)
-                (path / "copilot-instructions.patch").write_bytes(b"nonempty patch")
-                (path / "copilot-instructions.evidence.json").write_text(json.dumps({
-                    "repo": repo, "revision": base, "mode": "incremental" if incremental else "full",
-                    "collection_complete": True, "rules": [],
-                }), encoding="utf-8")
+                self.artifact(path, repo, revision, incremental=incremental)
                 github = github_type.return_value
                 github.public.return_value = {"archived": False, "disabled": False, "default_branch": "main"}
-                github.get.return_value = {"object": {"sha": base}}
+                github.get.return_value = {"object": {"sha": "b" * 40}}
                 github.write.return_value = {"number": 1, "html_url": f"https://github.com/{repo}/pull/1"}
                 publish(repo.split("/")[1], path, dry_run=False, incremental=incremental)
                 first = github.write.call_args.args[2]
                 publish(repo.split("/")[1], path, dry_run=False, incremental=incremental)
                 second = github.write.call_args.args[2]
                 self.assertNotEqual(first["head"], second["head"])
+                self.assertEqual(second["base"], "main")
                 branch = second["head"].split(":", 1)[1]
                 self.assertTrue(branch.startswith(BRANCH))
                 self.assertIn(f"--force-with-lease=refs/heads/{branch}:", push.call_args.args)
                 self.assertFalse(second["draft"])
                 self.assertNotIn("http", second["body"])
+                if not incremental:
+                    self.assertIn("authoring guide", second["title"])
+                    self.assertNotIn("addressed human reviews", second["body"])
                 github.rest_pages.assert_not_called()
+                self.assertEqual(apply.call_args.args[2], revision)
                 self.assertEqual(apply.call_args.kwargs["incremental"], incremental)
 
     def test_evidence_comment_budget_does_not_stop_review_request(self):
@@ -670,17 +685,13 @@ class InstructionPublishingTests(unittest.TestCase):
               patch("publish_instructions.push_fork", return_value=fork),
               patch("publish_instructions.fork_head", return_value=commit),
               patch("publish_instructions.apply_draft", return_value=(Path("draft.git"), commit)),
+              patch("publish_instructions.incremental_title", return_value="Update review instructions"),
               patch("publish_instructions.git"), patch("publish_instructions.evidence_comments") as comments,
               patch("publish_instructions.request_review") as review, patch("builtins.print") as prints):
             path = Path(work)
-            (path / "copilot-instructions.patch").write_bytes(b"nonempty patch")
-            (path / "copilot-instructions.evidence.json").write_text(json.dumps({
-                "repo": repo, "revision": revision, "mode": "incremental",
-                "collection_complete": True, "rules": [],
-            }), encoding="utf-8")
+            self.artifact(path, repo, revision, incremental=True)
             github = github_type.return_value
             github.public.return_value = {"archived": False, "disabled": False, "default_branch": "main"}
-            github.get.return_value = {"object": {"sha": revision}}
             github.write.return_value = {"number": 1, "html_url": f"https://github.com/{repo}/pull/1"}
 
             def exhaust_budget(*args):
@@ -691,6 +702,51 @@ class InstructionPublishingTests(unittest.TestCase):
             publish("example", path, dry_run=False, incremental=True)
             comments.assert_called_once()
             self.assertTrue(any("evidence artifact" in call.args[0] for call in prints.call_args_list))
+
+    def test_incomplete_or_mismatched_generation_cannot_publish(self):
+        with TemporaryDirectory() as work, patch("publish_instructions.GitHub") as github:
+            github.return_value.public.return_value = {"archived": False, "disabled": False, "default_branch": "main"}
+            path = Path(work)
+            repo = "open-telemetry/example"
+            self.artifact(path, repo, "a" * 40, incremental=False, complete=False)
+            with self.assertRaisesRegex(DataError, "generation is incomplete"):
+                publish("example", path, dry_run=False)
+            self.artifact(path, repo, "a" * 40, incremental=False)
+            (path / "copilot-instructions.patch").write_bytes(b"Different patch")
+            with self.assertRaisesRegex(DataError, "does not match the selected draft"):
+                publish("example", path, dry_run=False)
+            github.return_value.get.assert_not_called()
+            github.return_value.write.assert_not_called()
+            revision = "a" * 40
+            self.artifact(path, repo, revision, incremental=False)
+            with (patch("publish_instructions.apply_draft", side_effect=DataError("Invalid patch")),
+                  patch("publish_instructions.push_fork") as fork,
+                  self.assertRaisesRegex(DataError, "Invalid patch")):
+                publish("example", path, dry_run=False)
+            fork.assert_not_called()
+
+    def test_disagreement_requires_the_matching_sol_proposal(self):
+        with TemporaryDirectory() as work, patch("publish_instructions.GitHub") as github:
+            github.return_value.public.return_value = {"archived": False, "disabled": False, "default_branch": "main"}
+            path = Path(work)
+            repo = "open-telemetry/example"
+            self.artifact(path, repo, "a" * 40, incremental=False)
+            evidence_path = path / "copilot-instructions.evidence.json"
+            data = json.loads(evidence_path.read_text(encoding="utf-8"))
+            proposal = b"Sol proposal"
+            data.update(resolution="opus", sol_patch_sha256=hashlib.sha256(proposal).hexdigest())
+            evidence_path.write_text(json.dumps(data), encoding="utf-8")
+            with self.assertRaisesRegex(DataError, "missing Sol's last proposal"):
+                publish("example", path, dry_run=True)
+            (path / SOL_PATCH_NAME).write_bytes(b"Different proposal")
+            with self.assertRaisesRegex(DataError, "does not match Sol's last proposal"):
+                publish("example", path, dry_run=True)
+            (path / SOL_PATCH_NAME).write_bytes(proposal)
+            with patch("publish_instructions.apply_draft", side_effect=DataError("Stop before publishing")) as apply:
+                with self.assertRaisesRegex(DataError, "Stop before publishing"):
+                    publish("example", path, dry_run=False)
+                self.assertEqual(apply.call_args.kwargs["sol_patch"], proposal)
+            github.return_value.write.assert_not_called()
 
     def test_dispatch_accepts_plain_repository_names_without_enrollment(self):
         self.assertEqual(target_repository("NOT-IN-BACKFILL"), "open-telemetry/not-in-backfill")
@@ -713,7 +769,7 @@ class InstructionPublishingTests(unittest.TestCase):
                                              (True, True, True), (True, False, False)):
             with (self.subTest(incremental=incremental, preview=preview, change=change),
                   TemporaryDirectory() as work, patch("draft_hosted.GitHub") as github,
-                  patch("draft_hosted.remote_tip", return_value="a" * 40),
+                  patch("draft_hosted.remote_tip", return_value="a" * 40) as remote,
                   patch("draft_hosted.open_snapshot") as snapshot,
                   patch("draft_hosted.scorecard_main", return_value=0) as scorecard,
                   patch("draft_hosted.datetime") as clock):
@@ -730,36 +786,32 @@ class InstructionPublishingTests(unittest.TestCase):
                 with patch("sys.argv", args), patch.dict(os.environ, {"GITHUB_OUTPUT": str(output)}):
                     self.assertEqual(draft_main(), 0)
                 github.return_value.public.assert_called_once_with(repo)
-                self.assertEqual(snapshot.call_args.args[3], (repo,))
                 draft_args = scorecard.call_args.args[0]
-                self.assertEqual(draft_args[draft_args.index("--window") + 1:draft_args.index("--window") + 3],
-                                 ["2026-10-01" if incremental else "2026-01-01", "2026-10-02"])
+                if incremental:
+                    self.assertEqual(snapshot.call_args.args[3], (repo,))
+                    self.assertEqual(draft_args[draft_args.index("--window") + 1:draft_args.index("--window") + 3],
+                                     ["2026-10-01", "2026-10-02"])
+                else:
+                    snapshot.assert_not_called()
+                    remote.assert_not_called()
+                    clock.now.assert_not_called()
+                    self.assertNotIn("--window", draft_args)
+                    self.assertNotIn("--archive", draft_args)
                 self.assertEqual(draft_args[draft_args.index("--trace-file") + 1], str(root / "copilot-trace.jsonl"))
                 self.assertEqual(output.read_text(encoding="utf-8"), f"publish={str(change and not preview).lower()}\n")
 
-    def test_full_generation_accepts_optional_date_bounds(self):
-        for bounds, expected in (
-                (["--start", "2026-07-01"], ["2026-07-01", "2026-12-07"]),
-                (["--end", "2026-11-15"], ["2026-01-01", "2026-11-15"]),
-                (["--start", "2026-07-01", "--end", "2026-11-15"], ["2026-07-01", "2026-11-15"])):
-            with (self.subTest(bounds=bounds), TemporaryDirectory() as work,
-                  patch("draft_hosted.GitHub") as github,
-                  patch("draft_hosted.remote_tip", return_value="a" * 40),
-                  patch("draft_hosted.open_snapshot"),
-                  patch("draft_hosted.scorecard_main", return_value=0) as scorecard,
-                  patch("draft_hosted.datetime") as clock):
-                clock.now.return_value.date.return_value = date(2026, 12, 9)
-                github.return_value.public.return_value = {"archived": False, "disabled": False}
-                root = Path(work)
-                (root / "copilot-instructions.patch").write_bytes(b"patch")
-                args = ["draft_hosted.py", "--repository", "example", "--work", work, "--artifact", work, *bounds]
-                with patch("sys.argv", args), patch.dict(os.environ, {"GITHUB_OUTPUT": str(root / "output")}):
-                    self.assertEqual(draft_main(), 0)
-                draft_args = scorecard.call_args.args[0]
-                self.assertEqual(draft_args[draft_args.index("--window") + 1:draft_args.index("--window") + 3],
-                                 expected)
-                self.assertIn("--require-complete", draft_args)
-                self.assertNotIn("--incremental", draft_args)
+    def test_generate_does_not_accept_historical_merge_dates(self):
+        with (patch("draft_hosted.GitHub") as github, patch("draft_hosted.remote_tip") as remote,
+              patch("draft_hosted.scorecard_main") as scorecard, redirect_stderr(StringIO()) as errors):
+            github.return_value.public.return_value = {"archived": False, "disabled": False}
+            args = ["draft_hosted.py", "--repository", "example", "--work", "work", "--artifact", "work",
+                    "--start", "2026-07-01"]
+            with patch("sys.argv", args), self.assertRaises(SystemExit) as stopped:
+                draft_main()
+            self.assertEqual(stopped.exception.code, 1)
+            self.assertIn("Only Update accepts merge dates", errors.getvalue())
+            remote.assert_not_called()
+            scorecard.assert_not_called()
 
     def test_manual_generation_rejects_invalid_or_incomplete_date_windows(self):
         for bounds in (
@@ -777,7 +829,8 @@ class InstructionPublishingTests(unittest.TestCase):
                   patch("draft_hosted.datetime") as clock, redirect_stderr(StringIO()) as errors):
                 clock.now.return_value.date.return_value = date(2026, 12, 9)
                 github.return_value.public.return_value = {"archived": False, "disabled": False}
-                args = ["draft_hosted.py", "--repository", "example", "--work", "work", "--artifact", "work", *bounds]
+                args = ["draft_hosted.py", "--repository", "example", "--work", "work", "--artifact", "work",
+                        "--incremental", *(bound for bound in bounds if bound != "--incremental")]
                 with patch("sys.argv", args), self.assertRaises(SystemExit) as stopped:
                     draft_main()
                 self.assertEqual(stopped.exception.code, 1)
