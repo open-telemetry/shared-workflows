@@ -13,7 +13,6 @@ from review_instructions import AUTHORING_GUIDE, AUTHORING_INSTRUCTIONS, is_inst
 
 
 MAX_ROUNDS = 3
-TURN_TIMEOUT = 600
 FILE_TOOLS = ["view", "glob", "grep", "edit", "create", "apply_patch"]
 
 SYSTEM = """
@@ -280,32 +279,30 @@ class Author:
             return None
 
         try:
-            async with asyncio.timeout(TURN_TIMEOUT):
-                if self.session is None:
-                    self.session = await self.client.create_session(
-                        session_id=str(uuid4()), model=self.model, reasoning_effort=self.effort,
-                        working_directory=str(self.workspace.path), available_tools=FILE_TOOLS,
-                        tool_search={"enabled": False}, on_permission_request=PermissionHandler.approve_all,
-                        hooks={"on_post_tool_use": check_result},
-                        mcp_servers={}, enable_config_discovery=False, skip_custom_instructions=True,
-                        enable_on_demand_instruction_discovery=False, enable_file_hooks=False, enable_skills=False,
-                        enable_host_git_operations=False,
-                        enable_session_store=False, enable_session_telemetry=True,
-                        system_message={"mode": "replace", "content": (
-                            SYSTEM + (UPDATE if self.workspace.incremental else GENERATE) + "\n" + AUTHORING_GUIDE
-                        ).strip()},
-                    )
-                unsubscribe = self.session.on(observe)
-                try:
-                    with self.trace.request(stage, self.model, session_id=self.session.session_id) as call_id, \
-                            self.trace.turn_context(call_id):
-                        response = await self.session.send_and_wait(prompt, timeout=TURN_TIMEOUT,
-                                                                    client_turn_id=call_id)
-                        text = getattr(getattr(response, "data", None), "content", None)
-                        if failed or not text or observed - {self.model.split("/")[-1]}:
-                            raise AssessmentError(f"{self.model} did not complete the {stage} turn as requested")
-                finally:
-                    unsubscribe()
+            if self.session is None:
+                self.session = await self.client.create_session(
+                    session_id=str(uuid4()), model=self.model, reasoning_effort=self.effort,
+                    working_directory=str(self.workspace.path), available_tools=FILE_TOOLS,
+                    tool_search={"enabled": False}, on_permission_request=PermissionHandler.approve_all,
+                    hooks={"on_post_tool_use": check_result},
+                    mcp_servers={}, enable_config_discovery=False, skip_custom_instructions=True,
+                    enable_on_demand_instruction_discovery=False, enable_file_hooks=False, enable_skills=False,
+                    enable_host_git_operations=False,
+                    enable_session_store=False, enable_session_telemetry=True,
+                    system_message={"mode": "replace", "content": (
+                        SYSTEM + (UPDATE if self.workspace.incremental else GENERATE) + "\n" + AUTHORING_GUIDE
+                    ).strip()},
+                )
+            unsubscribe = self.session.on(observe)
+            try:
+                with self.trace.request(stage, self.model, session_id=self.session.session_id) as call_id, \
+                        self.trace.turn_context(call_id):
+                    response = await self.session.send_and_wait(prompt, timeout=float("inf"), client_turn_id=call_id)
+                    text = getattr(getattr(response, "data", None), "content", None)
+                    if failed or not text or observed - {self.model.split("/")[-1]}:
+                        raise AssessmentError(f"{self.model} did not complete the {stage} turn as requested")
+            finally:
+                unsubscribe()
         except (TimeoutError, asyncio.CancelledError):
             if self.session is not None:
                 await asyncio.wait_for(self.session.abort(), CLEANUP_TIMEOUT)

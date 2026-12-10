@@ -24,6 +24,8 @@ Sol and Opus start in separate checkouts of the same pinned revision. They use C
 
 If a model returns a malformed citation, it gets one chance to repair the citation format without changing the patch. The workflow still verifies citations against the pinned checkout, and a failed draft cannot publish. The Actions summary reports model usage, and the run's trace artifact can help diagnose failed drafting.
 
+Drafts, peer reviews, and citation repairs share the generation job's 180-minute limit. There is no separate per-turn timeout.
+
 The publisher applies each patch to the pinned commit, even if the default branch advances. When the models disagree and the selection is nonempty, the first commit records Sol's last proposal and the second replaces its tree with Opus's selection. The second patch is not applied on top of the first. Both patches must pass the publisher's checks because both are visible in Git history.
 
 The agents inspect actual test assertions and PR check applicability as needed. Uninspected coverage remains unknown. Maintainers review docs and comment changes in Update, including any unintended executable changes. The publisher checks for public data but does not classify the patch as prose or comments.

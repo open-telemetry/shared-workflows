@@ -33,7 +33,7 @@ jobs:
   generate:
     if: github.repository == 'open-telemetry/shared-workflows' && github.ref == 'refs/heads/trask-workflow-test-607'
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 180
     permissions:
       contents: read
       copilot-requests: write
