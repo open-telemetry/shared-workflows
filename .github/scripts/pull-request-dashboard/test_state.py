@@ -1435,7 +1435,7 @@ class StateTest(unittest.TestCase):
         self.assertEqual(STATUS_COMMENT_ROLLOUT_STATE_VERSION, 3)
         self.assertEqual(STATUS_COMMENT_REVISION, 26)
         self.assertEqual(AUTHOR_NUDGE_STATE_VERSION, 6)
-        self.assertEqual(COPILOT_REVIEW_REQUEST_STATE_VERSION, 15)
+        self.assertEqual(COPILOT_REVIEW_REQUEST_STATE_VERSION, 16)
 
     def test_version_fifteen_dashboard_state_is_regenerated(self) -> None:
         with (

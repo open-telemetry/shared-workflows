@@ -63,6 +63,8 @@ The dashboard does not ask unattended automation to act on a PR. It can ask the 
 
 On branches listed in `require_clean_copilot_review_branches`, the dashboard normally waits for a Copilot review of the current head before handing off to reviewers or maintainers. It requests a missing or stale review when the PR is eligible. Failing required checks and merge conflicts block automatic requests; pending checks do not. A completed review of the current head satisfies the gate. Any findings still follow the normal feedback rules.
 
+For PRs opened by Renovate or Dependabot, one completed Copilot review satisfies the gate for the whole PR. The dashboard does not request another review after a push or wait for one. You can still request a fresh review on GitHub. Required checks, human approvals, and review findings follow the usual rules.
+
 The dashboard may retry once after a generic Copilot error on the same head. A second error releases the gate for that head. A quota notice is not a completed review. Without fallback credentials, the dashboard releases an idle gate after a quota notice. With a fallback requester, it can retry and keep waiting under the normal rules.
 
 If a missing review holds a handoff for four hours, the dashboard stops waiting and says so in the status comment. A conflict clears the clock. If the gate is still missing after the conflict resolves, the clock starts again. Releasing the Copilot gate does not bypass required checks or feedback that still needs author action.
