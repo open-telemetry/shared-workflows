@@ -30,10 +30,7 @@ TEST = "tests/test_runner.py"
 SOL = "gpt-6.2-sol"
 OPUS = "claude-opus-5.5"
 DOC = "Findings include only verified fixes."
-
-
-class ReadRequest(SimpleNamespace):
-    resolved_path = None
+APPROVE_ALL = object()
 
 
 class FakeSession:
@@ -42,14 +39,10 @@ class FakeSession:
         self.config = config
         self.checkout = Path(config["working_directory"])
         self.evidence = self.checkout.parent / "evidence"
-        self.rpc = SimpleNamespace(permissions=SimpleNamespace(configure=self.configure))
         self.steps = iter(steps)
         self.turns = []
         self.aborted = False
         self.closed = False
-
-    async def configure(self, settings):
-        self.paths = settings.paths
 
     def read_evidence(self, name):
         return json.loads((self.evidence / name).read_text(encoding="utf-8"))
@@ -88,13 +81,7 @@ def sdk_drafts(sol, opus):
         assert all(session.closed for session in sessions.values())
 
     client = SimpleNamespace(create_session=create_session, stop=stop)
-    fake_sdk = {
-        "copilot.generated.rpc": SimpleNamespace(
-            PermissionDecisionApproveOnce=lambda: "approve-once", PermissionDecisionReject=lambda: "reject",
-            PermissionPathsConfig=SimpleNamespace, PermissionsConfigureParams=SimpleNamespace,
-        ),
-        "copilot.generated.session_events": SimpleNamespace(PermissionRequestRead=ReadRequest),
-    }
+    fake_sdk = {"copilot": SimpleNamespace(PermissionHandler=SimpleNamespace(approve_all=APPROVE_ALL))}
     with (patch("generate_instructions.create_sdk_client", return_value=(client, Mock(), (TimeoutError,))),
           patch.dict("sys.modules", fake_sdk),
           patch.object(ModelTrace, "turn_context", return_value=nullcontext())):
@@ -246,15 +233,9 @@ class AgenticInstructionTests(unittest.TestCase):
                 self.assertNotIn("tools", session.config)
                 self.assertNotIn("bash", session.config["available_tools"])
                 self.assertFalse(session.config["enable_config_discovery"])
-                self.assertFalse(session.paths.include_temp_directory)
-                self.assertEqual(Path(session.paths.workspace_path), session.checkout)
+                self.assertIs(session.config["on_permission_request"], APPROVE_ALL)
                 self.assertTrue(session.closed)
             session = sessions[SOL]
-            permission = session.config["on_permission_request"]
-            self.assertEqual(permission(ReadRequest(path="../evidence/peer.patch"), {}), "approve-once")
-            self.assertEqual(permission(ReadRequest(path="../../original/README.md"), {}), "approve-once")
-            self.assertEqual(permission(ReadRequest(path=str(sessions[OPUS].checkout / "README.md")), {}), "reject")
-            self.assertEqual(permission(SimpleNamespace(file_name=str(session.evidence / "peer.patch")), {}), "reject")
             check_result = session.config["hooks"]["on_post_tool_use"]
             self.assertEqual(asyncio.run(check_result({"toolResult": {"textResultForLlm": "synthetic-test-canary"}},
                                                       {}))["modifiedResult"]["resultType"], "failure")

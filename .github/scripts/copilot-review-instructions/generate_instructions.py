@@ -239,10 +239,7 @@ class Author:
         self.session = None
 
     async def message(self, prompt, stage):
-        from copilot.generated.rpc import (
-            PermissionDecisionApproveOnce, PermissionDecisionReject, PermissionPathsConfig, PermissionsConfigureParams,
-        )
-        from copilot.generated.session_events import PermissionRequestRead
+        from copilot import PermissionHandler
 
         failed = False
         observed = set()
@@ -259,13 +256,6 @@ class Author:
             if kind in ("assistant.message", "assistant.usage") and event.data.model:
                 observed.add(event.data.model.split("/")[-1])
 
-        def permission(request, _):
-            if isinstance(request, PermissionRequestRead) and self.workspace.allows_read(
-                request.resolved_path or request.path
-            ):
-                return PermissionDecisionApproveOnce()
-            return PermissionDecisionReject()
-
         async def check_result(call, _):
             result = call["toolResult"]
             if (isinstance(result, dict) and result.get("binaryResultsForLlm")) or not self.workspace.safe(result):
@@ -279,7 +269,7 @@ class Author:
                     self.session = await self.client.create_session(
                         session_id=str(uuid4()), model=self.model, reasoning_effort=self.effort,
                         working_directory=str(self.workspace.path), available_tools=FILE_TOOLS,
-                        tool_search={"enabled": False}, on_permission_request=permission,
+                        tool_search={"enabled": False}, on_permission_request=PermissionHandler.approve_all,
                         hooks={"on_post_tool_use": check_result},
                         mcp_servers={}, enable_config_discovery=False, skip_custom_instructions=True,
                         enable_on_demand_instruction_discovery=False, enable_file_hooks=False, enable_skills=False,
@@ -289,11 +279,6 @@ class Author:
                             SYSTEM + (UPDATE if self.workspace.incremental else GENERATE) + "\n" + AUTHORING_GUIDE
                         ).strip()},
                     )
-                    await self.session.rpc.permissions.configure(PermissionsConfigureParams(
-                        paths=PermissionPathsConfig(
-                            workspace_path=str(self.workspace.path), include_temp_directory=False,
-                        ),
-                    ))
                 unsubscribe = self.session.on(observe)
                 try:
                     with self.trace.request(stage, self.model, session_id=self.session.session_id) as call_id, \

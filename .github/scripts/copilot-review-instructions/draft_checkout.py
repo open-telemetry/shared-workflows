@@ -79,13 +79,6 @@ class DraftCheckout:
             (self.evidence / "previous.patch").write_bytes(previous.patch)
             self.write_evidence("peer.json", peer.notes)
 
-    def allows_read(self, value):
-        try:
-            path = (self.path / Path(value)).resolve()
-        except (OSError, RuntimeError, ValueError):
-            return False
-        return path.is_relative_to(self.base) or path.is_relative_to(self.evidence)
-
     def original(self, name):
         if not is_repository_path(name) or not self.safe(name):
             raise DataError("Expected a public repository-relative path")
