@@ -308,7 +308,6 @@ def render_status_comment(
         body = ["The dashboard hasn't evaluated this pull request yet."]
     else:
         route = result.route
-        conflicted = facts.conflicts == "yes"
         if route.value in PRE_REVIEW_ROUTES or (
             facts.author_can_act
             and route in (DashboardRoute.APPROVER, DashboardRoute.MAINTAINER)
@@ -317,14 +316,13 @@ def render_status_comment(
         headline = status_headline(route)
         if route is DashboardRoute.AUTHOR:
             manual_author_handoff = author_handoff_active(facts)
-            body = ["Resolve merge conflicts."] if conflicted else []
             if (
                 feedback_count
                 or failing_count
                 or facts.route_held_for_gates
-                or (not conflicted and not manual_author_handoff)
+                or not manual_author_handoff
             ):
-                author_actions = author_body(
+                body = author_body(
                     feedback_count=feedback_count,
                     failing_count=failing_count,
                     non_blocking_failure_note=non_blocking_failure_summary(
@@ -338,9 +336,6 @@ def render_status_comment(
                         else ""
                     ),
                 )
-                if body:
-                    body.append("")
-                body.extend(author_actions)
             if manual_author_handoff:
                 if body:
                     body.append("")
@@ -354,16 +349,9 @@ def render_status_comment(
         else:
             _, next_step = route_status_summary(route)
             body = (
-                ["Resolve merge conflicts, then merge when ready."]
-                if conflicted and route is DashboardRoute.MAINTAINER
-                else (
-                    ["Approve or otherwise unblock the required workflow checks."]
-                    if (
-                        route is DashboardRoute.MAINTAINER
-                        and maintainer_action_required_count
-                    )
-                    else [next_step]
-                )
+                ["Approve or otherwise unblock the required workflow checks."]
+                if route is DashboardRoute.MAINTAINER and maintainer_action_required_count
+                else [next_step]
             )
             abandoned_gates = (
                 abandoned_gate_note(facts)
@@ -389,8 +377,6 @@ def render_status_comment(
                     non_blocking_check_failures, names_only=True
                 )
                 body.extend(["", f"**{label}:** {names}"])
-            if conflicted and route is not DashboardRoute.MAINTAINER:
-                body.extend(["", "**Also blocked by:** Merge conflicts."])
         if maintainer_action_required_count:
             body.extend([
                 "",
