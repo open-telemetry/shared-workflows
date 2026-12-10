@@ -31,7 +31,7 @@ concurrency:
 
 jobs:
   generate:
-    if: github.repository == 'open-telemetry/shared-workflows' && github.ref == 'refs/heads/main'
+    if: github.repository == 'open-telemetry/shared-workflows' && github.ref == 'refs/heads/trask-pr-603-publish-smoke'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
@@ -118,7 +118,7 @@ jobs:
     needs: generate
     if: needs.generate.outputs.publish == 'true'
     runs-on: ubuntu-latest
-    environment: protected
+    environment: copilot-review-instructions-pr-603-smoke
     timeout-minutes: 20
     permissions:
       contents: read
