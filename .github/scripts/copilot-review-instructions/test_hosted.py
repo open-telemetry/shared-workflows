@@ -625,7 +625,7 @@ class InstructionPublishingTests(unittest.TestCase):
 
             with patch("publish_instructions.git", side_effect=local_git):
                 artifact = git("diff", "--cached", "--binary", git_dir=checkout / ".git", binary=True)
-                git_dir, commit = apply_draft(repo, "data", artifact, revision, root)
+                git_dir, commit = apply_draft(repo, artifact, revision, root)
                 self.assertEqual(git("show", f"{commit}:{instruction}", git_dir=git_dir), "Review rules\n")
 
                 scoped = ".github/instructions/schema.instructions.md"
@@ -634,11 +634,11 @@ class InstructionPublishingTests(unittest.TestCase):
                 artifact = git("diff", "--cached", "--binary", "--find-renames",
                                git_dir=checkout / ".git", binary=True)
                 with self.assertRaisesRegex(DataError, r"non-instruction path: 'schema\.json'"):
-                    apply_draft(repo, "data", artifact, revision, root)
+                    apply_draft(repo, artifact, revision, root)
 
     def test_both_modes_publish_ready_prs_on_fresh_branches_without_inspecting_other_prs(self):
         repo = "open-telemetry/not-in-backfill"
-        base, commit = "a" * 40, "c" * 40
+        revision, commit = "a" * 40, "c" * 40
         fork = f"https://github.com/{BOT}/{repo.split('/')[1]}.git"
         for incremental in (False, True):
             with (self.subTest(incremental=incremental), TemporaryDirectory() as work,
@@ -651,16 +651,17 @@ class InstructionPublishingTests(unittest.TestCase):
                   patch("publish_instructions.evidence_comments"),
                   patch("publish_instructions.request_review")):
                 path = Path(work)
-                self.artifact(path, repo, base, incremental=incremental)
+                self.artifact(path, repo, revision, incremental=incremental)
                 github = github_type.return_value
                 github.public.return_value = {"archived": False, "disabled": False, "default_branch": "main"}
-                github.get.return_value = {"object": {"sha": base}}
+                github.get.return_value = {"object": {"sha": "b" * 40}}
                 github.write.return_value = {"number": 1, "html_url": f"https://github.com/{repo}/pull/1"}
                 publish(repo.split("/")[1], path, dry_run=False, incremental=incremental)
                 first = github.write.call_args.args[2]
                 publish(repo.split("/")[1], path, dry_run=False, incremental=incremental)
                 second = github.write.call_args.args[2]
                 self.assertNotEqual(first["head"], second["head"])
+                self.assertEqual(second["base"], "main")
                 branch = second["head"].split(":", 1)[1]
                 self.assertTrue(branch.startswith(BRANCH))
                 self.assertIn(f"--force-with-lease=refs/heads/{branch}:", push.call_args.args)
@@ -670,6 +671,7 @@ class InstructionPublishingTests(unittest.TestCase):
                     self.assertIn("authoring guide", second["title"])
                     self.assertNotIn("addressed human reviews", second["body"])
                 github.rest_pages.assert_not_called()
+                self.assertEqual(apply.call_args.args[2], revision)
                 self.assertEqual(apply.call_args.kwargs["incremental"], incremental)
 
     def test_evidence_comment_budget_does_not_stop_review_request(self):
@@ -687,7 +689,6 @@ class InstructionPublishingTests(unittest.TestCase):
             self.artifact(path, repo, revision, incremental=True)
             github = github_type.return_value
             github.public.return_value = {"archived": False, "disabled": False, "default_branch": "main"}
-            github.get.return_value = {"object": {"sha": revision}}
             github.write.return_value = {"number": 1, "html_url": f"https://github.com/{repo}/pull/1"}
 
             def exhaust_budget(*args):
@@ -715,7 +716,6 @@ class InstructionPublishingTests(unittest.TestCase):
             github.return_value.write.assert_not_called()
             revision = "a" * 40
             self.artifact(path, repo, revision, incremental=False)
-            github.return_value.get.return_value = {"object": {"sha": revision}}
             with (patch("publish_instructions.apply_draft", side_effect=DataError("Invalid patch")),
                   patch("publish_instructions.push_fork") as fork,
                   self.assertRaisesRegex(DataError, "Invalid patch")):

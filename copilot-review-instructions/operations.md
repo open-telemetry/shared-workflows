@@ -22,7 +22,9 @@ Before merging a generated PR, check the changed rules against their citations. 
 
 Sol and Opus start in separate checkouts of the same pinned revision. They use Copilot's built-in file tools, without shell, network, or Git tools. The workflow builds the patches and passes each peer patch and its evidence as read-only files. If neither accepts a peer patch unchanged after three rounds, Opus must explicitly select or discard the final draft. A failed draft cannot publish. The Actions summary reports model usage, and the run's trace artifact can help diagnose failed drafting.
 
-The agents inspect actual test assertions and PR check applicability as needed. Uninspected coverage remains unknown. Maintainers review docs and comment changes in Update, including any unintended executable changes. The publisher rejects stale revisions and checks for public data, but does not classify the patch as prose or comments. If the base advanced, dispatch again to draft against the current revision.
+The publisher applies the patch to the pinned commit and opens the PR even if the default branch advances. Maintainers handle any merge conflicts on the PR.
+
+The agents inspect actual test assertions and PR check applicability as needed. Uninspected coverage remains unknown. Maintainers review docs and comment changes in Update, including any unintended executable changes. The publisher checks for public data but does not classify the patch as prose or comments.
 
 If a branch push or PR creation cannot be confirmed, inspect the run, the bot fork, and the target's PRs before dispatching again. Another dispatch uses a fresh branch and won't recover a PR that already exists.
 

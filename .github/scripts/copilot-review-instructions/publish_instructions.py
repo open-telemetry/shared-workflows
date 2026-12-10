@@ -63,19 +63,18 @@ def pr_body(mode, title):
     )
 
 
-def apply_draft(repo, base, artifact, revision, directory, *, incremental=False):
+def apply_draft(repo, artifact, revision, directory, *, incremental=False):
     path = directory / "draft.git"
     git("init", "--bare", "--quiet", str(path))
     git("fetch", "--quiet", "--no-tags", "--depth=1", f"https://github.com/{repo}.git",
-        f"refs/heads/{base}:refs/heads/upstream", git_dir=path)
-    actual = git("rev-parse", "refs/heads/upstream", git_dir=path).strip()
-    if actual != revision:
-        raise DataError("The target default branch advanced during generation; dispatch again")
-    git("read-tree", actual, git_dir=path)
+        revision, git_dir=path)
+    if git("rev-parse", "--verify", "FETCH_HEAD^{commit}", git_dir=path).strip() != revision:
+        raise DataError("The fetched commit does not match the draft revision")
+    git("read-tree", revision, git_dir=path)
     git("apply", "--cached", "--check", "-", git_dir=path, binary=True, input=artifact)
     git("apply", "--cached", "-", git_dir=path, binary=True, input=artifact)
     records = git("diff", "--cached", "--raw", "--no-abbrev", "--no-renames", "--ignore-submodules=none",
-                  "-z", actual, "--", git_dir=path, binary=True).decode("utf-8").split("\0")[:-1]
+                  "-z", revision, "--", git_dir=path, binary=True).decode("utf-8").split("\0")[:-1]
     for metadata, name in zip(records[::2], records[1::2], strict=True):
         if not is_repository_path(name) or not safe_payload(name):
             raise DataError("A draft path failed the public-data check")
@@ -93,7 +92,7 @@ def apply_draft(repo, base, artifact, revision, directory, *, incremental=False)
             raise DataError(f"Draft files failed the text or public-data check: {name!r}")
     tree = git("write-tree", git_dir=path).strip()
     commit = git("-c", f"user.name={BOT}", "-c", f"user.email={BOT}@users.noreply.github.com",
-                 "commit-tree", tree, "-p", actual, "-m", "Generate Copilot review instructions",
+                 "commit-tree", tree, "-p", revision, "-m", "Generate Copilot review instructions",
                  "-m", "Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
                  git_dir=path).strip()
     return path, commit
@@ -211,11 +210,9 @@ def publish(name, directory, *, dry_run, incremental=False):
     if dry_run:
         print("Dry run: would open a ready-for-review PR on a fresh bot branch. No repository changes made.")
         return
-    if github.get(f"repos/{repo}/git/ref/heads/{base}")["object"]["sha"] != data["revision"]:
-        raise DataError("The target default branch advanced during generation; dispatch again")
     branch = f"{BRANCH}-{mode}-{uuid4().hex}"
     with TemporaryDirectory() as work:
-        path, commit = apply_draft(repo, base, patch, data["revision"], Path(work), incremental=incremental)
+        path, commit = apply_draft(repo, patch, data["revision"], Path(work), incremental=incremental)
         title = (incremental_title(path, data["revision"], commit, data["edits"])
                  if incremental else "Align Copilot review instructions with the authoring guide")
         url = push_fork(repo, github)

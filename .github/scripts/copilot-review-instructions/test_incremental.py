@@ -179,7 +179,7 @@ class AgenticInstructionTests(unittest.TestCase):
             return git(*(snapshot.path.parent.as_uri() if arg == remote else arg for arg in args), **kwargs)
 
         with patch("publish_instructions.git", side_effect=local_git):
-            return apply_draft(REPO, "main", patch_bytes, revision or snapshot.revision,
+            return apply_draft(REPO, patch_bytes, revision or snapshot.revision,
                                self.root / "publish", incremental=incremental)
 
     def checkout(self, snapshot, *, incremental):
@@ -452,13 +452,18 @@ class AgenticInstructionTests(unittest.TestCase):
         snapshot = pinned_repo(self.root, {"runner.go": "package runner\n\nvar value = 1\n"})
         content = "package runner\n\n// Callers consume the configured value.\nvar value = 2\n"
         patch_bytes = snapshot.patch({"runner.go": content}, self.root / "index")
+        repo = snapshot.path.parent
+        (repo / "runner.go").write_text("package runner\n\nvar value = 3\n", encoding="utf-8", newline="")
+        git_at(repo, "commit", "--quiet", "-am", "Change the value on main")
+
         directory, commit = self.apply(snapshot, patch_bytes, incremental=True)
+        self.assertEqual(git("rev-parse", f"{commit}^", git_dir=directory).strip(), snapshot.revision)
         self.assertEqual(git("show", f"{commit}:runner.go", git_dir=directory), content)
         self.assertEqual(incremental_title(directory, snapshot.revision, commit,
                                            [{"file": "runner.go", "kind": "comment"}]), "Update comments")
         with self.assertRaisesRegex(DataError, "non-instruction"):
             self.apply(snapshot, patch_bytes, incremental=False)
-        with self.assertRaisesRegex(DataError, "advanced"):
+        with self.assertRaisesRegex(DataError, "Git fetch failed"):
             self.apply(snapshot, patch_bytes, incremental=True, revision="b" * 40)
 
     def test_missing_review_roots_are_incomplete_even_without_captured_threads(self):
