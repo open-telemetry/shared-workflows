@@ -31,12 +31,60 @@ Only `name` and `approver_teams` are required. Set the other fields only if you 
 | `require_clean_copilot_review_branches` | `[]` | Base branches where the dashboard requests and normally waits for a Copilot review of the current head before handoff. |
 | `pre_handoff_review_branches` | `[]` | Base branches that enable the [one-time dashboard review](./using-the-dashboard.md#one-time-dashboard-review), independently of the Copilot review gate. A nonempty list enables `/dashboard review` across the repository. |
 | `author_reminder_after_business_days` | `5` | Positive integer. Business days a PR must wait on its author before the dashboard posts a reminder, counting Monday through Friday in UTC. |
-| `close_stale_after_days` | Disabled | Calendar days after the later of a reminder or the latest substantive human activity before the dashboard can close a PR still waiting on its author. It will not close a PR that has not received a reminder. |
+| `close_stale_after_days` | Disabled | Calendar days after the later of a delivered reminder or the live REST PR `updated_at` before the dashboard can close a PR still waiting on its author. It will not close a PR that has not received a reminder. |
 | `close_stale_exempt_labels` | `[]` | Exact, case-sensitive labels that exempt a PR from automatic closure. |
+| `author_stale` | Existing author defaults | Object with `remind_after_business_days`, `close_after_days`, and `close_exempt_labels`. Each field overrides its corresponding flat author setting above. Exemptions affect closure only, not reminders. |
+| `reviewer_stale` | Disabled | Opt-in inactivity policy for PRs routed to reviewers, not maintainers. See [stale policies](#stale-policies). |
+| `draft_stale` | Disabled | Opt-in inactivity policy for drafts, independent of dashboard status comments. See [stale policies](#stale-policies). |
 | `slack_channel` | None | Slack channel for notifications. Omit to skip Slack notifications. |
 | `slack_user_mapping` | `{}` | GitHub login to Slack user ID map for mentions. |
 
 See [rollout compatibility](./operations.md#changing-the-workflow) before changing an existing `large_repo` entry.
+
+### Stale policies
+
+Adding `reviewer_stale` or `draft_stale` enables that policy. Both accept `warn_after_days`, default `21`, `close_after_days`, default `7`, and `exempt_labels`, default `[]`. All intervals are positive integer calendar days. Optional `warning_message` and `close_message` replace the default Markdown for that policy only. The defaults describe the inactivity interval and closure deadline, with draft-specific wording for drafts.
+
+A delivered warning starts the close interval. A fresh live PR update invalidates that warning and restarts inactivity. Posting the warning itself does not restart the clock. Warnings are separate for author, reviewer, and draft states and cannot authorize closure in another state. Maintainer-routed PRs have no stale warning or automatic closure.
+
+The author reminder still defaults to five continuous business days waiting on the author, counted in UTC. Author closure remains disabled unless configured. Set `author_stale.close_after_days` to `0` to disable it explicitly. Missing or invalid live timestamps never permit closure.
+
+#### Proposed GenAI configuration
+
+This complete entry is a proposal, not a live opt-in. It preserves GenAI's existing repository settings. Only its reviewer policy uses the messages from [semantic-conventions-genai#817](https://github.com/open-telemetry/semantic-conventions-genai/pull/817); drafts use the shared default messages.
+
+```json
+{
+  "name": "semantic-conventions-genai",
+  "approver_teams": ["semconv-genai-approvers"],
+  "required_approvals": 2,
+  "labels_to_display": ["stabilization wave"],
+  "require_clean_copilot_review_branches": ["main"],
+  "author_stale": {
+    "remind_after_business_days": 5,
+    "close_after_days": 14,
+    "close_exempt_labels": []
+  },
+  "reviewer_stale": {
+    "warn_after_days": 21,
+    "close_after_days": 7,
+    "exempt_labels": ["dependencies"],
+    "warning_message": "This PR has had no activity for 21 days and will close in 7 days.\n\nIf you'd like to pursue the proposal, share this PR in [#otel-genai-instrumentation](https://cloud-native.slack.com/archives/C06KR7ARS3X) with a short summary of the problem it solves, and ask if others have a similar need. You can also add it to the [GenAI SIG agenda](https://docs.google.com/document/d/1EKIeDgBGXQPGehUigIRLwAUpRGa7-1kXB736EaYuJ2M/edit) and join a [meeting](https://github.com/open-telemetry/community/blob/main/sigs.md#semantic-conventions-and-instrumentation-genai) to discuss it.\n",
+    "close_message": "Closed because of inactivity.\n\nIf you'd like to pursue the proposal, share this PR in [#otel-genai-instrumentation](https://cloud-native.slack.com/archives/C06KR7ARS3X) with a short summary of the problem it solves, and ask if others have a similar need. You can also add it to the [GenAI SIG agenda](https://docs.google.com/document/d/1EKIeDgBGXQPGehUigIRLwAUpRGa7-1kXB736EaYuJ2M/edit) and join a [meeting](https://github.com/open-telemetry/community/blob/main/sigs.md#semantic-conventions-and-instrumentation-genai) to discuss it.\n\nIf there's interest in the proposal and agreement on how to proceed, an approver can reopen this PR, or you can open a new PR that reflects the discussion and links back to this one.\n"
+  },
+  "draft_stale": {
+    "warn_after_days": 21,
+    "close_after_days": 7,
+    "exempt_labels": ["dependencies"]
+  }
+}
+```
+
+#### Compatibility and cutover
+
+Existing flat author settings and their defaults remain supported. Nested author fields take precedence individually, and the queue worker also passes their resolved values through the existing flat environment inputs for mixed worker revisions. Older workers do not implement reviewer or draft policies. Delivery version guards prevent an older publisher from taking over after the new publisher has claimed a repository.
+
+Promote the supporting scripts through the [normal rollout](./operations.md#changing-the-workflow) before adding the new policies to live configuration. For GenAI, coordinate a later cutover that disables its `actions/stale` PR handling before enabling the proposed entry, so two automations cannot close the same PR. Keep `actions/stale` issue handling enabled. Existing `actions/stale` warnings do not authorize dashboard closure; the dashboard must deliver its own state-specific warning first. This change does not enable GenAI or retire any of its workflows.
 
 ## Use the dashboard
 

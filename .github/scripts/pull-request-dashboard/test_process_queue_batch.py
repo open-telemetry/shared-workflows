@@ -562,8 +562,12 @@ class QueueBatchTest(unittest.TestCase):
             config_path = root / "repositories.json"
             config_path.write_text(
                 json.dumps([
-                    {"name": "a", "author_reminder_after_business_days": 2},
+                    {
+                        "name": "a", "author_reminder_after_business_days": 2,
+                        "author_stale": {"remind_after_business_days": 3},
+                    },
                     {"name": "b"},
+                    {"name": "c", "author_reminder_after_business_days": 2},
                 ]),
                 encoding="utf-8",
             )
@@ -573,7 +577,7 @@ class QueueBatchTest(unittest.TestCase):
             with mock.patch.object(
                 processor, "_initial_backfill_complete", side_effect=initial_backfill,
             ):
-                for repository in ("a", "b"):
+                for repository in ("a", "b", "c"):
                     processor.process_repository(
                         repository,
                         [WorkItem(repository, 1, (
@@ -581,7 +585,7 @@ class QueueBatchTest(unittest.TestCase):
                         ))],
                     )
 
-        self.assertEqual({"a": "2", "b": "5"}, intervals)
+        self.assertEqual({"a": "3", "b": "5", "c": "2"}, intervals)
 
     def test_initial_backfill_is_checked_once_for_all_repository_items(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

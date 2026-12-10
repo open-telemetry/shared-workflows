@@ -53,6 +53,26 @@ def author_result(route: str = "author", **fact_changes: object):
 
 
 class AuthorNudgePolicyTest(unittest.TestCase):
+    def test_closure_exemption_does_not_suppress_author_reminder(self) -> None:
+        with (
+            patch.dict(os.environ, {"CLOSE_STALE_EXEMPT_LABELS_JSON": '["never-stale"]'}),
+            patch.object(author_nudge, "existing_nudge_comment", return_value=None),
+            patch.object(author_nudge, "gh_api", return_value={
+                "state": "open", "draft": False, "labels": [{"name": "never-stale"}],
+            }),
+            patch.object(author_nudge, "publish_pr_status"),
+            patch.object(author_nudge, "managed_status_comments", return_value=[
+                {"html_url": "https://example.test/status"},
+            ]),
+            patch.object(author_nudge, "run_gh") as post,
+        ):
+            delivered = author_nudge.ensure_nudge(
+                "open-telemetry/example", 1, author_result(),
+                build_dashboard_state(author_result()), "2026-07-01T00:00:00Z", NOW,
+            )
+        self.assertEqual("2026-07-17T00:00:00+00:00", delivered)
+        post.assert_called_once()
+
     def test_nudge_advertises_dashboard_override_command(self) -> None:
         body = author_nudge.render_nudge(
             "alice",
@@ -1700,7 +1720,7 @@ class StaleCloseTest(unittest.TestCase):
         env: dict[str, str] | None = None,
         snapshot=None,
         pr: dict | None = None,
-        existing_nudge: dict | None = {"id": 7},
+        existing_nudge: dict | None = {"id": 7, "created_at": "2026-07-01T00:00:00Z"},
         comments: list | None = None,
         nudges: dict | None = None,
         facts: dict | None = None,
@@ -1709,7 +1729,10 @@ class StaleCloseTest(unittest.TestCase):
         comment_fails: bool = False,
     ):
         env = {"CLOSE_STALE_AFTER_DAYS": "14"} if env is None else env
-        pr = {"state": "open", "draft": False, "labels": [], **(pr or {})}
+        pr = {
+            "state": "open", "draft": False, "labels": [],
+            "updated_at": "2026-06-01T00:00:00Z", **(pr or {}),
+        }
         with patch.dict("os.environ", env, clear=False), \
             patch.object(author_nudge, "save_author_nudges") as saved, \
             patch.object(
@@ -1847,32 +1870,66 @@ class StaleCloseTest(unittest.TestCase):
         run_gh.assert_not_called()
 
     def test_new_activity_inside_the_period_prevents_close(self) -> None:
-        # A reviewer comment three days ago restarts the quiet period even
-        # though the reminder is 16 days old and the route is unchanged.
         run_gh, _saved = self.deliver(
-            facts={"last_new_activity_at": "2026-07-14T00:00:00+00:00"},
+            pr={"updated_at": "2026-07-14T00:00:00Z"},
         )
 
         self.assertEqual([], run_gh.all_calls)
 
     def test_activity_before_the_reminder_does_not_delay_close(self) -> None:
         run_gh, _saved = self.deliver(
-            facts={"last_new_activity_at": "2026-06-20T00:00:00+00:00"},
+            pr={"updated_at": "2026-06-20T00:00:00Z"},
         )
 
         self.assertEqual(3, len(run_gh.all_calls))
 
     def test_closes_once_period_has_passed_since_latest_activity(self) -> None:
         run_gh, _saved = self.deliver(
-            facts={"last_new_activity_at": "2026-07-02T00:00:00+00:00"},
+            pr={"updated_at": "2026-07-02T00:00:00Z"},
         )
 
         self.assertEqual(3, len(run_gh.all_calls))
 
-    def test_cached_result_without_activity_time_does_not_close(self) -> None:
+    def test_cached_activity_is_not_used_for_closure(self) -> None:
         run_gh, _saved = self.deliver(facts={"last_new_activity_at": ""})
 
+        self.assertEqual(3, len(run_gh.all_calls))
+
+    def test_live_updates_override_old_cached_activity(self) -> None:
+        for updated in ("2026-07-14T00:00:00Z", "2026-07-03T00:00:01Z"):
+            with self.subTest(updated=updated):
+                run_gh, _saved = self.deliver(pr={"updated_at": updated})
+                self.assertEqual([], run_gh.all_calls)
+
+    def test_missing_or_invalid_live_timestamp_never_closes(self) -> None:
+        for updated in (None, "", "invalid", "2026-06-01T00:00:00", 123):
+            with self.subTest(updated=updated):
+                run_gh, _saved = self.deliver(pr={"updated_at": updated})
+                self.assertEqual([], run_gh.all_calls)
+
+    def test_close_at_exact_live_activity_threshold(self) -> None:
+        run_gh, _saved = self.deliver(pr={"updated_at": "2026-07-03T00:00:00Z"})
+        self.assertEqual(3, len(run_gh.all_calls))
+
+    def test_close_uses_actual_delivered_reminder_timestamp(self) -> None:
+        run_gh, _saved = self.deliver(existing_nudge={
+            "id": 7, "created_at": "2026-07-04T00:00:00Z",
+        })
         self.assertEqual([], run_gh.all_calls)
+
+    def test_invalid_delivered_reminder_timestamp_never_authorizes_close(self) -> None:
+        for timestamp in (None, "invalid", "2026-07-01T00:00:00"):
+            with self.subTest(timestamp=timestamp):
+                run_gh, _saved = self.deliver(existing_nudge={
+                    "id": 7, "created_at": timestamp,
+                })
+                self.assertEqual([], run_gh.all_calls)
+
+    def test_recent_cached_activity_does_not_override_live_rest_timestamp(self) -> None:
+        run_gh, _saved = self.deliver(
+            facts={"last_new_activity_at": "2026-07-16T00:00:00Z"},
+        )
+        self.assertEqual(3, len(run_gh.all_calls))
 
     def test_comment_failure_leaves_pr_open_and_clock_intact(self) -> None:
         run_gh, saved = self.deliver(comment_fails=True)

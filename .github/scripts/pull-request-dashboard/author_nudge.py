@@ -44,6 +44,7 @@ from state import (
     using_delivery_state,
 )
 from routing_snapshot import fetch_routing_snapshot
+from stale_policy import live_timestamp
 from utils import format_ts, parse_ts
 
 
@@ -423,28 +424,28 @@ def close_stale_pull_request(
     event history and only needed its marker confirmed, so the reminder is
     retired and a reopened PR starts a fresh episode.
     """
-    nudged_at = parse_ts(entry.get("nudged_at") or "")
+    nudged_at = live_timestamp(entry.get("nudged_at"))
     if nudged_at is None:
         return False
-    # The quiet period restarts on any substantive human activity (author,
-    # reviewer or outsider, excluding bots and edits to existing comments), so
-    # the full interval must pass after the later of the reminder and that
-    # activity.
-    activity_at = parse_ts(result.facts.last_new_activity_at or "")
-    if activity_at is None:
-        # Results cached before this fact existed carry no activity time, so
-        # wait for a refresh to recompute it rather than guess.
-        return False
-    quiet_since = max(nudged_at, activity_at)
-    if now - quiet_since < close_after:
+    if now - nudged_at < close_after:
         return False
     episode_id = result.facts.author_nudge_episode_id or ""
     if not episode_id or episode_id != (entry.get("episode_id") or ""):
         return False
     # The reminder being on the PR is what tells the author the clock is
     # running, so never close on a nudge that cannot be found.
-    if existing_nudge_comment(repo, pr_number, episode_id) is None:
+    reminder = existing_nudge_comment(repo, pr_number, episode_id)
+    if reminder is None:
         return False
+    delivered_at = live_timestamp(reminder.get("created_at"))
+    if delivered_at is None:
+        print(
+            f"PR #{pr_number}: missing or invalid delivered reminder timestamp; "
+            "skipping stale close",
+            file=sys.stderr,
+        )
+        return False
+    nudged_at = max(nudged_at, delivered_at)
 
     snapshot = fetch_routing_snapshot(repo, pr_number)
     if (
@@ -457,6 +458,15 @@ def close_stale_pull_request(
         return False
     pr = gh_api(f"/repos/{repo}/pulls/{pr_number}") or {}
     if pr.get("state") != "open" or pr.get("draft"):
+        return False
+    activity_at = live_timestamp(pr.get("updated_at"))
+    if activity_at is None:
+        print(
+            f"PR #{pr_number}: missing or invalid live updated_at; skipping stale close",
+            file=sys.stderr,
+        )
+        return False
+    if now - max(nudged_at, activity_at) < close_after:
         return False
     labels = {label.get("name") for label in pr.get("labels") or []}
     if labels & exempt_labels:

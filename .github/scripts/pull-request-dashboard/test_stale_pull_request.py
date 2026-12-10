@@ -1,0 +1,434 @@
+from __future__ import annotations
+
+from copy import deepcopy
+from dataclasses import replace
+from datetime import datetime, timedelta, timezone
+import json
+import os
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from dashboard_contracts import DashboardState
+from dashboard_status import DASHBOARD_APP_SLUG
+from dashboard_test_support import dashboard_facts, dashboard_state, stored_dashboard_result
+from pull_request_source import normalize_pull_request_source
+from routing_snapshot import build_routing_snapshot
+import stale_pull_request as stale
+import state
+from utils import format_ts
+
+
+NOW = datetime(2026, 7, 1, tzinfo=timezone.utc)
+POLICY = {"warn_after_days": 21, "close_after_days": 7, "exempt_labels": ["dependencies"]}
+
+
+class StalePullRequestTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self.directory = self.enterContext(tempfile.TemporaryDirectory())
+        self.root = Path(self.directory)
+        self.enterContext(patch.object(state, "_state_dir", self.root))
+        self.enterContext(patch.object(state, "_using_delivery_state", False))
+        self.enterContext(patch.dict(os.environ, {
+            "REVIEWER_STALE_JSON": json.dumps(POLICY),
+            "DRAFT_STALE_JSON": json.dumps(POLICY),
+        }))
+        self.now = NOW
+        self.pr = {
+            "state": "open", "draft": False, "head": {"sha": "head"},
+            "labels": [], "updated_at": "2026-06-01T00:00:00Z",
+        }
+        self.route = "approver"
+        self.comments = []
+        self.events = []
+        self.commands = []
+        self.fail_post_response = False
+        self.fail_close = False
+        self.fail_confirmation = False
+        self.snapshot_override = None
+        self.final_activity = None
+        self.final_changes = {}
+        self.enterContext(patch.object(stale, "gh_api", side_effect=self.api))
+        self.enterContext(patch.object(stale, "run_gh_json", side_effect=self.write))
+        self.enterContext(patch.object(stale, "closed_since", side_effect=lambda *_: bool(self.events)))
+        self.enterContext(patch.object(stale, "fetch_routing_snapshot", side_effect=self.snapshot))
+        self.enterContext(patch.object(stale, "load_dashboard_state_cache", side_effect=self.dashboard))
+
+    def dashboard(self):
+        if self.route is None:
+            return DashboardState(draft_pr_numbers=frozenset({1}) if self.pr["draft"] else frozenset())
+        return dashboard_state(stored_dashboard_result(
+            route=self.route,
+            facts=dashboard_facts(head_sha="head", routing_input_fingerprint="fingerprint"),
+        ))
+
+    def snapshot(self, *_):
+        if self.snapshot_override is not None:
+            return self.snapshot_override
+        return replace(build_routing_snapshot(normalize_pull_request_source({
+            "pr": {"state": self.pr["state"], "isDraft": self.pr["draft"], "headRefOid": "head"},
+            "checks": [],
+        })), routing_input_fingerprint="fingerprint")
+
+    def api(self, path, **_):
+        if "/pulls/" in path:
+            pr = deepcopy(self.pr)
+            if self.final_activity and any("state=closed" not in cmd and "close-pending:" in cmd[-1] for cmd in self.commands):
+                pr["updated_at"] = self.final_activity
+            if any("close-pending:" in cmd[-1] for cmd in self.commands):
+                pr.update(self.final_changes)
+            return pr
+        if "/comments" in path:
+            return deepcopy(self.comments)
+        raise AssertionError(f"unexpected API read: {path}")
+
+    def write(self, command):
+        self.commands.append(command)
+        if command[3] == "POST":
+            comment = {
+                "id": max((comment["id"] for comment in self.comments), default=0) + 1,
+                "created_at": format_ts(self.now),
+                "body": command[-1].removeprefix("body="),
+                "performed_via_github_app": {"slug": DASHBOARD_APP_SLUG},
+            }
+            self.comments.append(comment)
+            self.pr["updated_at"] = comment["created_at"]
+            if self.fail_post_response:
+                self.fail_post_response = False
+                raise RuntimeError("lost comment response")
+            return deepcopy(comment)
+        if "state=closed" in command:
+            if self.fail_close:
+                raise RuntimeError("close failed")
+            self.pr["state"] = "closed"
+            self.pr["updated_at"] = format_ts(self.now)
+            self.events.append({"event": "closed"})
+            return deepcopy(self.pr)
+        if self.fail_confirmation:
+            raise RuntimeError("confirmation failed")
+        comment = next(c for c in self.comments if str(c["id"]) == command[4].split("/")[-1])
+        comment["body"] = command[-1].removeprefix("body=")
+        return deepcopy(comment)
+
+    def deliver(self, *, excluded=None, pulls=None, retry=None):
+        return stale.deliver_stale_pull_requests(
+            "open-telemetry/example", self.now,
+            [{"number": 1}] if pulls is None else pulls, excluded or set(), retry,
+        )
+
+    def entry(self):
+        return json.loads(stale.stale_policy_state_path().read_text(encoding="utf-8"))["prs"]["1"]
+
+    def advance(self, days=0, seconds=0):
+        self.now += timedelta(days=days, seconds=seconds)
+
+    def test_policies_are_disabled_by_default(self) -> None:
+        with patch.dict(os.environ, {"REVIEWER_STALE_JSON": "null", "DRAFT_STALE_JSON": "null"}):
+            self.assertEqual([], self.deliver())
+        self.assertEqual([], self.commands)
+        self.assertFalse(stale.stale_policy_state_path().exists())
+
+    def test_warns_at_exact_threshold_and_does_not_close_without_warning(self) -> None:
+        self.pr["updated_at"] = format_ts(NOW - timedelta(days=21) + timedelta(seconds=1))
+        self.assertEqual([], self.deliver())
+        self.assertEqual([], self.commands)
+        self.advance(seconds=1)
+        self.assertEqual([], self.deliver())
+        self.assertEqual(1, len(self.comments))
+        self.assertEqual("open", self.pr["state"])
+        self.assertIn("21 days and will close in 7 days", self.comments[0]["body"])
+
+    def test_own_warning_does_not_restart_inactivity_and_close_waits_seven_days(self) -> None:
+        self.assertEqual([], self.deliver())
+        episode = self.entry()["episode_id"]
+        self.advance(days=7, seconds=-1)
+        self.assertEqual([], self.deliver())
+        self.assertEqual("open", self.pr["state"])
+        self.assertEqual(episode, self.entry()["episode_id"])
+        self.advance(seconds=1)
+        self.assertEqual([], self.deliver())
+        self.assertEqual("closed", self.pr["state"])
+        self.assertEqual(2, len(self.comments))
+        self.assertIn(stale.stale_close_marker(episode), self.comments[-1]["body"])
+
+    def test_fresh_activity_invalidates_warning_and_restarts_twenty_one_days(self) -> None:
+        self.deliver()
+        original_episode = self.entry()["episode_id"]
+        self.advance(days=6)
+        self.pr["updated_at"] = format_ts(self.now)
+        self.deliver()
+        self.assertNotEqual(original_episode, self.entry()["episode_id"])
+        self.advance(days=21, seconds=-1)
+        self.deliver()
+        self.assertEqual(1, len(self.comments))
+        self.advance(seconds=1)
+        self.deliver()
+        self.assertEqual(2, len(self.comments))
+        self.assertEqual("open", self.pr["state"])
+        self.advance(days=7)
+        self.deliver()
+        self.assertEqual("closed", self.pr["state"])
+
+    def test_draft_needs_no_routed_result_or_status_comment(self) -> None:
+        self.pr["draft"] = True
+        self.route = None
+        self.assertEqual([], self.deliver())
+        self.assertIn("This draft pull request", self.comments[0]["body"])
+        self.advance(days=7)
+        self.assertEqual([], self.deliver())
+        self.assertEqual("closed", self.pr["state"])
+
+    def test_no_policy_for_maintainer_author_or_unknown_evaluation(self) -> None:
+        for route in ("maintainer", "author", None):
+            with self.subTest(route=route):
+                self.route = route
+                self.assertEqual([], self.deliver())
+                self.assertEqual([], self.commands)
+
+    def test_failed_backfill_does_not_use_retained_reviewer_result(self) -> None:
+        state.save_state_file(
+            self.root / state.BACKFILL_STATE_FILE,
+            {"failed_pr_numbers": [1]}, state.BACKFILL_STATE_VERSION,
+        )
+        self.assertEqual([], self.deliver())
+        self.assertEqual([], self.commands)
+
+    def test_warning_is_not_reused_after_maintainer_or_author_route(self) -> None:
+        for route in ("maintainer", "author", None):
+            with self.subTest(route=route):
+                self.reset_episode()
+                self.deliver()
+                original = self.entry()["episode_id"]
+                self.advance(days=3)
+                self.route = route
+                self.deliver()
+                self.advance(days=1)
+                self.route = "approver"
+                self.deliver()
+                self.assertNotEqual(original, self.entry()["episode_id"])
+                self.advance(days=7)
+                self.deliver()
+                self.assertEqual(1, len(self.comments))
+                self.assertEqual("open", self.pr["state"])
+
+    def reset_episode(self):
+        stale.stale_policy_state_path().unlink(missing_ok=True)
+        self.now = NOW
+        self.route = "approver"
+        self.pr.update(state="open", draft=False, updated_at="2026-06-01T00:00:00Z")
+        self.comments.clear()
+        self.commands.clear()
+        self.events.clear()
+
+    def test_warning_is_not_reused_between_draft_and_reviewer(self) -> None:
+        for start_draft in (True, False):
+            with self.subTest(start_draft=start_draft):
+                self.reset_episode()
+                self.pr["draft"] = start_draft
+                self.deliver()
+                original = self.entry()["episode_id"]
+                self.advance(days=3)
+                self.pr["draft"] = not start_draft
+                self.pr["updated_at"] = format_ts(self.now)
+                self.deliver()
+                self.advance(days=7)
+                self.deliver()
+                self.assertNotEqual(original, self.entry()["episode_id"])
+                self.assertEqual(1, len(self.comments))
+                self.assertEqual("open", self.pr["state"])
+
+    def test_exempt_labels_prevent_both_warning_and_close(self) -> None:
+        for draft in (False, True):
+            with self.subTest(draft=draft):
+                self.reset_episode()
+                self.pr["draft"] = draft
+                self.pr["labels"] = [{"name": "dependencies"}]
+                self.deliver()
+                self.assertEqual([], self.commands)
+                self.pr["labels"] = []
+                self.deliver()
+                self.advance(days=7)
+                self.pr["labels"] = [{"name": "dependencies"}]
+                self.deliver()
+                self.assertEqual("open", self.pr["state"])
+                self.assertEqual(1, len(self.comments))
+        self.pr["labels"] = []
+
+    def test_markdown_overrides_are_only_used_by_their_policy(self) -> None:
+        warning = "Custom warning.\n\n[Discuss](https://example.test/discuss)\n"
+        close = "Custom close.\n\nAnother paragraph.\n"
+        with patch.dict(os.environ, {"REVIEWER_STALE_JSON": json.dumps({
+            **POLICY, "warning_message": warning, "close_message": close,
+        })}):
+            self.deliver()
+            self.assertTrue(self.comments[0]["body"].endswith(warning))
+            self.advance(days=7)
+            self.deliver()
+            self.assertTrue(self.comments[-1]["body"].endswith(close))
+            self.reset_episode()
+            self.pr["draft"] = True
+            self.deliver()
+            self.assertNotIn("Custom warning", self.comments[0]["body"])
+
+    def test_warning_response_loss_is_recovered_without_duplicate(self) -> None:
+        self.fail_post_response = True
+        self.assertIn("lost comment response", self.deliver()[0])
+        self.advance(days=1)
+        self.assertEqual([], self.deliver())
+        self.assertEqual(1, len(self.comments))
+        self.assertEqual("open", self.pr["state"])
+        self.advance(days=6)
+        self.assertEqual([], self.deliver())
+        self.assertEqual("closed", self.pr["state"])
+
+    def test_warning_recovers_when_process_died_before_saving_any_state(self) -> None:
+        self.deliver()
+        stale.stale_policy_state_path().unlink()
+        self.advance(days=1)
+        self.assertEqual([], self.deliver())
+        self.assertEqual(1, len(self.comments))
+        self.advance(days=6)
+        self.assertEqual([], self.deliver())
+        self.assertEqual("closed", self.pr["state"])
+
+    def test_deleted_or_untrusted_warning_cannot_authorize_close(self) -> None:
+        for deleted in (True, False):
+            with self.subTest(deleted=deleted):
+                self.reset_episode()
+                self.deliver()
+                if deleted:
+                    self.comments.clear()
+                else:
+                    self.comments[0]["performed_via_github_app"] = {"slug": "someone-else"}
+                self.advance(days=7)
+                self.assertEqual([], self.deliver())
+                self.assertEqual("open", self.pr["state"])
+                self.assertIn("will close in 7 days", self.comments[-1]["body"])
+
+    def test_changed_live_routing_head_or_draft_prevents_delivery(self) -> None:
+        for override in (
+            {"routing_input_fingerprint": "changed"},
+            {"head_sha": "new-head"},
+            {"is_draft": True},
+            {"state": "CLOSED"},
+            {"checks": None},
+        ):
+            with self.subTest(override=override):
+                self.snapshot_override = replace(self.snapshot(), **override)
+                self.assertEqual([], self.deliver())
+                self.assertEqual([], self.commands)
+                self.snapshot_override = None
+
+    def test_missing_or_invalid_live_timestamp_skips_safely(self) -> None:
+        for timestamp in (None, "", "invalid", "2026-06-01T00:00:00", 123):
+            with self.subTest(timestamp=timestamp):
+                self.pr["updated_at"] = timestamp
+                self.assertIn("invalid live updated_at", self.deliver()[0])
+                self.assertEqual([], self.commands)
+
+    def test_activity_after_close_explanation_prevents_closure(self) -> None:
+        self.deliver()
+        self.advance(days=7)
+        self.final_activity = format_ts(self.now + timedelta(seconds=1))
+        self.assertEqual([], self.deliver())
+        self.assertEqual("open", self.pr["state"])
+        self.assertFalse(any("state=closed" in cmd for cmd in self.commands))
+
+    def test_live_changes_after_explanation_prevent_closure(self) -> None:
+        for changes in (
+            {"draft": True},
+            {"state": "closed"},
+            {"head": {"sha": "new-head"}},
+            {"labels": [{"name": "dependencies"}]},
+            {"updated_at": None},
+        ):
+            with self.subTest(changes=changes):
+                self.reset_episode()
+                self.final_changes = changes
+                self.deliver()
+                self.advance(days=7)
+                self.assertEqual([], self.deliver())
+                self.assertFalse(any("state=closed" in cmd for cmd in self.commands))
+
+    def test_warning_without_valid_delivery_timestamp_cannot_close(self) -> None:
+        self.deliver()
+        self.comments[0]["created_at"] = "invalid"
+        self.advance(days=7)
+        self.assertIn("warning timestamp is unavailable", self.deliver()[0])
+        self.assertEqual("open", self.pr["state"])
+
+    def test_custom_intervals_control_warning_and_close_thresholds(self) -> None:
+        self.pr["updated_at"] = format_ts(self.now)
+        with patch.dict(os.environ, {"REVIEWER_STALE_JSON": json.dumps({
+            "warn_after_days": 2, "close_after_days": 3,
+        })}):
+            self.advance(days=2, seconds=-1)
+            self.deliver()
+            self.assertEqual([], self.comments)
+            self.advance(seconds=1)
+            self.deliver()
+            self.assertEqual(1, len(self.comments))
+            self.advance(days=3, seconds=-1)
+            self.deliver()
+            self.assertEqual("open", self.pr["state"])
+            self.advance(seconds=1)
+            self.deliver()
+            self.assertEqual("closed", self.pr["state"])
+
+    def test_failed_close_retries_pending_explanation_without_reposting(self) -> None:
+        self.deliver()
+        self.advance(days=7)
+        self.fail_close = True
+        self.assertIn("close failed", self.deliver()[0])
+        self.assertEqual("open", self.pr["state"])
+        self.fail_close = False
+        self.advance(days=1)
+        self.assertEqual([], self.deliver())
+        self.assertEqual("closed", self.pr["state"])
+        self.assertEqual(2, len(self.comments))
+
+    def test_replacement_warning_does_not_reuse_an_earlier_close_explanation(self) -> None:
+        self.deliver()
+        self.advance(days=7)
+        self.fail_close = True
+        self.deliver()
+        self.comments.pop(0)
+        self.advance(days=1)
+        self.fail_close = False
+        self.assertEqual([], self.deliver())
+        self.assertEqual("open", self.pr["state"])
+        self.advance(days=7)
+        self.assertEqual([], self.deliver())
+        self.assertEqual("closed", self.pr["state"])
+
+    def test_reopened_after_unconfirmed_close_does_not_reclose(self) -> None:
+        self.deliver()
+        self.advance(days=7)
+        self.fail_confirmation = True
+        self.assertIn("confirmation failed", self.deliver()[0])
+        self.advance(days=1)
+        self.pr.update(state="open", updated_at=format_ts(self.now))
+        self.fail_confirmation = False
+        self.assertEqual([], self.deliver())
+        self.assertEqual("open", self.pr["state"])
+        self.assertEqual(2, len(self.comments))
+
+    def test_delivery_exclusions_and_empty_scope_do_not_write(self) -> None:
+        self.assertEqual([], self.deliver(excluded={1}))
+        self.assertEqual([], self.deliver(pulls=[]))
+        self.assertEqual([], self.commands)
+
+    def test_retry_snapshot_keeps_delivered_warning_receipt(self) -> None:
+        self.deliver()
+        retry = self.root / "retry.json"
+        retry.write_bytes(stale.stale_policy_state_path().read_bytes())
+        stale.stale_policy_state_path().unlink()
+        self.advance(days=7)
+        self.assertEqual([], self.deliver(retry=retry))
+        self.assertEqual("closed", self.pr["state"])
+        self.assertEqual(2, len(self.comments))
+
+
+if __name__ == "__main__":
+    unittest.main()

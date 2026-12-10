@@ -20,6 +20,7 @@ from typing import Any
 from head_resolution import matching_open_pr_numbers
 from execution_process import run_monitored, subprocess_options
 from queue_worker_client import QueueWorkerClient, acknowledge_results
+from stale_policy import stale_policy_environment
 import state_branch as state_branch_git
 from telemetry import child_environment, child_process_span
 from telemetry import session as telemetry_session
@@ -435,13 +436,7 @@ class DashboardBatchProcessor:
             "REQUIRE_CLEAN_COPILOT_REVIEW_BRANCHES_JSON": json.dumps(
                 config.get("require_clean_copilot_review_branches", [])
             ),
-            "AUTHOR_REMINDER_AFTER_BUSINESS_DAYS": str(
-                config.get("author_reminder_after_business_days", 5)
-            ),
-            "CLOSE_STALE_AFTER_DAYS": str(config.get("close_stale_after_days", 0)),
-            "CLOSE_STALE_EXEMPT_LABELS_JSON": json.dumps(
-                config.get("close_stale_exempt_labels", [])
-            ),
+            **stale_policy_environment(config),
             "SLACK_CHANNEL": config.get("slack_channel", ""),
             "SLACK_USER_MAP_JSON": json.dumps(config.get("slack_user_mapping", {})),
         }
