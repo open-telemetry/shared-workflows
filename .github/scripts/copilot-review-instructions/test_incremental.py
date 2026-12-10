@@ -17,7 +17,7 @@ from github_data import DataError, GitHubError, blob_url
 from model_trace import ModelTrace
 from publish_instructions import apply_draft, evidence_comments, incremental_title, publish
 from review_instructions import (
-    AUTHORING_GUIDE, AUTHORING_INSTRUCTIONS, ROOT_INSTRUCTIONS, Snapshot, archived_examples, git,
+    AUTHORING_GUIDE, AUTHORING_INSTRUCTIONS, ROOT_INSTRUCTIONS, SOL_PATCH_NAME, Snapshot, archived_examples, git,
 )
 from scorecard import main as scorecard_main
 from test_scorecard import git_at
@@ -160,14 +160,14 @@ class AgenticInstructionTests(unittest.TestCase):
         evidence = json.loads((self.output / "copilot-instructions.evidence.json").read_text(encoding="utf-8"))
         return patch_bytes, evidence
 
-    def apply(self, snapshot, patch_bytes, *, incremental, revision=None):
+    def apply(self, snapshot, patch_bytes, *, incremental, revision=None, sol_patch=None):
         def local_git(*args, **kwargs):
             remote = f"https://github.com/{REPO}.git"
             return git(*(snapshot.path.parent.as_uri() if arg == remote else arg for arg in args), **kwargs)
 
         with patch("publish_instructions.git", side_effect=local_git):
             return apply_draft(REPO, patch_bytes, revision or snapshot.revision,
-                               self.root / "publish", incremental=incremental)
+                               self.root / "publish", incremental=incremental, sol_patch=sol_patch)
 
     def checkout(self, snapshot, *, incremental):
         base = self.root / "original"
@@ -249,9 +249,11 @@ class AgenticInstructionTests(unittest.TestCase):
                                                       {}))["modifiedResult"]["resultType"], "failure")
         patch_bytes, data = self.artifact()
         self.assertEqual(data["resolution"], "agreement")
+        self.assertFalse((self.output / SOL_PATCH_NAME).exists())
         self.assertEqual(data["skipped"][0]["ci"][0]["check"], f"{blob_url(REPO, snapshot.revision, TEST)}#L1")
         self.assertIn(f"| draft repair | {OPUS} |", (self.root / "summary").read_text(encoding="utf-8"))
         directory, commit = self.apply(snapshot, patch_bytes, incremental=True)
+        self.assertEqual(git("rev-parse", f"{commit}^", git_dir=directory).strip(), snapshot.revision)
         self.assertEqual(incremental_title(directory, snapshot.revision, commit, data["edits"]), "Update docs")
         self.assertEqual(git("show", f"{commit}:README.md", git_dir=directory), "# Report\n\n" + DOC + "\n")
         gh = Mock()
@@ -319,6 +321,7 @@ class AgenticInstructionTests(unittest.TestCase):
             self.assertEqual([len(sessions[model].turns) for model in (SOL, OPUS)], [3, 3])
         patch_bytes, data = self.artifact()
         self.assertEqual(patch_bytes, b"")
+        self.assertFalse((self.output / SOL_PATCH_NAME).exists())
         self.assertTrue(data["generation_complete"])
         self.assertEqual((data["resolution"], data["reason"]), ("opus", "Neither candidate adds useful guidance."))
         self.assertEqual(data["turns"][-1]["action"], "select")
@@ -326,6 +329,37 @@ class AgenticInstructionTests(unittest.TestCase):
             gh.return_value.public.return_value = {"archived": False, "disabled": False, "default_branch": "main"}
             publish("example", self.output, dry_run=False, incremental=True)
             gh.return_value.write.assert_not_called()
+
+    def test_disagreement_records_sols_last_proposal_but_only_opus_selection_in_final_diff(self):
+        files = {"README.md": "Existing prose.\n", "notes.md": "Existing notes.\n"}
+        snapshot = pinned_repo(self.root, files)
+
+        def propose(path, text, *, action="propose"):
+            async def step(session, _prompt):
+                for name, content in files.items():
+                    session.write(name, text if name == path else content)
+                return proposal(edit(path, "Clarify the existing docs.", line=1, kind="docs", findings=["F1"],
+                                     audit_example=None, context=[]), action=action, skipped=[])
+            return step
+
+        with sdk_drafts(
+            [propose("notes.md", f"Sol proposal {index}.\n") for index in range(1, 4)],
+            [propose("README.md", "Opus draft.\n")] * 2
+            + [propose("README.md", "Opus selection.\n", action="select")],
+        ):
+            self.assertEqual(self.draft(snapshot, [finding(1)]), 0)
+
+        patch_bytes, data = self.artifact()
+        self.assertEqual(data["resolution"], "opus")
+        sol_patch = (self.output / SOL_PATCH_NAME).read_bytes()
+        self.assertEqual(data["sol_patch_sha256"], data["turns"][-2]["patch"])
+        directory, commit = self.apply(snapshot, patch_bytes, incremental=True, sol_patch=sol_patch)
+        parent = git("rev-parse", f"{commit}^", git_dir=directory).strip()
+        self.assertEqual(git("rev-parse", f"{parent}^", git_dir=directory).strip(), snapshot.revision)
+        self.assertEqual(git("show", f"{parent}:notes.md", git_dir=directory), "Sol proposal 3.\n")
+        self.assertEqual(git("show", f"{commit}:notes.md", git_dir=directory), "Existing notes.\n")
+        self.assertEqual(git("show", f"{commit}:README.md", git_dir=directory), "Opus selection.\n")
+        self.assertEqual(git("diff", "--name-only", snapshot.revision, commit, git_dir=directory), "README.md\n")
 
     def test_accepting_a_modified_patch_is_incomplete_even_after_a_previous_success(self):
         snapshot = pinned_repo(self.root, {"README.md": "Existing prose.\n"})

@@ -11,7 +11,9 @@ from config import target_repository
 from github_data import BudgetExhausted, DataError, GitHub, GitHubError, run_command
 from git_evidence import object_id
 from public_data import copilot_credentials, safe_payload
-from review_instructions import AUTHORING_INSTRUCTIONS, DRAFT_VERSION, git, is_instruction, is_repository_path
+from review_instructions import (
+    AUTHORING_INSTRUCTIONS, DRAFT_VERSION, SOL_PATCH_NAME, git, is_instruction, is_repository_path,
+)
 
 
 BOT = "opentelemetrybot"
@@ -63,16 +65,11 @@ def pr_body(mode, title):
     )
 
 
-def apply_draft(repo, artifact, revision, directory, *, incremental=False):
-    path = directory / "draft.git"
-    git("init", "--bare", "--quiet", str(path))
-    git("fetch", "--quiet", "--no-tags", "--depth=1", f"https://github.com/{repo}.git",
-        revision, git_dir=path)
-    if git("rev-parse", "--verify", "FETCH_HEAD^{commit}", git_dir=path).strip() != revision:
-        raise DataError("The fetched commit does not match the draft revision")
+def draft_tree(path, patch, revision, *, incremental):
     git("read-tree", revision, git_dir=path)
-    git("apply", "--cached", "--check", "-", git_dir=path, binary=True, input=artifact)
-    git("apply", "--cached", "-", git_dir=path, binary=True, input=artifact)
+    if patch:
+        git("apply", "--cached", "--check", "-", git_dir=path, binary=True, input=patch)
+        git("apply", "--cached", "-", git_dir=path, binary=True, input=patch)
     records = git("diff", "--cached", "--raw", "--no-abbrev", "--no-renames", "--ignore-submodules=none",
                   "-z", revision, "--", git_dir=path, binary=True).decode("utf-8").split("\0")[:-1]
     for metadata, name in zip(records[::2], records[1::2], strict=True):
@@ -90,12 +87,29 @@ def apply_draft(repo, artifact, revision, directory, *, incremental=False):
         text = git("cat-file", "blob", oid, git_dir=path, binary=True).decode("utf-8")
         if "\0" in text or not safe_payload(text):
             raise DataError(f"Draft files failed the text or public-data check: {name!r}")
-    tree = git("write-tree", git_dir=path).strip()
-    commit = git("-c", f"user.name={BOT}", "-c", f"user.email={BOT}@users.noreply.github.com",
-                 "commit-tree", tree, "-p", revision, "-m", "Generate Copilot review instructions",
-                 "-m", "Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
-                 git_dir=path).strip()
-    return path, commit
+    return git("write-tree", git_dir=path).strip()
+
+
+def draft_commit(path, tree, parent, message):
+    return git("-c", f"user.name={BOT}", "-c", f"user.email={BOT}@users.noreply.github.com",
+               "commit-tree", tree, "-p", parent, "-m", message,
+               "-m", "Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
+               git_dir=path).strip()
+
+
+def apply_draft(repo, patch, revision, directory, *, incremental=False, sol_patch=None):
+    path = directory / "draft.git"
+    git("init", "--bare", "--quiet", str(path))
+    git("fetch", "--quiet", "--no-tags", "--depth=1", f"https://github.com/{repo}.git",
+        revision, git_dir=path)
+    if git("rev-parse", "--verify", "FETCH_HEAD^{commit}", git_dir=path).strip() != revision:
+        raise DataError("The fetched commit does not match the draft revision")
+    selected = draft_tree(path, patch, revision, incremental=incremental)
+    if sol_patch is None:
+        return path, draft_commit(path, selected, revision, "Generate Copilot review instructions")
+    proposed = draft_tree(path, sol_patch, revision, incremental=incremental)
+    parent = draft_commit(path, proposed, revision, "Record Sol's last instruction proposal")
+    return path, draft_commit(path, selected, parent, "Apply Opus's final instruction selection")
 
 
 def incremental_title(directory, revision, commit, edits):
@@ -202,8 +216,23 @@ def publish(name, directory, *, dry_run, incremental=False):
         raise DataError("The artifact has the wrong version or mode, or generation is incomplete")
     if data.get("patch_sha256") != hashlib.sha256(patch).hexdigest():
         raise DataError("The patch does not match the selected draft")
-    if not isinstance(data.get("edits"), list) or not safe_payload([data, patch.decode("utf-8")],
-                                                                 credentials=copilot_credentials()):
+    resolution = data.get("resolution")
+    if resolution not in ("agreement", "opus", "no findings") or (patch and resolution == "no findings"):
+        raise DataError("The artifact has an invalid draft resolution")
+    sol_path = directory / SOL_PATCH_NAME
+    sol_patch = None
+    if resolution == "opus" and patch:
+        if not sol_path.is_file():
+            raise DataError("The artifact is missing Sol's last proposal")
+        sol_patch = sol_path.read_bytes()
+        if data.get("sol_patch_sha256") != hashlib.sha256(sol_patch).hexdigest():
+            raise DataError("The patch does not match Sol's last proposal")
+    elif sol_path.exists() or "sol_patch_sha256" in data:
+        raise DataError("The artifact has an unexpected Sol proposal")
+    if not isinstance(data.get("edits"), list) or not safe_payload(
+        [data, patch.decode("utf-8"), sol_patch.decode("utf-8") if sol_patch is not None else ""],
+        credentials=copilot_credentials(),
+    ):
         raise DataError("The draft artifact failed the public-data check")
     if not patch:
         print("No qualifying changes. No PR needed.")
@@ -213,7 +242,8 @@ def publish(name, directory, *, dry_run, incremental=False):
         return
     branch = f"{BRANCH}-{mode}-{uuid4().hex}"
     with TemporaryDirectory() as work:
-        path, commit = apply_draft(repo, patch, data["revision"], Path(work), incremental=incremental)
+        path, commit = apply_draft(repo, patch, data["revision"], Path(work),
+                                   incremental=incremental, sol_patch=sol_patch)
         title = (incremental_title(path, data["revision"], commit, data["edits"])
                  if incremental else "Align Copilot review instructions with the authoring guide")
         url = push_fork(repo, github)
