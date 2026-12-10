@@ -448,9 +448,9 @@ class AgenticInstructionTests(unittest.TestCase):
         with self.assertRaisesRegex(DataError, "Expected public UTF-8 draft text"):
             workspace.capture()
 
-    def test_update_publisher_leaves_content_review_to_maintainers_but_pins_revision_and_modes(self):
+    def test_update_publisher_applies_comment_patch_to_pinned_revision(self):
         snapshot = pinned_repo(self.root, {"runner.go": "package runner\n\nvar value = 1\n"})
-        content = "package runner\n\n// Callers consume the configured value.\nvar value = 2\n"
+        content = "package runner\n\n// Callers consume the configured value.\nvar value = 1\n"
         patch_bytes = snapshot.patch({"runner.go": content}, self.root / "index")
         repo = snapshot.path.parent
         (repo / "runner.go").write_text("package runner\n\nvar value = 3\n", encoding="utf-8", newline="")
