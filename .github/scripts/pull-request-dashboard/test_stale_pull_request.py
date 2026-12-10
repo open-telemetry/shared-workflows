@@ -21,7 +21,7 @@ from utils import format_ts
 
 
 NOW = datetime(2026, 7, 1, tzinfo=timezone.utc)
-POLICY = {"warn_after_days": 21, "close_after_days": 7, "exempt_labels": ["dependencies"]}
+POLICY = {"warn_after_days": 21, "close_after_days": 7}
 
 
 class StalePullRequestTest(unittest.TestCase):
@@ -245,7 +245,7 @@ class StalePullRequestTest(unittest.TestCase):
         stale.stale_policy_state_path().unlink(missing_ok=True)
         self.now = NOW
         self.route = "approver"
-        self.pr.update(state="open", draft=False, updated_at="2026-06-01T00:00:00Z")
+        self.pr.update(state="open", draft=False, labels=[], updated_at="2026-06-01T00:00:00Z")
         self.pr["user"] = {"login": "alice", "type": "User"}
         self.comments.clear()
         self.commands.clear()
@@ -268,22 +268,34 @@ class StalePullRequestTest(unittest.TestCase):
                 self.assertEqual(1, len(self.comments))
                 self.assertEqual("open", self.pr["state"])
 
-    def test_exempt_labels_prevent_both_warning_and_close(self) -> None:
+    def test_both_never_stale_spellings_prevent_warning_and_close(self) -> None:
         for draft in (False, True):
-            with self.subTest(draft=draft):
-                self.reset_episode()
-                self.pr["draft"] = draft
-                self.pr["labels"] = [{"name": "dependencies"}]
-                self.deliver()
-                self.assertEqual([], self.commands)
-                self.pr["labels"] = []
-                self.deliver()
-                self.advance(days=7)
-                self.pr["labels"] = [{"name": "dependencies"}]
-                self.deliver()
-                self.assertEqual("open", self.pr["state"])
-                self.assertEqual(1, len(self.comments))
-        self.pr["labels"] = []
+            for label in ("never-stale", "never stale", "Never-Stale", "Never Stale"):
+                with self.subTest(draft=draft, label=label):
+                    self.reset_episode()
+                    self.pr["draft"] = draft
+                    self.pr["labels"] = [{"name": label}]
+                    self.deliver()
+                    self.assertEqual([], self.commands)
+                    self.pr["labels"] = []
+                    self.deliver()
+                    self.advance(days=7)
+                    self.pr["labels"] = [{"name": label}]
+                    self.deliver()
+                    self.assertEqual("open", self.pr["state"])
+                    self.assertEqual(1, len(self.comments))
+
+    def test_other_labels_do_not_exempt_reviewer_or_draft_closure(self) -> None:
+        for draft in (False, True):
+            for label in ("dependencies", "keep-open", "do-not-stale", "never_stale"):
+                with self.subTest(draft=draft, label=label):
+                    self.reset_episode()
+                    self.pr["draft"] = draft
+                    self.pr["labels"] = [{"name": label}]
+                    self.deliver()
+                    self.advance(days=7)
+                    self.deliver()
+                    self.assertEqual("closed", self.pr["state"])
 
     def test_markdown_overrides_are_only_used_by_their_policy(self) -> None:
         warning = "Custom warning.\n\n[Discuss](https://example.test/discuss)\n"
@@ -370,7 +382,8 @@ class StalePullRequestTest(unittest.TestCase):
             {"draft": True},
             {"state": "closed"},
             {"head": {"sha": "new-head"}},
-            {"labels": [{"name": "dependencies"}]},
+            {"labels": [{"name": "never-stale"}]},
+            {"labels": [{"name": "never stale"}]},
             {"updated_at": None},
             {"user": {"login": "automation", "type": "Bot"}},
         ):

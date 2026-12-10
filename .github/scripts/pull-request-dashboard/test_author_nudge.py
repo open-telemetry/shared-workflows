@@ -72,24 +72,25 @@ class AuthorNudgePolicyTest(unittest.TestCase):
         post.assert_not_called()
 
     def test_closure_exemption_does_not_suppress_author_reminder(self) -> None:
-        with (
-            patch.dict(os.environ, {"CLOSE_STALE_EXEMPT_LABELS_JSON": '["never-stale"]'}),
-            patch.object(author_nudge, "existing_nudge_comment", return_value=None),
-            patch.object(author_nudge, "gh_api", return_value={
-                "state": "open", "draft": False, "labels": [{"name": "never-stale"}],
-            }),
-            patch.object(author_nudge, "publish_pr_status"),
-            patch.object(author_nudge, "managed_status_comments", return_value=[
-                {"html_url": "https://example.test/status"},
-            ]),
-            patch.object(author_nudge, "run_gh") as post,
-        ):
-            delivered = author_nudge.ensure_nudge(
-                "open-telemetry/example", 1, author_result(),
-                build_dashboard_state(author_result()), "2026-07-01T00:00:00Z", NOW,
-            )
-        self.assertEqual("2026-07-17T00:00:00+00:00", delivered)
-        post.assert_called_once()
+        for label in ("never-stale", "never stale", "Never Stale"):
+            with (
+                self.subTest(label=label),
+                patch.object(author_nudge, "existing_nudge_comment", return_value=None),
+                patch.object(author_nudge, "gh_api", return_value={
+                    "state": "open", "draft": False, "labels": [{"name": label}],
+                }),
+                patch.object(author_nudge, "publish_pr_status"),
+                patch.object(author_nudge, "managed_status_comments", return_value=[
+                    {"html_url": "https://example.test/status"},
+                ]),
+                patch.object(author_nudge, "run_gh") as post,
+            ):
+                delivered = author_nudge.ensure_nudge(
+                    "open-telemetry/example", 1, author_result(),
+                    build_dashboard_state(author_result()), "2026-07-01T00:00:00Z", NOW,
+                )
+                self.assertEqual("2026-07-17T00:00:00+00:00", delivered)
+                post.assert_called_once()
 
     def test_nudge_advertises_dashboard_override_command(self) -> None:
         body = author_nudge.render_nudge(
@@ -1871,16 +1872,23 @@ class StaleCloseTest(unittest.TestCase):
 
         run_gh.assert_not_called()
 
-    def test_exempt_label_prevents_close(self) -> None:
-        run_gh, _saved = self.deliver(
-            env={
-                "CLOSE_STALE_AFTER_DAYS": "14",
-                "CLOSE_STALE_EXEMPT_LABELS_JSON": '["never-stale"]',
-            },
-            pr={"labels": [{"name": "never-stale"}]},
-        )
+    def test_both_never_stale_spellings_prevent_close_without_configuration(self) -> None:
+        for label in ("never-stale", "never stale", "Never-Stale", "Never Stale"):
+            with self.subTest(label=label):
+                run_gh, _saved = self.deliver(
+                    env={
+                        "CLOSE_STALE_AFTER_DAYS": "14",
+                        "CLOSE_STALE_EXEMPT_LABELS_JSON": "[]",
+                    },
+                    pr={"labels": [{"name": label}]},
+                )
+                self.assertEqual([], run_gh.all_calls)
 
-        run_gh.assert_not_called()
+    def test_other_labels_do_not_exempt_author_closure(self) -> None:
+        for label in ("dependencies", "keep-open", "do-not-stale", "never_stale"):
+            with self.subTest(label=label):
+                run_gh, _saved = self.deliver(pr={"labels": [{"name": label}]})
+                self.assertEqual(3, len(run_gh.all_calls))
 
     def test_bot_author_cannot_be_closed_even_after_a_delivered_reminder(self) -> None:
         run_gh, _saved = self.deliver(pr={

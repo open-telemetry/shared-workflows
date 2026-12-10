@@ -10,6 +10,17 @@ from typing import Any
 from utils import parse_ts
 
 
+NEVER_STALE_LABELS = frozenset({"never stale", "never-stale"})
+
+
+def has_never_stale_label(pr: dict[str, Any]) -> bool:
+    return any(
+        isinstance(name := label.get("name"), str)
+        and name.casefold() in NEVER_STALE_LABELS
+        for label in pr.get("labels") or []
+    )
+
+
 def policy_object(value: Any, name: str) -> dict[str, Any]:
     if not isinstance(value, dict):
         raise ValueError(f"{name} must be an object")
@@ -26,23 +37,14 @@ def days(value: Any, name: str, *, allow_zero: bool = False) -> int:
     return value
 
 
-def labels(value: Any, name: str) -> list[str]:
-    if not isinstance(value, list) or not all(
-        isinstance(label, str) and label.strip() for label in value
-    ):
-        raise ValueError(f"{name} must be an array of nonempty label names")
-    return value
-
-
 def inactivity_policy(value: Any, name: str) -> dict[str, Any]:
     policy = policy_object(value, name)
-    allowed = {"warn_after_days", "close_after_days", "exempt_labels", "warning_message", "close_message"}
+    allowed = {"warn_after_days", "close_after_days", "warning_message", "close_message"}
     if policy.keys() - allowed:
         raise ValueError(f"unknown {name} settings: {sorted(policy.keys() - allowed)}")
     result: dict[str, Any] = {
         "warn_after_days": days(policy.get("warn_after_days", 21), f"{name}.warn_after_days"),
         "close_after_days": days(policy.get("close_after_days", 7), f"{name}.close_after_days"),
-        "exempt_labels": labels(policy.get("exempt_labels", []), f"{name}.exempt_labels"),
     }
     for field in ("warning_message", "close_message"):
         if field in policy:
@@ -54,9 +56,19 @@ def inactivity_policy(value: Any, name: str) -> dict[str, Any]:
 
 def stale_policy_environment(config: dict[str, Any]) -> dict[str, str]:
     author = policy_object(config.get("author_stale", {}), "author_stale")
-    allowed = {"remind_after_business_days", "close_after_days", "close_exempt_labels"}
+    allowed = {"remind_after_business_days", "close_after_days"}
     if author.keys() - allowed:
         raise ValueError(f"unknown author_stale settings: {sorted(author.keys() - allowed)}")
+    if "close_stale_exempt_labels" in config:
+        legacy_labels = config["close_stale_exempt_labels"]
+        if not isinstance(legacy_labels, list) or any(
+            not isinstance(label, str) or label.casefold() not in NEVER_STALE_LABELS
+            for label in legacy_labels
+        ):
+            raise ValueError(
+                "close_stale_exempt_labels cannot add custom exemptions; "
+                "use the built-in 'never stale' or 'never-stale' label"
+            )
     # Flat values remain the worker protocol, including for older scripts
     # selected during a staged rollout.
     env = {
@@ -68,10 +80,7 @@ def stale_policy_environment(config: dict[str, Any]) -> dict[str, str]:
             author.get("close_after_days", config.get("close_stale_after_days", 0)),
             "author_stale.close_after_days", allow_zero=True,
         )),
-        "CLOSE_STALE_EXEMPT_LABELS_JSON": json.dumps(labels(
-            author.get("close_exempt_labels", config.get("close_stale_exempt_labels", [])),
-            "author_stale.close_exempt_labels",
-        )),
+        "CLOSE_STALE_EXEMPT_LABELS_JSON": json.dumps(sorted(NEVER_STALE_LABELS)),
     }
     for name in ("reviewer_stale", "draft_stale"):
         env[f"{name.upper()}_JSON"] = json.dumps(

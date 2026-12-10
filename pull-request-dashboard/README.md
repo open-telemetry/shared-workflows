@@ -32,8 +32,7 @@ Only `name` and `approver_teams` are required. Set the other fields only if you 
 | `pre_handoff_review_branches` | `[]` | Base branches that enable the [one-time dashboard review](./using-the-dashboard.md#one-time-dashboard-review), independently of the Copilot review gate. A nonempty list enables `/dashboard review` across the repository. |
 | `author_reminder_after_business_days` | `5` | Positive integer. Business days a PR must wait on its author before the dashboard posts a reminder, counting Monday through Friday in UTC. |
 | `close_stale_after_days` | Disabled | Calendar days after the later of a delivered reminder or the live REST PR `updated_at` before the dashboard can close a PR still waiting on its author. It will not close a PR that has not received a reminder. |
-| `close_stale_exempt_labels` | `[]` | Exact, case-sensitive labels that exempt a PR from automatic closure. |
-| `author_stale` | Existing author defaults | Object with `remind_after_business_days`, `close_after_days`, and `close_exempt_labels`. Each field overrides its corresponding flat author setting above. Exemptions affect closure only, not reminders. |
+| `author_stale` | Existing author defaults | Object with `remind_after_business_days` and `close_after_days`. Each field overrides its corresponding flat author timing setting above. |
 | `reviewer_stale` | Disabled | Opt-in inactivity policy for PRs routed to reviewers, not maintainers. See [stale policies](#stale-policies). |
 | `draft_stale` | Disabled | Opt-in inactivity policy for drafts, independent of dashboard status comments. See [stale policies](#stale-policies). |
 | `slack_channel` | None | Slack channel for notifications. Omit to skip Slack notifications. |
@@ -43,11 +42,13 @@ See [rollout compatibility](./operations.md#changing-the-workflow) before changi
 
 ### Stale policies
 
-Adding `reviewer_stale` or `draft_stale` enables that policy. Both accept `warn_after_days`, default `21`, `close_after_days`, default `7`, and `exempt_labels`, default `[]`. All intervals are positive integer calendar days. Optional `warning_message` and `close_message` replace the default Markdown for that policy only. The defaults describe the inactivity interval and closure deadline, with draft-specific wording for drafts.
+Adding `reviewer_stale` or `draft_stale` enables that policy. Both accept `warn_after_days`, default `21`, and `close_after_days`, default `7`. All intervals are positive integer calendar days. Optional `warning_message` and `close_message` replace the default Markdown for that policy only. The defaults describe the inactivity interval and closure deadline, with draft-specific wording for drafts.
 
 A delivered warning starts the close interval. A fresh live PR update invalidates that warning and restarts inactivity. Posting the warning itself does not restart the clock. Warnings are separate for author, reviewer, and draft states and cannot authorize closure in another state. Maintainer-routed PRs have no stale warning or automatic closure.
 
-Bot-authored PRs never receive author reminders, stale warnings, or automatic closure. This exclusion is unconditional and uses the live REST author's `type: "Bot"`, not a username pattern or dependency label. Automation running through a regular user account is not automatically exempt; use label exemptions when needed.
+The labels `never stale` and `never-stale`, matched case-insensitively, always suppress stale warnings and automatic closure across all policies. They do not suppress the friendly author reminder. No configuration is needed, and custom exemption-label lists are not supported.
+
+Bot-authored PRs never receive author reminders, stale warnings, or automatic closure. This exclusion is unconditional and uses the live REST author's `type: "Bot"`, not a username pattern or dependency label. Automation running through a regular user account is not automatically exempt; apply a never-stale label when needed.
 
 The author reminder still defaults to five continuous business days waiting on the author, counted in UTC. Author closure remains disabled unless configured. Set `author_stale.close_after_days` to `0` to disable it explicitly. Missing or invalid live timestamps never permit closure.
 
@@ -64,8 +65,7 @@ This complete entry is a proposal, not a live opt-in. It preserves GenAI's exist
   "require_clean_copilot_review_branches": ["main"],
   "author_stale": {
     "remind_after_business_days": 5,
-    "close_after_days": 14,
-    "close_exempt_labels": []
+    "close_after_days": 14
   },
   "reviewer_stale": {
     "warn_after_days": 21,
@@ -82,7 +82,9 @@ This complete entry is a proposal, not a live opt-in. It preserves GenAI's exist
 
 #### Compatibility and cutover
 
-Existing flat author settings and their defaults remain supported. Nested author fields take precedence individually, and the queue worker also passes their resolved values through the existing flat environment inputs for mixed worker revisions. Older workers do not implement reviewer or draft policies. Delivery version guards prevent an older publisher from taking over after the new publisher has claimed a repository.
+Existing flat author timing settings and defaults remain supported. Nested author fields take precedence individually, and the queue worker also passes their resolved values through the existing flat environment inputs for mixed worker revisions. The legacy flat `close_stale_exempt_labels` input accepts only the built-in never-stale names for compatibility; it cannot add custom exemptions or disable either spelling. Older scripts receive both built-in names through their existing label environment input.
+
+Older workers do not implement reviewer or draft policies. Delivery version guards prevent an older publisher from taking over after the new publisher has claimed a repository.
 
 Promote the supporting scripts through the [normal rollout](./operations.md#changing-the-workflow) before adding the new policies to live configuration. For GenAI, coordinate a later cutover that disables its `actions/stale` PR handling before enabling the proposed entry, so two automations cannot close the same PR. Keep `actions/stale` issue handling enabled. Existing `actions/stale` warnings do not authorize dashboard closure; the dashboard must deliver its own state-specific warning first. This change does not enable GenAI or retire any of its workflows.
 

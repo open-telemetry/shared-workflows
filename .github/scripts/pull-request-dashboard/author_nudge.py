@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
-import json
 import os
 from pathlib import Path
 import re
@@ -44,7 +43,7 @@ from state import (
     using_delivery_state,
 )
 from routing_snapshot import fetch_routing_snapshot
-from stale_policy import live_timestamp
+from stale_policy import has_never_stale_label, live_timestamp
 from utils import format_ts, parse_ts
 
 
@@ -59,7 +58,6 @@ NUDGE_MARKER_RE = re.compile(
 )
 LEGACY_EPISODE_PREFIX = "legacy-nudge:"
 CLOSE_STALE_AFTER_DAYS_ENV = "CLOSE_STALE_AFTER_DAYS"
-CLOSE_STALE_EXEMPT_LABELS_ENV = "CLOSE_STALE_EXEMPT_LABELS_JSON"
 COMMENT_MINIMIZATION_STATE_QUERY = """
 query($id: ID!) {
     node(id: $id) {
@@ -371,11 +369,6 @@ def close_stale_after() -> timedelta | None:
     return timedelta(days=days)
 
 
-def close_stale_exempt_labels() -> frozenset[str]:
-    raw = os.environ.get(CLOSE_STALE_EXEMPT_LABELS_ENV, "").strip()
-    return frozenset(json.loads(raw)) if raw else frozenset()
-
-
 def render_stale_close(
     author: str,
     status_url: str,
@@ -416,7 +409,6 @@ def close_stale_pull_request(
     entry: dict[str, Any],
     now: datetime,
     close_after: timedelta,
-    exempt_labels: frozenset[str],
 ) -> bool:
     """Close a PR whose author ignored the reminder; return whether it closed.
 
@@ -472,8 +464,7 @@ def close_stale_pull_request(
         return False
     if now - max(nudged_at, activity_at) < close_after:
         return False
-    labels = {label.get("name") for label in pr.get("labels") or []}
-    if labels & exempt_labels:
+    if has_never_stale_label(pr):
         return False
 
     comments = gh_api(
@@ -731,7 +722,6 @@ def deliver_prepared_author_nudges(
     updated = dict(load_author_nudges(retry_snapshot_path))
     errors: list[str] = []
     close_after = close_stale_after()
-    exempt_labels = close_stale_exempt_labels()
     for key, entry in sorted(updated.items(), key=lambda item: int(item[0])):
         pr_number = int(key)
         if pr_number in excluded_pr_numbers:
@@ -809,7 +799,6 @@ def deliver_prepared_author_nudges(
                     entry,
                     now,
                     close_after,
-                    exempt_labels,
                 )
             except Exception as e:
                 errors.append(f"PR #{pr_number}: {e}")

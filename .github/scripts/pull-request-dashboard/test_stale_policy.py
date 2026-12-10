@@ -11,7 +11,7 @@ class StalePolicyConfigTest(unittest.TestCase):
         self.assertEqual({
             "AUTHOR_REMINDER_AFTER_BUSINESS_DAYS": "5",
             "CLOSE_STALE_AFTER_DAYS": "0",
-            "CLOSE_STALE_EXEMPT_LABELS_JSON": "[]",
+            "CLOSE_STALE_EXEMPT_LABELS_JSON": '["never stale", "never-stale"]',
             "REVIEWER_STALE_JSON": "null",
             "DRAFT_STALE_JSON": "null",
         }, stale_policy_environment({}))
@@ -22,30 +22,27 @@ class StalePolicyConfigTest(unittest.TestCase):
         })
         self.assertEqual("2", env["AUTHOR_REMINDER_AFTER_BUSINESS_DAYS"])
         self.assertEqual("14", env["CLOSE_STALE_AFTER_DAYS"])
-        self.assertEqual(["never-stale"], json.loads(env["CLOSE_STALE_EXEMPT_LABELS_JSON"]))
+        self.assertEqual(["never stale", "never-stale"], json.loads(env["CLOSE_STALE_EXEMPT_LABELS_JSON"]))
 
     def test_nested_author_fields_override_flat_fields_individually(self) -> None:
         env = stale_policy_environment({
             "author_reminder_after_business_days": 2,
             "close_stale_after_days": 30,
-            "close_stale_exempt_labels": ["old"],
-            "author_stale": {"close_after_days": 14, "close_exempt_labels": ["new"]},
+            "author_stale": {"close_after_days": 14},
         })
         self.assertEqual("2", env["AUTHOR_REMINDER_AFTER_BUSINESS_DAYS"])
         self.assertEqual("14", env["CLOSE_STALE_AFTER_DAYS"])
-        self.assertEqual(["new"], json.loads(env["CLOSE_STALE_EXEMPT_LABELS_JSON"]))
 
     def test_nested_policies_use_flat_author_worker_protocol(self) -> None:
         env = stale_policy_environment({
             "author_stale": {
                 "remind_after_business_days": 5, "close_after_days": 14,
-                "close_exempt_labels": ["never-stale"],
             },
             "reviewer_stale": {
                 "warn_after_days": 21, "close_after_days": 7,
-                "exempt_labels": ["dependencies"], "warning_message": "One\n\nTwo",
+                "warning_message": "One\n\nTwo",
             },
-            "draft_stale": {"exempt_labels": ["dependencies"]},
+            "draft_stale": {},
         })
         self.assertEqual("5", env["AUTHOR_REMINDER_AFTER_BUSINESS_DAYS"])
         self.assertEqual("14", env["CLOSE_STALE_AFTER_DAYS"])
@@ -53,12 +50,27 @@ class StalePolicyConfigTest(unittest.TestCase):
         self.assertEqual(21, json.loads(env["DRAFT_STALE_JSON"])["warn_after_days"])
         self.assertNotIn("warning_message", json.loads(env["DRAFT_STALE_JSON"]))
 
+    def test_legacy_config_cannot_disable_or_customize_the_global_exemption(self) -> None:
+        for labels in ([], ["never-stale"], ["never stale"], ["Never Stale", "never-stale"]):
+            with self.subTest(labels=labels):
+                env = stale_policy_environment({"close_stale_exempt_labels": labels})
+                self.assertEqual(
+                    ["never stale", "never-stale"],
+                    json.loads(env["CLOSE_STALE_EXEMPT_LABELS_JSON"]),
+                )
+        with self.assertRaisesRegex(ValueError, "cannot add custom exemptions"):
+            stale_policy_environment({"close_stale_exempt_labels": ["dependencies"]})
+
     def test_invalid_policy_configuration_is_rejected(self) -> None:
         for config in (
             {"author_stale": None},
             {"author_stale": {"close_after_days": -1}},
             {"author_stale": {"remind_after_business_days": 0}},
             {"author_stale": {"close_exempt_labels": "never-stale"}},
+            {"author_stale": {"close_exempt_labels": ["never-stale"]}},
+            {"reviewer_stale": {"exempt_labels": ["dependencies"]}},
+            {"draft_stale": {"exempt_labels": []}},
+            {"close_stale_exempt_labels": None},
             {"reviewer_stale": False},
             {"reviewer_stale": {"warn_after_days": True}},
             {"draft_stale": {"close_after_days": 0}},

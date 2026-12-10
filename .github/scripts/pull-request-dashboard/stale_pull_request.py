@@ -20,7 +20,7 @@ from dashboard_status import (
 from github_cli import gh_api, run_gh_json
 from pr_status_comment import is_dashboard_app_comment
 from routing_snapshot import fetch_routing_snapshot
-from stale_policy import configured_inactivity_policies, live_timestamp
+from stale_policy import configured_inactivity_policies, has_never_stale_label, live_timestamp
 from state import (
     BACKFILL_STATE_FILE,
     BACKFILL_STATE_VERSION,
@@ -186,7 +186,7 @@ def deliver_episode(
     live = gh_api(f"/repos/{repo}/pulls/{number}") or {}
     if (
         live_timestamp(live.get("updated_at")) != pending_at
-        or {label.get("name") for label in live.get("labels") or []} & set(policy["exempt_labels"])
+        or has_never_stale_label(live)
         or not matching_live_state(repo, number, live, mode, result)
     ):
         return
@@ -322,7 +322,7 @@ def deliver_stale_pull_requests(
             if (
                 policy is None or pr.get("state") != "open"
                 or entry.get("closed")
-                or {label.get("name") for label in pr.get("labels") or []} & set(policy["exempt_labels"])
+                or has_never_stale_label(pr)
             ):
                 continue
             # A stored route is usable only while its live inputs still match.
