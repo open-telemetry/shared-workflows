@@ -2,11 +2,10 @@
 
 import json
 import os
-import re
 import tempfile
 from pathlib import Path
 
-from common import gh_json, progress, write_json
+from common import COMMIT_SHA, gh_json, progress, write_json
 
 EXPERIMENT_NOTICE = (
     "> [!NOTE]\n"
@@ -18,7 +17,7 @@ EXPERIMENT_NOTICE = (
 
 def publish_result(
     repo: str, pr: int, result_path: Path, *, request: str = "",
-    expected_head: str = "", failed: bool = False,
+    expected_head: str = "", expected_base: str = "", failed: bool = False,
 ) -> None:
     marker = f"\n\n<!-- pull-request-dashboard-review:{request} -->" if request else ""
 
@@ -37,10 +36,12 @@ def publish_result(
         raise RuntimeError("Review result targets a different PR")
     review = result["review"]
     commit_id = review.get("commit_id")
-    if not isinstance(commit_id, str) or not re.fullmatch(r"[a-f0-9]{40}", commit_id):
+    if not isinstance(commit_id, str) or not COMMIT_SHA.fullmatch(commit_id):
         raise ValueError("Review result must include a full commit SHA")
     if expected_head and commit_id != expected_head:
         raise ValueError("Review result does not match the requested PR head")
+    if expected_base and result.get("base_sha") != expected_base:
+        raise ValueError("Review result does not match the requested base SHA")
     if not review["comments"]:
         post_comment(f"{EXPERIMENT_NOTICE}\n\nNo agreed findings on commit `{commit_id}`.")
         return

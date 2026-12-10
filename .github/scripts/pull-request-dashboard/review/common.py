@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import shlex
 import subprocess
 import sys
@@ -14,6 +15,7 @@ REVIEWERS = {
     "sol": ("gpt-6.1-sol", "max"),
     "opus": ("claude-opus-5.5", "high"),
 }
+COMMIT_SHA = re.compile(r"[0-9a-f]{40}")
 
 
 # Force UTF-8 on parent stdout/stderr so unicode characters in subprocess

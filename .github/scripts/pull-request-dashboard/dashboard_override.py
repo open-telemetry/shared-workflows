@@ -113,6 +113,11 @@ def is_authorized_commander(login: str, author: str, reviewers: Set[str] | None)
     return bool(low) and (low == author.lower() or low in (reviewers or set()))
 
 
+def can_request_dashboard_review(comment: IssueComment, approvers: Set[str] | None) -> bool:
+    login = comment.actor.login.lower()
+    return bool(login) and not comment.actor.is_bot and login in (approvers or ())
+
+
 def _inspect_commands(
     comments: Sequence[IssueComment],
     author: str,
@@ -136,9 +141,11 @@ def _inspect_commands(
             continue
 
         commenter = comment.actor.login
-        if subcommand == REVIEW_SUBCOMMAND and is_authorized_commander(commenter, author, reviewers):
-            continue
-        if subcommand not in (DASHBOARD_OVERRIDE_SUBCOMMAND, AUTHOR_OVERRIDE_SUBCOMMAND, REVIEW_SUBCOMMAND):
+        if subcommand == REVIEW_SUBCOMMAND:
+            if can_request_dashboard_review(comment, reviewers):
+                continue
+            kind = "unauthorized"
+        elif subcommand not in (DASHBOARD_OVERRIDE_SUBCOMMAND, AUTHOR_OVERRIDE_SUBCOMMAND):
             kind = "unknown_command"
         elif not is_authorized_commander(commenter, author, reviewers):
             kind = "unauthorized"
@@ -449,7 +456,9 @@ def render_command_reply(
     kind = reply.kind
     to_author = reply.subcommand == AUTHOR_OVERRIDE_SUBCOMMAND
     has_top_level_feedback_cutoff = parse_ts(reply.top_level_feedback_cutoff) is not None
-    if kind == "unauthorized":
+    if kind == "unauthorized" and reply.subcommand == REVIEW_SUBCOMMAND:
+        message = "Only a member of an approving team can use `/dashboard review`."
+    elif kind == "unauthorized":
         message = (
             "Only the pull request author or a member of an approving team can "
             f"use `/dashboard {reply.subcommand}`."

@@ -31,6 +31,8 @@ class RoutingSnapshot:
     copilot_request_component_digests: dict[str, str]
     has_conflicts: bool = False
     reviews: tuple[Review, ...] = ()
+    base_sha: str = ""
+    author_login: str = ""
 
 
 def _digest(value: Any) -> str:
@@ -70,11 +72,14 @@ def build_routing_snapshot(source: PullRequestSource) -> RoutingSnapshot:
         copilot_request_component_digests=_component_digests(copilot_inputs),
         has_conflicts=pr.conflicts == "yes",
         reviews=source.reviews,
+        base_sha=pr.base_sha,
+        author_login=pr.author.login,
     )
 
 
 def fetch_routing_snapshot(
-    repo: str, pr_number: int, *, non_blocking_check_patterns: tuple[str, ...] = ()
+    repo: str, pr_number: int, *, non_blocking_check_patterns: tuple[str, ...] = (),
+    include_draft_comments: bool = False,
 ) -> RoutingSnapshot:
     owner, repo_name = repo.split("/", 1)
     return build_routing_snapshot(
@@ -85,5 +90,6 @@ def fetch_routing_snapshot(
             pr_number,
             non_blocking_check_patterns,
             include_commits=False,
+            include_draft_comments=include_draft_comments,
         )
     )

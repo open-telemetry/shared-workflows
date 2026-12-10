@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       repository:
-        description: Enrolled public OpenTelemetry repository name, without the owner
+        description: Active public OpenTelemetry repository name, without the owner
         required: true
         type: string
       continuation:
@@ -36,7 +36,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Select repositories enrolled in central audits
+      - name: Select scheduled or manually requested repositories
         id: targets
         run: python3 .github/scripts/instruction-audit/coordinator.py refill-targets
 
@@ -242,6 +242,8 @@ jobs:
       actions: read
       contents: read
       copilot-requests: write
+      id-token: write
+      pull-requests: read
     uses: $/.github/workflows/instruction-audit-reviewer.lock.yml
     with:
       repository: ${{ needs.prepare.outputs.repository }}
