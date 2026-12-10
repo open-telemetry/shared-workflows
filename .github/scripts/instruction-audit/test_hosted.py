@@ -10,10 +10,12 @@ from unittest.mock import patch
 import audit
 import coordinator
 import hosted
+import pipeline
 
 
 REPO = "open-telemetry/opentelemetry-java-instrumentation"
 FORK = "opentelemetrybot/opentelemetry-java-instrumentation"
+PILOT = "semantic-conventions-conformance"
 RULE = {"path": ".github/copilot-instructions.md", "text": "- Keep examples current."}
 
 
@@ -32,10 +34,9 @@ class EnrollmentTest(unittest.TestCase):
             path = Path(directory) / "repositories.json"
             path.write_text('{"repositories":{"example":{}}}', encoding="utf-8")
             self.assertEqual(hosted.settings("example", path),
-                             {"publish_audit_fixes": False, "max_open_audit_prs": 5, "max_audit_workers": 5})
-            with self.assertRaisesRegex(ValueError, "not enrolled"):
-                hosted.settings("not-enrolled", path)
-            for entry in ({"publish_audit_fixes": "false"}, {"max_open_audit_prs": True},
+                             {"max_open_audit_prs": 2, "max_audit_workers": 4})
+            self.assertEqual(hosted.settings("not-enrolled", path), hosted.settings("example", path))
+            for entry in ({"publish_audit_fixes": False}, {"max_open_audit_prs": True},
                           {"max_open_audit_prs": 0}, {"max_audit_workers": True}, {"max_audit_workers": 0},
                           {"max_audit_workers": 11}, {"model": "other"}):
                 path.write_text(json.dumps({"repositories": {"example": entry}}), encoding="utf-8")
@@ -48,32 +49,63 @@ class EnrollmentTest(unittest.TestCase):
             path.write_text('{"repositories":{"workers":{"max_audit_workers":10},"prs":{"max_open_audit_prs":8}}}',
                             encoding="utf-8")
             self.assertEqual(hosted.settings("workers", path),
-                             {"publish_audit_fixes": False, "max_open_audit_prs": 5, "max_audit_workers": 10})
+                             {"max_open_audit_prs": 2, "max_audit_workers": 10})
             self.assertEqual(hosted.settings("prs", path),
-                             {"publish_audit_fixes": False, "max_open_audit_prs": 8, "max_audit_workers": 5})
+                             {"max_open_audit_prs": 8, "max_audit_workers": 4})
 
     @patch.object(audit, "output")
-    @patch.dict(os.environ, {"GITHUB_EVENT_NAME": "schedule"})
-    def test_hourly_targets_include_enrolled_repositories_in_both_modes(self, output):
-        with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / "repositories.json"
-            path.write_text('{"repositories":{"manual":{},"scheduled":{"publish_audit_fixes":true}}}', encoding="utf-8")
-            with patch.object(hosted, "enrollment", return_value=hosted.enrollment(path)):
-                coordinator.main("refill-targets")
-        output.assert_called_once_with("repositories", '["manual", "scheduled"]')
+    @patch.dict(os.environ, {"GITHUB_EVENT_NAME": "schedule", "TARGET_REPOSITORY": PILOT})
+    def test_hourly_targets_follow_enrollment_and_exclude_the_manual_pilot(self, output):
+        coordinator.main("refill-targets")
+        targets = json.loads(output.call_args.args[1])
+        self.assertEqual(targets, list(hosted.enrollment()))
+        self.assertNotIn(PILOT, targets)
 
     @patch.object(audit, "output")
     @patch.dict(os.environ, {"GITHUB_EVENT_NAME": "workflow_dispatch", "GITHUB_REPOSITORY": hosted.CENTRAL,
-                             "TARGET_REPOSITORY": "manual"})
-    def test_run_now_scans_only_the_selected_target(self, output):
-        with patch.object(hosted, "enrollment", return_value={"manual": {}, "other": {}}):
-            coordinator.main("refill-targets")
-        output.assert_called_once_with("repositories", '["manual"]')
+                             "TARGET_REPOSITORY": PILOT})
+    def test_run_now_scans_only_the_selected_unenrolled_target(self, output):
+        coordinator.main("refill-targets")
+        output.assert_called_once_with("repositories", json.dumps([PILOT]))
 
     @patch.dict(os.environ, {"GITHUB_REPOSITORY": hosted.CENTRAL, "TARGET_REPOSITORY": "../example"})
-    def test_dispatch_cannot_escape_the_enrollment(self):
+    def test_dispatch_cannot_escape_the_organization(self):
         with self.assertRaises(ValueError):
             hosted.target()
+
+    @patch.object(audit, "read_rules")
+    @patch.object(audit, "api")
+    def test_ineligible_targets_are_rejected_before_reading_rules(self, api, read_rules):
+        active = {"full_name": f"open-telemetry/{PILOT}", "visibility": "public",
+                  "archived": False, "disabled": False}
+        for change in ({"full_name": "another-org/example"}, {"full_name": "open-telemetry/renamed"},
+                       {"visibility": "private"}, {"archived": True}, {"disabled": True}):
+            api.return_value = active | change
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, "active public"):
+                coordinator.refresh_rules(active["full_name"], "snapshot", {})
+        read_rules.assert_not_called()
+
+    @patch.object(pipeline, "worker_response")
+    @patch.object(pipeline, "load_plan")
+    @patch.object(audit, "write_result")
+    @patch.object(audit, "fix_prompt", return_value="Fix task")
+    @patch.object(audit, "assess")
+    @patch.object(audit, "summary")
+    @patch.object(audit, "output")
+    @patch.dict(os.environ, {"GITHUB_REPOSITORY": hosted.CENTRAL, "TARGET_REPOSITORY": PILOT})
+    def test_manual_pilot_finding_goes_to_fixer(self, output, _summary, assess, _prompt, write, plan, _response):
+        repo = f"open-telemetry/{PILOT}"
+        selection = {"repo": repo}
+        plan.return_value = {"selection": selection}
+        assess.return_value = {"status": "finding", "reason": "Example finding"}
+        with tempfile.TemporaryDirectory() as directory, patch.object(
+            pipeline, "Path", return_value=Path(directory) / "task.txt"
+        ):
+            pipeline.main("assess")
+            self.assertEqual((Path(directory) / "task.txt").read_text(encoding="utf-8"), "Fix task")
+        plan.assert_called_once_with(repo)
+        write.assert_called_once_with(assess.return_value)
+        output.assert_called_once_with("work", "true")
 
 
 @patch.object(audit, "summary")
@@ -110,17 +142,32 @@ class StateTest(unittest.TestCase):
         self.assertTrue(all(call.args[0] == hosted.CENTRAL for call in api.call_args_list))
 
     def test_unknown_rolling_state_fails_closed(self, _output, _summary):
-        state = dict(version=2, rules=[], workers={}, outcomes={}, recovery={}, publish=True)
+        state = dict(version=2, rules=[], workers={}, outcomes={}, recovery={})
         with self.assertRaisesRegex(ValueError, "Invalid rolling audit state"):
-            hosted.validate_state(state)
+            hosted.validate_state(state, allow_previous=True)
+
+    @patch.object(audit, "api")
+    def test_previous_cursor_is_readable_but_not_writable(self, api, _output, _summary):
+        state = dict(version=6, rules=[], workers={}, outcomes={}, recovery={}, publish=False)
+        content = base64.b64encode(json.dumps(state).encode()).decode()
+        api.side_effect = [
+            {"object": {"sha": "b" * 40}},
+            {"type": "file", "encoding": "base64", "size": len(content), "content": content},
+        ]
+        self.assertEqual(hosted.read_state(REPO), ("b" * 40, state))
+        api.reset_mock()
+        with self.assertRaises(ValueError):
+            hosted.write_state(REPO, "b" * 40, state)
+        api.assert_not_called()
 
 
 class RollingTest(unittest.TestCase):
     def setUp(self):
+        self.repo = REPO
         self.state = {}
         self.head = None
         self.completed = set()
-        self.config = {"publish_audit_fixes": True, "max_open_audit_prs": 20, "max_audit_workers": 5}
+        self.config = hosted.settings(PILOT) | {"max_open_audit_prs": 20}
         self.source = "".join(f"- Rule {i}.\n" for i in range(12))
         self.enterContext(patch.object(audit, "summary"))
         self.enterContext(patch.object(hosted, "read_state", side_effect=lambda _: (self.head, copy.deepcopy(self.state))))
@@ -133,7 +180,7 @@ class RollingTest(unittest.TestCase):
         self.enterContext(patch.object(audit, "read_blob", side_effect=lambda *_: self.source))
 
     def write(self, repo, head, state, *, token=None):
-        self.assertEqual((repo, head), (REPO, self.head))
+        self.assertEqual((repo, head), (self.repo, self.head))
         self.assertNotEqual(token, "bot")
         hosted.validate_state(state)
         self.state = copy.deepcopy(state)
@@ -145,8 +192,8 @@ class RollingTest(unittest.TestCase):
             self.assertEqual(repo, hosted.CENTRAL)
             self.assertTrue(path.startswith("/actions/runs/"))
             return {"status": "completed" if path.split("/")[-1] in self.completed else "in_progress"}
-        self.assertEqual(repo, REPO)
-        return {"full_name": REPO, "visibility": "public", "archived": False, "disabled": False}
+        self.assertEqual(repo, self.repo)
+        return {"full_name": self.repo, "visibility": "public", "archived": False, "disabled": False}
 
     def start(self, run, ticket="", now=100):
         tickets = []
@@ -156,15 +203,35 @@ class RollingTest(unittest.TestCase):
                 return None, None, []
             ticket = tickets.pop(0)
         plan, prompt, replacements = coordinator.start(
-            REPO, "snapshot", self.config, ticket=ticket, run=run, now=now
+            self.repo, "snapshot", self.config, ticket=ticket, run=run, now=now
         )
         return plan, prompt, tickets + replacements
 
     def settle(self, plan, run, outcome):
-        return coordinator.settle(REPO, self.config, plan, run=run, now=101, outcome=outcome)
+        return coordinator.settle(self.repo, self.config, plan, run=run, now=101, outcome=outcome)
 
     def refill(self, now=102):
-        return coordinator.refill(REPO, "refill-snapshot", self.config, now=now)
+        return coordinator.refill(self.repo, "refill-snapshot", self.config, now=now)
+
+    def test_unenrolled_manual_scan_reserves_two_workers_and_reuses_its_cursor(self):
+        self.repo = f"open-telemetry/{PILOT}"
+        self.config = hosted.settings(PILOT)
+        self.slots.return_value = 2
+        env = {"GITHUB_EVENT_NAME": "workflow_dispatch", "GITHUB_REPOSITORY": hosted.CENTRAL,
+               "TARGET_REPOSITORY": PILOT, "GITHUB_RUN_ID": "1"}
+        with patch.dict(os.environ, env), patch.object(coordinator.time, "time", return_value=100):
+            with patch.object(coordinator, "dispatch") as dispatch:
+                coordinator.main("refill")
+            repo, tickets = dispatch.call_args.args
+        self.assertEqual(repo, self.repo)
+        self.assertEqual(len(tickets), 2)
+        self.slots.assert_called_once_with(self.repo, 2, token="")
+
+        first, _, replacements = self.start("2", tickets[0])
+        self.assertEqual(first["selection"]["repo"], self.repo)
+        self.assertEqual(replacements, [])
+        self.assertEqual(self.refill(), [])
+        self.assertEqual(set(self.state["workers"]), set(tickets))
 
     def test_legacy_cursor_starts_fresh_and_keeps_duplicate_occurrences_distinct(self):
         self.state = dict(anchor=RULE, sha="e" * 40, offset=1)
@@ -180,9 +247,9 @@ class RollingTest(unittest.TestCase):
         self.assertEqual(self.settle(first, "1", "published"), [])
         self.assertEqual(self.state["outcomes"], {first["rule"]: "done", later["rule"]: "done"})
 
-    def test_raising_the_pr_limit_does_not_raise_the_five_worker_default(self):
+    def test_raising_the_pr_limit_does_not_raise_the_four_worker_default(self):
         _, _, tickets = self.start("1")
-        self.assertEqual(len(tickets), 4)
+        self.assertEqual(len(tickets), 3)
         self.slots.assert_called_with(REPO, 20, token="")
 
     def test_worker_override_is_bounded_by_free_pr_slots(self):
@@ -354,18 +421,44 @@ class RollingTest(unittest.TestCase):
         self.assertEqual(set(self.state["workers"]), {active["ticket"], replacement})
         self.assertEqual(self.start("2", expired, now=101 + coordinator.RESERVATION_SECONDS), (None, None, []))
 
-    def test_hourly_initializes_audit_only_and_defers_mode_change_until_worker_finishes(self):
-        self.config["publish_audit_fixes"] = False
-        (ticket,) = self.refill()
-        first, _, _ = self.start("1", ticket)
-        self.assertFalse(first["publish"])
+    def test_upgrade_waits_for_old_claims_then_rechecks_reported_rules(self):
+        self.slots.return_value = 2
+        finished, _, (active_ticket,) = self.start("1")
+        active, _, _ = self.start("2", active_ticket)
+        self.state["workers"].pop(finished["ticket"])
+        self.state["outcomes"][finished["rule"]] = "done"
+        self.state.update(version=6, publish=False)
+        before = copy.deepcopy(self.state)
+
         self.assertEqual(self.refill(), [])
-        self.config["publish_audit_fixes"] = True
-        self.assertEqual(self.refill(), [])
-        self.slots.assert_not_called()
-        self.assertEqual(self.settle(first, "1", "clean"), [])
-        self.assertTrue(self.refill())
-        self.assertTrue(self.state["publish"])
+        self.assertEqual(self.state, before)
+        with self.assertRaisesRegex(ValueError, "no longer owns"):
+            self.settle(active, "2", "published")
+        self.completed.add("2")
+        ticket, _ = self.refill()
+        self.assertNotIn("publish", self.state)
+        restarted, _, _ = self.start("3", ticket)
+        self.assertEqual(restarted["rule"], finished["rule"])
+
+    def test_upgrade_preserves_publication_recovery_and_invalidates_old_reservations(self):
+        self.slots.return_value = 2
+        first, _, (ticket,) = self.start("1")
+        peer, _, _ = self.start("2", ticket)
+        self.assertEqual(self.settle(first, "1", "blocked"), [])
+        self.assertEqual(self.settle(peer, "2", "deferred"), [])
+        old_ticket = coordinator.reserve(self.state, 1, 100, 1)[0]
+        self.state.update(version=6, publish=True)
+        before = copy.deepcopy(self.state)
+        self.assertEqual(self.start("3", old_ticket), (None, None, []))
+        self.assertEqual(self.state, before)
+
+        with patch.object(hosted, "reconcile_publication", side_effect=hosted.PublicationUnconfirmed("Still held")):
+            self.assertEqual(self.refill(), [])
+        self.assertEqual(self.state["version"], hosted.STATE_VERSION)
+        self.assertEqual(self.state["recovery"], before["recovery"])
+        self.assertEqual(self.state["outcomes"], before["outcomes"])
+        self.assertEqual(self.state["workers"], {})
+        self.assertEqual(self.start("3", old_ticket), (None, None, []))
 
     def test_duplicate_and_expired_dispatches_never_claim_a_second_rule(self):
         _, _, tickets = self.start("1")
@@ -373,29 +466,6 @@ class RollingTest(unittest.TestCase):
         self.assertEqual(self.start("3", tickets[0]), (None, None, []))
         self.assertEqual(self.start("4", tickets[1], now=100 + coordinator.RESERVATION_SECONDS), (None, None, []))
         self.assertEqual(self.state["workers"][claimed["ticket"]]["rule"], claimed["rule"])
-
-    def test_audit_only_keeps_one_worker_and_stops_at_first_finding(self):
-        self.config["publish_audit_fixes"] = False
-        first, _, tickets = self.start("1")
-        self.assertEqual(tickets, [])
-        self.assertEqual(self.start("2"), (None, None, []))
-        (next_ticket,) = self.settle(first, "1", "clean")
-        second, _, _ = self.start("3", next_ticket)
-        self.assertEqual(self.settle(second, "3", "report"), [])
-        self.assertEqual(self.state["outcomes"], {first["rule"]: "done", second["rule"]: "done"})
-        third, _, _ = self.start("4")
-        self.assertEqual(third["selection"]["first_line"], 3)
-        self.slots.assert_not_called()
-
-    def test_audit_only_failure_pauses_and_retries_the_unchecked_rule(self):
-        self.config["publish_audit_fixes"] = False
-        self.source = RULE["text"] + "\n"
-        first, _, _ = self.start("1")
-        self.assertEqual(self.settle(first, "1", "unavailable"), [])
-        self.assertEqual(self.state["outcomes"], {first["rule"]: "retry"})
-        (ticket,) = self.refill()
-        resumed, _, _ = self.start("2", ticket)
-        self.assertEqual(resumed["rule"], first["rule"])
 
     def test_latest_claim_picks_up_rule_edits_without_rechecking_unchanged_rules(self):
         self.source = "- First.\n- Peer.\n- Edit me.\n"
@@ -413,13 +483,13 @@ class RollingTest(unittest.TestCase):
         self.assertEqual(self.state["outcomes"], {plan["rule"]: "done" for plan in (first, peer, edit)})
         self.assertEqual(self.start("4"), (None, None, []))
 
-    def test_hourly_audit_only_checks_new_and_edited_rules_until_manually_reset(self):
-        self.config["publish_audit_fixes"] = False
+    def test_refill_checks_new_and_edited_rules_until_manually_reset(self):
+        self.slots.return_value = 1
         self.source = '---\napplyTo: "**/*.java"\n---\n- Keep.\n- Edit me.\n'
         keep, _, _ = self.start("1")
         (ticket,) = self.settle(keep, "1", "clean")
         original, _, _ = self.start("2", ticket)
-        self.assertEqual(self.settle(original, "2", "report"), [])
+        self.assertEqual(self.settle(original, "2", "published"), [])
 
         base, _, tree, entries = self.snapshot.return_value
         self.snapshot.return_value = (base, "e" * 40, tree, entries)
@@ -494,28 +564,36 @@ class PublicationTest(unittest.TestCase):
             hosted.create_fix_commits(FORK, result)
         api.assert_called_once()
 
+    @patch.object(hosted, "ensure_fork", return_value=f"{hosted.BOT}/{PILOT}")
     @patch.object(audit, "api")
-    def test_cap_counts_pilot_and_bot_fork_across_pages_before_any_write(self, api, _output, _summary):
+    def test_manual_pilot_stops_at_two_open_prs_across_pages(self, api, fork, output, _summary):
         def pull(repo, ref):
             return {"head": {"repo": {"full_name": repo}, "ref": ref}}
 
-        pilot = pull(REPO, audit.FIX_PREFIX + "pilot")
-        bot = pull(FORK, audit.FIX_PREFIX + "bot")
-        unrelated = pull("someone/opentelemetry-java-instrumentation", audit.FIX_PREFIX + "other")
-        api.side_effect = [[pilot] * 4 + [unrelated] * 96, [bot]]
-        with self.assertRaisesRegex(ValueError, "limit reached"):
-            hosted.check_cap(REPO, 5)
-        self.assertEqual(api.call_count, 2)
+        repo = f"open-telemetry/{PILOT}"
+        pilot = pull(repo, audit.FIX_PREFIX + "pilot")
+        bot = pull(fork.return_value, audit.FIX_PREFIX + "bot")
+        unrelated = pull(f"someone/{PILOT}", audit.FIX_PREFIX + "other")
+        api.side_effect = [
+            {"full_name": repo, "visibility": "public", "archived": False, "disabled": False, "default_branch": "main"},
+            [], [pilot] + [unrelated] * 99, [bot],
+        ]
+        before_publish = unittest.mock.Mock()
+        with self.assertRaisesRegex(hosted.CapacityReached, r"limit reached \(2\)"):
+            hosted.publish(repo, finding() | {"repo": repo}, before_publish=before_publish)
+        self.assertEqual(api.call_count, 4)
+        self.assertTrue(all(call.args[0] == repo for call in api.call_args_list))
         self.assertTrue(all("method" not in call.kwargs for call in api.call_args_list))
+        before_publish.assert_not_called()
+        output.assert_not_called()
 
     @patch.object(hosted, "ensure_fork", return_value=FORK)
-    @patch.object(hosted, "settings", return_value={"publish_audit_fixes": True, "max_open_audit_prs": 5})
     @patch.object(audit, "pull_request_body", return_value="Fix the example.")
     @patch.object(hosted, "check_cap")
     @patch.object(hosted, "pulls", return_value=iter([]))
     @patch.object(audit, "api")
     def test_late_cap_failure_leaves_no_branch_and_retry_publishes_to_bot_fork(
-        self, api, _pulls, cap, _body, _settings, _fork, output, _summary
+        self, api, _pulls, cap, _body, _fork, output, _summary
     ):
         result = finding()
         events = []
@@ -523,7 +601,8 @@ class PublicationTest(unittest.TestCase):
         def respond(repo, path="", **kwargs):
             events.append(path)
             if not path:
-                return {"visibility": "public", "archived": False, "disabled": False, "default_branch": "main"}
+                return {"full_name": REPO, "visibility": "public", "archived": False, "disabled": False,
+                        "default_branch": "main"}
             if path.startswith("/git/ref/"):
                 return None
             if path == "/git/trees":
@@ -551,6 +630,7 @@ class PublicationTest(unittest.TestCase):
         self.assertNotIn("/git/refs", events)
         self.assertNotIn("/pulls", events)
         output.assert_not_called()
+        self.assertEqual(cap.call_args_list, [unittest.mock.call(REPO, 4)] * 2)
         events.clear()
         cap.side_effect = lambda *_: events.append("cap")
 
@@ -569,13 +649,12 @@ class PublicationTest(unittest.TestCase):
         output.assert_called_once_with("handled", "true")
 
     @patch.object(hosted, "ensure_fork", return_value=FORK)
-    @patch.object(hosted, "settings", return_value={"publish_audit_fixes": True, "max_open_audit_prs": 5})
     @patch.object(audit, "pull_request_body", return_value="Fix the example.")
     @patch.object(hosted, "check_cap")
     @patch.object(hosted, "pulls")
     @patch.object(audit, "api")
     def test_retry_recovers_published_pr_without_duplication_but_rejects_manual_edits(
-        self, api, pulls, cap, _body, _settings, _fork, output, _summary
+        self, api, pulls, cap, _body, _fork, output, _summary
     ):
         result = finding()
         branch = hosted.fix_branch(result)
@@ -586,11 +665,13 @@ class PublicationTest(unittest.TestCase):
             "html_url": "https://github.com/" + REPO + "/pull/1",
         }
         pulls.side_effect = lambda *args, **kwargs: iter([pull])
-        api.return_value = {"object": {"sha": "c" * 40}}
+        meta = {"full_name": REPO, "visibility": "public", "archived": False, "disabled": False,
+                "default_branch": "main"}
+        api.side_effect = [meta, {"object": {"sha": "c" * 40}}]
         self.publish(result)
         output.assert_called_once_with("handled", "true")
         cap.assert_not_called()
-        api.return_value = {"object": {"sha": "d" * 40}}
+        api.side_effect = [meta, {"object": {"sha": "d" * 40}}] * 2
         with self.assertRaisesRegex(ValueError, "unmanaged or changed"):
             self.publish(result)
         pull["head"]["sha"] = "d" * 40
@@ -598,13 +679,12 @@ class PublicationTest(unittest.TestCase):
             self.publish(result)
 
     @patch.object(hosted, "ensure_fork", return_value=FORK)
-    @patch.object(hosted, "settings", return_value={"publish_audit_fixes": True, "max_open_audit_prs": 5})
     @patch.object(audit, "pull_request_body", return_value="Fix the example.")
     @patch.object(hosted, "check_cap")
     @patch.object(hosted, "pulls")
     @patch.object(audit, "api")
     def test_identical_rules_at_distinct_lines_publish_separately_and_retries_reuse_each_pr(
-        self, api, pulls, cap, _body, _settings, _fork, output, _summary
+        self, api, pulls, cap, _body, _fork, output, _summary
     ):
         first = finding()
         second = finding() | {
@@ -623,13 +703,14 @@ class PublicationTest(unittest.TestCase):
         pulls.side_effect = lambda _repo, **params: iter(
             [published[params["head"]]] if params["head"] in published else []
         )
-        api.return_value = {"object": {"sha": "c" * 40}}
+        meta = {"full_name": REPO, "visibility": "public", "archived": False, "disabled": False,
+                "default_branch": "main"}
+        api.side_effect = [meta, {"object": {"sha": "c" * 40}}]
         self.publish(first)
         cap.assert_not_called()
         api.reset_mock()
         api.side_effect = [
-            {"visibility": "public", "archived": False, "disabled": False, "default_branch": "main"},
-            None, {"sha": "e" * 40}, {"sha": "d" * 40}, {},
+            meta, None, {"sha": "e" * 40}, {"sha": "d" * 40}, {},
             {"draft": False, "html_url": f"https://github.com/{REPO}/pull/2"},
         ]
         self.publish(second)
@@ -646,7 +727,7 @@ class PublicationTest(unittest.TestCase):
         cap.reset_mock()
         output.reset_mock()
         for result, sha in ((first, "c" * 40), (second, "d" * 40)):
-            api.return_value = {"object": {"sha": sha}}
+            api.side_effect = [meta, {"object": {"sha": sha}}]
             self.publish(json.loads(json.dumps(result)))
         self.assertTrue(all("method" not in call.kwargs for call in api.call_args_list))
         cap.assert_not_called()
@@ -654,11 +735,10 @@ class PublicationTest(unittest.TestCase):
             unittest.mock.call("handled", "true"), unittest.mock.call("handled", "true"),
         ])
 
-    @patch.object(hosted, "settings", return_value={"publish_audit_fixes": False, "max_open_audit_prs": 5})
     @patch.object(hosted, "ensure_fork")
-    def test_disabled_publication_never_uses_bot_fork(self, fork, _settings, output, _summary):
-        with self.assertRaisesRegex(ValueError, "authorized"):
-            self.publish(finding())
+    def test_missing_patch_never_uses_bot_fork(self, fork, output, _summary):
+        with self.assertRaisesRegex(ValueError, "no publishable fix"):
+            self.publish(finding() | {"fix": None})
         fork.assert_not_called()
         output.assert_not_called()
 

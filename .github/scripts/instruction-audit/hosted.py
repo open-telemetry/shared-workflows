@@ -13,9 +13,10 @@ import audit
 CENTRAL = "open-telemetry/shared-workflows"
 BOT = "opentelemetrybot"
 CONFIG = Path(__file__).with_name("repositories.json")
-STATE_VERSION = 6
+STATE_VERSION = 7
+PREVIOUS_STATE_VERSION = 6
 MAX_WORKERS = 10
-DEFAULT_SETTINGS = {"publish_audit_fixes": False, "max_open_audit_prs": 5, "max_audit_workers": 5}
+DEFAULT_SETTINGS = {"max_open_audit_prs": 2, "max_audit_workers": 4}
 TICKET = re.compile(r"[0-9a-f]{32}")
 RUN = re.compile(r"[1-9][0-9]{0,19}")
 RULE_ID = re.compile(r"[0-9a-f]{64}")
@@ -41,8 +42,7 @@ def enrollment(path=CONFIG):
         if type(entry) is not dict or entry.keys() - DEFAULT_SETTINGS.keys():
             raise ValueError("Invalid instruction audit enrollment")
         config = DEFAULT_SETTINGS | entry
-        if (type(config["publish_audit_fixes"]) is not bool
-                or type(config["max_open_audit_prs"]) is not int or config["max_open_audit_prs"] < 1
+        if (type(config["max_open_audit_prs"]) is not int or config["max_open_audit_prs"] < 1
                 or type(config["max_audit_workers"]) is not int or not 1 <= config["max_audit_workers"] <= MAX_WORKERS):
             raise ValueError("Invalid instruction audit enrollment")
         configs[repository] = config
@@ -51,18 +51,22 @@ def enrollment(path=CONFIG):
 
 def settings(name, path=CONFIG):
     audit.text(name, 100, audit.NAME)
-    configs = enrollment(path)
-    if name not in configs:
-        raise ValueError("Repository is not enrolled in instruction audits")
-    return configs[name]
+    return enrollment(path).get(name, DEFAULT_SETTINGS.copy())
 
 
 def target():
     if os.environ["GITHUB_REPOSITORY"].lower() != CENTRAL:
         raise ValueError("Run central audits only from shared-workflows")
-    name = os.environ["TARGET_REPOSITORY"]
-    settings(name)
+    name = audit.text(os.environ["TARGET_REPOSITORY"], 100, audit.NAME)
     return "open-telemetry/" + name
+
+
+def target_metadata(repo):
+    meta = audit.api(repo)
+    if (meta["full_name"].lower() != repo or meta["visibility"] != "public"
+            or meta["archived"] or meta["disabled"]):
+        raise ValueError("Audit target must be an active public repository")
+    return meta
 
 
 def state_branch(repo):
@@ -79,7 +83,7 @@ def read_state(repo, *, token=None):
     if data["type"] != "file" or data["encoding"] != "base64" or data["size"] > STATE_LIMIT:
         raise ValueError("Invalid central audit state")
     state = json.loads(base64.b64decode("".join(data["content"].split()), validate=True))
-    validate_state(state)
+    validate_state(state, allow_previous=True)
     return head, state
 
 
@@ -98,7 +102,7 @@ def worker_publication(worker):
     return dict(base=worker["snapshot"]["base"], branch=worker["branch"])
 
 
-def validate_state(state):
+def validate_state(state, *, allow_previous=False):
     if state == {}:
         return
     if isinstance(state, dict) and "version" not in state:
@@ -110,10 +114,12 @@ def validate_state(state):
                 or (state["sha"] is None and state["offset"] != 0)):
             raise ValueError("Invalid legacy audit offset")
         return
-    audit.fields(state, "version", "rules", "workers", "outcomes", "recovery", "publish")
+    fields = ("version", "rules", "workers", "outcomes", "recovery")
+    previous = allow_previous and isinstance(state, dict) and state.get("version") == PREVIOUS_STATE_VERSION
+    audit.fields(state, *fields, *(("publish",) if previous else ()))
     rules, workers, outcomes, recovery = (state[key] for key in ("rules", "workers", "outcomes", "recovery"))
-    if (type(state["version"]) is not int or state["version"] != STATE_VERSION
-            or type(state["publish"]) is not bool
+    if (type(state["version"]) is not int
+            or (type(state["publish"]) is not bool if previous else state["version"] != STATE_VERSION)
             or type(rules) is not list
             or type(workers) is not dict or len(workers) > MAX_WORKERS
             or type(outcomes) is not dict or type(recovery) is not dict):
@@ -148,7 +154,7 @@ def validate_state(state):
         audit.text(worker["branch"], 100, FIX_BRANCH)
         if rule in claimed or run in runs or outcomes.get(rule) not in (None, "retry"):
             raise ValueError("Invalid active audit claim")
-        if rule in recovery and (not state["publish"] or recovery[rule] != worker_publication(worker)):
+        if rule in recovery and (not state.get("publish", True) or recovery[rule] != worker_publication(worker)):
             raise ValueError("Pending publication does not match the active audit claim")
         claimed.add(rule)
         runs.add(run)
@@ -294,8 +300,10 @@ def reconcile_publication(repo, publication):
 
 def publish(repo, result, *, before_publish):
     config = settings(repo.split("/")[1])
-    if not config["publish_audit_fixes"] or result["fix"] is None:
-        raise ValueError("This audit has no authorized publishable fix")
+    if result["fix"] is None:
+        raise ValueError("This audit has no publishable fix")
+    if target_metadata(repo)["default_branch"] != result["base"]:
+        raise ValueError("The audit target's default branch changed")
     fork = ensure_fork(repo)
     branch = fix_branch(result)
     url = existing_publication(repo, fork, branch, result["base"])
@@ -304,10 +312,6 @@ def publish(repo, result, *, before_publish):
         audit.output("handled", "true")
         return
     check_cap(repo, config["max_open_audit_prs"])
-    meta = audit.api(repo)
-    if (meta["visibility"] != "public" or meta["archived"] or meta["disabled"]
-            or meta["default_branch"] != result["base"]):
-        raise ValueError("Target repository is no longer an active public audit target")
     # Fork Git objects are shared with their parent, including the pinned base tree.
     ref = audit.api(fork, "/git/ref/heads/" + branch, missing=True)
     if ref is not None:
