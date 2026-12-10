@@ -128,7 +128,7 @@ class InvalidPinnedReferenceFields(DataError):
     pass
 
 
-class EditEvidenceMismatch(DataError):
+class DraftEvidenceMismatch(DataError):
     pass
 
 
@@ -215,7 +215,7 @@ def candidate(workspace, reply, changes):
         if not isinstance(path, str) or path == AUTHORING_INSTRUCTIONS:
             raise DataError("Edit evidence must refer to a changed draft file")
         if path not in changes:
-            raise EditEvidenceMismatch("Edit evidence must refer to a changed draft file")
+            raise DraftEvidenceMismatch("Edit evidence must refer to a changed draft file")
         files.add(path)
         edit_id = f"E{len(edits) + 1}"
         start, end, side = inline_anchor(workspace, row, changes[path], edit_id)
@@ -243,7 +243,7 @@ def candidate(workspace, reply, changes):
         edits.append(edit)
 
     if files != changes.keys() - {AUTHORING_INSTRUCTIONS}:
-        raise EditEvidenceMismatch("Every changed file needs edit evidence")
+        raise DraftEvidenceMismatch("Every changed file needs edit evidence")
     if updates:
         for row in array(reply["skipped"], "skipped findings"):
             keep_fields(row, "finding reason ci", "skipped finding")
@@ -251,7 +251,8 @@ def candidate(workspace, reply, changes):
             skipped.append({"finding": ident, "review_url": use_finding(ident)[0],
                             "reason": note(row["reason"], "skip reason"), "ci": checked_ci(workspace, row["ci"])})
         if used != workspace.findings.keys():
-            raise DataError("The proposal did not account for all review findings")
+            missing = ", ".join(ident for ident in workspace.findings if ident not in used)
+            raise DraftEvidenceMismatch(f"The proposal did not account for these review findings: {missing}")
     elif AUTHORING_INSTRUCTIONS in changes:
         edits.append({"id": "guide", "file": AUTHORING_INSTRUCTIONS, "line": None, "end_line": None, "side": "RIGHT",
                       "kind": "instruction", "reason": "Install the bundled instruction authoring guide.", "ci": []})
@@ -353,12 +354,12 @@ class Author:
             draft = self.workspace.initial if action == "discard" else changes
             try:
                 selected = await asyncio.to_thread(candidate, self.workspace, reply, draft)
-            except (InvalidPinnedReferenceFields, EditEvidenceMismatch) as error:
-                if isinstance(error, EditEvidenceMismatch):
+            except (InvalidPinnedReferenceFields, DraftEvidenceMismatch) as error:
+                if isinstance(error, DraftEvidenceMismatch):
                     patch = await asyncio.to_thread(self.workspace.patch, draft)
                     await asyncio.to_thread((self.workspace.evidence / "actual.patch").write_bytes, patch)
                     repair = REPAIR_EDITS.format(error=error)
-                    diagnostic = str(error)
+                    diagnostic = "draft evidence mismatch"
                 else:
                     repair = REPAIR_CITATIONS
                     diagnostic = "malformed citation"

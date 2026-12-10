@@ -309,6 +309,7 @@ class AgenticInstructionTests(unittest.TestCase):
             (invalid(actual, unapplied, skipped=[]), "Edit evidence must refer to a changed draft file"),
             (invalid(skipped=[skip("F1", "No edit reported."), skip("F2", "No edit reported.")]),
              "Every changed file needs edit evidence"),
+            (invalid(actual, skipped=[]), "The proposal did not account for these review findings: F2."),
         ]:
             async def repair(session, prompt):
                 self.assertIn(diagnostic, prompt)
@@ -337,12 +338,16 @@ class AgenticInstructionTests(unittest.TestCase):
             session.write("notes.md", DOC + "\n")
             return proposal(claimed, skipped=[])
 
+        async def omit(_session, _prompt):
+            return proposal(skipped=[])
+
         async def valid(_session, _prompt):
             return proposal(skipped=[skip("F1", "Already documented.")])
 
         for repair, diagnostic in [
             (invalid, "Edit evidence must refer to a changed draft file"),
             (mutate, "Evidence repair must keep the original action and draft changes"),
+            (omit, "The proposal did not account for these review findings: F1"),
         ]:
             with (self.subTest(repair=repair.__name__), redirect_stderr(StringIO()) as logs,
                   sdk_drafts([invalid, repair], [valid]) as sessions):
