@@ -376,7 +376,7 @@ async def negotiate(sol, opus, repo, revision, finding_count):
         left, turn = await sol.turn("peer review", PEER + REPLY.format(action="propose"), peer=right, previous=left)
         turns.append(turn)
         if turn["action"] == "accept":
-            return left, "agreement", turns
+            return left, "agreement", turns, None
         final = round_number == MAX_ROUNDS
         prompt = PEER + REPLY.format(action="select" if final else "propose")
         if final:
@@ -388,13 +388,13 @@ async def negotiate(sol, opus, repo, revision, finding_count):
                                       peer=left, previous=right, final=final)
         turns.append(turn)
         if turn["action"] == "accept":
-            return right, "agreement", turns
-    return right, "opus", turns
+            return right, "agreement", turns, None
+    return right, "opus", turns, left
 
 
 async def generate(snapshot, root, repo, examples, models, trace, *, incremental):
     if incremental and not examples:
-        return Candidate({}, b"", "No verified findings in the window.", [], [], {}), "no findings", []
+        return Candidate({}, b"", "No verified findings in the window.", [], [], {}), "no findings", [], None
     findings = {f"F{index}": example for index, example in enumerate(examples, 1)}
     if not safe_payload(examples, credentials=copilot_credentials()):
         raise DataError("The review evidence failed the public-data check")
