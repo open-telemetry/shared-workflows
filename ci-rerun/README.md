@@ -18,6 +18,7 @@ jobs:
     permissions:
       actions: write
       contents: read
+      pull-requests: read
     uses: open-telemetry/shared-workflows/.github/workflows/ci-rerun.yml@<sha-or-tag>
 ```
 
@@ -30,7 +31,11 @@ The workflow requests up to two retries when the latest attempt fails and at lea
 
 Jobs whose names end in `required-status-check` don't count toward the cap. GitHub reruns the failed jobs and their dependent jobs. Runs that are cancelled or that still fail after the retry limit stay visible in Actions. No issues or comments are posted.
 
-You need permission to change workflows in your repo. Your repo and organization must allow the shared workflow and its `actions: write` permission. The retry job uses your repo's built-in token; no extra secrets are needed. It does not check out or execute code from the failed run. Don't include the retry caller itself in the watch list.
+Immediately before requesting a retry, the workflow checks that the failed run's commit is still the head of its open pull request or pushed branch. Fork pull requests are supported even when GitHub omits the run's pull request associations, provided the head repository and branch identify one open pull request. Stale, closed, deleted, ambiguous, or unverifiable targets are skipped with a reason in the retry step's log.
+
+Only `pull_request` and branch `push` runs are eligible. Tag pushes, branch names that also match a tag, `merge_group` runs, and other event types are skipped. The head lookup and retry request are separate API calls, so a newer commit can still arrive between them.
+
+You need permission to change workflows in your repo. Your repo and organization must allow the shared workflow and its `actions: write`, `contents: read`, and `pull-requests: read` permissions. Existing callers must grant `pull-requests: read` when updating to this version. The retry job uses your repo's built-in token; no extra secrets are needed. It does not check out or execute code from the failed run. Don't include the retry caller itself in the watch list.
 
 ## Review recovered jobs
 

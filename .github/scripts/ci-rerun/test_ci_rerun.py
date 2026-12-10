@@ -1,4 +1,5 @@
 import os
+import subprocess
 import unittest
 from datetime import UTC, datetime, timedelta
 from unittest.mock import Mock, call, patch
@@ -8,6 +9,30 @@ from ci_rerun import Actions, Recovery, main, recoveries, report, rerun_failed_j
 
 def job(name, attempt=1, conclusion="failure", job_id=1):
     return {"name": name, "run_attempt": attempt, "conclusion": conclusion, "id": job_id}
+
+
+def failed_run(attempt=1, **overrides):
+    return {
+        "run_attempt": attempt,
+        "status": "completed",
+        "conclusion": "failure",
+        "event": "pull_request",
+        "head_sha": "current",
+        "head_branch": "feature/test",
+        "head_repository": {"full_name": "example/repo", "owner": {"login": "example"}},
+        "pull_requests": [{"number": 7}],
+        **overrides,
+    }
+
+
+def pull_request(**overrides):
+    return {
+        "state": "open",
+        "head": {
+            "sha": "current", "ref": "feature/test", "repo": {"full_name": "example/repo"},
+        },
+        **overrides,
+    }
 
 
 class RetryTest(unittest.TestCase):
@@ -22,9 +47,8 @@ class RetryTest(unittest.TestCase):
         ]:
             with self.subTest(attempt=attempt, failures=failures, limit=limit):
                 api = Mock(spec=Actions)
-                api.get.return_value = {
-                    "run_attempt": attempt, "status": "completed", "conclusion": "failure"
-                }
+                api.get.return_value = failed_run(attempt)
+                api.repository_get.return_value = pull_request()
                 api.pages.return_value = [
                     *[job(f"test {index}", attempt) for index in range(failures)],
                     job("ci / required-status-check", attempt),
@@ -58,6 +82,190 @@ class RetryTest(unittest.TestCase):
                 rerun_failed_jobs(api, 42, 1, 5)
 
                 api.request.assert_not_called()
+
+    def test_only_the_live_open_pull_request_head_is_retried(self):
+        for pull, should_retry, reason in [
+            (pull_request(), True, "requested a retry"),
+            (pull_request(head={**pull_request()["head"], "sha": "newer"}), False, "stale"),
+            (pull_request(state="closed"), False, "closed"),
+            (pull_request(head={**pull_request()["head"], "repo": None}), False, "cannot"),
+            (pull_request(head={**pull_request()["head"], "sha": None}), False, "cannot"),
+            (pull_request(head={**pull_request()["head"], "ref": "other"}), False, "cannot"),
+            (
+                pull_request(head={
+                    **pull_request()["head"], "repo": {"full_name": "fork/repo"},
+                }),
+                False,
+                "cannot",
+            ),
+        ]:
+            with self.subTest(pull=pull):
+                api = Mock(spec=Actions)
+                api.get.return_value = failed_run()
+                api.pages.return_value = [job("test")]
+                api.repository_get.return_value = pull
+
+                result = rerun_failed_jobs(api, 42, 1, 5)
+
+                self.assertIn(reason, result)
+                if should_retry:
+                    self.assertEqual(api.mock_calls[-2:], [
+                        call.repository_get("pulls/7"),
+                        call.request("runs/42/rerun-failed-jobs", method="POST"),
+                    ])
+                else:
+                    api.request.assert_not_called()
+
+    def test_fork_run_without_associations_requires_one_matching_open_pull_request(self):
+        for candidates, sha, reason, should_retry in [
+            ([{"number": 7}], "current", "requested a retry", True),
+            ([{"number": 7}], "newer", "stale", False),
+            ([], "current", "unique open pull request", False),
+            ([{"number": 7}, {"number": 8}], "current", "unique open pull request", False),
+        ]:
+            with self.subTest(candidates=candidates, sha=sha):
+                api = Mock(spec=Actions)
+                api.get.return_value = failed_run(
+                    pull_requests=[],
+                    head_repository={"full_name": "fork/repo", "owner": {"login": "fork"}},
+                )
+                api.pages.return_value = [job("test")]
+                api.repository_get.side_effect = [
+                    candidates,
+                    pull_request(head={
+                        "sha": sha, "ref": "feature/test", "repo": {"full_name": "fork/repo"},
+                    }),
+                ]
+
+                result = rerun_failed_jobs(api, 42, 1, 5)
+
+                self.assertIn(reason, result)
+                self.assertEqual(api.repository_get.call_args_list[0], call(
+                    "pulls", state="open", head="fork:feature/test", per_page=2,
+                ))
+                if should_retry:
+                    self.assertEqual(api.mock_calls[-2:], [
+                        call.repository_get("pulls/7"),
+                        call.request("runs/42/rerun-failed-jobs", method="POST"),
+                    ])
+                else:
+                    api.request.assert_not_called()
+
+    def test_ambiguous_associations_and_missing_identity_are_not_guessed(self):
+        for overrides in [
+            {"pull_requests": [{"number": 7}, {"number": 8}]},
+            {"pull_requests": [{}]},
+            {"head_sha": None},
+            {"head_branch": None},
+            {"head_repository": None},
+            {"pull_requests": [], "head_repository": {"full_name": "fork/repo"}},
+        ]:
+            with self.subTest(overrides=overrides):
+                api = Mock(spec=Actions)
+                api.get.return_value = failed_run(**overrides)
+                api.pages.return_value = [job("test")]
+
+                result = rerun_failed_jobs(api, 42, 1, 5)
+
+                self.assertTrue("cannot" in result or "missing" in result)
+                api.repository_get.assert_not_called()
+                api.request.assert_not_called()
+
+    def test_push_requires_a_current_branch_head_without_a_same_named_tag(self):
+        for tags, branch, reason, should_retry in [
+            (
+                [], {"ref": "refs/heads/feature/test", "object": {"sha": "current"}},
+                "requested a retry", True,
+            ),
+            (
+                [], {"ref": "refs/heads/feature/test", "object": {"sha": "newer"}},
+                "stale", False,
+            ),
+            ([], {"ref": "refs/heads/feature/test", "object": {}}, "cannot", False),
+            ([], {"ref": "refs/heads/other", "object": {"sha": "current"}}, "cannot", False),
+            ([{"ref": "refs/tags/feature/test"}], None, "matches a tag", False),
+            (
+                [{"ref": "refs/tags/feature/test/nested"}],
+                {"ref": "refs/heads/feature/test", "object": {"sha": "current"}},
+                "requested a retry",
+                True,
+            ),
+        ]:
+            with self.subTest(tags=tags, branch=branch):
+                api = Mock(spec=Actions)
+                api.repository = "example/repo"
+                api.get.return_value = failed_run(event="push", pull_requests=[])
+                api.pages.return_value = [job("test")]
+                api.repository_get.side_effect = [tags, branch]
+
+                result = rerun_failed_jobs(api, 42, 1, 5)
+
+                self.assertIn(reason, result)
+                self.assertEqual(api.repository_get.call_args_list[0], call(
+                    "git/matching-refs/tags/feature%2Ftest",
+                ))
+                if should_retry:
+                    self.assertEqual(api.mock_calls[-2:], [
+                        call.repository_get("git/ref/heads/feature%2Ftest"),
+                        call.request("runs/42/rerun-failed-jobs", method="POST"),
+                    ])
+                else:
+                    api.request.assert_not_called()
+
+    def test_api_lookup_failures_skip_retries(self):
+        for event, responses in [
+            ("pull_request", [subprocess.CalledProcessError(1, ["gh"])]),
+            ("pull_request", [[{"number": 7}], subprocess.CalledProcessError(1, ["gh"])]),
+            ("push", [subprocess.CalledProcessError(1, ["gh"])]),
+            ("push", [[], subprocess.CalledProcessError(1, ["gh"])]),
+        ]:
+            with self.subTest(event=event, responses=responses):
+                api = Mock(spec=Actions)
+                api.repository = "example/repo"
+                api.get.return_value = failed_run(event=event, pull_requests=[])
+                api.pages.return_value = [job("test")]
+                api.repository_get.side_effect = responses
+
+                result = rerun_failed_jobs(api, 42, 1, 5)
+
+                self.assertIn("GitHub API lookup failed; cannot verify the live head", result)
+                api.request.assert_not_called()
+
+    def test_unsupported_events_and_foreign_pushes_are_skipped(self):
+        for overrides in [
+            {"event": "merge_group"},
+            {"event": "pull_request_target"},
+            {"event": "workflow_dispatch"},
+            {"event": None},
+            {"event": "push", "head_repository": {"full_name": "fork/repo"}},
+        ]:
+            with self.subTest(overrides=overrides):
+                api = Mock(spec=Actions)
+                api.repository = "example/repo"
+                api.get.return_value = failed_run(**overrides)
+                api.pages.return_value = [job("test")]
+
+                result = rerun_failed_jobs(api, 42, 1, 5)
+
+                self.assertTrue("unsupported" in result or "does not match" in result)
+                api.repository_get.assert_not_called()
+                api.request.assert_not_called()
+
+
+class ActionsTest(unittest.TestCase):
+    @patch("ci_rerun.subprocess.run")
+    def test_repository_lookup_and_actions_requests_use_their_own_endpoints(self, run):
+        run.return_value.stdout = '{"state": "open"}'
+        api = Actions("example/repo")
+
+        self.assertEqual(api.repository_get("pulls/7"), {"state": "open"})
+        self.assertEqual(run.call_args.args[0], [
+            "gh", "api", "--method", "GET", "repos/example/repo/pulls/7",
+        ])
+        api.request("runs/42/rerun-failed-jobs", method="POST")
+        self.assertEqual(run.call_args.args[0], [
+            "gh", "api", "--method", "POST", "repos/example/repo/actions/runs/42/rerun-failed-jobs",
+        ])
 
 
 class ReportTest(unittest.TestCase):
