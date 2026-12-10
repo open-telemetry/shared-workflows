@@ -41,6 +41,7 @@ class FakeSession:
         self.evidence = self.checkout.parent / "evidence"
         self.steps = iter(steps)
         self.turns = []
+        self.timeouts = []
         self.aborted = False
         self.closed = False
 
@@ -56,6 +57,7 @@ class FakeSession:
 
     async def send_and_wait(self, prompt, *, client_turn_id, timeout):
         self.turns.append(client_turn_id)
+        self.timeouts.append(timeout)
         response = await next(self.steps)(self, prompt)
         return SimpleNamespace(data=SimpleNamespace(content=json.dumps(response)))
 
@@ -238,6 +240,7 @@ class AgenticInstructionTests(unittest.TestCase):
             self.assertEqual(self.draft(snapshot, [finding(1), finding(2)]), 0)
             self.assertEqual([len(sessions[model].turns) for model in (SOL, OPUS)], [2, 2])
             for session in sessions.values():
+                self.assertEqual(session.timeouts, [float("inf"), float("inf")])
                 self.assertNotIn("tools", session.config)
                 self.assertNotIn("bash", session.config["available_tools"])
                 self.assertFalse(session.config["enable_config_discovery"])
