@@ -289,6 +289,68 @@ class AgenticInstructionTests(unittest.TestCase):
                 self.assertIn(error, logs.getvalue())
                 self.assertFalse((self.output / "copilot-instructions.patch").exists())
 
+    def test_edit_evidence_repair_uses_the_captured_patch(self):
+        snapshot = pinned_repo(self.root, {"README.md": "Existing prose.\n", "notes.md": "Existing notes.\n"})
+        actual = edit("README.md", "Clarify the report.", line=1, kind="docs", findings=["F1"],
+                      audit_example=None, context=[])
+        unapplied = edit("notes.md", "Clarify the notes.", line=1, kind="docs", findings=["F2"],
+                         audit_example=None, context=[])
+
+        async def unchanged(_session, _prompt):
+            return proposal(skipped=[skip("F1", "Already documented."), skip("F2", "Already documented.")])
+
+        def invalid(*edits, skipped):
+            async def first(session, _prompt):
+                session.write("README.md", DOC + "\n")
+                return proposal(*edits, skipped=skipped)
+            return first
+
+        for first, diagnostic in [
+            (invalid(actual, unapplied, skipped=[]), "Edit evidence must refer to a changed draft file"),
+            (invalid(skipped=[skip("F1", "No edit reported."), skip("F2", "No edit reported.")]),
+             "Every changed file needs edit evidence"),
+        ]:
+            async def repair(session, prompt):
+                self.assertIn(diagnostic, prompt)
+                patch = (session.evidence / "actual.patch").read_bytes()
+                self.assertIn(b"+++ b/README.md", patch)
+                self.assertNotIn(b"notes.md", patch)
+                return proposal(actual, skipped=[skip("F2", "The edit did not land.")])
+
+            with self.subTest(diagnostic=diagnostic), sdk_drafts([unchanged, accept], [first, repair]) as sessions:
+                self.assertEqual(self.draft(snapshot, [finding(1), finding(2)]), 0)
+                self.assertEqual(len(sessions[OPUS].turns), 2)
+            patch, data = self.artifact()
+            self.assertIn(f"+{DOC}\n".encode(), patch)
+            self.assertEqual([row["file"] for row in data["edits"]], ["README.md"])
+            self.assertEqual([row["finding"] for row in data["skipped"]], ["F2"])
+
+    def test_edit_evidence_repair_cannot_change_the_checkout_or_retry_again(self):
+        snapshot = pinned_repo(self.root, {"README.md": "Existing prose.\n", "notes.md": "Existing notes.\n"})
+        claimed = edit("notes.md", "Clarify the notes.", line=1, kind="docs", findings=["F1"],
+                       audit_example=None, context=[])
+
+        async def invalid(_session, _prompt):
+            return proposal(claimed, skipped=[])
+
+        async def mutate(session, _prompt):
+            session.write("notes.md", DOC + "\n")
+            return proposal(claimed, skipped=[])
+
+        async def valid(_session, _prompt):
+            return proposal(skipped=[skip("F1", "Already documented.")])
+
+        for repair, diagnostic in [
+            (invalid, "Edit evidence must refer to a changed draft file"),
+            (mutate, "Evidence repair must keep the original action and draft changes"),
+        ]:
+            with (self.subTest(repair=repair.__name__), redirect_stderr(StringIO()) as logs,
+                  sdk_drafts([invalid, repair], [valid]) as sessions):
+                self.assertEqual(self.draft(snapshot, [finding(1)]), 1)
+                self.assertEqual(len(sessions[SOL].turns), 2)
+                self.assertIn(f"Instruction draft stopped: {diagnostic}", logs.getvalue())
+                self.assertFalse(self.output.exists())
+
     def test_large_draft_decision_preserves_long_explanations(self):
         snapshot = pinned_repo(self.root, {"README.md": "Existing prose.\n"})
         reason = ("The existing check already covers this case. " * 5_000).strip()
