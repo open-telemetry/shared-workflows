@@ -201,14 +201,22 @@ class AgenticInstructionTests(unittest.TestCase):
             self.assertEqual((session.checkout / "README.md").read_text(encoding="utf-8"), baseline)
             self.assertIn("assert runner", (session.checkout / TEST).read_text(encoding="utf-8"))
             session.write("README.md", "# Report\n\n" + DOC + "\n")
+            return opus_proposal(WORKFLOW, TEST)
+
+        def opus_proposal(workflow, check):
             reference = {"path": TEST, "line": 1, "snippet": "assert runner"}
             proposed = edit("README.md", "Clarify what the report counts.", line=3, kind="docs",
                             findings=["F1"], audit_example=None, context=[reference], confidence="high")
             skipped = skip("F2", "PR checks reject the incorrect result.", ci=[{
                 "requirement": "Preserve the rejected input.",
-                "workflow": {"path": WORKFLOW, "line": 1}, "check": reference, "confidence": "high",
+                "workflow": workflow, "check": check, "confidence": "high",
             }])
             return dict(proposal(proposed, skipped=[dict(skipped, confidence="high")]), confidence="high")
+
+        async def opus_repair(session, prompt):
+            self.assertIn("malformed pinned evidence reference", prompt)
+            self.assertEqual((session.checkout / "README.md").read_text(encoding="utf-8"), "# Report\n\n" + DOC + "\n")
+            return opus_proposal({"path": WORKFLOW, "line": 1}, {"path": TEST, "line": 1})
 
         async def sol_peer(session, _prompt):
             self.assertEqual((session.checkout / "README.md").read_text(encoding="utf-8"), "# Report\n\n" + DOC + "\n")
@@ -226,9 +234,9 @@ class AgenticInstructionTests(unittest.TestCase):
                     "confidence": "high"}
 
         with (patch.dict(os.environ, {"COPILOT_GITHUB_TOKEN": "synthetic-test-canary"}),
-              sdk_drafts([sol, sol_peer], [opus]) as sessions):
+              sdk_drafts([sol, sol_peer], [opus, opus_repair]) as sessions):
             self.assertEqual(self.draft(snapshot, [finding(1), finding(2)]), 0)
-            self.assertEqual([len(sessions[model].turns) for model in (SOL, OPUS)], [2, 1])
+            self.assertEqual([len(sessions[model].turns) for model in (SOL, OPUS)], [2, 2])
             for session in sessions.values():
                 self.assertNotIn("tools", session.config)
                 self.assertNotIn("bash", session.config["available_tools"])
@@ -242,6 +250,7 @@ class AgenticInstructionTests(unittest.TestCase):
         patch_bytes, data = self.artifact()
         self.assertEqual(data["resolution"], "agreement")
         self.assertEqual(data["skipped"][0]["ci"][0]["check"], f"{blob_url(REPO, snapshot.revision, TEST)}#L1")
+        self.assertIn(f"| draft repair | {OPUS} |", (self.root / "summary").read_text(encoding="utf-8"))
         directory, commit = self.apply(snapshot, patch_bytes, incremental=True)
         self.assertEqual(incremental_title(directory, snapshot.revision, commit, data["edits"]), "Update docs")
         self.assertEqual(git("show", f"{commit}:README.md", git_dir=directory), "# Report\n\n" + DOC + "\n")
@@ -249,6 +258,32 @@ class AgenticInstructionTests(unittest.TestCase):
         evidence_comments(gh, REPO, 1, commit, snapshot.revision, directory, data["edits"])
         self.assertEqual(gh.write.call_args.args[2]["body"],
                          f"Evidence for this change:\n\nClarify what the report counts.\n\n- {REVIEW}")
+
+    def test_citation_repair_is_bounded_and_still_checks_pinned_lines(self):
+        snapshot = pinned_repo(self.root, {"README.md": "Existing prose.\n",
+                                           WORKFLOW: "on: pull_request\n", TEST: "assert runner()\n"})
+
+        def with_check(check):
+            async def step(_session, _prompt):
+                return proposal(skipped=[skip("F1", "Already enforced.", ci=[{
+                    "requirement": "The runner succeeds.", "workflow": {"path": WORKFLOW, "line": 1},
+                    "check": check,
+                }])])
+            return step
+
+        async def valid(_session, _prompt):
+            return proposal(skipped=[skip("F1", "Already documented.")])
+
+        for check, error in [
+            (TEST, "Invalid pinned evidence reference fields"),
+            ({"path": TEST, "line": 2}, "valid line from the pinned checkout"),
+        ]:
+            with (self.subTest(check=check), redirect_stderr(StringIO()) as logs,
+                  sdk_drafts([valid], [with_check(TEST), with_check(check)]) as sessions):
+                self.assertEqual(self.draft(snapshot, [finding(1)]), 1)
+                self.assertEqual(len(sessions[OPUS].turns), 2)
+                self.assertIn(error, logs.getvalue())
+                self.assertFalse((self.output / "copilot-instructions.patch").exists())
 
     def test_large_draft_decision_preserves_long_explanations(self):
         snapshot = pinned_repo(self.root, {"README.md": "Existing prose.\n"})

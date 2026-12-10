@@ -37,10 +37,13 @@ whole rule or edit, and "side" is "RIGHT" for the resulting file or "LEFT" for t
 Include at least one changed line and no neighboring rules. Use the same number for a
 single line, or omit the anchor fields when no anchor is suitable. Cite base evidence as {"path": "...",
 "line": 12}, after reading the line. The unedited checkout is at ../../original. In Generate
-edits and Update skips, cite each CI coverage claim in "ci" with "requirement" (only the
-part enforced), "workflow" (the trigger or job reference), and "check" (the actual assertion
-or check reference). Use an empty ci array when making no such claim. For Update edits,
-include any relevant CI references in "context".
+edits and Update skips, each "ci" entry has this shape:
+{"requirement": "Only the part enforced", "workflow": {"path": ".github/workflows/test.yml", "line": 12},
+ "check": {"path": "tests/test_runner.py", "line": 34}}
+"workflow" cites the applicable trigger or job. "check" cites the actual assertion or check.
+Both must be objects with a repository-relative "path" and an integer "line", not strings.
+Use an empty ci array when making no such claim. For Update edits, include any relevant CI
+references in "context" as the same path-and-line objects.
 """
 
 UPDATE = """
@@ -104,6 +107,19 @@ skipped findings, not just differences from the peer.
 """
 
 
+REPAIR_CITATIONS = """
+Your previous decision contains a malformed pinned evidence reference. In "context" and
+in the "workflow" and "check" fields of each "ci" entry, cite a line you can verify in
+../../original as a JSON object with a repository-relative "path" and an integer "line".
+Do not use strings or URLs in place of these objects. Keep the checkout unchanged.
+Return the complete corrected JSON decision with the same action.
+"""
+
+
+class InvalidPinnedReferenceFields(DataError):
+    pass
+
+
 def note(text, label):
     if not isinstance(text, str) or not text.strip() or "\0" in text:
         raise DataError(f"Invalid {label}")
@@ -116,16 +132,16 @@ def array(value, label):
     return value
 
 
-def keep_fields(value, required, label, *, optional=()):
+def keep_fields(value, required, label, *, optional=(), error_type=DataError):
     required = set(required.split())
     if not isinstance(value, dict) or not required <= value.keys():
-        raise DataError(f"Invalid {label} fields")
+        raise error_type(f"Invalid {label} fields")
     for name in value.keys() - (required | set(optional)):
         del value[name]
 
 
 def checked_reference(workspace, value, *, workflow=False):
-    keep_fields(value, "path line", "pinned evidence reference")
+    keep_fields(value, "path line", "pinned evidence reference", error_type=InvalidPinnedReferenceFields)
     return workspace.reference(value["path"], value["line"], workflow=workflow)
 
 
@@ -296,8 +312,7 @@ class Author:
             raise
         return text
 
-    async def turn(self, stage, prompt, *, peer=None, previous=None, final=False):
-        await asyncio.to_thread(self.workspace.begin, peer, previous)
+    async def decision(self, stage, prompt):
         try:
             text = await self.message(prompt, stage)
         except self.errors as error:
@@ -310,6 +325,11 @@ class Author:
             raise DataError(f"{self.model} did not return a JSON {stage} decision") from error
         if not isinstance(reply, dict) or not self.workspace.safe(reply):
             raise DataError("The draft decision failed the public-data check")
+        return reply
+
+    async def turn(self, stage, prompt, *, peer=None, previous=None, final=False):
+        await asyncio.to_thread(self.workspace.begin, peer, previous)
+        reply = await self.decision(stage, prompt)
         action = reply.get("action")
         changes = await asyncio.to_thread(self.workspace.capture)
         if action == "accept" and peer is not None:
@@ -317,11 +337,18 @@ class Author:
             if await asyncio.to_thread(self.workspace.patch, changes) != peer.patch:
                 raise DataError("A reviewer accepted a different patch than the peer proposed")
             selected = peer
-        elif action == ("select" if final else "propose"):
-            selected = await asyncio.to_thread(candidate, self.workspace, reply, changes)
-        elif action == "discard" and final:
-            selected = await asyncio.to_thread(candidate, self.workspace, reply, self.workspace.initial)
-            action = "select"
+        elif action == ("select" if final else "propose") or (final and action == "discard"):
+            draft = self.workspace.initial if action == "discard" else changes
+            try:
+                selected = await asyncio.to_thread(candidate, self.workspace, reply, draft)
+            except InvalidPinnedReferenceFields:
+                logging.warning("%s returned a malformed citation during %s; requesting one repair", self.model, stage)
+                reply = await self.decision(f"{stage} repair", REPAIR_CITATIONS)
+                if reply.get("action") != action or await asyncio.to_thread(self.workspace.capture) != changes:
+                    raise DataError("Citation repair must keep the original action and draft changes")
+                selected = await asyncio.to_thread(candidate, self.workspace, reply, draft)
+            if action == "discard":
+                action = "select"
         else:
             raise DataError(f"{self.model} did not provide the requested {stage} decision")
         return selected, {"stage": stage, "model": self.model, "action": action, "patch": selected.digest,

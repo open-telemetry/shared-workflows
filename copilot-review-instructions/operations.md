@@ -20,7 +20,9 @@ Check staged coverage before deploying evidence changes. Deploy the collector an
 
 Before merging a generated PR, check the changed rules against their citations. Use the evidence JSON artifact if citations did not appear in inline comments. The workflow keeps the patch, evidence JSON, and trace artifacts for up to 14 days. For an incremental update, also verify that unrelated rules and scopes remain intact.
 
-Sol and Opus start in separate checkouts of the same pinned revision. They use Copilot's built-in file tools, without shell, network, or Git tools. The workflow builds the patches and passes each peer patch and its evidence as read-only files. If neither accepts a peer patch unchanged after three rounds, Opus must explicitly select or discard the final draft. A failed draft cannot publish. The Actions summary reports model usage, and the run's trace artifact can help diagnose failed drafting.
+Sol and Opus start in separate checkouts of the same pinned revision. They use Copilot's built-in file tools, without shell, network, or Git tools. The workflow builds the patches and passes each peer patch and its evidence as read-only files. If neither accepts a peer patch unchanged after three rounds, Opus must explicitly select or discard the final draft.
+
+If a model returns a malformed citation, it gets one chance to repair the citation format without changing the patch. The workflow still verifies citations against the pinned checkout, and a failed draft cannot publish. The Actions summary reports model usage, and the run's trace artifact can help diagnose failed drafting.
 
 The publisher applies the patch to the pinned commit and opens the PR even if the default branch advances. Maintainers handle any merge conflicts on the PR.
 
