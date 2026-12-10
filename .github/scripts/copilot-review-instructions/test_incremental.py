@@ -214,20 +214,29 @@ class AgenticInstructionTests(unittest.TestCase):
             self.assertEqual((session.checkout / "README.md").read_text(encoding="utf-8"), baseline)
             self.assertIn("assert runner", (session.checkout / TEST).read_text(encoding="utf-8"))
             session.write("README.md", "# Report\n\n" + DOC + "\n")
-            return proposal(edit("README.md", "Clarify what the report counts.", line=3, kind="docs",
-                                 findings=["F1"], audit_example=None, context=[]), skipped=[
-                skip("F2", "PR checks reject the incorrect result.", ci=[{
-                    "requirement": "Preserve the rejected input.",
-                    "workflow": {"path": WORKFLOW, "line": 1}, "check": {"path": TEST, "line": 1},
-                }]),
-            ])
+            reference = {"path": TEST, "line": 1, "snippet": "assert runner"}
+            proposed = edit("README.md", "Clarify what the report counts.", line=3, kind="docs",
+                            findings=["F1"], audit_example=None, context=[reference], confidence="high")
+            skipped = skip("F2", "PR checks reject the incorrect result.", ci=[{
+                "requirement": "Preserve the rejected input.",
+                "workflow": {"path": WORKFLOW, "line": 1}, "check": reference, "confidence": "high",
+            }])
+            return dict(proposal(proposed, skipped=[dict(skipped, confidence="high")]), confidence="high")
 
         async def sol_peer(session, _prompt):
             self.assertEqual((session.checkout / "README.md").read_text(encoding="utf-8"), "# Report\n\n" + DOC + "\n")
             self.assertIn("+" + DOC, (session.evidence / "peer.patch").read_text(encoding="utf-8"))
-            self.assertEqual(session.read_evidence("peer.json")["skipped"][0]["finding"], "F2")
+            peer = session.read_evidence("peer.json")
+            self.assertNotIn("confidence", peer)
+            self.assertNotIn("confidence", peer["edits"][0])
+            self.assertEqual(peer["edits"][0]["context"], [{"path": TEST, "line": 1}])
+            self.assertEqual(peer["skipped"], [skip("F2", "PR checks reject the incorrect result.", ci=[{
+                "requirement": "Preserve the rejected input.",
+                "workflow": {"path": WORKFLOW, "line": 1}, "check": {"path": TEST, "line": 1},
+            }])])
             self.assertIn("+" + sol_doc, (session.evidence / "previous.patch").read_text(encoding="utf-8"))
-            return {"action": "accept", "reason": "The current Findings paragraph is the right home."}
+            return {"action": "accept", "reason": "The current Findings paragraph is the right home.",
+                    "confidence": "high"}
 
         with (patch.dict(os.environ, {"COPILOT_GITHUB_TOKEN": "synthetic-test-canary"}),
               sdk_drafts([sol, sol_peer], [opus]) as sessions):
@@ -259,6 +268,19 @@ class AgenticInstructionTests(unittest.TestCase):
         evidence_comments(gh, REPO, 1, commit, snapshot.revision, directory, data["edits"])
         self.assertEqual(gh.write.call_args.args[2]["body"],
                          f"Evidence for this change:\n\nClarify what the report counts.\n\n- {REVIEW}")
+
+    def test_large_draft_decision_preserves_long_explanations(self):
+        snapshot = pinned_repo(self.root, {"README.md": "Existing prose.\n"})
+        reason = ("The existing check already covers this case. " * 5_000).strip()
+
+        async def draft(_session, _prompt):
+            return proposal(skipped=[skip("F1", reason)])
+
+        with sdk_drafts([draft, accept], [draft]):
+            self.assertEqual(self.draft(snapshot, [finding(1)]), 0)
+        patch_bytes, evidence = self.artifact()
+        self.assertEqual(patch_bytes, b"")
+        self.assertEqual(evidence["skipped"][0]["reason"], reason)
 
     def test_opus_explicitly_discards_after_bounded_negotiation(self):
         snapshot = pinned_repo(self.root, {"README.md": "Existing prose.\n"})
@@ -375,14 +397,35 @@ class AgenticInstructionTests(unittest.TestCase):
         (workspace.path / ROOT_INSTRUCTIONS).write_bytes(b"")
         changes = workspace.capture()
         self.assertIsNone(changes[ROOT_INSTRUCTIONS])
-        with self.assertRaisesRegex(DataError, "Invalid changed-line range"):
-            candidate(workspace, proposal(edit(ROOT_INSTRUCTIONS, "Range exceeds the original file.",
-                                               line=1, end_line=2, side="LEFT", ci=[])), changes)
+        claim = {"requirement": "The response ID is stable.",
+                 "workflow": {"path": WORKFLOW, "line": 1}, "check": {"path": TEST, "line": 2}}
         with self.assertRaisesRegex(DataError, "valid line from the pinned checkout"):
-            candidate(workspace, proposal(edit(ROOT_INSTRUCTIONS, "Already enforced.", line=1, side="LEFT", ci=[{
-                "requirement": "The response ID is stable.",
-                "workflow": {"path": WORKFLOW, "line": 1}, "check": {"path": TEST, "line": 2},
-            }])), changes)
+            candidate(workspace, proposal(edit(ROOT_INSTRUCTIONS, "Already enforced.", line=1, side="LEFT",
+                                               ci=[claim])), changes)
+        with self.assertRaisesRegex(DataError, "Invalid pinned evidence reference fields"):
+            candidate(workspace, proposal(edit(ROOT_INSTRUCTIONS, "Already enforced.", line=1, side="LEFT",
+                                               ci=[dict(claim, check={"path": TEST})])), changes)
+
+    def test_bad_or_missing_inline_anchors_preserve_edit_evidence(self):
+        snapshot = pinned_repo(self.root, {ROOT_INSTRUCTIONS: "Keep a stable response ID.\n",
+                                           WORKFLOW: "on: pull_request\n", TEST: "assert response['id'] == 'stable'\n"})
+        workspace = self.checkout(snapshot, incremental=False)
+        (workspace.path / ROOT_INSTRUCTIONS).write_bytes(b"")
+        changes = workspace.capture()
+        row = {"file": ROOT_INSTRUCTIONS, "reason": "The PR check already requires a stable ID.", "ci": [{
+            "requirement": "The response ID is stable.",
+            "workflow": {"path": WORKFLOW, "line": 1}, "check": {"path": TEST, "line": 1},
+        }]}
+
+        for anchor in ({}, {"line": 1, "end_line": 2, "side": "LEFT"}, {"line": 1, "end_line": 1, "side": "BOTH"}):
+            with self.subTest(anchor=anchor):
+                with self.assertLogs(level="WARNING") if anchor else nullcontext():
+                    draft = candidate(workspace, proposal(dict(row, **anchor)), changes)
+                edit_evidence = draft.edits[0]
+                self.assertEqual((edit_evidence["line"], edit_evidence["end_line"], edit_evidence["side"]),
+                                 (None, None, "RIGHT"))
+                self.assertEqual(edit_evidence["ci"][0]["check"], f"{blob_url(REPO, snapshot.revision, TEST)}#L1")
+                self.assertIn(b"-Keep a stable response ID.", draft.patch)
 
     def test_checkout_preserves_blob_bytes_and_git_line_numbers_for_large_text(self):
         first_line = 'name = "first\u2028second"\n'
@@ -390,7 +433,7 @@ class AgenticInstructionTests(unittest.TestCase):
         snapshot = pinned_repo(self.root, {TEST: text, ".gitattributes": "*.py text eol=crlf\n"})
         workspace = self.checkout(snapshot, incremental=True)
         self.assertEqual((workspace.path / TEST).read_bytes(), text.encode("utf-8"))
-        self.assertEqual(workspace.reference({"path": TEST, "line": 3}),
+        self.assertEqual(workspace.reference(TEST, 3),
                          f"{blob_url(REPO, snapshot.revision, TEST)}#L3")
         self.assertEqual(workspace.capture(), {})
 

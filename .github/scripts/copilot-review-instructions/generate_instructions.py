@@ -1,10 +1,11 @@
 import asyncio
 import hashlib
 import json
+import logging
 from dataclasses import dataclass
 from uuid import uuid4
 
-from copilot_model import AssessmentError, CLEANUP_TIMEOUT, MAX_INPUT, create_sdk_client, json_response_text, stop_sdk_client
+from copilot_model import AssessmentError, CLEANUP_TIMEOUT, create_sdk_client, json_response_text, stop_sdk_client
 from draft_checkout import DraftCheckout, line_count
 from github_data import DataError
 from public_data import copilot_credentials, safe_payload
@@ -34,7 +35,7 @@ avoid duplicates. For each edit give one brief rationale and an anchor: "file" i
 repository path, "line" and "end_line" are the first and last Git line numbers of the
 whole rule or edit, and "side" is "RIGHT" for the resulting file or "LEFT" for the original.
 Include at least one changed line and no neighboring rules. Use the same number for a
-single line, or null for both when no anchor is suitable. Cite base evidence as {"path": "...",
+single line, or omit the anchor fields when no anchor is suitable. Cite base evidence as {"path": "...",
 "line": 12}, after reading the line. The unedited checkout is at ../../original. In Generate
 edits and Update skips, cite each CI coverage claim in "ci" with "requirement" (only the
 part enforced), "workflow" (the trigger or job reference), and "check" (the actual assertion
@@ -63,10 +64,11 @@ the review and fix paths. Similar code alone does not justify a wider scope. Kee
 rules and scope patterns intact.
 Skip stale, generic, already documented, or demonstrably enforced guidance.
 
-In the final JSON, each edit has exactly "file", "line", "end_line", "side", "reason", "kind",
-"findings" (a nonempty array of supplied finding IDs), "audit_example" (null for docs
-and comments), and "context" (an array of pinned evidence references). Each "skipped"
-entry has "finding" (one supplied ID), "reason", and "ci". Link findings by ID, not URL.
+In the final JSON, each edit needs "file", "reason", "kind", "findings" (a nonempty array
+of supplied finding IDs), "audit_example" (null for docs and comments), and "context"
+(an array of pinned evidence references), plus the anchor fields when available. Each
+"skipped" entry needs "finding" (one supplied ID), "reason", and "ci". Link findings by ID,
+not URL.
 """
 
 GENERATE = """
@@ -81,8 +83,8 @@ are proven redundant. Delete the file or leave it empty to remove it. Do not cha
 or any non-instruction file. The workflow updates the authoring guide separately; do not edit it
 or include it in your edit list.
 
-In the final JSON, each edit has exactly "file", "line", "end_line", "side", "reason", and "ci".
-Do not return skipped findings.
+In the final JSON, each edit needs "file", "reason", and "ci", plus the anchor fields
+when available. Do not return skipped findings.
 """
 
 REPLY = """
@@ -102,9 +104,9 @@ skipped findings, not just differences from the peer.
 """
 
 
-def note(text, label, *, limit=1_000):
-    if not isinstance(text, str) or not text.strip() or len(text) > limit or "\0" in text:
-        raise DataError(f"Expected a short {label}")
+def note(text, label):
+    if not isinstance(text, str) or not text.strip() or "\0" in text:
+        raise DataError(f"Invalid {label}")
     return text.strip()
 
 
@@ -114,21 +116,41 @@ def array(value, label):
     return value
 
 
-def fields(value, expected, label):
-    if not isinstance(value, dict) or value.keys() != set(expected.split()):
+def keep_fields(value, required, label, *, optional=()):
+    required = set(required.split())
+    if not isinstance(value, dict) or not required <= value.keys():
         raise DataError(f"Invalid {label} fields")
+    for name in value.keys() - (required | set(optional)):
+        del value[name]
+
+
+def checked_reference(workspace, value, *, workflow=False):
+    keep_fields(value, "path line", "pinned evidence reference")
+    return workspace.reference(value["path"], value["line"], workflow=workflow)
 
 
 def checked_ci(workspace, value):
     result = []
     for claim in array(value, "CI claims"):
-        fields(claim, "requirement workflow check", "CI claim")
+        keep_fields(claim, "requirement workflow check", "CI claim")
         result.append({
             "requirement": note(claim["requirement"], "CI-enforced requirement"),
-            "workflow": workspace.reference(claim["workflow"], workflow=True),
-            "check": workspace.reference(claim["check"]),
+            "workflow": checked_reference(workspace, claim["workflow"], workflow=True),
+            "check": checked_reference(workspace, claim["check"]),
         })
     return result
+
+
+def inline_anchor(workspace, row, draft_text, edit_id):
+    start, end, side = row.get("line"), row.get("end_line"), row.get("side")
+    if start is None and end is None and side in (None, "LEFT", "RIGHT"):
+        return None, None, side or "RIGHT"
+    if side in ("LEFT", "RIGHT") and type(start) is int and type(end) is int:
+        text = workspace.original(row["file"]) if side == "LEFT" else draft_text
+        if text and 1 <= start <= end <= line_count(text):
+            return start, end, side
+    logging.warning("Ignoring invalid inline evidence anchor for %s; use the evidence artifact", edit_id)
+    return None, None, "RIGHT"
 
 
 @dataclass(frozen=True)
@@ -147,7 +169,7 @@ class Candidate:
 
 def candidate(workspace, reply, changes):
     updates = workspace.incremental
-    fields(reply, "action reason edits skipped" if updates else "action reason edits", "proposal")
+    keep_fields(reply, "action reason edits skipped" if updates else "action reason edits", "proposal")
     reason = note(reply["reason"], "proposal reason")
     files, used = set(), set()
     edits, skipped = [], []
@@ -160,18 +182,15 @@ def candidate(workspace, reply, changes):
 
     for row in array(reply["edits"], "edits"):
         attributes = "kind findings audit_example context" if updates else "ci"
-        fields(row, f"file line end_line side reason {attributes}", "edit")
-        path, start, end, side = row["file"], row["line"], row["end_line"], row["side"]
+        keep_fields(row, f"file reason {attributes}", "edit", optional=("line", "end_line", "side"))
+        path = row["file"]
         if not isinstance(path, str) or path not in changes or path == AUTHORING_INSTRUCTIONS:
             raise DataError("Edit evidence must refer to a changed draft file")
-        if side not in ("RIGHT", "LEFT"):
-            raise DataError("Invalid changed-line side")
-        if start is not None or end is not None:
-            text = workspace.original(path) if side == "LEFT" else changes[path]
-            if type(start) is not int or type(end) is not int or not text or not 1 <= start <= end <= line_count(text):
-                raise DataError("Invalid changed-line range")
         files.add(path)
-        edit = {"id": f"E{len(edits) + 1}", "file": path, "line": start, "end_line": end, "side": side,
+        edit_id = f"E{len(edits) + 1}"
+        start, end, side = inline_anchor(workspace, row, changes[path], edit_id)
+        row.update(line=start, end_line=end, side=side)
+        edit = {"id": edit_id, "file": path, "line": start, "end_line": end, "side": side,
                 "reason": note(row["reason"], "edit reason")}
         if updates:
             kind = row["kind"]
@@ -181,7 +200,8 @@ def candidate(workspace, reply, changes):
             if not ids:
                 raise DataError("An update edit needs a verified review finding")
             edit.update(kind=kind, sources=[{"finding": ident, "urls": use_finding(ident)} for ident in ids],
-                        context=[workspace.reference(ref) for ref in array(row["context"], "context references")])
+                        context=[checked_reference(workspace, ref)
+                                 for ref in array(row["context"], "context references")])
             if kind == "instruction":
                 if not edit["context"]:
                     raise DataError("A review instruction needs current evidence for its scope")
@@ -196,7 +216,7 @@ def candidate(workspace, reply, changes):
         raise DataError("Every changed file needs edit evidence")
     if updates:
         for row in array(reply["skipped"], "skipped findings"):
-            fields(row, "finding reason ci", "skipped finding")
+            keep_fields(row, "finding reason ci", "skipped finding")
             ident = row["finding"]
             skipped.append({"finding": ident, "review_url": use_finding(ident)[0],
                             "reason": note(row["reason"], "skip reason"), "ci": checked_ci(workspace, row["ci"])})
@@ -297,8 +317,8 @@ class Author:
             text = await self.message(prompt, stage)
         except self.errors as error:
             raise AssessmentError(f"{self.model} {stage} failed ({type(error).__name__})") from error
-        if len(text.encode("utf-8")) > MAX_INPUT or not self.workspace.safe(text):
-            raise DataError("The draft reply exceeds its size or public-data limit")
+        if not self.workspace.safe(text):
+            raise DataError("The draft reply failed the public-data check")
         try:
             reply = json.loads(json_response_text(text.strip()))
         except ValueError as error:
@@ -308,7 +328,7 @@ class Author:
         action = reply.get("action")
         changes = await asyncio.to_thread(self.workspace.capture)
         if action == "accept" and peer is not None:
-            fields(reply, "action reason", "acceptance")
+            keep_fields(reply, "action reason", "acceptance")
             if await asyncio.to_thread(self.workspace.patch, changes) != peer.patch:
                 raise DataError("A reviewer accepted a different patch than the peer proposed")
             selected = peer

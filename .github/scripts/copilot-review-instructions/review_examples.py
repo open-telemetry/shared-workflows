@@ -6,7 +6,7 @@ from public_data import safe_payload
 
 
 SIDES = ("reviewed", "merged")
-MAX_EXCERPT = 900
+MAX_EXCERPT = 2_000
 EXCERPT_MARKER = re.compile(r"\[(?:excerpts|truncated|lines \d+-\d+ of \d+|excerpt near line \d+)\]")
 
 

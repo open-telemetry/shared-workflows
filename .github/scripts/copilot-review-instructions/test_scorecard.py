@@ -1398,11 +1398,12 @@ class InstructionEvidenceTests(unittest.TestCase):
         repo = REPOS[0]
         base = f"https://github.com/{repo}"
         day = BASELINE[0].isoformat()
+        review_body = "The runner hides the rejected value. " + "More context from the review. " * 80
         threads = [
             {"id": ident, "opened": f"{day}T08:00:00Z", "url": f"{base}/pull/1#{ident}", "path": "runner.py",
              "author": {"login": kind.lower(), "__typename": kind}, "body": body, "reviewed": "a" * 40}
             for ident, kind, body in (
-                ("human", "User", "The runner hides the rejected value."),
+                ("human", "User", review_body),
                 ("bot", "Bot", "The runner hides the rejected value."),
                 ("delegate", "User", "@copilot implement the review feedback."),
                 ("unaddressed", "User", "The runner hides the rejected value."),
@@ -1412,20 +1413,22 @@ class InstructionEvidenceTests(unittest.TestCase):
         pull = {"repo": repo, "number": 1, "head": "b" * 40, "merge": "b" * 40,
                 "merged": f"{day}T12:00:00Z", "threads": threads}
         before, after = (f"{base}/blob/{rev * 40}/runner.py" for rev in "ab")
+        reviewed_code = "shown = None\n# ".ljust(2_000, "x")
+        merged_code = "shown = rejected\n# ".ljust(2_000, "x")
         bundle = {
             "version": PREPARED_VERSION, "input": digest(pull),
             "threads": {t["id"]: {"records": {"reviewed-0": 0, "merged-0": 1}} for t in threads},
             "records": [
-                {"path": "runner.py", "url": before, "state": "text", "text": "shown = None"},
-                {"path": "runner.py", "url": after, "state": "text", "text": "shown = rejected"},
+                {"path": "runner.py", "url": before, "state": "text", "text": reviewed_code},
+                {"path": "runner.py", "url": after, "state": "text", "text": merged_code},
             ],
         }
         key = judgment_key("model", [RETRIEVAL_VERSION, pull, digest(bundle)], "high")
         decision = judge(FakeModel({
             "status": "addressed", "reason": "The runner shows the rejected value.",
             "evidence": ["reviewed-0", "merged-0"],
-            "example": {"reviewed": {"id": "reviewed-0", "quote": "shown = None"},
-                        "merged": {"id": "merged-0", "quote": "shown = rejected"}},
+            "example": {"reviewed": {"id": "reviewed-0", "quote": reviewed_code},
+                        "merged": {"id": "merged-0", "quote": merged_code}},
         }), pull, threads[0], {}, {"reviewed-0": bundle["records"][0], "merged-0": bundle["records"][1]})
         result = {
             "assessment_version": RETRIEVAL_VERSION, "evidence_digest": digest(bundle),
@@ -1483,7 +1486,11 @@ class InstructionEvidenceTests(unittest.TestCase):
         self.assertEqual(len(examples), 1)
         self.assertEqual(examples[0]["thread_id"], threads[0]["id"])
         self.assertEqual(examples[0]["urls"], [threads[0]["url"], before, after])
-        self.assertEqual(examples[0]["change"], "-shown = None\n+shown = rejected")
+        self.assertEqual(examples[0]["review"], review_body[:2_000] + "\n[truncated]")
+        self.assertEqual(examples[0]["change"].splitlines(), [
+            "-shown = None", "-" + reviewed_code.splitlines()[1],
+            "+shown = rejected", "+" + merged_code.splitlines()[1],
+        ])
 
 
 class ReportTests(unittest.TestCase):

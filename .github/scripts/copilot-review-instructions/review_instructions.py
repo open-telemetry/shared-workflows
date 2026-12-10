@@ -146,7 +146,7 @@ def archived_examples(archive, repo, dates, *, human, bot_pr, require_complete=F
             if not (body := example_body(thread)):
                 continue
             if decision["example"] is not None:
-                examples.append(dict(render_example(decision["example"], thread), review=bounded(body, 1_000),
+                examples.append(dict(render_example(decision["example"], thread), review=bounded(body, 2_000),
                                      pr=pull["number"], thread_id=thread["id"]))
             elif require_complete:
                 message = ("Skipping addressed review finding with no verified fix example. "

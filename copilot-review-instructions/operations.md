@@ -8,6 +8,8 @@ Before dispatching Update, confirm the published snapshot has complete capture f
 
 Do not hand-edit `otelbot/copilot-review-instructions-data` or write to the previous archive to fill a gap. Reassess legacy evidence before dispatching. To investigate an addressed finding skipped for missing source verification, follow the archived review thread link in the Actions warning. Keep trace artifacts separate from the published snapshot.
 
+Update includes up to 2,000 characters of the review comment and up to 2,000 characters per source quote. The collector uses the higher quote limit for new assessments without regenerating existing ones. Once the collector publishes a quote longer than 900 characters, keep the updated snapshot reader when rolling back the collector. Older readers reject that snapshot.
+
 ### Reassess a staged snapshot
 
 Use `scorecard.py load-data` to load `archive.sqlite3` into a separate local directory. Pass that directory to `collect_hosted.py reassess --work` with the dates to check. Resume by rerunning only `reassess` against the same local copy. Use `--max-assessments 0` to check coverage without making model calls.
@@ -16,7 +18,7 @@ Check staged coverage before deploying evidence changes. Deploy the collector an
 
 ## Publication
 
-Before merging a generated PR, check the changed rules against their citations. Use the evidence JSON artifact if citations did not appear in inline comments. For an incremental update, also verify that unrelated rules and scopes remain intact.
+Before merging a generated PR, check the changed rules against their citations. Use the evidence JSON artifact if citations did not appear in inline comments. The workflow keeps the patch, evidence JSON, and trace artifacts for up to 14 days. For an incremental update, also verify that unrelated rules and scopes remain intact.
 
 Sol and Opus start in separate checkouts of the same pinned revision. They use Copilot's built-in file tools, without shell, network, or Git tools. The workflow builds the patches and passes each peer patch and its evidence as read-only files. If neither accepts a peer patch unchanged after three rounds, Opus must explicitly select or discard the final draft. A failed draft cannot publish. The Actions summary reports model usage, and the run's trace artifact can help diagnose failed drafting.
 

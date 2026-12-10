@@ -146,10 +146,7 @@ class DraftCheckout:
             raise DataError("The draft patch exceeds its size or public-data limit")
         return patch
 
-    def reference(self, value, *, workflow=False):
-        if not isinstance(value, dict) or value.keys() != {"path", "line"}:
-            raise DataError("Expected a pinned evidence reference with a path and line")
-        path, line = value["path"], value["line"]
+    def reference(self, path, line, *, workflow=False):
         text = self.original(path)
         if (text is None or type(line) is not int or not 1 <= line <= line_count(text)
                 or workflow and not (path.startswith(".github/workflows/") and path.endswith((".yaml", ".yml")))):
