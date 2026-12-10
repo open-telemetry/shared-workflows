@@ -1,0 +1,38 @@
+name: Failed CI reruns
+
+on:
+  workflow_call:
+    inputs:
+      failed-job-limit:
+        description: Maximum number of failed jobs that can trigger a retry
+        type: number
+        default: 5
+
+permissions: {}
+
+jobs:
+  rerun:
+    if: >-
+      github.event_name == 'workflow_run' &&
+      github.event.action == 'completed' &&
+      github.event.workflow_run.conclusion == 'failure'
+    concurrency:
+      group: ci-rerun-${{ github.event.workflow_run.id }}
+      cancel-in-progress: false
+    permissions:
+      actions: write
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          persist-credentials: false
+
+      - name: Rerun eligible failed jobs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FAILED_JOB_LIMIT: ${{ inputs.failed-job-limit }}
+        run: python3 .github/scripts/ci-rerun/ci_rerun.py rerun
