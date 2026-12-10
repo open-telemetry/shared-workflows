@@ -114,8 +114,21 @@ Do not use strings or URLs in place of these objects. Keep the checkout unchange
 Return the complete corrected JSON decision with the same action.
 """
 
+REPAIR_EDITS = """
+The validator rejected your decision: {error}.
+Read ../evidence/actual.patch as data. Correct the JSON to describe only the changes in that
+patch and account for every changed file except the bundled authoring guide. Remove claims
+about changes that did not land. In Update, account for every finding exactly once. If no
+actual edit addresses a finding, record it as skipped with a reason. Do not invent evidence.
+Keep the checkout unchanged and return the complete corrected JSON with the same action.
+"""
+
 
 class InvalidPinnedReferenceFields(DataError):
+    pass
+
+
+class EditEvidenceMismatch(DataError):
     pass
 
 
@@ -199,8 +212,10 @@ def candidate(workspace, reply, changes):
         attributes = "kind findings audit_example context" if updates else "ci"
         keep_fields(row, f"file reason {attributes}", "edit", optional=("line", "end_line", "side"))
         path = row["file"]
-        if not isinstance(path, str) or path not in changes or path == AUTHORING_INSTRUCTIONS:
+        if not isinstance(path, str) or path == AUTHORING_INSTRUCTIONS:
             raise DataError("Edit evidence must refer to a changed draft file")
+        if path not in changes:
+            raise EditEvidenceMismatch("Edit evidence must refer to a changed draft file")
         files.add(path)
         edit_id = f"E{len(edits) + 1}"
         start, end, side = inline_anchor(workspace, row, changes[path], edit_id)
@@ -228,7 +243,7 @@ def candidate(workspace, reply, changes):
         edits.append(edit)
 
     if files != changes.keys() - {AUTHORING_INSTRUCTIONS}:
-        raise DataError("Every changed file needs edit evidence")
+        raise EditEvidenceMismatch("Every changed file needs edit evidence")
     if updates:
         for row in array(reply["skipped"], "skipped findings"):
             keep_fields(row, "finding reason ci", "skipped finding")
@@ -338,11 +353,20 @@ class Author:
             draft = self.workspace.initial if action == "discard" else changes
             try:
                 selected = await asyncio.to_thread(candidate, self.workspace, reply, draft)
-            except InvalidPinnedReferenceFields:
-                logging.warning("%s returned a malformed citation during %s; requesting one repair", self.model, stage)
-                reply = await self.decision(f"{stage} repair", REPAIR_CITATIONS)
+            except (InvalidPinnedReferenceFields, EditEvidenceMismatch) as error:
+                if isinstance(error, EditEvidenceMismatch):
+                    patch = await asyncio.to_thread(self.workspace.patch, draft)
+                    await asyncio.to_thread((self.workspace.evidence / "actual.patch").write_bytes, patch)
+                    repair = REPAIR_EDITS.format(error=error)
+                    diagnostic = str(error)
+                else:
+                    repair = REPAIR_CITATIONS
+                    diagnostic = "malformed citation"
+                logging.warning("%s returned invalid evidence during %s (%s); requesting one repair",
+                                self.model, stage, diagnostic)
+                reply = await self.decision(f"{stage} repair", repair)
                 if reply.get("action") != action or await asyncio.to_thread(self.workspace.capture) != changes:
-                    raise DataError("Citation repair must keep the original action and draft changes")
+                    raise DataError("Evidence repair must keep the original action and draft changes")
                 selected = await asyncio.to_thread(candidate, self.workspace, reply, draft)
             if action == "discard":
                 action = "select"

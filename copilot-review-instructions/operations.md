@@ -22,9 +22,9 @@ Before merging a generated PR, check the changed rules against their citations. 
 
 Sol and Opus start in separate checkouts of the same pinned revision. They use Copilot's built-in file tools, without shell, network, or Git tools. The workflow builds the patches and passes each peer patch and its evidence as read-only files. If neither accepts a peer patch unchanged after three rounds, Opus must explicitly select or discard the final draft.
 
-If a model returns a malformed citation, it gets one chance to repair the citation format without changing the patch. The workflow still verifies citations against the pinned checkout, and a failed draft cannot publish. The Actions summary reports model usage, and the run's trace artifact can help diagnose failed drafting.
+If a model returns a malformed citation or its edit evidence does not match the captured patch, it gets one chance to correct its response without changing the checkout or its decision. The workflow rechecks the corrected evidence, and a failed draft cannot publish. The Actions summary reports model usage, and the run's trace artifact can help diagnose failed drafting.
 
-Drafts, peer reviews, and citation repairs share the generation job's 180-minute limit. There is no separate per-turn timeout.
+Drafts, peer reviews, and evidence repairs share the generation job's 180-minute limit. There is no separate per-turn timeout.
 
 The publisher applies each patch to the pinned commit, even if the default branch advances. When the models disagree and the selection is nonempty, the first commit records Sol's last proposal and the second replaces its tree with Opus's selection. The second patch is not applied on top of the first. Both patches must pass the publisher's checks because both are visible in Git history.
 
