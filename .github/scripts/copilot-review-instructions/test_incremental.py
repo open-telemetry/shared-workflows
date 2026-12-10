@@ -15,7 +15,7 @@ from draft_checkout import DraftCheckout
 from generate_instructions import candidate
 from github_data import DataError, GitHubError, blob_url
 from model_trace import ModelTrace
-from publish_instructions import apply_draft, evidence_comments, incremental_title, publish
+from publish_instructions import apply_draft, evidence_comments, publish
 from review_instructions import (
     AUTHORING_GUIDE, AUTHORING_INSTRUCTIONS, ROOT_INSTRUCTIONS, SOL_PATCH_NAME, Snapshot, archived_examples, git,
 )
@@ -254,7 +254,6 @@ class AgenticInstructionTests(unittest.TestCase):
         self.assertIn(f"| draft repair | {OPUS} |", (self.root / "summary").read_text(encoding="utf-8"))
         directory, commit = self.apply(snapshot, patch_bytes, incremental=True)
         self.assertEqual(git("rev-parse", f"{commit}^", git_dir=directory).strip(), snapshot.revision)
-        self.assertEqual(incremental_title(directory, snapshot.revision, commit, data["edits"]), "Update docs")
         self.assertEqual(git("show", f"{commit}:README.md", git_dir=directory), "# Report\n\n" + DOC + "\n")
         gh = Mock()
         evidence_comments(gh, REPO, 1, commit, snapshot.revision, directory, data["edits"])
@@ -538,8 +537,6 @@ class AgenticInstructionTests(unittest.TestCase):
         directory, commit = self.apply(snapshot, patch_bytes, incremental=True)
         self.assertEqual(git("rev-parse", f"{commit}^", git_dir=directory).strip(), snapshot.revision)
         self.assertEqual(git("show", f"{commit}:runner.go", git_dir=directory), content)
-        self.assertEqual(incremental_title(directory, snapshot.revision, commit,
-                                           [{"file": "runner.go", "kind": "comment"}]), "Update comments")
         with self.assertRaisesRegex(DataError, "non-instruction"):
             self.apply(snapshot, patch_bytes, incremental=False)
         with self.assertRaisesRegex(DataError, "Git fetch failed"):

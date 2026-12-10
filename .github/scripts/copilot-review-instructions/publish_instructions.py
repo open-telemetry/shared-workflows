@@ -1,7 +1,9 @@
 import argparse
 import hashlib
 import json
+import os
 import re
+from datetime import date
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import sleep
@@ -18,6 +20,7 @@ from review_instructions import (
 
 BOT = "opentelemetrybot"
 BRANCH = "otelbot/copilot-review-instructions"
+WORKFLOW_REPO = "open-telemetry/shared-workflows"
 
 
 def push_fork(repo, github):
@@ -54,14 +57,29 @@ def fork_head(url, branch):
     return head
 
 
-def pr_body(mode, title):
-    if mode == "incremental":
-        return (f"Update {title.removeprefix('Update ')} based on addressed human reviews in the selected merge "
-                "window. Inline comments explain the edits and link to the reviews. The authoring guide is unchanged.")
+def pr_body(data, *, incremental):
+    run_id = os.environ.get("GITHUB_RUN_ID", "")
+    if not re.fullmatch(r"[1-9][0-9]*", run_id):
+        raise DataError("Publishing requires a valid GitHub Actions run ID")
+    run_url = f"https://github.com/{WORKFLOW_REPO}/actions/runs/{run_id}"
+    workflow = "Update" if incremental else "Generate"
+    source = f"The [{workflow} Copilot review instructions]({run_url}) workflow in `{WORKFLOW_REPO}` opened this PR."
+    if incremental:
+        window = data.get("window")
+        if not isinstance(window, list) or len(window) != 2 or not all(isinstance(day, str) for day in window):
+            raise DataError("The draft is missing its UTC merge dates")
+        start, end = map(date.fromisoformat, window)
+        if start > end:
+            raise DataError("The draft's UTC merge dates are out of order")
+        return (
+            f"{source}\n\n"
+            f"The edits use human review feedback addressed in PRs merged from {start} through {end}, inclusive "
+            "(UTC). Inline comments explain the edits and link to the source reviews where available."
+        )
     return (
-        "Apply the bundled authoring guide to the existing Copilot instructions. Keep their requirements except "
-        "where the cited PR checks already enforce them.\n\n"
-        "This does not use PR history or change `AGENTS.md`."
+        f"{source}\n\n"
+        "This PR applies the bundled authoring guide to the existing Copilot instructions. It keeps their "
+        "requirements unless the cited PR checks already enforce them. It does not use PR history or change `AGENTS.md`."
     )
 
 
@@ -112,14 +130,12 @@ def apply_draft(repo, patch, revision, directory, *, incremental=False, sol_patc
     return path, draft_commit(path, selected, parent, "Apply Opus's final instruction selection")
 
 
-def incremental_title(directory, revision, commit, edits):
+def validate_incremental_destinations(directory, revision, commit, edits):
     paths = set(git("diff", "--name-only", "-z", revision, commit, "--", git_dir=directory).split("\0")) - {""}
-    kinds = {row.get("kind") for row in edits if row.get("file") in paths}
-    names = [name for kind, name in (("instruction", "review instructions"), ("docs", "docs"), ("comment", "comments"))
-             if kind in kinds or kind == "instruction" and any(is_instruction(path) for path in paths)]
-    if not names:
+    if not any(is_instruction(path) for path in paths) and not any(
+        row.get("file") in paths and row.get("kind") in ("instruction", "docs", "comment") for row in edits
+    ):
         raise DataError("Incremental patch has no accepted destinations")
-    return "Update " + ", ".join(names[:-1]) + (" and " if len(names) > 1 else "") + names[-1]
 
 
 def request_review(github, repo, number, commit):
@@ -240,12 +256,15 @@ def publish(name, directory, *, dry_run, incremental=False):
     if dry_run:
         print("Dry run: would open a ready-for-review PR on a fresh bot branch. No repository changes made.")
         return
+    title = ("Update review guidance based on merged PRs" if incremental
+             else "[shared-workflows] Align Copilot review instructions with the authoring guide")
+    body = pr_body(data, incremental=incremental)
     branch = f"{BRANCH}-{mode}-{uuid4().hex}"
     with TemporaryDirectory() as work:
         path, commit = apply_draft(repo, patch, data["revision"], Path(work),
                                    incremental=incremental, sol_patch=sol_patch)
-        title = (incremental_title(path, data["revision"], commit, data["edits"])
-                 if incremental else "Align Copilot review instructions with the authoring guide")
+        if incremental:
+            validate_incremental_destinations(path, data["revision"], commit, data["edits"])
         url = push_fork(repo, github)
         git("-c", "credential.helper=", "-c", "credential.helper=!gh auth git-credential",
             "push", f"--force-with-lease=refs/heads/{branch}:", url, f"{commit}:refs/heads/{branch}",
@@ -254,7 +273,7 @@ def publish(name, directory, *, dry_run, incremental=False):
             raise DataError("The generated commit could not be confirmed on the fresh bot branch")
         pull = github.write("POST", f"repos/{repo}/pulls", {
             "title": title,
-            "body": pr_body(mode, title),
+            "body": body,
             "head": f"{BOT}:{branch}", "base": base, "draft": False,
         })
         print(pull["html_url"], flush=True)
