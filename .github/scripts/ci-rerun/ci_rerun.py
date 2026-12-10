@@ -9,7 +9,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from urllib.parse import quote, urlencode
+from urllib.parse import urlencode
 
 MAX_RERUNS = 2
 REPORT_DAYS = 30
@@ -86,10 +86,9 @@ def is_current_failure(run: dict, attempt: int) -> bool:
     )
 
 
-def retry_target_skip_reason(api: Actions, run: dict) -> str | None:
-    event = run.get("event")
-    if event not in ("pull_request", "push"):
-        return f"unsupported retry event {event!r}; cannot verify its live head."
+def pull_request_skip_reason(api: Actions, run: dict) -> str | None:
+    if run.get("event") != "pull_request":
+        return None
     sha = run.get("head_sha")
     branch = run.get("head_branch")
     repository = run.get("head_repository") or {}
@@ -97,44 +96,30 @@ def retry_target_skip_reason(api: Actions, run: dict) -> str | None:
         return "missing head commit, branch, or repository; cannot verify its live head."
 
     try:
-        if event == "pull_request":
-            associations = run.get("pull_requests") or []
-            if not associations:
-                owner = (repository.get("owner") or {}).get("login")
-                if not owner:
-                    return "missing head repository owner; cannot find the pull request."
-                associations = api.repository_get(
-                    "pulls", state="open", head=f"{owner}:{branch}", per_page=2
-                )
-            if len(associations) != 1 or not associations[0].get("number"):
-                return "cannot identify a unique open pull request."
-            pull = api.repository_get(f"pulls/{associations[0]['number']}")
-            head = pull.get("head") or {}
-            if (
-                pull.get("state") != "open"
-                or head.get("ref") != branch
-                or (head.get("repo") or {}).get("full_name") != repository["full_name"]
-                or not head.get("sha")
-            ):
-                return "pull request is closed or its head cannot be verified."
-            current_sha = head["sha"]
-        else:
-            if repository["full_name"] != api.repository:
-                return "push repository does not match the retry repository."
-            encoded_branch = quote(branch, safe="")
-            # Workflow runs do not distinguish a branch push from a same-named tag push.
-            tags = api.repository_get(f"git/matching-refs/tags/{encoded_branch}")
-            if any(tag["ref"] == f"refs/tags/{branch}" for tag in tags):
-                return "push ref matches a tag; cannot verify a branch push."
-            current = api.repository_get(f"git/ref/heads/{encoded_branch}")
-            current_sha = (current.get("object") or {}).get("sha")
-            if current.get("ref") != f"refs/heads/{branch}" or not current_sha:
-                return "branch head cannot be verified."
+        associations = run.get("pull_requests") or []
+        if not associations:
+            owner = (repository.get("owner") or {}).get("login")
+            if not owner:
+                return "missing head repository owner; cannot find the pull request."
+            associations = api.repository_get(
+                "pulls", state="open", head=f"{owner}:{branch}", per_page=2
+            )
+        if len(associations) != 1 or not associations[0].get("number"):
+            return "cannot identify a unique open pull request."
+        pull = api.repository_get(f"pulls/{associations[0]['number']}")
+        head = pull.get("head") or {}
+        if (
+            pull.get("state") != "open"
+            or head.get("ref") != branch
+            or (head.get("repo") or {}).get("full_name") != repository["full_name"]
+            or not head.get("sha")
+        ):
+            return "pull request is closed or its head cannot be verified."
     except subprocess.CalledProcessError:
         return "GitHub API lookup failed; cannot verify the live head."
 
-    if current_sha != sha:
-        return "head commit is stale; the live PR or branch head has changed."
+    if head["sha"] != sha:
+        return "head commit is stale; the live pull request head has changed."
     return None
 
 
@@ -155,7 +140,7 @@ def rerun_failed_jobs(api: Actions, run_id: int, attempt: int, failed_job_limit:
     run = api.get(path)
     if not is_current_failure(run, attempt):
         return f"{label}: run changed while checking its jobs."
-    reason = retry_target_skip_reason(api, run)
+    reason = pull_request_skip_reason(api, run)
     if reason:
         return f"{label}: {reason}"
 
