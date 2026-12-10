@@ -27,6 +27,7 @@ from copilot_review import (
     copilot_review_error_count,
     copilot_review_in_flight,
     copilot_review_status,
+    dependency_bot_has_completed_review,
     is_copilot_reviewer,
     refresh_copilot_review_cycle,
 )
@@ -650,6 +651,9 @@ async def evaluate_pull_request(
                 require_clean_copilot_review=(
                     pr.base_branch
                     in config.require_clean_copilot_review_branches
+                    and not dependency_bot_has_completed_review(
+                        pr.author.login, facts.copilot_review_exists,
+                    )
                 ),
                 pending_human_reviewer_logins=(
                     prepared_reviewers.pending_human_reviewer_logins
