@@ -7,11 +7,15 @@ on:
       success:
         type: boolean
         required: true
+      use-triggering-run:
+        description: Track the completed workflow_run event instead of the calling workflow
+        type: boolean
+        default: false
 
 permissions: {}
 
 concurrency:
-  group: shared-workflow-failure-issue-${{ github.workflow }}
+  group: shared-workflow-failure-issue-${{ inputs.use-triggering-run && github.event.workflow_run.name || github.workflow }}
   cancel-in-progress: false
 
 jobs:
@@ -27,11 +31,35 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
           INPUT_SUCCESS: ${{ inputs.success }}
+          USE_TRIGGERING_RUN: ${{ inputs.use-triggering-run }}
         run: |
           set -euo pipefail
 
+          workflow_name="$GITHUB_WORKFLOW"
+          run_number="$GITHUB_RUN_NUMBER"
+          run_id="$GITHUB_RUN_ID"
+          if [[ "$USE_TRIGGERING_RUN" == "true" ]]; then
+            if [[ "$GITHUB_EVENT_NAME" != "workflow_run" ]]; then
+              echo "::error::use-triggering-run requires a completed workflow_run event."
+              exit 1
+            fi
+            jq -e '
+              .action == "completed" and
+              .workflow_run.status == "completed" and
+              (.workflow_run.name | type == "string" and length > 0) and
+              (.workflow_run.run_number | type == "number" and . > 0 and floor == .) and
+              (.workflow_run.id | type == "number" and . > 0 and floor == .)
+            ' "$GITHUB_EVENT_PATH" > /dev/null || {
+              echo "::error::use-triggering-run requires a completed workflow_run with a name, run number, and ID."
+              exit 1
+            }
+            workflow_name=$(jq -r '.workflow_run.name' "$GITHUB_EVENT_PATH")
+            run_number=$(jq -r '.workflow_run.run_number' "$GITHUB_EVENT_PATH")
+            run_id=$(jq -r '.workflow_run.id' "$GITHUB_EVENT_PATH")
+          fi
+
           # TODO (trask) search doesn't support exact phrases, so it's possible that this could grab the wrong issue
-          number=$(gh issue list --search "in:title Workflow failed: $GITHUB_WORKFLOW" --limit 1 --json number -q .[].number)
+          number=$(gh issue list --search "in:title Workflow failed: $workflow_name" --limit 1 --json number -q .[].number)
 
           echo "$number"
           echo "$INPUT_SUCCESS"
@@ -41,9 +69,9 @@ jobs:
               gh issue close "$number"
             else
               gh issue comment "$number" \
-                               --body "See [$GITHUB_WORKFLOW #$GITHUB_RUN_NUMBER](https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)."
+                               --body "See [$workflow_name #$run_number](https://github.com/$GITHUB_REPOSITORY/actions/runs/$run_id)."
             fi
           elif [[ "$INPUT_SUCCESS" == "false" ]]; then
-            gh issue create --title "Workflow failed: $GITHUB_WORKFLOW (#$GITHUB_RUN_NUMBER)" \
-                            --body "See [$GITHUB_WORKFLOW #$GITHUB_RUN_NUMBER](https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)."
+            gh issue create --title "Workflow failed: $workflow_name (#$run_number)" \
+                            --body "See [$workflow_name #$run_number](https://github.com/$GITHUB_REPOSITORY/actions/runs/$run_id)."
           fi

@@ -1,6 +1,9 @@
+import json
 import os
+import tempfile
 import unittest
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 from unittest.mock import Mock, call, patch
 
 from ci_rerun import Actions, Recovery, main, recoveries, report, rerun_failed_jobs
@@ -12,13 +15,13 @@ def job(name, attempt=1, conclusion="failure", job_id=1):
 
 class RetryTest(unittest.TestCase):
     def test_retry_honors_configured_failure_limit_and_at_most_twice_per_run(self):
-        for attempt, failures, limit, should_retry in [
-            (1, 0, 5, False),
-            (2, 5, 5, True),
-            (2, 6, 5, False),
-            (1, 6, 6, True),
-            (1, 3, 2, False),
-            (3, 1, 5, False),
+        for attempt, failures, limit, outcome in [
+            (1, 0, 5, "skipped"),
+            (2, 5, 5, "rerun-requested"),
+            (2, 6, 5, "failed-job-limit-exceeded"),
+            (1, 6, 6, "rerun-requested"),
+            (1, 3, 2, "failed-job-limit-exceeded"),
+            (3, 6, 5, "skipped"),
         ]:
             with self.subTest(attempt=attempt, failures=failures, limit=limit):
                 api = Mock(spec=Actions)
@@ -31,9 +34,10 @@ class RetryTest(unittest.TestCase):
                     job("skipped dependency", attempt, "skipped"),
                 ]
 
-                rerun_failed_jobs(api, 42, attempt, limit)
+                result = rerun_failed_jobs(api, 42, attempt, limit)
 
-                if should_retry:
+                self.assertEqual(result.outcome, outcome)
+                if outcome == "rerun-requested":
                     api.request.assert_called_once_with("runs/42/rerun-failed-jobs", method="POST")
                 else:
                     api.request.assert_not_called()
@@ -49,15 +53,59 @@ class RetryTest(unittest.TestCase):
     def test_stale_event_and_attempt_change_during_job_lookup_do_not_rerun_newer_failure(self):
         current = {"run_attempt": 1, "status": "completed", "conclusion": "failure"}
         newer = {**current, "run_attempt": 2}
-        for reads in [[newer], [current, newer]]:
-            with self.subTest(reads=reads):
+        for reads, failures in [([newer], 1), ([current, newer], 1), ([current, newer], 6)]:
+            with self.subTest(reads=reads, failures=failures):
                 api = Mock(spec=Actions)
                 api.get.side_effect = reads
-                api.pages.return_value = [job("test")]
+                api.pages.return_value = [job(f"test {index}") for index in range(failures)]
 
-                rerun_failed_jobs(api, 42, 1, 5)
+                result = rerun_failed_jobs(api, 42, 1, 5)
 
+                self.assertEqual(result.outcome, "skipped")
                 api.request.assert_not_called()
+
+    def test_in_progress_or_successful_run_does_not_report_exceeded_limit(self):
+        for status, conclusion in [("in_progress", None), ("completed", "success")]:
+            with self.subTest(status=status, conclusion=conclusion):
+                api = Mock(spec=Actions)
+                api.get.return_value = {
+                    "run_attempt": 1, "status": status, "conclusion": conclusion,
+                }
+                result = rerun_failed_jobs(api, 42, 1, 5)
+                self.assertEqual(result.outcome, "skipped")
+                api.pages.assert_not_called()
+                api.request.assert_not_called()
+
+    def test_api_errors_do_not_become_a_retry_decision(self):
+        api = Mock(spec=Actions)
+        api.get.return_value = {
+            "run_attempt": 1, "status": "completed", "conclusion": "failure",
+        }
+        api.pages.return_value = [job("test")]
+        api.request.side_effect = RuntimeError("API request failed")
+
+        with self.assertRaisesRegex(RuntimeError, "API request failed"):
+            rerun_failed_jobs(api, 42, 1, 5)
+
+    def test_rerun_command_exports_the_decision_for_downstream_jobs(self):
+        with tempfile.TemporaryDirectory() as directory:
+            event = Path(directory) / "event.json"
+            output = Path(directory) / "output"
+            event.write_text(json.dumps({"workflow_run": {"id": 42, "run_attempt": 1}}))
+            with patch("sys.argv", ["ci_rerun.py", "rerun"]), patch.dict(
+                os.environ, {
+                    "GITHUB_REPOSITORY": "example/repo", "FAILED_JOB_LIMIT": "1",
+                    "GITHUB_EVENT_PATH": str(event), "GITHUB_OUTPUT": str(output),
+                }
+            ), patch("ci_rerun.Actions") as actions, patch("builtins.print"):
+                actions.return_value.get.return_value = {
+                    "run_attempt": 1, "status": "completed", "conclusion": "failure",
+                }
+                actions.return_value.pages.return_value = [job("test 1"), job("test 2")]
+
+                main()
+
+            self.assertEqual(output.read_text(), "outcome=failed-job-limit-exceeded\n")
 
 
 class ReportTest(unittest.TestCase):

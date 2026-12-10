@@ -35,8 +35,34 @@ jobs:
 
 Pin `<sha-or-tag>` to a commit SHA or release tag in this repository.
 
+### Monitor a triggering workflow run
+
+If the caller runs on `workflow_run`, set `use-triggering-run: true` to use the watched workflow's name, run number, and run link instead of the notification caller's. This mode requires a completed `workflow_run` event and fails before accessing issues if the event or run details are invalid.
+
+```yaml
+name: Notify workflow result
+on:
+  workflow_run: # zizmor: ignore[dangerous-triggers] Does not run code from the triggering run.
+    workflows: ["Build"]
+    types: [completed]
+permissions: {}
+jobs:
+  notify:
+    permissions:
+      issues: write
+    uses: open-telemetry/shared-workflows/.github/workflows/workflow-failure-issue.yml@<sha-or-tag>
+    with:
+      success: ${{ github.event.workflow_run.conclusion == 'success' }}
+      use-triggering-run: true
+```
+
+The caller still decides which results to report and whether to pass `success: true` or `false`. To report only failures that exceed the automatic retry cap, see [Failed CI reruns](../ci-rerun/#notify-when-too-many-jobs-fail).
+
+Issue updates are serialized by the monitored workflow name. Different watched workflows do not share the notification caller's concurrency group, and direct notifications from the watched workflow share its group.
+
 ### Inputs
 
 | Name | Type | Required | Description |
 | ---- | ---- | -------- | ----------- |
 | `success` | boolean | yes | Whether the monitored jobs succeeded. Pass `true` to close any open tracking issue, `false` to open or comment on one. |
+| `use-triggering-run` | boolean | no | Use the completed `workflow_run` event's workflow and run details. Defaults to `false`, which tracks the calling workflow. Requires only the same `issues: write` permission. |

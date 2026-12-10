@@ -28,9 +28,37 @@ The workflow requests up to two retries when the latest attempt fails and at lea
       failed-job-limit: 8
 ```
 
-Jobs whose names end in `required-status-check` don't count toward the cap. GitHub reruns the failed jobs and their dependent jobs. Runs that are cancelled or that still fail after the retry limit stay visible in Actions. No issues or comments are posted.
+Jobs whose names end in `required-status-check` don't count toward the cap. GitHub reruns the failed jobs and their dependent jobs. Runs that are cancelled or that still fail after the retry limit stay visible in Actions. The retry workflow itself does not post issues or comments.
 
 You need permission to change workflows in your repo. Your repo and organization must allow the shared workflow and its `actions: write` permission. The retry job uses your repo's built-in token; no extra secrets are needed. It does not check out or execute code from the failed run. Don't include the retry caller itself in the watch list.
+
+### Notify when too many jobs fail
+
+The reusable workflow exposes `outputs.outcome`:
+
+| Value | Meaning |
+| --- | --- |
+| `rerun-requested` | A retry was requested. |
+| `failed-job-limit-exceeded` | The attempt is still a current, completed failure and eligible for a retry, but too many non-required-status jobs failed. |
+| `skipped` | The retry limit was reached, the run changed, or no eligible jobs failed. |
+
+The output is empty when the retry job does not run, such as on a successful run. API errors fail the job rather than returning a retry decision.
+
+OpenTelemetry repositories can add a separate notification job to the retry caller. This opens or updates a tracking issue for the **watched workflow**, linked to its original run, when the failed-job cap prevents a retry:
+
+```yaml
+  notify-failed-job-limit:
+    needs: rerun
+    if: needs.rerun.outputs.outcome == 'failed-job-limit-exceeded'
+    permissions:
+      issues: write
+    uses: open-telemetry/shared-workflows/.github/workflows/workflow-failure-issue.yml@<sha-or-tag>
+    with:
+      success: false
+      use-triggering-run: true
+```
+
+Only the notification job needs `issues: write`. The retry job's permissions stay unchanged. See [Workflow failure issue](../workflow-failure-issue/) for issue behavior and closing the issue on success. Keep any existing final-attempt failure notifications and success notifications, since this job only handles the failed-job cap.
 
 ## Review recovered jobs
 

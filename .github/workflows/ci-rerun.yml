@@ -7,6 +7,10 @@ on:
         description: Maximum number of failed jobs that can trigger a retry
         type: number
         default: 5
+    outputs:
+      outcome:
+        description: Retry decision, or empty when the retry job does not run
+        value: ${{ jobs.rerun.outputs.outcome }}
 
 permissions: {}
 
@@ -24,6 +28,8 @@ jobs:
       contents: read
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    outputs:
+      outcome: ${{ steps.rerun.outputs.outcome }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -32,6 +38,7 @@ jobs:
           persist-credentials: false
 
       - name: Rerun eligible failed jobs
+        id: rerun
         env:
           GH_TOKEN: ${{ github.token }}
           FAILED_JOB_LIMIT: ${{ inputs.failed-job-limit }}

@@ -1,4 +1,4 @@
-name: CI rerun tests
+name: CI rerun and failure issue tests
 
 on:
   push:
@@ -7,12 +7,16 @@ on:
     paths:
       - .github/scripts/ci-rerun/**
       - .github/workflows/ci-rerun*.yml
+      - .github/scripts/workflow-failure-issue/**
+      - .github/workflows/workflow-failure-issue.yml
   pull_request:
     branches:
       - main
     paths:
       - .github/scripts/ci-rerun/**
       - .github/workflows/ci-rerun*.yml
+      - .github/scripts/workflow-failure-issue/**
+      - .github/workflows/workflow-failure-issue.yml
 
 permissions:
   contents: read
@@ -30,4 +34,7 @@ jobs:
           persist-credentials: false
       - name: Run tests
         working-directory: .github/scripts/ci-rerun
+        run: python3 -m unittest discover -p 'test_*.py'
+      - name: Run workflow failure issue tests
+        working-directory: .github/scripts/workflow-failure-issue
         run: python3 -m unittest discover -p 'test_*.py'

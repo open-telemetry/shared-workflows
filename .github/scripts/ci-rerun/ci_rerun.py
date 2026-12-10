@@ -80,25 +80,38 @@ def is_current_failure(run: dict, attempt: int) -> bool:
     )
 
 
-def rerun_failed_jobs(api: Actions, run_id: int, attempt: int, failed_job_limit: int) -> str:
+@dataclass(frozen=True)
+class RetryResult:
+    outcome: str
+    message: str
+
+
+def rerun_failed_jobs(api: Actions, run_id: int, attempt: int, failed_job_limit: int) -> RetryResult:
     label = f"Run {run_id}, attempt {attempt}"
     if attempt > MAX_RERUNS:
-        return f"{label}: retry limit reached."
+        return RetryResult("skipped", f"{label}: retry limit reached.")
     path = f"runs/{run_id}"
     if not is_current_failure(api.get(path), attempt):
-        return f"{label}: no longer the latest completed failure."
+        return RetryResult("skipped", f"{label}: no longer the latest completed failure.")
 
     failed = sum(
         job["conclusion"] == "failure" and not is_required_status(job)
         for job in api.pages(f"{path}/jobs", "jobs", filter="latest")
     )
-    if not 1 <= failed <= failed_job_limit:
-        return f"{label}: {failed} eligible failed jobs; expected 1 to {failed_job_limit}."
+    if failed == 0:
+        return RetryResult("skipped", f"{label}: no eligible failed jobs.")
     if not is_current_failure(api.get(path), attempt):
-        return f"{label}: run changed while checking its jobs."
+        return RetryResult("skipped", f"{label}: run changed while checking its jobs.")
+    if failed > failed_job_limit:
+        return RetryResult(
+            "failed-job-limit-exceeded",
+            f"{label}: {failed} eligible failed jobs; expected 1 to {failed_job_limit}.",
+        )
 
     api.request(f"{path}/rerun-failed-jobs", method="POST")
-    return f"{label}: requested a retry for {failed} eligible failed jobs."
+    return RetryResult(
+        "rerun-requested", f"{label}: requested a retry for {failed} eligible failed jobs."
+    )
 
 
 @dataclass(frozen=True)
@@ -220,7 +233,10 @@ def main() -> None:
             raise ValueError("failed-job-limit must be a positive integer")
         event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))
         run = event["workflow_run"]
-        print(rerun_failed_jobs(api, run["id"], run["run_attempt"], int(limit)))
+        result = rerun_failed_jobs(api, run["id"], run["run_attempt"], int(limit))
+        print(result.message)
+        with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as output:
+            output.write(f"outcome={result.outcome}\n")
     elif command == "report":
         workflows = parse_workflows(os.environ["WORKFLOWS"])
         summary = report(api, workflows, datetime.now(UTC))
