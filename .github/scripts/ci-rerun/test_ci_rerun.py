@@ -1,7 +1,9 @@
 import os
 import subprocess
+import tempfile
 import unittest
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 from unittest.mock import Mock, call, patch
 
 from ci_rerun import Actions, Recovery, main, recoveries, report, rerun_failed_jobs
@@ -55,11 +57,13 @@ class RetryTest(unittest.TestCase):
                     job("skipped dependency", attempt, "skipped"),
                 ]
 
-                rerun_failed_jobs(api, 42, attempt, limit)
+                result = rerun_failed_jobs(api, 42, attempt, limit)
 
                 if should_retry:
+                    self.assertEqual(result.outcome, "retried")
                     api.request.assert_called_once_with("runs/42/rerun-failed-jobs", method="POST")
                 else:
+                    self.assertEqual(result.outcome, "final-failure")
                     api.request.assert_not_called()
 
     def test_invalid_limits_fail_before_reading_workflow_event(self):
@@ -107,7 +111,8 @@ class RetryTest(unittest.TestCase):
 
                 result = rerun_failed_jobs(api, 42, 1, 5)
 
-                self.assertIn(reason, result)
+                self.assertIn(reason, result.message)
+                self.assertEqual(result.outcome, "retried" if should_retry else "skipped")
                 if should_retry:
                     self.assertEqual(api.mock_calls[-2:], [
                         call.repository_get("pulls/7"),
@@ -139,7 +144,8 @@ class RetryTest(unittest.TestCase):
 
                 result = rerun_failed_jobs(api, 42, 1, 5)
 
-                self.assertIn(reason, result)
+                self.assertIn(reason, result.message)
+                self.assertEqual(result.outcome, "retried" if should_retry else "skipped")
                 self.assertEqual(api.repository_get.call_args_list[0], call(
                     "pulls", state="open", head="fork:feature/test", per_page=2,
                 ))
@@ -167,7 +173,8 @@ class RetryTest(unittest.TestCase):
 
                 result = rerun_failed_jobs(api, 42, 1, 5)
 
-                self.assertTrue("cannot" in result or "missing" in result)
+                self.assertTrue("cannot" in result.message or "missing" in result.message)
+                self.assertEqual(result.outcome, "skipped")
                 api.repository_get.assert_not_called()
                 api.request.assert_not_called()
 
@@ -184,7 +191,8 @@ class RetryTest(unittest.TestCase):
 
                 result = rerun_failed_jobs(api, 42, 1, 5)
 
-                self.assertIn("GitHub API lookup failed; cannot verify the live head", result)
+                self.assertIn("GitHub API lookup failed; cannot verify the live head", result.message)
+                self.assertEqual(result.outcome, "skipped")
                 api.request.assert_not_called()
 
     def test_non_pull_request_runs_retry_without_live_head_lookup(self):
@@ -198,9 +206,134 @@ class RetryTest(unittest.TestCase):
 
                 result = rerun_failed_jobs(api, 42, 1, 5)
 
-                self.assertIn("requested a retry", result)
+                self.assertIn("requested a retry", result.message)
+                self.assertEqual(result.outcome, "retried")
                 api.repository_get.assert_not_called()
                 api.request.assert_called_once_with("runs/42/rerun-failed-jobs", method="POST")
+
+    def test_terminal_policy_decisions_still_require_the_current_failure_and_live_pr_head(self):
+        for attempt, failures in [(3, 1), (1, 6), (1, 0)]:
+            current = failed_run(attempt)
+            newer = failed_run(attempt + 1)
+            for reads, pull, expected in [
+                ([current, current], pull_request(), "final-failure"),
+                ([newer], pull_request(), "skipped"),
+                ([current, newer], pull_request(), "skipped"),
+                ([{**current, "status": "in_progress"}], pull_request(), "skipped"),
+                ([{**current, "conclusion": "success"}], pull_request(), "skipped"),
+                ([current, current], pull_request(state="closed"), "skipped"),
+                (
+                    [current, current],
+                    pull_request(head={**pull_request()["head"], "sha": "newer"}),
+                    "skipped",
+                ),
+                ([current, current], pull_request(head=None), "skipped"),
+                ([current, current], subprocess.CalledProcessError(1, ["gh"]), "skipped"),
+            ]:
+                with self.subTest(attempt=attempt, failures=failures, reads=reads, pull=pull):
+                    api = Mock(spec=Actions)
+                    api.get.side_effect = reads
+                    api.pages.return_value = [job(f"test {index}") for index in range(failures)]
+                    api.repository_get.side_effect = [pull]
+
+                    result = rerun_failed_jobs(api, 42, attempt, 5)
+
+                    self.assertEqual(result.outcome, expected)
+                    api.request.assert_not_called()
+                    if expected == "final-failure":
+                        self.assertEqual(api.mock_calls[-1], call.repository_get("pulls/7"))
+                    if attempt == 3:
+                        api.pages.assert_not_called()
+
+    def test_terminal_fork_failure_requires_a_unique_open_pr(self):
+        for candidates, expected in [
+            ([{"number": 7}], "final-failure"),
+            ([], "skipped"),
+            ([{"number": 7}, {"number": 8}], "skipped"),
+        ]:
+            with self.subTest(candidates=candidates):
+                api = Mock(spec=Actions)
+                api.get.return_value = failed_run(3, pull_requests=[])
+                api.repository_get.side_effect = [candidates, pull_request()]
+
+                result = rerun_failed_jobs(api, 42, 3, 5)
+
+                self.assertEqual(result.outcome, expected)
+                api.request.assert_not_called()
+
+    def test_non_pr_terminal_failures_do_not_add_live_head_checks(self):
+        for event in ("push", "merge_group", "pull_request_target", "workflow_dispatch", "schedule"):
+            with self.subTest(event=event):
+                api = Mock(spec=Actions)
+                api.get.return_value = failed_run(3, event=event, head_repository=None)
+
+                result = rerun_failed_jobs(api, 42, 3, 5)
+
+                self.assertEqual(result.outcome, "final-failure")
+                api.repository_get.assert_not_called()
+                api.request.assert_not_called()
+
+    def test_main_writes_outcomes_but_not_for_infrastructure_errors(self):
+        for scenario, expected in [
+            ("exhausted", "final-failure"),
+            ("too-many", "final-failure"),
+            ("no-jobs", "final-failure"),
+            ("retry", "retried"),
+            ("stale", "skipped"),
+            ("lookup-error", "skipped"),
+            ("run-error", None),
+            ("jobs-error", None),
+            ("refresh-error", None),
+            ("retry-error", None),
+        ]:
+            with self.subTest(scenario=scenario), tempfile.TemporaryDirectory() as directory:
+                event_path = Path(directory) / "event.json"
+                output_path = Path(directory) / "output"
+                attempt = 3 if scenario == "exhausted" else 1
+                event_path.write_text(
+                    '{"workflow_run": {"id": 42, "run_attempt": %d}}' % attempt,
+                    encoding="utf-8",
+                )
+                output_path.touch()
+                api = Mock(spec=Actions)
+                api.get.return_value = failed_run(attempt)
+                api.pages.return_value = [job("test")]
+                if scenario == "no-jobs":
+                    api.pages.return_value = []
+                elif scenario == "too-many":
+                    api.pages.return_value = [job(f"test {index}") for index in range(6)]
+                api.repository_get.return_value = pull_request(
+                    state="closed" if scenario == "stale" else "open",
+                )
+                error = subprocess.CalledProcessError(1, ["gh"])
+                if scenario == "lookup-error":
+                    api.repository_get.side_effect = error
+                elif scenario == "run-error":
+                    api.get.side_effect = error
+                elif scenario == "jobs-error":
+                    api.pages.side_effect = error
+                elif scenario == "refresh-error":
+                    api.get.side_effect = [failed_run(attempt), error]
+                elif scenario == "retry-error":
+                    api.request.side_effect = error
+                with patch("ci_rerun.Actions", return_value=api), patch(
+                    "sys.argv", ["ci_rerun.py", "rerun"],
+                ), patch.dict(os.environ, {
+                    "GITHUB_REPOSITORY": "example/repo",
+                    "FAILED_JOB_LIMIT": "5",
+                    "GITHUB_EVENT_PATH": str(event_path),
+                    "GITHUB_OUTPUT": str(output_path),
+                }), patch("builtins.print"):
+                    if expected is None:
+                        with self.assertRaises(subprocess.CalledProcessError):
+                            main()
+                    else:
+                        main()
+
+                self.assertEqual(
+                    output_path.read_text(encoding="utf-8"),
+                    "" if expected is None else f"outcome={expected}\n",
+                )
 
 
 class ActionsTest(unittest.TestCase):
