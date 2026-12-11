@@ -560,15 +560,16 @@ class HostedCollectionTests(unittest.TestCase):
                                  {1: ("opentelemetrybot", "User")})
 
 
+@patch.dict(os.environ, {"GITHUB_RUN_ID": "42"})
 class InstructionPublishingTests(unittest.TestCase):
-    def artifact(self, path, repo, revision, *, incremental, complete=True):
+    def artifact(self, path, repo, revision, *, incremental, complete=True, edits=()):
         artifact = b"nonempty patch"
         (path / "copilot-instructions.patch").write_bytes(artifact)
         (path / "copilot-instructions.evidence.json").write_text(json.dumps({
             "version": DRAFT_VERSION, "repo": repo, "revision": revision, "patch_sha256": hashlib.sha256(artifact).hexdigest(),
             "mode": "incremental" if incremental else "generate", "generation_complete": complete,
-            "resolution": "agreement", "edits": [],
-            **({"collection_complete": True} if incremental else {}),
+            "resolution": "agreement", "edits": edits,
+            **({"collection_complete": True, "window": ["2026-10-01", "2026-10-02"]} if incremental else {}),
         }), encoding="utf-8")
 
     def test_manual_callers_forward_only_the_publishing_secret(self):
@@ -649,30 +650,47 @@ class InstructionPublishingTests(unittest.TestCase):
                   patch("publish_instructions.push_fork", return_value=fork),
                   patch("publish_instructions.fork_head", return_value=commit),
                   patch("publish_instructions.apply_draft", return_value=(Path("draft.git"), commit)) as apply,
-                  patch("publish_instructions.incremental_title", return_value="Update review instructions"),
-                  patch("publish_instructions.git") as push,
+                  patch("publish_instructions.git", return_value="runner.go\0") as push,
                   patch("publish_instructions.evidence_comments"),
                   patch("publish_instructions.request_review")):
                 path = Path(work)
-                self.artifact(path, repo, revision, incremental=incremental)
+                self.artifact(path, repo, revision, incremental=incremental,
+                              edits=[{"file": "runner.go", "kind": "comment"}] if incremental else ())
                 github = github_type.return_value
                 github.public.return_value = {"archived": False, "disabled": False, "default_branch": "main"}
                 github.get.return_value = {"object": {"sha": "b" * 40}}
                 github.write.return_value = {"number": 1, "html_url": f"https://github.com/{repo}/pull/1"}
                 publish(repo.split("/")[1], path, dry_run=False, incremental=incremental)
                 first = github.write.call_args.args[2]
+                if incremental:
+                    self.artifact(path, repo, revision, incremental=True, edits=[
+                        {"file": ".github/copilot-instructions.md", "kind": "instruction"},
+                        {"file": "README.md", "kind": "docs"},
+                    ])
+                    push.return_value = ".github/copilot-instructions.md\0README.md\0"
                 publish(repo.split("/")[1], path, dry_run=False, incremental=incremental)
                 second = github.write.call_args.args[2]
                 self.assertNotEqual(first["head"], second["head"])
+                self.assertEqual(first["title"], second["title"])
                 self.assertEqual(second["base"], "main")
                 branch = second["head"].split(":", 1)[1]
                 self.assertTrue(branch.startswith(BRANCH))
                 self.assertIn(f"--force-with-lease=refs/heads/{branch}:", push.call_args.args)
                 self.assertFalse(second["draft"])
-                self.assertNotIn("http", second["body"])
-                if not incremental:
-                    self.assertIn("authoring guide", second["title"])
-                    self.assertNotIn("addressed human reviews", second["body"])
+                workflow = "Update" if incremental else "Generate"
+                self.assertTrue(second["body"].startswith(
+                    f"The [{workflow} Copilot review instructions]"
+                    "(https://github.com/open-telemetry/shared-workflows/actions/runs/42) "
+                    "workflow in `open-telemetry/shared-workflows` opened this PR.\n\n"
+                ))
+                if incremental:
+                    self.assertEqual(second["title"], "Update review guidance based on merged PRs")
+                    self.assertIn("merged from 2026-10-01 through 2026-10-02, inclusive (UTC)", second["body"])
+                    self.assertNotIn("The authoring guide is unchanged.", second["body"])
+                else:
+                    self.assertEqual(second["title"], "[shared-workflows] Align Copilot review instructions "
+                                                      "with the authoring guide")
+                    self.assertIn("It does not use PR history or change `AGENTS.md`.", second["body"])
                 github.rest_pages.assert_not_called()
                 self.assertEqual(apply.call_args.args[2], revision)
                 self.assertEqual(apply.call_args.kwargs["incremental"], incremental)
@@ -685,8 +703,8 @@ class InstructionPublishingTests(unittest.TestCase):
               patch("publish_instructions.push_fork", return_value=fork),
               patch("publish_instructions.fork_head", return_value=commit),
               patch("publish_instructions.apply_draft", return_value=(Path("draft.git"), commit)),
-              patch("publish_instructions.incremental_title", return_value="Update review instructions"),
-              patch("publish_instructions.git"), patch("publish_instructions.evidence_comments") as comments,
+              patch("publish_instructions.git", return_value=".github/copilot-instructions.md\0"),
+              patch("publish_instructions.evidence_comments") as comments,
               patch("publish_instructions.request_review") as review, patch("builtins.print") as prints):
             path = Path(work)
             self.artifact(path, repo, revision, incremental=True)
@@ -702,6 +720,21 @@ class InstructionPublishingTests(unittest.TestCase):
             publish("example", path, dry_run=False, incremental=True)
             comments.assert_called_once()
             self.assertTrue(any("evidence artifact" in call.args[0] for call in prints.call_args_list))
+
+    def test_update_without_merge_dates_does_not_publish(self):
+        with TemporaryDirectory() as work, patch("publish_instructions.GitHub") as github:
+            github.return_value.public.return_value = {"archived": False, "disabled": False, "default_branch": "main"}
+            path = Path(work)
+            self.artifact(path, "open-telemetry/example", "a" * 40, incremental=True)
+            evidence_path = path / "copilot-instructions.evidence.json"
+            data = json.loads(evidence_path.read_text(encoding="utf-8"))
+            del data["window"]
+            evidence_path.write_text(json.dumps(data), encoding="utf-8")
+            with (patch("publish_instructions.push_fork") as fork,
+                  self.assertRaisesRegex(DataError, "missing its UTC merge dates")):
+                publish("example", path, dry_run=False, incremental=True)
+            fork.assert_not_called()
+            github.return_value.write.assert_not_called()
 
     def test_incomplete_or_mismatched_generation_cannot_publish(self):
         with TemporaryDirectory() as work, patch("publish_instructions.GitHub") as github:
