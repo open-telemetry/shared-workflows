@@ -1,8 +1,10 @@
 # AI usage in workflows
 
-- Report AI usage by model and stage in the Actions job summary. Include reported AI credits, input and output tokens, cache-read and cache-write tokens when available, and elapsed time. Reuse a native summary or derive it from OpenTelemetry rather than collecting the same usage twice.
-- For direct Copilot SDK calls, prefer the native OpenTelemetry file exporter. Count AI units once per root `invoke_agent` span, not again on its child `chat` spans. Mark missing values as unavailable, not zero, and totals with missing calls or values as partial. Request counts and billing multipliers are not AI credits.
-- Log stage and call ID before each request. Upload traces by default for public-data workflows after success or failure when the runner is still available. Check decoded prompts and responses for credentials before upload. Keep content out of job logs and summaries. Never collect or upload credentials, environment dumps, or raw SDK state.
+- For direct Copilot SDK calls, capture traces, preferably with the native OpenTelemetry file exporter.
+- For workflows that process public data, upload traces as an Actions artifact by default after success or failure when the runner is still available. Before uploading, check the whole trace for credentials. Parse its messages so the check includes the prompt and response text. Never collect or upload credentials, environment dumps, or raw SDK state.
+- Log the stage and call ID before each AI request to identify stalled or interrupted calls even if no trace is uploaded. Keep prompt and response content out of job logs and summaries.
+- Report AI usage by model and stage in the Actions job summary. Include reported AI credits, input and output tokens, cache-read and cache-write tokens when available, and elapsed time. Reuse a native summary or derive usage from the traces rather than collecting it twice. Mark missing values as unavailable, not zero, and totals with missing calls or values as partial.
+- Count Copilot SDK AI units once per root `invoke_agent` span, not again on its child `chat` spans. Request counts and billing multipliers are not AI credits.
 
 # Model output validation
 
