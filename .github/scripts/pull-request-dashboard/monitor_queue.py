@@ -16,7 +16,6 @@ from queue_worker_client import QueueWorkerClient
 LANES = {"live": 90, "maintenance": 180}
 WORKFLOW = "pull-request-dashboard-monitor.yml"
 LABEL = "dashboard-alert"
-ASSIGNEE = "trask"
 PROBE_STEPS = {f"Read {lane} queue stats": lane for lane in LANES}
 READ_OUTCOMES = {"success", "failure"}
 MAX_ISSUE_IDS = 600
@@ -227,7 +226,7 @@ def diagnostics(lane: str, stats: dict[str, Any], now: datetime) -> list[str]:
 
 def reconcile(
     github: GitHub, stats: dict[str, dict[str, Any]], outcomes: dict[str, str],
-    run_number: int, run_url: str, dry_run: bool, summary: TextIO,
+    run_number: int, run_url: str, dry_run: bool, summary: TextIO, assignee: str,
 ) -> None:
     now = datetime.now(timezone.utc)
     for lane, outcome in outcomes.items():
@@ -265,15 +264,15 @@ def reconcile(
             return
         if not issue_setup_checked:
             github.request(f"/labels/{LABEL}")
-            github.request(f"/assignees/{ASSIGNEE}")
+            github.request(f"/assignees/{assignee}")
             issue_setup_checked = True
         issue = github.request("/issues", "POST", {
-            "title": title, "body": body, "labels": [LABEL], "assignees": [ASSIGNEE],
+            "title": title, "body": body, "labels": [LABEL], "assignees": [assignee],
         })
         if LABEL not in {label["name"] for label in issue["labels"]}:
             raise RuntimeError(f"issue #{issue['number']} was created without the deduplication label")
-        if ASSIGNEE not in {assignee["login"] for assignee in issue["assignees"]}:
-            raise RuntimeError(f"issue #{issue['number']} was created without assignment to {ASSIGNEE}")
+        if assignee.casefold() not in {user["login"].casefold() for user in issue["assignees"]}:
+            raise RuntimeError(f"issue #{issue['number']} was created without assignment to {assignee}")
 
     summary.write(f"### Alert reconciliation ({'dry run' if dry_run else 'issue mode'})\n\n")
     for lane, outcome in outcomes.items():
@@ -330,7 +329,7 @@ def main() -> None:
     run_url = f"{repository_url}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
     with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a", encoding="utf-8") as summary:
         reconcile(GitHub(), stats, outcomes, int(os.environ["GITHUB_RUN_NUMBER"]),
-                  run_url, args.mode == "dry-run", summary)
+                  run_url, args.mode == "dry-run", summary, os.environ["ALERT_ASSIGNEE"])
 
 
 if __name__ == "__main__":
