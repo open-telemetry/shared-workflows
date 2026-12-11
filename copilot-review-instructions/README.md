@@ -49,7 +49,7 @@ Update includes useful docs and comments in the same PR, even when no instructio
 
 By default, a nonempty patch opens a ready-for-review PR from a new branch on `opentelemetrybot`'s fork. The workflow requests Copilot review and tries to post evidence citations as inline comments. Neither workflow updates an existing PR or merges one. An empty patch opens no PR. Set `preview` to `true` to get the patch and evidence as run artifacts without publishing a PR.
 
-Both workflows name and link to the Actions run in the PR description. Update PRs use the title **Update review guidance based on merged PRs** and list the inclusive UTC merge dates. Their description includes one bullet per retained edit with the motivating review link, what went wrong, and what following the guidance changes.
+Both workflows name and link to the Actions run in the PR description. Update PRs use the title **Update review guidance based on merged PRs** and list the inclusive UTC merge dates. Their description includes one bullet per retained edit with the motivating review link, what went wrong, and what following the guidance changes. The same finding can support more than one edit, so its review link can appear in more than one bullet.
 
 When a proposed doc or comment only explains a subtle mechanism or workaround, Update drops the edit and lists the spot under **May be simpler to change than to document**, with the evidence link. These notes do not create issues, other PRs, or implementation changes. If no edits remain, the notes stay in the evidence artifact and no PR opens.
 
