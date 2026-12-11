@@ -506,6 +506,46 @@ class StalePullRequestTest(unittest.TestCase):
         )
         self.assertNotEqual(self.nudge_id, facts.author_nudge_episode_id)
 
+    def test_interrupted_author_close_recovers_without_saved_pending_receipt(self) -> None:
+        self.route = "author"
+        previous = self.dashboard().result_for(1)
+        with patch.dict(os.environ, {"AUTHOR_STALE_JSON": json.dumps(POLICY)}):
+            self.assertEqual([], self.deliver())
+            path = stale.stale_policy_state_path()
+            saved = path.read_bytes()
+            self.advance(days=7)
+
+            def interrupted_write(command):
+                response = self.write(command)
+                if "state=closed" in command:
+                    raise SystemExit("worker stopped")
+                return response
+
+            with patch.object(stale_close, "run_gh_json", side_effect=interrupted_write):
+                with self.assertRaises(SystemExit):
+                    self.deliver()
+
+            self.assertEqual("closed", self.pr["state"])
+            self.assertEqual(saved, path.read_bytes())
+            self.assertNotIn("pending_at", self.entry())
+            self.advance(seconds=1)
+            self.pr.update(state="open", updated_at=format_ts(self.now))
+            self.assertEqual([], self.deliver())
+
+        self.assertEqual("open", self.pr["state"])
+        self.assertEqual(1, sum("state=closed" in command for command in self.commands))
+        self.assertNotIn("nudged_at", self.nudges["1"])
+        self.assertIn(stale_close_marker(self.nudge_id), self.comments[-1]["body"])
+        facts = _assign_author_nudge_episode(
+            dashboard_facts(), DashboardRoute.AUTHOR, previous, self.comments,
+        )
+        self.assertNotEqual(self.nudge_id, facts.author_nudge_episode_id)
+        due, waiting = plan_nudge(
+            stored_dashboard_result(route="author", facts=facts), self.nudges["1"], self.now,
+        )
+        self.assertFalse(due)
+        self.assertEqual(format_ts(self.now), waiting["waiting_since"])
+
     def test_no_policy_for_maintainer_author_or_unknown_evaluation(self) -> None:
         for route in ("maintainer", "author", None):
             with self.subTest(route=route):
@@ -826,7 +866,7 @@ class StalePullRequestTest(unittest.TestCase):
 
     def test_previous_state_version_keeps_delivered_warning_receipt(self) -> None:
         for version, use_retry in (
-            (version, use_retry) for version in (2, 3, 4, 5) for use_retry in (False, True)
+            (version, use_retry) for version in (2, 3, 4, 5, 6) for use_retry in (False, True)
         ):
             with self.subTest(version=version, use_retry=use_retry):
                 self.reset_episode()

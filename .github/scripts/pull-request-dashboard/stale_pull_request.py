@@ -172,12 +172,12 @@ def deliver_stale_pull_requests(
     failed = set(backfill.get("failed_pr_numbers") or [])
     nudges = load_author_nudges()
     stored = load_state_file(
-        stale_policy_state_path(), STALE_POLICY_STATE_VERSION, compatible_versions=(2, 3, 4, 5),
+        stale_policy_state_path(), STALE_POLICY_STATE_VERSION, compatible_versions=(2, 3, 4, 5, 6),
     ) or {}
     entries = stored.get("prs") or {}
     if retry_snapshot_path is not None:
         retry = load_state_file(
-            retry_snapshot_path, STALE_POLICY_STATE_VERSION, compatible_versions=(2, 3, 4, 5),
+            retry_snapshot_path, STALE_POLICY_STATE_VERSION, compatible_versions=(2, 3, 4, 5, 6),
         ) or {}
         for key, entry in (retry.get("prs") or {}).items():
             if entry.get("observed_at", "") >= entries.get(key, {}).get("observed_at", ""):
@@ -190,7 +190,8 @@ def deliver_stale_pull_requests(
         key = str(number)
         entry = dict(entries.get(key) or {})
         try:
-            if entry.get("closed") or entry.get("pending_at"):
+            # Closure can succeed before its pending receipt is saved.
+            if entry.get("warned_at") or entry.get("closed") or entry.get("pending_at"):
                 recovered = (
                     complete_author_close(repo, number, entry, nudges, now)
                     if entry.get("mode") == "author"
