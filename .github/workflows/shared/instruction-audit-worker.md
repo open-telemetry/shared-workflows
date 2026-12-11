@@ -59,27 +59,6 @@ pre-agent-steps:
       path: ${{ runner.temp }}/instruction-audit-tasks
   - name: Install the selected task
     run: install -D "$RUNNER_TEMP/instruction-audit-tasks/task.txt" /tmp/gh-aw/agent/task.txt
-  - name: Stage audit build environment setup
-    if: inputs.phase == 'fix' || inputs.phase == 'review'
-    run: |
-      setup="$RUNNER_TEMP/gh-aw/instruction-audit-env.sh"
-      cat > "$setup" <<'BASH'
-      if [[ ${AWF_CHROOT_ENABLED:-} != true || $EUID -eq 0 ]]; then
-        return
-      fi
-      unset BASH_ENV
-
-      # Work around AWF's root-owned Gradle home: https://github.com/github/gh-aw-firewall/issues/12415
-      default_gradle_home="${AWF_CHROOT_IDENTITY_HOME:-$HOME}/.gradle"
-      if [[ -f "$GITHUB_WORKSPACE/gradlew" && -z ${GRADLE_USER_HOME:-} &&
-            -f "$default_gradle_home/gradle.properties" && ! -w "$default_gradle_home" ]]; then
-        GRADLE_USER_HOME=$(mktemp -d) || exit 1
-        cp -- "$default_gradle_home/gradle.properties" "$GRADLE_USER_HOME/" || exit 1
-        export GRADLE_USER_HOME
-      fi
-      unset default_gradle_home
-      BASH
-      printf 'INSTRUCTION_AUDIT_SHELL_INIT=%s\n' "$setup" >> "$GITHUB_ENV"
 post-steps:
   - name: Check the result artifact
     run: |

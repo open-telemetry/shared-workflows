@@ -123,10 +123,11 @@ PULL = (
 
 
 class GitHub:
-    def __init__(self, max_rate_wait=60, *, max_requests=None, deadline=None):
+    def __init__(self, max_rate_wait=60, *, max_requests=None, deadline=None, before_request=None):
         self.max_rate_wait = max_rate_wait
         self.max_requests = max_requests
         self.deadline = deadline
+        self.before_request = before_request
         self.requests = 0
 
     def _call(self, method, path, payload=None, *, attempts=3):
@@ -134,6 +135,8 @@ class GitHub:
         if payload is not None:
             args.extend(["--input", "-"])
         for attempt in range(attempts):
+            if self.before_request is not None:
+                self.before_request()
             if self.max_requests is not None and self.requests >= self.max_requests:
                 raise BudgetExhausted("GitHub request budget exhausted")
             time_remaining(self.deadline)

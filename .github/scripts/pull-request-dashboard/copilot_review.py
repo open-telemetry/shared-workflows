@@ -14,7 +14,13 @@ from pull_request_source import (
     Review,
     ReviewRequest,
 )
-from utils import GATE_HOLD_LIMIT, format_ts, parse_ts
+from utils import (
+    GATE_HOLD_LIMIT,
+    format_ts,
+    is_unattended_author_login,
+    normalize_author_identity,
+    parse_ts,
+)
 
 
 COPILOT_QUOTA_FAILURE_PREFIXES = (
@@ -60,6 +66,14 @@ def is_completed_copilot_review(review: Review) -> bool:
         and review.state != "PENDING"
         and not is_copilot_quota_failure(review)
         and not is_copilot_error(review)
+    )
+
+
+def dependency_bot_has_completed_review(author_login: str, review_exists: bool) -> bool:
+    return (
+        review_exists
+        and is_unattended_author_login(author_login)
+        and normalize_author_identity(author_login) in {"dependabot", "renovate"}
     )
 
 

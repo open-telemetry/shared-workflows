@@ -38,12 +38,14 @@ function mockClient(t, jobPages, onRequest) {
   };
 }
 
-test("drain dispatches carry the independently owned lane", async (t) => {
+test("drain dispatches log the GitHub run ID with its lane and generation", async (t) => {
   const dispatched = [];
+  const log = t.mock.method(console, "log", () => {});
   const { config, client } = mockClient(t, [], (path, options) => {
     assert.equal(path, "/repos/open-telemetry/shared-workflows/actions/workflows/pull-request-dashboard-drain.yml/dispatches");
+    assert.equal(options.headers["x-github-api-version"], "2026-03-10");
     dispatched.push(JSON.parse(options.body));
-    return new Response(null, { status: 204 });
+    return Response.json({ workflow_run_id: 41 + dispatched.length });
   });
   await client;
   await dispatchQueueDrain(7, "live", config);
@@ -52,6 +54,39 @@ test("drain dispatches carry the independently owned lane", async (t) => {
     { ref: "main", inputs: { dispatcher_generation: "7", queue_lane: "live" } },
     { ref: "main", inputs: { dispatcher_generation: "11", queue_lane: "maintenance" } },
   ]);
+  assert.deepEqual(log.mock.calls.map(({ arguments: [message] }) => JSON.parse(message)), [
+    { event: "dashboard_queue_dispatch", lane: "live", generation: 7, runId: 42 },
+    { event: "dashboard_queue_dispatch", lane: "maintenance", generation: 11, runId: 43 },
+  ]);
+});
+
+test("an accepted dispatch without a usable run ID only logs a warning", async (t) => {
+  const responses = [
+    new Response(null, { status: 204 }),
+    Response.json({ workflow_run_id: "invalid" }),
+    new Response("invalid JSON"),
+  ];
+  const warn = t.mock.method(console, "warn", () => {});
+  const { config, client } = mockClient(t, [], () => responses.shift());
+  await client;
+  await dispatchQueueDrain(7, "live", config);
+  await dispatchQueueDrain(8, "live", config);
+  await dispatchQueueDrain(9, "live", config);
+  assert.deepEqual(warn.mock.calls.map(({ arguments: [message] }) => JSON.parse(message)), [
+    { event: "dashboard_queue_dispatch", lane: "live", generation: 7, status: 204, warning: "missing_run_id" },
+    { event: "dashboard_queue_dispatch", lane: "live", generation: 8, status: 200, warning: "missing_run_id" },
+    { event: "dashboard_queue_dispatch", lane: "live", generation: 9, status: 200, warning: "unreadable_response" },
+  ]);
+});
+
+test("a rejected dispatch still propagates the GitHub error", async (t) => {
+  const { config, client } = mockClient(t, [], () =>
+    new Response("Service Unavailable", { status: 503 }));
+  await client;
+  await assert.rejects(
+    dispatchQueueDrain(7, "live", config),
+    (error) => error.githubStatusCode === 503,
+  );
 });
 
 test("does not cancel when an active job is on a later page", async (t) => {

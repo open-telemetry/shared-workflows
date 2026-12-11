@@ -13,6 +13,7 @@ from copilot_model import AssessmentError, AssessmentSetupError, Copilot
 from github_data import (BudgetExhausted, DataError, DeadlineExhausted, GitHub, RateLimitError, instant, run_command,
                          time_remaining)
 from git_evidence import object_id
+from model_trace import ModelTrace
 from prepared import Evidence, json_bytes, prepare
 from review_examples import example_body
 from review_instructions import git
@@ -26,6 +27,7 @@ BUNDLE_REF = "refs/heads/copilot-review-instructions-snapshot"
 STAGING_REF = "refs/copilot-review-instructions/staged-data"
 ASSESSOR = "gpt-6.2-sol"
 LIVE_DAYS = 2
+ADMISSION_SECONDS = 30 * 60
 EARLY_RETRY_SECONDS = 300
 
 
@@ -125,8 +127,12 @@ def assessment_queue(archive, model, start, today, *, settled_end=None):
     return fresh, retries, coverage
 
 
-def collect_batch(archive, args, start, today, git_root, deadline):
-    github = GitHub(max_rate_wait=0, max_requests=args.max_requests, deadline=deadline)
+def collect_batch(archive, args, start, today, git_root, *, admit_until, trace=None):
+    def check_admission():
+        if monotonic() >= admit_until:
+            raise BudgetExhausted("30-minute collection admission window elapsed")
+
+    github = GitHub(max_rate_wait=0, max_requests=args.max_requests, before_request=check_admission)
     failures = 0
     rejected_prs = []
     capture_pause = None
@@ -145,6 +151,7 @@ def collect_batch(archive, args, start, today, git_root, deadline):
     def capture_for(repo, label, operation, *params, **kwargs):
         nonlocal failures
         try:
+            check_admission()
             return operation(github, repo, *params, **kwargs)
         except (BudgetExhausted, RateLimitError):
             raise
@@ -165,18 +172,20 @@ def collect_batch(archive, args, start, today, git_root, deadline):
         capture_pause = str(error)
         log(f"Capture paused: {error}")
 
-    details = assess_batch(archive, args, start, today, git_root, deadline)
+    details = assess_batch(archive, args, start, today, git_root, check_admission=check_admission, trace=trace)
     details["failures"] += failures
     details["public_data_rejections"].update(pr_records=len(rejected_prs), pr_paths=rejected_prs)
     return dict(details, api_requests=github.requests, capture_pause=capture_pause)
 
 
-def assess_batch(archive, args, start, end, git_root, deadline, *, settled_end=None):
+def assess_batch(archive, args, start, end, git_root, *, deadline=None, settled_end=None,
+                 check_admission=None, trace=None):
     failures = 0
     rejected_evidence = []
     assessment_pause = None
     prepared, attempted, completed = set(), set(), set()
-    model = Copilot(ASSESSOR, deadline=deadline, max_requests=args.max_model_requests)
+    model = Copilot(ASSESSOR, deadline=deadline, max_requests=args.max_model_requests,
+                    trace=trace, limit_request_time=deadline is not None)
     fresh, retries, coverage = assessment_queue(archive, model, start, end, settled_end=settled_end)
     resume = []
     retry_slice = None
@@ -196,13 +205,15 @@ def assess_batch(archive, args, start, end, git_root, deadline, *, settled_end=N
             attempting = False
             item_deadline = deadline
             try:
+                if check_admission is not None:
+                    check_admission()
                 time_remaining(deadline)
                 bundle = archive.get_prepared(pull)
                 if (bundle is None and args.max_evidence is not None and len(prepared) >= args.max_evidence
                         and key not in prepared):
                     assessment_pause = "Evidence preparation attempt limit reached"
                     continue
-                if slot == "early" and len(fresh) > 1:
+                if slot == "early" and deadline is not None and len(fresh) > 1:
                     item_deadline = min(deadline, monotonic() + EARLY_RETRY_SECONDS)
                     if item_deadline < deadline:
                         retry_slice = {"repository": repo, "pr": number, "expired": False,
@@ -231,7 +242,8 @@ def assess_batch(archive, args, start, end, git_root, deadline, *, settled_end=N
             except BudgetExhausted as error:
                 if attempting:
                     archive.defer_retry(repo, "assessments", number)
-                if isinstance(error, DeadlineExhausted) and item_deadline < deadline and monotonic() < deadline:
+                if (isinstance(error, DeadlineExhausted) and deadline is not None
+                        and item_deadline < deadline and monotonic() < deadline):
                     retry_slice["expired"] = True
                     resume.append((pull, "resume"))
                     log(f"{repo}#{number}: early retry ran out of time; continuing with fresh PRs")
@@ -288,13 +300,13 @@ def reassess_snapshot(args):
         raise DataError(f"Load a snapshot into {path} before reassessment")
     with closing(Archive(path)) as archive:
         details = assess_batch(archive, args, args.start, args.end, args.work / "git",
-                               monotonic() + args.work_seconds, settled_end=args.end)
+                               deadline=monotonic() + args.work_seconds, settled_end=args.end)
     print(json.dumps(dict(details, window=[args.start.isoformat(), args.end.isoformat()])))
     return int(bool(details["failures"]))
 
 
-def export_snapshot(args):
-    deadline = monotonic() + args.work_seconds
+def export_snapshot(args, *, trace=None):
+    admit_until = monotonic() + ADMISSION_SECONDS
     start, _ = collection_config()
     today = datetime.now(timezone.utc).date()
     expected = remote_tip()
@@ -303,7 +315,7 @@ def export_snapshot(args):
     git_root = args.work / "git"
     with closing(Archive(args.work / "archive.sqlite3")) as archive:
         shared = open_snapshot(archive, expected, git_root, REPOS)
-        details = collect_batch(archive, args, start, today, git_root, deadline)
+        details = collect_batch(archive, args, start, today, git_root, admit_until=admit_until, trace=trace)
         details["repository_snapshot_rejections"] = []
 
         def reject_repository(repo, error):
@@ -348,34 +360,46 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     snapshot = commands.add_parser("collect")
     snapshot.add_argument("--artifact", type=Path, required=True)
+    snapshot.add_argument("--trace-file", type=Path, help="save the checked Copilot trace to this file")
     snapshot.add_argument("--max-requests", type=int, default=180)
     snapshot.add_argument("--max-backfill-days", type=int, default=3)
     reassess = commands.add_parser("reassess", help="reassess a staged archive without capture or publication")
     reassess.add_argument("--start", type=date.fromisoformat, required=True)
     reassess.add_argument("--end", type=date.fromisoformat, required=True)
+    reassess.add_argument("--work-seconds", type=int, default=1500)
     for command in (snapshot, reassess):
         command.add_argument("--work", type=Path, required=True)
         command.add_argument("--max-evidence", type=int)
         command.add_argument("--max-assessments", type=int, default=25 if command is reassess else None)
         command.add_argument("--max-model-requests", type=int)
-        command.add_argument("--work-seconds", type=int, default=1500)
     publisher = commands.add_parser("publish")
     publisher.add_argument("--artifact", type=Path, required=True)
     args = parser.parse_args()
-    if args.command in {"collect", "reassess"} and (
-        any(limit is not None and limit < 0 for limit in (
+    if args.command in {"collect", "reassess"} and any(
+        limit is not None and limit < 0 for limit in (
             args.max_evidence, args.max_assessments, args.max_model_requests,
-        ))
-        or args.work_seconds < 1
+        )
     ):
-        parser.error("Assessment limits must be nonnegative, with a positive time limit")
+        parser.error("Assessment limits must be nonnegative")
     if args.command == "collect" and (args.max_backfill_days < 0 or args.max_requests < 1):
         parser.error("Collection budgets require nonnegative backfill days and a positive request limit")
-    if args.command == "reassess" and not args.start <= args.end <= datetime.now(timezone.utc).date() - timedelta(days=2):
-        parser.error("Reassessment dates must be in order and no later than two UTC days before today")
+    if args.command == "reassess":
+        if args.work_seconds < 1:
+            parser.error("Reassessment requires a positive time limit")
+        if not args.start <= args.end <= datetime.now(timezone.utc).date() - timedelta(days=2):
+            parser.error("Reassessment dates must be in order and no later than two UTC days before today")
     try:
         if args.command == "collect":
-            return export_snapshot(args)
+            if args.trace_file is None:
+                return export_snapshot(args)
+            with ModelTrace.temporary(args.trace_file) as trace:
+                complete = False
+                try:
+                    result = export_snapshot(args, trace=trace)
+                    complete = result == 0
+                    return result
+                finally:
+                    trace.write_summary(complete=complete, operation="Collection")
         if args.command == "reassess":
             return reassess_snapshot(args)
         publish_snapshot(args.artifact)

@@ -184,6 +184,9 @@ class DashboardFacts:
     route_held_since: str | None = None
     route_hold_expired: bool = False
     route_held_for_gates: bool = False
+    pre_handoff_review_since: str = ""
+    pre_handoff_review_pending: bool = False
+    manual_review_commands: tuple[str, ...] = ()
     waiting_since: str = ""
     waiting_age_basis: str = ""
     author_nudge_episode_id: str | None = None
@@ -214,6 +217,7 @@ class DashboardFacts:
             tuple(self.author_action_top_level_feedback_urls),
         )
         object.__setattr__(self, "reviewers", tuple(self.reviewers))
+        object.__setattr__(self, "manual_review_commands", tuple(self.manual_review_commands))
 
     def with_changes(self, **changes: Any) -> DashboardFacts:
         return replace(self, **changes)
@@ -328,10 +332,18 @@ class EvaluationFailure:
 
 
 @dataclass(frozen=True)
+class DraftReviewIntent:
+    head_sha: str
+    routing_input_fingerprint: str
+    commands: tuple[str, ...]
+
+
+@dataclass(frozen=True)
 class EvaluationDraft:
     pr_number: int
     pr_title: str
     pr_url: str
+    review_intent: DraftReviewIntent | None = None
 
     def __post_init__(self) -> None:
         if self.pr_number <= 0:
@@ -384,6 +396,8 @@ class DashboardState:
     draft_conflict_clearances: Mapping[int, Mapping[str, str]] = field(
         default_factory=dict,
     )
+    reviewer_handoffs: frozenset[int] = frozenset()
+    draft_review_intents: Mapping[int, DraftReviewIntent] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         results = tuple(sorted(self.results, key=lambda result: result.pr_number))
@@ -402,8 +416,19 @@ class DashboardState:
             raise ValueError("dashboard state cannot route a draft pull request")
         if not draft_pr_numbers.issuperset(self.draft_conflict_clearances):
             raise ValueError("draft conflict clearances require a tracked draft PR")
+        if not draft_pr_numbers.issuperset(self.draft_review_intents):
+            raise ValueError("draft review intents require a tracked draft PR")
         object.__setattr__(self, "results", results)
         object.__setattr__(self, "draft_pr_numbers", draft_pr_numbers)
+        object.__setattr__(self, "draft_review_intents", MappingProxyType(dict(self.draft_review_intents)))
+        object.__setattr__(
+            self,
+            "reviewer_handoffs",
+            frozenset(self.reviewer_handoffs) | {
+                result.pr_number for result in results
+                if result.route in (DashboardRoute.APPROVER, DashboardRoute.MAINTAINER)
+            },
+        )
         object.__setattr__(
             self,
             "draft_conflict_clearances",
@@ -456,6 +481,11 @@ class DashboardState:
             self,
             results=retained + ((result,) if result is not None else ()),
             draft_pr_numbers=self.draft_pr_numbers - {pr_number},
+            draft_review_intents={
+                number: intent
+                for number, intent in self.draft_review_intents.items()
+                if number != pr_number
+            },
             draft_conflict_clearances={
                 number: revisions
                 for number, revisions in self.draft_conflict_clearances.items()
@@ -463,10 +493,15 @@ class DashboardState:
             },
         )
 
-    def with_draft(self, pr_number: int) -> DashboardState:
+    def with_draft(self, pr_number: int, review_intent: DraftReviewIntent | None = None) -> DashboardState:
         if pr_number <= 0:
             raise ValueError("draft pull request number must be positive")
         clearances = dict(self.draft_conflict_clearances)
+        review_intents = dict(self.draft_review_intents)
+        if review_intent is None:
+            review_intents.pop(pr_number, None)
+        else:
+            review_intents[pr_number] = review_intent
         if (previous := self.result_for(pr_number)) is not None:
             revisions = {
                 feedback_id: revision
@@ -486,6 +521,7 @@ class DashboardState:
             ),
             draft_pr_numbers=self.draft_pr_numbers | {pr_number},
             draft_conflict_clearances=clearances,
+            draft_review_intents=review_intents,
         )
 
     def with_initial_backfill_complete(self) -> DashboardState:

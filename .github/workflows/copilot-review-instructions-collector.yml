@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       max_assessments:
-        description: Optional limit on new PR assessment attempts (blank uses the time budget).
+        description: Optional limit on new PR assessment attempts.
         type: string
       max_evidence:
         description: Optional limit on new evidence preparation attempts.
@@ -25,7 +25,6 @@ jobs:
   collect:
     if: github.repository == 'open-telemetry/shared-workflows' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 45
     permissions:
       contents: read
       copilot-requests: write
@@ -43,7 +42,7 @@ jobs:
       - name: Install Copilot SDK
         run: python -m pip install -r .github/scripts/copilot-review-instructions/requirements.txt
 
-      - name: Capture and assess one bounded batch
+      - name: Capture and assess one batch
         id: collect
         env:
           GH_TOKEN: ${{ github.token }}
@@ -63,6 +62,7 @@ jobs:
           python -u .github/scripts/copilot-review-instructions/collect_hosted.py collect \
             --work "$RUNNER_TEMP/copilot-review-instructions-work" \
             --artifact "$RUNNER_TEMP/copilot-review-instructions-snapshot" \
+            --trace-file "$RUNNER_TEMP/copilot-review-instructions-work/copilot-trace.jsonl" \
             "${limits[@]}" \
             > "$RUNNER_TEMP/copilot-review-instructions-summary.json" || status=$?
           if [[ -s "$RUNNER_TEMP/copilot-review-instructions-summary.json" ]]; then
@@ -78,6 +78,16 @@ jobs:
             echo 'snapshot=true' >> "$GITHUB_OUTPUT"
           fi
           exit "$status"
+
+      - name: Upload Copilot trace
+        if: ${{ !cancelled() && steps.collect.outcome != 'skipped' }}
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: copilot-review-instructions-collector-trace
+          path: ${{ runner.temp }}/copilot-review-instructions-work/copilot-trace.jsonl
+          if-no-files-found: ignore
+          retention-days: 7
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         id: upload

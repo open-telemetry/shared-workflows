@@ -22,15 +22,13 @@ permissions:
   copilot-requests: write
 sandbox:
   agent:
-    version: v0.29.21
-    checksums-sha256: 322c4b494c42174384f2879ab536c62e1291500396b0f16e3400105e4b4c770d
+    version: v0.29.24
+    checksums-sha256: d6f68b0cd777e74f2aa4c12703c1c808996dd883f4f9822bc4e316d703ffbc74
 engine:
   id: copilot
   model: gpt-6.2-sol
   args: [--reasoning-effort, max]
   driver: .instruction-audit-review.cjs
-  env:
-    BASH_ENV: ${{ env.INSTRUCTION_AUDIT_SHELL_INIT }}
 checkout: false
 pre-agent-steps:
   - name: Check out the trusted review driver

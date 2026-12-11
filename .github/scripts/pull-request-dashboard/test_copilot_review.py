@@ -1583,6 +1583,21 @@ class CopilotReviewDeliveryTest(unittest.TestCase):
         self.assertEqual([], self.deliver())
         self.request.assert_called_once()
 
+    def test_earlier_dependency_bot_review_cancels_reserved_dispatch(self) -> None:
+        self.snapshot = routing_snapshot(
+            {"checks": [], "pr": {
+                "id": "PR_node", "state": "OPEN", "isDraft": False,
+                "headRefOid": "current-head",
+                "author": {"__typename": "Bot", "login": "renovate"},
+            }},
+            copilot_request_fingerprint="accepted-fingerprint",
+        )
+        self.fetch_reviews.side_effect = [[], [self.notice(body="No issues found.", head="old-head")]]
+
+        self.assertEqual([], self.deliver())
+        self.request.assert_not_called()
+        self.assertEqual({}, load_copilot_review_cycles())
+
     def test_missing_fallback_secret_releases_quota_head_but_not_later_heads(self) -> None:
         with patch.dict(os.environ, {"COPILOT_REVIEW_FALLBACK_TOKEN": ""}):
             self.reviews = [self.notice()]

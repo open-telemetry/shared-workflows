@@ -26,26 +26,29 @@ def main():
         info = GitHub().public(repo)
         if info["archived"] or info["disabled"]:
             raise DataError(f"{repo} is archived or disabled")
-        start, _ = collection_config()
-        through = datetime.now(timezone.utc).date() - timedelta(days=2)
+        history_args = []
         if args.incremental:
-            if args.start is None or args.end is None or not start <= args.start <= args.end <= through:
-                raise DataError(f"Use ordered UTC merge dates from {start} through {through}; later days are unsettled")
-            start, through = args.start, args.end
-        expected = remote_tip()
-        if not expected:
-            raise DataError("Run the review evidence collector before generating instructions")
-        archive_path = args.work / "archive.sqlite3"
-        with closing(Archive(archive_path)) as archive:
-            open_snapshot(archive, expected, None, (repo,))
+            collection_start, _ = collection_config()
+            settled_through = datetime.now(timezone.utc).date() - timedelta(days=2)
+            if (args.start is None or args.end is None
+                    or not collection_start <= args.start <= args.end <= settled_through):
+                raise DataError(f"Use ordered UTC merge dates from {collection_start} through {settled_through}; "
+                                "later days are unsettled")
+            expected = remote_tip()
+            if not expected:
+                raise DataError("Run the review evidence collector before updating instructions")
+            archive_path = args.work / "archive.sqlite3"
+            with closing(Archive(archive_path)) as archive:
+                open_snapshot(archive, expected, None, (repo,))
+            history_args = ["--incremental", "--archive", str(archive_path),
+                            "--window", str(args.start), str(args.end)]
+        elif args.start is not None or args.end is not None:
+            raise DataError("Only Update accepts merge dates")
         result = scorecard_main([
-            "draft-instructions", "--archive", str(archive_path), "--repo", repo,
-            "--window", str(start), str(through), "--require-complete",
-            "--model", "gpt-6.2-sol", "--reasoning-effort", "max",
-            "--editor-model", "claude-opus-5.5", "--editor-reasoning-effort", "high",
+            "draft-instructions", "--repo", repo,
             "--output-dir", str(args.artifact),
             "--trace-file", str(args.work / "copilot-trace.jsonl"),
-            *(["--incremental"] if args.incremental else []),
+            *history_args,
         ])
         if result:
             return result

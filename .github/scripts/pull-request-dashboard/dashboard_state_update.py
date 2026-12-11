@@ -145,6 +145,10 @@ def accept_dashboard_update(
         or latest_is_draft != prepared.starting_is_draft
         or dashboard_state.draft_conflict_clearances.get(pr_number, {})
         != prepared.starting_draft_conflict_clearances
+        or dashboard_state.draft_review_intents.get(pr_number)
+        != prepared.starting_dashboard_state.draft_review_intents.get(pr_number)
+        or (pr_number in dashboard_state.reviewer_handoffs)
+        != (pr_number in prepared.starting_dashboard_state.reviewer_handoffs)
     )
     evaluated_result = update.evaluated_result
 
@@ -176,7 +180,7 @@ def accept_dashboard_update(
                 pr_number,
                 clear_backfill_failure=True,
             )
-        accepted_state = dashboard_state.with_draft(pr_number)
+        accepted_state = dashboard_state.with_draft(pr_number, evaluated_result.review_intent)
         state_changed = accepted_state != dashboard_state
         return _acceptance(
             (

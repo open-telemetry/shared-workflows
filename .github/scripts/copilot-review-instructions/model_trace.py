@@ -6,11 +6,13 @@ import re
 import sys
 from contextlib import contextmanager
 from dataclasses import dataclass, field
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from time import monotonic
 from uuid import uuid4
 
-from copilot_model import json_response_text
-from public_data import safe_payload
+from copilot_model import AssessmentSetupError, EVIDENCE_JSON_PREFIX, json_response_text
+from public_data import copilot_credentials, safe_payload
 
 
 AI_CREDITS = "Reported AI credits"
@@ -21,7 +23,6 @@ METRICS = {
     "Cache-read tokens": "gen_ai.usage.cache_read.input_tokens",
     "Cache-write tokens": "gen_ai.usage.cache_write.input_tokens",
 }
-MESSAGE_ATTRIBUTES = ("gen_ai.input.messages", "gen_ai.output.messages", "gen_ai.system_instructions")
 
 
 def model_label(model):
@@ -37,9 +38,9 @@ def metric_value(attributes, metric, key):
     return None
 
 
-def safe_trace_messages(attributes, credentials):
-    # The SDK stores message objects as JSON strings, and response text may itself be JSON.
-    pending = [attributes.get(key) for key in MESSAGE_ATTRIBUTES]
+def safe_trace_content(record, credentials):
+    # Message parts and tool arguments/results can contain more than one layer of JSON.
+    pending = [record]
     while pending:
         value = pending.pop()
         if isinstance(value, dict):
@@ -50,7 +51,7 @@ def safe_trace_messages(attributes, credentials):
         elif isinstance(value, str):
             if not safe_payload(value) or any(token in value for token in credentials):
                 return False
-            text = json_response_text(value.strip()).lstrip()
+            text = json_response_text(value.strip()).removeprefix(EVIDENCE_JSON_PREFIX).lstrip()
             if text.startswith(("{", "[", '"')):
                 try:
                     pending.append(json.loads(text))
@@ -63,6 +64,9 @@ def safe_trace_messages(attributes, credentials):
 class ModelCall:
     stage: str
     model: str
+    session_id: str
+    trace_id: str | None = None
+    parent_id: str | None = None
     completed: bool = False
     wall_seconds: float = 0
 
@@ -105,15 +109,27 @@ class ModelTrace:
         self.started = monotonic()
         self.calls: dict[str, ModelCall] = {}
 
+    @classmethod
     @contextmanager
-    def request(self, stage, configured_model):
-        session_id = str(uuid4())
-        call = self.calls[session_id] = ModelCall(stage, model_label(configured_model))
-        label = f"call={len(self.calls)} stage={stage} model={call.model} session={session_id}"
+    def temporary(cls, destination):
+        with TemporaryDirectory(prefix="copilot-trace-") as directory:
+            yield cls(Path(directory) / "copilot-trace.jsonl", destination)
+
+    @contextmanager
+    def request(self, stage, configured_model, *, session_id=None):
+        ident = uuid4()
+        call_id = str(ident)
+        call = self.calls[call_id] = ModelCall(stage, model_label(configured_model), session_id or call_id)
+        if session_id is not None:
+            call.trace_id = ident.hex
+            call.parent_id = uuid4().hex[:16]
+        label = f"call={len(self.calls)} stage={stage} model={call.model} session={call.session_id}"
+        if session_id is not None:
+            label += f" turn={call_id}"
         started = monotonic()
         print(f"Copilot trace: {label} started", file=sys.stderr, flush=True)
         try:
-            yield session_id
+            yield call_id
             call.completed = True
         finally:
             call.wall_seconds = monotonic() - started
@@ -121,11 +137,25 @@ class ModelTrace:
             print(f"Copilot trace: {label} {outcome} after {call.wall_seconds:.1f} s",
                   file=sys.stderr, flush=True)
 
+    def turn_context(self, call_id):
+        try:
+            from opentelemetry.trace import NonRecordingSpan, SpanContext, TraceFlags, use_span
+        except ImportError as error:
+            raise AssessmentSetupError("Install the tracing API with `python -m pip install -r requirements.txt`") from error
+
+        call = self.calls[call_id]
+        context = SpanContext(trace_id=int(call.trace_id, 16), span_id=int(call.parent_id, 16),
+                              is_remote=False, trace_flags=TraceFlags(TraceFlags.SAMPLED))
+        return use_span(NonRecordingSpan(context))
+
     def export(self):
         roots = {}
+        by_trace = {call.trace_id: call_id for call_id, call in self.calls.items() if call.trace_id}
+        by_session = {}
+        for call_id, call in self.calls.items():
+            by_session.setdefault(call.session_id, []).append(call_id)
         ambiguous = set()
-        credentials = [value for name in ("COPILOT_GITHUB_TOKEN", "GH_TOKEN", "GITHUB_TOKEN")
-                       if (value := os.environ.get(name))]
+        credentials = copilot_credentials()
         try:
             self.destination.unlink(missing_ok=True)
             if not self.source.is_file():
@@ -143,9 +173,7 @@ class ModelTrace:
                         continue
                     attributes = record.get("attributes") if isinstance(record, dict) else None
                     try:
-                        safe = (safe_payload(record) and not any(token in line for token in credentials)
-                                and (attributes is None or (isinstance(attributes, dict)
-                                     and safe_trace_messages(attributes, credentials))))
+                        safe = safe_trace_content(record, credentials)
                     except (UnicodeError, RecursionError):
                         safe = False
                     if not safe:
@@ -154,39 +182,49 @@ class ModelTrace:
                     destination.write(line)
                     if not line.endswith("\n"):
                         destination.write("\n")
-                    if (not isinstance(attributes, dict) or record.get("parentSpanId")
-                            or attributes.get("gen_ai.operation.name") != "invoke_agent"):
+                    if not isinstance(attributes, dict) or attributes.get("gen_ai.operation.name") != "invoke_agent":
                         continue
                     session_id = attributes.get("gen_ai.conversation.id")
                     span_id = record.get("spanId")
-                    if not isinstance(session_id, str) or session_id not in self.calls or not isinstance(span_id, str):
+                    trace_id, parent_id = record.get("traceId"), record.get("parentSpanId")
+                    if not isinstance(session_id, str) or not isinstance(span_id, str):
                         continue
-                    previous = roots.setdefault(session_id, (span_id, attributes))
+                    call_id = by_trace.get(trace_id) if isinstance(trace_id, str) else None
+                    if call_id is None:
+                        # A single-request session needs no propagated context to identify its root.
+                        only = by_session.get(session_id, [])
+                        if len(only) != 1 or parent_id:
+                            continue
+                        call_id = only[0]
+                    call = self.calls[call_id]
+                    if session_id != call.session_id or parent_id and parent_id != call.parent_id:
+                        continue
+                    previous = roots.setdefault(call_id, (span_id, attributes))
                     if previous[0] != span_id:
-                        ambiguous.add(session_id)
+                        ambiguous.add(call_id)
         except (OSError, UnicodeError) as error:
             logging.warning("Could not finish exporting the Copilot trace: %s", type(error).__name__)
-        for session_id in ambiguous:
-            logging.warning("Multiple Copilot invocation spans for session %s; withholding its usage total", session_id)
-            del roots[session_id]
-        return {session_id: attributes for session_id, (_, attributes) in roots.items()}
+        for call_id in ambiguous:
+            logging.warning("Multiple Copilot invocation spans for call %s; withholding its usage total", call_id)
+            del roots[call_id]
+        return {call_id: attributes for call_id, (_, attributes) in roots.items()}
 
-    def write_summary(self, *, complete):
+    def write_summary(self, *, complete, operation="Draft"):
         roots = self.export()
         groups = {}
         total = Totals()
-        for session_id, call in self.calls.items():
-            attributes = roots.get(session_id)
+        for call_id, call in self.calls.items():
+            attributes = roots.get(call_id)
             model = (attributes or {}).get("gen_ai.request.model")
             label = model_label(model) if isinstance(model, str) else call.model
             groups.setdefault((call.stage, label), Totals()).add(attributes, call)
             total.add(attributes, call)
 
         lines = ["", "### Copilot model usage", "",
-                 f"Draft elapsed: {monotonic() - self.started:.1f} s. "
+                 f"{operation} elapsed: {monotonic() - self.started:.1f} s. "
                  "Usage comes from the root invocation spans in the Copilot trace."]
         if not complete:
-            lines.extend(["", "The draft did not finish. Totals cover only observed calls."])
+            lines.extend(["", f"The {operation.lower()} did not finish. Totals cover only observed calls."])
         if groups:
             lines.extend(["", "| Stage | Model | Traced/started | " + " | ".join(METRICS) + " | Call wall seconds |",
                           "|" + "---|" * (4 + len(METRICS))])

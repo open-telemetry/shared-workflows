@@ -1,3 +1,4 @@
+import asyncio
 import json
 import os
 import re
@@ -24,9 +25,7 @@ from model_trace import ModelTrace
 from outcome_evidence import OutcomeEvidence, excerpt
 from prepared import PREPARED_VERSION, Evidence, PreparedEvidence, digest, pack_changes, prepare
 from public_data import redact_code_urls
-from review_instructions import (AUTHORING_GUIDE, AUTHORING_INSTRUCTIONS, DISCOVER, EDIT_DRAFT, FINALIZE, JUDGE_EDITS,
-                                 NAME_FILES, Snapshot, archived_examples, ask_rules, ci_context, consolidation_input,
-                                 draft_rules, name_files, refine_rules, render_rules, validate_rules)
+from review_instructions import archived_examples
 from scorecard import AUTOMATED, BASELINE, REPOS, Cohort, Stats, assess_cached, assessment_order, identity, main, render
 from shared_data import RecordRejected, SharedData, check_record, judgment_key, public_assessment
 
@@ -799,9 +798,9 @@ class AssessmentTests(unittest.TestCase):
                 saved[key] = evaluate()
             return saved[key]
 
-        def ask(prompt, data):
+        def ask(prompt, data, *, stage):
             self.assertLessEqual(input_size(prompt, data), 3500)
-            calls.append(prompt)
+            calls.append((prompt, stage))
             if prompt == DEDUPLICATE:
                 self.assertEqual([row["id"] for row in data["findings"]], ["a", "b", "c"])
                 return links
@@ -812,13 +811,14 @@ class AssessmentTests(unittest.TestCase):
         pull = {"threads": threads}
         with patch("assessment.MAX_INPUT", 3500):
             rows = classify(model, pull, checkpoint)
-            self.assertEqual(calls, [CLASSIFY_BATCH, CLASSIFY_BATCH, CLASSIFY_BATCH, DEDUPLICATE])
+            self.assertEqual(calls, [(CLASSIFY_BATCH, "classification batch")] * 3
+                             + [(DEDUPLICATE, "deduplication")])
             self.assertEqual((rows[2]["original"], rows[2]["original_url"]), ("a", "url-a"))
             links.append({"id": "b", "original": "c", "reason": "Invalid chain."})
             calls.clear()
             with self.assertRaisesRegex(AssessmentError, "earlier original"):
                 classify(model, pull, checkpoint)
-            self.assertEqual(calls, [DEDUPLICATE])
+            self.assertEqual(calls, [(DEDUPLICATE, "deduplication")])
 
     def test_classification_retries_one_invalid_response_without_accepting_wrong_threads(self):
         thread = {"id": "a", "url": "url-a", "path": "test.py", "opened": "2026-10-01T00:00:00Z",
@@ -856,7 +856,7 @@ class AssessmentTests(unittest.TestCase):
             for n in range(51)
         ]
         model = Mock()
-        model.ask.side_effect = lambda _, data: [
+        model.ask.side_effect = lambda _, data, *, stage: [
             {"id": thread["id"], "kind": "other", "reason": "Thanks."} for thread in data["threads"]
         ]
         self.assertEqual([row["id"] for row in classify(model, {"threads": threads})],
@@ -1079,7 +1079,7 @@ class AssessmentTests(unittest.TestCase):
         for call, session, prompt in zip(client.create_session.await_args_list, sessions, (CLASSIFY, JUDGE), strict=True):
             self.assertEqual(call.kwargs, {"model": "model", "reasoning_effort": "medium", "available_tools": [],
                                            "system_message": {"mode": "replace", "content": prompt.strip()}})
-            session.send_and_wait.assert_awaited_once()
+            session.send_and_wait.assert_awaited_once_with("Evidence JSON:\n{}", timeout=180)
             session.disconnect.assert_awaited_once()
         client.stop.assert_awaited_once()
 
@@ -1115,6 +1115,29 @@ class AssessmentTests(unittest.TestCase):
             with self.assertRaises(BudgetExhausted):
                 model.ask(JUDGE, {})
         client.create_session.assert_awaited_once()
+
+    def test_sdk_can_wait_without_a_request_deadline_and_still_bounds_cleanup(self):
+        session = AsyncMock()
+        session.send_and_wait.side_effect = [
+            SimpleNamespace(data=SimpleNamespace(content='{"ok":true}')), TimeoutError("transport timed out"),
+        ]
+        client = Mock(create_session=AsyncMock(return_value=session), stop=AsyncMock())
+        sdk = SimpleNamespace(CopilotClient=Mock(return_value=client), JsonRpcError=RuntimeError)
+        with (patch.dict("sys.modules", {"copilot": sdk}),
+              patch.dict(os.environ, {"COPILOT_GITHUB_TOKEN": "test"}),
+              patch("copilot_model.asyncio.timeout", wraps=asyncio.timeout) as app_timeout,
+              patch("copilot_model.asyncio.wait_for", wraps=asyncio.wait_for) as cleanup,
+              closing(Copilot("model", limit_request_time=False)) as model):
+            self.assertEqual(model.ask(CLASSIFY, {}), {"ok": True})
+            with self.assertRaisesRegex(AssessmentError, "Copilot SDK request failed: transport timed out"):
+                model.ask(JUDGE, {})
+        self.assertEqual([call.args for call in app_timeout.call_args_list], [(None,), (None,)])
+        self.assertEqual([call.kwargs["timeout"] for call in session.send_and_wait.await_args_list],
+                         [float("inf"), float("inf")])
+        self.assertEqual([call.args[1] for call in cleanup.await_args_list], [10, 10, 10, 10])
+        session.abort.assert_awaited_once()
+        self.assertEqual(session.disconnect.await_count, 2)
+        client.stop.assert_awaited_once()
 
     def test_sdk_request_budget_counts_invalid_json_and_stops_before_another_request(self):
         session = AsyncMock()
@@ -1218,17 +1241,60 @@ class AssessmentTests(unittest.TestCase):
         fake_key = "-----BEGIN PRIVATE KEY-----\n" + "A" * 40
         public = record("gen_ai.output.messages", "assistant", '```json\n{"rule":"Check CI."}\n```')
         unsafe_input = record("gen_ai.input.messages", "user", fake_key)
+        unsafe_evidence = record("gen_ai.input.messages", "user",
+                                 "Evidence JSON:\n" + json.dumps({"evidence": fake_key}))
         unsafe_output = record("gen_ai.output.messages", "assistant",
                                f"```json\n{json.dumps({'rule': fake_key})}\n```")
         with TemporaryDirectory() as directory:
             root = Path(directory)
             trace = ModelTrace(root / "raw.jsonl", root / "artifact" / "trace.jsonl")
-            trace.source.write_text(unsafe_input + unsafe_output + public, encoding="utf-8", newline="")
+            trace.source.write_text(unsafe_input + unsafe_evidence + unsafe_output + public,
+                                    encoding="utf-8", newline="")
             with self.assertLogs(level="WARNING") as warnings:
                 trace.export()
             self.assertEqual(trace.destination.read_bytes(), public.encode("utf-8"))
-        self.assertEqual(len(warnings.output), 2)
+        self.assertEqual(len(warnings.output), 3)
         self.assertNotIn("PRIVATE KEY", "\n".join(warnings.output))
+
+    def test_agentic_trace_attributes_multiple_turns_in_one_session_without_counting_children(self):
+        with TemporaryDirectory() as directory, redirect_stderr(StringIO()):
+            root = Path(directory)
+            trace = ModelTrace(root / "raw.jsonl", root / "artifact" / "trace.jsonl")
+            records = []
+            for stage, credits in (("draft", 120_000_000), ("peer review", 50_000_000)):
+                with trace.request(stage, "gpt-6.2-sol", session_id="same-session") as ident:
+                    call = trace.calls[ident]
+                    agent = {"gen_ai.operation.name": "invoke_agent", "gen_ai.conversation.id": "same-session",
+                             "github.copilot.nano_aiu": credits}
+                    top = {"traceId": call.trace_id, "spanId": f"{stage}-root",
+                           "parentSpanId": call.parent_id, "attributes": agent}
+                    records.extend((top, top, dict(top, spanId=f"{stage}-child", parentSpanId=top["spanId"]),
+                                    dict(top, spanId=f"{stage}-chat", parentSpanId=top["spanId"],
+                                         attributes={**agent, "gen_ai.operation.name": "chat"})))
+            with trace.request("final selection", "gpt-6.2-sol", session_id="same-session"):
+                records.append({"spanId": "unattributed", "attributes": agent})
+            trace.source.write_text("".join(json.dumps(record) + "\n" for record in records),
+                                    encoding="utf-8", newline="")
+            with patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": str(root / "summary")}):
+                trace.write_summary(complete=True)
+            summary = (root / "summary").read_text(encoding="utf-8")
+        self.assertIn("| draft | gpt-6.2-sol | 1/1 | 0.12 |", summary)
+        self.assertIn("| peer review | gpt-6.2-sol | 1/1 | 0.05 |", summary)
+        self.assertIn("| final selection | gpt-6.2-sol | 0/1 | unavailable |", summary)
+        self.assertIn("| Total |  | 2/3 | 0.17 (partial) |", summary)
+
+    def test_trace_checks_decoded_tool_results_for_credentials(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            trace = ModelTrace(root / "raw.jsonl", root / "artifact" / "trace.jsonl")
+            secret = "example-token-for-test"
+            safe_record = json.dumps({"attributes": {"tool.result": "public result"}}) + "\n"
+            unsafe_record = json.dumps({"attributes": {"tool.result": '{"nested":"\\u0065xample-token-for-test"}'}})
+            trace.source.write_text(safe_record + unsafe_record + "\n", encoding="utf-8", newline="")
+            with patch.dict(os.environ, {"COPILOT_GITHUB_TOKEN": secret}), self.assertLogs(level="WARNING") as warnings:
+                trace.export()
+            self.assertEqual(trace.destination.read_bytes(), safe_record.encode("utf-8"))
+        self.assertNotIn(secret, "\n".join(warnings.output))
 
     def test_failed_draft_writes_actions_usage_summary(self):
         with TemporaryDirectory() as directory, redirect_stderr(StringIO()):
@@ -1236,7 +1302,7 @@ class AssessmentTests(unittest.TestCase):
             summary = root / "summary"
             with patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": str(summary)}):
                 self.assertEqual(main([
-                    "draft-instructions", "--archive", str(root / "missing.sqlite3"), "--repo",
+                    "draft-instructions", "--incremental", "--archive", str(root / "missing.sqlite3"), "--repo",
                     "open-telemetry/example", "--window", "2026-10-04", "2026-10-04",
                     "--output-dir", str(root / "output"),
                 ]), 1)
@@ -1327,16 +1393,17 @@ class AssessmentTests(unittest.TestCase):
             self.assertEqual(model.ask.call_args.args[0], LOOKUP_JUDGE)
 
 
-class InstructionDraftTests(unittest.TestCase):
+class InstructionEvidenceTests(unittest.TestCase):
     def test_generation_requires_a_current_assessment_and_reuses_its_saved_example(self):
         repo = REPOS[0]
         base = f"https://github.com/{repo}"
         day = BASELINE[0].isoformat()
+        review_body = "The runner hides the rejected value. " + "More context from the review. " * 80
         threads = [
             {"id": ident, "opened": f"{day}T08:00:00Z", "url": f"{base}/pull/1#{ident}", "path": "runner.py",
              "author": {"login": kind.lower(), "__typename": kind}, "body": body, "reviewed": "a" * 40}
             for ident, kind, body in (
-                ("human", "User", "The runner hides the rejected value."),
+                ("human", "User", review_body),
                 ("bot", "Bot", "The runner hides the rejected value."),
                 ("delegate", "User", "@copilot implement the review feedback."),
                 ("unaddressed", "User", "The runner hides the rejected value."),
@@ -1346,20 +1413,22 @@ class InstructionDraftTests(unittest.TestCase):
         pull = {"repo": repo, "number": 1, "head": "b" * 40, "merge": "b" * 40,
                 "merged": f"{day}T12:00:00Z", "threads": threads}
         before, after = (f"{base}/blob/{rev * 40}/runner.py" for rev in "ab")
+        reviewed_code = "shown = None\n# ".ljust(2_000, "x")
+        merged_code = "shown = rejected\n# ".ljust(2_000, "x")
         bundle = {
             "version": PREPARED_VERSION, "input": digest(pull),
             "threads": {t["id"]: {"records": {"reviewed-0": 0, "merged-0": 1}} for t in threads},
             "records": [
-                {"path": "runner.py", "url": before, "state": "text", "text": "shown = None"},
-                {"path": "runner.py", "url": after, "state": "text", "text": "shown = rejected"},
+                {"path": "runner.py", "url": before, "state": "text", "text": reviewed_code},
+                {"path": "runner.py", "url": after, "state": "text", "text": merged_code},
             ],
         }
         key = judgment_key("model", [RETRIEVAL_VERSION, pull, digest(bundle)], "high")
         decision = judge(FakeModel({
             "status": "addressed", "reason": "The runner shows the rejected value.",
             "evidence": ["reviewed-0", "merged-0"],
-            "example": {"reviewed": {"id": "reviewed-0", "quote": "shown = None"},
-                        "merged": {"id": "merged-0", "quote": "shown = rejected"}},
+            "example": {"reviewed": {"id": "reviewed-0", "quote": reviewed_code},
+                        "merged": {"id": "merged-0", "quote": merged_code}},
         }), pull, threads[0], {}, {"reviewed-0": bundle["records"][0], "merged-0": bundle["records"][1]})
         result = {
             "assessment_version": RETRIEVAL_VERSION, "evidence_digest": digest(bundle),
@@ -1370,7 +1439,9 @@ class InstructionDraftTests(unittest.TestCase):
                 for t in threads
             ],
         }
-        result["threads"][-1]["example"] = None
+        for row in result["threads"]:
+            if row["id"] in {"bot", "delegate", "unpaired"}:
+                row["example"] = None
         dates = (BASELINE[0], BASELINE[0])
         kwargs = dict(human=lambda author: author["__typename"] == "User",
                       bot_pr=lambda login, kind: kind == "Bot")
@@ -1403,569 +1474,23 @@ class InstructionDraftTests(unittest.TestCase):
             archive.put_judgment(repo, 1, "complete", key, result)
             [(path, blob, _)] = shared.assessment_records(repo, 1, f"{stem}.json", pull, bundle)
             shared.load_record(path, blob)
-            with patch("shared_data.OutcomeEvidence", side_effect=AssertionError("must not read historical Git")):
-                examples, addressed = archived_examples(archive, repo, dates, **kwargs)
-                with self.assertRaisesRegex(DataError, r"unpaired \(unverifiable\)"):
-                    archived_examples(archive, repo, dates, require_complete=True, **kwargs)
+            with (patch("shared_data.OutcomeEvidence", side_effect=AssertionError("must not read historical Git")),
+                  patch.dict(os.environ, {"GITHUB_ACTIONS": "false"}),
+                  self.assertLogs(level="WARNING") as warnings):
+                examples, addressed = archived_examples(archive, repo, dates, require_complete=True, **kwargs)
+        self.assertEqual(warnings.output, [
+            "WARNING:root:Skipping addressed review finding with no verified fix example. "
+            f"Inspect the archived thread: {base}/pull/1#unpaired",
+        ])
         self.assertEqual(addressed, 3)
         self.assertEqual(len(examples), 1)
         self.assertEqual(examples[0]["thread_id"], threads[0]["id"])
         self.assertEqual(examples[0]["urls"], [threads[0]["url"], before, after])
-        self.assertEqual(examples[0]["change"], "-shown = None\n+shown = rejected")
-
-    def test_draft_cites_checked_in_instructions_at_their_original_scope(self):
-        with TemporaryDirectory() as work:
-            root = Path(work)
-            repo = root / "repo"
-            repo.mkdir()
-            git_at(repo, "init", "--quiet")
-            git_at(repo, "config", "user.name", "Draft fixture")
-            git_at(repo, "config", "user.email", "fixture@example.test")
-            originals = {
-                ".github/copilot-instructions.md": "Old global instructions\n",
-                ".github/instructions/old/nested.instructions.md": (
-                    '---\napplyTo: "**/README.md" # Documentation entry points\n---\n'
-                    "Show the exact command readers should run.\n"
-                ),
-                AUTHORING_INSTRUCTIONS: "Old authoring instructions\n",
-                ".github/instructions/notes.md": "Shared note\n",
-                "AGENTS.md": "Shared agent guide\n" * 250 + "Record observations without declaring expectations.\n",
-                "README.md": "The runner distinguishes rejected attributes from missing ones.\n",
-                "tools/runner/runner.py": "def run(): pass\n",
-                ".github/workflows/check.yml": (
-                    "on:\n  pull_request:\n    paths: ['tools/**']\n"
-                    "jobs:\n  test:\n    runs-on: ubuntu-latest\n"
-                    "    steps:\n      - run: python -m unittest\n"
-                ),
-            }
-            for path, text in originals.items():
-                file = repo / path
-                file.parent.mkdir(parents=True, exist_ok=True)
-                file.write_text(text, encoding="utf-8")
-            git_at(repo, "add", ".")
-            git_at(repo, "commit", "--quiet", "-m", "Create draft fixture")
-            rule = {"scopes": ["tools/runner"], "rule": "Record observations without declaring expectations.",
-                    "sources": ["D1"]}
-            retained = {"scopes": ["glob:**/README.md"], "rule": "Show the exact command readers should run.",
-                        "sources": ["I2"], "audit_example": "An installation guide omits its setup command."}
-            retained_candidate = dict(retained, marker=None, impact="maintenance")
-
-            def answer(prompt, data, *, stage):
-                if prompt != DISCOVER:
-                    self.assertIn(AUTHORING_GUIDE, prompt)
-                    self.assertEqual(data["ci_context"]["files"], {
-                        ".github/workflows/check.yml": originals[".github/workflows/check.yml"],
-                    })
-                    self.assertFalse(any(source["path"].startswith(".github/workflows/")
-                                         for source in data["sources"].values()))
-                if prompt == EDIT_DRAFT:
-                    return []
-                self.assertEqual(data["sources"]["I1"]["text"].strip(), "Old global instructions")
-                self.assertEqual(data["sources"]["I2"]["applyTo"], ["**/README.md"])
-                self.assertIn("glob:**/README.md", data["scopes"])
-                shared = next(row for row in data["sources"].values() if row["path"] == "AGENTS.md")
-                self.assertIn("without declaring expectations", shared["text"])
-                candidate = dict(rule, sources=["I1"], marker=None, impact="behavior",
-                                 audit_example="A workload embeds assertions and fails before recording a sample.")
-                if prompt == DISCOVER:
-                    self.assertNotIn(AUTHORING_GUIDE, prompt)
-                    self.assertNotIn("ci_context", data)
-                    return [candidate, retained_candidate]
-                self.assertTrue(prompt.startswith(FINALIZE))
-                self.assertEqual(data["candidates"], [
-                    dict(candidate, marker_comparisons=[]), dict(retained_candidate, marker_comparisons=[]),
-                ])
-                if prompt == FINALIZE:
-                    return [rule]
-                self.assertIn("audit_example", prompt)
-                promoted = dict(rule, audit_example="A workload embeds assertions and fails before recording a sample.",
-                                contract={"source": "D1", "quote": originals["AGENTS.md"].splitlines()[-1]})
-                return [promoted, promoted, dict(retained, contract={"source": "I2", "quote": retained["rule"]})]
-
-            model = Mock()
-            model.ask.side_effect = answer
-            snapshot = Snapshot(repo / ".git")
-            rules, sources = draft_rules(model, snapshot, REPOS[0], [])
-            files, evidence = render_rules(rules, sources)
-            patch_bytes, removed = snapshot.replacement(files, root / "draft.index")
-            self.assertEqual(git_at(repo, "status", "--short"), "")
-            self.assertEqual(removed, [
-                ".github/copilot-instructions.md",
-                ".github/instructions/old/nested.instructions.md",
-            ])
-            self.assertEqual(len(evidence), 2)
-            self.assertEqual(evidence[0]["contract"]["quote"], originals["AGENTS.md"].splitlines()[-1])
-            self.assertEqual(evidence[1]["sources"][0]["path"], ".github/instructions/old/nested.instructions.md")
-            self.assertIn('applyTo: "**/README.md"', files[evidence[1]["file"]])
-            patch_file = root / "draft.patch"
-            patch_file.write_bytes(patch_bytes)
-            git_at(repo, "apply", str(patch_file))
-            for path in removed:
-                self.assertFalse((repo / path).exists())
-            self.assertIn('applyTo: "tools/runner/**"',
-                          (repo / ".github/instructions/tools-runner.instructions.md").read_text(encoding="utf-8"))
-            authoring = (repo / AUTHORING_INSTRUCTIONS).read_text(encoding="utf-8")
-            self.assertEqual(authoring, files[AUTHORING_INSTRUCTIONS])
-            self.assertEqual(authoring, AUTHORING_GUIDE)
-            self.assertTrue(authoring.startswith(
-                '---\napplyTo: ".github/copilot-instructions.md,.github/instructions/**/*.instructions.md"\n'
-                '---\n\n# Writing repository instructions\n',
-            ))
-            self.assertNotIn("Old authoring instructions", authoring)
-            for path in ("AGENTS.md", ".github/instructions/notes.md", "README.md", "tools/runner/runner.py"):
-                self.assertEqual((repo / path).read_text(encoding="utf-8"), originals[path])
-            self.assertEqual(model.ask.call_count, 4)
-            git_at(repo, "add", ".")
-            git_at(repo, "commit", "--quiet", "-m", "Apply replacement")
-            self.assertEqual(Snapshot(repo / ".git").replacement(files, root / "draft.index"), (b"", []))
-
-    def test_ci_context_keeps_complete_workflows_and_reports_missing_context(self):
-        files = {
-            ".github/workflows/large.yml": "x" * 24_001,
-            ".github/workflows/private.yml": "https://fixture:fixture-value@example.test\n",
-            ".github/workflows/pr.yaml": (
-                "on:\n  pull_request:\n    paths: ['workers/**']\n"
-                "jobs:\n  lint:\n    if: github.event.pull_request.draft == false\n"
-                "    steps:\n      - run: ./scripts/lint.sh\n"
-            ),
-            ".github/workflows/unreadable.yml": "",
-            ".github/workflows/z.yml": "x" * 23_999,
-            "scripts/lint.sh": "echo lint\n",
-            "README.md": "Repository guide.\n",
-        }
-        snapshot = SimpleNamespace(
-            entries={path: ("100644", "a" * 40, len(text)) for path, text in files.items()},
-            read=lambda paths: {path: files[path] for path in paths if not path.endswith("unreadable.yml")},
-        )
-        context = ci_context(snapshot)
-        self.assertEqual(context["files"], {".github/workflows/pr.yaml": files[".github/workflows/pr.yaml"]})
-        self.assertEqual(context["omitted"], [".github/workflows/large.yml", ".github/workflows/private.yml",
-                                             ".github/workflows/unreadable.yml", ".github/workflows/z.yml"])
-        self.assertEqual(context["omitted_count"], 4)
-        self.assertIn("Referenced scripts", context["limitations"])
-        self.assertLessEqual(sum(len(text.encode("utf-8")) for text in context["files"].values()), 24_000)
-
-    def test_repository_wide_instructions_contain_only_code_rules(self):
-        files, evidence = render_rules([{
-            "scopes": [], "rule": "Shared workloads do not initialize telemetry.",
-            "sources": ["D1"], "contract": None,
-        }], {"D1": {"kind": "guide", "path": "README.md", "urls": ["https://example.test/README.md"]}})
-        self.assertEqual(set(files), {".github/copilot-instructions.md", AUTHORING_INSTRUCTIONS})
-        self.assertEqual([row["file"] for row in evidence], [".github/copilot-instructions.md"])
-        self.assertEqual(
-            files[".github/copilot-instructions.md"],
-            "# Repository code rules\n\n"
-            "- Shared workloads do not initialize telemetry.\n",
-        )
-
-    def test_multiline_rule_keeps_examples_inside_one_bullet_without_overwriting_authoring_guide(self):
-        sources = {"D1": {
-            "kind": "guide", "path": "README.md", "text": "A script that writes results keeps stdout machine-readable.",
-            "urls": ["https://example.test/README.md"],
-        }}
-        rule = {
-            "scopes": ["instruction/authoring"],
-            "rule": "A script that writes results keeps stdout machine-readable.\n\n"
-                    "For example, this command puts diagnostics on stderr:\n\n"
-                    "```sh\nif ! validate; then\n  echo 'invalid  input' >&2\nfi\n```",
-            "sources": ["D1"],
-            "contract": {"source": "D1", "quote": sources["D1"]["text"]},
-            "audit_example": "A validation script prints a warning to stdout and breaks its JSON consumer.",
-        }
-        self.assertEqual(validate_rules([rule], rule["scopes"], sources, final=True), [rule])
-        files, evidence = render_rules([rule], sources)
-        code_path = evidence[0]["file"]
-        self.assertNotEqual(code_path, AUTHORING_INSTRUCTIONS)
-        self.assertEqual(set(files), {AUTHORING_INSTRUCTIONS, code_path})
-        self.assertEqual(files[code_path], (
-            '---\napplyTo: "instruction/authoring/**"\n---\n\n'
-            "# Code rules for instruction/authoring\n\n"
-            "- A script that writes results keeps stdout machine-readable.\n\n"
-            "  For example, this command puts diagnostics on stderr:\n\n"
-            "  ```sh\n  if ! validate; then\n    echo 'invalid  input' >&2\n  fi\n  ```\n"
-        ))
-        with self.assertRaisesRegex(DataError, "must start with prose"):
-            validate_rules([dict(rule, rule="- " + rule["rule"])], rule["scopes"], sources, final=True)
-
-    def test_model_names_scoped_files_and_sees_existing_names(self):
-        with TemporaryDirectory() as work:
-            repo = Path(work)
-            git_at(repo, "init", "--quiet")
-            git_at(repo, "config", "user.name", "Draft fixture")
-            git_at(repo, "config", "user.email", "fixture@example.test")
-            existing = repo / ".github/instructions/database-contracts.instructions.md"
-            existing.parent.mkdir(parents=True)
-            existing.write_text('---\napplyTo: "scenarios/database/contracts/**"\n---\n\n# Database contracts\n\n'
-                                "- Old rule.\n", encoding="utf-8")
-            (repo / AUTHORING_INSTRUCTIONS).write_text("Bundled guide\n", encoding="utf-8")
-            git_at(repo, "add", ".")
-            git_at(repo, "commit", "--quiet", "-m", "Create naming fixture")
-            rules = [
-                {"scopes": ["scenarios/database/contracts"], "rule": "Contracts list every column.",
-                 "sources": ["D1"], "contract": None},
-                {"scopes": ["scenarios/browser/js", "scenarios/http/js"], "rule": "Scenarios pin dependencies.",
-                 "sources": ["D1"], "contract": None},
-                {"scopes": [], "rule": "Workloads do not initialize telemetry.", "sources": ["D1"], "contract": None},
-            ]
-            model = Mock()
-            model.ask.return_value = {
-                "G1": {"slug": "database-contracts", "title": "Database contracts"},
-                "G2": {"slug": "js-scenario-dependencies", "title": "JavaScript scenario dependencies"},
-            }
-            names = name_files(model, Snapshot(repo / ".git"), rules)
-        prompt, data = model.ask.call_args.args
-        self.assertEqual(prompt, NAME_FILES)
-        self.assertEqual(data["existing"], [{
-            "path": ".github/instructions/database-contracts.instructions.md",
-            "applyTo": "scenarios/database/contracts/**", "title": "Database contracts",
-        }])
-        self.assertEqual(data["groups"], {
-            "G1": {"scopes": ["scenarios/database/contracts"], "rules": ["Contracts list every column."]},
-            "G2": {"scopes": ["scenarios/browser/js", "scenarios/http/js"], "rules": ["Scenarios pin dependencies."]},
-        })
-        files, evidence = render_rules(rules, {"D1": {"kind": "guide", "path": "README.md", "urls": ["u"]}}, names)
-        self.assertEqual([row["file"] for row in evidence], [
-            ".github/instructions/database-contracts.instructions.md",
-            ".github/instructions/js-scenario-dependencies.instructions.md",
-            ".github/copilot-instructions.md",
+        self.assertEqual(examples[0]["review"], review_body[:2_000] + "\n[truncated]")
+        self.assertEqual(examples[0]["change"].splitlines(), [
+            "-shown = None", "-" + reviewed_code.splitlines()[1],
+            "+shown = rejected", "+" + merged_code.splitlines()[1],
         ])
-        self.assertEqual(files[".github/instructions/js-scenario-dependencies.instructions.md"], (
-            '---\napplyTo: "scenarios/browser/js/**,scenarios/http/js/**"\n---\n\n'
-            "# JavaScript scenario dependencies\n\n- Scenarios pin dependencies.\n"
-        ))
-        self.assertEqual(files[".github/copilot-instructions.md"],
-                         "# Repository code rules\n\n- Workloads do not initialize telemetry.\n")
-
-    def test_invalid_or_conflicting_model_file_names_fall_back_to_paths(self):
-        snapshot = SimpleNamespace(entries={}, read=lambda paths: {})
-        rules = [{"scopes": [scope], "rule": f"Rule for {scope}.", "sources": ["D1"], "contract": None}
-                 for scope in ("tools/report", "tools/runner", "tools/mock", "docs/a", "docs/b", "docs/c", "docs/d")]
-        model = FakeModel({
-            "G1": {"slug": "Coverage_Scoring", "title": "Coverage scoring"},
-            "G2": {"slug": "instruction-authoring", "title": "Runner rules"},
-            "G3": {"slug": "mock-server", "title": "# Mock server"},
-            "G4": {"slug": "shared-docs", "title": "Shared docs"},
-            "G5": {"slug": "shared-docs", "title": "Shared docs"},
-            "G6": {"slug": "tools-report", "title": "Report tools"},
-            "G7": {"slug": "doc-index", "title": "Documentation index"},
-        })
-        names = name_files(model, snapshot, rules)
-        self.assertEqual(names, {("docs/d",): ("doc-index", "Documentation index")})
-        files, _ = render_rules(rules, {"D1": {"kind": "guide", "path": "README.md", "urls": ["u"]}}, names)
-        self.assertEqual(sorted(files), sorted([AUTHORING_INSTRUCTIONS, *(
-            f".github/instructions/{name}.instructions.md"
-            for name in ("tools-report", "tools-runner", "tools-mock", "docs-a", "docs-b", "docs-c", "doc-index"))]))
-        self.assertIn("# Code rules for tools/report\n",
-                      files[".github/instructions/tools-report.instructions.md"])
-        self.assertEqual(name_files(FakeModel(["not", "an", "object"]), snapshot, rules), {})
-        failing = Mock()
-        failing.ask.side_effect = AssessmentError("Copilot did not return valid JSON")
-        self.assertEqual(name_files(failing, snapshot, rules), {})
-
-    def test_unlisted_scopes_do_not_discard_other_rules_after_correction(self):
-        valid = {"scopes": ["tools"], "rule": "Runners keep diagnostics separate.",
-                 "marker": None, "sources": ["D1"], "impact": "behavior",
-                 "audit_example": "A runner writes diagnostics to stdout and breaks its JSON consumer."}
-        invalid = dict(valid, scopes=["tools/*"])
-        model = Mock()
-        model.ask.side_effect = [[invalid, valid], [invalid, valid]]
-        with self.assertLogs(level="WARNING") as logs:
-            self.assertEqual(ask_rules(model, DISCOVER, {"scopes": ["tools"], "sources": {"D1": {}}}), [valid])
-        self.assertIn("tools/*", logs.output[0])
-        self.assertIn("tools/*", model.ask.call_args.args[0])
-        self.assertEqual([call.kwargs["stage"] for call in model.ask.call_args_list], ["discovery", "discovery"])
-
-    def test_invalid_marker_does_not_discard_candidate(self):
-        rule = {"scopes": ["tools"], "rule": "Runners keep diagnostics separate.",
-                "sources": ["D1"], "marker": {"kind": "path", "value": "tools/runner"}, "impact": "behavior",
-                "audit_example": "A runner writes diagnostics to stdout and breaks its JSON consumer."}
-        with self.assertLogs(level="WARNING"):
-            self.assertEqual(validate_rules([rule], ["tools"], {"D1": {}}), [dict(rule, marker=None)])
-
-    def test_tight_budget_preserves_supported_rules_that_catch_failures(self):
-        sources = {
-            "D1": {"kind": "guide", "text": "Migrations are safe to retry. Migration filenames use lowercase."},
-            "R1": {"kind": "review", "pr": 42, "thread_id": "T1", "path": "db/init.sql",
-                   "review": "Keep a backup before deleting.",
-                   "change": "-DROP TABLE account;\n+CREATE TABLE backup AS SELECT * FROM account;"},
-        }
-        failure = {"scopes": ["db"], "rule": "Migrations tolerate retries.", "sources": ["D1"], "marker": None,
-                   "impact": "behavior", "audit_example": "A retried backfill inserts duplicate account rows."}
-        convention = dict(failure, rule="Migration filenames use lowercase.", impact="convention",
-                          audit_example="A mixed-case filename differs from its neighbors.")
-        unsupported = dict(failure, rule="Migrations back up dropped tables.", sources=["R1"],
-                           audit_example="A migration drops a table without a backup and rollback loses the data.")
-        data = consolidation_input(["db"], [unsupported, convention, failure], sources,
-                                   input_size(FINALIZE, {"scopes": ["db"], "candidates": [failure],
-                                                         "sources": {"D1": sources["D1"]}}) + 1_000)
-        self.assertEqual(data["candidates"], [failure])
-        self.assertEqual(set(data["sources"]), {"D1"})
-
-    def test_promotion_requires_a_current_contract_or_independent_findings(self):
-        sources = {
-            "D1": {"kind": "guide", "text": "Shared scenarios have no\n instrumentation setup."},
-            "I1": {"kind": "instruction", "path": ".github/instructions/http.instructions.md",
-                   "applyTo": ["scenarios/http/**", "scenarios/database/contracts.json"],
-                   "text": "Shared scenarios have no instrumentation setup."},
-            "I2": {"kind": "instruction", "path": ".github/copilot-instructions.md", "applyTo": [],
-                   "text": "Shared scenarios have no instrumentation setup."},
-            "R1": {"kind": "review", "pr": 42, "thread_id": "T1", "path": "scenarios/http/java/Server.java"},
-            "R2": {"kind": "review", "pr": 42, "thread_id": "T1", "path": "scenarios/http/js/server.js"},
-            "R3": {"kind": "review", "pr": 65, "thread_id": "T2", "path": "scenarios/http/js/server.js"},
-            "C1": {"kind": "comparison", "path": "scenarios/database/java/Server.java"},
-        }
-        rule = {"scopes": ["scenarios"], "rule": "Shared scenarios are instrumented externally.",
-                "audit_example": "A Redis workload starts a telemetry provider and reports its own spans."}
-        guide = dict(rule, sources=["D1"], contract={"source": "D1", "quote":
-                     "Shared scenarios have no instrumentation setup."})
-        scoped = dict(guide, scopes=["scenarios/http/js"], sources=["I1"],
-                      contract={"source": "I1", "quote": guide["contract"]["quote"]})
-        mixed = dict(scoped, scopes=["glob:scenarios/database/contracts.json", "scenarios/http/js"])
-        global_rule = dict(scoped, scopes=[], sources=["I2"], contract=dict(scoped["contract"], source="I2"))
-        independent = dict(rule, sources=["R1", "R3"], contract=None, scopes=["scenarios/http"])
-        wider = dict(independent, scopes=["scenarios"])
-        compared = dict(wider, sources=["C1", "R1", "R3"])
-        with self.assertLogs(level="WARNING") as logs:
-            promoted = validate_rules([
-                guide,
-                dict(guide, contract={"source": "D1", "quote": "Invented contract."}),
-                scoped,
-                mixed,
-                global_rule,
-                dict(scoped, scopes=["scenarios"]),
-                dict(scoped, scopes=[]),
-                dict(scoped, scopes=["scenarios/database"]),
-                dict(scoped, sources=["I1", "R1"], contract=None),
-                dict(rule, sources=["D1", "R1", "R2"], contract=None),
-                independent,
-                wider,
-                compared,
-                dict(independent, audit_example=""),
-            ], ["scenarios", "scenarios/database", "scenarios/http", "scenarios/http/js",
-                "glob:scenarios/database/contracts.json"], sources, final=True)
-        self.assertEqual(promoted, [guide, scoped, mixed, global_rule, independent, compared])
-        self.assertEqual(len(logs.output), 8)
-
-    def test_full_promotion_requires_corroboration_beyond_the_fixed_call_site(self):
-        rule = {"scopes": ["tools"], "rule": "Runners report rejected values.", "sources": ["R1"],
-                "contract": None, "audit_example": "A second runner hides a rejection and reports success."}
-        sources = {
-            "R1": {"kind": "review", "pr": 42, "thread_id": "T1", "path": "tools/runner.py",
-                   "current": "report(rejected)"},
-            "C1": {"kind": "comparison", "path": "tools/runner.py", "text": "report(rejected)"},
-            "C2": {"kind": "comparison", "path": "tools/other.py", "text": "report(rejected)"},
-        }
-        corroborated = dict(rule, sources=["C2", "R1"])
-        with self.assertLogs(level="WARNING"):
-            self.assertEqual(validate_rules(
-                [rule, dict(rule, sources=["C1", "R1"]), corroborated], ["tools"], sources, final=True,
-            ), [corroborated])
-        self.assertEqual(validate_rules([rule], ["tools"], sources, final=True, incremental=True), [rule])
-
-    def test_pr_evidence_for_glob_scopes_matches_full_paths(self):
-        sources = {
-            "R1": {"kind": "review", "pr": 42, "thread_id": "T1", "path": "README.md"},
-            "R2": {"kind": "review", "pr": 65, "thread_id": "T2", "path": "docs/local/setup/README.md"},
-            "R3": {"kind": "review", "pr": 83, "thread_id": "T3", "path": "docs/hosting/README.md"},
-        }
-        rule = {"scopes": ["glob:**/README.md"], "rule": "Setup instructions include a cleanup command.",
-                "sources": list(sources), "contract": None,
-                "audit_example": "The agent setup guide leaves a runner active after the walkthrough."}
-        exact = dict(rule, scopes=["glob:README.md"])
-        one_directory = dict(rule, scopes=["glob:docs/*/README.md"])
-        with self.assertLogs(level="WARNING"):
-            promoted = validate_rules([rule, exact, one_directory], [
-                "glob:**/README.md", "glob:README.md", "glob:docs/*/README.md",
-            ], sources, final=True)
-        self.assertEqual(promoted, [rule, exact])
-
-    def test_checked_in_glob_can_support_a_matching_literal_file_but_not_a_wider_pattern(self):
-        quote = "Setup instructions include a cleanup command."
-        sources = {"I1": {"kind": "instruction", "path": ".github/instructions/readme.instructions.md",
-                          "applyTo": ["**/README.md"], "text": quote}}
-        rule = {"scopes": ["glob:docs/README.md"], "rule": quote, "sources": ["I1"],
-                "contract": {"source": "I1", "quote": quote},
-                "audit_example": "The agent setup guide leaves a runner active after the walkthrough."}
-        nonmatching = dict(rule, scopes=["glob:docs/CONTRIBUTING.md"])
-        wider = dict(rule, scopes=["glob:docs/*.md"])
-        with self.assertLogs(level="WARNING"):
-            promoted = validate_rules([rule, nonmatching, wider], [
-                "glob:docs/README.md", "glob:docs/CONTRIBUTING.md", "glob:docs/*.md",
-            ], sources, final=True)
-        self.assertEqual(promoted, [rule])
-
-    def test_discovery_sees_current_neighbors_and_sibling_components_before_choosing_scope(self):
-        path = "scenarios/http/js/fetch/native/conformance.yaml"
-        files = {
-            path: "runner: http\nrun: launch fetch",
-            "scenarios/http/js/xhr/native/conformance.yaml": "runner: http\nrun: launch xhr",
-            "scenarios/http/java/client/native/conformance.yaml": "runner: http\nrun: launch gradle",
-            "scenarios/database/java/client/native/conformance.yaml": "runner: database\nsetup: prepare backend",
-            "scenarios/database/java/unrelated/README.md": "Unrelated guide.",
-        }
-        snapshot = SimpleNamespace(
-            entries={p: ("100644", "a" * 40, len(text)) for p, text in files.items()}, revision="b" * 40,
-            read=lambda paths: {p: files[p] for p in paths},
-        )
-        reviews = [dict(path=path, review="Keep HTTP instrumentation out of the workload.",
-                        change="-runner: internal\n+runner: http", urls=[], pr=number, thread_id=f"T{number}")
-                   for number in (42, 65)]
-
-        def answer(prompt, data, *, stage):
-            if prompt == EDIT_DRAFT:
-                return []
-            sources = data["sources"]
-            peer = "C1"
-            candidate = {"scopes": ["scenarios/http/js"], "rule": "Declare the HTTP runner in the package.",
-                         "sources": ["R1", "R2", peer]}
-            discovery = dict(candidate, marker=None, impact="behavior",
-                             audit_example="An XHR package picks a database runner and checks the wrong policy.")
-            if prompt == DISCOVER:
-                review = sources["R1"]
-                peers = {sources[ref]["path"]: sources[ref]["text"] for ref in review["comparisons"]}
-                self.assertEqual(peers, {p: text for p, text in files.items()
-                                         if p != path and p.endswith("/conformance.yaml")})
-                self.assertEqual(review["comparisons"][0], peer)
-                self.assertEqual(review["current"], files[path])
-                self.assertIn("scenarios/http/js/fetch/native", data["scopes"])
-                return [discovery]
-            self.assertEqual(prompt, FINALIZE)
-            self.assertEqual(sources[peer]["path"], "scenarios/http/js/xhr/native/conformance.yaml")
-            self.assertEqual(data["candidates"], [
-                dict(discovery, sources=sorted(candidate["sources"]), marker_comparisons=[]),
-            ])
-            return [dict(candidate, audit_example="An XHR package picks a database runner and checks the wrong policy.",
-                         contract=None)]
-
-        model = Mock()
-        model.ask.side_effect = answer
-        rules, sources = draft_rules(model, snapshot, REPOS[0], reviews)
-        _, evidence = render_rules(rules, sources)
-        self.assertEqual([row["scopes"] for row in evidence], [["scenarios/http/js"]])
-        self.assertIn("scenarios/http/js/xhr/native/conformance.yaml",
-                      {source["path"] for source in evidence[0]["sources"]})
-
-    def test_literal_markers_find_current_code_across_directories(self):
-        with TemporaryDirectory() as work:
-            repo = Path(work)
-            git_at(repo, "init", "--quiet")
-            git_at(repo, "config", "user.name", "Draft fixture")
-            git_at(repo, "config", "user.email", "fixture@example.test")
-            files = {
-                "README.md": ("Background on the runner.\n\n" * 170
-                              + "Each external runner uses a separate collector.\n"),
-                "scenarios/go/obi/scenario.yaml": "collector: separate\n",
-                "scenarios/java/obi/setup.json": '{"collector": "separate"}\n',
-                "scenarios/go/mobi/scenario.yaml": "collector: shared\n",
-                "tools/python/settings.py": "# padding\n" * 100 + "COLLECTOR_MODE = 'separate'\n",
-                "tools/ruby/runner.rb": "collector_mode = 'shared'\n",
-            }
-            for path, text in files.items():
-                file = repo / path
-                file.parent.mkdir(parents=True, exist_ok=True)
-                file.write_text(text, encoding="utf-8")
-            git_at(repo, "add", ".")
-            git_at(repo, "commit", "--quiet", "-m", "Create scope fixture")
-            rule = {"scopes": ["scenarios"], "rule": "External runners use a separate collector.", "sources": ["D1"]}
-
-            def answer(prompt, data, *, stage):
-                if prompt == EDIT_DRAFT:
-                    return []
-                if prompt == DISCOVER:
-                    candidate = dict(rule, impact="behavior",
-                                     audit_example="An OBI scenario records another runner's spans in a shared collector.")
-                    return [
-                        dict(candidate, marker={"kind": "path", "value": "obi"}),
-                        dict(candidate, marker={"kind": "text", "value": "collector_mode"}),
-                    ]
-                self.assertEqual(prompt, FINALIZE)
-                peers = {row["marker"]["kind"]: {data["sources"][ref]["path"]: data["sources"][ref]["text"]
-                                                for ref in row["marker_comparisons"]}
-                         for row in data["candidates"]}
-                self.assertEqual(set(peers["path"]), {"scenarios/go/obi/scenario.yaml", "scenarios/java/obi/setup.json"})
-                self.assertEqual(set(peers["text"]), {"tools/python/settings.py", "tools/ruby/runner.rb"})
-                self.assertIn("COLLECTOR_MODE", peers["text"]["tools/python/settings.py"])
-                self.assertIn("scenarios/java/obi", data["scopes"])
-                return [dict(rule, scopes=["scenarios/go/obi", "scenarios/java/obi"],
-                             audit_example="An OBI scenario records another runner's spans in a shared collector.",
-                             contract={"source": "D1", "quote": files["README.md"].splitlines()[-1]})]
-
-            model = Mock()
-            model.ask.side_effect = answer
-            rules, _ = draft_rules(model, Snapshot(repo / ".git"), REPOS[0], [])
-            self.assertEqual(rules[0]["scopes"], ["scenarios/go/obi", "scenarios/java/obi"])
-
-    def test_post_draft_edits_reopen_guidance_and_keep_untouched_rules(self):
-        line = "The worker defers a retry by the delay in `Retry-After` when the server sends it."
-        addition_line = "A malformed delay falls back to the configured backoff instead of dropping the job."
-        guide = "Workers rate-limit their requests.\n\n" + "Background on scheduling.\n\n" * 170
-        snapshot = SimpleNamespace(read=lambda paths: {
-            path: guide + line + "\n\n" + addition_line for path in paths
-        })
-        base = {"scopes": ["workers"], "rule": "Workers respect retry delays.", "sources": ["D1"],
-                "audit_example": "An immediate retry exhausts the remaining request quota.",
-                "contract": {"source": "D1", "quote": "Workers rate-limit their requests."}}
-        untouched = dict(base, rule="Workers rate-limit their requests.")
-        refined = dict(base, rule=line, contract={"source": "D1", "quote": line})
-        added = dict(base, rule=addition_line, sources=["I1"], contract={"source": "I1", "quote": addition_line})
-        unsupported = dict(base, rule="Requests retry forever.", contract=None)
-        data = {"scopes": ["workers"], "sources": {
-            "D1": {"kind": "guide", "path": "workers/README.md", "text": guide[:100]},
-            "I1": {"kind": "instruction", "path": ".github/instructions/workers.instructions.md",
-                   "text": guide[:100], "applyTo": ["workers/**"]},
-        }}
-
-        def answer(prompt, payload, *, stage):
-            self.assertEqual(prompt, EDIT_DRAFT)
-            self.assertIn(line, payload["sources"]["D1"]["text"])
-            self.assertIn(addition_line, payload["sources"]["I1"]["text"])
-            self.assertEqual(payload["draft"], {"F1": base, "F2": untouched})
-            return [
-                {"target": "F1", "replacement": refined},
-                {"target": "F2", "replacement": dict(refined, rule="All requests defer retries.", scopes=[])},
-                {"target": None, "replacement": unsupported},
-                {"target": None, "replacement": added},
-            ]
-
-        with self.assertLogs(level="WARNING") as logs:
-            rules = refine_rules(Mock(ask=answer), snapshot, [base, untouched], data)
-        self.assertEqual(rules, [refined, untouched, added])
-        self.assertIn("changes rule scope", logs.output[0])
-        self.assertIn("independent human findings", logs.output[1])
-
-    def test_second_model_proposals_are_judged_before_merging(self):
-        quote = "Retry delays use Retry-After when provided."
-        fallback = "Workers use configured backoff when the delay cannot be parsed."
-        base = {"scopes": ["workers"], "rule": "Workers respect retry delays.", "sources": ["D1"],
-                "audit_example": "An early retry exhausts the remaining request quota.",
-                "contract": {"source": "D1", "quote": quote}}
-        extra = dict(base, rule=fallback, contract={"source": "D1", "quote": fallback})
-        proposed = dict(base, rule="Every worker retry uses Retry-After.")
-        corrected = dict(base, rule=quote)
-        data = {"scopes": ["workers"], "sources": {
-            "D1": {"kind": "guide", "path": "workers/README.md", "text": quote + "\n\n" + fallback},
-        }, "ci_context": {"files": {".github/workflows/test.yml": "on: pull_request\n"}}}
-        snapshot = SimpleNamespace(read=lambda paths: {})
-        editor = Mock()
-        editor.ask.return_value = [{"target": "F1", "replacement": proposed},
-                                   {"target": None, "replacement": extra}]
-
-        def judge(prompt, payload, *, stage):
-            self.assertEqual(stage, "judging")
-            self.assertEqual(prompt, JUDGE_EDITS)
-            self.assertIn(AUTHORING_GUIDE, prompt)
-            self.assertEqual(payload["ci_context"], data["ci_context"])
-            self.assertEqual(payload["proposals"]["P1"]["replacement"], proposed)
-            return [{"proposal": "P1", "replacement": corrected},
-                    {"proposal": "P2", "replacement": dict(extra, scopes=[])}]
-
-        with self.assertLogs(level="WARNING") as logs:
-            result = refine_rules(Mock(ask=judge), snapshot, [base], data, editor=editor)
-        self.assertEqual(result, [corrected])
-        self.assertEqual(editor.ask.call_args.args[0], EDIT_DRAFT)
-        self.assertIn(AUTHORING_GUIDE, editor.ask.call_args.args[0])
-        self.assertEqual(editor.ask.call_args.args[1]["ci_context"], data["ci_context"])
-        self.assertIn("widens a proposed addition", logs.output[0])
 
 
 class ReportTests(unittest.TestCase):
