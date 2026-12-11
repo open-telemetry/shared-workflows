@@ -39,7 +39,7 @@ Check [queue progress](./webhook-setup.md#5-workflow-dispatch-contract), live Gi
 
 After merging, wait for the [webhook bridge deployment](../.github/workflows/pull-request-dashboard-deploy-webhook.yml) to succeed before running the [monitor](../.github/workflows/pull-request-dashboard-monitor.yml) manually from `main`. Verify both lanes can read stats. The monitor defaults to dry run and shows proposed issues in the job summary. Use a fresh manual run instead of rerunning an old attempt.
 
-Before enabling issue writes, create the `dashboard-alert` label in `open-telemetry/shared-workflows`. Alerts go to the user in the repository variable `PR_DASHBOARD_ALERT_ASSIGNEE`, or `trask` when it is unset. Verify that this user can be assigned issues in the repository. Set the repository variable `PR_DASHBOARD_ALERT_MODE` to `issues` once you've reviewed the dry-run summaries. Unset it or set it to `dry-run` to stop issue writes.
+Before enabling issue writes, create the `dashboard-alert` label in `open-telemetry/shared-workflows`. Watch the repository's issues to receive notifications. Set the repository variable `PR_DASHBOARD_ALERT_MODE` to `issues` once you've reviewed the dry-run summaries. Unset it or set it to `dry-run` to stop issue writes.
 
 The first run in issue mode reports every dead letter the queue still retains, not just new ones. Triage and close those issues to set the baseline. Later runs report only dead letters that no alert issue lists.
 

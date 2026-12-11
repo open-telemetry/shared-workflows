@@ -226,7 +226,7 @@ def diagnostics(lane: str, stats: dict[str, Any], now: datetime) -> list[str]:
 
 def reconcile(
     github: GitHub, stats: dict[str, dict[str, Any]], outcomes: dict[str, str],
-    run_number: int, run_url: str, dry_run: bool, summary: TextIO, assignee: str,
+    run_number: int, run_url: str, dry_run: bool, summary: TextIO,
 ) -> None:
     now = datetime.now(timezone.utc)
     for lane, outcome in outcomes.items():
@@ -245,7 +245,7 @@ def reconcile(
         if (outcome == "failure" and lane not in open_reads) or
         (outcome == "success" and lane in open_reads)
     })
-    issue_setup_checked = False
+    label_checked = False
     repository_url = run_url.partition("/actions/runs/")[0]
     links = (
         f"[Monitor run]({run_url}) | "
@@ -253,7 +253,7 @@ def reconcile(
     )
 
     def write_alert(number: int | None, title: str, body: str) -> None:
-        nonlocal issue_setup_checked
+        nonlocal label_checked
         action = f"Update issue #{number}" if number else "Open issue"
         summary.write(f"- {action}: {title}\n")
         if dry_run:
@@ -262,17 +262,14 @@ def reconcile(
         if number is not None:
             github.request(f"/issues/{number}", "PATCH", {"body": body})
             return
-        if not issue_setup_checked:
+        if not label_checked:
             github.request(f"/labels/{LABEL}")
-            github.request(f"/assignees/{assignee}")
-            issue_setup_checked = True
+            label_checked = True
         issue = github.request("/issues", "POST", {
-            "title": title, "body": body, "labels": [LABEL], "assignees": [assignee],
+            "title": title, "body": body, "labels": [LABEL],
         })
         if LABEL not in {label["name"] for label in issue["labels"]}:
             raise RuntimeError(f"issue #{issue['number']} was created without the deduplication label")
-        if assignee.casefold() not in {user["login"].casefold() for user in issue["assignees"]}:
-            raise RuntimeError(f"issue #{issue['number']} was created without assignment to {assignee}")
 
     summary.write(f"### Alert reconciliation ({'dry run' if dry_run else 'issue mode'})\n\n")
     for lane, outcome in outcomes.items():
@@ -329,7 +326,7 @@ def main() -> None:
     run_url = f"{repository_url}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
     with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a", encoding="utf-8") as summary:
         reconcile(GitHub(), stats, outcomes, int(os.environ["GITHUB_RUN_NUMBER"]),
-                  run_url, args.mode == "dry-run", summary, os.environ["ALERT_ASSIGNEE"])
+                  run_url, args.mode == "dry-run", summary)
 
 
 if __name__ == "__main__":

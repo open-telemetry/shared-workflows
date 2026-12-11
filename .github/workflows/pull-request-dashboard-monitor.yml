@@ -45,7 +45,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           ALERT_MODE: ${{ vars.PR_DASHBOARD_ALERT_MODE || 'dry-run' }}
-          ALERT_ASSIGNEE: ${{ vars.PR_DASHBOARD_ALERT_ASSIGNEE || 'trask' }}
           LIVE_READ: ${{ steps.live.outcome }}
           MAINTENANCE_READ: ${{ steps.maintenance.outcome }}
         run: python3 monitor_queue.py reconcile "$RUNNER_TEMP" "$ALERT_MODE"

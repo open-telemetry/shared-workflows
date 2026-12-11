@@ -94,20 +94,23 @@ class MonitorQueueTest(unittest.TestCase):
         github.alert_issues.return_value = iter([])
         reads = {"live": "success", "maintenance": "failure"}
         summaries = io.StringIO()
-        reconcile(github, {"live": stats(record())}, reads, 9, RUN, True, summaries, "alerts")
+        reconcile(github, {"live": stats(record())}, reads, 9, RUN, True, summaries)
         github.request.assert_not_called()
         self.assertIn("Open issue: Dashboard live queue dead letters", summaries.getvalue())
         self.assertIn("Open issue: Dashboard monitor can't read maintenance queue stats", summaries.getvalue())
 
         github.alert_issues.return_value = iter([])
         github.request.return_value = {
-            "number": 1, "labels": [{"name": "dashboard-alert"}], "assignees": [{"login": "alerts"}],
+            "number": 1, "labels": [{"name": "dashboard-alert"}],
         }
-        reconcile(github, {"live": stats(record())}, reads, 9, RUN, False, io.StringIO(), "alerts")
+        reconcile(github, {"live": stats(record())}, reads, 9, RUN, False, io.StringIO())
+        self.assertEqual(
+            [request.args[0] for request in github.request.call_args_list],
+            ["/labels/dashboard-alert", "/issues", "/issues"],
+        )
         posts = [call.args[2] for call in github.request.call_args_list if call.args[:2] == ("/issues", "POST")]
-        self.assertEqual(len(posts), 2)
-        self.assertEqual({tuple(post["assignees"]) for post in posts}, {("alerts",)})
-        github.request.assert_any_call("/assignees/alerts")
+        for post in posts:
+            self.assertNotIn("assignees", post)
         self.assertIn("This does not establish that the dashboard is down", posts[1]["body"])
 
     @patch("monitor_queue.previous_reads", return_value={"live": ["success"]})
@@ -117,5 +120,5 @@ class MonitorQueueTest(unittest.TestCase):
             "number": 3, "state": "open", "body": "<!-- dashboard-alert:v1 live read -->",
             "user": {"login": "github-actions[bot]"},
         }])
-        reconcile(github, {"live": stats()}, {"live": "success"}, 9, RUN, False, io.StringIO(), "alerts")
+        reconcile(github, {"live": stats()}, {"live": "success"}, 9, RUN, False, io.StringIO())
         github.request.assert_called_once_with("/issues/3", "PATCH", {"state": "closed"})
