@@ -124,14 +124,13 @@ def deliver_episode(
         entry["warned_at"] = format_ts(warned_at)
         if now - warned_at < timedelta(days=policy["close_after_days"]):
             return
-    # A stored route is usable only while its live inputs still match.
-    if not matching_live_state(repo, number, pr, mode, result):
-        replacement = new_episode(mode, activity, now, entry["fingerprint"])
-        entry.clear()
-        entry.update(replacement)
-        entry["observed_at"] = format_ts(now)
-        return
-    if warned_at is None:
+    if warned_at is not None:
+        if close_pull_request(
+            repo, number, pr, result, entry, render_message(policy, mode, closing=True),
+            comments=comments, since=warned_at,
+        ):
+            return
+    elif matching_live_state(repo, number, pr, mode, result):
         # A deleted warning cannot authorize a close.
         entry.pop("warned_at", None)
         warning = post_comment(
@@ -150,10 +149,10 @@ def deliver_episode(
         )
         entry["warned_at"] = warning["created_at"]
         return
-    close_pull_request(
-        repo, number, pr, result, entry, render_message(policy, mode, closing=True),
-        comments=comments, since=warned_at,
-    )
+    replacement = new_episode(mode, activity, now, entry["fingerprint"])
+    entry.clear()
+    entry.update(replacement)
+    entry["observed_at"] = format_ts(now)
 
 
 def deliver_stale_pull_requests(
@@ -172,12 +171,12 @@ def deliver_stale_pull_requests(
     failed = set(backfill.get("failed_pr_numbers") or [])
     nudges = load_author_nudges()
     stored = load_state_file(
-        stale_policy_state_path(), STALE_POLICY_STATE_VERSION, compatible_versions=(2, 3, 4, 5, 6),
+        stale_policy_state_path(), STALE_POLICY_STATE_VERSION, compatible_versions=(2, 3, 4, 5, 6, 7),
     ) or {}
     entries = stored.get("prs") or {}
     if retry_snapshot_path is not None:
         retry = load_state_file(
-            retry_snapshot_path, STALE_POLICY_STATE_VERSION, compatible_versions=(2, 3, 4, 5, 6),
+            retry_snapshot_path, STALE_POLICY_STATE_VERSION, compatible_versions=(2, 3, 4, 5, 6, 7),
         ) or {}
         for key, entry in (retry.get("prs") or {}).items():
             if entry.get("observed_at", "") >= entries.get(key, {}).get("observed_at", ""):

@@ -69,7 +69,7 @@ NOTIFICATION_STATE_VERSION = 3
 # author-nudge-state.json: waiting episodes and delivered author reminders.
 AUTHOR_NUDGE_STATE_VERSION = 9
 # stale-policy-state.json: author/reviewer/draft warnings and close receipts.
-STALE_POLICY_STATE_VERSION = 7
+STALE_POLICY_STATE_VERSION = 8
 # Delivery version for Copilot request intents in the accepted routing snapshot.
 COPILOT_REVIEW_REQUEST_STATE_VERSION = 16
 # copilot-review-dispatch-state.json: dispatch journal, with a shared delivery

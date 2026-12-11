@@ -113,4 +113,6 @@ Repositories can add `author_stale.warn_after_days` to send a separate closure w
 
 Repositories can separately enable `reviewer_stale` for PRs waiting on reviewers and `draft_stale` for drafts. Both are disabled by default. Enabling either policy requires explicit `warn_after_days` and `close_after_days` intervals; an empty object leaves it disabled. A fresh PR update invalidates the warning and restarts inactivity; the warning itself does not count as fresh activity. Each state needs its own delivered warning. Draft warnings do not require a dashboard status comment.
 
+The dashboard checks eligibility before posting the close explanation, then closes without another check. Changes made between that check and closure may not prevent the close. If posting the explanation or closing fails, the dashboard stops that attempt. On a later attempt it checks what GitHub recorded and whether the PR still qualifies before trying again.
+
 Maintainer-routed PRs never receive stale warnings or automatic closure. The dashboard does not infer reviewer eligibility from an unknown or failed evaluation, and it rechecks the live PR before delivery. See [configuration and cutover](./README.md#stale-policies) for opt-in settings and message overrides.

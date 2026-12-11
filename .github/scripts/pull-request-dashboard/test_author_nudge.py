@@ -1751,7 +1751,6 @@ class StaleCloseTest(unittest.TestCase):
         close_response_fails: bool = False,
         confirmation_fails: bool = False,
         close_state: str = "closed",
-        final_changes: dict | None = None,
         now: datetime = NOW,
     ):
         env = {"CLOSE_STALE_AFTER_DAYS": "14"} if env is None else env
@@ -1762,10 +1761,8 @@ class StaleCloseTest(unittest.TestCase):
         }
         comments = list(comments or [])
         events = list(events or [])
-        posted = False
 
         def post_comment(cmd, **_):
-            nonlocal posted
             if comment_fails:
                 raise RuntimeError("comment failed")
             comment = {
@@ -1776,7 +1773,6 @@ class StaleCloseTest(unittest.TestCase):
             }
             comments.append(comment)
             pr["updated_at"] = comment["created_at"]
-            posted = True
             return comment
 
         def update(cmd, **_):
@@ -1798,7 +1794,7 @@ class StaleCloseTest(unittest.TestCase):
 
         def api(path, **_):
             if "/pulls/" in path:
-                return {**pr, **(final_changes or {})} if posted else deepcopy(pr)
+                return deepcopy(pr)
             return events if "/events" in path else comments
 
         run_gh_json = Mock(side_effect=post_comment)
@@ -1842,8 +1838,8 @@ class StaleCloseTest(unittest.TestCase):
             patch.object(
                 stale_close,
                 "run_gh_json",
-                side_effect=lambda cmd: (
-                    run_gh_json(cmd) if "POST" in cmd else run_gh(cmd)
+                side_effect=lambda cmd, **kwargs: (
+                    run_gh_json(cmd, **kwargs) if "POST" in cmd else run_gh(cmd, **kwargs)
                 ),
             ):
             errors = author_nudge.deliver_prepared_author_nudges(
@@ -2190,24 +2186,6 @@ class StaleCloseTest(unittest.TestCase):
                 else:
                     self.assertEqual([], self.errors)
                 self.assertEqual([], run_gh.all_calls)
-
-    def test_live_changes_after_explanation_prevent_legacy_closure(self) -> None:
-        for changes in (
-            {"updated_at": "2026-07-17T00:00:01Z"},
-            {"updated_at": None},
-            {"draft": True},
-            {"state": "closed"},
-            {"head": {"sha": "new-head"}},
-            {"labels": [{"name": "never-stale"}]},
-            {"user": {"login": "automation", "type": "Bot"}},
-        ):
-            with self.subTest(changes=changes):
-                run_gh, saved = self.deliver(final_changes=changes)
-
-                self.assertEqual([], self.errors)
-                self.assertEqual(1, len(self.live_comments))
-                self.assertFalse(any("state=closed" in c.args[0] for c in run_gh.all_calls))
-                self.assertEqual(self.NUDGED["1"], saved.call_args.args[0]["1"])
 
     def test_missing_reminder_prevents_close(self) -> None:
         run_gh, _saved = self.deliver(existing_nudge=None)

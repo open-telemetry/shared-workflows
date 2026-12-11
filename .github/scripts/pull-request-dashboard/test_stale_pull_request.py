@@ -60,10 +60,11 @@ class StalePullRequestTest(unittest.TestCase):
         self.fail_confirmation = False
         self.snapshot_override = None
         self.final_activity = None
-        self.final_changes = {}
         self.enterContext(patch.object(stale, "gh_api", side_effect=self.api))
         self.enterContext(patch.object(stale_close, "gh_api", side_effect=self.api))
-        self.enterContext(patch.object(stale_close, "run_gh_json", side_effect=self.write))
+        self.run_gh_json = self.enterContext(
+            patch.object(stale_close, "run_gh_json", side_effect=self.write),
+        )
         self.fetch_snapshot = self.enterContext(
             patch.object(stale_close, "fetch_routing_snapshot", side_effect=self.snapshot),
         )
@@ -95,8 +96,6 @@ class StalePullRequestTest(unittest.TestCase):
             pr = deepcopy(self.pr)
             if self.final_activity and any("state=closed" not in cmd and "close-pending:" in cmd[-1] for cmd in self.commands):
                 pr["updated_at"] = self.final_activity
-            if any("close-pending:" in cmd[-1] for cmd in self.commands):
-                pr.update(self.final_changes)
             return pr
         if "/comments" in path:
             return deepcopy(self.comments)
@@ -104,7 +103,7 @@ class StalePullRequestTest(unittest.TestCase):
             return deepcopy(self.events)
         raise AssertionError(f"unexpected API read: {path}")
 
-    def write(self, command):
+    def write(self, command, **_):
         self.commands.append(command)
         if command[3] == "POST":
             comment = {
@@ -515,7 +514,7 @@ class StalePullRequestTest(unittest.TestCase):
             saved = path.read_bytes()
             self.advance(days=7)
 
-            def interrupted_write(command):
+            def interrupted_write(command, **_):
                 response = self.write(command)
                 if "state=closed" in command:
                     raise SystemExit("worker stopped")
@@ -749,31 +748,37 @@ class StalePullRequestTest(unittest.TestCase):
                 self.assertIn("invalid live updated_at", self.deliver()[0])
                 self.assertEqual([], self.commands)
 
-    def test_activity_after_close_explanation_prevents_closure(self) -> None:
-        self.deliver()
+    def test_close_checks_eligibility_once_and_sends_each_write_without_retry(self) -> None:
+        with patch.dict(os.environ, {"AUTHOR_STALE_JSON": json.dumps(POLICY)}):
+            for mode in ("draft", "reviewer", "author"):
+                self.reset_episode()
+                self.pr["draft"] = mode == "draft"
+                if mode == "author":
+                    self.route = "author"
+                with self.subTest(mode=mode):
+                    self.assertEqual([], self.deliver())
+                    self.advance(days=7)
+                    self.fetch_snapshot.reset_mock()
+                    self.run_gh_json.reset_mock()
+                    self.final_activity = format_ts(self.now + timedelta(seconds=1))
+                    self.assertEqual([], self.deliver())
+                    self.assertEqual("closed", self.pr["state"])
+                    self.fetch_snapshot.assert_called_once_with("open-telemetry/example", 1)
+                    explanation, close, _confirmation = self.run_gh_json.call_args_list
+                    self.assertEqual("POST", explanation.args[0][3])
+                    self.assertIn("state=closed", close.args[0])
+                    self.assertIs(False, explanation.kwargs["retry"])
+                    self.assertIs(False, close.kwargs["retry"])
+
+    def test_changed_live_route_before_close_restarts_warning_without_posting_explanation(self) -> None:
+        self.assertEqual([], self.deliver())
+        episode = self.entry()["episode_id"]
         self.advance(days=7)
-        self.final_activity = format_ts(self.now + timedelta(seconds=1))
+        self.snapshot_override = replace(self.snapshot(), routing_input_fingerprint="changed")
         self.assertEqual([], self.deliver())
         self.assertEqual("open", self.pr["state"])
-        self.assertFalse(any("state=closed" in cmd for cmd in self.commands))
-
-    def test_live_changes_after_explanation_prevent_closure(self) -> None:
-        for changes in (
-            {"draft": True},
-            {"state": "closed"},
-            {"head": {"sha": "new-head"}},
-            {"labels": [{"name": "never-stale"}]},
-            {"labels": [{"name": "never stale"}]},
-            {"updated_at": None},
-            {"user": {"login": "automation", "type": "Bot"}},
-        ):
-            with self.subTest(changes=changes):
-                self.reset_episode()
-                self.final_changes = changes
-                self.deliver()
-                self.advance(days=7)
-                self.assertEqual([], self.deliver())
-                self.assertFalse(any("state=closed" in cmd for cmd in self.commands))
+        self.assertEqual(1, len(self.comments))
+        self.assertNotEqual(episode, self.entry()["episode_id"])
 
     def test_warning_without_valid_delivery_timestamp_cannot_close(self) -> None:
         self.deliver()
@@ -808,6 +813,20 @@ class StalePullRequestTest(unittest.TestCase):
         self.assertEqual("open", self.pr["state"])
         self.fail_close = False
         self.advance(days=1)
+        self.assertEqual([], self.deliver())
+        self.assertEqual("closed", self.pr["state"])
+        self.assertEqual(2, len(self.comments))
+
+    def test_lost_close_explanation_response_stops_attempt_and_is_recovered(self) -> None:
+        self.assertEqual([], self.deliver())
+        self.advance(days=7)
+        self.fail_post_response = True
+        self.assertIn("lost comment response", self.deliver()[0])
+        self.assertEqual("open", self.pr["state"])
+        self.assertEqual(2, len(self.comments))
+        self.assertFalse(any("state=closed" in cmd for cmd in self.commands))
+
+        self.advance(seconds=1)
         self.assertEqual([], self.deliver())
         self.assertEqual("closed", self.pr["state"])
         self.assertEqual(2, len(self.comments))
@@ -866,7 +885,7 @@ class StalePullRequestTest(unittest.TestCase):
 
     def test_previous_state_version_keeps_delivered_warning_receipt(self) -> None:
         for version, use_retry in (
-            (version, use_retry) for version in (2, 3, 4, 5, 6) for use_retry in (False, True)
+            (version, use_retry) for version in (2, 3, 4, 5, 6, 7) for use_retry in (False, True)
         ):
             with self.subTest(version=version, use_retry=use_retry):
                 self.reset_episode()

@@ -53,11 +53,11 @@ def matching_live_state(
     )
 
 
-def post_comment(repo: str, number: int, body: str) -> dict[str, Any]:
+def post_comment(repo: str, number: int, body: str, *, retry: bool = True) -> dict[str, Any]:
     comment = run_gh_json([
         "gh", "api", "--method", "POST",
         f"repos/{repo}/issues/{number}/comments", "-f", f"body={body}",
-    ])
+    ], retry=retry)
     if not comment.get("id") or live_timestamp(comment.get("created_at")) is None:
         raise RuntimeError(f"PR #{number}: comment delivery could not be confirmed")
     return comment
@@ -154,22 +154,16 @@ def close_pull_request(
         marker = stale_close_pending_marker(episode_id)
         pending = post_comment(
             repo, number, body if marker in body else marker + "\n" + body,
+            retry=False,
         )
     pending_at = live_timestamp(pending.get("created_at"))
     if pending_at is None:
         raise RuntimeError(f"PR #{number}: close explanation timestamp is unavailable")
     entry["pending_at"] = format_ts(pending_at)
-    # The explanation must be the only update before the closing request.
-    live = gh_api(f"/repos/{repo}/pulls/{number}") or {}
-    if (
-        live_timestamp(live.get("updated_at")) != pending_at
-        or not matching_live_state(repo, number, live, mode, result)
-    ):
-        return False
     closed = run_gh_json([
         "gh", "api", "--method", "PATCH", f"repos/{repo}/pulls/{number}",
         "-f", "state=closed",
-    ])
+    ], retry=False)
     if closed.get("state") != "closed":
         raise RuntimeError(f"PR #{number}: stale closure could not be confirmed")
     entry["closed"] = True
