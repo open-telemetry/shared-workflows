@@ -60,7 +60,9 @@ class StalePullRequestTest(unittest.TestCase):
         self.enterContext(patch.object(stale, "gh_api", side_effect=self.api))
         self.enterContext(patch.object(stale, "run_gh_json", side_effect=self.write))
         self.enterContext(patch.object(stale, "closed_since", side_effect=lambda *_: bool(self.events)))
-        self.enterContext(patch.object(stale, "fetch_routing_snapshot", side_effect=self.snapshot))
+        self.fetch_snapshot = self.enterContext(
+            patch.object(stale, "fetch_routing_snapshot", side_effect=self.snapshot),
+        )
         self.enterContext(patch.object(stale, "load_dashboard_state_cache", side_effect=self.dashboard))
         self.enterContext(patch.object(stale, "load_author_nudges", side_effect=lambda: self.nudges))
         self.enterContext(patch.object(stale, "existing_nudge_comment", side_effect=lambda *_: self.reminder))
@@ -152,6 +154,40 @@ class StalePullRequestTest(unittest.TestCase):
         self.assertEqual("open", self.pr["state"])
         self.assertIn("21 days and will close in 7 days", self.comments[0]["body"])
 
+    def test_routing_reads_wait_until_warning_or_close_is_due(self) -> None:
+        with patch.dict(os.environ, {"AUTHOR_STALE_JSON": json.dumps(POLICY)}):
+            for draft, route in ((False, "author"), (False, "approver"), (True, None)):
+                with self.subTest(draft=draft, route=route):
+                    self.reset_episode()
+                    self.snapshot_override = None
+                    self.fetch_snapshot.reset_mock()
+                    self.pr["draft"], self.route = draft, route
+                    self.pr["updated_at"] = format_ts(
+                        self.now - timedelta(days=21) + timedelta(seconds=1),
+                    )
+
+                    self.assertEqual([], self.deliver())
+                    self.fetch_snapshot.assert_not_called()
+                    self.assertEqual([], self.commands)
+
+                    self.advance(seconds=1)
+                    self.assertEqual([], self.deliver())
+                    self.fetch_snapshot.assert_called()
+                    self.assertEqual(1, len(self.comments))
+                    self.fetch_snapshot.reset_mock()
+
+                    self.advance(days=7, seconds=-1)
+                    self.assertEqual([], self.deliver())
+                    self.fetch_snapshot.assert_not_called()
+                    self.assertEqual("open", self.pr["state"])
+
+                    self.snapshot_override = replace(self.snapshot(), head_sha="new-head")
+                    self.advance(seconds=1)
+                    self.assertEqual([], self.deliver())
+                    self.fetch_snapshot.assert_called()
+                    self.assertEqual("open", self.pr["state"])
+                    self.assertNotIn("warned_at", self.entry())
+
     def test_own_warning_does_not_restart_inactivity_and_close_waits_seven_days(self) -> None:
         self.assertEqual([], self.deliver())
         episode = self.entry()["episode_id"]
@@ -170,7 +206,9 @@ class StalePullRequestTest(unittest.TestCase):
         original_episode = self.entry()["episode_id"]
         self.advance(days=6)
         self.pr["updated_at"] = format_ts(self.now)
+        self.fetch_snapshot.reset_mock()
         self.deliver()
+        self.fetch_snapshot.assert_not_called()
         self.assertNotEqual(original_episode, self.entry()["episode_id"])
         self.advance(days=21, seconds=-1)
         self.deliver()
@@ -363,10 +401,13 @@ class StalePullRequestTest(unittest.TestCase):
                 original = self.entry()["episode_id"]
                 self.advance(days=3)
                 self.route = route
+                self.fetch_snapshot.reset_mock()
                 self.deliver()
+                self.fetch_snapshot.assert_not_called()
                 self.advance(days=1)
                 self.route = "approver"
                 self.deliver()
+                self.fetch_snapshot.assert_not_called()
                 self.assertNotEqual(original, self.entry()["episode_id"])
                 self.advance(days=7)
                 self.deliver()
@@ -491,8 +532,11 @@ class StalePullRequestTest(unittest.TestCase):
             {"checks": None},
         ):
             with self.subTest(override=override):
+                self.reset_episode()
+                self.fetch_snapshot.reset_mock()
                 self.snapshot_override = replace(self.snapshot(), **override)
                 self.assertEqual([], self.deliver())
+                self.fetch_snapshot.assert_called()
                 self.assertEqual([], self.commands)
                 self.snapshot_override = None
 
@@ -606,6 +650,24 @@ class StalePullRequestTest(unittest.TestCase):
         self.assertEqual([], self.deliver(retry=retry))
         self.assertEqual("closed", self.pr["state"])
         self.assertEqual(2, len(self.comments))
+
+    def test_previous_state_version_keeps_delivered_warning_receipt(self) -> None:
+        for use_retry in (False, True):
+            with self.subTest(use_retry=use_retry):
+                self.reset_episode()
+                self.deliver()
+                path = stale.stale_policy_state_path()
+                stored = json.loads(path.read_text(encoding="utf-8"))
+                stored["version"] = 2
+                retry = self.root / "previous.json" if use_retry else None
+                (retry or path).write_text(json.dumps(stored), encoding="utf-8")
+                if use_retry:
+                    path.unlink()
+                self.advance(days=7)
+
+                self.assertEqual([], self.deliver(retry=retry))
+                self.assertEqual("closed", self.pr["state"])
+                self.assertEqual(2, len(self.comments))
 
 
 if __name__ == "__main__":

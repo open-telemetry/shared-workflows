@@ -127,6 +127,7 @@ def deliver_episode(
     repo: str, number: int, pr: dict[str, Any],
     result: StoredDashboardResult | None, entry: dict[str, Any],
     policy: dict[str, Any], now: datetime,
+    *, activity: datetime,
 ) -> None:
     mode = entry["mode"]
     episode_id = entry["episode_id"]
@@ -139,12 +140,24 @@ def deliver_episode(
         if is_dashboard_app_comment(comment)
         and warning_marker(episode_id) in (comment.get("body") or "")
     ), None)
-    if warning is None:
-        if entry.get("warned_at"):
-            # A deleted warning cannot authorize a close.
-            entry.pop("warned_at", None)
-        if not matching_live_state(repo, number, pr, mode, result):
+    warned_at = None
+    if warning is not None:
+        warned_at = live_timestamp(warning.get("created_at"))
+        if warned_at is None:
+            raise RuntimeError(f"PR #{number}: warning timestamp is unavailable")
+        entry["warned_at"] = format_ts(warned_at)
+        if now - warned_at < timedelta(days=policy["close_after_days"]):
             return
+    # A stored route is usable only while its live inputs still match.
+    if not matching_live_state(repo, number, pr, mode, result):
+        replacement = new_episode(mode, activity, now, entry["fingerprint"])
+        entry.clear()
+        entry.update(replacement)
+        entry["observed_at"] = format_ts(now)
+        return
+    if warned_at is None:
+        # A deleted warning cannot authorize a close.
+        entry.pop("warned_at", None)
         warning = post_comment(
             repo, number,
             warning_marker(episode_id) + "\n"
@@ -156,12 +169,6 @@ def deliver_episode(
             + render_message(policy, mode),
         )
         entry["warned_at"] = warning["created_at"]
-        return
-    warned_at = live_timestamp(warning.get("created_at"))
-    if warned_at is None:
-        raise RuntimeError(f"PR #{number}: warning timestamp is unavailable")
-    entry["warned_at"] = format_ts(warned_at)
-    if now - warned_at < timedelta(days=policy["close_after_days"]):
         return
     if stale_close_recorded(comments, episode_id):
         entry["closed"] = True
@@ -226,10 +233,14 @@ def deliver_stale_pull_requests(
     ) or {}
     failed = set(backfill.get("failed_pr_numbers") or [])
     nudges = load_author_nudges() if "author" in policies else {}
-    stored = load_state_file(stale_policy_state_path(), STALE_POLICY_STATE_VERSION) or {}
+    stored = load_state_file(
+        stale_policy_state_path(), STALE_POLICY_STATE_VERSION, compatible_versions=(2,),
+    ) or {}
     entries = stored.get("prs") or {}
     if retry_snapshot_path is not None:
-        retry = load_state_file(retry_snapshot_path, STALE_POLICY_STATE_VERSION) or {}
+        retry = load_state_file(
+            retry_snapshot_path, STALE_POLICY_STATE_VERSION, compatible_versions=(2,),
+        ) or {}
         for key, entry in (retry.get("prs") or {}).items():
             if entry.get("observed_at", "") >= entries.get(key, {}).get("observed_at", ""):
                 entries[key] = entry
@@ -354,12 +365,7 @@ def deliver_stale_pull_requests(
                 or has_never_stale_label(pr)
             ):
                 continue
-            # A stored route is usable only while its live inputs still match.
-            if not matching_live_state(repo, number, pr, mode, result):
-                entry = new_episode(mode, activity, now, fingerprint)
-                entry["observed_at"] = format_ts(now)
-                continue
-            deliver_episode(repo, number, pr, result, entry, policy, now)
+            deliver_episode(repo, number, pr, result, entry, policy, now, activity=activity)
         except Exception as error:
             errors.append(f"PR #{number}: {error}")
         finally:
