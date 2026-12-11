@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import re
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, replace
 from datetime import datetime
 from fnmatch import fnmatchcase
@@ -16,6 +16,7 @@ from dashboard_contracts import (
     StoredDashboardResult,
 )
 from route_presentation import ROUTE_ORDER, route_label
+from native_stacks import NativeStack
 from utils import (
     COPILOT_REVIEWER_LOGINS,
     actor_login,
@@ -94,13 +95,14 @@ def _pr_cell_text(
     pr: dict[str, Any],
     labels_to_display: list[str] | None,
     repo: str | None,
+    stack_badge: str = "",
 ) -> str:
     number = pr["number"]
     title = markdown_escape(pr.get("title", ""))
     pr_cell = f"#{number} {title}"
     patterns = labels_to_display or []
 
-    badges: list[str] = []
+    badges: list[str] = [stack_badge] if stack_badge else []
     seen: set[str] = set()
     for label in pr.get("labels") or []:
         if not isinstance(label, dict):
@@ -166,13 +168,18 @@ def _draft_pr_section(
     skip_drafts: bool = False,
     *,
     repo: str | None = None,
+    display_facts: Mapping[int, DashboardFacts] | None = None,
+    stack_badges: Mapping[int, str] | None = None,
 ) -> _PrSection | None:
     drafts = [p for p in prs if p.get("isDraft")]
     if not drafts:
         return None
     section = _PrSection(
         "## Draft pull requests",
-        ("| PR | Author | Draft age |", "|---|---|:---:|"),
+        (
+            "| PR | Author | Reviewers | CI | Conflicts | Draft age |",
+            "|---|---|---|:---:|:---:|:---:|",
+        ),
         [],
     )
     if skip_drafts:
@@ -180,6 +187,7 @@ def _draft_pr_section(
         return section
     drafts.sort(key=lambda p: p.get("draftSince") or p.get("createdAt") or "")
     for pr in drafts:
+        facts = (display_facts or {}).get(pr["number"])
         author = author_cell_text(
             pr,
             pr.get("effectiveAuthor") or actor_login(pr.get("author") or {}),
@@ -191,7 +199,8 @@ def _draft_pr_section(
         # GitHub autolinks same-repo PR numbers; avoid full URLs so large
         # dashboards can show more PRs before hitting the issue body limit.
         section.rows.append(
-            f"| {_pr_cell_text(pr, labels_to_display, repo)} | {author} | {draft_age} |"
+            f"| {_pr_cell_text(pr, labels_to_display, repo, (stack_badges or {}).get(pr['number'], ''))} "
+            f"| {author} | {_display_cells(facts)} | {draft_age} |"
         )
     return section
 
@@ -202,8 +211,12 @@ def render_draft_pr_section(
     approver_logins: frozenset[str] = frozenset(),
     *,
     repo: str | None = None,
+    display_facts: Mapping[int, DashboardFacts] | None = None,
 ) -> list[str]:
-    section = _draft_pr_section(prs, labels_to_display, approver_logins, repo=repo)
+    section = _draft_pr_section(
+        prs, labels_to_display, approver_logins,
+        repo=repo, display_facts=display_facts,
+    )
     return section.lines() if section is not None else []
 
 
@@ -343,6 +356,58 @@ def reviewers_cell_text(facts: DashboardFacts) -> str:
     return "<br>".join(parts)
 
 
+def _display_cells(facts: DashboardFacts | None) -> str:
+    if facts is None:
+        return "? | ? | ?"
+    return f"{reviewers_cell_text(facts)} | {ci_cell(facts)} | {conflicts_cell(facts)}"
+
+
+def _stack_badges(stack: NativeStack) -> dict[int, str]:
+    return {
+        member.number: (
+            f"[Stack {position}/{len(stack.members)}]"
+            f"(#user-content-native-stack-{stack.number})"
+        )
+        for position, member in enumerate(stack.members, start=1)
+    }
+
+
+def _stack_reference(
+    stack: NativeStack,
+    results: Mapping[int, StoredDashboardResult],
+    display_facts: Mapping[int, DashboardFacts],
+    repo: str | None,
+) -> list[str]:
+    lines = [
+        f'<h3 id="native-stack-{stack.number}">Native stack {stack.number}</h3>',
+        "",
+        "| Layer | PR | Status | Reviewers | CI | Conflicts |",
+        "|:---:|---|---|---|:---:|:---:|",
+    ]
+    for position, member in reversed(list(enumerate(stack.members, start=1))):
+        result = results.get(member.number)
+        facts = display_facts.get(member.number)
+        if member.merged:
+            status = "Merged"
+        elif member.state == "closed":
+            status = "Closed"
+        elif member.is_draft:
+            status = "Draft"
+        else:
+            status = route_label(result.route.value) if result else "?"
+            facts = result.facts if result else facts
+        pr_link = (
+            f"[#{member.number}](https://github.com/{repo}/pull/{member.number})"
+            if repo else f"#{member.number}"
+        )
+        title = markdown_escape(member.title) if member.title else "?"
+        lines.append(
+            f"| {position}/{len(stack.members)} | {pr_link} {title} | {status} | "
+            f"{_display_cells(facts)} |"
+        )
+    return [*lines, ""]
+
+
 def render_pr_tables(
     prs: list[dict[str, Any]],
     results: Iterable[StoredDashboardResult],
@@ -352,12 +417,21 @@ def render_pr_tables(
     approver_logins: frozenset[str] = frozenset(),
     *,
     repo: str | None = None,
+    stacks: tuple[NativeStack, ...] = (),
+    display_facts: Mapping[int, DashboardFacts] | None = None,
 ) -> str:
     if max_chars is not None and max_chars <= 0:
         raise ValueError("max_chars must be positive")
     results_by_number = {
         result.pr_number: result
         for result in results
+    }
+    display_facts = display_facts or {}
+    references = list(stacks)
+    stack_badges = {
+        number: badge
+        for stack in references
+        for number, badge in _stack_badges(stack).items()
     }
     source_url = "https://github.com/open-telemetry/shared-workflows/blob/main/.github/scripts/pull-request-dashboard/dashboard.py"
     author_note = (
@@ -421,7 +495,9 @@ def render_pr_tables(
             activity_cell = age_cell(facts)
             # GitHub autolinks same-repo PR numbers; avoid full URLs so large
             # dashboards can show more PRs before hitting the issue body limit.
-            pr_cell = _pr_cell_text(pr, labels_to_display, repo)
+            pr_cell = _pr_cell_text(
+                pr, labels_to_display, repo, stack_badges.get(number, ""),
+            )
             section.rows.append(
                 f"| {pr_cell} | {author} | {reviewers_cell} | {ci_cell(facts)} | "
                 f"{conflicts_cell(facts)} | {activity_cell} |"
@@ -430,6 +506,7 @@ def render_pr_tables(
 
     draft_section = _draft_pr_section(
         prs, labels_to_display, approver_logins, skip_drafts, repo=repo,
+        display_facts=display_facts, stack_badges=stack_badges,
     )
     if draft_section is not None:
         sections.append(draft_section)
@@ -470,9 +547,24 @@ def render_pr_tables(
         lines = intro_lines()
         for section in sections:
             lines.extend(section.lines())
+        if references:
+            lines.extend(["<details>", "<summary>PR stack reference</summary>", ""])
+            for stack in references:
+                lines.extend(_stack_reference(
+                    stack, results_by_number, display_facts, repo,
+                ))
+            lines.extend(["</details>", ""])
         return "\n".join(lines) + "\n"
 
     body = markdown()
+    while references and max_chars is not None and len(body) > max_chars:
+        removed = references.pop()
+        for badge in _stack_badges(removed).values():
+            for section in sections:
+                section.rows = [
+                    row.replace(f" · {badge}", "") for row in section.rows
+                ]
+        body = markdown()
     if max_chars is None or len(body) <= max_chars:
         return body
 

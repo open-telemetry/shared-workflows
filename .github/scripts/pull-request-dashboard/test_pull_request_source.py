@@ -394,6 +394,37 @@ class PullRequestSourceFetchTest(unittest.TestCase):
         self.assertEqual("Draft", source.pull_request.title)
         thread_pool.assert_not_called()
 
+    def test_display_details_fetch_draft_and_closed_reviews_and_required_checks(self) -> None:
+        for state, draft in (("OPEN", True), ("MERGED", False), ("CLOSED", False)):
+            with (
+                self.subTest(state=state, draft=draft),
+                patch("pull_request_source.gh_pr_view", return_value={
+                    "id": "PR_7", "number": 7, "state": state, "isDraft": draft,
+                    "headRefOid": "head-sha", "baseRefName": "main",
+                }),
+                patch("pull_request_source.fetch_pr_issue_comments", return_value=[]),
+                patch("pull_request_source.fetch_pr_reviews", return_value=[{
+                    "author": {"login": "reviewer"}, "state": "APPROVED",
+                }]) as reviews,
+                patch("pull_request_source.fetch_review_requests", return_value=[]),
+                patch("pull_request_source.fetch_review_threads", return_value=[]),
+                patch("pull_request_source.gh_api", return_value=[]) as api,
+                patch("pull_request_source.gh_branch_rules", return_value=[]),
+                patch("pull_request_source.gh_pr_check_rollup", return_value={
+                    "head_oid": "head-sha",
+                    "required": [{"name": "required", "bucket": "fail"}],
+                    "non_blocking_failures": [], "code_scanning": [], "pending": [],
+                }),
+            ):
+                source = fetch_pull_request_source(
+                    "owner/repo", "owner", "repo", 7,
+                    include_commits=False, include_display_details=True,
+                )
+                self.assertEqual("reviewer", source.reviews[0].actor.login)
+                self.assertEqual("fail", source.checks[0].bucket)
+                reviews.assert_called_once_with("owner", "repo", 7)
+                api.assert_called_once_with("/repos/owner/repo/pulls/7/comments?per_page=100", True)
+
     @patch("pull_request_source.fetch_pr_issue_comments", return_value=[])
     @patch("pull_request_source.fetch_pr_reviews", return_value=[])
     @patch("pull_request_source.fetch_review_requests", return_value=[])

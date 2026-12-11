@@ -789,13 +789,14 @@ def fetch_pull_request_source(
     *,
     include_commits: bool = True,
     include_draft_comments: bool = False,
+    include_display_details: bool = False,
 ) -> PullRequestSource:
     """Fetch one coherent pull request source snapshot."""
     pr = gh_pr_view(repo, number) or {}
     metadata = normalize_pull_request(pr, number=number)
-    if metadata.state != "OPEN":
+    if metadata.state != "OPEN" and not include_display_details:
         return normalize_pull_request_source({"pr": pr}, number=number)
-    if metadata.is_draft:
+    if metadata.is_draft and not include_display_details:
         aggregate: dict[str, Any] = {"pr": pr}
         if include_draft_comments:
             aggregate["issue_comments"] = fetch_pr_issue_comments(owner, repo_name, number)

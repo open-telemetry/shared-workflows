@@ -11,11 +11,86 @@ from unittest.mock import patch
 import publish_dashboard
 from dashboard_test_support import (
     dashboard_state,
+    pull_request_metadata,
+    pull_request_source,
     stored_dashboard_result,
 )
+from github_cli import GhNotFoundError, TransientGhError
+from native_stacks import NativeStack, NativeStackMember
 
 
 class PublishablePrsTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self.list_stacks = self.enterContext(patch.object(
+            publish_dashboard, "list_native_stacks", return_value=(),
+        ))
+        self.fetch_display = self.enterContext(patch.object(
+            publish_dashboard, "fetch_pull_request_source",
+            return_value=pull_request_source(),
+        ))
+
+    def test_display_metadata_reuses_routes_and_fetches_each_other_layer_once(self) -> None:
+        self.list_stacks.return_value = (NativeStack(21885, (
+            NativeStackMember(1, "closed", False, True),
+            NativeStackMember(2, "open", False, False),
+            NativeStackMember(3, "open", True, False),
+        )),)
+        self.fetch_display.side_effect = lambda _repo, _owner, _name, number, **_: (
+            pull_request_source(pull_request=pull_request_metadata(
+                number=number, title=f"Layer {number}",
+                state="MERGED" if number == 1 else "OPEN",
+                is_draft=number == 3,
+            ))
+        )
+        prs = [
+            {"number": 2, "title": "Ready"},
+            {"number": 3, "title": "Draft", "isDraft": True},
+        ]
+
+        stacks, facts = publish_dashboard.collect_display_metadata(
+            "owner/repo", prs, (stored_dashboard_result(2),), frozenset(),
+        )
+
+        self.list_stacks.assert_called_once_with("owner/repo", {2, 3})
+        self.assertEqual([1, 3], [call.args[3] for call in self.fetch_display.call_args_list])
+        self.assertEqual({1, 3}, set(facts))
+        self.assertEqual(["Layer 1", "Ready", "Layer 3"], [
+            member.title for member in stacks[0].members
+        ])
+        for call in self.fetch_display.call_args_list:
+            self.assertEqual(
+                {"include_commits": False, "include_display_details": True},
+                call.kwargs,
+            )
+
+    def test_unavailable_stacks_leave_draft_collection_and_regular_dashboard_intact(self) -> None:
+        for error in (GhNotFoundError("unavailable"), ValueError("invalid metadata")):
+            with self.subTest(error=error):
+                self.list_stacks.side_effect = error
+                with patch("sys.stderr") as stderr:
+                    stacks, facts = publish_dashboard.collect_display_metadata(
+                        "owner/repo",
+                        [{"number": 7, "isDraft": True}],
+                        (), frozenset(),
+                    )
+                self.assertEqual((), stacks)
+                self.assertEqual({7}, set(facts))
+                self.assertIn("publishing the regular dashboard", str(stderr.write.call_args_list))
+
+    def test_failed_display_fetch_keeps_member_and_leaves_facts_unavailable(self) -> None:
+        self.list_stacks.return_value = (NativeStack(21885, (
+            NativeStackMember(1, "closed", False, True),
+            NativeStackMember(2, "open", False, False),
+        )),)
+        self.fetch_display.side_effect = TransientGhError("temporary")
+        with patch("sys.stderr"):
+            stacks, facts = publish_dashboard.collect_display_metadata(
+                "owner/repo", [{"number": 2, "title": "Ready"}],
+                (stored_dashboard_result(2),), frozenset(),
+            )
+        self.assertEqual({}, facts)
+        self.assertEqual([1, 2], [member.number for member in stacks[0].members])
+
     def test_parses_labels_to_display_json(self) -> None:
         self.assertEqual(
             ["size/*", "breaking change"],
@@ -405,6 +480,8 @@ class PublishablePrsTest(unittest.TestCase):
             labels_to_display=["size/*"],
             approver_logins=frozenset({"approver"}),
             repo="open-telemetry/example",
+            stacks=(),
+            display_facts={},
         )
 
     def test_skips_team_lookup_without_approver_teams(self) -> None:
