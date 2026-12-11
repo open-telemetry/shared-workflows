@@ -105,7 +105,21 @@
     "approver_teams": ["semconv-genai-approvers"],
     "required_approvals": 2,
     "labels_to_display": ["stabilization wave"],
-    "require_clean_copilot_review_branches": ["main"]
+    "require_clean_copilot_review_branches": ["main"],
+    "author_stale": {
+      "warn_after_days": 14,
+      "close_after_days": 7
+    },
+    "reviewer_stale": {
+      "warn_after_days": 21,
+      "close_after_days": 7,
+      "warning_message": "This PR has had no activity for 21 days and will close in 7 days.\n\nIf you'd like to pursue the proposal, share this PR in [#otel-genai-instrumentation](https://cloud-native.slack.com/archives/C06KR7ARS3X) with a short summary of the problem it solves, and ask if others have a similar need. You can also add it to the [GenAI SIG agenda](https://docs.google.com/document/d/1EKIeDgBGXQPGehUigIRLwAUpRGa7-1kXB736EaYuJ2M/edit) and join a [meeting](https://github.com/open-telemetry/community/blob/main/sigs.md#semantic-conventions-and-instrumentation-genai) to discuss it.\n",
+      "close_message": "Closed because of inactivity.\n\nIf you'd like to pursue the proposal, share this PR in [#otel-genai-instrumentation](https://cloud-native.slack.com/archives/C06KR7ARS3X) with a short summary of the problem it solves, and ask if others have a similar need. You can also add it to the [GenAI SIG agenda](https://docs.google.com/document/d/1EKIeDgBGXQPGehUigIRLwAUpRGa7-1kXB736EaYuJ2M/edit) and join a [meeting](https://github.com/open-telemetry/community/blob/main/sigs.md#semantic-conventions-and-instrumentation-genai) to discuss it.\n\nIf there's interest in the proposal and agreement on how to proceed, an approver can reopen this PR, or you can open a new PR that reflects the discussion and links back to this one.\n"
+    },
+    "draft_stale": {
+      "warn_after_days": 21,
+      "close_after_days": 7
+    }
   },
   {
     "name": "shared-workflows",
