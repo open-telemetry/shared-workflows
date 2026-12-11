@@ -145,39 +145,39 @@ class AuthorNudgePolicyTest(unittest.TestCase):
             entry,
         )
 
-    def test_conflict_nudge_is_due_after_five_business_days(self) -> None:
+    def test_conflict_nudge_is_due_after_two_business_days(self) -> None:
         result = author_result(conflicts="yes")
 
         due, _entry = author_nudge.plan_nudge(
             result,
-            {"waiting_since": "2026-07-10T00:00:00+00:00", "nudged_at": ""},
+            {"waiting_since": "2026-07-15T00:00:00+00:00", "nudged_at": ""},
             NOW,
         )
 
         self.assertTrue(due)
 
-    def test_nudge_is_due_after_five_business_days(self) -> None:
+    def test_nudge_is_due_after_two_business_days(self) -> None:
         due, _entry = author_nudge.plan_nudge(
             author_result(),
-            {"waiting_since": "2026-07-10T00:00:00+00:00", "nudged_at": ""},
+            {"waiting_since": "2026-07-15T00:00:00+00:00", "nudged_at": ""},
             NOW,
         )
 
         self.assertTrue(due)
 
-    def test_nudge_is_not_due_before_five_business_days(self) -> None:
+    def test_nudge_is_not_due_before_two_business_days(self) -> None:
         due, _entry = author_nudge.plan_nudge(
             author_result(),
-            {"waiting_since": "2026-07-10T00:00:01+00:00", "nudged_at": ""},
+            {"waiting_since": "2026-07-15T00:00:01+00:00", "nudged_at": ""},
             NOW,
         )
 
         self.assertFalse(due)
 
-    def test_default_interval_counts_five_utc_weekdays(self) -> None:
+    def test_default_interval_counts_two_utc_weekdays(self) -> None:
         for now, expected in (
-            ("2026-07-17T23:59:59+00:00", False),
-            ("2026-07-18T00:00:00+00:00", True),
+            ("2026-07-14T23:59:59+00:00", False),
+            ("2026-07-15T00:00:00+00:00", True),
         ):
             with self.subTest(now=now), patch.dict(os.environ):
                 os.environ.pop("AUTHOR_REMINDER_AFTER_BUSINESS_DAYS", None)
@@ -191,11 +191,11 @@ class AuthorNudgePolicyTest(unittest.TestCase):
 
     def test_nudge_uses_configured_interval_for_existing_wait(self) -> None:
         for waiting_since, expected in (
-            ("2026-07-15T00:00:01+00:00", False),
-            ("2026-07-15T00:00:00+00:00", True),
+            ("2026-07-10T00:00:01+00:00", False),
+            ("2026-07-10T00:00:00+00:00", True),
         ):
             with self.subTest(waiting_since=waiting_since), patch.dict(
-                os.environ, {"AUTHOR_REMINDER_AFTER_BUSINESS_DAYS": "2"},
+                os.environ, {"AUTHOR_REMINDER_AFTER_BUSINESS_DAYS": "5"},
             ):
                 due, entry = author_nudge.plan_nudge(
                     author_result(),
@@ -217,9 +217,8 @@ class AuthorNudgePolicyTest(unittest.TestCase):
             ("2026-07-17T23:00:00-04:00", "2026-07-22T00:00:00+00:00", True),
             ("2026-07-15T00:00:00+00:00", "2026-07-14T00:00:00+00:00", False),
         ):
-            with self.subTest(waiting_since=waiting_since, now=now), patch.dict(
-                os.environ, {"AUTHOR_REMINDER_AFTER_BUSINESS_DAYS": "2"},
-            ):
+            with self.subTest(waiting_since=waiting_since, now=now), patch.dict(os.environ):
+                os.environ.pop("AUTHOR_REMINDER_AFTER_BUSINESS_DAYS", None)
                 due, _entry = author_nudge.plan_nudge(
                     author_result(),
                     {"waiting_since": waiting_since, "nudged_at": ""},

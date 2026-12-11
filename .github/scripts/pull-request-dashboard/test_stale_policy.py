@@ -9,7 +9,7 @@ from stale_policy import stale_policy_environment
 class StalePolicyConfigTest(unittest.TestCase):
     def test_defaults_and_legacy_author_inputs_remain_compatible(self) -> None:
         self.assertEqual({
-            "AUTHOR_REMINDER_AFTER_BUSINESS_DAYS": "5",
+            "AUTHOR_REMINDER_AFTER_BUSINESS_DAYS": "2",
             "CLOSE_STALE_AFTER_DAYS": "0",
             "CLOSE_STALE_EXEMPT_LABELS_JSON": '["never stale", "never-stale"]',
             "AUTHOR_STALE_JSON": "null",
@@ -17,11 +17,11 @@ class StalePolicyConfigTest(unittest.TestCase):
             "DRAFT_STALE_JSON": "null",
         }, stale_policy_environment({}))
         env = stale_policy_environment({
-            "author_reminder_after_business_days": 2,
+            "author_reminder_after_business_days": 5,
             "close_stale_after_days": 14,
             "close_stale_exempt_labels": ["never-stale"],
         })
-        self.assertEqual("2", env["AUTHOR_REMINDER_AFTER_BUSINESS_DAYS"])
+        self.assertEqual("5", env["AUTHOR_REMINDER_AFTER_BUSINESS_DAYS"])
         self.assertEqual("14", env["CLOSE_STALE_AFTER_DAYS"])
         self.assertEqual("null", env["AUTHOR_STALE_JSON"])
         self.assertEqual(["never stale", "never-stale"], json.loads(env["CLOSE_STALE_EXEMPT_LABELS_JSON"]))
@@ -74,7 +74,7 @@ class StalePolicyConfigTest(unittest.TestCase):
                     {"warn_after_days": 7, "close_after_days": 14},
                     json.loads(env["AUTHOR_STALE_JSON"]),
                 )
-                self.assertEqual("5", env["AUTHOR_REMINDER_AFTER_BUSINESS_DAYS"])
+                self.assertEqual("2", env["AUTHOR_REMINDER_AFTER_BUSINESS_DAYS"])
                 self.assertEqual("0", env["CLOSE_STALE_AFTER_DAYS"])
 
     def test_invalid_policy_configuration_is_rejected(self) -> None:

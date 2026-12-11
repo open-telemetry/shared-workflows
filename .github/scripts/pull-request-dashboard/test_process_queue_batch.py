@@ -573,7 +573,7 @@ class QueueBatchTest(unittest.TestCase):
                         "author_stale": {"warn_after_days": 7},
                     },
                     {
-                        "name": "c", "author_reminder_after_business_days": 2,
+                        "name": "c", "author_reminder_after_business_days": 5,
                         "close_stale_after_days": 14,
                     },
                 ]),
@@ -593,7 +593,7 @@ class QueueBatchTest(unittest.TestCase):
                         ))],
                     )
 
-        self.assertEqual({"a": "3", "b": "5", "c": "2"}, intervals)
+        self.assertEqual({"a": "3", "b": "2", "c": "5"}, intervals)
         self.assertEqual(
             {"warn_after_days": 7, "close_after_days": 14},
             json.loads(policies["b"]["AUTHOR_STALE_JSON"]),

@@ -103,7 +103,7 @@ PRs whose live GitHub author has REST `type: "Bot"` are always excluded from aut
 
 Adding `never stale` or `never-stale` suppresses stale warnings and automatic closure in every state. Matching is case-insensitive. These labels do not suppress the friendly author reminder, and no policy accepts a custom exemption-label list.
 
-When a PR has waited on its author for the configured interval, the dashboard posts one reminder linking to the current blockers. The clock counts Monday through Friday in UTC. Weekends pause it, but holidays do not. For example, a wait starting Friday at noon UTC reaches two business days on Tuesday at noon UTC.
+When a PR has waited on its author for the configured interval, two business days by default, the dashboard posts one reminder linking to the current blockers. The clock counts Monday through Friday in UTC. Weekends pause it, but holidays do not. For example, a wait starting Friday at noon UTC reaches two business days on Tuesday at noon UTC.
 
 When the author wait ends, the dashboard marks the reminder outdated. If the PR later returns to the author, a new interval begins. Hourly runs send a due reminder when they next refresh the PR.
 

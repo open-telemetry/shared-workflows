@@ -67,7 +67,7 @@ BACKFILL_STATE_VERSION = 3
 # notification-state.json: pending and delivered Slack notification records.
 NOTIFICATION_STATE_VERSION = 3
 # author-nudge-state.json: waiting episodes and delivered author reminders.
-AUTHOR_NUDGE_STATE_VERSION = 6
+AUTHOR_NUDGE_STATE_VERSION = 7
 # stale-policy-state.json: author/reviewer/draft warnings and close receipts.
 STALE_POLICY_STATE_VERSION = 2
 # Delivery version for Copilot request intents in the accepted routing snapshot.
@@ -1260,7 +1260,7 @@ def load_author_nudge_state_file(path: Path) -> dict[str, Any]:
     state = load_state_file(
         path,
         AUTHOR_NUDGE_STATE_VERSION,
-        compatible_versions=(2, 3, 4, 5),
+        compatible_versions=(2, 3, 4, 5, 6),
     )
     if state is None or not isinstance(state.get("prs"), dict):
         return {}

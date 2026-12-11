@@ -139,7 +139,7 @@ def waiting_on_author(
 
 
 def author_reminder_after() -> timedelta:
-    days = int(os.environ.get(AUTHOR_REMINDER_AFTER_BUSINESS_DAYS_ENV, "5"))
+    days = int(os.environ.get(AUTHOR_REMINDER_AFTER_BUSINESS_DAYS_ENV, "2"))
     if days <= 0:
         raise ValueError(f"{AUTHOR_REMINDER_AFTER_BUSINESS_DAYS_ENV} must be positive")
     return timedelta(days=days)

@@ -73,7 +73,7 @@ def stale_policy_environment(config: dict[str, Any]) -> dict[str, str]:
     # selected during a staged rollout.
     env = {
         "AUTHOR_REMINDER_AFTER_BUSINESS_DAYS": str(days(
-            author.get("remind_after_business_days", config.get("author_reminder_after_business_days", 5)),
+            author.get("remind_after_business_days", config.get("author_reminder_after_business_days", 2)),
             "author_stale.remind_after_business_days",
         )),
         "CLOSE_STALE_AFTER_DAYS": str(days(
