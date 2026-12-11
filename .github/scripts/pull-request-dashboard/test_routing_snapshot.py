@@ -271,7 +271,9 @@ class RoutingSnapshotTest(unittest.TestCase):
             "open-telemetry",
             "example",
             7,
+            (),
             include_commits=False,
+            include_draft_comments=False,
         )
 
 

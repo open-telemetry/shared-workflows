@@ -98,6 +98,7 @@ from classification_test_support import (
 from pull_request_source import (
     PullRequestSource,
     fetch_pull_request_source,
+    normalize_actor,
     normalize_pull_request_source,
 )
 from pull_request_evaluation import (
@@ -2325,6 +2326,12 @@ class PullRequestEvaluationTest(unittest.IsolatedAsyncioTestCase):
     ) -> None:
         fetch_raw.return_value = pull_request_source(
             pull_request=pull_request_metadata(head_sha="new-head"),
+            reviews=(review_source(
+                actor=actor("copilot-pull-request-reviewer[bot]"),
+                commit_id="old-head",
+                state="COMMENTED",
+                submitted_at="2026-08-16T07:30:00Z",
+            ),),
             issue_comments=(
                 issue_comment(
                     database_id=102,
@@ -2358,6 +2365,7 @@ class PullRequestEvaluationTest(unittest.IsolatedAsyncioTestCase):
 
         result = await evaluate_pr(
             {"number": 7},
+            require_clean_copilot_review_branches=["main"],
             classification_service=classifier,
         )
 
@@ -2366,13 +2374,16 @@ class PullRequestEvaluationTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(DashboardRoute.APPROVER, result.route)
         self.assertTrue(result.facts.handoff.persistent)
         self.assertFalse(result.facts.handoff.released)
+        self.assertTrue(result.facts.copilot_review_stale)
+        self.assertTrue(result.facts.copilot_review_request_needed)
+        self.assertFalse(result.facts.route_held_for_gates)
         self.assertEqual({}, result.pending_actions)
         self.assertEqual([], classifier.requests)
         self.assertEqual([], classifier.reviewer_feedback_requests)
 
         fetch_raw.return_value = replace(
             fetch_raw.return_value,
-            reviews=(review_source(
+            reviews=(*fetch_raw.return_value.reviews, review_source(
                 state="APPROVED",
                 commit_id="new-head",
                 submitted_at="2026-08-16T09:00:00Z",
@@ -2395,7 +2406,7 @@ class PullRequestEvaluationTest(unittest.IsolatedAsyncioTestCase):
             approved_result.facts.handoff.released
         )
         self.assertFalse(approved_result.facts.route_held_for_gates)
-        self.assertFalse(approved_result.facts.copilot_review_request_needed)
+        self.assertTrue(approved_result.facts.copilot_review_request_needed)
         self.assertEqual(
             result.facts.waiting_since,
             approved_result.facts.waiting_since,
@@ -2409,6 +2420,10 @@ class PullRequestEvaluationTest(unittest.IsolatedAsyncioTestCase):
         self,
         fetch_raw: Mock,
     ) -> None:
+        reply = review_thread_comment(
+            body="This still needs the requested update.",
+            created_at="2026-08-16T09:00:00Z",
+        )
         fetch_raw.return_value = pull_request_source(
             pull_request=pull_request_metadata(head_sha="new-head"),
             issue_comments=(
@@ -2437,10 +2452,7 @@ class PullRequestEvaluationTest(unittest.IsolatedAsyncioTestCase):
                         body="Please update this.",
                         created_at="2026-08-16T07:00:00Z",
                     ),
-                    review_thread_comment(
-                        body="This still needs the requested update.",
-                        created_at="2026-08-16T09:00:00Z",
-                    ),
+                    reply,
                 ),
             ),),
         )
@@ -2455,6 +2467,21 @@ class PullRequestEvaluationTest(unittest.IsolatedAsyncioTestCase):
             reviewer_feedback_result=(classification,),
         )
 
+        human_source = fetch_raw.return_value
+        (thread,) = human_source.review_threads
+        bot_reply = replace(reply, actor=normalize_actor({"__typename": "Bot", "login": "otelbot"}))
+        fetch_raw.return_value = replace(
+            human_source,
+            review_threads=(replace(thread, comments=(thread.comments[0], bot_reply)),),
+        )
+        bot_result = await evaluate_pr({"number": 7}, classification_service=classifier)
+        self.assertIsInstance(bot_result, EvaluationSuccess)
+        assert isinstance(bot_result, EvaluationSuccess)
+        self.assertEqual(DashboardRoute.APPROVER, bot_result.route)
+        self.assertFalse(bot_result.facts.handoff.released)
+        self.assertEqual([], classifier.reviewer_feedback_requests)
+
+        fetch_raw.return_value = human_source
         result = await evaluate_pr(
             {"number": 7},
             classification_service=classifier,
@@ -4582,6 +4609,20 @@ class BackfillFailureIsolationTest(unittest.IsolatedAsyncioTestCase):
         self.assertIsNotNone(saved_result)
         self.assertEqual(DashboardRoute.APPROVER, saved_result.route)
         self.assertFalse(save_dashboard.call_args.args[2])
+
+    def test_main_reads_review_opt_in_from_queue_environment(self) -> None:
+        with (
+            tempfile.TemporaryDirectory() as temp_dir,
+            patch("sys.argv", ["dashboard.py", "--state-branch", "state", "--repo", "repo",
+                               "--approver-team", "approvers"]),
+            patch.dict(os.environ, {"PRE_HANDOFF_REVIEW_BRANCHES_JSON": '["main","release/v2"]'}),
+            patch("dashboard.state_branch.temporary_state_dir") as temporary_state_dir,
+            patch("dashboard.update_dashboard_via_state_branch", return_value=0) as update,
+        ):
+            temporary_state_dir.return_value.__enter__.return_value = Path(temp_dir)
+            self.assertEqual(main(), 0)
+
+        self.assertEqual(update.call_args.args[0].pre_handoff_review_branches, {"main", "release/v2"})
 
     def test_emits_initial_backfill_status_only_for_accepted_state_outcomes(self) -> None:
         for status, should_emit in (

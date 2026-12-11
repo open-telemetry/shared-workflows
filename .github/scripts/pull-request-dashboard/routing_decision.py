@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
+import sys
 from typing import Any
 
 from classification_policy import normalize_discussion_action
@@ -35,6 +36,8 @@ class RoutingInput:
     pending_human_reviewer_logins: frozenset[str]
     pending_review_requested_at: Mapping[str, str] = field(default_factory=dict)
     now: datetime | None = None
+    pre_handoff_review_enabled: bool = False
+    automatic_review_started_at: str = ""
 
 
 @dataclass(frozen=True)
@@ -382,12 +385,8 @@ def resolve_routing(routing_input: RoutingInput) -> RoutingOutcome:
             manual_reviewer_handoff=manual_reviewer_handoff,
         )
     )
-    copilot_review_gate_enabled = (
-        routing_input.require_clean_copilot_review
-        and not manual_reviewer_handoff
-    )
     copilot_review_request_enabled = (
-        copilot_review_gate_enabled and facts.conflicts != "yes"
+        routing_input.require_clean_copilot_review and facts.conflicts != "yes"
     )
     facts = set_copilot_review_request_needed(
         facts,
@@ -399,10 +398,38 @@ def resolve_routing(routing_input: RoutingInput) -> RoutingOutcome:
         route,
         routing_input.previous_route,
         routing_input.previous_facts,
-        require_clean_copilot_review=copilot_review_gate_enabled,
+        require_clean_copilot_review=routing_input.require_clean_copilot_review,
         bypass_gates=manual_reviewer_handoff,
         now=now,
     )
+    if routing_input.pre_handoff_review_enabled:
+        started = (
+            routing_input.previous_facts.pre_handoff_review_since
+            or routing_input.automatic_review_started_at
+        )
+        eligible = (
+            not manual_reviewer_handoff
+            and facts.author_can_act
+            and route.value in _REVIEWER_ROUTES
+            and facts.head_sha
+            and facts.conflicts != "yes"
+            and facts.required_checks_settled
+            and not facts.ci_failing_count
+            and not facts.copilot_review_outstanding
+        )
+        started_at = parse_ts(started)
+        if (eligible or started_at is not None) and (
+            started_at is None or now - started_at < GATE_HOLD_LIMIT
+        ):
+            facts = facts.with_changes(
+                pre_handoff_review_since=format_ts(started_at or now),
+                pre_handoff_review_pending=bool(eligible),
+            )
+            if eligible:
+                route = DashboardRoute.AUTHOR
+                facts = facts.with_changes(route_held_for_gates=True)
+        elif eligible:
+            print(f"Dashboard review of {facts.head_sha} did not report before the hold expired", file=sys.stderr)
     facts = _add_wait_age_facts(
         facts,
         route,

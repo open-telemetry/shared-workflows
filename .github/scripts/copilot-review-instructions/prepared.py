@@ -5,7 +5,7 @@ from hashlib import sha256
 from pathlib import PurePosixPath
 
 from github_data import blob_url, instant, time_remaining
-from git_evidence import GitEvidence, GitUnavailable, object_id
+from git_evidence import CommitUnavailable, GitEvidence, GitUnavailable, object_id
 from public_data import redact_code_urls
 
 
@@ -41,12 +41,13 @@ def pack_changes(candidates, byte_limit):
 
 
 class Evidence:
-    def __init__(self, git_root, pull, *, deadline=None):
+    def __init__(self, git_root, pull, *, deadline=None, strict_reads=False):
         self.pull = pull
         self.repo = pull["repo"]
         self.merge = object_id(pull["merge"])
         self.head = object_id(pull["head"])
         self.deadline = deadline
+        self.strict_reads = strict_reads
         self.git = GitEvidence(git_root, self.repo, pull["number"], deadline=deadline)
         self.commit = lru_cache(maxsize=None)(self._commit)
         self.compare = lru_cache(maxsize=24)(self._compare)
@@ -71,7 +72,11 @@ class Evidence:
     def _file(self, revision, path):
         try:
             content = self.git.file(revision, path)
-        except UNREADABLE:
+        except GitUnavailable as error:
+            if self.strict_reads and not isinstance(error, CommitUnavailable):
+                raise
+            return {"state": "unavailable"}
+        except UnicodeError:
             return {"state": "unavailable"}
         if content is None:
             return {"state": "absent"}

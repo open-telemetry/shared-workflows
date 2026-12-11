@@ -1,4 +1,4 @@
-# Pull Request Dashboard Rationale
+# Pull request dashboard rationale
 
 This dashboard is a maintainer aid, not a transactional notification system.
 Some rare timing and notification edge cases are intentionally accepted to keep
@@ -116,7 +116,7 @@ the implementation understandable and operationally cheap.
   The stalled-run watchdog watches only webhook deployment. Delivery, issue
   publication, and receipt errors retry the combined item.
 
-## GitHub Actions Instead Of Netlify For Scheduled Backfills
+## GitHub Actions instead of Netlify for scheduled backfills
 
 - Scheduled backfills are batch jobs: they read repository PR lists, call REST
   and GraphQL, run Copilot classification, and update git-backed state. A
@@ -222,7 +222,7 @@ the implementation understandable and operationally cheap.
   `updatedAt` is not a safe freshness key for every comment, review-comment, or
   thread event the dashboard needs.
 
-## GraphQL Cost
+## GraphQL cost
 
 - Review threads are still fetched from GraphQL because the dashboard needs
   thread-level fields such as `isResolved`, `isOutdated`, and canonical thread
@@ -237,7 +237,7 @@ the implementation understandable and operationally cheap.
 - Pagination still fetches every review thread; the smaller page size reduces
   rate-limit spikes without dropping data.
 
-## Classification Cache
+## Classification cache
 
 - LLM classification cache is stored with `actions/cache`.
 - Unchanged review threads and top-level feedback items reuse cached
@@ -264,7 +264,7 @@ the implementation understandable and operationally cheap.
   model. The original run remains failed so the item is visible for operational
   triage.
 
-## Required Status Checks
+## Required status checks
 
 - Reported CI facts come from the PR's GraphQL status-check rollup, filtered by
   each context's `isRequired` result, so optional check failures do not make the
@@ -447,7 +447,7 @@ the implementation understandable and operationally cheap.
   was naming. A conflicted PR cannot expire its hold because its missing
   automation is expected.
 
-## Copilot Review Gate
+## Copilot review gate
 
 - `require_clean_copilot_review_branches` is a final safety net applied only when a PR
   would otherwise route to reviewers or maintainers — that is, after the author
@@ -513,21 +513,15 @@ the implementation understandable and operationally cheap.
   Copilot as pending. The journal blocks immediate duplicates while the worker
   waits for GitHub to show what happened. If the review never arrives, the
   routing hold expires and reports the stall.
-- The reviewers column marks Copilot pending only where the gate applies and a
-  review is genuinely in flight — a requested re-review, or the automatic first
-  review on a PR the Copilot gate is holding because Copilot has never reviewed
-  it. The gate scope is part of the meaning, not just a hold: a requested human
-  reviewer who has not responded is left off the row entirely, so Copilot earns
-  a place only where its review is what the PR is waiting on. A hold alone is
-  not enough either, because unsettled required checks hold a route too. Marking
-  every outstanding gate instead puts the icon on nearly every row, because a
-  stale review is the ordinary state between a push and the next re-review, and
-  an icon that is always present says nothing about which PRs are actually
-  waiting.
-- Copilot appears in the reviewers column only for unresolved inline feedback
-  or a pending review that holds the PR. It reviews nearly every PR, so completed
-  participation alone adds noise rather than identifying work that remains.
-  This is a display filter only; review state and routing still use all feedback.
+- The reviewers column marks Copilot pending when its gate is outstanding and
+  GitHub lists it as requested. A held handoff can show the badge sooner, as
+  soon as the dashboard plans to request a missing or stale review or has a
+  dispatch in flight. A stale review or a hold alone is not enough: the author
+  may still have work to do, CI may be the only gate, or the dashboard may not
+  be able to request another review.
+- Otherwise, Copilot appears only for unresolved inline feedback. Completed
+  participation alone adds noise. This filter affects only display; routing
+  still uses all feedback.
 - An effective reviewer-routing override is a break-glass handoff. It bypasses
   required checks, Copilot review, merge conflicts, and discussion actions across
   later pushes. The approval threshold determines whether it waits on reviewers
@@ -590,7 +584,7 @@ the implementation understandable and operationally cheap.
   check, and folding in classifier judgment could let a real-but-non-actionable
   comment slip a PR to humans.
 
-## Live PR Status Comments
+## Live PR status comments
 
 - Feedback totals in the live comment count the canonical author-action links
   stored in dashboard state, not a separately persisted total of pending-action
@@ -627,7 +621,7 @@ the implementation understandable and operationally cheap.
   Pending actions are not persisted in dashboard state. Legacy projections
   with only `ignored_last_comment` retain creation-last behavior.
 
-## Top-Level Feedback
+## Top-level feedback
 
 - GitHub gives inline review threads explicit replies and a resolved state, but
   top-level feedback has no equivalent completion signal. Top-level feedback
@@ -725,7 +719,7 @@ the implementation understandable and operationally cheap.
   Blocking PR-wide feedback should use GitHub's **Request changes** review state;
   ordinary top-level feedback remains a softer coordination mechanism.
 
-## Slack Notifications
+## Slack notifications
 
 - Slack notification state is PR-granular. It does not track notification
   history separately for each assignee.

@@ -1,19 +1,25 @@
 import json
+import os
+import shutil
 import unittest
-from contextlib import closing
+from contextlib import closing, redirect_stderr
 from datetime import date, timedelta
+from io import StringIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from textwrap import dedent
 from time import monotonic
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 from archive import Archive, encode
-from collect_hosted import capture_days, collect_batch, eligible_pulls
-from config import target_repository
-from copilot_model import AssessmentError
-from github_data import BudgetExhausted, DataError, GitHubError
-from publish_instructions import BOT, BRANCH, PENDING, apply_draft, pr_body, publish, publishing_plan
+from collect_hosted import assess_batch, capture_days, collect_batch, eligible_pulls, main as collector_main
+from config import collection_config, target_repository
+from copilot_model import AssessmentError, Copilot
+from github_data import BudgetExhausted, DataError, DeadlineExhausted, GitHub, GitHubError, run_command
+from draft_hosted import main as draft_main
+from model_trace import ModelTrace
+from publish_instructions import BOT, BRANCH, apply_draft, publish
 from review_instructions import git
 from scorecard import REPOS
 from shared_data import COLLECTION_RETRIES, SharedData
@@ -30,7 +36,7 @@ class HostedCollectionTests(unittest.TestCase):
             {"repo": repo, "number": 2, "merged": stamp, "threads": ["accepted review"]},
             {"repo": other, "number": 3, "merged": stamp, "threads": []},
         ]
-        args = SimpleNamespace(max_requests=20, max_backfill_days=1, max_assessments=5,
+        args = SimpleNamespace(max_requests=20, max_backfill_days=1, max_assessments=5, max_model_requests=None,
                                max_evidence=5, work=Path("work"))
         with (TemporaryDirectory() as work, closing(Archive(Path(work) / "data.sqlite3")) as archive,
               patch("collect_hosted.capture_days", return_value=[(repo, day, day), (other, day, day)]),
@@ -47,9 +53,13 @@ class HostedCollectionTests(unittest.TestCase):
             github.pull_authors.side_effect = lambda _, pending: [
                 (n, {"login": "person", "__typename": "User"}) for n in pending
             ]
-            result = collect_batch(archive, args, day, day + timedelta(days=2),
-                                   args.work / "git", monotonic() + 10)
-            self.assertEqual(result["failures"], 2)
+            result = collect_batch(archive, args, day, day + timedelta(days=2), args.work / "git",
+                                   admit_until=float("inf"))
+            self.assertEqual(result["failures"], 0)
+            self.assertEqual(result["public_data_rejections"], {
+                "pr_records": 1, "prepared_evidence": 1, "pr_paths": [f"{repo}/2026-10/1.json"],
+                "evidence_prs": [f"{repo}#2"],
+            })
             self.assertEqual(list(archive.pulls(repo, day, day)), [pulls[1]])
             self.assertEqual(list(archive.pulls(other, day, day)), [pulls[2]])
             self.assertEqual(archive.pending_days(repo, day, day), [day])
@@ -86,12 +96,14 @@ class HostedCollectionTests(unittest.TestCase):
         archive = Mock()
         archive.capture.side_effect = [1, DataError("repository unavailable"), 2]
         archive.capture_authors.side_effect = [DataError("authors unavailable"), 0, 2]
-        args = SimpleNamespace(max_requests=10, max_backfill_days=0, max_assessments=5)
+        args = SimpleNamespace(max_requests=10, max_backfill_days=0, max_assessments=5, max_model_requests=None)
         with (patch("collect_hosted.REPOS", repos),
               patch("collect_hosted.capture_days", return_value=[(repo, day, day) for repo in repos]),
-              patch("collect_hosted.eligible_pulls", return_value=[]),
-              patch("collect_hosted.Copilot")):
-            result = collect_batch(archive, args, day, day, Path("git"), monotonic() + 10)
+              patch("collect_hosted.assessment_queue", return_value=([], [], {})),
+              patch("collect_hosted.Copilot") as model):
+            trace = Mock(spec=ModelTrace)
+            result = collect_batch(archive, args, day, day, Path("git"), admit_until=float("inf"), trace=trace)
+        self.assertIs(model.call_args.kwargs["trace"], trace)
         self.assertEqual(result["failures"], 2)
         self.assertEqual([call.args[1] for call in archive.capture.call_args_list], list(repos))
         self.assertEqual([call.args[1] for call in archive.capture_authors.call_args_list], list(repos))
@@ -100,31 +112,105 @@ class HostedCollectionTests(unittest.TestCase):
         day = date(2026, 10, 4)
         archive = Mock()
         archive.capture.side_effect = BudgetExhausted("request budget reached")
-        args = SimpleNamespace(max_requests=10, max_backfill_days=0, max_assessments=5)
+        args = SimpleNamespace(max_requests=10, max_backfill_days=0, max_assessments=5, max_model_requests=None)
         with (patch("collect_hosted.capture_days", return_value=[(repo, day, day) for repo in REPOS]),
-              patch("collect_hosted.eligible_pulls", return_value=[]),
+              patch("collect_hosted.assessment_queue", return_value=([], [], {})),
               patch("collect_hosted.Copilot")):
-            result = collect_batch(archive, args, day, day, Path("git"), monotonic() + 10)
+            result = collect_batch(archive, args, day, day, Path("git"), admit_until=float("inf"))
         self.assertEqual(result["failures"], 0)
+        self.assertEqual(result["capture_pause"], "request budget reached")
         archive.capture.assert_called_once()
         archive.capture_authors.assert_not_called()
 
+    def test_cutoff_stops_capture_before_its_next_request_and_leaves_partial_day_pending(self):
+        day = date(2026, 10, 4)
+        today = day + timedelta(days=2)
+        repo = REPOS[0]
+        stamp = f"{day}T08:00:00Z"
+        pull = {"repo": repo, "number": 1, "merged": stamp, "threads": []}
+        args = SimpleNamespace(max_requests=180, max_backfill_days=1, max_assessments=None, max_model_requests=None)
+
+        def capture_pulls(github, _repo, _pending):
+            github.get("first")
+            yield pull, (0, 0), None
+            clock.return_value = 1800
+            github.get("second")
+            self.fail("started another capture request at the cutoff")
+
+        with (TemporaryDirectory() as work, closing(Archive(Path(work) / "data.sqlite3")) as archive,
+              patch.object(archive, "capture_authors") as authors,
+              patch("collect_hosted.monotonic", return_value=1799) as clock,
+              patch("collect_hosted.capture_days", return_value=[(repo, day, day)]),
+              patch.object(GitHub, "merged", return_value={1: stamp, 2: stamp}),
+              patch.object(GitHub, "pulls", capture_pulls),
+              patch("github_data.run_command",
+                    return_value=SimpleNamespace(stdout="HTTP/2 200\n\n{}", stderr="", returncode=0)) as request):
+            result = collect_batch(archive, args, day, today, Path(work) / "git", admit_until=1800)
+            self.assertEqual(list(archive.pulls(repo, day, day)), [pull])
+            self.assertEqual(archive.pending_days(repo, day, day), [day])
+        request.assert_called_once()
+        self.assertIsNone(request.call_args.kwargs["deadline"])
+        authors.assert_not_called()
+        self.assertEqual(result["api_requests"], 1)
+        self.assertEqual(result["failures"], 0)
+        self.assertEqual(result["capture_pause"], "30-minute collection admission window elapsed")
+
+    def test_cutoff_allows_admitted_pr_to_finish_after_evidence_preparation_crosses_it(self):
+        day = date(2026, 10, 4)
+        repo = REPOS[0]
+        pulls = [{"repo": repo, "number": number, "merged": f"{day}T08:00:00Z"} for number in (1, 2)]
+        args = SimpleNamespace(max_requests=180, max_backfill_days=0, max_model_requests=None, max_assessments=None,
+                               max_evidence=None, work=Path("work"))
+        archive = Mock()
+        archive.get_prepared.return_value = None
+        coverage = {repo: {"assessed_prs": 0, "pending_prs": 0, "oldest_pending_at": None}}
+
+        def prepare_pr(_pull, _evidence):
+            clock.return_value = 1800
+            return {}
+
+        with (patch("collect_hosted.monotonic", return_value=1799) as clock,
+              patch("collect_hosted.capture_days", return_value=[]),
+              patch("collect_hosted.assessment_queue", return_value=(pulls, [], coverage)),
+              patch("collect_hosted.Evidence") as evidence,
+              patch("collect_hosted.prepare", side_effect=prepare_pr) as prepare,
+              patch("collect_hosted.assess_cached", return_value=([], True)) as assess):
+            result = collect_batch(archive, args, day, day, args.work / "git", admit_until=1800)
+        self.assertEqual(prepare.call_args.args[0], pulls[0])
+        prepare.assert_called_once()
+        self.assertIsNone(evidence.call_args.kwargs["deadline"])
+        assess.assert_called_once()
+        self.assertEqual(assess.call_args.args[3], pulls[0])
+        self.assertIsNone(assess.call_args.kwargs["deadline"])
+        archive.defer_retry.assert_not_called()
+        self.assertEqual(result["completed_assessments"], 1)
+        self.assertEqual(coverage[repo]["pending_prs"], 1)
+        self.assertEqual(result["failures"], 0)
+        self.assertEqual(result["assessment_pause"], "30-minute collection admission window elapsed")
+
     def test_assessment_budget_pause_stops_the_batch_without_marking_it_failed(self):
         day = date(2026, 10, 4)
-        pulls = [{"repo": REPOS[0], "number": number} for number in (1, 2, 3)]
+        pulls = [{"repo": REPOS[0], "number": number, "merged": f"{day}T08:00:00Z"} for number in (1, 2, 3)]
         archive = Mock()
-        args = SimpleNamespace(max_requests=10, max_backfill_days=0, max_assessments=5,
+        archive.pending_days.return_value = []
+        archive.pending_authors.return_value = {}
+        archive.collection_retries.return_value = {}
+        args = SimpleNamespace(max_requests=10, max_backfill_days=0, max_assessments=5, max_model_requests=None,
                                work=Path("work"))
         with (patch("collect_hosted.capture_days", return_value=[]),
               patch("collect_hosted.eligible_pulls", return_value=pulls),
               patch("collect_hosted.Copilot") as model,
               patch("collect_hosted.assess_cached", side_effect=[
-                  (None, False), ([], True), (None, False), BudgetExhausted("expired"),
+                  (None, False), (None, False), (None, False), ([], True), BudgetExhausted("expired"),
               ]) as assess):
-            result = collect_batch(archive, args, day, day, args.work / "git", monotonic() + 10)
+            result = collect_batch(archive, args, day, day, args.work / "git", admit_until=float("inf"))
         self.assertEqual(result["assessment_attempts"], 2)
+        self.assertEqual(result["completed_assessments"], 1)
         self.assertEqual(result["failures"], 0)
-        self.assertEqual([call.args[3]["number"] for call in assess.call_args_list], [1, 1, 2, 2])
+        self.assertEqual(result["assessment_pause"], "expired")
+        self.assertEqual(result["repositories"][REPOS[0]]["pending_prs"], 2)
+        self.assertEqual(result["repositories"][REPOS[0]]["oldest_pending_at"], f"{day}T08:00:00+00:00")
+        self.assertEqual([call.args[3]["number"] for call in assess.call_args_list if call.args[5]], [1, 2])
         archive.defer_retry.assert_called_once_with(REPOS[0], "assessments", 2)
         model.return_value.close.assert_called_once()
 
@@ -133,15 +219,16 @@ class HostedCollectionTests(unittest.TestCase):
         day = date(2026, 10, 4)
         today = day + timedelta(days=2)
         stamp = f"{day}T08:00:00Z"
-        args = SimpleNamespace(max_requests=10, max_backfill_days=0, max_assessments=1, work=Path("work"))
+        args = SimpleNamespace(max_requests=10, max_backfill_days=0, max_assessments=1, max_model_requests=None,
+                               work=Path("work"))
         with (TemporaryDirectory() as work, closing(Archive(Path(work) / "data.sqlite3")) as archive,
               patch("collect_hosted.capture_days", return_value=[]),
               patch.object(archive, "capture_authors"),
               patch.object(archive, "get_prepared", return_value={}),
               patch("collect_hosted.Copilot"),
               patch("collect_hosted.assess_cached", side_effect=[
-                  (None, False), AssessmentError("classification input too large"),
-                  (None, False), ([], True),
+                  (None, False), (None, False), AssessmentError("classification input too large"),
+                  (None, False), (None, False), ([], True),
               ]) as assess):
             with archive.db:
                 for number in (1, 2):
@@ -150,8 +237,8 @@ class HostedCollectionTests(unittest.TestCase):
                                        (repo, number, str(day), stamp, encode(pull)))
                     archive.db.execute("INSERT INTO pull_authors VALUES (?, ?, 'person', 'User')", (repo, number))
 
-            first = collect_batch(archive, args, day, today, args.work / "git", monotonic() + 10)
-            second = collect_batch(archive, args, day, today, args.work / "git", monotonic() + 10)
+            first = collect_batch(archive, args, day, today, args.work / "git", admit_until=float("inf"))
+            second = collect_batch(archive, args, day, today, args.work / "git", admit_until=float("inf"))
             self.assertEqual((first["failures"], second["failures"]), (1, 0))
             self.assertEqual([call.args[3]["number"] for call in assess.call_args_list if call.args[5]], [1, 2])
             self.assertEqual(set(archive.collection_retries("assessments")), {(repo, "1")})
@@ -160,7 +247,7 @@ class HostedCollectionTests(unittest.TestCase):
         repo = REPOS[0]
         day = date(2026, 10, 4)
         stamp = f"{day}T08:00:00Z"
-        args = SimpleNamespace(max_requests=10, max_backfill_days=0, max_assessments=5,
+        args = SimpleNamespace(max_requests=10, max_backfill_days=0, max_assessments=5, max_model_requests=None,
                                work=Path("work"))
         with TemporaryDirectory() as work:
             root = Path(work)
@@ -180,13 +267,12 @@ class HostedCollectionTests(unittest.TestCase):
             with closing(Archive(root / "next.sqlite3")) as archive:
                 shared = SharedData(archive, [repo], remote=str(remote), cwd=checkout, snapshot=True)
                 shared.load(first)
-                self.assertEqual([pull["number"] for pull in eligible_pulls(archive, day, day)], [2, 1])
                 with (patch("collect_hosted.capture_days", return_value=[]),
                       patch.object(archive, "capture_authors"),
                       patch.object(archive, "get_prepared", return_value={}),
                       patch("collect_hosted.Copilot"),
-                      patch("collect_hosted.assess_cached", side_effect=[(None, False), ([], True)] * 2)):
-                    collect_batch(archive, args, day, day, args.work / "git", monotonic() + 10)
+                      patch("collect_hosted.assess_cached", side_effect=[(None, False)] * 2 + [([], True)] * 2)):
+                    collect_batch(archive, args, day, day, args.work / "git", admit_until=float("inf"))
                 second = shared.publish()
                 self.assertEqual(json.loads(git_at(checkout, "show", f"{second}:{repo}/{COLLECTION_RETRIES}")), {})
 
@@ -221,6 +307,194 @@ class HostedCollectionTests(unittest.TestCase):
                                        (name, number, stamp[:10], stamp, encode(pull)))
                     archive.db.execute("INSERT INTO pull_authors VALUES (?, ?, 'person', 'User')", (name, number))
             self.assertEqual([pull["number"] for pull in eligible_pulls(archive, start, today)], [4, 1, 5, 2, 3])
+
+    def test_run_without_dispatch_caps_prepares_work_and_gives_the_oldest_retry_an_early_slot(self):
+        day = date(2026, 10, 4)
+        today = day + timedelta(days=3)
+        repo = REPOS[0]
+        pulls = [
+            {"repo": repo, "number": n, "merged": f"{day}T{n:02}:00:00Z"}
+            for n in range(1, 14)
+        ]
+        archive = Mock()
+        archive.pending_days.return_value = [day]
+        archive.pending_authors.return_value = {14: f"{day}T14:00:00Z"}
+        archive.collection_retries.return_value = {(repo, "3"): 2, (repo, "5"): 1}
+        archive.get_prepared.return_value = None
+        args = SimpleNamespace(max_requests=10, max_backfill_days=0, max_assessments=None,
+                               max_evidence=None, max_model_requests=None, work=Path("work"))
+
+        def assessment(_archive, _bundle, model, pull, _audit, allow_model, *_args, **kwargs):
+            if not allow_model:
+                return ([], False) if pull["number"] == 2 else (None, False)
+            self.assertIsNone(kwargs.get("deadline"))
+            self.assertIsNone(model.deadline)
+            if pull["number"] == 5:
+                raise AssessmentError("bad response")
+            return [], True
+
+        with (patch("collect_hosted.capture_days", return_value=[]),
+              patch("collect_hosted.eligible_pulls", return_value=pulls),
+              patch("collect_hosted.Evidence") as evidence,
+              patch("collect_hosted.Copilot", wraps=Copilot) as model,
+              patch("collect_hosted.GitHub", wraps=GitHub) as github,
+              patch("collect_hosted.prepare", return_value={}),
+              patch("collect_hosted.assess_cached", side_effect=assessment) as assess):
+            result = collect_batch(archive, args, day, today, Path("git"), admit_until=float("inf"))
+        self.assertIsNone(github.call_args.kwargs.get("deadline"))
+        self.assertFalse(model.call_args.kwargs["limit_request_time"])
+        self.assertTrue(all(call.kwargs.get("deadline") is None for call in evidence.call_args_list))
+        order = [call.args[3]["number"] for call in assess.call_args_list if call.args[5]]
+        self.assertEqual(order, [1, 5, 4, *range(6, 14), 3])
+        self.assertEqual(result["prepared_attempts"], 12)
+        self.assertEqual(result["assessment_attempts"], 12)
+        self.assertEqual(result["completed_assessments"], 11)
+        self.assertEqual(result["repositories"][repo], {
+            "settled_capture_days": 2, "confirmed_capture_days": 1, "prs_missing_author": 1,
+            "eligible_prs": 13, "assessed_prs": 12, "pending_prs": 1,
+            "verified_human_examples": 0, "unverifiable_human_examples": 0, "unclear_human_findings": 0,
+            "oldest_pending_at": f"{day}T05:00:00+00:00", "oldest_pending_age_days": 3,
+        })
+
+    def test_reassessment_uses_the_inclusive_window_without_capture_or_publication(self):
+        with TemporaryDirectory() as work, closing(Archive(Path(work) / "archive.sqlite3")) as archive:
+            repo = REPOS[0]
+            days = ("2026-10-03", "2026-10-04", "2026-10-05", "2026-10-06")
+            with archive.db:
+                for number, day in enumerate(days, 1):
+                    stamp = f"{day}T08:00:00Z"
+                    pull = {"repo": repo, "number": number, "merged": stamp, "threads": [
+                        {"body": "Report the failure.", "author": {"__typename": "User", "login": "reviewer"}},
+                    ]}
+                    archive.db.execute("INSERT INTO pulls VALUES (?, ?, ?, ?, ?)",
+                                       (repo, number, day, stamp, encode(pull)))
+                    archive.db.execute("INSERT INTO pull_authors VALUES (?, ?, 'person', 'User')", (repo, number))
+                archive.db.executemany("INSERT INTO complete_days VALUES (?, ?)", [(repo, day) for day in days])
+
+            saved = [{"status": "addressed", "example": None}]
+            with (patch("collect_hosted.GitHub", side_effect=AssertionError("no capture")),
+                  patch("collect_hosted.remote_tip", side_effect=AssertionError("no snapshot access")),
+                  patch("collect_hosted.assess_cached", return_value=(saved, False)) as assess,
+                  patch("builtins.print") as output,
+                  patch("sys.argv", ["collect_hosted.py", "reassess", "--work", work,
+                                     "--start", days[1], "--end", days[2], "--max-assessments", "0"])):
+                self.assertEqual(collector_main(), 0)
+            self.assertEqual({call.args[3]["number"] for call in assess.call_args_list}, {2, 3})
+            coverage = json.loads(output.call_args.args[0])["repositories"][repo]
+            self.assertEqual((coverage["confirmed_capture_days"], coverage["unverifiable_human_examples"]), (2, 2))
+
+    def test_dispatch_limits_are_opt_in(self):
+        command = ["collect_hosted.py", "collect", "--work", "work", "--artifact", "artifact"]
+        with patch("collect_hosted.export_snapshot", return_value=0) as export:
+            with patch("sys.argv", command):
+                self.assertEqual(collector_main(), 0)
+            defaults = export.call_args.args[0]
+            self.assertEqual((defaults.max_assessments, defaults.max_evidence, defaults.max_model_requests),
+                             (None, None, None))
+            self.assertFalse(hasattr(defaults, "work_seconds"))
+            with patch("sys.argv", [*command, "--max-assessments", "7", "--max-evidence", "0",
+                                    "--max-model-requests", "20"]):
+                self.assertEqual(collector_main(), 0)
+            limits = export.call_args.args[0]
+            self.assertEqual((limits.max_assessments, limits.max_evidence, limits.max_model_requests), (7, 0, 20))
+
+    def test_failed_collection_keeps_checked_trace_and_usage_separate_from_snapshot(self):
+        def fail_batch(*_args, admit_until, trace):
+            with trace.request("classification", "test-model") as session:
+                root = {"type": "span", "spanId": "root", "attributes": {
+                    "gen_ai.operation.name": "invoke_agent",
+                    "gen_ai.conversation.id": session,
+                    "gen_ai.usage.input_tokens": 6,
+                    "gen_ai.input.messages": json.dumps([{"content": "public evidence"}]),
+                }}
+                blocked = {"type": "span", "spanId": "blocked", "attributes": {
+                    "gen_ai.output.messages": json.dumps([{"content": "private-token"}]),
+                }}
+                trace.source.write_text(json.dumps(root) + "\n" + json.dumps(blocked) + "\n", encoding="utf-8")
+            raise DataError("collection failed")
+
+        with TemporaryDirectory() as directory, redirect_stderr(StringIO()) as logs:
+            work = Path(directory)
+            trace_file, summary = work / "checked.jsonl", work / "summary"
+            with (patch("sys.argv", ["collect_hosted.py", "collect", "--work", str(work),
+                                     "--artifact", str(work / "snapshot"), "--trace-file", str(trace_file)]),
+                  patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": str(summary), "GH_TOKEN": "private-token"}),
+                  patch("collect_hosted.remote_tip", return_value=""),
+                  patch("collect_hosted.open_snapshot"),
+                  patch("collect_hosted.collect_batch", side_effect=fail_batch) as collect,
+                  self.assertLogs(level="WARNING") as warnings):
+                self.assertEqual(collector_main(), 1)
+            trace = collect.call_args.kwargs["trace"]
+            self.assertFalse(trace.source.exists())
+            self.assertFalse((work / "snapshot" / "snapshot.json").exists())
+            artifact = trace_file.read_text(encoding="utf-8")
+            usage = summary.read_text(encoding="utf-8")
+
+        self.assertIn("public evidence", artifact)
+        self.assertIn("call=1 stage=classification", logs.getvalue())
+        self.assertIn("The collection did not finish.", usage)
+        self.assertIn("| classification | test-model | 1/1 | unavailable | 6 |", usage)
+        self.assertNotIn("public evidence", logs.getvalue() + usage)
+        self.assertNotIn("private-token", artifact + logs.getvalue() + usage + "\n".join(warnings.output))
+
+    def test_early_retry_yields_to_fresh_work_and_resumes_within_same_attempt_limit(self):
+        day = date(2026, 10, 4)
+        repo = REPOS[0]
+        pulls = [{"repo": repo, "number": n, "merged": f"{day}T08:00:00Z"} for n in range(1, 5)]
+        args = SimpleNamespace(max_requests=10, max_backfill_days=0, max_assessments=3,
+                               max_evidence=0, max_model_requests=None, work=Path("work"))
+        deadline = monotonic() + 1000
+        seen = []
+
+        def assessment(_archive, _bundle, model, pull, _audit, allow_model, *_args, **kwargs):
+            if not allow_model:
+                return None, False
+            item_deadline = kwargs["deadline"]
+            self.assertEqual(model.deadline, item_deadline)
+            seen.append((pull["number"], item_deadline))
+            if item_deadline != deadline:
+                raise DeadlineExhausted("slice expired")
+            return [], True
+
+        with (TemporaryDirectory() as work, closing(Archive(Path(work) / "data.sqlite3")) as archive,
+              patch.object(archive, "capture_authors"),
+              patch.object(archive, "get_prepared", return_value={}),
+              patch("collect_hosted.capture_days", return_value=[]),
+              patch("collect_hosted.eligible_pulls", return_value=pulls),
+              patch("collect_hosted.assess_cached", side_effect=assessment)):
+            archive.defer_retry(repo, "assessments", 2)
+            archive.defer_retry(repo, "assessments", 4)
+            result = assess_batch(archive, args, day, day, Path("git"), deadline=deadline)
+            self.assertEqual(set(archive.collection_retries("assessments")), {(repo, "4")})
+        self.assertEqual([number for number, _ in seen], [1, 2, 3, 2])
+        self.assertLess(seen[1][1], deadline)
+        self.assertTrue(all(at == deadline for _, at in (seen[0], *seen[2:])))
+        self.assertEqual(result["early_retry_slice"], {
+            "repository": repo, "pr": 2, "expired": True, "resumed": True, "completed": True,
+        })
+        self.assertEqual((result["assessment_attempts"], result["completed_assessments"]), (3, 3))
+        self.assertEqual(result["repositories"][repo]["pending_prs"], 1)
+
+    def test_early_retry_request_cap_stops_collection(self):
+        day = date(2026, 10, 4)
+        repo = REPOS[0]
+        pulls = [{"repo": repo, "number": n, "merged": f"{day}T08:00:00Z"} for n in range(1, 4)]
+        args = SimpleNamespace(max_requests=10, max_backfill_days=0, max_assessments=None,
+                               max_evidence=0, max_model_requests=1, work=Path("work"))
+        with (TemporaryDirectory() as work, closing(Archive(Path(work) / "data.sqlite3")) as archive,
+              patch.object(archive, "capture_authors"),
+              patch.object(archive, "get_prepared", return_value={}),
+              patch("collect_hosted.capture_days", return_value=[]),
+              patch("collect_hosted.eligible_pulls", return_value=pulls),
+              patch("collect_hosted.assess_cached", side_effect=[
+                  (None, False), (None, False), (None, False), ([], True),
+                  BudgetExhausted("Model request budget exhausted"),
+              ]) as assess):
+            archive.defer_retry(repo, "assessments", 2)
+            result = collect_batch(archive, args, day, day, Path("git"), admit_until=float("inf"))
+        self.assertEqual([call.args[3]["number"] for call in assess.call_args_list if call.args[5]], [1, 2])
+        self.assertEqual(result["assessment_pause"], "Model request budget exhausted")
+        self.assertEqual(result["repositories"][repo]["pending_prs"], 2)
 
     def test_rejected_backfill_days_do_not_block_untested_days_after_snapshot_reload(self):
         repo = REPOS[0]
@@ -286,6 +560,44 @@ class HostedCollectionTests(unittest.TestCase):
 
 
 class InstructionPublishingTests(unittest.TestCase):
+    def test_manual_callers_forward_only_the_publishing_secret(self):
+        workflows = Path(__file__).resolve().parents[2] / "workflows"
+        for name in ("copilot-review-instructions.yml", "copilot-review-instructions-incremental.yml"):
+            with self.subTest(workflow=name):
+                caller = (workflows / name).read_text(encoding="utf-8")
+                self.assertIn("uses: $/.github/workflows/copilot-review-instructions-run.yml", caller)
+                self.assertEqual(caller.split("    secrets:\n", 1)[1].split("    with:\n", 1)[0],
+                                 "      OPENTELEMETRYBOT_GITHUB_TOKEN: "
+                                 "${{ secrets.OPENTELEMETRYBOT_GITHUB_TOKEN }}\n")
+        reusable = (workflows / "copilot-review-instructions-run.yml").read_text(encoding="utf-8")
+        secret = reusable.split("    secrets:\n      OPENTELEMETRYBOT_GITHUB_TOKEN:\n", 1)[1]
+        self.assertIn("        required: false\n", secret.split("\npermissions:", 1)[0])
+        generate, publish_job = reusable.split("\n  publish:\n", 1)
+        self.assertNotIn("secrets.OPENTELEMETRYBOT_GITHUB_TOKEN", generate)
+        self.assertIn("if: needs.generate.outputs.publish == 'true'", publish_job)
+        self.assertIn("    environment: protected\n", publish_job)
+        self.assertIn("    steps:\n      - name: Check publishing token\n"
+                      "        env:\n          GH_TOKEN: ${{ secrets.OPENTELEMETRYBOT_GITHUB_TOKEN }}\n",
+                      publish_job)
+
+    def test_publishing_token_check_rejects_missing_tokens_without_printing_them(self):
+        workflow = Path(__file__).resolve().parents[2] / "workflows" / "copilot-review-instructions-run.yml"
+        publish_job = workflow.read_text(encoding="utf-8").split("\n  publish:\n", 1)[1]
+        check = dedent(publish_job.split("        run: |\n", 1)[1].split("\n      - uses:", 1)[0])
+        for token in (None, "", "test-publishing-token"):
+            with self.subTest(token_present=bool(token)):
+                env = dict(os.environ)
+                env.pop("GH_TOKEN", None)
+                if token is not None:
+                    env["GH_TOKEN"] = token
+                result = run_command([shutil.which("bash"), "-c", check], env=env)
+                self.assertEqual(result.returncode, 0 if token else 1, result.stderr)
+                if token:
+                    self.assertEqual(result.stdout, "")
+                else:
+                    self.assertIn("::error::OPENTELEMETRYBOT_GITHUB_TOKEN is required", result.stdout)
+                self.assertNotIn("test-publishing-token", result.stdout + result.stderr)
+
     def test_draft_rejects_renames_from_outside_instruction_paths(self):
         repo = REPOS[0]
         url = f"https://github.com/{repo}.git"
@@ -303,7 +615,7 @@ class InstructionPublishingTests(unittest.TestCase):
 
             with patch("publish_instructions.git", side_effect=local_git):
                 artifact = git("diff", "--cached", "--binary", git_dir=checkout / ".git", binary=True)
-                git_dir, commit = apply_draft(repo, "data", artifact, revision, None, None, root)
+                git_dir, commit = apply_draft(repo, "data", artifact, revision, root)
                 self.assertEqual(git("show", f"{commit}:{instruction}", git_dir=git_dir), "Review rules\n")
 
                 scoped = ".github/instructions/schema.instructions.md"
@@ -312,147 +624,167 @@ class InstructionPublishingTests(unittest.TestCase):
                 artifact = git("diff", "--cached", "--binary", "--find-renames",
                                git_dir=checkout / ".git", binary=True)
                 with self.assertRaisesRegex(DataError, r"non-instruction path: 'schema\.json'"):
-                    apply_draft(repo, "data", artifact, revision, None, None, root)
+                    apply_draft(repo, "data", artifact, revision, root)
 
-    def test_replacement_draft_uses_current_base_but_keeps_existing_fork_lease(self):
-        repo = REPOS[0]
-        base, previous, commit = "a" * 40, "b" * 40, "c" * 40
+    def test_both_modes_publish_ready_prs_on_fresh_branches_without_inspecting_other_prs(self):
+        repo = "open-telemetry/not-in-backfill"
+        base, commit = "a" * 40, "c" * 40
         fork = f"https://github.com/{BOT}/{repo.split('/')[1]}.git"
-        with (TemporaryDirectory() as work,
-              patch("publish_instructions.target_repository", return_value=(repo, True)),
-              patch("publish_instructions.GitHub") as github_type,
-              patch("publish_instructions.pending_publication", return_value=None),
-              patch("publish_instructions.publishing_plan", return_value=(None, previous)),
-              patch("publish_instructions.push_fork", return_value=fork),
-              patch("publish_instructions.fork_head", side_effect=[previous, commit, commit]),
-              patch("publish_instructions.apply_draft", return_value=(Path("draft.git"), commit)) as apply,
-              patch("publish_instructions.git") as git,
-              patch("publish_instructions.request_review")):
-            path = Path(work)
-            (path / "copilot-instructions.patch").write_bytes(b"nonempty patch")
-            (path / "copilot-instructions.evidence.json").write_text(
-                json.dumps({"repo": repo, "revision": base}), encoding="utf-8")
-            github = github_type.return_value
-            github.public.return_value = {"archived": False, "disabled": False, "default_branch": "main"}
-            github.get.return_value = {"object": {"sha": base}}
-            github.write.return_value = {"number": 1, "html_url": f"https://github.com/{repo}/pull/1"}
-            publish(repo.split("/")[1], path, dry_run=False)
-        self.assertEqual(apply.call_args.args[3:6], (base, fork, None))
-        self.assertIn(f"--force-with-lease=refs/heads/{BRANCH}:{previous}", git.call_args_list[0].args)
-        self.assertEqual(github.write.call_args.args[:2], ("POST", f"repos/{repo}/pulls"))
-        self.assertTrue(github.write.call_args.args[2]["draft"])
-
-    def test_retry_finishes_interrupted_pr_writes_without_pushing_another_draft(self):
-        repo = REPOS[0]
-        name = repo.split("/")[1]
-        for existing in (False, True):
-            with (self.subTest(existing=existing), TemporaryDirectory() as work,
-                  patch("publish_instructions.target_repository", return_value=(repo, True)),
+        for incremental in (False, True):
+            with (self.subTest(incremental=incremental), TemporaryDirectory() as work,
                   patch("publish_instructions.GitHub") as github_type,
+                  patch("publish_instructions.push_fork", return_value=fork),
+                  patch("publish_instructions.fork_head", return_value=commit),
+                  patch("publish_instructions.apply_draft", return_value=(Path("draft.git"), commit)) as apply,
+                  patch("publish_instructions.git") as push,
+                  patch("publish_instructions.evidence_comments"),
                   patch("publish_instructions.request_review")):
-                root = Path(work)
-                checkout, remote = shared_remote(root)
-                base = git_at(checkout, "rev-parse", "HEAD")
-                if existing:
-                    git_at(checkout, "push", str(remote), f"HEAD:refs/heads/{BRANCH}")
-                git_at(checkout, "commit", "--quiet", "--allow-empty", "-m", "Bot draft")
-                commit = git_at(checkout, "rev-parse", "HEAD")
-                (root / "copilot-instructions.patch").write_bytes(b"new instructions")
-                (root / "copilot-instructions.evidence.json").write_text(
-                    json.dumps({"repo": repo, "revision": base}), encoding="utf-8")
+                path = Path(work)
+                (path / "copilot-instructions.patch").write_bytes(b"nonempty patch")
+                (path / "copilot-instructions.evidence.json").write_text(json.dumps({
+                    "repo": repo, "revision": base, "mode": "incremental" if incremental else "full",
+                    "collection_complete": True, "rules": [],
+                }), encoding="utf-8")
                 github = github_type.return_value
                 github.public.return_value = {"archived": False, "disabled": False, "default_branch": "main"}
-                pull_path = f"repos/{repo}/pulls"
-                pull = {"number": 1, "html_url": f"https://github.com/{repo}/pull/1",
-                        "body": "Manual notes\n\n" + pr_body(base), "user": {"login": BOT},
-                        "state": "open", "base": {"ref": "main"}}
+                github.get.return_value = {"object": {"sha": base}}
+                github.write.return_value = {"number": 1, "html_url": f"https://github.com/{repo}/pull/1"}
+                publish(repo.split("/")[1], path, dry_run=False, incremental=incremental)
+                first = github.write.call_args.args[2]
+                publish(repo.split("/")[1], path, dry_run=False, incremental=incremental)
+                second = github.write.call_args.args[2]
+                self.assertNotEqual(first["head"], second["head"])
+                branch = second["head"].split(":", 1)[1]
+                self.assertTrue(branch.startswith(BRANCH))
+                self.assertIn(f"--force-with-lease=refs/heads/{branch}:", push.call_args.args)
+                self.assertFalse(second["draft"])
+                self.assertNotIn("http", second["body"])
+                github.rest_pages.assert_not_called()
+                self.assertEqual(apply.call_args.kwargs["incremental"], incremental)
 
-                def get(path):
-                    if "/matching-refs/" in path:
-                        refs = git_at(checkout, "ls-remote", "--refs", str(remote), f"{PENDING}/*")
-                        return [{"ref": ref, "object": {"sha": sha}}
-                                for line in refs.splitlines() for sha, ref in [line.split("\t")]]
-                    if path == f"{pull_path}/1":
-                        return pull
-                    self.assertEqual(path, f"repos/{repo}/git/ref/heads/main")
-                    return {"object": {"sha": base}}
+    def test_evidence_comment_budget_does_not_stop_review_request(self):
+        repo = "open-telemetry/example"
+        revision, commit = "a" * 40, "c" * 40
+        fork = "https://github.com/opentelemetrybot/example.git"
+        with (TemporaryDirectory() as work, patch("publish_instructions.GitHub") as github_type,
+              patch("publish_instructions.push_fork", return_value=fork),
+              patch("publish_instructions.fork_head", return_value=commit),
+              patch("publish_instructions.apply_draft", return_value=(Path("draft.git"), commit)),
+              patch("publish_instructions.git"), patch("publish_instructions.evidence_comments") as comments,
+              patch("publish_instructions.request_review") as review, patch("builtins.print") as prints):
+            path = Path(work)
+            (path / "copilot-instructions.patch").write_bytes(b"nonempty patch")
+            (path / "copilot-instructions.evidence.json").write_text(json.dumps({
+                "repo": repo, "revision": revision, "mode": "incremental",
+                "collection_complete": True, "rules": [],
+            }), encoding="utf-8")
+            github = github_type.return_value
+            github.public.return_value = {"archived": False, "disabled": False, "default_branch": "main"}
+            github.get.return_value = {"object": {"sha": revision}}
+            github.write.return_value = {"number": 1, "html_url": f"https://github.com/{repo}/pull/1"}
 
-                def pages(path, *, state, **_):
-                    self.assertEqual(path, pull_path)
-                    if existing and state == "open":
-                        sha = git_at(checkout, "ls-remote", "--refs", str(remote), f"refs/heads/{BRANCH}")
-                        return [dict(pull, head={"ref": BRANCH, "sha": sha.split("\t")[0],
-                                                 "repo": {"full_name": f"{BOT}/{name}"}})]
-                    return []
+            def exhaust_budget(*args):
+                review.assert_called_once_with(github, repo, 1, commit)
+                raise BudgetExhausted("GitHub request budget exhausted")
 
-                github.get.side_effect = get
-                github.rest_pages.side_effect = pages
-                github.write.side_effect = [GitHubError("transient error"), pull]
-                with (patch("publish_instructions.push_fork", return_value=str(remote)),
-                      patch("publish_instructions.apply_draft",
-                            return_value=(checkout / ".git", commit)) as apply):
-                    with self.assertRaisesRegex(GitHubError, "transient"):
-                        publish(name, root, dry_run=False)
-                    self.assertTrue(get(f"repos/{BOT}/{name}/git/matching-refs/"))
-                    if existing:
-                        old_body = pull["body"]
-                        pull["body"] = pr_body("f" * 40)
-                        with self.assertRaisesRegex(DataError, "manually changed"):
-                            publish(name, root, dry_run=False)
-                        pull["body"] = old_body
-                    publish(name, root, dry_run=False)
-                    apply.assert_called_once()
-                method, _, data = github.write.call_args.args
-                self.assertEqual(method, "PATCH" if existing else "POST")
-                self.assertEqual(data["body"], ("Manual notes\n\n" if existing else "") + pr_body(commit))
-                self.assertFalse(get(f"repos/{BOT}/{name}/git/matching-refs/"))
+            comments.side_effect = exhaust_budget
+            publish("example", path, dry_run=False, incremental=True)
+            comments.assert_called_once()
+            self.assertTrue(any("evidence artifact" in call.args[0] for call in prints.call_args_list))
 
-    def test_dispatch_accepts_only_opted_in_repository_names(self):
-        self.assertEqual(target_repository("SEMANTIC-CONVENTIONS-CONFORMANCE"),
-                         ("open-telemetry/semantic-conventions-conformance", False))
-        for name in ("other/semantic-conventions-conformance", "not-opted-in"):
+    def test_dispatch_accepts_plain_repository_names_without_enrollment(self):
+        self.assertEqual(target_repository("NOT-IN-BACKFILL"), "open-telemetry/not-in-backfill")
+        for name in ("other/semantic-conventions-conformance", "https://github.com/open-telemetry/example"):
             with self.subTest(name=name), self.assertRaises(DataError):
                 target_repository(name)
 
-    def test_publisher_stops_for_a_competing_instruction_pr(self):
-        pull = {"number": 515, "html_url": "https://example.test/pull/515",
-                "head": {"ref": "manual", "repo": {"full_name": REPOS[0]}}}
-        github = Mock()
-        github.rest_pages.side_effect = [[pull], [
-            {"filename": "docs.md", "previous_filename": ".github/instructions/old.instructions.md"},
-        ]]
-        with self.assertRaisesRegex(DataError, "Another open PR changes Copilot instructions"):
-            publishing_plan(github, REPOS[0], "main")
-        github.write.assert_not_called()
+    def test_collection_config_requires_only_unique_repository_names(self):
+        with TemporaryDirectory() as work:
+            config = Path(work) / "repositories.json"
+            config.write_text('{"start":"2026-01-01","repositories":["example"]}', encoding="utf-8")
+            self.assertEqual(collection_config(config), (date(2026, 1, 1), ("open-telemetry/example",)))
+            config.write_text('{"start":"2026-01-01","repositories":["example","example"]}', encoding="utf-8")
+            with self.assertRaisesRegex(DataError, "unique"):
+                collection_config(config)
 
-    def test_only_the_verified_last_bot_commit_can_be_reused(self):
-        sha = "c" * 40
-        name = REPOS[0].split("/")[1]
-        pull = {"number": 1, "html_url": "https://example.test/pull/1",
-                "head": {"ref": BRANCH, "sha": sha, "repo": {"full_name": f"{BOT}/{name}"}},
-                "body": pr_body(sha), "user": {"login": BOT}}
-        github = Mock()
-        github.rest_pages.return_value = [pull]
-        self.assertEqual(publishing_plan(github, REPOS[0], "main"), (pull, sha))
-        pull["head"]["sha"] = "d" * 40
-        with self.assertRaisesRegex(DataError, "manually changed bot PR"):
-            publishing_plan(github, REPOS[0], "main")
+    def test_manual_dispatch_loads_target_snapshot_and_publishes_unless_preview_or_empty(self):
+        repo = "open-telemetry/not-in-backfill"
+        for incremental, preview, change in ((False, False, True), (True, False, True),
+                                             (True, True, True), (True, False, False)):
+            with (self.subTest(incremental=incremental, preview=preview, change=change),
+                  TemporaryDirectory() as work, patch("draft_hosted.GitHub") as github,
+                  patch("draft_hosted.remote_tip", return_value="a" * 40),
+                  patch("draft_hosted.open_snapshot") as snapshot,
+                  patch("draft_hosted.scorecard_main", return_value=0) as scorecard,
+                  patch("draft_hosted.datetime") as clock):
+                clock.now.return_value.date.return_value = date(2026, 10, 4)
+                github.return_value.public.return_value = {"archived": False, "disabled": False}
+                root = Path(work)
+                output = root / "output"
+                (root / "copilot-instructions.patch").write_bytes(b"patch" if change else b"")
+                args = ["draft_hosted.py", "--repository", "not-in-backfill", "--work", work, "--artifact", work]
+                if incremental:
+                    args += ["--incremental", "--start", "2026-10-01", "--end", "2026-10-02"]
+                if preview:
+                    args.append("--preview")
+                with patch("sys.argv", args), patch.dict(os.environ, {"GITHUB_OUTPUT": str(output)}):
+                    self.assertEqual(draft_main(), 0)
+                github.return_value.public.assert_called_once_with(repo)
+                self.assertEqual(snapshot.call_args.args[3], (repo,))
+                draft_args = scorecard.call_args.args[0]
+                self.assertEqual(draft_args[draft_args.index("--window") + 1:draft_args.index("--window") + 3],
+                                 ["2026-10-01" if incremental else "2026-01-01", "2026-10-02"])
+                self.assertEqual(draft_args[draft_args.index("--trace-file") + 1], str(root / "copilot-trace.jsonl"))
+                self.assertEqual(output.read_text(encoding="utf-8"), f"publish={str(change and not preview).lower()}\n")
 
-    def test_activity_on_an_older_merged_pr_does_not_change_the_last_publication(self):
-        older = {"number": 1, "user": {"login": BOT}, "body": pr_body("a" * 40),
-                 "created_at": "2026-10-01", "updated_at": "2026-10-03"}
-        newer = {"number": 2, "user": {"login": BOT}, "body": pr_body("b" * 40),
-                 "created_at": "2026-10-02", "updated_at": "2026-10-02"}
-        github = Mock()
-        github.get.return_value = {"merged": True}
+    def test_full_generation_accepts_optional_date_bounds(self):
+        for bounds, expected in (
+                (["--start", "2026-07-01"], ["2026-07-01", "2026-12-07"]),
+                (["--end", "2026-11-15"], ["2026-01-01", "2026-11-15"]),
+                (["--start", "2026-07-01", "--end", "2026-11-15"], ["2026-07-01", "2026-11-15"])):
+            with (self.subTest(bounds=bounds), TemporaryDirectory() as work,
+                  patch("draft_hosted.GitHub") as github,
+                  patch("draft_hosted.remote_tip", return_value="a" * 40),
+                  patch("draft_hosted.open_snapshot"),
+                  patch("draft_hosted.scorecard_main", return_value=0) as scorecard,
+                  patch("draft_hosted.datetime") as clock):
+                clock.now.return_value.date.return_value = date(2026, 12, 9)
+                github.return_value.public.return_value = {"archived": False, "disabled": False}
+                root = Path(work)
+                (root / "copilot-instructions.patch").write_bytes(b"patch")
+                args = ["draft_hosted.py", "--repository", "example", "--work", work, "--artifact", work, *bounds]
+                with patch("sys.argv", args), patch.dict(os.environ, {"GITHUB_OUTPUT": str(root / "output")}):
+                    self.assertEqual(draft_main(), 0)
+                draft_args = scorecard.call_args.args[0]
+                self.assertEqual(draft_args[draft_args.index("--window") + 1:draft_args.index("--window") + 3],
+                                 expected)
+                self.assertIn("--require-complete", draft_args)
+                self.assertNotIn("--incremental", draft_args)
 
-        def list_pulls(_path, *, state, sort="created", direction="desc", **_):
-            if state == "open":
-                return []
-            return sorted((older, newer), key=lambda pull: pull[f"{sort}_at"], reverse=direction == "desc")
+    def test_manual_generation_rejects_invalid_or_incomplete_date_windows(self):
+        for bounds in (
+                ["--start", "2025-12-31"],
+                ["--start", "2026-11-15", "--end", "2026-07-01"],
+                ["--start", "2026-12-08"],
+                ["--end", "2026-12-08"],
+                ["--end", "2026-12-09"],
+                ["--incremental"],
+                ["--incremental", "--start", "2026-07-01"],
+                ["--incremental", "--end", "2026-11-15"]):
+            with (self.subTest(bounds=bounds), patch("draft_hosted.GitHub") as github,
+                  patch("draft_hosted.remote_tip") as remote,
+                  patch("draft_hosted.scorecard_main") as scorecard,
+                  patch("draft_hosted.datetime") as clock, redirect_stderr(StringIO()) as errors):
+                clock.now.return_value.date.return_value = date(2026, 12, 9)
+                github.return_value.public.return_value = {"archived": False, "disabled": False}
+                args = ["draft_hosted.py", "--repository", "example", "--work", "work", "--artifact", "work", *bounds]
+                with patch("sys.argv", args), self.assertRaises(SystemExit) as stopped:
+                    draft_main()
+                self.assertEqual(stopped.exception.code, 1)
+                self.assertIn("Use ordered UTC merge dates from 2026-01-01 through 2026-12-07", errors.getvalue())
+                remote.assert_not_called()
+                scorecard.assert_not_called()
 
-        github.rest_pages.side_effect = list_pulls
-        self.assertEqual(publishing_plan(github, REPOS[0], "main"), (None, "b" * 40))
 
 
 if __name__ == "__main__":

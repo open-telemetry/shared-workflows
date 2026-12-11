@@ -1,58 +1,54 @@
 # Copilot review instructions
 
-The collector assesses inline review findings on merged PRs in opted-in public OpenTelemetry repositories. A finding is addressed if the issue shown in the reviewed revision is gone at merge. The instruction generator uses addressed human findings as examples. The collector skips assessments for bot-authored PRs.
+The collector gathers review evidence from merged PRs in enrolled public OpenTelemetry repositories. Maintainers can use that evidence to generate or update Copilot review instructions in their repository.
 
 ## Collect review evidence
 
-Add an entry under `repositories` in [the opt-in list](../.github/scripts/copilot-review-instructions/repositories.json). Use the repository name without the `open-telemetry/` prefix. For example, a `repositories` object with one entry looks like this:
+Add the repository name, without the `open-telemetry/` prefix, to [the collector's `repositories.json`](../.github/scripts/copilot-review-instructions/repositories.json):
 
 ```json
 {
-  "semantic-conventions-conformance": {"publish_instructions": false}
+  "start": "2026-01-01",
+  "repositories": ["semantic-conventions-conformance"]
 }
 ```
 
-Each entry requires a boolean `publish_instructions`. Use `false` to collect evidence and keep generated patches as Actions artifacts. Use `true` to also allow the bot to open or update draft PRs.
+Keep the configured UTC start date and the other repository entries. The hourly collector fills in evidence on or after that date. Enrollment does not schedule instruction updates or open PRs. Removing a repository stops collection but does not delete its evidence.
 
-Collection starts at the configured UTC date, initially January 1, 2026, and runs daily at 05:43 UTC or by dispatching [Collect evidence for Copilot review instructions](https://github.com/open-telemetry/shared-workflows/actions/workflows/copilot-review-instructions-collector.yml). Removing a repository stops collection without deleting its existing evidence.
+## Generate or update Copilot instructions
 
-Each run checks today and yesterday first, then fills unconfirmed days from newest to oldest. It uses any remaining backfill slots to retry days with rejected records, oldest attempt first. It caps collection at three backfill days per repo, 180 GitHub API requests, ten new prepared evidence bundles and six new PR assessments. GitHub API calls, Git evidence commands and model requests during collection share a 25-minute deadline. This leaves time to save completed work before the 45-minute Actions job timeout.
+Run either workflow manually from `main` in `open-telemetry/shared-workflows`. If you lack write access here, ask a maintainer to run it. Wait for [complete evidence](./operations.md#evidence-requirements) for the selected window. The run stops if a day is unconfirmed, a required review root is missing, or an eligible human review lacks a current assessment.
 
-Assessments start with the latest merges in each repo. A PR that fails or hits the deadline during evidence preparation or assessment moves behind untried work on the next run. Deferred PRs are retried oldest attempt first when the batch has room.
+If an addressed finding lacks a verified before-and-after example, the workflow skips it and continues. An Actions warning links to the archived review thread.
 
-The snapshot saves accepted prepared evidence, but not partial model judgments. A retry starts the model assessment over, so an assessment that needs more time than a single run can give it will not complete.
+### Generate the initial set or rebuild it
 
-The workflow owns the `otelbot/copilot-review-instructions-data` branch. Its first run loads a pinned snapshot of the previous archive as a seed. Subsequent runs read and replace the shared-workflows snapshot with a lease on its previous revision. Do not publish to the old archive or hand-edit the new branch. The archive stores public review text, code excerpts and validated outcomes so older assessments can still be used if the originals change. Newly published records go through the secret check; model explanations and intermediate judgments are not published.
-
-Before saving or assessing evidence, the collector replaces literal URL credentials in code excerpts with placeholders. It recognizes HTTP and HTTPS schemes regardless of capitalization. It keeps already-redacted URLs distinguishable from URLs it redacted. The publication checks still apply to the resulting records.
-
-The collector logs and skips PR records and prepared evidence that fail the publication checks. It still saves the rest of the batch and retries skipped PR records without marking their merge days complete. A repository's capture or author lookup error does not stop collection for other repositories. If a repository's combined metadata cannot be published, the collector keeps its previous snapshot and publishes the other repositories' progress.
-
-## Generate Copilot instructions
-
-Use this workflow when you want to start fresh with a repository's Copilot instructions. The patch replaces the full set: `.github/copilot-instructions.md` and any `*.instructions.md` files under `.github/instructions/`. It deletes any of those files that the draft doesn't recreate, including hand-written ones. It leaves `AGENTS.md` unchanged. Review the deletions and carry over any rules you want to keep before applying or merging the patch.
-
-Dispatch [Generate Copilot review instructions](https://github.com/open-telemetry/shared-workflows/actions/workflows/copilot-review-instructions.yml) with one input:
+Run [Generate Copilot review instructions](https://github.com/open-telemetry/shared-workflows/actions/workflows/copilot-review-instructions.yml) with the repository name. By default, it uses evidence from the configured collection start through two UTC days before dispatch. Set either optional `start` or `end` input to narrow the inclusive UTC merge-date window. Use `YYYY-MM-DD`; an omitted bound keeps its default.
 
 ```sh
 gh workflow run copilot-review-instructions.yml \
-  --repo open-telemetry/shared-workflows -f repository=semantic-conventions-conformance
+  --repo open-telemetry/shared-workflows --ref main \
+  -f repository=semantic-conventions-conformance -f start=2026-07-01
 ```
 
-The target must be public and opted in to collection. The generator requires at least two paired examples from addressed human findings. GPT-6.2 Sol Max drafts and judges edits from Claude Opus 5.5 High. The drafting model names each path-scoped instruction file after what its rules govern, and reuses a current file's name when that file applies to the same paths. If a proposed name is invalid or duplicated, that file is named after its paths instead. The draft includes the path-scoped authoring guide. The run retains the patch and its citations for seven days.
+Generate replaces `.github/copilot-instructions.md` and the `*.instructions.md` files under `.github/instructions/`. It can delete hand-written files it does not recreate. Review the deletions and carry forward any rules you want to keep. It leaves `AGENTS.md` untouched.
 
-Collection does not opt a repository in to bot PRs. Until `publish_instructions` is `true`, the run previews the publishing decision and makes no target writes. After enabling it, a nonempty patch against the current default-branch revision can open a draft from `opentelemetrybot`'s fork. The publisher rejects any patch that changes paths outside the Copilot instruction files. An existing managed draft can be updated if its head still matches the last generated commit. Publishing stops if another instruction PR is open, the bot branch has manual changes, or the most recently opened managed PR was closed without merging. The workflow requests Copilot review and reports a warning if the request cannot be confirmed. It does not merge.
+### Update rules from a merge-date window
 
-If the bot pushes the draft branch but the PR write fails, retry the publish job. The bot uses a temporary ref on its fork to finish that exact update. Do not edit the recovery ref or the ownership marker in the PR body.
+Run [Update Copilot review instructions](https://github.com/open-telemetry/shared-workflows/actions/workflows/copilot-review-instructions-incremental.yml) with the repository name and inclusive UTC merge dates in `YYYY-MM-DD` format. Start no earlier than the configured collection date and exclude today and yesterday. Update leaves instruction files it does not propose changing in place.
 
-## Administrator setup
-
-- Allow Actions to make [Copilot SDK requests billed to the organization](https://docs.github.com/en/copilot/how-tos/copilot-sdk/auth/server-to-server-tokens). No personal Copilot token is needed.
-- Allow the `protected` environment to write the snapshot branch from `main`. Keep `main` protected from direct workflow pushes.
-- Before enabling bot publishing, make `OPENTELEMETRYBOT_GITHUB_TOKEN` available to the `protected` environment. The token only goes to the publish step. The bot needs fork and PR permissions, not write access to target repositories. Confirm the review request with the bot on an opted-in pilot before expanding.
-
-Run the scanner and generator tests locally from `.github/scripts/copilot-review-instructions`:
+Each proposed rule starts from an addressed human finding in that window. One finding is enough when the rule states a repository-specific expectation that future changes will run into again. Fixes that only apply to the changed code and general programming advice are skipped, so a window with no such findings produces no patch.
 
 ```sh
-python -m unittest discover -p 'test_*.py'
+gh workflow run copilot-review-instructions-incremental.yml \
+  --repo open-telemetry/shared-workflows --ref main \
+  -f repository=semantic-conventions-conformance -f start=2026-10-01 -f end=2026-10-31
 ```
+
+### Review the output
+
+By default, a nonempty patch opens a ready-for-review PR from a new branch on `opentelemetrybot`'s fork. The workflow requests Copilot review and tries to post evidence citations as inline comments. Neither workflow updates an existing PR or merges one. Set `preview` to `true` to get the patch and evidence as run artifacts without publishing a PR.
+
+Check the proposed rules against the inline citations before merging. Citations cover the whole rule when it fits in one diff hunk. Otherwise they point to a changed line in the rule. Use the run's evidence artifact for any citations that were not posted. If publication was not confirmed, check the run and bot fork before dispatching again.
+
+See the [operations guide](./operations.md) for administrator setup, evidence collection and reassessment, and troubleshooting.

@@ -56,6 +56,31 @@ class QueueBatchTest(unittest.TestCase):
             )
         self.assertEqual("false", run.call_args.kwargs["env"]["COPILOT_REVIEW_FALLBACK_AVAILABLE"])
 
+    def test_review_opt_in_does_not_add_arguments_to_the_pinned_processor(self) -> None:
+        processor = process_queue_batch.DashboardBatchProcessor(Path("repositories.json"))
+        with mock.patch.object(processor, "_run") as run:
+            processor._update_dashboard(
+                "example", 7, "state", {"approver_teams": ["approvers"]}, {},
+            )
+            default_command = run.call_args.args[0]
+            processor._update_dashboard(
+                "example", 7, "state",
+                {
+                    "approver_teams": ["approvers"],
+                    "pre_handoff_review_branches": ["main", "release/v2"],
+                },
+                {},
+            )
+            opted_in_command = run.call_args.args[0]
+
+        output_index = default_command.index("--github-output") + 1
+        self.assertEqual(default_command[:output_index], opted_in_command[:output_index])
+        self.assertEqual(default_command[output_index + 1:], opted_in_command[output_index + 1:])
+        self.assertEqual(
+            ["main", "release/v2"],
+            json.loads(run.call_args.kwargs["env"]["PRE_HANDOFF_REVIEW_BRANCHES_JSON"]),
+        )
+
     def test_owned_processor_acknowledges_only_after_leased_delivery_finishes(self) -> None:
         for failure in (None, "acquire-delivery", "release-delivery"):
             with self.subTest(failure=failure), tempfile.TemporaryDirectory() as directory:

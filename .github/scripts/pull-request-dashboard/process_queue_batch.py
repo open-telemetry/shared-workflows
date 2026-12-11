@@ -633,6 +633,9 @@ class DashboardBatchProcessor:
         env["COPILOT_REVIEW_FALLBACK_AVAILABLE"] = (
             "true" if env.pop("COPILOT_REVIEW_FALLBACK_TOKEN", "") else "false"
         )
+        env["PRE_HANDOFF_REVIEW_BRANCHES_JSON"] = json.dumps(
+            config.get("pre_handoff_review_branches", [])
+        )
         with tempfile.TemporaryDirectory() as directory:
             github_output = Path(directory) / "output"
             command = [

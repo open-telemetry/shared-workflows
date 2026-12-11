@@ -36,7 +36,8 @@
     "name": "opentelemetry-java-instrumentation",
     "approver_teams": ["java-instrumentation-approvers"],
     "author_reminder_after_business_days": 2,
-    "require_clean_copilot_review_branches": ["main"]
+    "require_clean_copilot_review_branches": ["main"],
+    "pre_handoff_review_branches": ["main"]
   },
   {
     "name": "opentelemetry-js",
@@ -80,7 +81,8 @@
   {
     "name": "opentelemetry-weaver-packages",
     "approver_teams": [
-      "weaver-package-approvers"
+      "weaver-package-approvers",
+      "specs-semconv-approvers"
     ]
   },
   {

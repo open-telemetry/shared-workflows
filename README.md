@@ -1,24 +1,28 @@
 # OpenTelemetry Shared Workflows
 
-This repository contains reusable GitHub Actions components shared across multiple OpenTelemetry repositories.
+This repository contains GitHub Actions workflows shared across OpenTelemetry repositories. Each workflow is used in one of three ways:
 
-See [`CONTRIBUTING.md`](./CONTRIBUTING.md) for how to propose a new shared workflow or use an existing one.
+- **Reusable workflow**: call it from your repository's workflow with `uses:`.
+- **Opt-in**: it runs from this repository against repositories listed in its `repositories.json`.
+- **Automatic**: it covers active public OpenTelemetry repositories without any setup.
+
+Each workflow's README has its setup steps. See [`CONTRIBUTING.md`](./CONTRIBUTING.md) to propose a new shared workflow.
 
 ## Workflows
 
 | Name | Description | How to use |
 | ---- | ----------- | ---------- |
-| [Changelog](./chloggen/) | Reusable workflow that enforces the chloggen-style changelog process: blocks direct `CHANGELOG*.md` edits, requires a `.chloggen/*.yaml` entry, validates it, and link-checks its rendered preview. | Call via `uses:` from your repo's `pull_request` workflow. See the [Changelog README](./chloggen/README.md) for the snippet. |
-| [Copilot review instructions](./copilot-review-instructions/) | Collects PR review evidence for opted-in public repositories and drafts replacement Copilot instructions on demand. | Add your repository to [`repositories.json`](./.github/scripts/copilot-review-instructions/repositories.json) and follow the [workflow README](./copilot-review-instructions/README.md). |
-| [First-time contributor](./first-time-pr/) | Reusable workflow that welcomes first-time contributors on `pull_request_target: opened`: applies a label and posts a customizable welcome comment. | Call via `uses:` from your repo's `pull_request_target` workflow. See the [First-time contributor README](./first-time-pr/README.md) for the snippet. |
-| [FOSSA](./fossa/) | Reusable workflow that runs [FOSSA](https://fossa.com/) license and dependency scanning for the OpenTelemetry team. | Call via `uses:` from your repo's workflow. See the [FOSSA README](./fossa/README.md) for the snippet. |
-| [GitHub Actions queue data](./github-actions-queue/) | Centrally collects per-job queue timing data for active public repositories in the OpenTelemetry organization. | Configure the read-only GitHub App described in the [GitHub Actions queue data README](./github-actions-queue/README.md). |
-| [Instruction audit](./instruction-audit/) | Audits enrolled repositories against one Copilot instruction at a time and optionally opens fixes from the bot fork. | Dispatch centrally from this repository. Target repositories need no workflow or bot write access. See the [audit README](./instruction-audit/README.md). |
-| [OSSF Scorecard](./scorecard/) | Reusable workflow that runs [OpenSSF Scorecard](https://github.com/ossf/scorecard), publishes the full result for the badge, and uploads a subset of its checks to code scanning. | Call via `uses:` from your repo's workflow. See the [OSSF Scorecard README](./scorecard/README.md) for the snippet. |
-| [Pull Request Dashboard](./pull-request-dashboard/) | Centrally-executed workflow that builds a per-repository pull request triage dashboard (issue body, status, Slack notifications) for opted-in repositories. | Add your repository to [`repositories.json`](./.github/scripts/pull-request-dashboard/repositories.json) and follow the setup in the [workflow's README](./pull-request-dashboard/README.md). |
-| [Survey on merged PR](./survey-on-merged-pr/) | Reusable workflow that posts a survey link to a merged PR when the author is a new contributor. | Call via `uses:` from your repo's `pull_request_target: closed` workflow. See the [Survey on merged PR README](./survey-on-merged-pr/README.md) for the snippet. |
-| [Workflow failure issue](./workflow-failure-issue/) | Reusable workflow that tracks a workflow's pass/fail state by opening, commenting on, and closing a GitHub issue in the calling repository — useful for scheduled workflows whose failure notifications otherwise reach only a single user. | Call via `uses:` from a final `if: always()` job in the workflow you want to monitor. See the [Workflow failure issue README](./workflow-failure-issue/README.md) for the snippet. |
-| [Zizmor](./zizmor/) | Static analysis of GitHub Actions workflows for security issues using [zizmor](https://github.com/zizmorcore/zizmor). | Call via `uses:` from your repo's workflow. See the [Zizmor README](./zizmor/README.md) for the snippet. |
+| [Changelog](./chloggen/) | Requires a validated `.chloggen` entry instead of direct changelog edits. | Reusable workflow |
+| [Copilot review instructions](./copilot-review-instructions/) | Generates or updates Copilot review instructions from pull request review history. | Opt-in |
+| [First-time contributor](./first-time-pr/) | Posts a welcome comment on a first-time contributor's pull request and can add a label. | Reusable workflow |
+| [FOSSA](./fossa/) | Runs [FOSSA](https://fossa.com/) license and dependency scanning. | Reusable workflow |
+| [GitHub Actions queue data](./github-actions-queue/) | Collects per-job queue times for the [queue-time dashboard](https://open-telemetry.github.io/shared-workflows/github-actions-queue/). | Automatic |
+| [Instruction audit](./instruction-audit/) | Audits a repository against its Copilot instructions and can open fix pull requests. | Opt-in |
+| [OSSF Scorecard](./scorecard/) | Runs [OpenSSF Scorecard](https://github.com/ossf/scorecard) for the badge and code scanning. | Reusable workflow |
+| [Pull request dashboard](./pull-request-dashboard/) | Maintains a pull request triage dashboard issue and optional Slack notifications. | Opt-in |
+| [Survey on merged PR](./survey-on-merged-pr/) | Posts a survey link when a new contributor's pull request is merged. | Reusable workflow |
+| [Workflow failure issue](./workflow-failure-issue/) | Opens, updates, and closes an issue that tracks a workflow's failures. | Reusable workflow |
+| [Zizmor](./zizmor/) | Checks GitHub Actions workflows for security issues with [zizmor](https://github.com/zizmorcore/zizmor). | Reusable workflow |
 
 ## Maintainers
 

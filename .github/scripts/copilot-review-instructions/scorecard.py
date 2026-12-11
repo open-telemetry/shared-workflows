@@ -14,18 +14,20 @@ from subprocess import TimeoutExpired
 from tempfile import TemporaryDirectory
 
 from archive import DEFAULT_ARCHIVE, Archive
-from config import OWNER, load_config
-from assessment import (ASSESSMENT_VERSION, KINDS, REASONING_EFFORTS, RETRIEVAL_VERSION, assess,
-                        needs_classification_batches)
+from assessment import (ASSESSMENT_VERSION, EXAMPLE_ASSESSMENT_VERSIONS, KINDS, REASONING_EFFORTS,
+                        RETRIEVAL_VERSION, assess, needs_classification_batches)
+from config import collection_config
 from copilot_model import DEFAULT_REASONING_EFFORT, AssessmentSetupError, Copilot
 from github_data import DataError, GitHub, merge_timing, time_remaining, timing_instant
+from incremental_instructions import incremental_files
+from model_trace import ModelTrace
 from outcome_evidence import OutcomeEvidence
 from prepared import Evidence, SUPPORTED_PREPARED_VERSIONS, digest, prepare
 from review_instructions import Snapshot, archived_examples, draft_rules, name_files, render_rules
-from shared_data import SNAPSHOT_REF, SharedData, judgment_key
+from shared_data import SNAPSHOT_REF, SharedData, check_record, judgment_key, public_assessment
 
 
-REPOS = tuple(f"{OWNER}/{name}" for name in load_config()[1])
+_, REPOS = collection_config()
 BASELINE = (date(2026, 10, 1), date(2026, 11, 15))
 COPILOT = {"copilot-pull-request-reviewer", "copilot-pull-request-reviewer[bot]"}
 KNOWN_AUTOMATION_LOGINS = {"opentelemetrybot"}
@@ -352,6 +354,8 @@ def assess_cached(archive, bundle, model, pull, audit, allow_model, version, *, 
     if not allow_model and version != ASSESSMENT_VERSION:
         bundles.extend(archive.get_prepared(pull, v) for v in reversed(SUPPORTED_PREPARED_VERSIONS[:-1]))
     for saved_bundle in bundles:
+        if saved_bundle is None:
+            continue
         key = fingerprint([version, pull, digest(saved_bundle)])
         saved = (archive.get_judgment(repo, number, "published", key)
                  or archive.get_judgment(repo, number, "complete", key))
@@ -380,6 +384,9 @@ def assess_cached(archive, bundle, model, pull, audit, allow_model, version, *, 
         "model": model.model, "reasoning_effort": model.reasoning_effort,
         "merge": pull["merge"], "evidence_digest": digest(bundle), "threads": rows,
     }
+    if version in EXAMPLE_ASSESSMENT_VERSIONS:
+        record = public_assessment(pull, result, key)
+        check_record(f"{repo}#{number} assessment", SharedData.text_record(record), record)
     write_atomic(audit / repo / str(number) / f"{key}.json", json.dumps(result, indent=2) + "\n")
     archive.put_judgment(repo, number, "complete", key, result)
     return rows, True
@@ -604,8 +611,14 @@ def draft_instructions(args, parser):
         parser.error("window dates must be in order")
     if args.editor_reasoning_effort and not args.editor_model:
         parser.error("--editor-reasoning-effort requires --editor-model")
+    with ModelTrace.temporary(args.trace_file or args.output_dir / "copilot-trace.jsonl") as trace:
+        return build_instruction_draft(args, dates, trace)
+
+
+def build_instruction_draft(args, dates, trace):
     editor_effort = args.editor_reasoning_effort or DEFAULT_REASONING_EFFORT
     repo = args.repo.lower()
+    complete = False
     try:
         if not args.archive.is_file():
             raise DataError("Archive does not exist. Run `python scorecard.py load-data` first.")
@@ -613,39 +626,48 @@ def draft_instructions(args, parser):
             logins = {login.lower() for login in args.other_bot}
             examples, addressed = archived_examples(
                 archive, repo, dates, human=lambda author: identity(author, set(), logins) == "human",
-                bot_pr=is_bot_pr_author,
+                bot_pr=is_bot_pr_author, require_complete=args.require_complete or args.incremental,
             )
         log(f"{repo}: {len(examples)} paired examples from {addressed} addressed human findings")
         if len(examples) < args.min_examples:
             raise DataError(f"Need at least {args.min_examples} paired review examples; only {len(examples)} available")
-        if not examples:
+        if not examples and not args.incremental:
             log("No paired review examples; drafting from repository guides only")
         with TemporaryDirectory() as work:
             root = Path(work)
             snapshot = Snapshot.fetch(repo, root / "repository.git")
-            with closing(Copilot(args.model, args.reasoning_effort)) as model:
+            with closing(Copilot(args.model, args.reasoning_effort, trace=trace)) as model:
                 if args.editor_model:
-                    with closing(Copilot(args.editor_model, editor_effort)) as editor:
-                        rules, sources = draft_rules(model, snapshot, repo, examples, editor=editor)
+                    with closing(Copilot(args.editor_model, editor_effort, trace=trace)) as editor:
+                        rules, sources = draft_rules(model, snapshot, repo, examples, editor=editor,
+                                                     incremental=args.incremental)
                 else:
-                    rules, sources = draft_rules(model, snapshot, repo, examples)
-                names = name_files(model, snapshot, rules)
-            files, evidence = render_rules(rules, sources, names)
-            patch, removed = snapshot.replacement(files, root / "draft.index")
+                    rules, sources = draft_rules(model, snapshot, repo, examples, incremental=args.incremental)
+                if args.incremental:
+                    files, evidence = incremental_files(model, snapshot, rules, sources)
+                else:
+                    names = name_files(model, snapshot, rules)
+                    files, evidence = render_rules(rules, sources, names)
+            patch, removed = snapshot.replacement(files, root / "draft.index", preserve=args.incremental)
         args.output_dir.mkdir(parents=True, exist_ok=True)
         patch_path = args.output_dir / "copilot-instructions.patch"
         patch_path.write_bytes(patch)
         write_atomic(args.output_dir / "copilot-instructions.evidence.json", json.dumps({
             "repo": repo, "revision": snapshot.revision, "window": [day.isoformat() for day in dates],
+            "mode": "incremental" if args.incremental else "full", "collection_complete": True
+            if args.require_complete or args.incremental else None,
             "model": args.model, "reasoning_effort": args.reasoning_effort,
             **({"editor_model": args.editor_model, "editor_reasoning_effort": editor_effort}
                if args.editor_model else {}),
             "paired_examples": len(examples), "addressed_findings": addressed,
             "removed_files": removed, "draft_files": sorted(files), "rules": evidence,
         }, ensure_ascii=False, indent=2) + "\n")
+        complete = True
     except COMMAND_ERRORS as error:
         log(f"Instruction draft stopped: {error}")
         return 1
+    finally:
+        trace.write_summary(complete=complete)
     print(patch_path)
     return 0
 
@@ -696,7 +718,7 @@ def main(argv=None):
     assessment.add_argument("--prioritize-oversized", action="store_true",
                             help="assess PRs that need classification batches first in each window")
     assessment.add_argument("--retrieve-evidence", action="store_true",
-                            help="retry unclear outcomes with bounded read-only Git lookups")
+                            help="retry unclear outcomes and missing examples with bounded read-only Git lookups")
     report.add_argument("--assessment-version", default=RETRIEVAL_VERSION, help=argparse.SUPPRESS)
     report.add_argument("--repo", action="append", choices=REPOS, metavar="OWNER/NAME",
                         help="include only this repository (repeat to include more)")
@@ -713,7 +735,11 @@ def main(argv=None):
     draft.add_argument("--other-bot", action="append", default=[], metavar="LOGIN",
                        help="also exclude review comments from this automation account")
     draft.add_argument("--output-dir", type=Path, default=Path(".scorecard", "instructions"))
+    draft.add_argument("--trace-file", type=Path, help="save the Copilot trace here instead of in the output directory")
     draft.add_argument("--min-examples", type=int, default=0, help="minimum paired review examples required")
+    draft.add_argument("--incremental", action="store_true", help="add or update only rules backed by in-window findings")
+    draft.add_argument("--require-complete", action="store_true",
+                       help="require confirmed merge days, review roots, and current assessments")
 
     args = parser.parse_args(argv)
     return args.run(args, parser)

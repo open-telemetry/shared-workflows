@@ -7,13 +7,14 @@ from io import BytesIO
 from uuid import uuid4
 
 from archive import decode, encode
-from assessment import (CHANGE_TIMINGS, KINDS, LOCAL_ASSESSMENT_VERSIONS, OUTCOMES, REASONING_EFFORTS,
-                        RETRIEVAL_VERSION)
+from assessment import (CHANGE_TIMINGS, EXAMPLE_ASSESSMENT_VERSIONS, KINDS, LOCAL_ASSESSMENT_VERSIONS,
+                        OUTCOMES, REASONING_EFFORTS, RETRIEVAL_VERSION)
 from github_data import DataError, instant, line_counts, merge_timing, run_command
 from git_evidence import object_id
 from outcome_evidence import LOOKUP_ROUNDS, OutcomeEvidence, valid_request
 from prepared import SUPPORTED_PREPARED_VERSIONS, digest, json_bytes
 from public_data import safe_payload
+from review_examples import validate_example
 
 
 SHARED_REMOTE = "https://github.com/open-telemetry/shared-workflows.git"
@@ -25,6 +26,7 @@ FORMAT = {"format": 1}
 HASH = r"[0-9a-f]{64}"
 ASSESSMENT_FILE = rf"\.assessment\.({HASH})\.json"
 EVIDENCE_FILE = r"\.evidence(?:\.v([2-9]|[1-9]\d+))?\.json\.gz"
+LEGACY_EXAMPLES_FILE = re.compile(rf"\d{{4}}-\d{{2}}/[1-9]\d*\.examples\.v1\.{HASH}\.json")
 PR_FILE = re.compile(rf"(\d{{4}}-\d{{2}})/([1-9]\d*)(\.json|{ASSESSMENT_FILE}|{EVIDENCE_FILE})")
 MAX_RECORD_BYTES = 16_000_000
 
@@ -44,29 +46,31 @@ def judgment_key(model, inputs, reasoning_effort):
     return sha256(json.dumps([model, reasoning_effort, inputs], sort_keys=True).encode()).hexdigest()
 
 
-def _replay_citations(thread, row, lookup):
+def _replay_records(thread, row, lookup):
     first = row.get("first_pass")
     lookups = row.get("lookups")
-    if (not isinstance(first, dict) or first.get("status") != "unclear"
+    if (not isinstance(first, dict)
+            or not (first.get("status") == "unclear"
+                    or first.get("status") == "addressed" and "example" in first and first["example"] is None)
             or not isinstance(lookups, list) or not 1 <= len(lookups) <= LOOKUP_ROUNDS):
-        return set()
-    urls = set()
+        return {}
+    replayed = {}
     for i, entry in enumerate(lookups):
         if not isinstance(entry, dict):
-            return set()
+            return {}
         ids = entry.get("records")
         if not isinstance(ids, list) or any(not isinstance(ident, str) for ident in ids):
-            return set()
+            return {}
         if not ids:
             continue
         request = entry.get("request")
         if not valid_request(request):
-            return set()
+            return {}
         records, _ = lookup(thread, request, str(i))
         if not set(ids) <= records.keys():
-            return set()
-        urls.update(records[ident]["url"] for ident in ids)
-    return urls
+            return {}
+        replayed.update((ident, records[ident]) for ident in ids)
+    return replayed
 
 
 def public_assessment(pull, result, key, *, bundle=None, lookup=None):
@@ -96,6 +100,10 @@ def public_assessment(pull, result, key, *, bundle=None, lookup=None):
         if not (kind in KINDS and status in OUTCOMES[:3] or kind is None and status in OUTCOMES[3:]):
             invalid()
         decision = {"id": thread["id"], "kind": kind, "status": status}
+        with_example = version in EXAMPLE_ASSESSMENT_VERSIONS and status == "addressed"
+        if with_example != ("example" in row):
+            invalid()
+        example = row.get("example")
         if status == "duplicate":
             original = row.get("original")
             if (not isinstance(original, str) or original not in originals
@@ -119,13 +127,26 @@ def public_assessment(pull, result, key, *, bundle=None, lookup=None):
                 for link in links
             ):
                 invalid()
+            records = None
             if bundle is not None:
                 refs = bundle["threads"][thread["id"]]["records"]
-                allowed = {bundle["records"][index]["url"] for index in refs.values()}
-                extra = set(links) - allowed
-                if extra and (version != RETRIEVAL_VERSION or lookup is None
-                              or not extra <= _replay_citations(thread, row, lookup)):
+                records = {ident: bundle["records"][index] for ident, index in refs.items()}
+                allowed = {record["url"] for record in records.values()}
+                needs_replay = not set(links) <= allowed or (
+                    isinstance(example, dict)
+                    and any(isinstance(endpoint, dict) and isinstance(endpoint.get("source"), str)
+                            and endpoint["source"] not in records for endpoint in example.values())
+                )
+                if needs_replay and version == RETRIEVAL_VERSION and lookup is not None:
+                    replayed = _replay_records(thread, row, lookup)
+                    allowed.update(record["url"] for record in replayed.values())
+                    records.update(replayed)
+                if not set(links) <= allowed:
                     invalid()
+            if with_example:
+                if example is not None:
+                    validate_example(example, pull, thread, links, records=records)
+                decision["example"] = example
             decision["evidence"] = links
         decisions.append(decision)
     return {"input_digest": key, "assessment_version": version, "evidence_digest": evidence,
@@ -208,7 +229,7 @@ class SharedData:
                 and f"{owner}/{name}" not in self.repositories
                 and (record in {"coverage.json", "line-changes.json", "merge-timing.json",
                                 "pr-authors.json", COLLECTION_RETRIES}
-                     or PR_FILE.fullmatch(record)))
+                     or PR_FILE.fullmatch(record) or LEGACY_EXAMPLES_FILE.fullmatch(record)))
 
     @staticmethod
     def pull_file(repo, day, number):
@@ -282,19 +303,21 @@ class SharedData:
             return
         if self.snapshot and relative == COLLECTION_RETRIES:
             records = json.loads(blob)
-            if not isinstance(records, dict) or not records.keys() <= {"assessments", "backfill"}:
+            if not isinstance(records, dict) or not records.keys() <= {"assessments", "backfill", "examples"}:
                 raise DataError(f"Invalid collection retry queues: {path}")
             numbers = {str(number) for (number,) in self.archive.db.execute(
                 "SELECT number FROM pulls WHERE repo = ?", (repo,),
             )}
             rows = []
             for queue, attempts in records.items():
+                if queue == "examples":
+                    continue
                 if not isinstance(attempts, dict) or any(
                     type(at) is not int or not 0 < at < 2 ** 63 for at in attempts.values()
                 ):
                     raise DataError(f"Invalid collection retry records: {path}")
                 if queue == "assessments" and not attempts.keys() <= numbers:
-                    raise DataError(f"Invalid assessment retry PR numbers: {path}")
+                    raise DataError(f"Invalid collection retry PR numbers: {path}")
                 if queue == "backfill":
                     try:
                         if any(date.fromisoformat(day).isoformat() != day for day in attempts):
@@ -304,6 +327,8 @@ class SharedData:
                 rows.extend((repo, queue, item, at) for item, at in attempts.items())
             self.archive.db.execute("DELETE FROM collection_retries WHERE repo = ?", (repo,))
             self.archive.db.executemany("INSERT INTO collection_retries VALUES (?, ?, ?, ?)", rows)
+            return
+        if LEGACY_EXAMPLES_FILE.fullmatch(relative):
             return
         parsed = PR_FILE.fullmatch(relative)
         if not parsed:
@@ -366,7 +391,8 @@ class SharedData:
                     yield f"{repo}/pr-authors.json", self.text_record(authors), authors
                 retries = {}
                 for queue, item, at in self.archive.db.execute(
-                    "SELECT queue, item, attempted_at FROM collection_retries WHERE repo = ?", (repo,),
+                    "SELECT queue, item, attempted_at FROM collection_retries WHERE repo = ? AND queue != 'examples'",
+                    (repo,),
                 ):
                     retries.setdefault(queue, {})[item] = at
                 path = f"{repo}/{COLLECTION_RETRIES}"
@@ -421,7 +447,10 @@ class SharedData:
                 if version != RETRIEVAL_VERSION or self.retrieval_git_root is None:
                     continue
                 lookup = replay
-            record = public_assessment(pull, result, key, bundle=evidence, lookup=lookup)
+            try:
+                record = public_assessment(pull, result, key, bundle=evidence, lookup=lookup)
+            except DataError as error:
+                raise RecordRejected(f"{path}: {error}") from error
             yield path, self.text_record(record), record
 
     def prepare_commit(self, ref, *, include_assessments=False, on_rejected_repository=None):
@@ -434,7 +463,7 @@ class SharedData:
         stream.extend(message)
         stream.extend(f"\nfrom {self.tip}\n".encode())
         seen = {path: value for path, value in self.imported.items()
-                if re.search(ASSESSMENT_FILE + "$", path)}
+                if re.search(ASSESSMENT_FILE + "$", path) or LEGACY_EXAMPLES_FILE.fullmatch(path.split("/", 2)[-1])}
 
         def append_records(records):
             start = len(stream)

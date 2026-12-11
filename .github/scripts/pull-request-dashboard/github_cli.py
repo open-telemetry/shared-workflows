@@ -323,7 +323,7 @@ def gh_pr_view(repo: str, number: int) -> dict[str, Any]:
     fields = ",".join([
         "id", "number", "title", "body", "url", "author", "state", "isDraft",
         "mergeable", "mergeStateStatus", "createdAt", "updatedAt", "headRefOid",
-        "headRefName", "headRepository", "reviewDecision", "assignees", "baseRefName",
+        "headRefName", "headRepository", "reviewDecision", "assignees", "baseRefName", "baseRefOid",
         "labels",
     ])
     cmd = ["gh", "pr", "view", str(number), "--repo", repo, "--json", fields]
@@ -361,6 +361,7 @@ query($owner: String!, $name: String!, $number: Int!, $after: String) {
                     updatedAt
                     lastEditedAt
                     author {
+                        __typename
                         login
                     }
                 }
@@ -1022,7 +1023,11 @@ query($owner: String!, $name: String!, $number: Int!, $after: String) {
                             createdAt
                             lastEditedAt
                             author {
+                                __typename
                                 login
+                            }
+                            pullRequestReview {
+                                fullDatabaseId
                             }
                             reactionGroups {
                                 content
@@ -1059,7 +1064,11 @@ query($thread_id: ID!, $after: String) {
                     createdAt
                     lastEditedAt
                     author {
+                        __typename
                         login
+                    }
+                    pullRequestReview {
+                        fullDatabaseId
                     }
                     reactionGroups {
                         content

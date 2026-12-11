@@ -13,6 +13,10 @@ class GitUnavailable(DataError):
     pass
 
 
+class CommitUnavailable(GitUnavailable):
+    pass
+
+
 class GitEvidence:
     def __init__(self, root, repo, number, *, deadline=None):
         self.path = root.joinpath(*repo.split("/")).with_suffix(".git")
@@ -85,6 +89,8 @@ class GitEvidence:
 
     def require(self, revision):
         self.prepare([revision])
+        if revision in self.unavailable:
+            raise CommitUnavailable(f"The archived commit {revision} is no longer available through Git")
         if revision not in self.checked:
             raise GitUnavailable("The archived commit is not available through Git")
 
@@ -160,8 +166,10 @@ class GitEvidence:
         if not item:
             return None
         metadata, _, name = item.rstrip("\0").partition("\t")
-        mode, kind, oid = metadata.split(" ")
-        if name != path or kind != "blob" or mode == "120000":
+        if name != path:
+            raise GitUnavailable(f"Unexpected Git tree path for {path!r}")
+        mode, kind, oid = metadata.split()
+        if kind != "blob" or mode == "120000":
             return b"\0"
         if int(self.git("cat-file", "-s", oid)) > 1_000_000:
             return b"\0"

@@ -173,6 +173,7 @@ class PullRequestMetadata:
     head_sha: str = ""
     head_branch: str = ""
     base_branch: str = ""
+    base_sha: str = ""
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "assignees", tuple(self.assignees))
@@ -300,6 +301,7 @@ class ReviewThreadComment:
     updated_at: str = ""
     actor: Actor = field(default_factory=Actor)
     reaction_groups: tuple[ReactionGroup, ...] = ()
+    review_id: int = 0
 
     @property
     def effective_content_timestamp(self) -> str:
@@ -508,6 +510,7 @@ def normalize_pull_request(
             or pr.get("head_sha")
             or head.get("sha")
         ),
+        base_sha=_text(pr.get("baseRefOid") or base.get("sha")),
         head_branch=_text(
             pr.get("headRefName")
             or pr.get("head_branch")
@@ -668,6 +671,7 @@ def normalize_review_threads(values: Any) -> tuple[ReviewThread, ...]:
                 node_id=_text(comment.get("id") or comment.get("node_id")),
                 url=_text(comment.get("url") or comment.get("html_url")),
                 body=str(comment.get("body") or ""),
+                review_id=_integer(_mapping(comment.get("pullRequestReview")).get("fullDatabaseId")),
                 created_at=_text(
                     comment.get("createdAt") or comment.get("created_at")
                 ),
@@ -784,12 +788,18 @@ def fetch_pull_request_source(
     non_blocking_check_patterns: Sequence[str] = (),
     *,
     include_commits: bool = True,
+    include_draft_comments: bool = False,
 ) -> PullRequestSource:
     """Fetch one coherent pull request source snapshot."""
     pr = gh_pr_view(repo, number) or {}
     metadata = normalize_pull_request(pr, number=number)
-    if metadata.state != "OPEN" or metadata.is_draft:
+    if metadata.state != "OPEN":
         return normalize_pull_request_source({"pr": pr}, number=number)
+    if metadata.is_draft:
+        aggregate: dict[str, Any] = {"pr": pr}
+        if include_draft_comments:
+            aggregate["issue_comments"] = fetch_pr_issue_comments(owner, repo_name, number)
+        return normalize_pull_request_source(aggregate, number=number)
 
     with ThreadPoolExecutor() as pool:
         issue_comments_future = pool.submit(

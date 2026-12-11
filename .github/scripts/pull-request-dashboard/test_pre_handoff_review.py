@@ -1,0 +1,310 @@
+from __future__ import annotations
+
+import json
+from dataclasses import replace
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from author_nudge import plan_nudge
+from classification_policy import (
+    ActionDecision,
+    ClassificationSuccess,
+    DiscussionAction,
+    DiscussionClassifications,
+    DiscussionIdentity,
+    DiscussionKind,
+)
+from classification_test_support import FakeClassificationOperation
+from dashboard_contracts import DashboardFacts, DashboardRoute, DashboardState, DraftReviewIntent
+from dashboard_override import render_command_reply
+from dashboard_state_update import accept_dashboard_update, prepare_dashboard_update
+from dashboard_test_support import (
+    actor,
+    check_source,
+    issue_comment,
+    pull_request_metadata,
+    pull_request_source,
+    review_source,
+    review_thread,
+    review_thread_comment,
+    stored_dashboard_result,
+)
+from github_cli import GhCommandError, TransientGhError
+from pre_handoff_review import AUTO_REVIEW_MARKER, dispatch_reviews, load_review_dispatches
+from pull_request_evaluation import (
+    PullRequestEvaluationConfig,
+    PullRequestEvaluationInput,
+    evaluate_pull_request,
+)
+from pull_request_source import normalize_reviews
+from routing_snapshot import RoutingSnapshot, fetch_routing_snapshot
+from state import DASHBOARD_STATE_VERSION, decode_dashboard_state, encode_dashboard_state, load_dashboard_state_cache
+
+
+NOW = datetime(2026, 8, 16, 12, tzinfo=timezone.utc)
+
+
+class PreHandoffEvaluationTest(unittest.IsolatedAsyncioTestCase):
+    config = PullRequestEvaluationConfig(
+        repo="open-telemetry/example", owner="open-telemetry", repo_name="example",
+        approver_logins=frozenset({"approver"}), classifier_model="test",
+        required_approvals=1, pre_handoff_review_branches=frozenset({"main"}),
+    )
+
+    async def evaluate(self, source, input=None, config=None, classifications=None):
+        with (
+            patch("pull_request_evaluation.fetch_pull_request_source", return_value=source),
+            patch("routing_decision.utc_now", return_value=NOW),
+        ):
+            return await evaluate_pull_request(
+                config or self.config,
+                input or PullRequestEvaluationInput(7),
+                FakeClassificationOperation(classifications),
+            )
+
+    async def test_waits_only_after_required_checks_and_clean_copilot_review(self):
+        config = replace(self.config, require_clean_copilot_review_branches=frozenset({"main"}))
+        copilot = review_source(actor=actor("copilot-pull-request-reviewer[bot]"))
+        for checks, reviews, waits in (
+            ((check_source(bucket="pending"),), (copilot,), False),
+            ((), (), False),
+            ((), (copilot,), True),
+        ):
+            with self.subTest(checks=checks, reviews=reviews):
+                result = await self.evaluate(pull_request_source(checks=checks, reviews=reviews), config=config)
+                self.assertEqual(result.route, DashboardRoute.AUTHOR)
+                self.assertEqual(result.facts.pre_handoff_review_pending, waits)
+
+        opted_out = await self.evaluate(
+            pull_request_source(), config=replace(self.config, pre_handoff_review_branches=frozenset()),
+        )
+        self.assertEqual(opted_out.route, DashboardRoute.APPROVER)
+        self.assertFalse(opted_out.facts.pre_handoff_review_pending)
+
+    async def test_result_needs_bot_identity_and_all_review_threads_before_handoff(self):
+        bot = actor("otelbot[bot]")
+        (review,) = normalize_reviews([{
+            "fullDatabaseId": "42",
+            "author": {"login": "otelbot", "__typename": "Bot"},
+            "comments": {"totalCount": 1},
+            "state": "COMMENTED",
+            "body": AUTO_REVIEW_MARKER,
+            "submittedAt": NOW.isoformat(),
+        }])
+        initial = await self.evaluate(pull_request_source(
+            issue_comments=(issue_comment(body=AUTO_REVIEW_MARKER),),
+            reviews=(review,),
+        ))
+        self.assertTrue(initial.facts.pre_handoff_review_pending)
+
+        thread = review_thread(comments=(review_thread_comment(actor=bot, review_id=review.database_id),))
+        classifications = DiscussionClassifications(
+            review_threads=(
+                ClassificationSuccess(
+                    DiscussionIdentity(thread.node_id, DiscussionKind.REVIEW_THREAD),
+                    ActionDecision(DiscussionAction.AUTHOR, "fix the finding"),
+                ),
+            ),
+            top_level_items=(),
+            top_level_author_comments=(),
+        )
+        findings = await self.evaluate(
+            pull_request_source(reviews=(review,), review_threads=(thread,)),
+            classifications=classifications,
+        )
+        self.assertEqual(findings.route, DashboardRoute.AUTHOR)
+        self.assertFalse(findings.facts.pre_handoff_review_pending)
+        self.assertEqual(findings.facts.author_action_review_thread_urls, (thread.comments[0].url,))
+
+        clear = await self.evaluate(pull_request_source(
+            issue_comments=(issue_comment(actor=bot, body=AUTO_REVIEW_MARKER),),
+        ))
+        self.assertEqual(clear.route, DashboardRoute.APPROVER)
+
+    async def test_timeout_and_failed_dispatch_release_handoff_without_another_attempt(self):
+        for started in ("failed", (NOW - timedelta(hours=4)).isoformat()):
+            with self.subTest(started=started):
+                result = await self.evaluate(
+                    pull_request_source(), PullRequestEvaluationInput(7, automatic_review_started_at=started),
+                )
+                self.assertEqual(result.route, DashboardRoute.APPROVER)
+                self.assertFalse(result.facts.pre_handoff_review_pending)
+
+    async def test_review_wait_keeps_the_author_reminder_clock(self):
+        prior = stored_dashboard_result(7, facts=DashboardFacts(author_nudge_episode_id="old-episode"))
+        waiting = await self.evaluate(
+            pull_request_source(), PullRequestEvaluationInput(7, previous_result=prior),
+        )
+        held = stored_dashboard_result(7, waiting.route, facts=waiting.facts)
+        self.assertTrue(held.facts.pre_handoff_review_pending)
+        self.assertEqual(held.facts.author_nudge_episode_id, "old-episode")
+
+        with patch.dict("os.environ", {"AUTHOR_REMINDER_AFTER_BUSINESS_DAYS": "5"}):
+            for nudged_at, due in (("", True), ("2026-08-10T12:00:00+00:00", False)):
+                with self.subTest(nudged_at=nudged_at):
+                    reminder = {
+                        "episode_id": "old-episode",
+                        "waiting_since": "2026-08-03T12:00:00+00:00",
+                        "nudged_at": nudged_at,
+                    }
+                    self.assertEqual(plan_nudge(held, reminder, NOW), (due, reminder))
+
+    async def test_old_handoffs_stay_skipped_but_manual_commands_can_repeat(self):
+        reviewer_result = stored_dashboard_result(7, DashboardRoute.APPROVER)
+        state = DashboardState(results=(reviewer_result,)).with_draft(7).with_result(7, None)
+        restored = decode_dashboard_state(encode_dashboard_state(state))
+        self.assertIn(7, restored.reviewer_handoffs)
+        comments = tuple(issue_comment(database_id=number, body="/dashboard review", actor=actor(login))
+                         for number, login in ((30, "approver"), (31, "AUTHOR"), (32, "approver"), (33, "outsider")))
+        source = pull_request_source(issue_comments=comments)
+        evaluation_input = PullRequestEvaluationInput(
+            7, already_handed_to_reviewers=7 in restored.reviewer_handoffs,
+            dispatched_review_commands=frozenset({"30"}),
+        )
+        result = await self.evaluate(source, evaluation_input)
+        self.assertEqual(result.route, DashboardRoute.APPROVER)
+        self.assertFalse(result.facts.pre_handoff_review_pending)
+        self.assertEqual(result.facts.manual_review_commands, ("32",))
+        self.assertEqual([reply.comment_id for reply in result.facts.dashboard_command_replies], [31, 33])
+        self.assertIn("Only a member of an approving team can use", render_command_reply(result.facts.dashboard_command_replies[0]))
+
+        own_pr = await self.evaluate(
+            source, evaluation_input,
+            config=replace(self.config, approver_logins=frozenset({"author", "approver"})),
+        )
+        self.assertEqual(own_pr.facts.manual_review_commands, ("31", "32"))
+        self.assertEqual([reply.comment_id for reply in own_pr.facts.dashboard_command_replies], [33])
+
+    async def test_review_commands_use_repo_opt_in_not_target_branch(self):
+        comment = issue_comment(database_id=32, body="/dashboard review", actor=actor("approver"))
+        pr = pull_request_metadata(base_branch="release")
+        result = await self.evaluate(pull_request_source(pull_request=pr, issue_comments=(comment,)))
+        self.assertEqual(result.facts.manual_review_commands, ("32",))
+        self.assertFalse(result.facts.pre_handoff_review_pending)
+
+        opted_out = await self.evaluate(
+            pull_request_source(pull_request=pr, issue_comments=(comment,)),
+            config=replace(self.config, pre_handoff_review_branches=frozenset()),
+        )
+        self.assertEqual(opted_out.facts.manual_review_commands, ())
+        self.assertIsNone(await self.evaluate(
+            pull_request_source(pull_request=replace(pr, state="CLOSED"), issue_comments=(comment,)),
+        ))
+
+    async def test_draft_command_is_accepted_without_routing_the_pr(self):
+        pr = {
+            "id": "PR_7", "number": 7, "state": "OPEN", "isDraft": True,
+            "headRefOid": "a" * 40, "baseRefOid": "b" * 40, "baseRefName": "release",
+        }
+        comments = [{"id": 32, "body": "/dashboard review", "user": {"login": "approver", "__typename": "User"}}]
+        with (
+            patch("pull_request_source.gh_pr_view", return_value=pr),
+            patch("pull_request_source.fetch_pr_issue_comments", return_value=comments) as fetch_comments,
+        ):
+            result = await evaluate_pull_request(
+                self.config, PullRequestEvaluationInput(7), FakeClassificationOperation(),
+            )
+            snapshot = fetch_routing_snapshot(self.config.repo, 7, include_draft_comments=True)
+        self.assertEqual(fetch_comments.call_count, 2)
+        state = DashboardState()
+        update = prepare_dashboard_update(state, {7}, 7).with_evaluated_result(result)
+        accepted = accept_dashboard_update(update, state).dashboard_state
+        restored = decode_dashboard_state(encode_dashboard_state(accepted))
+        self.assertTrue(restored.is_draft(7))
+        self.assertIsNone(restored.result_for(7))
+        self.assertEqual(restored.draft_review_intents[7], DraftReviewIntent(
+            "a" * 40, snapshot.routing_input_fingerprint, ("32",),
+        ))
+        self.assertEqual(snapshot.base_sha, "b" * 40)
+        self.assertFalse(restored.with_result(7, None).draft_review_intents)
+
+
+class DispatchReviewTest(unittest.TestCase):
+    def setUp(self):
+        directory = self.enterContext(tempfile.TemporaryDirectory())
+        self.directory = Path(directory)
+        self.enterContext(patch.dict("os.environ", {"GITHUB_TOKEN": "fake"}))
+        self.enterContext(patch("pre_handoff_review.state_dir", return_value=self.directory))
+        self.accepted = self.enterContext(patch("pre_handoff_review.load_dashboard_state_cache"))
+        self.snapshot = self.enterContext(patch("pre_handoff_review.fetch_routing_snapshot"))
+        self.post = self.enterContext(patch("pre_handoff_review.run_gh_json"))
+        self.facts = DashboardFacts(
+            head_sha="a" * 40, routing_input_fingerprint="observed",
+            pre_handoff_review_pending=True, manual_review_commands=("14",),
+        )
+        self.accepted.return_value = DashboardState(
+            results=(stored_dashboard_result(7, DashboardRoute.AUTHOR, facts=self.facts),),
+        )
+        self.snapshot.return_value = RoutingSnapshot(
+            state="OPEN", is_draft=False, node_id="PR_7", head_sha=self.facts.head_sha,
+            checks=(), review_requests=(), review_threads=(), routing_input_fingerprint="observed",
+            copilot_request_fingerprint="", copilot_request_component_digests={},
+            base_sha="b" * 40,
+        )
+
+    def dispatch(self):
+        return dispatch_reviews("open-telemetry/example", 7, lambda update: update())
+
+    def test_reserves_before_dispatch_and_never_retries_uncertain_sends(self):
+        def send(*args, **kwargs):
+            payload = json.loads(kwargs["input_text"])
+            request = payload["client_payload"]["request"]
+            self.assertIn(request, ("auto", "comment-14"))
+            self.assertIn(f"7:{request.removeprefix('comment-')}", load_review_dispatches(self.directory))
+            self.assertEqual(payload["client_payload"]["head"], self.facts.head_sha)
+            self.assertEqual(payload["client_payload"]["base"], "b" * 40)
+            self.assertFalse(kwargs["retry"])
+            if request == "auto":
+                raise TransientGhError("timed out after sending")
+
+        self.post.side_effect = send
+        self.assertEqual(self.dispatch(), ["PR #7: timed out after sending"])
+        self.assertEqual(self.dispatch(), [])
+        self.assertEqual(self.post.call_count, 2)
+
+    def test_accepted_draft_intent_dispatches_only_manual_review(self):
+        self.snapshot.return_value = replace(self.snapshot.return_value, is_draft=True)
+        self.accepted.return_value = DashboardState().with_draft(
+            7, DraftReviewIntent(self.facts.head_sha, self.facts.routing_input_fingerprint, ("14",)),
+        )
+        self.assertEqual(self.dispatch(), [])
+        payload = json.loads(self.post.call_args.kwargs["input_text"])["client_payload"]
+        self.assertEqual(payload["request"], "comment-14")
+        self.assertEqual(payload["base"], "b" * 40)
+        self.snapshot.assert_called_once_with(
+            "open-telemetry/example", 7, non_blocking_check_patterns=(), include_draft_comments=True,
+        )
+        self.assertEqual(set(load_review_dispatches(self.directory)), {"7:14"})
+
+    def test_legacy_accepted_state_discards_old_manual_review_authorization(self):
+        data = encode_dashboard_state(self.accepted.return_value)
+        path = self.directory / "dashboard-routing-state.json"
+        path.write_text(json.dumps({**data, "version": DASHBOARD_STATE_VERSION - 1}), encoding="utf-8")
+        with patch("state.dashboard_state_path", return_value=path):
+            self.accepted.return_value = load_dashboard_state_cache()
+        self.assertEqual(self.dispatch(), [])
+        self.post.assert_called_once()
+        self.assertEqual(json.loads(self.post.call_args.kwargs["input_text"])["client_payload"]["request"], "auto")
+
+    def test_missing_base_does_not_consume_dispatch_attempts(self):
+        self.snapshot.return_value = replace(self.snapshot.return_value, base_sha="")
+        self.assertEqual(self.dispatch(), ["PR #7: cannot dispatch a review without a full base SHA"])
+        self.post.assert_not_called()
+        self.assertEqual(load_review_dispatches(self.directory), {})
+
+    def test_stale_snapshot_does_not_consume_attempt_and_rejection_is_terminal(self):
+        snapshot = self.snapshot.return_value
+        self.snapshot.return_value = replace(snapshot, head_sha="b" * 40)
+        self.assertEqual(self.dispatch(), [])
+        self.post.assert_not_called()
+        self.assertEqual(load_review_dispatches(self.directory), {})
+        self.snapshot.return_value = snapshot
+        self.post.side_effect = GhCommandError("denied", stderr="gh: Forbidden (HTTP 403)")
+
+        self.assertEqual(self.dispatch(), ["PR #7: denied", "PR #7: denied"])
+        self.assertEqual(load_review_dispatches(self.directory), {"7:auto": "failed", "7:14": "failed"})
+        self.assertEqual(self.dispatch(), [])
+        self.assertEqual(self.post.call_count, 2)
