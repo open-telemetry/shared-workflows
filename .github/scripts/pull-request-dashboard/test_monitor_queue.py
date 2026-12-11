@@ -74,19 +74,36 @@ class MonitorQueueTest(unittest.TestCase):
             "live", [old, closed, new], [*previous, (issues[0][0], issues[0][3])], RUN,
         )), [])
 
-    def test_burst_is_split_without_losing_ids_or_exceeding_issue_body_limit(self):
-        records = [record(pr) for pr in range(1, MAX_ISSUE_IDS + 2)]
+    def test_burst_is_split_and_lists_every_reported_dead_letter(self):
+        records = [
+            {**record(), "deadKey": f"{'r' * 100}#head:{pr:040x}@1"}
+            for pr in range(1, MAX_ISSUE_IDS + 1)
+        ]
+        keys_by_id = {dead_letter_id(item): item["deadKey"] for item in records}
         updates = list(dead_letter_updates("live", records, [], RUN))
-        self.assertEqual(len(updates), 2)
+        self.assertGreater(len(updates), 1)
         marked = set()
         for number, body in updates:
             self.assertIsNone(number)
-            self.assertLess(len(body), 65_536)
+            self.assertLessEqual(len(body), 65_536)
             [(_, _, _, ids)] = managed_issues(iter([{
                 "number": 1, "body": body, "user": {"login": "github-actions[bot]"},
             }]))
+            self.assertTrue(marked.isdisjoint(ids))
+            for key in ids:
+                self.assertIn(f"`{keys_by_id[key]}` at 2026-12-10T12:00:00+00:00", body)
             marked.update(ids)
-        self.assertEqual(marked, {dead_letter_id(item) for item in records})
+        self.assertEqual(marked, set(keys_by_id))
+
+    def test_full_open_issue_keeps_its_entries_and_spills_to_a_new_issue(self):
+        old, new = record(1), record(2)
+        [(_, existing_body)] = dead_letter_updates("live", [old], [], RUN)
+        existing = [({"number": 10, "state": "open"}, [dead_letter_id(old)])]
+        with patch("monitor_queue.ISSUE_BODY_MAX_CHARS", len(existing_body)):
+            [(number, body)] = dead_letter_updates("live", [old, new], existing, RUN)
+        self.assertIsNone(number)
+        self.assertIn("`example#pr:2@1`", body)
+        self.assertNotIn(dead_letter_id(old), body)
 
     @patch("monitor_queue.previous_reads", return_value={"maintenance": ["failure", "failure"]})
     def test_failed_probe_can_alert_alongside_other_lane_and_dry_run_never_writes(self, _history):

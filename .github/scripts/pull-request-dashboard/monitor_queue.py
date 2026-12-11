@@ -6,12 +6,14 @@ import json
 import os
 import re
 import urllib.request
+from bisect import bisect_right
 from collections.abc import Iterator
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, TextIO
 
 from queue_worker_client import QueueWorkerClient
+from render import ISSUE_BODY_MAX_CHARS
 
 LANES = {"live": 90, "maintenance": 180}
 WORKFLOW = "pull-request-dashboard-monitor.yml"
@@ -166,36 +168,40 @@ def dead_letter_updates(
     links: str,
 ) -> Iterator[tuple[int | None, str]]:
     reported = {key for _, ids in issues for key in ids}
-    by_id = {
-        dead_letter_id(record): record
+    rows_by_id = {
+        dead_letter_id(record): f"- `{record['deadKey']}` at {timestamp(record['failedAt']).isoformat()}"
         for record in sorted(records, key=lambda record: timestamp(record["failedAt"]), reverse=True)
     }
-    new = [key for key in by_id if key not in reported]
+    new = [key for key in rows_by_id if key not in reported]
     if not new:
         return
     open_issues = [(issue["number"], ids) for issue, ids in issues if issue["state"] == "open"]
     number, prior = max(open_issues, default=(None, []), key=lambda entry: entry[0])
     # Keep retained IDs on the open issue. Closed issues remain deduplication records.
-    prior = [key for key in prior if key in by_id]
+    prior = [key for key in prior if key in rows_by_id]
+
+    def render_body(ids: list[str]) -> str:
+        included = set(ids)
+        rows = "\n".join(row for key, row in rows_by_id.items() if key in included)
+        return (
+            f"<!-- dashboard-alert:v1 {lane} dead-letters {' '.join(ids)} -->\n\n"
+            f"The {lane} dashboard queue has {len(ids)} retained dead letter(s) in this issue. "
+            "The worker or lease recovery stopped retrying them.\n\n"
+            f"{rows}\n\n{links}\n"
+        )
+
     while new:
-        space = MAX_ISSUE_IDS - len(prior)
-        if space > 0:
-            ids = prior + new[:space]
-            new = new[space:]
-            included = set(ids)
-            visible = [record for key, record in by_id.items() if key in included][:25]
-            body = (
-                f"<!-- dashboard-alert:v1 {lane} dead-letters {' '.join(ids)} -->\n\n"
-                f"The {lane} dashboard queue has {len(ids)} retained dead letter(s) in this issue. "
-                "The worker or lease recovery stopped retrying them.\n\n"
-                + "\n".join(
-                    f"- `{record['deadKey']}` at {timestamp(record['failedAt']).isoformat()}"
-                    for record in visible
-                )
-                + (f"\n- {len(ids) - len(visible)} more." if len(ids) > len(visible) else "")
-                + f"\n\n{links}\n"
-            )
-            yield number, body
+        limit = min(MAX_ISSUE_IDS - len(prior), len(new))
+        # Each longer prefix adds a marker ID and a visible row.
+        count = bisect_right(
+            range(1, limit + 1), ISSUE_BODY_MAX_CHARS,
+            key=lambda take: len(render_body(prior + new[:take])),
+        )
+        if count:
+            yield number, render_body(prior + new[:count])
+            new = new[count:]
+        elif number is None:
+            raise ValueError(f"{lane} dead-letter entry cannot fit in a GitHub issue")
         number, prior = None, []
 
 

@@ -41,7 +41,7 @@ After merging, wait for the [webhook bridge deployment](../.github/workflows/pul
 
 Before enabling issue writes, create the `dashboard-alert` label in `open-telemetry/shared-workflows`. Watch the repository's issues to receive notifications. Set the repository variable `PR_DASHBOARD_ALERT_MODE` to `issues` once you've reviewed the dry-run summaries. Unset it or set it to `dry-run` to stop issue writes.
 
-The first run in issue mode reports every dead letter the queue still retains, not just new ones. Triage and close those issues to set the baseline. Later runs report only dead letters that no alert issue lists.
+The first run in issue mode reports every dead letter the queue still retains, not just new ones. Large batches split across issues so every reported item is listed. Triage and close those issues to set the baseline. Later runs report only dead letters that no alert issue lists.
 
 Disable the monitor workflow before rolling the bridge back to a revision that does not authorize it. Dry run stops issue writes, but every probe still fails until the monitor is authorized again. Re-enable the workflow after the bridge authorizes the monitor again.
 
