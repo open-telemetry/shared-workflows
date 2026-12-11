@@ -57,6 +57,20 @@ def fork_head(url, branch):
     return head
 
 
+def evidence_text(value):
+    if not isinstance(value, str) or not value.strip() or "\0" in value:
+        raise DataError("The draft is missing its PR-description evidence")
+    return re.sub(r"([\\`*_\[\]<>])", r"\\\1", " ".join(value.split()))
+
+
+def review_link(value, repo):
+    if not isinstance(value, str) or not re.fullmatch(
+        rf"https://github\.com/{re.escape(repo)}/pull/[1-9][0-9]*(?:#discussion_r[1-9][0-9]*)?", value
+    ):
+        raise DataError("The draft has an invalid motivating review link")
+    return f"[review]({value})"
+
+
 def pr_body(data, *, incremental):
     run_id = os.environ.get("GITHUB_RUN_ID", "")
     if not re.fullmatch(r"[1-9][0-9]*", run_id):
@@ -71,11 +85,41 @@ def pr_body(data, *, incremental):
         start, end = map(date.fromisoformat, window)
         if start > end:
             raise DataError("The draft's UTC merge dates are out of order")
-        return (
+        edits, skipped = data.get("edits"), data.get("skipped")
+        if not isinstance(edits, list) or not edits or not isinstance(skipped, list):
+            raise DataError("The draft is missing its PR-description evidence")
+        bullets, simpler = [], []
+        for row in edits:
+            if not isinstance(row, dict) or not is_repository_path(row.get("file")):
+                raise DataError("The draft has an invalid edit destination")
+            sources = row.get("sources")
+            if not isinstance(sources, list) or not sources:
+                raise DataError("The draft is missing its motivating reviews")
+            links = []
+            for evidence_source in sources:
+                urls = evidence_source.get("urls") if isinstance(evidence_source, dict) else None
+                if not isinstance(urls, list) or not urls:
+                    raise DataError("The draft is missing its motivating reviews")
+                links.append(review_link(urls[0], data["repo"]))
+            bullets.append(
+                f"- {evidence_text(row['file'])}: {evidence_text(row.get('problem'))} "
+                f"{evidence_text(row.get('change'))} {', '.join(dict.fromkeys(links))}."
+            )
+        for row in skipped:
+            if not isinstance(row, dict) or type(row.get("simpler_change")) is not bool:
+                raise DataError("The draft has an invalid skipped finding disposition")
+            if row["simpler_change"]:
+                simpler.append(
+                    f"- {evidence_text(row.get('reason'))} {review_link(row.get('review_url'), data['repo'])}."
+                )
+        body = (
             f"{source}\n\n"
             f"The edits use human review feedback addressed in PRs merged from {start} through {end}, inclusive "
-            "(UTC). Inline comments explain the edits and link to the source reviews where available."
+            f"(UTC).\n\n" + "\n".join(bullets)
         )
+        if simpler:
+            body += "\n\n### May be simpler to change than to document\n\n" + "\n".join(simpler)
+        return body
     return (
         f"{source}\n\n"
         "This PR applies the bundled authoring guide to the existing Copilot instructions. It keeps their "
@@ -253,12 +297,12 @@ def publish(name, directory, *, dry_run, incremental=False):
     if not patch:
         print("No qualifying changes. No PR needed.")
         return
+    body = pr_body(data, incremental=incremental)
     if dry_run:
         print("Dry run: would open a ready-for-review PR on a fresh bot branch. No repository changes made.")
         return
     title = ("Update review guidance based on merged PRs" if incremental
              else "[shared-workflows] Align Copilot review instructions with the authoring guide")
-    body = pr_body(data, incremental=incremental)
     branch = f"{BRANCH}-{mode}-{uuid4().hex}"
     with TemporaryDirectory() as work:
         path, commit = apply_draft(repo, patch, data["revision"], Path(work),
