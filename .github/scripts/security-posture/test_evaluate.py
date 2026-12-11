@@ -3,7 +3,7 @@ import unittest
 from datetime import UTC, datetime
 from pathlib import Path
 
-from evaluate import evaluate_repository, evaluate_snapshot
+from evaluate import evaluate_repository, evaluate_snapshot, prune_old_snapshots
 from propose_pr import in_cooldown, plan_actions
 from report import build_report
 
@@ -213,6 +213,41 @@ class TestEvaluateReportAndPr(unittest.TestCase):
             self.assertEqual(summary["by_status"]["passing"], 1)
             self.assertTrue((tmp_path / "out" / "latest.json").exists())
             self.assertTrue((tmp_path / "out" / "summary.md").exists())
+
+    def test_prune_old_snapshots_enforces_30_day_retention(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            snaps = Path(tmp)
+            # Reference date: 2026-12-11 -> 30-day inclusive window starts 2026-11-12.
+            for name in (
+                "date=2026-11-10.json",  # 31 days before -> prune
+                "date=2026-11-11.json",  # 30 days before -> prune
+                "date=2026-11-12.json",  # 29 days before (30th inclusive day) -> keep
+                "date=2026-12-11.json",  # today -> keep
+                "README.md",  # unrelated file -> keep
+            ):
+                (snaps / name).write_text("{}", encoding="utf-8")
+
+            pruned = prune_old_snapshots(
+                snaps, reference_date="2026-12-11", retention_days=30
+            )
+            self.assertEqual(
+                pruned, ["date=2026-11-10.json", "date=2026-11-11.json"]
+            )
+            remaining = sorted(p.name for p in snaps.iterdir())
+            self.assertEqual(
+                remaining,
+                ["README.md", "date=2026-11-12.json", "date=2026-12-11.json"],
+            )
+
+    def test_prune_old_snapshots_zero_disables_pruning(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            snaps = Path(tmp)
+            (snaps / "date=2020-01-01.json").write_text("{}", encoding="utf-8")
+            pruned = prune_old_snapshots(
+                snaps, reference_date="2026-12-11", retention_days=0
+            )
+            self.assertEqual(pruned, [])
+            self.assertTrue((snaps / "date=2020-01-01.json").exists())
 
 
 if __name__ == "__main__":

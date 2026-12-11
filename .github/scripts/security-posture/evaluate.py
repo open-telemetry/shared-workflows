@@ -8,7 +8,8 @@ from __future__ import annotations
 
 import argparse
 import json
-from datetime import UTC, datetime
+import re
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from statistics import median
 from typing import Any
@@ -19,7 +20,9 @@ from config import LEVEL_RANK, LEVELS
 SCORECARD_THRESHOLD = 8.0
 DEFAULT_SCORECARD_WINDOW_DAYS = 30
 DEFAULT_GRACE_DAYS = 14
+DEFAULT_RETENTION_DAYS = 30
 STREAK_STATE_VERSION = 1
+SNAPSHOT_FILENAME_RE = re.compile(r"^date=(\d{4}-\d{2}-\d{2})\.json$")
 
 
 def _check(
@@ -669,6 +672,39 @@ def evaluate_snapshot(
     return evaluated_snapshot, new_streaks_state
 
 
+def prune_old_snapshots(
+    snapshots_dir: Path,
+    *,
+    reference_date: str,
+    retention_days: int = DEFAULT_RETENTION_DAYS,
+) -> list[str]:
+    """Delete dated snapshot files older than retention_days relative to reference_date.
+
+    Keeps files with date >= (reference_date - (retention_days - 1) days), i.e.,
+    at most `retention_days` calendar days inclusive of `reference_date`.
+    Ignores files that do not match `date=YYYY-MM-DD.json`.
+    """
+    if retention_days <= 0 or not snapshots_dir.exists():
+        return []
+    ref = date.fromisoformat(reference_date)
+    cutoff = ref - timedelta(days=retention_days - 1)
+    pruned: list[str] = []
+    for entry in sorted(snapshots_dir.iterdir()):
+        if not entry.is_file():
+            continue
+        match = SNAPSHOT_FILENAME_RE.match(entry.name)
+        if not match:
+            continue
+        try:
+            file_date = date.fromisoformat(match.group(1))
+        except ValueError:
+            continue
+        if file_date < cutoff:
+            entry.unlink()
+            pruned.append(entry.name)
+    return pruned
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         description="Evaluate collected security posture signals against commitment levels."
@@ -680,6 +716,12 @@ def main() -> None:
         "--scorecard-window-days",
         type=int,
         default=DEFAULT_SCORECARD_WINDOW_DAYS,
+    )
+    parser.add_argument(
+        "--retention-days",
+        type=int,
+        default=DEFAULT_RETENTION_DAYS,
+        help="Days of dated snapshots (date=YYYY-MM-DD.json) to retain in output directory (0 disables pruning).",
     )
     args = parser.parse_args()
 
@@ -707,6 +749,14 @@ def main() -> None:
         encoding="utf-8",
     )
 
+    pruned: list[str] = []
+    if args.retention_days > 0 and SNAPSHOT_FILENAME_RE.match(args.output.name):
+        pruned = prune_old_snapshots(
+            args.output.parent,
+            reference_date=evaluated["snapshot_date"],
+            retention_days=args.retention_days,
+        )
+
     counts = {
         "passing": sum(
             1 for r in evaluated["repositories"] if r["dashboard_status"] == "passing"
@@ -720,7 +770,16 @@ def main() -> None:
             if r["dashboard_status"] == "undeclared"
         ),
     }
-    print(json.dumps({"snapshot_date": evaluated["snapshot_date"], **counts}, sort_keys=True))
+    print(
+        json.dumps(
+            {
+                "snapshot_date": evaluated["snapshot_date"],
+                "pruned_snapshots": len(pruned),
+                **counts,
+            },
+            sort_keys=True,
+        )
+    )
 
 
 if __name__ == "__main__":

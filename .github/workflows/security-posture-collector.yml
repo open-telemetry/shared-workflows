@@ -119,7 +119,8 @@ jobs:
           python3 .github/scripts/security-posture/evaluate.py \
             --input "$RUNNER_TEMP/raw-snapshot.json" \
             --streaks "$DATA_DIRECTORY/history/streaks.json" \
-            --output "$evaluated"
+            --output "$evaluated" \
+            --retention-days 30
           python3 .github/scripts/security-posture/report.py \
             --input "$evaluated" \
             --output-dir "$DATA_DIRECTORY/report-data"

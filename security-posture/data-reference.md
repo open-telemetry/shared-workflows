@@ -2,8 +2,9 @@
 
 ## Data branch layout (`otelbot/security-posture-data`)
 
-- `snapshots/date=YYYY-MM-DD.json` - daily evaluated snapshot for every active
-  public repository discovered in `open-telemetry`.
+- `snapshots/date=YYYY-MM-DD.json` - daily evaluated snapshots for every active
+  public repository discovered in `open-telemetry` (30-day rolling retention;
+  older files are pruned on each collector run).
 - `history/streaks.json` - per-repository consecutive failure counts and
   30-day rolling OpenSSF Scorecard history.
 - `report-data/latest.json` - latest evaluated dataset rendered by

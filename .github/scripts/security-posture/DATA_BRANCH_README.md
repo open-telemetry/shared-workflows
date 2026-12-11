@@ -10,7 +10,8 @@ branch by hand.
 ## Layout
 
 - `snapshots/date=YYYY-MM-DD.json` - daily evaluated snapshots across all
-  discovered public repositories.
+  discovered public repositories (bounded to a rolling 30-day retention window;
+  older snapshots are pruned automatically on each run).
 - `history/streaks.json` - rolling consecutive failure streaks and Scorecard
   windows used to apply grace periods before proposing level downgrades.
 - `report-data/latest.json` - latest evaluated dataset consumed by the static

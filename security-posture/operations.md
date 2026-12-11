@@ -44,8 +44,8 @@ branches so neither workflow overwrites the other.
 
 ## Data branch snapshots
 
-Collected snapshots, streak history, and report outputs live on
-`otelbot/security-posture-data`. Follow the
+Collected snapshots (30-day rolling retention under `snapshots/`), streak
+history, and report outputs live on `otelbot/security-posture-data`. Follow the
 [shared snapshot recovery rules](../pull-request-dashboard/operations.md#data-branch-snapshots).
 
 Do not delete `history/streaks.json` unless you intend to reset 14-day grace
