@@ -12,12 +12,13 @@ from unittest.mock import patch
 
 from author_nudge import plan_nudge
 from dashboard_contracts import DashboardRoute, DashboardState
-from dashboard_status import DASHBOARD_APP_SLUG
+from dashboard_status import DASHBOARD_APP_SLUG, stale_close_marker
 from dashboard_test_support import dashboard_facts, dashboard_state, stored_dashboard_result
 from pull_request_evaluation import _assign_author_nudge_episode
 from pull_request_source import normalize_pull_request_source
 from routing_snapshot import build_routing_snapshot
 import stale_pull_request as stale
+import stale_close
 from stale_policy import stale_policy_environment
 import state
 from utils import format_ts
@@ -61,10 +62,10 @@ class StalePullRequestTest(unittest.TestCase):
         self.final_activity = None
         self.final_changes = {}
         self.enterContext(patch.object(stale, "gh_api", side_effect=self.api))
-        self.enterContext(patch.object(stale, "run_gh_json", side_effect=self.write))
-        self.enterContext(patch.object(stale, "closed_since", side_effect=lambda *_: bool(self.events)))
+        self.enterContext(patch.object(stale_close, "gh_api", side_effect=self.api))
+        self.enterContext(patch.object(stale_close, "run_gh_json", side_effect=self.write))
         self.fetch_snapshot = self.enterContext(
-            patch.object(stale, "fetch_routing_snapshot", side_effect=self.snapshot),
+            patch.object(stale_close, "fetch_routing_snapshot", side_effect=self.snapshot),
         )
         self.enterContext(patch.object(stale, "load_dashboard_state_cache", side_effect=self.dashboard))
         self.enterContext(patch.object(stale, "load_author_nudges", side_effect=lambda: self.nudges))
@@ -99,6 +100,8 @@ class StalePullRequestTest(unittest.TestCase):
             return pr
         if "/comments" in path:
             return deepcopy(self.comments)
+        if "/events" in path:
+            return deepcopy(self.events)
         raise AssertionError(f"unexpected API read: {path}")
 
     def write(self, command):
@@ -121,7 +124,7 @@ class StalePullRequestTest(unittest.TestCase):
                 raise RuntimeError("close failed")
             self.pr["state"] = "closed"
             self.pr["updated_at"] = format_ts(self.now)
-            self.events.append({"event": "closed"})
+            self.events.append({"event": "closed", "created_at": format_ts(self.now)})
             if self.fail_close_response:
                 self.fail_close_response = False
                 raise RuntimeError("lost close response")
@@ -205,7 +208,7 @@ class StalePullRequestTest(unittest.TestCase):
         self.assertEqual([], self.deliver())
         self.assertEqual("closed", self.pr["state"])
         self.assertEqual(2, len(self.comments))
-        self.assertIn(stale.stale_close_marker(episode), self.comments[-1]["body"])
+        self.assertIn(stale_close_marker(episode), self.comments[-1]["body"])
 
     def test_fresh_activity_invalidates_warning_and_restarts_twenty_one_days(self) -> None:
         self.deliver()
@@ -359,8 +362,8 @@ class StalePullRequestTest(unittest.TestCase):
             self.advance(days=7)
             self.assertEqual([], self.deliver())
 
-        self.assertIn(stale.stale_close_marker(episode), self.comments[-1]["body"])
-        self.assertIn(stale.stale_close_marker(self.nudge_id), self.comments[-1]["body"])
+        self.assertIn(stale_close_marker(episode), self.comments[-1]["body"])
+        self.assertIn(stale_close_marker(self.nudge_id), self.comments[-1]["body"])
         self.assertEqual({"completions": [{
             "episode_id": self.nudge_id,
             "completed_at": format_ts(self.now),
@@ -397,7 +400,7 @@ class StalePullRequestTest(unittest.TestCase):
             self.assertIn("close failed", self.deliver()[0])
 
         self.assertEqual(nudges, self.nudges)
-        self.assertNotIn(stale.stale_close_marker(self.nudge_id), self.comments[-1]["body"])
+        self.assertNotIn(stale_close_marker(self.nudge_id), self.comments[-1]["body"])
         facts = _assign_author_nudge_episode(
             dashboard_facts(), DashboardRoute.AUTHOR, previous, self.comments,
         )
@@ -425,7 +428,7 @@ class StalePullRequestTest(unittest.TestCase):
         self.assertEqual("open", self.pr["state"])
         self.assertEqual(2, len(self.comments))
         self.assertNotIn("nudged_at", self.nudges["1"])
-        self.assertIn(stale.stale_close_marker(self.nudge_id), self.comments[-1]["body"])
+        self.assertIn(stale_close_marker(self.nudge_id), self.comments[-1]["body"])
         facts = _assign_author_nudge_episode(
             dashboard_facts(), DashboardRoute.AUTHOR, previous, self.comments,
         )
@@ -457,8 +460,8 @@ class StalePullRequestTest(unittest.TestCase):
         self.assertEqual(waiting, {key: self.nudges["1"][key] for key in waiting})
         self.assertEqual(old_id, self.nudges["1"]["completions"][0]["episode_id"])
         self.assertEqual("another-pr", self.nudges["2"]["episode_id"])
-        self.assertIn(stale.stale_close_marker(old_id), self.comments[-1]["body"])
-        self.assertNotIn(stale.stale_close_marker(self.nudge_id), self.comments[-1]["body"])
+        self.assertIn(stale_close_marker(old_id), self.comments[-1]["body"])
+        self.assertNotIn(stale_close_marker(self.nudge_id), self.comments[-1]["body"])
 
     def test_lost_author_close_response_is_recovered_after_reopen(self) -> None:
         self.route = "author"
@@ -763,16 +766,27 @@ class StalePullRequestTest(unittest.TestCase):
         self.assertEqual("closed", self.pr["state"])
 
     def test_reopened_after_unconfirmed_close_does_not_reclose(self) -> None:
-        self.deliver()
-        self.advance(days=7)
-        self.fail_confirmation = True
-        self.assertIn("confirmation failed", self.deliver()[0])
-        self.advance(days=1)
-        self.pr.update(state="open", updated_at=format_ts(self.now))
-        self.fail_confirmation = False
-        self.assertEqual([], self.deliver())
-        self.assertEqual("open", self.pr["state"])
-        self.assertEqual(2, len(self.comments))
+        for draft in (False, True):
+            for failure in ("fail_confirmation", "fail_close_response"):
+                with self.subTest(draft=draft, failure=failure):
+                    self.reset_episode()
+                    self.pr["draft"] = draft
+                    self.assertEqual([], self.deliver())
+                    episode = self.entry()["episode_id"]
+                    self.advance(days=7)
+                    setattr(self, failure, True)
+                    self.assertEqual(1, len(self.deliver()))
+                    self.advance(days=1)
+                    self.pr.update(state="open", updated_at=format_ts(self.now))
+                    setattr(self, failure, False)
+
+                    self.assertEqual([], self.deliver())
+                    self.assertEqual("open", self.pr["state"])
+                    self.assertEqual(2, len(self.comments))
+                    self.assertIn(stale_close_marker(episode), self.comments[-1]["body"])
+                    self.assertEqual(1, sum("state=closed" in cmd for cmd in self.commands))
+                    self.assertNotEqual(episode, self.entry()["episode_id"])
+                    self.assertNotIn("warned_at", self.entry())
 
     def test_delivery_exclusions_and_empty_scope_do_not_write(self) -> None:
         self.assertEqual([], self.deliver(excluded={1}))
@@ -790,13 +804,15 @@ class StalePullRequestTest(unittest.TestCase):
         self.assertEqual(2, len(self.comments))
 
     def test_previous_state_version_keeps_delivered_warning_receipt(self) -> None:
-        for use_retry in (False, True):
-            with self.subTest(use_retry=use_retry):
+        for version, use_retry in (
+            (version, use_retry) for version in (2, 3, 4) for use_retry in (False, True)
+        ):
+            with self.subTest(version=version, use_retry=use_retry):
                 self.reset_episode()
                 self.deliver()
                 path = stale.stale_policy_state_path()
                 stored = json.loads(path.read_text(encoding="utf-8"))
-                stored["version"] = 2
+                stored["version"] = version
                 retry = self.root / "previous.json" if use_retry else None
                 (retry or path).write_text(json.dumps(stored), encoding="utf-8")
                 if use_retry:

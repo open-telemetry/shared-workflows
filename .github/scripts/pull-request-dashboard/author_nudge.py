@@ -22,15 +22,9 @@ from github_cli import (
     gh_api,
     gh_graphql,
     run_gh,
-    run_gh_json,
 )
 from dashboard_override import DASHBOARD_COMMAND_PREFIX
-from dashboard_status import (
-    stale_close_marker,
-    stale_close_pending_comment,
-    stale_close_pending_marker,
-    stale_close_recorded,
-)
+from dashboard_status import stale_close_pending_marker
 from pr_status_comment import (
     DASHBOARD_APP_SLUG,
     managed_status_comments,
@@ -44,6 +38,7 @@ from state import (
 )
 from routing_snapshot import fetch_routing_snapshot
 from stale_policy import configured_inactivity_policies, has_never_stale_label, live_timestamp
+from stale_close import close_pull_request, close_receipt, recover_close
 from utils import format_ts, parse_ts
 
 
@@ -127,6 +122,20 @@ def queue_completion(
             "completed_at": format_ts(completed_at),
             "kind": kind,
         })
+
+
+def retire_author_nudge(
+    entry: dict[str, Any], episode_id: str, now: datetime,
+) -> dict[str, Any]:
+    entry = dict(entry)
+    completions = list(entry.get("completions") or [])
+    if episode_id not in (entry.get("delivered_completion_ids") or []):
+        queue_completion(completions, episode_id, now, "routing_changed")
+    if entry.get("episode_id") == episode_id:
+        entry = completion_only(entry) or {}
+    if completions:
+        entry["completions"] = completions
+    return entry
 
 
 def waiting_on_author(
@@ -387,23 +396,6 @@ def render_stale_close(
     ])
 
 
-def closed_since(repo: str, pr_number: int, since: str) -> bool:
-    """Whether the PR was closed at or after `since`, even if open again now."""
-    since_ts = parse_ts(since)
-    if since_ts is None:
-        return False
-    events = gh_api(
-        f"/repos/{repo}/issues/{pr_number}/events?per_page=100",
-        paginate=True,
-    )
-    return any(
-        event.get("event") == "closed"
-        and (event_ts := parse_ts(event.get("created_at") or "")) is not None
-        and event_ts >= since_ts
-        for event in events or []
-    )
-
-
 def close_stale_pull_request(
     repo: str,
     pr_number: int,
@@ -441,15 +433,15 @@ def close_stale_pull_request(
         return False
     nudged_at = max(nudged_at, delivered_at)
 
-    snapshot = fetch_routing_snapshot(repo, pr_number)
-    if (
-        snapshot.state != "OPEN"
-        or snapshot.is_draft
-        or snapshot.head_sha != result.facts.head_sha
-        or snapshot.routing_input_fingerprint
-        != result.facts.routing_input_fingerprint
+    comments = gh_api(
+        f"/repos/{repo}/issues/{pr_number}/comments?per_page=100",
+        paginate=True,
+    ) or []
+    close_entry = {"mode": "author", "episode_id": episode_id}
+    if recover_close(
+        repo, pr_number, close_entry, comments=comments, since=nudged_at,
     ):
-        return False
+        return True
     pr = gh_api(f"/repos/{repo}/pulls/{pr_number}") or {}
     if (
         pr.get("state") != "open"
@@ -467,16 +459,7 @@ def close_stale_pull_request(
     if has_never_stale_label(pr):
         return False
 
-    comments = gh_api(
-        f"/repos/{repo}/issues/{pr_number}/comments?per_page=100",
-        paginate=True,
-    )
-    # The marker is written after a successful close, so finding it means this
-    # episode was already closed once and then reopened.
-    if stale_close_recorded(comments, episode_id):
-        return False
-
-    pending = stale_close_pending_comment(comments, episode_id)
+    pending = close_receipt(pr_number, episode_id, comments, since=nudged_at)
     pending_at = live_timestamp((pending or {}).get("created_at"))
     # A pending close explanation is a delivery receipt, not fresh activity.
     if activity_at == pending_at:
@@ -497,50 +480,10 @@ def close_stale_pull_request(
         episode_id,
         close_after,
     )
-    # The explanation goes up first, carrying a pending marker, so a failure
-    # to post leaves the PR open and the close is retried whole. The marker is
-    # only confirmed once the close request succeeds, so an interrupted close
-    # is finished by the retry rather than mistaken for a reopened PR.
-    # A pending marker on an open PR is either an interrupted close or a
-    # close whose confirmation never landed before the PR was reopened. GitHub's
-    # event history tells them apart.
-    already_closed = pending is not None and closed_since(
-        repo, pr_number, pending.get("created_at") or ""
+    return close_pull_request(
+        repo, pr_number, pr, result, close_entry, body,
+        comments=comments, since=max(nudged_at, activity_at),
     )
-    if pending is None:
-        pending = run_gh_json([
-            "gh", "api", "--method", "POST",
-            f"repos/{repo}/issues/{pr_number}/comments",
-            "-f", f"body={body}",
-        ])
-    if not already_closed:
-        run_gh([
-            "gh", "api", "--method", "PATCH",
-            f"repos/{repo}/pulls/{pr_number}",
-            "-f", "state=closed",
-        ])
-    confirmed = (pending.get("body") or body).replace(
-        stale_close_pending_marker(episode_id),
-        stale_close_marker(episode_id),
-    )
-    for attempt in range(3):
-        try:
-            run_gh([
-                "gh", "api", "--method", "PATCH",
-                f"repos/{repo}/issues/comments/{pending['id']}",
-                "-f", f"body={confirmed}",
-            ])
-            break
-        except Exception as e:
-            if attempt == 2:
-                # The PR is closed, so this must not be retried as a second
-                # close; only the reopen guard is weakened.
-                print(
-                    f"PR #{pr_number}: closed as stale but the close marker "
-                    f"could not be confirmed: {e}",
-                    file=sys.stderr,
-                )
-    return True
 
 
 def comment_minimization_reason(node_id: str) -> str:
@@ -811,20 +754,9 @@ def deliver_prepared_author_nudges(
                 errors.append(f"PR #{pr_number}: {e}")
             else:
                 if closed:
-                    # Retire the reminder and drop the clock, so nothing here
-                    # can close the PR again if it is reopened before the next
-                    # refresh observes the closed state.
-                    completions = list(entry.get("completions") or [])
-                    queue_completion(
-                        completions,
-                        str(entry.get("episode_id") or ""),
-                        now,
-                        "routing_changed",
+                    updated[key] = retire_author_nudge(
+                        entry, str(entry.get("episode_id") or ""), now,
                     )
-                    entry = {"completions": completions}
-                    if delivered_completion_ids:
-                        entry["delivered_completion_ids"] = delivered_completion_ids
-                    updated[key] = entry
                     continue
         if not entry.get("waiting_since") and not entry.get("pending_at"):
             if entry:

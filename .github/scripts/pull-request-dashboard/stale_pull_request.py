@@ -10,21 +10,14 @@ from pathlib import Path
 from typing import Any
 
 from author_nudge import (
-    closed_since,
-    completion_only,
     existing_nudge_comment,
-    queue_completion,
+    retire_author_nudge,
 )
 from dashboard_contracts import DashboardRoute, StoredDashboardResult
-from dashboard_status import (
-    stale_close_marker,
-    stale_close_pending_comment,
-    stale_close_pending_marker,
-    stale_close_recorded,
-)
-from github_cli import gh_api, run_gh_json
+from dashboard_status import stale_close_pending_marker
+from github_cli import gh_api
 from pr_status_comment import is_dashboard_app_comment
-from routing_snapshot import fetch_routing_snapshot
+from stale_close import close_pull_request, matching_live_state, post_comment, recover_close
 from stale_policy import configured_inactivity_policies, has_never_stale_label, live_timestamp
 from state import (
     BACKFILL_STATE_FILE,
@@ -72,50 +65,6 @@ def render_message(policy: dict[str, Any], mode: str, *, closing: bool = False) 
     )
 
 
-def matching_live_state(
-    repo: str, number: int, pr: dict[str, Any],
-    mode: str, result: StoredDashboardResult | None,
-) -> bool:
-    if (
-        pr.get("state") != "open"
-        or pr.get("draft") is not (mode == "draft")
-        or (pr.get("user") or {}).get("type") == "Bot"
-    ):
-        return False
-    head = (pr.get("head") or {}).get("sha")
-    if not head:
-        return False
-    snapshot = fetch_routing_snapshot(repo, number)
-    if (
-        snapshot.state != "OPEN"
-        or snapshot.is_draft != (mode == "draft")
-        or snapshot.head_sha != head
-    ):
-        return False
-    if mode == "draft":
-        return True
-    return bool(
-        result is not None
-        and result.route is (
-            DashboardRoute.AUTHOR if mode == "author" else DashboardRoute.APPROVER
-        )
-        and result.facts.head_sha == head
-        and result.facts.routing_input_fingerprint
-        and snapshot.routing_input_fingerprint == result.facts.routing_input_fingerprint
-        and snapshot.checks is not None
-    )
-
-
-def post_comment(repo: str, number: int, body: str) -> dict[str, Any]:
-    comment = run_gh_json([
-        "gh", "api", "--method", "POST",
-        f"repos/{repo}/issues/{number}/comments", "-f", f"body={body}",
-    ])
-    if not comment.get("id") or live_timestamp(comment.get("created_at")) is None:
-        raise RuntimeError(f"PR #{number}: comment delivery could not be confirmed")
-    return comment
-
-
 def new_episode(
     mode: str, activity: datetime, since: datetime, fingerprint: str,
 ) -> dict[str, Any]:
@@ -132,7 +81,7 @@ def new_episode(
 def complete_author_close(
     repo: str, number: int, entry: dict[str, Any],
     nudges: dict[str, Any], now: datetime,
-) -> None:
+) -> bool:
     key = str(number)
     nudge = dict(nudges.get(key) or {})
     nudge_id = entry.get("author_nudge_episode_id") or ""
@@ -142,40 +91,12 @@ def complete_author_close(
             nudge_id = candidate
     if not nudge_id:
         raise RuntimeError(f"PR #{number}: closed author reminder episode is unavailable")
-    episode_id = entry["episode_id"]
-    comments = gh_api(f"/repos/{repo}/issues/{number}/comments?per_page=100", paginate=True) or []
-    receipt = next((
-        comment for comment in reversed(comments)
-        if is_dashboard_app_comment(comment)
-        and any(marker in (comment.get("body") or "") for marker in (
-            stale_close_marker(episode_id), stale_close_pending_marker(episode_id),
-        ))
-    ), None)
-    if receipt is None:
-        raise RuntimeError(f"PR #{number}: confirmed author close explanation is unavailable")
-    body = receipt["body"].replace(
-        stale_close_pending_marker(episode_id), stale_close_marker(episode_id),
-    )
-    reminder_marker = stale_close_marker(nudge_id)
-    if reminder_marker not in body:
-        body += "\n" + reminder_marker
-    if body != receipt["body"]:
-        confirmed = run_gh_json([
-            "gh", "api", "--method", "PATCH",
-            f"repos/{repo}/issues/comments/{receipt['id']}", "-f", f"body={body}",
-        ])
-        if reminder_marker not in (confirmed.get("body") or ""):
-            raise RuntimeError(f"PR #{number}: author close receipt could not be confirmed")
-
-    completions = list(nudge.get("completions") or [])
-    if nudge_id not in (nudge.get("delivered_completion_ids") or []):
-        queue_completion(completions, nudge_id, now, "routing_changed")
-    if nudge.get("episode_id") == nudge_id:
-        nudge = completion_only(nudge) or {}
-    if completions:
-        nudge["completions"] = completions
-    nudges[key] = nudge
+    entry["author_nudge_episode_id"] = nudge_id
+    if not recover_close(repo, number, entry):
+        return False
+    nudges[key] = retire_author_nudge(nudge, nudge_id, now)
     save_author_nudges(nudges)
+    return True
 
 
 def deliver_episode(
@@ -229,54 +150,10 @@ def deliver_episode(
         )
         entry["warned_at"] = warning["created_at"]
         return
-    if stale_close_recorded(comments, episode_id):
-        entry["closed"] = True
-        return
-    pending = stale_close_pending_comment(list(reversed(comments)), episode_id)
-    if pending is not None:
-        pending_at = live_timestamp(pending.get("created_at"))
-        if pending_at is None:
-            raise RuntimeError(f"PR #{number}: close explanation timestamp is unavailable")
-        if pending_at < warned_at:
-            pending = None
-    if pending is not None and closed_since(repo, number, pending.get("created_at") or ""):
-        entry["closed"] = True
-        return
-    if not matching_live_state(repo, number, pr, mode, result):
-        return
-    if pending is None:
-        pending = post_comment(
-            repo, number,
-            stale_close_pending_marker(episode_id) + "\n" + render_message(policy, mode, closing=True),
-        )
-    pending_at = live_timestamp(pending.get("created_at"))
-    if pending_at is None:
-        raise RuntimeError(f"PR #{number}: close explanation timestamp is unavailable")
-    entry["pending_at"] = format_ts(pending_at)
-    # Only the explanation's own update is allowed between the quiet-period
-    # check and closure. Recheck routing after posting it as well.
-    live = gh_api(f"/repos/{repo}/pulls/{number}") or {}
-    if (
-        live_timestamp(live.get("updated_at")) != pending_at
-        or has_never_stale_label(live)
-        or not matching_live_state(repo, number, live, mode, result)
-    ):
-        return
-    closed = run_gh_json([
-        "gh", "api", "--method", "PATCH", f"repos/{repo}/pulls/{number}",
-        "-f", "state=closed",
-    ])
-    if closed.get("state") != "closed":
-        raise RuntimeError(f"PR #{number}: stale closure could not be confirmed")
-    entry["closed"] = True
-    if mode == "author":
-        return
-    run_gh_json([
-        "gh", "api", "--method", "PATCH", f"repos/{repo}/issues/comments/{pending['id']}",
-        "-f", "body=" + (pending["body"]).replace(
-            stale_close_pending_marker(episode_id), stale_close_marker(episode_id),
-        ),
-    ])
+    close_pull_request(
+        repo, number, pr, result, entry, render_message(policy, mode, closing=True),
+        comments=comments, since=warned_at,
+    )
 
 
 def deliver_stale_pull_requests(
@@ -295,12 +172,12 @@ def deliver_stale_pull_requests(
     failed = set(backfill.get("failed_pr_numbers") or [])
     nudges = load_author_nudges()
     stored = load_state_file(
-        stale_policy_state_path(), STALE_POLICY_STATE_VERSION, compatible_versions=(2, 3),
+        stale_policy_state_path(), STALE_POLICY_STATE_VERSION, compatible_versions=(2, 3, 4),
     ) or {}
     entries = stored.get("prs") or {}
     if retry_snapshot_path is not None:
         retry = load_state_file(
-            retry_snapshot_path, STALE_POLICY_STATE_VERSION, compatible_versions=(2, 3),
+            retry_snapshot_path, STALE_POLICY_STATE_VERSION, compatible_versions=(2, 3, 4),
         ) or {}
         for key, entry in (retry.get("prs") or {}).items():
             if entry.get("observed_at", "") >= entries.get(key, {}).get("observed_at", ""):
@@ -313,17 +190,15 @@ def deliver_stale_pull_requests(
         key = str(number)
         entry = dict(entries.get(key) or {})
         try:
-            if entry.get("mode") == "author" and (
-                entry.get("closed")
-                or (
-                    entry.get("pending_at")
-                    and closed_since(repo, number, entry["pending_at"])
+            if entry.get("closed") or entry.get("pending_at"):
+                recovered = (
+                    complete_author_close(repo, number, entry, nudges, now)
+                    if entry.get("mode") == "author"
+                    else recover_close(repo, number, entry)
                 )
-            ):
-                entry["closed"] = True
-                complete_author_close(repo, number, entry, nudges, now)
-                entries.pop(key, None)
-                entry = {}
+                if recovered:
+                    entries.pop(key, None)
+                    entry = {}
             pr = gh_api(f"/repos/{repo}/pulls/{number}") or {}
             if (pr.get("user") or {}).get("type") == "Bot":
                 entries.pop(key, None)
