@@ -1867,6 +1867,15 @@ class StaleCloseTest(unittest.TestCase):
 
         run_gh.assert_not_called()
 
+    def test_separate_author_warning_disables_reminder_based_closure(self) -> None:
+        run_gh, _ = self.deliver(env={
+            "CLOSE_STALE_AFTER_DAYS": "14",
+            "AUTHOR_STALE_JSON": '{"warn_after_days":7,"close_after_days":14}',
+        })
+        self.assertEqual([], self.errors)
+        run_gh.assert_not_called()
+        self.assertEqual([], run_gh.all_calls)
+
     def test_waits_for_full_period_after_reminder(self) -> None:
         run_gh, _saved = self.deliver(env={"CLOSE_STALE_AFTER_DAYS": "30"})
 

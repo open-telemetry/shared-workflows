@@ -16,6 +16,7 @@ from dashboard_test_support import dashboard_facts, dashboard_state, stored_dash
 from pull_request_source import normalize_pull_request_source
 from routing_snapshot import build_routing_snapshot
 import stale_pull_request as stale
+from stale_policy import stale_policy_environment
 import state
 from utils import format_ts
 
@@ -31,6 +32,7 @@ class StalePullRequestTest(unittest.TestCase):
         self.enterContext(patch.object(state, "_state_dir", self.root))
         self.enterContext(patch.object(state, "_using_delivery_state", False))
         self.enterContext(patch.dict(os.environ, {
+            "AUTHOR_STALE_JSON": "null",
             "REVIEWER_STALE_JSON": json.dumps(POLICY),
             "DRAFT_STALE_JSON": json.dumps(POLICY),
         }))
@@ -41,6 +43,11 @@ class StalePullRequestTest(unittest.TestCase):
             "user": {"login": "alice", "type": "User"},
         }
         self.route = "approver"
+        self.nudge_id = "author-episode"
+        self.nudges = {"1": {
+            "episode_id": self.nudge_id, "nudged_at": "2026-06-01T00:00:00Z",
+        }}
+        self.reminder = {"id": 100, "created_at": "2026-06-01T00:00:00Z"}
         self.comments = []
         self.events = []
         self.commands = []
@@ -55,13 +62,18 @@ class StalePullRequestTest(unittest.TestCase):
         self.enterContext(patch.object(stale, "closed_since", side_effect=lambda *_: bool(self.events)))
         self.enterContext(patch.object(stale, "fetch_routing_snapshot", side_effect=self.snapshot))
         self.enterContext(patch.object(stale, "load_dashboard_state_cache", side_effect=self.dashboard))
+        self.enterContext(patch.object(stale, "load_author_nudges", side_effect=lambda: self.nudges))
+        self.enterContext(patch.object(stale, "existing_nudge_comment", side_effect=lambda *_: self.reminder))
 
     def dashboard(self):
         if self.route is None:
             return DashboardState(draft_pr_numbers=frozenset({1}) if self.pr["draft"] else frozenset())
         return dashboard_state(stored_dashboard_result(
             route=self.route,
-            facts=dashboard_facts(head_sha="head", routing_input_fingerprint="fingerprint"),
+            facts=dashboard_facts(
+                head_sha="head", routing_input_fingerprint="fingerprint",
+                author_nudge_episode_id=self.nudge_id,
+            ),
         ))
 
     def snapshot(self, *_):
@@ -180,6 +192,120 @@ class StalePullRequestTest(unittest.TestCase):
         self.assertEqual([], self.deliver())
         self.assertEqual("closed", self.pr["state"])
 
+    def test_author_warning_waits_for_the_delivered_nudge_then_closes_after_fourteen_days(self) -> None:
+        self.route = "author"
+        self.reminder["created_at"] = format_ts(self.now)
+        with patch.dict(os.environ, stale_policy_environment({
+            "author_stale": {"warn_after_days": 7, "close_after_days": 14},
+        })):
+            self.assertEqual([], self.deliver())
+            self.advance(days=7, seconds=-1)
+            self.assertEqual([], self.deliver())
+            self.assertEqual([], self.comments)
+            self.advance(seconds=1)
+            self.assertEqual([], self.deliver())
+            self.assertIn("still waiting on its author", self.comments[0]["body"])
+            self.assertIn("will close in 14 days", self.comments[0]["body"])
+            self.advance(days=14, seconds=-1)
+            self.assertEqual([], self.deliver())
+            self.assertEqual("open", self.pr["state"])
+            self.advance(seconds=1)
+            self.assertEqual([], self.deliver())
+            self.assertEqual("closed", self.pr["state"])
+            self.assertEqual(2, len(self.comments))
+
+    def test_author_activity_invalidates_warning_without_restarting_the_friendly_nudge(self) -> None:
+        self.route = "author"
+        with patch.dict(os.environ, stale_policy_environment({
+            "close_stale_after_days": 14,
+            "author_stale": {"warn_after_days": 7},
+        })):
+            self.deliver()
+            episode = self.entry()["episode_id"]
+            self.advance(days=13)
+            self.pr["updated_at"] = format_ts(self.now)
+            self.assertEqual([], self.deliver())
+            self.assertNotEqual(episode, self.entry()["episode_id"])
+            self.assertEqual("2026-06-01T00:00:00Z", self.nudges["1"]["nudged_at"])
+            self.advance(days=7, seconds=-1)
+            self.deliver()
+            self.assertEqual(1, len(self.comments))
+            self.advance(seconds=1)
+            self.deliver()
+            self.assertEqual(2, len(self.comments))
+            self.assertEqual("open", self.pr["state"])
+            self.advance(days=14)
+            self.assertEqual([], self.deliver())
+            self.assertEqual("closed", self.pr["state"])
+
+    def test_author_warning_cannot_be_reused_after_a_state_or_reminder_episode_change(self) -> None:
+        for draft, route in ((False, "maintainer"), (False, "approver"), (False, None), (True, None)):
+            with self.subTest(draft=draft, route=route):
+                self.reset_episode()
+                self.route = "author"
+                with patch.dict(os.environ, {"AUTHOR_STALE_JSON": json.dumps(POLICY)}):
+                    self.deliver()
+                    episode = self.entry()["episode_id"]
+                    self.advance(days=7)
+                    self.pr["draft"], self.route = draft, route
+                    self.deliver()
+                    self.pr["draft"], self.route = False, "author"
+                    self.advance(days=7)
+                    self.assertEqual([], self.deliver())
+                    self.assertNotEqual(episode, self.entry()["episode_id"])
+                    self.assertEqual("open", self.pr["state"])
+
+        self.reset_episode()
+        self.route = "author"
+        with patch.dict(os.environ, {"AUTHOR_STALE_JSON": json.dumps(POLICY)}):
+            self.deliver()
+            episode = self.entry()["episode_id"]
+            self.nudge_id = "new-author-episode"
+            self.nudges["1"]["episode_id"] = self.nudge_id
+            self.advance(days=7)
+            self.assertEqual([], self.deliver())
+            self.assertNotEqual(episode, self.entry()["episode_id"])
+            self.assertEqual("open", self.pr["state"])
+
+    def test_author_policy_requires_a_matching_delivered_reminder(self) -> None:
+        for nudge in (
+            {}, {"episode_id": "wrong", "nudged_at": "2026-06-01T00:00:00Z"},
+            {"episode_id": self.nudge_id, "nudged_at": "invalid"},
+            {"episode_id": self.nudge_id, "nudged_at": "2026-06-01T00:00:00Z", "pending_at": "pending"},
+        ):
+            with self.subTest(nudge=nudge):
+                self.nudges = {"1": nudge}
+                self.route = "author"
+                with patch.dict(os.environ, {"AUTHOR_STALE_JSON": json.dumps(POLICY)}):
+                    self.assertEqual([], self.deliver())
+                    self.assertEqual([], self.commands)
+
+    def test_author_warning_never_uses_an_unconfirmed_reminder_timestamp(self) -> None:
+        self.route = "author"
+        with patch.dict(os.environ, {"AUTHOR_STALE_JSON": json.dumps(POLICY)}):
+            for reminder in (None, {"created_at": "invalid"}, {"created_at": "2026-06-01T00:00:00"}):
+                with self.subTest(reminder=reminder):
+                    self.reminder = reminder
+                    self.assertIn("delivered author reminder timestamp is unavailable", self.deliver()[0])
+                    self.assertEqual([], self.commands)
+
+    def test_author_warning_recovers_delivery_and_close_failures(self) -> None:
+        self.route = "author"
+        with patch.dict(os.environ, {"AUTHOR_STALE_JSON": json.dumps(POLICY)}):
+            self.fail_post_response = True
+            self.assertIn("lost comment response", self.deliver()[0])
+            stale.stale_policy_state_path().unlink()
+            self.assertEqual([], self.deliver())
+            self.assertEqual(1, len(self.comments))
+            self.advance(days=7)
+            self.fail_close = True
+            self.assertIn("close failed", self.deliver()[0])
+            self.fail_close = False
+            self.advance(seconds=1)
+            self.assertEqual([], self.deliver())
+            self.assertEqual("closed", self.pr["state"])
+            self.assertEqual(2, len(self.comments))
+
     def test_no_policy_for_maintainer_author_or_unknown_evaluation(self) -> None:
         for route in ("maintainer", "author", None):
             with self.subTest(route=route):
@@ -187,11 +313,13 @@ class StalePullRequestTest(unittest.TestCase):
                 self.assertEqual([], self.deliver())
                 self.assertEqual([], self.commands)
 
-    def test_bot_authors_are_exempt_from_warning_and_closure_in_both_states(self) -> None:
-        for draft in (False, True):
-            with self.subTest(draft=draft):
+    def test_bot_authors_are_exempt_from_warning_and_closure_in_all_policy_states(self) -> None:
+        self.enterContext(patch.dict(os.environ, {"AUTHOR_STALE_JSON": json.dumps(POLICY)}))
+        for draft, route in ((False, "author"), (False, "approver"), (True, None)):
+            with self.subTest(draft=draft, route=route):
                 self.reset_episode()
                 self.pr["draft"] = draft
+                self.route = route
                 self.pr["user"] = {"login": "automation", "type": "Bot"}
                 self.assertEqual([], self.deliver())
                 self.assertEqual([], self.commands)
@@ -215,13 +343,17 @@ class StalePullRequestTest(unittest.TestCase):
                 self.assertEqual([], self.deliver())
                 self.assertEqual("closed", self.pr["state"])
 
-    def test_failed_backfill_does_not_use_retained_reviewer_result(self) -> None:
+    def test_failed_backfill_does_not_use_retained_routed_result(self) -> None:
         state.save_state_file(
             self.root / state.BACKFILL_STATE_FILE,
             {"failed_pr_numbers": [1]}, state.BACKFILL_STATE_VERSION,
         )
-        self.assertEqual([], self.deliver())
-        self.assertEqual([], self.commands)
+        with patch.dict(os.environ, {"AUTHOR_STALE_JSON": json.dumps(POLICY)}):
+            for route in ("author", "approver"):
+                with self.subTest(route=route):
+                    self.route = route
+                    self.assertEqual([], self.deliver())
+                    self.assertEqual([], self.commands)
 
     def test_warning_is_not_reused_after_maintainer_or_author_route(self) -> None:
         for route in ("maintainer", "author", None):
@@ -269,11 +401,13 @@ class StalePullRequestTest(unittest.TestCase):
                 self.assertEqual("open", self.pr["state"])
 
     def test_both_never_stale_spellings_prevent_warning_and_close(self) -> None:
-        for draft in (False, True):
+        self.enterContext(patch.dict(os.environ, {"AUTHOR_STALE_JSON": json.dumps(POLICY)}))
+        for draft, route in ((False, "author"), (False, "approver"), (True, None)):
             for label in ("never-stale", "never stale", "Never-Stale", "Never Stale"):
-                with self.subTest(draft=draft, label=label):
+                with self.subTest(draft=draft, route=route, label=label):
                     self.reset_episode()
                     self.pr["draft"] = draft
+                    self.route = route
                     self.pr["labels"] = [{"name": label}]
                     self.deliver()
                     self.assertEqual([], self.commands)

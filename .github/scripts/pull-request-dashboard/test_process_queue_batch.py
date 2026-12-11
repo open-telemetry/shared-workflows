@@ -550,11 +550,13 @@ class QueueBatchTest(unittest.TestCase):
 
     def test_repository_workers_use_repository_reminder_intervals(self) -> None:
         intervals: dict[str, str] = {}
+        policies: dict[str, dict[str, str]] = {}
 
         def initial_backfill(
             repository: str, _state_branch: str, env: dict[str, str],
         ) -> bool:
             intervals[repository] = env["AUTHOR_REMINDER_AFTER_BUSINESS_DAYS"]
+            policies[repository] = env
             return False
 
         with tempfile.TemporaryDirectory() as directory:
@@ -566,8 +568,14 @@ class QueueBatchTest(unittest.TestCase):
                         "name": "a", "author_reminder_after_business_days": 2,
                         "author_stale": {"remind_after_business_days": 3},
                     },
-                    {"name": "b"},
-                    {"name": "c", "author_reminder_after_business_days": 2},
+                    {
+                        "name": "b", "close_stale_after_days": 14,
+                        "author_stale": {"warn_after_days": 7},
+                    },
+                    {
+                        "name": "c", "author_reminder_after_business_days": 2,
+                        "close_stale_after_days": 14,
+                    },
                 ]),
                 encoding="utf-8",
             )
@@ -586,6 +594,13 @@ class QueueBatchTest(unittest.TestCase):
                     )
 
         self.assertEqual({"a": "3", "b": "5", "c": "2"}, intervals)
+        self.assertEqual(
+            {"warn_after_days": 7, "close_after_days": 14},
+            json.loads(policies["b"]["AUTHOR_STALE_JSON"]),
+        )
+        self.assertEqual("0", policies["b"]["CLOSE_STALE_AFTER_DAYS"])
+        self.assertEqual("null", policies["c"]["AUTHOR_STALE_JSON"])
+        self.assertEqual("14", policies["c"]["CLOSE_STALE_AFTER_DAYS"])
 
     def test_initial_backfill_is_checked_once_for_all_repository_items(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

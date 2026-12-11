@@ -56,7 +56,7 @@ def inactivity_policy(value: Any, name: str) -> dict[str, Any]:
 
 def stale_policy_environment(config: dict[str, Any]) -> dict[str, str]:
     author = policy_object(config.get("author_stale", {}), "author_stale")
-    allowed = {"remind_after_business_days", "close_after_days"}
+    allowed = {"remind_after_business_days", "warn_after_days", "close_after_days"}
     if author.keys() - allowed:
         raise ValueError(f"unknown author_stale settings: {sorted(author.keys() - allowed)}")
     if "close_stale_exempt_labels" in config:
@@ -81,7 +81,16 @@ def stale_policy_environment(config: dict[str, Any]) -> dict[str, str]:
             "author_stale.close_after_days", allow_zero=True,
         )),
         "CLOSE_STALE_EXEMPT_LABELS_JSON": json.dumps(sorted(NEVER_STALE_LABELS)),
+        "AUTHOR_STALE_JSON": "null",
     }
+    if "warn_after_days" in author:
+        policy = inactivity_policy({
+            "warn_after_days": author["warn_after_days"],
+            "close_after_days": int(env["CLOSE_STALE_AFTER_DAYS"]),
+        }, "author_stale")
+        env["AUTHOR_STALE_JSON"] = json.dumps(policy)
+        # A worker without warning support must not close before a warning.
+        env["CLOSE_STALE_AFTER_DAYS"] = "0"
     for name in ("reviewer_stale", "draft_stale"):
         env[f"{name.upper()}_JSON"] = json.dumps(
             inactivity_policy(config[name], name) if name in config else None
@@ -91,7 +100,7 @@ def stale_policy_environment(config: dict[str, Any]) -> dict[str, str]:
 
 def configured_inactivity_policies() -> dict[str, dict[str, Any]]:
     result = {}
-    for mode in ("reviewer", "draft"):
+    for mode in ("author", "reviewer", "draft"):
         name = f"{mode}_stale"
         value = json.loads(os.environ.get(f"{name.upper()}_JSON", "null"))
         if value is not None:

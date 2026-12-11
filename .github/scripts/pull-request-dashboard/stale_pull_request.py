@@ -1,4 +1,4 @@
-"""Deliver opt-in inactivity warnings for reviewer-routed PRs and drafts."""
+"""Deliver opt-in inactivity warnings and closure for pull requests."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ import re
 from pathlib import Path
 from typing import Any
 
-from author_nudge import closed_since
+from author_nudge import closed_since, existing_nudge_comment
 from dashboard_contracts import DashboardRoute, StoredDashboardResult
 from dashboard_status import (
     stale_close_marker,
@@ -27,6 +27,7 @@ from state import (
     STALE_POLICY_STATE_FILE,
     STALE_POLICY_STATE_VERSION,
     accepted_state_dir,
+    load_author_nudges,
     load_dashboard_state_cache,
     load_state_file,
     save_state_file,
@@ -54,9 +55,12 @@ def render_message(policy: dict[str, Any], mode: str, *, closing: bool = False) 
             f"because it has had no activity for {policy['close_after_days']} "
             "days since the inactivity warning.",
         )
+    subject = "This draft pull request" if mode == "draft" else "This pull request"
+    if mode == "author":
+        subject += " is still waiting on its author. It"
     return policy.get(
         "warning_message",
-        f"This {'draft ' if mode == 'draft' else ''}pull request has had no "
+        f"{subject} has had no "
         f"activity for {policy['warn_after_days']} days and will close in "
         f"{policy['close_after_days']} days if there is no further activity.",
     )
@@ -86,7 +90,9 @@ def matching_live_state(
         return True
     return bool(
         result is not None
-        and result.route is DashboardRoute.APPROVER
+        and result.route is (
+            DashboardRoute.AUTHOR if mode == "author" else DashboardRoute.APPROVER
+        )
         and result.facts.head_sha == head
         and result.facts.routing_input_fingerprint
         and snapshot.routing_input_fingerprint == result.facts.routing_input_fingerprint
@@ -219,6 +225,7 @@ def deliver_stale_pull_requests(
         accepted_state_dir() / BACKFILL_STATE_FILE, BACKFILL_STATE_VERSION,
     ) or {}
     failed = set(backfill.get("failed_pr_numbers") or [])
+    nudges = load_author_nudges() if "author" in policies else {}
     stored = load_state_file(stale_policy_state_path(), STALE_POLICY_STATE_VERSION) or {}
     entries = stored.get("prs") or {}
     if retry_snapshot_path is not None:
@@ -240,9 +247,13 @@ def deliver_stale_pull_requests(
                 entry = {}
                 continue
             result = dashboard.result_for(number)
+            route_modes = {
+                DashboardRoute.AUTHOR: "author",
+                DashboardRoute.APPROVER: "reviewer",
+            }
             mode = "draft" if pr.get("draft") is True else (
-                "reviewer" if number not in failed and result is not None
-                and result.route is DashboardRoute.APPROVER else ""
+                route_modes.get(result.route, "")
+                if number not in failed and result is not None else ""
             )
             policy = policies.get(mode)
             activity = live_timestamp(pr.get("updated_at"))
@@ -252,6 +263,24 @@ def deliver_stale_pull_requests(
                 str((pr.get("head") or {}).get("sha") or "") if mode == "draft"
                 else result.facts.routing_input_fingerprint if result is not None else ""
             )
+            since = activity
+            if mode == "author" and policy is not None and result is not None:
+                nudge = nudges.get(key) or {}
+                nudge_id = result.facts.author_nudge_episode_id or ""
+                nudged_at = live_timestamp(nudge.get("nudged_at"))
+                if (
+                    not nudge_id or nudge_id != nudge.get("episode_id")
+                    or nudged_at is None or nudge.get("pending_at")
+                ):
+                    entries.pop(key, None)
+                    entry = {}
+                    continue
+                reminder = existing_nudge_comment(repo, number, nudge_id)
+                delivered_at = live_timestamp((reminder or {}).get("created_at"))
+                if delivered_at is None:
+                    raise RuntimeError("delivered author reminder timestamp is unavailable")
+                since = max(activity, nudged_at, delivered_at)
+                fingerprint = f"{fingerprint}:{nudge_id}"
             if not entry and mode in policies:
                 # The warning itself is a receipt if the process stopped
                 # before its state push. Only recover the latest live write.
@@ -314,7 +343,7 @@ def deliver_stale_pull_requests(
             ):
                 entry = new_episode(
                     mode, activity,
-                    max(activity, now) if changed_mode or changed_inputs else activity,
+                    max(since, now) if changed_mode or changed_inputs else since,
                     fingerprint,
                 )
             entries[key] = entry

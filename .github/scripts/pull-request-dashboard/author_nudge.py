@@ -43,7 +43,7 @@ from state import (
     using_delivery_state,
 )
 from routing_snapshot import fetch_routing_snapshot
-from stale_policy import has_never_stale_label, live_timestamp
+from stale_policy import configured_inactivity_policies, has_never_stale_label, live_timestamp
 from utils import format_ts, parse_ts
 
 
@@ -360,6 +360,8 @@ def render_completed_nudge(
 
 def close_stale_after() -> timedelta | None:
     """Return how long after a reminder a silent PR is closed, if enabled."""
+    if "author" in configured_inactivity_policies():
+        return None
     raw = os.environ.get(CLOSE_STALE_AFTER_DAYS_ENV, "").strip()
     if not raw or raw == "0":
         return None

@@ -32,7 +32,7 @@ Only `name` and `approver_teams` are required. Set the other fields only if you 
 | `pre_handoff_review_branches` | `[]` | Base branches that enable the [one-time dashboard review](./using-the-dashboard.md#one-time-dashboard-review), independently of the Copilot review gate. A nonempty list enables `/dashboard review` across the repository. |
 | `author_reminder_after_business_days` | `5` | Positive integer. Business days a PR must wait on its author before the dashboard posts a reminder, counting Monday through Friday in UTC. |
 | `close_stale_after_days` | Disabled | Calendar days after the later of a delivered reminder or the live REST PR `updated_at` before the dashboard can close a PR still waiting on its author. It will not close a PR that has not received a reminder. |
-| `author_stale` | Existing author defaults | Object with `remind_after_business_days` and `close_after_days`. Each field overrides its corresponding flat author timing setting above. |
+| `author_stale` | Existing author defaults | Object with `remind_after_business_days`, optional `warn_after_days`, and `close_after_days`. Reminder and closure fields override their corresponding flat author timing settings above. See [stale policies](#stale-policies) for warning timing. |
 | `reviewer_stale` | Disabled | Opt-in inactivity policy for PRs routed to reviewers, not maintainers. See [stale policies](#stale-policies). |
 | `draft_stale` | Disabled | Opt-in inactivity policy for drafts, independent of dashboard status comments. See [stale policies](#stale-policies). |
 | `slack_channel` | None | Slack channel for notifications. Omit to skip Slack notifications. |
@@ -50,7 +50,20 @@ The labels `never stale` and `never-stale`, matched case-insensitively, always s
 
 Bot-authored PRs never receive author reminders, stale warnings, or automatic closure. This exclusion is unconditional and uses the live REST author's `type: "Bot"`, not a username pattern or dependency label. Automation running through a regular user account is not automatically exempt; apply a never-stale label when needed.
 
-The author reminder still defaults to five continuous business days waiting on the author, counted in UTC. Author closure remains disabled unless configured. Set `author_stale.close_after_days` to `0` to disable it explicitly. Missing or invalid live timestamps never permit closure.
+The friendly author reminder defaults to five continuous business days waiting on the author, counted in UTC. Author closure remains disabled unless configured. Without `author_stale.warn_after_days`, `close_after_days` retains the existing behavior: close after that many quiet calendar days from the later of the delivered reminder or live REST PR `updated_at`, without a separate warning.
+
+Set `author_stale.warn_after_days` to add a separate closure warning. It counts quiet calendar days from the later of the delivered friendly reminder or the latest PR update. `close_after_days` then runs from the delivered warning instead. New activity invalidates that warning and restarts the warning interval, without repeating the friendly reminder. For example, this explicitly configures a warning after seven quiet days, followed by seven more quiet days before closure:
+
+```json
+{
+  "author_stale": {
+    "warn_after_days": 7,
+    "close_after_days": 7
+  }
+}
+```
+
+The default author warning says the PR is still waiting on its author and gives the configured inactivity interval and closure deadline. Author warning and closure messages are not configurable. A warning requires a positive `close_after_days`; remove `warn_after_days` and set `close_after_days` to `0` to disable author closure explicitly. Missing or invalid live timestamps never permit closure.
 
 #### Proposed GenAI configuration
 
@@ -82,9 +95,11 @@ This complete entry is a proposal, not a live opt-in. It preserves GenAI's exist
 
 #### Compatibility and cutover
 
-Existing flat author timing settings and defaults remain supported. Nested author fields take precedence individually, and the queue worker also passes their resolved values through the existing flat environment inputs for mixed worker revisions. The legacy flat `close_stale_exempt_labels` input accepts only the built-in never-stale names for compatibility; it cannot add custom exemptions or disable either spelling. Older scripts receive both built-in names through their existing label environment input.
+Existing flat author timing settings and defaults remain supported. Nested author fields take precedence individually. Without an author warning, the queue worker passes resolved timing values through the existing flat environment inputs for mixed worker revisions. When an author warning is configured, scripts without warning support receive author closure disabled, so they cannot close without delivering the warning.
 
-Older workers do not implement reviewer or draft policies. Delivery version guards prevent an older publisher from taking over after the new publisher has claimed a repository.
+The legacy flat `close_stale_exempt_labels` input accepts only the built-in never-stale names for compatibility; it cannot add custom exemptions or disable either spelling. Older scripts receive both built-in names through their existing label environment input.
+
+Older workers do not implement author warnings or reviewer and draft policies. Delivery version guards prevent an older publisher from taking over after the new publisher has claimed a repository. No existing repository timing settings change automatically.
 
 Promote the supporting scripts through the [normal rollout](./operations.md#changing-the-workflow) before adding the new policies to live configuration. For GenAI, coordinate a later cutover that disables its `actions/stale` PR handling before enabling the proposed entry, so two automations cannot close the same PR. Keep `actions/stale` issue handling enabled. Existing `actions/stale` warnings do not authorize dashboard closure; the dashboard must deliver its own state-specific warning first. This change does not enable GenAI or retire any of its workflows.
 

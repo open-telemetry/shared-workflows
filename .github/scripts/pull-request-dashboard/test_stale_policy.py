@@ -12,6 +12,7 @@ class StalePolicyConfigTest(unittest.TestCase):
             "AUTHOR_REMINDER_AFTER_BUSINESS_DAYS": "5",
             "CLOSE_STALE_AFTER_DAYS": "0",
             "CLOSE_STALE_EXEMPT_LABELS_JSON": '["never stale", "never-stale"]',
+            "AUTHOR_STALE_JSON": "null",
             "REVIEWER_STALE_JSON": "null",
             "DRAFT_STALE_JSON": "null",
         }, stale_policy_environment({}))
@@ -22,6 +23,7 @@ class StalePolicyConfigTest(unittest.TestCase):
         })
         self.assertEqual("2", env["AUTHOR_REMINDER_AFTER_BUSINESS_DAYS"])
         self.assertEqual("14", env["CLOSE_STALE_AFTER_DAYS"])
+        self.assertEqual("null", env["AUTHOR_STALE_JSON"])
         self.assertEqual(["never stale", "never-stale"], json.loads(env["CLOSE_STALE_EXEMPT_LABELS_JSON"]))
 
     def test_nested_author_fields_override_flat_fields_individually(self) -> None:
@@ -61,11 +63,29 @@ class StalePolicyConfigTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "cannot add custom exemptions"):
             stale_policy_environment({"close_stale_exempt_labels": ["dependencies"]})
 
+    def test_author_warning_is_optional_and_preserves_the_configured_close_interval(self) -> None:
+        for config in (
+            {"close_stale_after_days": 14, "author_stale": {"warn_after_days": 7}},
+            {"author_stale": {"warn_after_days": 7, "close_after_days": 14}},
+        ):
+            with self.subTest(config=config):
+                env = stale_policy_environment(config)
+                self.assertEqual(
+                    {"warn_after_days": 7, "close_after_days": 14},
+                    json.loads(env["AUTHOR_STALE_JSON"]),
+                )
+                self.assertEqual("5", env["AUTHOR_REMINDER_AFTER_BUSINESS_DAYS"])
+                self.assertEqual("0", env["CLOSE_STALE_AFTER_DAYS"])
+
     def test_invalid_policy_configuration_is_rejected(self) -> None:
         for config in (
             {"author_stale": None},
             {"author_stale": {"close_after_days": -1}},
             {"author_stale": {"remind_after_business_days": 0}},
+            {"author_stale": {"warn_after_days": 7}},
+            {"author_stale": {"warn_after_days": 7, "close_after_days": 0}},
+            {"author_stale": {"warn_after_days": 0, "close_after_days": 14}},
+            {"author_stale": {"warn_after_days": True, "close_after_days": 14}},
             {"author_stale": {"close_exempt_labels": "never-stale"}},
             {"author_stale": {"close_exempt_labels": ["never-stale"]}},
             {"reviewer_stale": {"exempt_labels": ["dependencies"]}},
