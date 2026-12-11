@@ -669,6 +669,7 @@ export class DashboardQueue {
         delete item.statusCommentQueuedAt;
       }
       item.phase = "queued";
+      item.queuedAt = this.#isoNow();
       item.dirty = false;
       item.leaseOwner = null;
       item.leaseExpiresAt = null;
@@ -913,6 +914,7 @@ export class DashboardQueue {
             continue;
           }
           item.phase = "queued";
+          item.queuedAt = failedAt;
           item.dirty = false;
           item.leaseOwner = null;
           item.leaseExpiresAt = null;
@@ -1039,7 +1041,8 @@ export class DashboardQueue {
             });
           }
           if (item.phase === "queued" && (!item.notBefore || Date.parse(item.notBefore) <= now)) {
-            const runnableSince = item.notBefore > item.firstSeenAt ? item.notBefore : item.firstSeenAt;
+            const queuedAt = item.queuedAt || item.firstSeenAt;
+            const runnableSince = item.notBefore > queuedAt ? item.notBefore : queuedAt;
             if (!details.oldestRunnableAt || runnableSince < details.oldestRunnableAt) {
               details.oldestRunnableAt = runnableSince;
             }

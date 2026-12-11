@@ -156,6 +156,23 @@ test("health stats track failed attempts across follow-ups and clear on success"
   assert.deepEqual(stats.longFailures, []);
 });
 
+test("health stats date runnable work from its latest return to the queue", async () => {
+  const { queue, advance } = fixture();
+  await queue.enqueue({ repository: "example", prNumber: 1 });
+  advance(4 * 60 * 60_000);
+  const dispatcher = await queue.requestDispatcher();
+  const worker = { generation: dispatcher.generation, workerId: "worker" };
+  await queue.activateDispatcher(worker);
+  const [claim] = await queue.claimWave(worker);
+  await queue.acknowledge({ ...claim, ...worker, outcome: "continue" });
+  assert.equal((await queue.stats({ health: true })).oldestRunnableAt, "2026-08-20T00:00:00.000Z");
+
+  await queue.claimWave(worker);
+  advance(90 * 60_000);
+  await queue.recoverExpiredLeases();
+  assert.equal((await queue.stats({ health: true })).oldestRunnableAt, "2026-08-20T01:30:00.000Z");
+});
+
 test("lanes can claim existing shard records without changing their request identities", async () => {
   const { queue: live, createQueue, store } = fixture();
   const maintenance = createQueue("maintenance");
