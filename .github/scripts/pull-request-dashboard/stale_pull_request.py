@@ -6,6 +6,7 @@ from datetime import datetime, timedelta
 import hashlib
 import json
 import re
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -18,7 +19,7 @@ from dashboard_status import stale_close_pending_marker
 from github_cli import gh_api
 from pr_status_comment import is_dashboard_app_comment
 from stale_close import close_pull_request, matching_live_state, post_comment, recover_close
-from stale_policy import configured_inactivity_policies, has_never_stale_label, live_timestamp
+from stale_policy import configured_inactivity_policies, days, has_never_stale_label, live_timestamp
 from state import (
     BACKFILL_STATE_FILE,
     BACKFILL_STATE_VERSION,
@@ -36,6 +37,9 @@ from utils import format_ts
 
 
 WARNING_CONTEXT_RE = re.compile(r"<!-- pull-request-dashboard-stale-context:(.+) -->")
+WARNING_EPISODE_FIELDS = (
+    "mode", "activity_at", "since", "fingerprint", "episode_id", "author_nudge_episode_id",
+)
 
 
 def stale_policy_state_path() -> Path:
@@ -44,6 +48,16 @@ def stale_policy_state_path() -> Path:
 
 def warning_marker(episode_id: str) -> str:
     return f"<!-- pull-request-dashboard-stale-warning:{episode_id} -->"
+
+
+def warning_context(comment: dict[str, Any]) -> dict[str, Any] | None:
+    match = WARNING_CONTEXT_RE.search(comment.get("body") or "")
+    if match is None:
+        return None
+    context = json.loads(match.group(1))
+    if not isinstance(context, dict):
+        raise ValueError("invalid inactivity warning context")
+    return context
 
 
 def render_message(policy: dict[str, Any], mode: str, *, closing: bool = False) -> str:
@@ -108,7 +122,10 @@ def deliver_episode(
     mode = entry["mode"]
     episode_id = entry["episode_id"]
     since = live_timestamp(entry.get("since"))
-    if since is None or now - since < timedelta(days=policy["warn_after_days"]):
+    if since is None:
+        return
+    warning_due = now - since >= timedelta(days=policy["warn_after_days"])
+    if not entry.get("warned_at") and not warning_due:
         return
     comments = gh_api(f"/repos/{repo}/issues/{number}/comments?per_page=100", paginate=True) or []
     warning = next((
@@ -116,39 +133,47 @@ def deliver_episode(
         if is_dashboard_app_comment(comment)
         and warning_marker(episode_id) in (comment.get("body") or "")
     ), None)
-    warned_at = None
     if warning is not None:
         warned_at = live_timestamp(warning.get("created_at"))
         if warned_at is None:
             raise RuntimeError(f"PR #{number}: warning timestamp is unavailable")
         entry["warned_at"] = format_ts(warned_at)
-        if now - warned_at < timedelta(days=policy["close_after_days"]):
-            return
-    if warned_at is not None:
-        if close_pull_request(
-            repo, number, pr, result, entry, render_message(policy, mode, closing=True),
-            comments=comments, since=warned_at,
-        ):
-            return
-    elif matching_live_state(repo, number, pr, mode, result):
+        context = warning_context(warning)
+        if context is not None and context.get("episode_id") != episode_id:
+            raise RuntimeError(f"PR #{number}: warning context does not match its episode")
+        if context is None or "close_after_days" not in context:
+            print(
+                f"PR #{number}: delivered warning has no recorded close interval; "
+                "restarting the warning period",
+                file=sys.stderr,
+            )
+        else:
+            close_after_days = days(context["close_after_days"], "delivered warning close interval")
+            if now - warned_at < timedelta(days=close_after_days):
+                return
+            if close_pull_request(
+                repo, number, pr, result, entry,
+                render_message(policy | {"close_after_days": close_after_days}, mode, closing=True),
+                comments=comments, since=warned_at,
+            ):
+                return
+    else:
         # A deleted warning cannot authorize a close.
         entry.pop("warned_at", None)
-        warning = post_comment(
-            repo, number,
-            warning_marker(episode_id) + "\n"
-            + "<!-- pull-request-dashboard-stale-context:"
-            + json.dumps({
-                key: entry[key] for key in
-                (
-                    "mode", "activity_at", "since", "fingerprint",
-                    "episode_id", "author_nudge_episode_id",
-                )
-                if key in entry
-            }, sort_keys=True) + " -->\n"
-            + render_message(policy, mode),
-        )
-        entry["warned_at"] = warning["created_at"]
-        return
+        if not warning_due:
+            return
+        if matching_live_state(repo, number, pr, mode, result):
+            context = {key: entry[key] for key in WARNING_EPISODE_FIELDS if key in entry}
+            context["close_after_days"] = policy["close_after_days"]
+            warning = post_comment(
+                repo, number,
+                warning_marker(episode_id) + "\n"
+                + "<!-- pull-request-dashboard-stale-context:"
+                + json.dumps(context, sort_keys=True) + " -->\n"
+                + render_message(policy, mode),
+            )
+            entry["warned_at"] = warning["created_at"]
+            return
     replacement = new_episode(mode, activity, now, entry["fingerprint"])
     entry.clear()
     entry.update(replacement)
@@ -171,12 +196,12 @@ def deliver_stale_pull_requests(
     failed = set(backfill.get("failed_pr_numbers") or [])
     nudges = load_author_nudges()
     stored = load_state_file(
-        stale_policy_state_path(), STALE_POLICY_STATE_VERSION, compatible_versions=(2, 3, 4, 5, 6, 7),
+        stale_policy_state_path(), STALE_POLICY_STATE_VERSION, compatible_versions=(2, 3, 4, 5, 6, 7, 8),
     ) or {}
     entries = stored.get("prs") or {}
     if retry_snapshot_path is not None:
         retry = load_state_file(
-            retry_snapshot_path, STALE_POLICY_STATE_VERSION, compatible_versions=(2, 3, 4, 5, 6, 7),
+            retry_snapshot_path, STALE_POLICY_STATE_VERSION, compatible_versions=(2, 3, 4, 5, 6, 7, 8),
         ) or {}
         for key, entry in (retry.get("prs") or {}).items():
             if entry.get("observed_at", "") >= entries.get(key, {}).get("observed_at", ""):
@@ -251,12 +276,9 @@ def deliver_stale_pull_requests(
                         or live_timestamp(comment.get("created_at")) != activity
                     ):
                         continue
-                    match = WARNING_CONTEXT_RE.search(comment.get("body") or "")
-                    if match is None:
-                        continue
-                    recovered = json.loads(match.group(1))
+                    recovered = warning_context(comment)
                     if (
-                        isinstance(recovered, dict)
+                        recovered is not None
                         and recovered.get("mode") == mode
                         and recovered.get("fingerprint") == fingerprint
                         and live_timestamp(recovered.get("activity_at")) is not None
@@ -264,7 +286,7 @@ def deliver_stale_pull_requests(
                         and isinstance(recovered.get("episode_id"), str)
                         and warning_marker(recovered["episode_id"]) in comment["body"]
                     ):
-                        entry = recovered
+                        entry = {key: recovered[key] for key in WARNING_EPISODE_FIELDS if key in recovered}
                         entry["warned_at"] = format_ts(activity)
                         break
             own_updates = {

@@ -845,6 +845,61 @@ class StalePullRequestTest(unittest.TestCase):
         self.assertEqual([], self.deliver())
         self.assertEqual("closed", self.pr["state"])
 
+    def test_delivered_warning_keeps_its_deadline_after_interval_changes(self) -> None:
+        for policy, lose_state in (
+            ({"warn_after_days": 21, "close_after_days": 3}, False),
+            ({"warn_after_days": 60, "close_after_days": 14}, True),
+        ):
+            with self.subTest(policy=policy, lose_state=lose_state):
+                self.reset_episode()
+                self.assertEqual([], self.deliver())
+                if lose_state:
+                    stale.stale_policy_state_path().unlink()
+                with patch.dict(os.environ, {"REVIEWER_STALE_JSON": json.dumps(policy)}):
+                    self.advance(days=3)
+                    self.assertEqual([], self.deliver())
+                    self.assertEqual("open", self.pr["state"])
+                    self.assertEqual(1, len(self.comments))
+                    self.advance(days=4, seconds=-1)
+                    self.assertEqual([], self.deliver())
+                    self.assertEqual("open", self.pr["state"])
+                    self.advance(seconds=1)
+                    self.assertEqual([], self.deliver())
+                    self.assertEqual("closed", self.pr["state"])
+                    self.assertIn("7 days since the inactivity warning", self.comments[-1]["body"])
+
+    def test_warning_without_a_recorded_interval_starts_a_new_warning_period(self) -> None:
+        self.assertEqual([], self.deliver())
+        warning = self.comments[0]
+        context = stale.warning_context(warning)
+        assert context is not None
+        del context["close_after_days"]
+        warning["body"] = stale.WARNING_CONTEXT_RE.sub(
+            lambda _: f"<!-- pull-request-dashboard-stale-context:{json.dumps(context)} -->",
+            warning["body"],
+        )
+        self.advance(days=7)
+        self.assertEqual([], self.deliver())
+        self.assertEqual("open", self.pr["state"])
+        self.assertEqual(1, len(self.comments))
+
+        self.advance(days=21)
+        self.assertEqual([], self.deliver())
+        self.assertEqual("open", self.pr["state"])
+        self.assertEqual(2, len(self.comments))
+        self.advance(days=7)
+        self.assertEqual([], self.deliver())
+        self.assertEqual("closed", self.pr["state"])
+
+    def test_invalid_recorded_close_interval_cannot_authorize_closure(self) -> None:
+        self.assertEqual([], self.deliver())
+        self.comments[0]["body"] = self.comments[0]["body"].replace(
+            '"close_after_days": 7', '"close_after_days": true',
+        )
+        self.advance(days=7)
+        self.assertIn("delivered warning close interval must be a positive integer", self.deliver()[0])
+        self.assertEqual("open", self.pr["state"])
+
     def test_reopened_after_unconfirmed_close_does_not_reclose(self) -> None:
         for draft in (False, True):
             for failure in ("fail_confirmation", "fail_close_response"):
@@ -885,7 +940,7 @@ class StalePullRequestTest(unittest.TestCase):
 
     def test_previous_state_version_keeps_delivered_warning_receipt(self) -> None:
         for version, use_retry in (
-            (version, use_retry) for version in (2, 3, 4, 5, 6, 7) for use_retry in (False, True)
+            (version, use_retry) for version in (2, 3, 4, 5, 6, 7, 8) for use_retry in (False, True)
         ):
             with self.subTest(version=version, use_retry=use_retry):
                 self.reset_episode()
