@@ -13,7 +13,6 @@ from review_instructions import AUTHORING_GUIDE, AUTHORING_INSTRUCTIONS, is_inst
 
 
 MAX_ROUNDS = 3
-TURN_TIMEOUT = 600
 FILE_TOOLS = ["view", "glob", "grep", "edit", "create", "apply_patch"]
 
 SYSTEM = """
@@ -115,8 +114,21 @@ Do not use strings or URLs in place of these objects. Keep the checkout unchange
 Return the complete corrected JSON decision with the same action.
 """
 
+REPAIR_EDITS = """
+The validator rejected your decision: {error}.
+Read ../evidence/actual.patch as data. Correct the JSON to describe only the changes in that
+patch and account for every changed file except the bundled authoring guide. Remove claims
+about changes that did not land. In Update, account for every finding exactly once. If no
+actual edit addresses a finding, record it as skipped with a reason. Do not invent evidence.
+Keep the checkout unchanged and return the complete corrected JSON with the same action.
+"""
+
 
 class InvalidPinnedReferenceFields(DataError):
+    pass
+
+
+class DraftEvidenceMismatch(DataError):
     pass
 
 
@@ -200,8 +212,10 @@ def candidate(workspace, reply, changes):
         attributes = "kind findings audit_example context" if updates else "ci"
         keep_fields(row, f"file reason {attributes}", "edit", optional=("line", "end_line", "side"))
         path = row["file"]
-        if not isinstance(path, str) or path not in changes or path == AUTHORING_INSTRUCTIONS:
+        if not isinstance(path, str) or path == AUTHORING_INSTRUCTIONS:
             raise DataError("Edit evidence must refer to a changed draft file")
+        if path not in changes:
+            raise DraftEvidenceMismatch("Edit evidence must refer to a changed draft file")
         files.add(path)
         edit_id = f"E{len(edits) + 1}"
         start, end, side = inline_anchor(workspace, row, changes[path], edit_id)
@@ -229,7 +243,7 @@ def candidate(workspace, reply, changes):
         edits.append(edit)
 
     if files != changes.keys() - {AUTHORING_INSTRUCTIONS}:
-        raise DataError("Every changed file needs edit evidence")
+        raise DraftEvidenceMismatch("Every changed file needs edit evidence")
     if updates:
         for row in array(reply["skipped"], "skipped findings"):
             keep_fields(row, "finding reason ci", "skipped finding")
@@ -237,7 +251,8 @@ def candidate(workspace, reply, changes):
             skipped.append({"finding": ident, "review_url": use_finding(ident)[0],
                             "reason": note(row["reason"], "skip reason"), "ci": checked_ci(workspace, row["ci"])})
         if used != workspace.findings.keys():
-            raise DataError("The proposal did not account for all review findings")
+            missing = ", ".join(ident for ident in workspace.findings if ident not in used)
+            raise DraftEvidenceMismatch(f"The proposal did not account for these review findings: {missing}")
     elif AUTHORING_INSTRUCTIONS in changes:
         edits.append({"id": "guide", "file": AUTHORING_INSTRUCTIONS, "line": None, "end_line": None, "side": "RIGHT",
                       "kind": "instruction", "reason": "Install the bundled instruction authoring guide.", "ci": []})
@@ -280,32 +295,30 @@ class Author:
             return None
 
         try:
-            async with asyncio.timeout(TURN_TIMEOUT):
-                if self.session is None:
-                    self.session = await self.client.create_session(
-                        session_id=str(uuid4()), model=self.model, reasoning_effort=self.effort,
-                        working_directory=str(self.workspace.path), available_tools=FILE_TOOLS,
-                        tool_search={"enabled": False}, on_permission_request=PermissionHandler.approve_all,
-                        hooks={"on_post_tool_use": check_result},
-                        mcp_servers={}, enable_config_discovery=False, skip_custom_instructions=True,
-                        enable_on_demand_instruction_discovery=False, enable_file_hooks=False, enable_skills=False,
-                        enable_host_git_operations=False,
-                        enable_session_store=False, enable_session_telemetry=True,
-                        system_message={"mode": "replace", "content": (
-                            SYSTEM + (UPDATE if self.workspace.incremental else GENERATE) + "\n" + AUTHORING_GUIDE
-                        ).strip()},
-                    )
-                unsubscribe = self.session.on(observe)
-                try:
-                    with self.trace.request(stage, self.model, session_id=self.session.session_id) as call_id, \
-                            self.trace.turn_context(call_id):
-                        response = await self.session.send_and_wait(prompt, timeout=TURN_TIMEOUT,
-                                                                    client_turn_id=call_id)
-                        text = getattr(getattr(response, "data", None), "content", None)
-                        if failed or not text or observed - {self.model.split("/")[-1]}:
-                            raise AssessmentError(f"{self.model} did not complete the {stage} turn as requested")
-                finally:
-                    unsubscribe()
+            if self.session is None:
+                self.session = await self.client.create_session(
+                    session_id=str(uuid4()), model=self.model, reasoning_effort=self.effort,
+                    working_directory=str(self.workspace.path), available_tools=FILE_TOOLS,
+                    tool_search={"enabled": False}, on_permission_request=PermissionHandler.approve_all,
+                    hooks={"on_post_tool_use": check_result},
+                    mcp_servers={}, enable_config_discovery=False, skip_custom_instructions=True,
+                    enable_on_demand_instruction_discovery=False, enable_file_hooks=False, enable_skills=False,
+                    enable_host_git_operations=False,
+                    enable_session_store=False, enable_session_telemetry=True,
+                    system_message={"mode": "replace", "content": (
+                        SYSTEM + (UPDATE if self.workspace.incremental else GENERATE) + "\n" + AUTHORING_GUIDE
+                    ).strip()},
+                )
+            unsubscribe = self.session.on(observe)
+            try:
+                with self.trace.request(stage, self.model, session_id=self.session.session_id) as call_id, \
+                        self.trace.turn_context(call_id):
+                    response = await self.session.send_and_wait(prompt, timeout=float("inf"), client_turn_id=call_id)
+                    text = getattr(getattr(response, "data", None), "content", None)
+                    if failed or not text or observed - {self.model.split("/")[-1]}:
+                        raise AssessmentError(f"{self.model} did not complete the {stage} turn as requested")
+            finally:
+                unsubscribe()
         except (TimeoutError, asyncio.CancelledError):
             if self.session is not None:
                 await asyncio.wait_for(self.session.abort(), CLEANUP_TIMEOUT)
@@ -341,11 +354,20 @@ class Author:
             draft = self.workspace.initial if action == "discard" else changes
             try:
                 selected = await asyncio.to_thread(candidate, self.workspace, reply, draft)
-            except InvalidPinnedReferenceFields:
-                logging.warning("%s returned a malformed citation during %s; requesting one repair", self.model, stage)
-                reply = await self.decision(f"{stage} repair", REPAIR_CITATIONS)
+            except (InvalidPinnedReferenceFields, DraftEvidenceMismatch) as error:
+                if isinstance(error, DraftEvidenceMismatch):
+                    patch = await asyncio.to_thread(self.workspace.patch, draft)
+                    await asyncio.to_thread((self.workspace.evidence / "actual.patch").write_bytes, patch)
+                    repair = REPAIR_EDITS.format(error=error)
+                    diagnostic = "draft evidence mismatch"
+                else:
+                    repair = REPAIR_CITATIONS
+                    diagnostic = "malformed citation"
+                logging.warning("%s returned invalid evidence during %s (%s); requesting one repair",
+                                self.model, stage, diagnostic)
+                reply = await self.decision(f"{stage} repair", repair)
                 if reply.get("action") != action or await asyncio.to_thread(self.workspace.capture) != changes:
-                    raise DataError("Citation repair must keep the original action and draft changes")
+                    raise DataError("Evidence repair must keep the original action and draft changes")
                 selected = await asyncio.to_thread(candidate, self.workspace, reply, draft)
             if action == "discard":
                 action = "select"

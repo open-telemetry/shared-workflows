@@ -15,7 +15,7 @@ from draft_checkout import DraftCheckout
 from generate_instructions import candidate
 from github_data import DataError, GitHubError, blob_url
 from model_trace import ModelTrace
-from publish_instructions import apply_draft, evidence_comments, incremental_title, publish
+from publish_instructions import apply_draft, evidence_comments, publish
 from review_instructions import (
     AUTHORING_GUIDE, AUTHORING_INSTRUCTIONS, ROOT_INSTRUCTIONS, SOL_PATCH_NAME, Snapshot, archived_examples, git,
 )
@@ -41,6 +41,7 @@ class FakeSession:
         self.evidence = self.checkout.parent / "evidence"
         self.steps = iter(steps)
         self.turns = []
+        self.timeouts = []
         self.aborted = False
         self.closed = False
 
@@ -56,6 +57,7 @@ class FakeSession:
 
     async def send_and_wait(self, prompt, *, client_turn_id, timeout):
         self.turns.append(client_turn_id)
+        self.timeouts.append(timeout)
         response = await next(self.steps)(self, prompt)
         return SimpleNamespace(data=SimpleNamespace(content=json.dumps(response)))
 
@@ -238,6 +240,7 @@ class AgenticInstructionTests(unittest.TestCase):
             self.assertEqual(self.draft(snapshot, [finding(1), finding(2)]), 0)
             self.assertEqual([len(sessions[model].turns) for model in (SOL, OPUS)], [2, 2])
             for session in sessions.values():
+                self.assertEqual(session.timeouts, [float("inf"), float("inf")])
                 self.assertNotIn("tools", session.config)
                 self.assertNotIn("bash", session.config["available_tools"])
                 self.assertFalse(session.config["enable_config_discovery"])
@@ -254,7 +257,6 @@ class AgenticInstructionTests(unittest.TestCase):
         self.assertIn(f"| draft repair | {OPUS} |", (self.root / "summary").read_text(encoding="utf-8"))
         directory, commit = self.apply(snapshot, patch_bytes, incremental=True)
         self.assertEqual(git("rev-parse", f"{commit}^", git_dir=directory).strip(), snapshot.revision)
-        self.assertEqual(incremental_title(directory, snapshot.revision, commit, data["edits"]), "Update docs")
         self.assertEqual(git("show", f"{commit}:README.md", git_dir=directory), "# Report\n\n" + DOC + "\n")
         gh = Mock()
         evidence_comments(gh, REPO, 1, commit, snapshot.revision, directory, data["edits"])
@@ -286,6 +288,73 @@ class AgenticInstructionTests(unittest.TestCase):
                 self.assertEqual(len(sessions[OPUS].turns), 2)
                 self.assertIn(error, logs.getvalue())
                 self.assertFalse((self.output / "copilot-instructions.patch").exists())
+
+    def test_edit_evidence_repair_uses_the_captured_patch(self):
+        snapshot = pinned_repo(self.root, {"README.md": "Existing prose.\n", "notes.md": "Existing notes.\n"})
+        actual = edit("README.md", "Clarify the report.", line=1, kind="docs", findings=["F1"],
+                      audit_example=None, context=[])
+        unapplied = edit("notes.md", "Clarify the notes.", line=1, kind="docs", findings=["F2"],
+                         audit_example=None, context=[])
+
+        async def unchanged(_session, _prompt):
+            return proposal(skipped=[skip("F1", "Already documented."), skip("F2", "Already documented.")])
+
+        def invalid(*edits, skipped):
+            async def first(session, _prompt):
+                session.write("README.md", DOC + "\n")
+                return proposal(*edits, skipped=skipped)
+            return first
+
+        for first, diagnostic in [
+            (invalid(actual, unapplied, skipped=[]), "Edit evidence must refer to a changed draft file"),
+            (invalid(skipped=[skip("F1", "No edit reported."), skip("F2", "No edit reported.")]),
+             "Every changed file needs edit evidence"),
+            (invalid(actual, skipped=[]), "The proposal did not account for these review findings: F2."),
+        ]:
+            async def repair(session, prompt):
+                self.assertIn(diagnostic, prompt)
+                patch = (session.evidence / "actual.patch").read_bytes()
+                self.assertIn(b"+++ b/README.md", patch)
+                self.assertNotIn(b"notes.md", patch)
+                return proposal(actual, skipped=[skip("F2", "The edit did not land.")])
+
+            with self.subTest(diagnostic=diagnostic), sdk_drafts([unchanged, accept], [first, repair]) as sessions:
+                self.assertEqual(self.draft(snapshot, [finding(1), finding(2)]), 0)
+                self.assertEqual(len(sessions[OPUS].turns), 2)
+            patch, data = self.artifact()
+            self.assertIn(f"+{DOC}\n".encode(), patch)
+            self.assertEqual([row["file"] for row in data["edits"]], ["README.md"])
+            self.assertEqual([row["finding"] for row in data["skipped"]], ["F2"])
+
+    def test_edit_evidence_repair_cannot_change_the_checkout_or_retry_again(self):
+        snapshot = pinned_repo(self.root, {"README.md": "Existing prose.\n", "notes.md": "Existing notes.\n"})
+        claimed = edit("notes.md", "Clarify the notes.", line=1, kind="docs", findings=["F1"],
+                       audit_example=None, context=[])
+
+        async def invalid(_session, _prompt):
+            return proposal(claimed, skipped=[])
+
+        async def mutate(session, _prompt):
+            session.write("notes.md", DOC + "\n")
+            return proposal(claimed, skipped=[])
+
+        async def omit(_session, _prompt):
+            return proposal(skipped=[])
+
+        async def valid(_session, _prompt):
+            return proposal(skipped=[skip("F1", "Already documented.")])
+
+        for repair, diagnostic in [
+            (invalid, "Edit evidence must refer to a changed draft file"),
+            (mutate, "Evidence repair must keep the original action and draft changes"),
+            (omit, "The proposal did not account for these review findings: F1"),
+        ]:
+            with (self.subTest(repair=repair.__name__), redirect_stderr(StringIO()) as logs,
+                  sdk_drafts([invalid, repair], [valid]) as sessions):
+                self.assertEqual(self.draft(snapshot, [finding(1)]), 1)
+                self.assertEqual(len(sessions[SOL].turns), 2)
+                self.assertIn(f"Instruction draft stopped: {diagnostic}", logs.getvalue())
+                self.assertFalse(self.output.exists())
 
     def test_large_draft_decision_preserves_long_explanations(self):
         snapshot = pinned_repo(self.root, {"README.md": "Existing prose.\n"})
@@ -538,8 +607,6 @@ class AgenticInstructionTests(unittest.TestCase):
         directory, commit = self.apply(snapshot, patch_bytes, incremental=True)
         self.assertEqual(git("rev-parse", f"{commit}^", git_dir=directory).strip(), snapshot.revision)
         self.assertEqual(git("show", f"{commit}:runner.go", git_dir=directory), content)
-        self.assertEqual(incremental_title(directory, snapshot.revision, commit,
-                                           [{"file": "runner.go", "kind": "comment"}]), "Update comments")
         with self.assertRaisesRegex(DataError, "non-instruction"):
             self.apply(snapshot, patch_bytes, incremental=False)
         with self.assertRaisesRegex(DataError, "Git fetch failed"):
