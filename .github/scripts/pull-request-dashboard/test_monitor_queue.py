@@ -113,6 +113,21 @@ class MonitorQueueTest(unittest.TestCase):
             self.assertNotIn("assignees", post)
         self.assertIn("This does not establish that the dashboard is down", posts[1]["body"])
 
+    @patch("monitor_queue.previous_reads", side_effect=TimeoutError("Actions history timed out"))
+    def test_dead_letters_are_reported_when_read_history_is_unavailable(self, _history):
+        github = Mock()
+        github.alert_issues.return_value = iter([])
+        github.request.return_value = {"number": 1, "labels": [{"name": "dashboard-alert"}]}
+
+        with self.assertRaisesRegex(TimeoutError, "Actions history timed out"):
+            reconcile(
+                github, {"live": stats(record())}, {"live": "success", "maintenance": "failure"},
+                9, RUN, False, io.StringIO(),
+            )
+
+        [post] = [call.args[2] for call in github.request.call_args_list if call.args[:2] == ("/issues", "POST")]
+        self.assertIn("`example#pr:1@1`", post["body"])
+
     @patch("monitor_queue.previous_reads", return_value={"live": ["success"]})
     def test_read_incident_closes_after_recovery(self, _history):
         github = Mock()

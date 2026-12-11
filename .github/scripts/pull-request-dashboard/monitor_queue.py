@@ -236,15 +236,6 @@ def reconcile(
         summary.write("\n".join(lines) + "\n\n")
 
     issues = managed_issues(github.alert_issues())
-    open_reads = {
-        lane: issue["number"]
-        for issue, lane, kind, _ in issues if kind == "read" and issue["state"] == "open"
-    }
-    history = previous_reads(github, run_number, {
-        lane for lane, outcome in outcomes.items()
-        if (outcome == "failure" and lane not in open_reads) or
-        (outcome == "success" and lane in open_reads)
-    })
     label_checked = False
     repository_url = run_url.partition("/actions/runs/")[0]
     links = (
@@ -273,22 +264,8 @@ def reconcile(
 
     summary.write(f"### Alert reconciliation ({'dry run' if dry_run else 'issue mode'})\n\n")
     for lane, outcome in outcomes.items():
-        recent = history.get(lane, [])
-        if outcome == "failure" and lane not in open_reads and recent == ["failure", "failure"]:
-            write_alert(None, f"Dashboard monitor can't read {lane} queue stats", (
-                f"<!-- dashboard-alert:v1 {lane} read -->\n\n"
-                f"Three consecutive probes could not read the {lane} queue. "
-                "This does not establish that the dashboard is down.\n\n"
-                f"{links}\n"
-            ))
         if outcome != "success":
             continue
-        if lane in open_reads and recent[:1] == ["success"]:
-            number = open_reads[lane]
-            summary.write(f"- Close issue #{number}: two successful {lane} reads\n")
-            if not dry_run:
-                github.request(f"/issues/{number}", "PATCH", {"state": "closed"})
-
         lane_issues = [
             (issue, ids) for issue, issue_lane, kind, ids in issues
             if issue_lane == lane and kind == "dead-letters"
@@ -297,6 +274,30 @@ def reconcile(
             lane, stats[lane]["deadLetterRecords"], lane_issues, links,
         ):
             write_alert(number, f"Dashboard {lane} queue dead letters", body)
+
+    open_reads = {
+        lane: issue["number"]
+        for issue, lane, kind, _ in issues if kind == "read" and issue["state"] == "open"
+    }
+    history = previous_reads(github, run_number, {
+        lane for lane, outcome in outcomes.items()
+        if (outcome == "failure" and lane not in open_reads) or
+        (outcome == "success" and lane in open_reads)
+    })
+    for lane, outcome in outcomes.items():
+        recent = history.get(lane, [])
+        if outcome == "failure" and lane not in open_reads and recent == ["failure", "failure"]:
+            write_alert(None, f"Dashboard monitor can't read {lane} queue stats", (
+                f"<!-- dashboard-alert:v1 {lane} read -->\n\n"
+                f"Three consecutive probes could not read the {lane} queue. "
+                "This does not establish that the dashboard is down.\n\n"
+                f"{links}\n"
+            ))
+        if outcome == "success" and lane in open_reads and recent[:1] == ["success"]:
+            number = open_reads[lane]
+            summary.write(f"- Close issue #{number}: two successful {lane} reads\n")
+            if not dry_run:
+                github.request(f"/issues/{number}", "PATCH", {"state": "closed"})
 
 
 def main() -> None:
