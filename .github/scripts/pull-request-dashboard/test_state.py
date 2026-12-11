@@ -1434,7 +1434,7 @@ class StateTest(unittest.TestCase):
         self.assertEqual(DASHBOARD_STATE_COMPATIBLE_VERSIONS, (20, 21, 23))
         self.assertEqual(STATUS_COMMENT_ROLLOUT_STATE_VERSION, 3)
         self.assertEqual(STATUS_COMMENT_REVISION, 27)
-        self.assertEqual(AUTHOR_NUDGE_STATE_VERSION, 6)
+        self.assertEqual(AUTHOR_NUDGE_STATE_VERSION, 9)
         self.assertEqual(COPILOT_REVIEW_REQUEST_STATE_VERSION, 16)
 
     def test_version_fifteen_dashboard_state_is_regenerated(self) -> None:
@@ -1474,7 +1474,7 @@ class StateTest(unittest.TestCase):
             self.assertTrue(author_nudge_state_path().exists())
 
     def test_author_nudge_state_preserves_waits_and_reminders_for_migration(self) -> None:
-        for version in (2, 3, 4, 5):
+        for version in (2, 3, 4, 5, 6, 7, 8):
             with (
                 self.subTest(version=version),
                 tempfile.TemporaryDirectory() as temp_dir,
@@ -1515,7 +1515,7 @@ class StateTest(unittest.TestCase):
                 "delivered_completion_ids": ["completed-episode"],
             },
         }
-        for version in (4, 5, 6):
+        for version in (4, 5, 6, 7, 8):
             with (
                 self.subTest(version=version),
                 tempfile.TemporaryDirectory() as temp_dir,

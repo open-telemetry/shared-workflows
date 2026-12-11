@@ -38,6 +38,7 @@ from telemetry import session as telemetry_session
 DASHBOARD_MARKDOWN_FILE = "pull-request-dashboard.md"
 BACKFILL_STATE_FILE = "backfill-state.json"
 AUTHOR_NUDGE_STATE_FILE = "author-nudge-state.json"
+STALE_POLICY_STATE_FILE = "stale-policy-state.json"
 # Legacy request receipts used to seed the dispatch journal.
 COPILOT_REVIEW_REQUEST_STATE_FILE = "copilot-review-request-state.json"
 COPILOT_REVIEW_FALLBACK_STATE_FILE = "copilot-review-fallback-state.json"
@@ -66,7 +67,9 @@ BACKFILL_STATE_VERSION = 3
 # notification-state.json: pending and delivered Slack notification records.
 NOTIFICATION_STATE_VERSION = 3
 # author-nudge-state.json: waiting episodes and delivered author reminders.
-AUTHOR_NUDGE_STATE_VERSION = 6
+AUTHOR_NUDGE_STATE_VERSION = 9
+# stale-policy-state.json: author/reviewer/draft warnings and close receipts.
+STALE_POLICY_STATE_VERSION = 10
 # Delivery version for Copilot request intents in the accepted routing snapshot.
 COPILOT_REVIEW_REQUEST_STATE_VERSION = 16
 # copilot-review-dispatch-state.json: dispatch journal, with a shared delivery
@@ -1257,7 +1260,7 @@ def load_author_nudge_state_file(path: Path) -> dict[str, Any]:
     state = load_state_file(
         path,
         AUTHOR_NUDGE_STATE_VERSION,
-        compatible_versions=(2, 3, 4, 5),
+        compatible_versions=(2, 3, 4, 5, 6, 7, 8),
     )
     if state is None or not isinstance(state.get("prs"), dict):
         return {}

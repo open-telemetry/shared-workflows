@@ -99,8 +99,22 @@ The newest authorized routing command takes precedence. When a handoff ends, nor
 
 ## Author reminders and stale closure
 
-When a PR has waited on its author for the configured interval, the dashboard posts one reminder linking to the current blockers. The clock counts Monday through Friday in UTC. Weekends pause it, but holidays do not. For example, a wait starting Friday at noon UTC reaches two business days on Tuesday at noon UTC.
+PRs whose live GitHub author has REST `type: "Bot"` are always excluded from author reminders, stale warnings, and automatic closure. No option or dependency label is required. Regular user accounts used for automation are not automatically excluded.
+
+Adding `never stale` or `never-stale` suppresses stale warnings and automatic closure in every state. Matching is case-insensitive. These labels do not suppress the friendly author reminder, and no policy accepts a custom exemption-label list.
+
+When a PR has waited on its author for the configured interval, two business days by default, the dashboard posts one reminder linking to the current blockers. The clock counts Monday through Friday in UTC. Weekends pause it, but holidays do not. For example, a wait starting Friday at noon UTC reaches two business days on Tuesday at noon UTC.
 
 When the author wait ends, the dashboard marks the reminder outdated. If the PR later returns to the author, a new interval begins. Hourly runs send a due reminder when they next refresh the PR.
 
-With `close_stale_after_days` enabled, a PR still waiting on its author can close after that many calendar days from the later of the reminder or the latest substantive human activity. Bots and comment edits do not count as activity. The dashboard posts an explanation with a link to the live status before closing. It leaves the PR open if no reminder was posted, the PR is a draft, its head or routing inputs changed since evaluation, or it has an exempt label.
+With `author_stale.close_after_days` enabled and no separate warning configured, a PR still waiting on its author can close after that many calendar days from the later of the delivered reminder or the live REST PR `updated_at`. Updates recorded there count even when they come from bots or edits. The dashboard posts an explanation with a link to the live status before closing. It leaves the PR open if no reminder was posted, its head or routing inputs changed since evaluation, it has a never-stale label, or a live timestamp is missing or invalid.
+
+Repositories can add `author_stale.warn_after_days` to send a separate closure warning after that many quiet calendar days following the friendly reminder or latest PR update. With this setting, the configured `close_after_days` interval starts from the delivered warning, not the friendly reminder. New activity invalidates the warning and restarts the warning interval; the dashboard does not repeat the friendly reminder. If the reminder comment is missing, the dashboard skips stale closure for that PR. Without this setting, author closure keeps its existing timing and sends no separate warning.
+
+Repositories can separately enable `reviewer_stale` for PRs waiting on reviewers and `draft_stale` for drafts. Both are disabled by default. Enabling either policy requires explicit `warn_after_days` and `close_after_days` intervals; an empty object leaves it disabled. A fresh PR update invalidates the warning and restarts inactivity; the warning itself does not count as fresh activity. Each state needs its own delivered warning. Draft warnings do not require a dashboard status comment.
+
+When the dashboard posts an inactivity warning, the deadline uses the `close_after_days` value in effect at that time. Changing the intervals affects new warnings, not existing deadlines. Disabling the warning-based policy still prevents closure under that policy. If a warning has no recorded interval, the dashboard starts a new warning period instead of closing the PR.
+
+The dashboard checks eligibility before posting the close explanation, then closes without another check. Changes made between that check and closure may not prevent the close. If GitHub doesn't confirm a warning, close explanation, or closure, the dashboard stops that attempt. Before trying again, it checks what GitHub recorded and whether the PR still qualifies.
+
+Maintainer-routed PRs never receive stale warnings or automatic closure. The dashboard does not infer reviewer eligibility from an unknown or failed evaluation, and it rechecks the live PR before delivery. See [configuration and cutover](./README.md#stale-policies) for opt-in settings and message overrides.

@@ -30,13 +30,54 @@ Only `name` and `approver_teams` are required. Set the other fields only if you 
 | `non_blocking_check_patterns` | `[]` | Check-name globs for optional failures to show in the status comment. They do not affect routing. |
 | `require_clean_copilot_review_branches` | `[]` | Base branches where the dashboard requests and normally waits for a Copilot review of the current head before handoff. |
 | `pre_handoff_review_branches` | `[]` | Base branches that enable the [one-time dashboard review](./using-the-dashboard.md#one-time-dashboard-review), independently of the Copilot review gate. A nonempty list enables `/dashboard review` across the repository. |
-| `author_reminder_after_business_days` | `5` | Positive integer. Business days a PR must wait on its author before the dashboard posts a reminder, counting Monday through Friday in UTC. |
-| `close_stale_after_days` | Disabled | Calendar days after the later of a reminder or the latest substantive human activity before the dashboard can close a PR still waiting on its author. It will not close a PR that has not received a reminder. |
-| `close_stale_exempt_labels` | `[]` | Exact, case-sensitive labels that exempt a PR from automatic closure. |
+| `author_stale` | Two-business-day reminder; closure disabled | Object with `remind_after_business_days`, optional `warn_after_days`, and `close_after_days`. See [stale policies](#stale-policies) for timing. |
+| `reviewer_stale` | Disabled | Opt-in inactivity policy for PRs routed to reviewers, not maintainers. See [stale policies](#stale-policies). |
+| `draft_stale` | Disabled | Opt-in inactivity policy for drafts, independent of dashboard status comments. See [stale policies](#stale-policies). |
 | `slack_channel` | None | Slack channel for notifications. Omit to skip Slack notifications. |
 | `slack_user_mapping` | `{}` | GitHub login to Slack user ID map for mentions. |
 
 See [rollout compatibility](./operations.md#changing-the-workflow) before changing an existing `large_repo` entry.
+
+### Stale policies
+
+All warning and closure intervals are disabled by default. To enable `reviewer_stale` or `draft_stale`, set both `warn_after_days` and `close_after_days` to positive integer calendar days. An omitted or empty policy is disabled; setting only one interval is invalid. Optional `warning_message` and `close_message` replace the default Markdown for that policy only. The default messages describe the configured inactivity interval and closure deadline, with draft-specific wording for drafts.
+
+A delivered warning starts the close interval. A fresh live PR update invalidates that warning and restarts inactivity. Posting the warning itself does not restart the clock. Warnings are separate for author, reviewer, and draft states and cannot authorize closure in another state. Maintainer-routed PRs have no stale warning or automatic closure.
+
+The labels `never stale` and `never-stale`, matched case-insensitively, always suppress stale warnings and automatic closure across all policies. They do not suppress the friendly author reminder. No configuration is needed, and custom exemption-label lists are not supported.
+
+Bot-authored PRs never receive author reminders, stale warnings, or automatic closure. This exclusion is unconditional and uses the live REST author's `type: "Bot"`, not a username pattern or dependency label. Automation running through a regular user account is not automatically exempt; apply a never-stale label when needed.
+
+The friendly author reminder defaults to two continuous business days waiting on the author, counted in UTC. Author closure remains disabled unless configured. Without `author_stale.warn_after_days`, `close_after_days` retains the existing behavior: close after that many quiet calendar days from the later of the delivered reminder or live REST PR `updated_at`, without a separate warning.
+
+Set `author_stale.warn_after_days` to add a separate closure warning. It counts quiet calendar days from the later of the delivered friendly reminder or the latest PR update. `close_after_days` then runs from the delivered warning instead. New activity invalidates that warning and restarts the warning interval, without repeating the friendly reminder.
+
+This example enables an author warning after seven quiet days, followed by seven more before closure. Reviewer and draft policies warn after 21 quiet days and close after seven more. All use default messages:
+
+```json
+{
+  "name": "example-repo",
+  "approver_teams": ["example-approvers"],
+  "author_stale": {
+    "warn_after_days": 7,
+    "close_after_days": 7
+  },
+  "reviewer_stale": {
+    "warn_after_days": 21,
+    "close_after_days": 7
+  },
+  "draft_stale": {
+    "warn_after_days": 21,
+    "close_after_days": 7
+  }
+}
+```
+
+The default author warning says the PR is still waiting on its author and gives the configured inactivity interval and closure deadline. Author warning and closure messages are not configurable. A warning requires a positive `close_after_days`; remove `warn_after_days` and set `close_after_days` to `0` to disable author closure explicitly. Missing or invalid live timestamps never permit closure.
+
+#### Rollout
+
+Promote support through the [normal rollout](./operations.md#changing-the-workflow) before enabling the new policies. Disable any other PR-closing automation first; `actions/stale` can continue handling issues. Existing warnings from another automation do not authorize dashboard closure.
 
 ## Use the dashboard
 
