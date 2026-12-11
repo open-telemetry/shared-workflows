@@ -10,9 +10,11 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from dashboard_contracts import DashboardState
+from author_nudge import plan_nudge
+from dashboard_contracts import DashboardRoute, DashboardState
 from dashboard_status import DASHBOARD_APP_SLUG
 from dashboard_test_support import dashboard_facts, dashboard_state, stored_dashboard_result
+from pull_request_evaluation import _assign_author_nudge_episode
 from pull_request_source import normalize_pull_request_source
 from routing_snapshot import build_routing_snapshot
 import stale_pull_request as stale
@@ -53,6 +55,7 @@ class StalePullRequestTest(unittest.TestCase):
         self.commands = []
         self.fail_post_response = False
         self.fail_close = False
+        self.fail_close_response = False
         self.fail_confirmation = False
         self.snapshot_override = None
         self.final_activity = None
@@ -119,6 +122,9 @@ class StalePullRequestTest(unittest.TestCase):
             self.pr["state"] = "closed"
             self.pr["updated_at"] = format_ts(self.now)
             self.events.append({"event": "closed"})
+            if self.fail_close_response:
+                self.fail_close_response = False
+                raise RuntimeError("lost close response")
             return deepcopy(self.pr)
         if self.fail_confirmation:
             raise RuntimeError("confirmation failed")
@@ -343,6 +349,138 @@ class StalePullRequestTest(unittest.TestCase):
             self.assertEqual([], self.deliver())
             self.assertEqual("closed", self.pr["state"])
             self.assertEqual(2, len(self.comments))
+
+    def test_author_close_starts_a_fresh_reminder_when_reopened_before_refresh(self) -> None:
+        self.route = "author"
+        previous = self.dashboard().result_for(1)
+        with patch.dict(os.environ, {"AUTHOR_STALE_JSON": json.dumps(POLICY)}):
+            self.assertEqual([], self.deliver())
+            episode = self.entry()["episode_id"]
+            self.advance(days=7)
+            self.assertEqual([], self.deliver())
+
+        self.assertIn(stale.stale_close_marker(episode), self.comments[-1]["body"])
+        self.assertIn(stale.stale_close_marker(self.nudge_id), self.comments[-1]["body"])
+        self.assertEqual({"completions": [{
+            "episode_id": self.nudge_id,
+            "completed_at": format_ts(self.now),
+            "kind": "routing_changed",
+        }]}, self.nudges["1"])
+
+        self.advance(seconds=1)
+        self.pr.update(state="open", updated_at=format_ts(self.now))
+        facts = _assign_author_nudge_episode(
+            dashboard_facts(), DashboardRoute.AUTHOR, previous, self.comments,
+        )
+        self.assertNotEqual(self.nudge_id, facts.author_nudge_episode_id)
+        result = stored_dashboard_result(route="author", facts=facts)
+        due, waiting = plan_nudge(result, self.nudges["1"], self.now)
+        self.assertFalse(due)
+        self.assertEqual(format_ts(self.now), waiting["waiting_since"])
+        self.assertEqual("", waiting["nudged_at"])
+        self.assertEqual(facts.author_nudge_episode_id, waiting["episode_id"])
+        self.assertFalse(plan_nudge(
+            result, waiting, self.now + timedelta(days=2, seconds=-1),
+        )[0])
+        self.assertTrue(plan_nudge(
+            result, waiting, self.now + timedelta(days=2),
+        )[0])
+
+    def test_failed_author_close_does_not_retire_the_reminder(self) -> None:
+        self.route = "author"
+        previous = self.dashboard().result_for(1)
+        nudges = deepcopy(self.nudges)
+        with patch.dict(os.environ, {"AUTHOR_STALE_JSON": json.dumps(POLICY)}):
+            self.deliver()
+            self.advance(days=7)
+            self.fail_close = True
+            self.assertIn("close failed", self.deliver()[0])
+
+        self.assertEqual(nudges, self.nudges)
+        self.assertNotIn(stale.stale_close_marker(self.nudge_id), self.comments[-1]["body"])
+        facts = _assign_author_nudge_episode(
+            dashboard_facts(), DashboardRoute.AUTHOR, previous, self.comments,
+        )
+        self.assertEqual(self.nudge_id, facts.author_nudge_episode_id)
+
+    def test_author_close_confirmation_and_reminder_cleanup_retry_after_reopen(self) -> None:
+        self.route = "author"
+        previous = self.dashboard().result_for(1)
+        with patch.dict(os.environ, {"AUTHOR_STALE_JSON": json.dumps(POLICY)}):
+            self.deliver()
+            self.advance(days=7)
+            self.fail_confirmation = True
+            self.assertIn("confirmation failed", self.deliver()[0])
+            self.assertEqual("closed", self.pr["state"])
+            path = stale.stale_policy_state_path()
+            stored = json.loads(path.read_text(encoding="utf-8"))
+            stored["version"] = 3
+            stored["prs"]["1"].pop("author_nudge_episode_id")
+            path.write_text(json.dumps(stored), encoding="utf-8")
+            self.fail_confirmation = False
+            self.advance(days=1)
+            self.pr.update(state="open", updated_at=format_ts(self.now))
+            self.assertEqual([], self.deliver())
+
+        self.assertEqual("open", self.pr["state"])
+        self.assertEqual(2, len(self.comments))
+        self.assertNotIn("nudged_at", self.nudges["1"])
+        self.assertIn(stale.stale_close_marker(self.nudge_id), self.comments[-1]["body"])
+        facts = _assign_author_nudge_episode(
+            dashboard_facts(), DashboardRoute.AUTHOR, previous, self.comments,
+        )
+        self.assertNotEqual(self.nudge_id, facts.author_nudge_episode_id)
+
+    def test_author_close_cleanup_preserves_a_newer_reminder_episode(self) -> None:
+        self.route = "author"
+        with patch.dict(os.environ, {"AUTHOR_STALE_JSON": json.dumps(POLICY)}):
+            self.deliver()
+            self.advance(days=7)
+            self.fail_confirmation = True
+            self.assertIn("confirmation failed", self.deliver()[0])
+            self.fail_confirmation = False
+            old_id = self.nudge_id
+            self.nudge_id = "new-author-episode"
+            self.advance(days=1)
+            waiting = {
+                "episode_id": self.nudge_id,
+                "waiting_since": format_ts(self.now),
+                "nudged_at": "",
+            }
+            self.nudges["1"] = deepcopy(waiting)
+            self.nudges["2"] = {"episode_id": "another-pr", "waiting_since": "2026-07-01T00:00:00Z"}
+            self.pr.update(state="open", updated_at=format_ts(self.now))
+
+            self.assertEqual([], self.deliver())
+
+        self.assertEqual("open", self.pr["state"])
+        self.assertEqual(waiting, {key: self.nudges["1"][key] for key in waiting})
+        self.assertEqual(old_id, self.nudges["1"]["completions"][0]["episode_id"])
+        self.assertEqual("another-pr", self.nudges["2"]["episode_id"])
+        self.assertIn(stale.stale_close_marker(old_id), self.comments[-1]["body"])
+        self.assertNotIn(stale.stale_close_marker(self.nudge_id), self.comments[-1]["body"])
+
+    def test_lost_author_close_response_is_recovered_after_reopen(self) -> None:
+        self.route = "author"
+        previous = self.dashboard().result_for(1)
+        with patch.dict(os.environ, {"AUTHOR_STALE_JSON": json.dumps(POLICY)}):
+            self.deliver()
+            self.advance(days=7)
+            self.fail_close_response = True
+            self.assertIn("lost close response", self.deliver()[0])
+            self.assertNotIn("closed", self.entry())
+            self.assertIn("nudged_at", self.nudges["1"])
+            self.advance(days=1)
+            self.pr.update(state="open", updated_at=format_ts(self.now))
+            self.assertEqual([], self.deliver())
+
+        self.assertEqual("open", self.pr["state"])
+        self.assertEqual(1, sum("state=closed" in command for command in self.commands))
+        self.assertNotIn("nudged_at", self.nudges["1"])
+        facts = _assign_author_nudge_episode(
+            dashboard_facts(), DashboardRoute.AUTHOR, previous, self.comments,
+        )
+        self.assertNotEqual(self.nudge_id, facts.author_nudge_episode_id)
 
     def test_no_policy_for_maintainer_author_or_unknown_evaluation(self) -> None:
         for route in ("maintainer", "author", None):

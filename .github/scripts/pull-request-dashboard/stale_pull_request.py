@@ -9,7 +9,12 @@ import re
 from pathlib import Path
 from typing import Any
 
-from author_nudge import closed_since, existing_nudge_comment
+from author_nudge import (
+    closed_since,
+    completion_only,
+    existing_nudge_comment,
+    queue_completion,
+)
 from dashboard_contracts import DashboardRoute, StoredDashboardResult
 from dashboard_status import (
     stale_close_marker,
@@ -30,6 +35,7 @@ from state import (
     load_author_nudges,
     load_dashboard_state_cache,
     load_state_file,
+    save_author_nudges,
     save_state_file,
     state_dir,
 )
@@ -123,6 +129,55 @@ def new_episode(
     }
 
 
+def complete_author_close(
+    repo: str, number: int, entry: dict[str, Any],
+    nudges: dict[str, Any], now: datetime,
+) -> None:
+    key = str(number)
+    nudge = dict(nudges.get(key) or {})
+    nudge_id = entry.get("author_nudge_episode_id") or ""
+    if not nudge_id:
+        candidate = nudge.get("episode_id") or ""
+        if candidate and entry["fingerprint"].endswith(f":{candidate}"):
+            nudge_id = candidate
+    if not nudge_id:
+        raise RuntimeError(f"PR #{number}: closed author reminder episode is unavailable")
+    episode_id = entry["episode_id"]
+    comments = gh_api(f"/repos/{repo}/issues/{number}/comments?per_page=100", paginate=True) or []
+    receipt = next((
+        comment for comment in reversed(comments)
+        if is_dashboard_app_comment(comment)
+        and any(marker in (comment.get("body") or "") for marker in (
+            stale_close_marker(episode_id), stale_close_pending_marker(episode_id),
+        ))
+    ), None)
+    if receipt is None:
+        raise RuntimeError(f"PR #{number}: confirmed author close explanation is unavailable")
+    body = receipt["body"].replace(
+        stale_close_pending_marker(episode_id), stale_close_marker(episode_id),
+    )
+    reminder_marker = stale_close_marker(nudge_id)
+    if reminder_marker not in body:
+        body += "\n" + reminder_marker
+    if body != receipt["body"]:
+        confirmed = run_gh_json([
+            "gh", "api", "--method", "PATCH",
+            f"repos/{repo}/issues/comments/{receipt['id']}", "-f", f"body={body}",
+        ])
+        if reminder_marker not in (confirmed.get("body") or ""):
+            raise RuntimeError(f"PR #{number}: author close receipt could not be confirmed")
+
+    completions = list(nudge.get("completions") or [])
+    if nudge_id not in (nudge.get("delivered_completion_ids") or []):
+        queue_completion(completions, nudge_id, now, "routing_changed")
+    if nudge.get("episode_id") == nudge_id:
+        nudge = completion_only(nudge) or {}
+    if completions:
+        nudge["completions"] = completions
+    nudges[key] = nudge
+    save_author_nudges(nudges)
+
+
 def deliver_episode(
     repo: str, number: int, pr: dict[str, Any],
     result: StoredDashboardResult | None, entry: dict[str, Any],
@@ -164,7 +219,11 @@ def deliver_episode(
             + "<!-- pull-request-dashboard-stale-context:"
             + json.dumps({
                 key: entry[key] for key in
-                ("mode", "activity_at", "since", "fingerprint", "episode_id")
+                (
+                    "mode", "activity_at", "since", "fingerprint",
+                    "episode_id", "author_nudge_episode_id",
+                )
+                if key in entry
             }, sort_keys=True) + " -->\n"
             + render_message(policy, mode),
         )
@@ -210,6 +269,8 @@ def deliver_episode(
     if closed.get("state") != "closed":
         raise RuntimeError(f"PR #{number}: stale closure could not be confirmed")
     entry["closed"] = True
+    if mode == "author":
+        return
     run_gh_json([
         "gh", "api", "--method", "PATCH", f"repos/{repo}/issues/comments/{pending['id']}",
         "-f", "body=" + (pending["body"]).replace(
@@ -232,14 +293,14 @@ def deliver_stale_pull_requests(
         accepted_state_dir() / BACKFILL_STATE_FILE, BACKFILL_STATE_VERSION,
     ) or {}
     failed = set(backfill.get("failed_pr_numbers") or [])
-    nudges = load_author_nudges() if "author" in policies else {}
+    nudges = load_author_nudges()
     stored = load_state_file(
-        stale_policy_state_path(), STALE_POLICY_STATE_VERSION, compatible_versions=(2,),
+        stale_policy_state_path(), STALE_POLICY_STATE_VERSION, compatible_versions=(2, 3),
     ) or {}
     entries = stored.get("prs") or {}
     if retry_snapshot_path is not None:
         retry = load_state_file(
-            retry_snapshot_path, STALE_POLICY_STATE_VERSION, compatible_versions=(2,),
+            retry_snapshot_path, STALE_POLICY_STATE_VERSION, compatible_versions=(2, 3),
         ) or {}
         for key, entry in (retry.get("prs") or {}).items():
             if entry.get("observed_at", "") >= entries.get(key, {}).get("observed_at", ""):
@@ -252,6 +313,17 @@ def deliver_stale_pull_requests(
         key = str(number)
         entry = dict(entries.get(key) or {})
         try:
+            if entry.get("mode") == "author" and (
+                entry.get("closed")
+                or (
+                    entry.get("pending_at")
+                    and closed_since(repo, number, entry["pending_at"])
+                )
+            ):
+                entry["closed"] = True
+                complete_author_close(repo, number, entry, nudges, now)
+                entries.pop(key, None)
+                entry = {}
             pr = gh_api(f"/repos/{repo}/pulls/{number}") or {}
             if (pr.get("user") or {}).get("type") == "Bot":
                 entries.pop(key, None)
@@ -359,6 +431,8 @@ def deliver_stale_pull_requests(
                 )
             entries[key] = entry
             entry["observed_at"] = format_ts(now)
+            if mode == "author" and result is not None:
+                entry["author_nudge_episode_id"] = result.facts.author_nudge_episode_id
             if (
                 policy is None or pr.get("state") != "open"
                 or entry.get("closed")
@@ -366,6 +440,8 @@ def deliver_stale_pull_requests(
             ):
                 continue
             deliver_episode(repo, number, pr, result, entry, policy, now, activity=activity)
+            if mode == "author" and entry.get("closed"):
+                complete_author_close(repo, number, entry, nudges, now)
         except Exception as error:
             errors.append(f"PR #{number}: {error}")
         finally:
