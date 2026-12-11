@@ -52,56 +52,32 @@ Bot-authored PRs never receive author reminders, stale warnings, or automatic cl
 
 The friendly author reminder defaults to two continuous business days waiting on the author, counted in UTC. Author closure remains disabled unless configured. Without `author_stale.warn_after_days`, `close_after_days` retains the existing behavior: close after that many quiet calendar days from the later of the delivered reminder or live REST PR `updated_at`, without a separate warning.
 
-Set `author_stale.warn_after_days` to add a separate closure warning. It counts quiet calendar days from the later of the delivered friendly reminder or the latest PR update. `close_after_days` then runs from the delivered warning instead. New activity invalidates that warning and restarts the warning interval, without repeating the friendly reminder. For example, this explicitly configures a warning after seven quiet days, followed by seven more quiet days before closure:
+Set `author_stale.warn_after_days` to add a separate closure warning. It counts quiet calendar days from the later of the delivered friendly reminder or the latest PR update. `close_after_days` then runs from the delivered warning instead. New activity invalidates that warning and restarts the warning interval, without repeating the friendly reminder.
+
+This example enables an author warning after seven quiet days, followed by seven more before closure. Reviewer and draft policies use their default timing and messages:
 
 ```json
 {
+  "name": "example-repo",
+  "approver_teams": ["example-approvers"],
   "author_stale": {
     "warn_after_days": 7,
     "close_after_days": 7
-  }
+  },
+  "reviewer_stale": {},
+  "draft_stale": {}
 }
 ```
 
 The default author warning says the PR is still waiting on its author and gives the configured inactivity interval and closure deadline. Author warning and closure messages are not configurable. A warning requires a positive `close_after_days`; remove `warn_after_days` and set `close_after_days` to `0` to disable author closure explicitly. Missing or invalid live timestamps never permit closure.
 
-#### Proposed GenAI configuration
-
-This complete entry is a proposal, not a live opt-in. It preserves GenAI's existing repository settings. Only its reviewer policy uses the messages from [semantic-conventions-genai#817](https://github.com/open-telemetry/semantic-conventions-genai/pull/817); drafts use the shared default messages.
-
-```json
-{
-  "name": "semantic-conventions-genai",
-  "approver_teams": ["semconv-genai-approvers"],
-  "required_approvals": 2,
-  "labels_to_display": ["stabilization wave"],
-  "require_clean_copilot_review_branches": ["main"],
-  "author_stale": {
-    "remind_after_business_days": 2,
-    "close_after_days": 14
-  },
-  "reviewer_stale": {
-    "warn_after_days": 21,
-    "close_after_days": 7,
-    "warning_message": "This PR has had no activity for 21 days and will close in 7 days.\n\nIf you'd like to pursue the proposal, share this PR in [#otel-genai-instrumentation](https://cloud-native.slack.com/archives/C06KR7ARS3X) with a short summary of the problem it solves, and ask if others have a similar need. You can also add it to the [GenAI SIG agenda](https://docs.google.com/document/d/1EKIeDgBGXQPGehUigIRLwAUpRGa7-1kXB736EaYuJ2M/edit) and join a [meeting](https://github.com/open-telemetry/community/blob/main/sigs.md#semantic-conventions-and-instrumentation-genai) to discuss it.\n",
-    "close_message": "Closed because of inactivity.\n\nIf you'd like to pursue the proposal, share this PR in [#otel-genai-instrumentation](https://cloud-native.slack.com/archives/C06KR7ARS3X) with a short summary of the problem it solves, and ask if others have a similar need. You can also add it to the [GenAI SIG agenda](https://docs.google.com/document/d/1EKIeDgBGXQPGehUigIRLwAUpRGa7-1kXB736EaYuJ2M/edit) and join a [meeting](https://github.com/open-telemetry/community/blob/main/sigs.md#semantic-conventions-and-instrumentation-genai) to discuss it.\n\nIf there's interest in the proposal and agreement on how to proceed, an approver can reopen this PR, or you can open a new PR that reflects the discussion and links back to this one.\n"
-  },
-  "draft_stale": {
-    "warn_after_days": 21,
-    "close_after_days": 7
-  }
-}
-```
-
 #### Compatibility and cutover
 
-Existing flat author timing settings remain supported. Nested author fields take precedence individually. Without an author warning, the queue worker passes resolved timing values through the existing flat environment inputs for mixed worker revisions. When an author warning is configured, scripts without warning support receive author closure disabled, so they cannot close without delivering the warning.
+Existing flat author timing settings remain supported. Nested author fields take precedence individually. Older workers do not support the new policies; author closure is disabled on workers that cannot deliver a required warning.
 
-The legacy flat `close_stale_exempt_labels` input accepts only the built-in never-stale names for compatibility; it cannot add custom exemptions or disable either spelling. Older scripts receive both built-in names through their existing label environment input.
+The legacy flat `close_stale_exempt_labels` input accepts only the built-in never-stale names; it cannot add custom exemptions or disable either spelling.
 
-Older workers do not implement author warnings or reviewer and draft policies. Delivery version guards prevent an older publisher from taking over after the new publisher has claimed a repository. Explicit reminder overrides and existing closure settings are preserved.
-
-Promote the supporting scripts through the [normal rollout](./operations.md#changing-the-workflow) before adding the new policies to live configuration. For GenAI, coordinate a later cutover that disables its `actions/stale` PR handling before enabling the proposed entry, so two automations cannot close the same PR. Keep `actions/stale` issue handling enabled. Existing `actions/stale` warnings do not authorize dashboard closure; the dashboard must deliver its own state-specific warning first. This change does not enable GenAI or retire any of its workflows.
+Promote support through the [normal rollout](./operations.md#changing-the-workflow) before enabling the new policies. Disable any other PR-closing automation first; `actions/stale` can continue handling issues. Existing warnings from another automation do not authorize dashboard closure.
 
 ## Use the dashboard
 
