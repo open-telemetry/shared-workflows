@@ -1,0 +1,230 @@
+name: Collect security posture data
+
+on:
+  schedule:
+    - cron: "42 3 * * *"
+  workflow_dispatch:
+    inputs:
+      repositories:
+        description: Optional comma-separated repository names to scan (blank = all active public repos).
+        required: false
+        default: ""
+        type: string
+      publish_prs:
+        description: Publish onboarding/downgrade PRs via opentelemetrybot fork (default false = dry-run).
+        required: false
+        default: false
+        type: boolean
+      pr_allowlist:
+        description: Optional comma-separated repo allowlist for PR publication (recommended for pilots).
+        required: false
+        default: ""
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: security-posture-collector
+  cancel-in-progress: false
+
+env:
+  DATA_BRANCH: otelbot/security-posture-data
+
+jobs:
+  collect:
+    if: github.repository == 'open-telemetry/shared-workflows'
+    runs-on: ubuntu-latest
+    environment: protected
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Install Python dependencies
+        run: python3 -m pip install -r .github/scripts/security-posture/requirements.txt
+
+      - name: List public repositories
+        id: repositories
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo 'names<<EOF'
+            gh api --paginate --method GET /orgs/open-telemetry/repos \
+              -f type=public -f per_page=100 --jq '.[].name'
+            echo EOF
+          } >> "$GITHUB_OUTPUT"
+
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        id: collector-token
+        with:
+          client-id: ${{ vars.SECURITY_POSTURE_CLIENT_ID }}
+          private-key: ${{ secrets.SECURITY_POSTURE_PRIVATE_KEY }}
+          owner: open-telemetry
+          repositories: ${{ steps.repositories.outputs.names }}
+          permission-contents: read
+          permission-members: read
+
+      - name: Check out data branch
+        id: data
+        env:
+          DATA_BRANCH_README: .github/scripts/security-posture/DATA_BRANCH_README.md
+        run: |
+          set -euo pipefail
+          data_dir="$RUNNER_TEMP/security-posture-data"
+          expected_sha=
+          if git ls-remote --exit-code --heads origin "refs/heads/$DATA_BRANCH" >/dev/null; then
+            git fetch --no-tags --depth=1 origin "$DATA_BRANCH"
+            if ! git log -1 --format=%B FETCH_HEAD | grep -q '^Data-snapshot-generation:'; then
+              git fetch --no-tags --depth=2147483647 origin "$DATA_BRANCH"
+            fi
+            git worktree add --detach "$data_dir" FETCH_HEAD
+            expected_sha=$(git -C "$data_dir" rev-parse HEAD)
+          else
+            status=$?
+            if [[ "$status" != 2 ]]; then
+              echo "::error::Could not check the data branch"
+              exit "$status"
+            fi
+            git worktree add --detach "$data_dir" HEAD
+            git -C "$data_dir" switch --orphan "$DATA_BRANCH"
+          fi
+          cp "$DATA_BRANCH_README" "$data_dir/README.md"
+          echo "directory=$data_dir" >> "$GITHUB_OUTPUT"
+          echo "expected_sha=$expected_sha" >> "$GITHUB_OUTPUT"
+
+      - name: Collect public security posture signals
+        id: collect
+        env:
+          GH_TOKEN: ${{ steps.collector-token.outputs.token }}
+          REPOSITORIES: ${{ inputs.repositories }}
+        run: |
+          set -euo pipefail
+          args=(--org open-telemetry --output "$RUNNER_TEMP/raw-snapshot.json" --max-workers 4)
+          if [[ -n "$REPOSITORIES" ]]; then
+            IFS=',' read -ra selected <<< "$REPOSITORIES"
+            for repo in "${selected[@]}"; do
+              repo="${repo// /}"
+              if [[ -n "$repo" ]]; then
+                args+=(--repo "$repo")
+              fi
+            done
+          fi
+          summary=$(python3 .github/scripts/security-posture/collect.py "${args[@]}")
+          echo "$summary" | jq .
+          date_str=$(jq -r '.collected_at[0:10]' <<< "$summary")
+          echo "snapshot_date=$date_str" >> "$GITHUB_OUTPUT"
+
+      - name: Evaluate commitment levels and build report
+        env:
+          DATA_DIRECTORY: ${{ steps.data.outputs.directory }}
+          SNAPSHOT_DATE: ${{ steps.collect.outputs.snapshot_date }}
+        run: |
+          set -euo pipefail
+          evaluated="$DATA_DIRECTORY/snapshots/date=${SNAPSHOT_DATE}.json"
+          python3 .github/scripts/security-posture/evaluate.py \
+            --input "$RUNNER_TEMP/raw-snapshot.json" \
+            --streaks "$DATA_DIRECTORY/history/streaks.json" \
+            --output "$evaluated" \
+            --retention-days 30
+          python3 .github/scripts/security-posture/report.py \
+            --input "$evaluated" \
+            --output-dir "$DATA_DIRECTORY/report-data"
+          cat "$DATA_DIRECTORY/report-data/summary.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Plan PR actions (dry-run)
+        env:
+          DATA_DIRECTORY: ${{ steps.data.outputs.directory }}
+          SNAPSHOT_DATE: ${{ steps.collect.outputs.snapshot_date }}
+          PR_ALLOWLIST: ${{ inputs.pr_allowlist }}
+        run: |
+          set -euo pipefail
+          args=(
+            --input "$DATA_DIRECTORY/snapshots/date=${SNAPSHOT_DATE}.json"
+            --plan-output "$RUNNER_TEMP/pr-plan.json"
+          )
+          if [[ -n "$PR_ALLOWLIST" ]]; then
+            args+=(--allowlist "$PR_ALLOWLIST")
+          fi
+          python3 .github/scripts/security-posture/propose_pr.py "${args[@]}"
+
+      - name: Commit collected data
+        if: ${{ github.event_name == 'schedule' || inputs.repositories == '' }}
+        env:
+          DATA_DIRECTORY: ${{ steps.data.outputs.directory }}
+          EXPECTED_SHA: ${{ steps.data.outputs.expected_sha }}
+          SNAPSHOT_DATE: ${{ steps.collect.outputs.snapshot_date }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git -C "$DATA_DIRECTORY" config user.name "github-actions[bot]"
+          git -C "$DATA_DIRECTORY" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python3 .github/scripts/pull-request-dashboard/state_branch.py commit-data \
+            --state-dir "$DATA_DIRECTORY" \
+            --state-branch "$DATA_BRANCH" \
+            --expected-sha "$EXPECTED_SHA" \
+            --message "Collect security posture snapshot for $SNAPSHOT_DATE"
+
+      - name: Stage static dashboard artifact
+        env:
+          DATA_DIRECTORY: ${{ steps.data.outputs.directory }}
+        run: |
+          set -euo pipefail
+          site_dir="$RUNNER_TEMP/security-posture-dashboard"
+          mkdir -p "$site_dir/data"
+          cp -R security-posture/dashboard/. "$site_dir/"
+          cp -R "$DATA_DIRECTORY/report-data/." "$site_dir/data/"
+
+      - name: Upload dashboard and PR plan artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: security-posture-output
+          path: |
+            ${{ runner.temp }}/security-posture-dashboard
+            ${{ runner.temp }}/pr-plan.json
+            ${{ steps.data.outputs.directory }}/snapshots/date=${{ steps.collect.outputs.snapshot_date }}.json
+
+  propose-prs:
+    if: ${{ github.repository == 'open-telemetry/shared-workflows' && github.event_name == 'workflow_dispatch' && inputs.publish_prs }}
+    needs: collect
+    runs-on: ubuntu-latest
+    environment: protected
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Install Python dependencies
+        run: python3 -m pip install -r .github/scripts/security-posture/requirements.txt
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: security-posture-output
+          path: ${{ runner.temp }}/security-posture-output
+
+      - name: Publish planned PRs via opentelemetrybot fork
+        env:
+          OPENTELEMETRYBOT_GITHUB_TOKEN: ${{ secrets.OPENTELEMETRYBOT_GITHUB_TOKEN }}
+          PR_ALLOWLIST: ${{ inputs.pr_allowlist }}
+        run: |
+          set -euo pipefail
+          snapshot_file=$(find "$RUNNER_TEMP/security-posture-output" -name 'date=*.json' | head -n 1)
+          args=(--input "$snapshot_file" --publish)
+          if [[ -n "$PR_ALLOWLIST" ]]; then
+            args+=(--allowlist "$PR_ALLOWLIST")
+          fi
+          python3 .github/scripts/security-posture/propose_pr.py "${args[@]}"

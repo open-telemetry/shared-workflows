@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpenTelemetry Security Posture</title>
+  <script>
+    (() => {
+      const param = new URLSearchParams(window.location.search).get("clawpilotTheme");
+      const theme =
+        param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --cp-bg: #f7f4ef;
+      --cp-bg-elevated: #fcfbf8;
+      --cp-surface: #ffffff;
+      --cp-surface-soft: #f5f5f5;
+      --cp-border: #dedede;
+      --cp-border-strong: #919191;
+      --cp-text: #242424;
+      --cp-text-muted: #5c5c5c;
+      --cp-text-soft: #6f6f6f;
+      --cp-accent: #b11f4b;
+      --cp-accent-soft: rgba(177, 31, 75, 0.08);
+      --cp-success: #107c41;
+      --cp-success-soft: rgba(16, 124, 65, 0.12);
+      --cp-danger: #c50f1f;
+      --cp-danger-soft: rgba(197, 15, 31, 0.12);
+      --cp-warning: #b45309;
+      --cp-warning-soft: rgba(180, 83, 9, 0.12);
+      --cp-link: #0067b8;
+    }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --cp-bg: #3d3b3a;
+      --cp-bg-elevated: #343231;
+      --cp-surface: #292929;
+      --cp-surface-soft: #2e2e2e;
+      --cp-border: #474747;
+      --cp-border-strong: #5f5f5f;
+      --cp-text: #dedede;
+      --cp-text-muted: #919191;
+      --cp-text-soft: #b0b0b0;
+      --cp-accent: #fd8ea1;
+      --cp-accent-soft: rgba(253, 142, 161, 0.14);
+      --cp-success: #4ade80;
+      --cp-success-soft: rgba(74, 222, 128, 0.14);
+      --cp-danger: #f87171;
+      --cp-danger-soft: rgba(248, 113, 113, 0.14);
+      --cp-warning: #fbbf24;
+      --cp-warning-soft: rgba(251, 191, 36, 0.14);
+      --cp-link: #4da6ff;
+    }
+  </style>
+  <link rel="stylesheet" href="dashboard.css">
+  <script src="dashboard.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="eyebrow">OpenTelemetry public repositories</p>
+      <h1>Security Posture</h1>
+      <p class="subtitle">
+        Public compliance tracking against
+        <a href="https://github.com/open-telemetry/sig-security/blob/main/docs/security-commitments-level.md">SIG Security Commitment Levels</a>
+        (vulnerability SLA metrics deferred to Phase 2).
+      </p>
+    </header>
+
+    <section class="summary-grid" aria-label="Organization summary">
+      <div class="stat-card">
+        <span class="stat-label">Active repos</span>
+        <strong id="stat-total">-</strong>
+      </div>
+      <div class="stat-card passing">
+        <span class="stat-label">Passing</span>
+        <strong id="stat-passing">-</strong>
+      </div>
+      <div class="stat-card failing">
+        <span class="stat-label">Drift / failing</span>
+        <strong id="stat-failing">-</strong>
+      </div>
+      <div class="stat-card undeclared">
+        <span class="stat-label">Undeclared</span>
+        <strong id="stat-undeclared">-</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Threat models</span>
+        <strong id="stat-threat-models">-</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Security Insights</span>
+        <strong id="stat-insights">-</strong>
+      </div>
+    </section>
+
+    <section class="filters" aria-label="Repository filters">
+      <label>
+        Search repository
+        <input id="filter-search" type="search" placeholder="e.g. collector, java, go">
+      </label>
+      <label>
+        Status
+        <select id="filter-status">
+          <option value="all" selected>All statuses</option>
+          <option value="passing">Passing</option>
+          <option value="failing">Failing / drift</option>
+          <option value="undeclared">Undeclared</option>
+        </select>
+      </label>
+      <label>
+        Declared level
+        <select id="filter-level">
+          <option value="all" selected>All levels</option>
+          <option value="elevated">Elevated</option>
+          <option value="standard">Standard</option>
+          <option value="baseline">Baseline</option>
+          <option value="undeclared">Undeclared</option>
+        </select>
+      </label>
+      <label>
+        Informational filter
+        <select id="filter-info">
+          <option value="all" selected>Any</option>
+          <option value="has-threat-model">Has THREAT_MODEL.md</option>
+          <option value="missing-threat-model">Missing THREAT_MODEL.md</option>
+          <option value="has-insights">Has security-insights.yml</option>
+          <option value="has-zizmor">Has zizmor</option>
+        </select>
+      </label>
+    </section>
+
+    <section class="card">
+      <div class="card-heading">
+        <h2>Repository posture</h2>
+        <p id="status-line" role="status">Loading report data...</p>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Repository</th>
+              <th scope="col">Status</th>
+              <th scope="col">Declared</th>
+              <th scope="col">Observed</th>
+              <th scope="col">Scorecard</th>
+              <th scope="col">Threat Model</th>
+              <th scope="col">Security Insights</th>
+              <th scope="col">Zizmor</th>
+              <th scope="col">Details</th>
+            </tr>
+          </thead>
+          <tbody id="repo-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      <span id="updated-at"></span>
+      <a href="https://github.com/open-telemetry/community/issues/3925">Proposal (#3925)</a>
+      <a href="https://github.com/open-telemetry/shared-workflows/blob/main/security-posture/README.md">Documentation</a>
+    </footer>
+  </main>
+</body>
+</html>
