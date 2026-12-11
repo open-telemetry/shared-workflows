@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/open-telemetry/shared-workflows/main/security-posture/schema/otel-security.schema.json",
+  "title": "OpenTelemetry Repository Security Posture",
+  "description": "OpenTelemetry-specific security commitment metadata (.github/otel-security.yaml), complementary to OpenSSF .github/security-insights.yml.",
+  "type": "object",
+  "required": ["schema_version", "commitment_level"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1,
+      "description": "Schema version for .github/otel-security.yaml."
+    },
+    "commitment_level": {
+      "type": "string",
+      "enum": ["undeclared", "baseline", "standard", "elevated"],
+      "description": "Declared security commitment level per open-telemetry/sig-security/docs/security-commitments-level.md."
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Artifacts, services, or websites covered by this commitment."
+        },
+        "excluded_artifacts": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Optional list of experimental or out-of-scope artifacts excluded from this commitment."
+        }
+      }
+    },
+    "threat_model": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Repository-relative path or URL to the artifact threat model (e.g. THREAT_MODEL.md)."
+    },
+    "attestations": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Self-attested compliance items from security-commitments-level.md not verifiable from public APIs alone.",
+      "properties": {
+        "reproducible_releases": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["documented"],
+          "properties": {
+            "documented": {
+              "type": "boolean"
+            },
+            "url": {
+              "type": "string"
+            }
+          }
+        },
+        "oidc_publishing": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status"],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": ["enabled", "partial", "not_applicable", "disabled"]
+            },
+            "notes": {
+              "type": "string"
+            }
+          }
+        },
+        "two_person_release_approval": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["enabled"],
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "evidence": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "commitment_level": {
+            "enum": ["baseline", "standard", "elevated"]
+          }
+        }
+      },
+      "then": {
+        "required": ["scope"],
+        "properties": {
+          "scope": {
+            "required": ["description"]
+          }
+        }
+      }
+    }
+  ]
+}

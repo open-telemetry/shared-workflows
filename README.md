@@ -21,6 +21,7 @@ Each workflow's README has its setup steps. See [`CONTRIBUTING.md`](./CONTRIBUTI
 | [Instruction audit](./instruction-audit/) | Audits a repository against its Copilot instructions and can open fix pull requests. | Opt-in |
 | [OSSF Scorecard](./scorecard/) | Runs [OpenSSF Scorecard](https://github.com/ossf/scorecard) for the badge and code scanning. | Reusable workflow |
 | [Pull request dashboard](./pull-request-dashboard/) | Maintains a pull request triage dashboard issue and optional Slack notifications. | Opt-in |
+| [Security posture](./security-posture/) | Tracks public security posture and commitment levels across active public repositories. | Automatic |
 | [Survey on merged PR](./survey-on-merged-pr/) | Posts a survey link when a new contributor's pull request is merged. | Reusable workflow |
 | [Workflow failure issue](./workflow-failure-issue/) | Opens, updates, and closes an issue that tracks a workflow's failures. | Reusable workflow |
 | [Zizmor](./zizmor/) | Checks GitHub Actions workflows for security issues with [zizmor](https://github.com/zizmorcore/zizmor). | Reusable workflow |

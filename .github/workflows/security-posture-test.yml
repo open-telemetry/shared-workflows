@@ -1,0 +1,48 @@
+name: Security posture collector tests
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/scripts/security-posture/**
+      - .github/scripts/pull-request-dashboard/state_branch.py
+      - .github/workflows/security-posture-*.yml
+      - security-posture/**
+  pull_request:
+    branches:
+      - main
+    paths:
+      - .github/scripts/security-posture/**
+      - .github/scripts/pull-request-dashboard/state_branch.py
+      - .github/workflows/security-posture-*.yml
+      - security-posture/**
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Install Python dependencies
+        run: python3 -m pip install -r .github/scripts/security-posture/requirements.txt
+
+      - name: Validate JSON schema syntax
+        run: python3 -m json.tool security-posture/schema/otel-security.schema.json >/dev/null
+
+      - name: Run tests
+        working-directory: .github/scripts/security-posture
+        run: python3 -m unittest discover -p 'test_*.py'
