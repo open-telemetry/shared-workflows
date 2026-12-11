@@ -50,12 +50,25 @@ jobs:
       - name: Install Python dependencies
         run: python3 -m pip install -r .github/scripts/security-posture/requirements.txt
 
+      - name: List public repositories
+        id: repositories
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo 'names<<EOF'
+            gh api --paginate --method GET /orgs/open-telemetry/repos \
+              -f type=public -f per_page=100 --jq '.[].name'
+            echo EOF
+          } >> "$GITHUB_OUTPUT"
+
       - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         id: collector-token
         with:
           client-id: ${{ vars.SECURITY_POSTURE_CLIENT_ID }}
           private-key: ${{ secrets.SECURITY_POSTURE_PRIVATE_KEY }}
           owner: open-telemetry
+          repositories: ${{ steps.repositories.outputs.names }}
           permission-contents: read
           permission-members: read
 

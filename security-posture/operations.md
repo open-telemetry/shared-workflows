@@ -16,8 +16,11 @@ advisory permissions):
 - Organization **Members**: read-only (to read `*-maintainers` teams for
   `community/people.yml` `slackMemberId` checks)
 
-Install the App on **All repositories** in `open-telemetry`. Store its
-credentials in the `protected` environment of `shared-workflows`:
+Install the App on **All repositories** in `open-telemetry` so new public
+repositories are covered automatically; the collector workflow explicitly scopes
+each minted token to the list of public repositories (`type=public`) so private
+repositories are never granted access. Store its credentials in the `protected`
+environment of `shared-workflows`:
 
 - Variable `SECURITY_POSTURE_CLIENT_ID`
 - Secret `SECURITY_POSTURE_PRIVATE_KEY`
