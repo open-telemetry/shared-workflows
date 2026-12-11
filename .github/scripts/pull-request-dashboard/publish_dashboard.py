@@ -31,6 +31,7 @@ from display_facts import display_facts
 from native_stacks import NativeStack, list_native_stacks
 from pull_request_author import effective_author, is_copilot_author
 from pull_request_source import (
+    PullRequestMetadata,
     fetch_pull_request_source,
     normalize_commits,
     normalize_pull_request,
@@ -205,18 +206,20 @@ def publishable_prs(
     ]
 
 
+def _display_author(repo: str, metadata: PullRequestMetadata) -> str:
+    author = effective_author(metadata)
+    if not is_copilot_author(author):
+        return author
+    commits = normalize_commits(
+        gh_api(f"/repos/{repo}/pulls/{metadata.number}/commits?per_page=1")
+    )
+    return effective_author(metadata, commits)
+
+
 def add_draft_authors(repo: str, prs: list[dict[str, Any]]) -> None:
     for pr in prs:
-        if not pr.get("isDraft"):
-            continue
-        metadata = normalize_pull_request(pr)
-        author = effective_author(metadata)
-        if is_copilot_author(author):
-            commits = normalize_commits(
-                gh_api(f"/repos/{repo}/pulls/{metadata.number}/commits?per_page=1")
-            )
-            author = effective_author(metadata, commits)
-        pr["effectiveAuthor"] = author
+        if pr.get("isDraft"):
+            pr["effectiveAuthor"] = _display_author(repo, normalize_pull_request(pr))
 
 
 def add_draft_since(repo: str, prs: list[dict[str, Any]]) -> None:
@@ -266,15 +269,15 @@ def collect_display_metadata(
                 include_commits=False,
                 include_display_details=True,
             )
+            titles[number] = source.pull_request.title
+            listed = by_number.get(number) or {}
+            author = listed.get("effectiveAuthor") or _display_author(repo, source.pull_request)
         except (GhCommandError, GhNotFoundError, TransientGhError) as error:
             print(
                 f"warning: display facts unavailable for PR #{number}: {error}",
                 file=sys.stderr,
             )
             continue
-        titles[number] = source.pull_request.title
-        listed = by_number.get(number) or {}
-        author = listed.get("effectiveAuthor") or effective_author(source.pull_request)
         facts[number] = display_facts(source, author, approver_logins)
     return (
         tuple(replace(

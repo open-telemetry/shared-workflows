@@ -6,13 +6,15 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import call, patch
 
 import publish_dashboard
 from dashboard_test_support import (
+    actor,
     dashboard_state,
     pull_request_metadata,
     pull_request_source,
+    review_source,
     stored_dashboard_result,
 )
 from github_cli import GhNotFoundError, TransientGhError
@@ -90,6 +92,73 @@ class PublishablePrsTest(unittest.TestCase):
             )
         self.assertEqual({}, facts)
         self.assertEqual([1, 2], [member.number for member in stacks[0].members])
+
+    @patch.object(publish_dashboard, "gh_api")
+    def test_stack_reviewer_facts_exclude_recovered_authors(self, api) -> None:
+        self.list_stacks.return_value = (NativeStack(21885, (
+            NativeStackMember(1, "closed", False, True),
+            NativeStackMember(2, "open", False, False),
+            NativeStackMember(3, "open", True, False),
+        )),)
+        self.fetch_display.side_effect = lambda _repo, _owner, _name, number, **_: (
+            pull_request_source(
+                pull_request=pull_request_metadata(
+                    number=number, author=actor("Copilot"),
+                    state="MERGED" if number == 1 else "OPEN",
+                    is_draft=number == 3,
+                ),
+                reviews=(
+                    review_source(actor=actor(f"human-{number}"), state="APPROVED"),
+                    review_source(actor=actor("reviewer"), state="APPROVED"),
+                ),
+            )
+        )
+        api.side_effect = [
+            [{"committer": {"login": "human-1"}}],
+            [{"committer": {"login": "human-2"}}],
+        ]
+
+        _, facts = publish_dashboard.collect_display_metadata(
+            "owner/repo",
+            [
+                {"number": 2, "title": "Ready"},
+                {"number": 3, "isDraft": True, "effectiveAuthor": "human-3"},
+            ],
+            (), frozenset(),
+        )
+
+        self.assertEqual({
+            number: (f"human-{number}", ["reviewer"]) for number in (1, 2, 3)
+        }, {
+            number: (fact.author, [reviewer.login for reviewer in fact.reviewers])
+            for number, fact in facts.items()
+        })
+        self.assertEqual([
+            call("/repos/owner/repo/pulls/1/commits?per_page=1"),
+            call("/repos/owner/repo/pulls/2/commits?per_page=1"),
+        ], api.call_args_list)
+
+    @patch.object(publish_dashboard, "gh_api", side_effect=TransientGhError("commits unavailable"))
+    def test_stack_author_lookup_failure_keeps_title_without_reviewer_facts(self, api) -> None:
+        self.list_stacks.return_value = (NativeStack(21885, (
+            NativeStackMember(1, "closed", False, True),
+            NativeStackMember(2, "open", False, False),
+        )),)
+        self.fetch_display.return_value = pull_request_source(
+            pull_request=pull_request_metadata(
+                number=1, title="Merged layer", state="MERGED", author=actor("Copilot"),
+            ),
+        )
+        with patch("sys.stderr") as stderr:
+            stacks, facts = publish_dashboard.collect_display_metadata(
+                "owner/repo", [{"number": 2, "title": "Ready"}],
+                (stored_dashboard_result(2),), frozenset(),
+            )
+
+        self.assertEqual("Merged layer", stacks[0].members[0].title)
+        self.assertEqual({}, facts)
+        self.assertIn("commits unavailable", str(stderr.write.call_args_list))
+        api.assert_called_once_with("/repos/owner/repo/pulls/1/commits?per_page=1")
 
     def test_parses_labels_to_display_json(self) -> None:
         self.assertEqual(
