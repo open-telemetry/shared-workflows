@@ -1745,12 +1745,28 @@ class StaleCloseTest(unittest.TestCase):
         events: list | None = None,
         close_fails: bool = False,
         comment_fails: bool = False,
+        now: datetime = NOW,
     ):
         env = {"CLOSE_STALE_AFTER_DAYS": "14"} if env is None else env
         pr = {
             "state": "open", "draft": False, "labels": [],
             "updated_at": "2026-06-01T00:00:00Z", **(pr or {}),
         }
+        comments = list(comments or [])
+
+        def post_comment(cmd, **_):
+            if comment_fails:
+                raise RuntimeError("comment failed")
+            comment = {
+                "id": 99,
+                "created_at": author_nudge.format_ts(now),
+                "body": cmd[-1].removeprefix("body="),
+                "performed_via_github_app": {"slug": author_nudge.DASHBOARD_APP_SLUG},
+            }
+            comments.append(comment)
+            pr["updated_at"] = comment["created_at"]
+            return comment
+
         with patch.dict("os.environ", env, clear=False), \
             patch.object(author_nudge, "save_author_nudges") as saved, \
             patch.object(
@@ -1793,9 +1809,7 @@ class StaleCloseTest(unittest.TestCase):
             patch.object(
                 author_nudge,
                 "run_gh_json",
-                side_effect=RuntimeError("comment failed")
-                if comment_fails
-                else lambda cmd, **_: {"id": 99},
+                side_effect=post_comment,
             ) as run_gh_json, \
             patch.object(
                 author_nudge,
@@ -1808,9 +1822,11 @@ class StaleCloseTest(unittest.TestCase):
             ) as run_gh:
             errors = author_nudge.deliver_prepared_author_nudges(
                 "open-telemetry/example",
-                NOW,
+                now,
             )
         self.errors = errors
+        self.live_pr = pr
+        self.live_comments = comments
         # Callers inspect every gh call in order, whichever helper made it.
         run_gh.all_calls = run_gh_json.call_args_list + run_gh.call_args_list
         return run_gh, saved
@@ -2032,12 +2048,13 @@ class StaleCloseTest(unittest.TestCase):
         self.assertEqual("state=closed", close_call[-1])
 
     def test_retry_finishes_interrupted_close_without_reposting(self) -> None:
-        pending = {
-            "id": 55,
-            "body": author_nudge.stale_close_pending_marker("episode-1"),
-            "performed_via_github_app": {"slug": author_nudge.DASHBOARD_APP_SLUG},
-        }
-        run_gh, _saved = self.deliver(comments=[pending])
+        self.deliver(close_fails=True)
+        self.assertEqual(["PR #1: close failed"], self.errors)
+        self.assertEqual("2026-07-17T00:00:00+00:00", self.live_pr["updated_at"])
+        run_gh, _saved = self.deliver(
+            pr=self.live_pr, comments=self.live_comments,
+            now=datetime(2026, 7, 18, tzinfo=timezone.utc),
+        )
 
         self.assertEqual([], self.errors)
         self.assertEqual(
@@ -2047,10 +2064,44 @@ class StaleCloseTest(unittest.TestCase):
             call.args[0] for call in run_gh.call_args_list
         )
         self.assertEqual("state=closed", close_call[-1])
-        self.assertIn("issues/comments/55", confirm_call[4])
+        self.assertIn("issues/comments/99", confirm_call[4])
         self.assertIn(
             author_nudge.stale_close_marker("episode-1"), confirm_call[-1]
         )
+
+    def test_activity_after_interrupted_close_prevents_retry(self) -> None:
+        self.deliver(close_fails=True)
+        self.live_pr["updated_at"] = "2026-07-17T01:00:00Z"
+
+        run_gh, _saved = self.deliver(
+            pr=self.live_pr, comments=self.live_comments,
+            now=datetime(2026, 7, 18, tzinfo=timezone.utc),
+        )
+
+        self.assertEqual([], self.errors)
+        self.assertEqual([], run_gh.all_calls)
+
+    def test_untrusted_or_invalid_pending_comment_does_not_bypass_quiet_period(self) -> None:
+        for changes in (
+            {"performed_via_github_app": {"slug": "another-app"}},
+            {"body": author_nudge.stale_close_pending_marker("another-episode")},
+            {"created_at": None},
+            {"created_at": "invalid"},
+            {"created_at": "2026-07-17T00:00:00"},
+        ):
+            with self.subTest(changes=changes):
+                run_gh, _saved = self.deliver(
+                    pr={"updated_at": "2026-07-17T00:00:00Z"},
+                    comments=[{
+                        "id": 55,
+                        "body": author_nudge.stale_close_pending_marker("episode-1"),
+                        "created_at": "2026-07-17T00:00:00Z",
+                        "performed_via_github_app": {"slug": author_nudge.DASHBOARD_APP_SLUG},
+                        **changes,
+                    }],
+                )
+                self.assertEqual([], self.errors)
+                self.assertEqual([], run_gh.all_calls)
 
     def test_missing_reminder_prevents_close(self) -> None:
         run_gh, _saved = self.deliver(existing_nudge=None)

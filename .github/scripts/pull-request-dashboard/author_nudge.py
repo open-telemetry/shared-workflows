@@ -464,8 +464,6 @@ def close_stale_pull_request(
             file=sys.stderr,
         )
         return False
-    if now - max(nudged_at, activity_at) < close_after:
-        return False
     if has_never_stale_label(pr):
         return False
 
@@ -476,6 +474,14 @@ def close_stale_pull_request(
     # The marker is written after a successful close, so finding it means this
     # episode was already closed once and then reopened.
     if stale_close_recorded(comments, episode_id):
+        return False
+
+    pending = stale_close_pending_comment(comments, episode_id)
+    pending_at = live_timestamp((pending or {}).get("created_at"))
+    # A pending close explanation is a delivery receipt, not fresh activity.
+    if activity_at == pending_at:
+        activity_at = nudged_at
+    if now - max(nudged_at, activity_at) < close_after:
         return False
 
     status_comments = managed_status_comments(repo, pr_number)
@@ -495,7 +501,6 @@ def close_stale_pull_request(
     # to post leaves the PR open and the close is retried whole. The marker is
     # only confirmed once the close request succeeds, so an interrupted close
     # is finished by the retry rather than mistaken for a reopened PR.
-    pending = stale_close_pending_comment(comments, episode_id)
     # A pending marker on an open PR is either an interrupted close or a
     # close whose confirmation never landed before the PR was reopened. GitHub's
     # event history tells them apart.
