@@ -47,7 +47,8 @@ references in "context" as the same path-and-line objects.
 
 UPDATE = """
 Read all the verified human review/fix examples in ../evidence/findings.json. Give each finding
-one disposition: use it in an edit or record why you skipped it. Several findings can support one edit.
+one disposition: cite it in one or more edits, or record once why you skipped it, never both.
+Several findings can support one edit. List each finding at most once per edit.
 A single finding suffices if the evidence supports a useful edit today.
 
 Prefer a small clarification in existing relevant prose ("docs") when readers need it
@@ -127,8 +128,8 @@ REPAIR_EDITS = """
 The validator rejected your decision: {error}.
 Read ../evidence/actual.patch as data. Correct the JSON to describe only the changes in that
 patch and account for every changed file except the bundled authoring guide. Remove claims
-about changes that did not land. In Update, account for every finding exactly once. If no
-actual edit addresses a finding, record it as skipped with a reason. Do not invent evidence.
+about changes that did not land. In Update, cite a finding once per edit it supports. If no
+actual edit addresses it, record it as skipped once with a reason. Do not invent evidence.
 Keep the checkout unchanged and return the complete corrected JSON with the same action.
 """
 
@@ -215,13 +216,12 @@ def candidate(workspace, reply, changes):
     updates = workspace.incremental
     keep_fields(reply, "action reason edits skipped" if updates else "action reason edits", "proposal")
     reason = note(reply["reason"], "proposal reason")
-    files, used = set(), set()
+    files, addressed, skipped_ids = set(), set(), set()
     edits, skipped = [], []
 
-    def use_finding(ident):
-        if not isinstance(ident, str) or ident not in workspace.findings or ident in used:
-            raise DataError("Each supplied finding must have exactly one disposition")
-        used.add(ident)
+    def finding_urls(ident):
+        if not isinstance(ident, str) or ident not in workspace.findings:
+            raise DraftEvidenceMismatch("Use only supplied finding IDs")
         return workspace.findings[ident]["urls"]
 
     for row in array(reply["edits"], "edits"):
@@ -246,7 +246,11 @@ def candidate(workspace, reply, changes):
             ids = array(row["findings"], "finding IDs")
             if not ids:
                 raise DataError("An update edit needs a verified review finding")
-            edit.update(kind=kind, sources=[{"finding": ident, "urls": use_finding(ident)} for ident in ids],
+            sources = [{"finding": ident, "urls": finding_urls(ident)} for ident in ids]
+            if len(set(ids)) != len(ids):
+                raise DraftEvidenceMismatch("List each finding at most once per edit")
+            addressed.update(ids)
+            edit.update(kind=kind, sources=sources,
                         problem=update_note(row["problem"], "review problem"),
                         change=update_note(row["change"], "guidance change"),
                         audit_example=update_note(row["audit_example"], "realistic audit example"),
@@ -267,12 +271,20 @@ def candidate(workspace, reply, changes):
             ident = row["finding"]
             if type(row["simpler_change"]) is not bool:
                 raise DraftEvidenceMismatch("A skipped finding needs a boolean simpler_change")
-            skipped.append({"finding": ident, "review_url": use_finding(ident)[0],
+            urls = finding_urls(ident)
+            if ident in addressed:
+                raise DraftEvidenceMismatch(f"Finding {ident} cannot be both addressed and skipped")
+            if ident in skipped_ids:
+                raise DraftEvidenceMismatch(f"Finding {ident} is listed as skipped more than once")
+            skipped_ids.add(ident)
+            skipped.append({"finding": ident, "review_url": urls[0],
                             "reason": note(row["reason"], "skip reason"), "ci": checked_ci(workspace, row["ci"]),
                             "simpler_change": row["simpler_change"]})
-        if used != workspace.findings.keys():
-            missing = ", ".join(ident for ident in workspace.findings if ident not in used)
-            raise DraftEvidenceMismatch(f"The proposal did not account for these review findings: {missing}")
+        missing = workspace.findings.keys() - addressed - skipped_ids
+        if missing:
+            raise DraftEvidenceMismatch(
+                f"The proposal did not account for these review findings: "
+                f"{', '.join(ident for ident in workspace.findings if ident in missing)}")
     elif AUTHORING_INSTRUCTIONS in changes:
         edits.append({"id": "guide", "file": AUTHORING_INSTRUCTIONS, "line": None, "end_line": None, "side": "RIGHT",
                       "kind": "instruction", "reason": "Install the bundled instruction authoring guide.", "ci": []})

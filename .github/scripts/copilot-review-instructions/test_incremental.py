@@ -406,6 +406,31 @@ class AgenticInstructionTests(unittest.TestCase):
             self.assertEqual([row["file"] for row in data["edits"]], ["README.md"])
             self.assertEqual([row["finding"] for row in data["skipped"]], ["F2"])
 
+    def test_update_allows_one_finding_to_support_multiple_edits(self):
+        snapshot = pinned_repo(self.root, {"README.md": "Existing prose.\n", "runner.py": "# Existing comment.\n"})
+        workspace = self.checkout(snapshot, incremental=True)
+        workspace.findings = {"F1": finding(1), "F2": finding(2)}
+        readme = edit("README.md", "Clarify the report.", line=1, kind="docs", findings=["F1"],
+                      audit_example=AUDIT, context=[])
+        comment = edit("runner.py", "Clarify the count.", line=1, kind="comment", findings=["F1"],
+                       audit_example=AUDIT, context=[])
+        changes = {"README.md": DOC + "\n", "runner.py": "# " + DOC + "\n"}
+        skipped = skip("F2", "Already documented.")
+        selected = candidate(workspace, proposal(readme, comment, skipped=[skipped]), changes)
+        self.assertEqual([(row["file"], row["sources"]) for row in selected.edits], [
+            (path, [{"finding": "F1", "urls": finding(1)["urls"]}]) for path in changes
+        ])
+        self.assertEqual([row["finding"] for row in selected.skipped], ["F2"])
+
+        for reply, diagnostic in [
+            (proposal(dict(readme, findings=["F1", "F1"]), comment, skipped=[skipped]), "at most once per edit"),
+            (proposal(readme, comment, skipped=[skip("F1", "No edit needed."), skipped]), "both addressed and skipped"),
+            (proposal(readme, comment, skipped=[skipped, dict(skipped)]), "skipped more than once"),
+            (proposal(dict(readme, findings=["F3"]), comment, skipped=[skipped]), "only supplied finding IDs"),
+        ]:
+            with self.subTest(diagnostic=diagnostic), self.assertRaisesRegex(DataError, diagnostic):
+                candidate(workspace, reply, changes)
+
     def test_edit_evidence_repair_cannot_change_the_checkout_or_retry_again(self):
         snapshot = pinned_repo(self.root, {"README.md": "Existing prose.\n", "notes.md": "Existing notes.\n"})
         claimed = edit("notes.md", "Clarify the notes.", line=1, kind="docs", findings=["F1"],
