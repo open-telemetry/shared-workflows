@@ -35,6 +35,17 @@ Pausing requires operator approval. Pause before incompatible changes to executi
 
 Check [queue progress](./webhook-setup.md#5-workflow-dispatch-contract), live GitHub or Slack state, and delivery receipts before replaying a failed write. A write can succeed before the worker records its receipt.
 
+## Queue alerts
+
+After merging, wait for the [webhook bridge deployment](../.github/workflows/pull-request-dashboard-deploy-webhook.yml) to succeed before running the [monitor](../.github/workflows/pull-request-dashboard-monitor.yml) manually from `main`. Verify both lanes can read stats. The monitor defaults to dry run and shows proposed issues in the job summary. Use a fresh manual run instead of rerunning an old attempt.
+
+Before enabling issue writes, create the `dashboard-alert` label in `open-telemetry/shared-workflows` and verify that `trask` can be assigned issues there. Set the repository variable `PR_DASHBOARD_ALERT_MODE` to `issues` once you've reviewed the dry-run summaries. Unset it or set it to `dry-run` to stop issue writes. Also switch to dry run before rolling the bridge back to a revision that does not authorize the monitor.
+
+- **Dead letters.** Check the item keys and failure times against the drain runs and the Netlify `dashboard-queue-recover` logs. Verify delivery before replaying work. Close the issue after triage; closing it does not requeue anything. Leave its label and hidden marker intact so a later run does not report the same retained records. Put triage notes in comments because the monitor updates the issue body.
+- **Stats reads failing.** Check the named probe step, the bridge deployment and logs, and the monitor's `main` and `protected` OIDC claims. The issue means the monitor cannot read that lane, not that delivery has stopped. Three failed reads open an issue; two successful reads close it. Skipped probes and failed issue writes do not count as failed reads.
+
+Long failure streaks and runnable work without an active dispatcher appear only in the summary, and only while the bridge is not paused. The monitor cannot detect missing webhooks or its own missed runs. A burst can also evict a dead-letter record before a probe sees it; the queue retains only 100 per shard.
+
 ## Data branch snapshots
 
 Use parentless snapshots for `otelbot/github-actions-queue-data`, `otelbot/pull-request-dashboard-state/*`, and `otelbot/pull-request-dashboard-delivery/*`. Do not append ordinary commits. Follow [Pausing execution](#pausing-execution) before repairing a dashboard state or delivery branch.

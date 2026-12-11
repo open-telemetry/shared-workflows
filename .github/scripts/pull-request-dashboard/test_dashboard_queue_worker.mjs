@@ -4,6 +4,7 @@ import test, { after, before } from "node:test";
 import {
   handleQueueWorkerRequest,
 } from "./netlify/functions/dashboard-queue-worker.mjs";
+import { MONITOR_WORKFLOW_REF } from "./netlify/lib/github-oidc.mjs";
 
 function request(body, token = "test-token") {
   return new Request("https://example.test/.netlify/functions/dashboard-queue-worker", {
@@ -569,6 +570,31 @@ test("rejects an unverified caller before reading the body", async () => {
   );
   assert.equal(bodyRead, false);
   assert.equal(calls.length, 0);
+});
+
+test("the monitor is authorized for health stats in either lane and no other action", async () => {
+  const lanes = [];
+  const options = {
+    verifyRequest: async (_request, { workflowRef }) => {
+      assert.ok(workflowRef.includes(MONITOR_WORKFLOW_REF));
+      return { workflow_ref: MONITOR_WORKFLOW_REF };
+    },
+    createQueue: (lane) => {
+      lanes.push(lane);
+      return { async stats(input) { return input; } };
+    },
+  };
+  for (const lane of ["live", "maintenance"]) {
+    const response = await handleQueueWorkerRequest(request({ action: "stats", lane }), options);
+    assert.deepEqual(await response.json(), { health: true, executionMode: "owned" });
+  }
+  for (const action of ["enqueue", "status", "claim", "acknowledge", "finish"]) {
+    await assert.rejects(
+      handleQueueWorkerRequest(request({ action }), options),
+      { statusCode: 403 },
+    );
+  }
+  assert.deepEqual(lanes, ["live", "maintenance"]);
 });
 
 test("rejects methods other than POST", async () => {

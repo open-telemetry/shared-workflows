@@ -1,0 +1,119 @@
+import io
+import unittest
+from unittest.mock import Mock, patch
+
+from monitor_queue import (
+    MAX_ISSUE_IDS, dead_letter_id, dead_letter_updates, managed_issues, previous_reads,
+    reconcile, validate_stats,
+)
+
+RUN = "https://github.com/open-telemetry/shared-workflows/actions/runs/99"
+
+
+def record(pr=1, request_id="request"):
+    return {
+        "deadKey": f"example#pr:{pr}@1",
+        "requestId": request_id,
+        "failedAt": "2026-12-10T12:00:00Z",
+    }
+
+
+def stats(*records):
+    return {
+        "queued": 0, "inflight": 0, "deadLetters": len(records), "deadLetterRecords": list(records),
+        "executionMode": "owned", "oldestRunnableAt": None, "longFailures": [],
+        "dispatcher": {"phase": "idle"},
+    }
+
+
+class MonitorQueueTest(unittest.TestCase):
+    def test_incomplete_bridge_response_cannot_be_a_successful_read(self):
+        response = stats(record())
+        validate_stats(response)
+        response["deadLetterRecords"] = []
+        with self.assertRaisesRegex(ValueError, "record for each retained dead letter"):
+            validate_stats(response)
+
+    def test_history_uses_read_steps_not_failed_runs_and_skips_unattempted_reads(self):
+        github = Mock()
+        runs = {"workflow_runs": [
+            {"id": 99, "run_number": 9}, {"id": 80, "run_number": 8, "conclusion": "failure"},
+            {"id": 70, "run_number": 7}, {"id": 60, "run_number": 6},
+        ]}
+
+        def job(live, maintenance):
+            return {"jobs": [{"steps": [
+                {"name": "Read live queue stats", "conclusion": live},
+                {"name": "Read maintenance queue stats", "conclusion": maintenance},
+                {"name": "Reconcile dashboard alerts", "conclusion": "failure"},
+            ]}]}
+
+        github.request.side_effect = [
+            runs, job("skipped", "failure"), job("success", "failure"), job("failure", "failure"),
+        ]
+        self.assertEqual(previous_reads(github, 9, {"live", "maintenance"}), {
+            "live": ["success"], "maintenance": ["failure", "failure"],
+        })
+        self.assertEqual(github.request.call_count, 3)
+
+    def test_dead_letters_append_to_open_incident_without_repeating_closed_ids(self):
+        old, closed, new = record(1), record(2), record(2, request_id="new")
+        previous = [
+            ({"number": 10, "state": "open"}, [dead_letter_id(old)]),
+            ({"number": 5, "state": "closed"}, [dead_letter_id(closed)]),
+        ]
+        [(number, body)] = dead_letter_updates("live", [old, closed, new], previous, RUN)
+        self.assertEqual(number, 10)
+        self.assertIn(dead_letter_id(old), body)
+        self.assertIn(dead_letter_id(new), body)
+        self.assertNotIn(dead_letter_id(closed), body)
+        issues = managed_issues(iter([{
+            "number": 10, "state": "closed", "body": body, "user": {"login": "github-actions[bot]"},
+        }]))
+        self.assertEqual(list(dead_letter_updates(
+            "live", [old, closed, new], [*previous, (issues[0][0], issues[0][3])], RUN,
+        )), [])
+
+    def test_burst_is_split_without_losing_ids_or_exceeding_issue_body_limit(self):
+        records = [record(pr) for pr in range(1, MAX_ISSUE_IDS + 2)]
+        updates = list(dead_letter_updates("live", records, [], RUN))
+        self.assertEqual(len(updates), 2)
+        marked = set()
+        for number, body in updates:
+            self.assertIsNone(number)
+            self.assertLess(len(body), 65_536)
+            [(_, _, _, ids)] = managed_issues(iter([{
+                "number": 1, "body": body, "user": {"login": "github-actions[bot]"},
+            }]))
+            marked.update(ids)
+        self.assertEqual(marked, {dead_letter_id(item) for item in records})
+
+    @patch("monitor_queue.previous_reads", return_value={"maintenance": ["failure", "failure"]})
+    def test_failed_probe_can_alert_alongside_other_lane_and_dry_run_never_writes(self, _history):
+        github = Mock()
+        github.alert_issues.return_value = iter([])
+        reads = {"live": "success", "maintenance": "failure"}
+        summaries = io.StringIO()
+        reconcile(github, {"live": stats(record())}, reads, 9, RUN, True, summaries)
+        github.request.assert_not_called()
+        self.assertIn("Open issue: Dashboard live queue dead letters", summaries.getvalue())
+        self.assertIn("Open issue: Dashboard monitor can't read maintenance queue stats", summaries.getvalue())
+
+        github.alert_issues.return_value = iter([])
+        github.request.return_value = {
+            "number": 1, "labels": [{"name": "dashboard-alert"}], "assignees": [{"login": "trask"}],
+        }
+        reconcile(github, {"live": stats(record())}, reads, 9, RUN, False, io.StringIO())
+        posts = [call.args[2] for call in github.request.call_args_list if call.args[:2] == ("/issues", "POST")]
+        self.assertEqual(len(posts), 2)
+        self.assertIn("This does not establish that the dashboard is down", posts[1]["body"])
+
+    @patch("monitor_queue.previous_reads", return_value={"live": ["success"]})
+    def test_read_incident_closes_after_recovery(self, _history):
+        github = Mock()
+        github.alert_issues.return_value = iter([{
+            "number": 3, "state": "open", "body": "<!-- dashboard-alert:v1 live read -->",
+            "user": {"login": "github-actions[bot]"},
+        }])
+        reconcile(github, {"live": stats()}, {"live": "success"}, 9, RUN, False, io.StringIO())
+        github.request.assert_called_once_with("/issues/3", "PATCH", {"state": "closed"})
