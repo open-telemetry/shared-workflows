@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import json
+from contextlib import redirect_stderr
+from io import StringIO
 import subprocess
 import unittest
 from unittest.mock import ANY, call, patch
@@ -861,6 +863,52 @@ class GithubCliTest(unittest.TestCase):
     def test_empty_approver_teams_are_rejected(self, _gh_api) -> None:
         with self.assertRaisesRegex(RuntimeError, "no reviewers found"):
             load_reviewer_set("open-telemetry", ["approvers"])
+
+    @patch("github_cli.gh_api")
+    def test_unavailable_teams_warn_and_keep_readable_members(self, gh_api) -> None:
+        for loader in (load_team_members, load_reviewer_set):
+            with self.subTest(loader=loader.__name__):
+                gh_api.reset_mock()
+                gh_api.side_effect = [
+                    [{"login": "First"}],
+                    GhNotFoundError("HTTP 404"),
+                    [{"login": "Last"}],
+                ]
+                warnings = StringIO()
+                with redirect_stderr(warnings):
+                    self.assertEqual(
+                        {"first", "last"},
+                        loader("open-telemetry", ["first", "unavailable", "last"]),
+                    )
+                self.assertEqual(3, gh_api.call_count)
+                self.assertIn("open-telemetry/unavailable", warnings.getvalue())
+                self.assertIn("HTTP 404", warnings.getvalue())
+                self.assertIn("inaccessible", warnings.getvalue())
+
+    @patch("github_cli.gh_api")
+    def test_unavailable_teams_without_usable_members_are_rejected(self, gh_api) -> None:
+        for loader in (load_team_members, load_reviewer_set):
+            for other_members in ([], GhNotFoundError("HTTP 404")):
+                with self.subTest(loader=loader.__name__, other_members=other_members):
+                    gh_api.side_effect = [
+                        GhNotFoundError("HTTP 404"), other_members,
+                    ]
+                    with redirect_stderr(StringIO()):
+                        with self.assertRaisesRegex(RuntimeError, "no usable roster"):
+                            loader("open-telemetry", ["unavailable", "other"])
+
+    @patch("github_cli.gh_api")
+    def test_other_team_lookup_failures_propagate(self, gh_api) -> None:
+        for error in (
+            TransientGhError("HTTP 503"),
+            GhCommandError("HTTP 403"),
+            GhCommandError("HTTP 429"),
+        ):
+            with self.subTest(error=error):
+                gh_api.side_effect = [[{"login": "Approver"}], error]
+                with self.assertRaises(type(error)) as raised:
+                    load_team_members("open-telemetry", ["readable", "failed"])
+                self.assertIs(error, raised.exception)
 
     @patch("github_cli.gh_graphql")
     def test_fetches_latest_draft_transitions_in_one_query(self, graphql) -> None:

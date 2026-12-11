@@ -35,6 +35,12 @@ Pausing requires operator approval. Pause before incompatible changes to executi
 
 Check [queue progress](./webhook-setup.md#5-workflow-dispatch-contract), live GitHub or Slack state, and delivery receipts before replaying a failed write. A write can succeed before the worker records its receipt.
 
+## Unavailable approver teams
+
+A team-members lookup returning HTTP 404 emits a warning with the team slug. Refresh and publication continue with members from readable configured teams only if at least one member remains. Otherwise they fail rather than use an empty roster. Other lookup failures still fail the run.
+
+A 404 can mean a renamed or deleted team, or a team the dashboard app cannot read. Check the configured `approver_teams` slugs and the app's organization members read permission before removing a team from configuration.
+
 ## Data branch snapshots
 
 Use parentless snapshots for `otelbot/github-actions-queue-data`, `otelbot/pull-request-dashboard-state/*`, and `otelbot/pull-request-dashboard-delivery/*`. Do not append ordinary commits. Follow [Pausing execution](#pausing-execution) before repairing a dashboard state or delivery branch.

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-from contextlib import nullcontext
+from contextlib import nullcontext, redirect_stderr
+from io import StringIO
 import os
 from pathlib import Path
 import sys
@@ -9,6 +10,7 @@ import unittest
 from unittest.mock import patch
 
 import publish_dashboard
+from github_cli import GhNotFoundError
 from dashboard_test_support import (
     dashboard_state,
     stored_dashboard_result,
@@ -429,6 +431,47 @@ class PublishablePrsTest(unittest.TestCase):
                 )
 
         load_team_members.assert_not_called()
+
+    def test_team_lookup_404_requires_usable_members_before_rendering(self) -> None:
+        for members in ([], [{"login": "Approver"}]):
+            with self.subTest(members=members), tempfile.TemporaryDirectory() as tmp:
+                output_path = Path(tmp) / "dashboard.md"
+                with (
+                    patch.object(
+                        publish_dashboard,
+                        "load_dashboard_state_cache",
+                        return_value=dashboard_state(),
+                    ),
+                    patch("github_cli.gh_api", side_effect=[
+                        GhNotFoundError("HTTP 404"), members,
+                    ]),
+                    patch.object(publish_dashboard, "list_open_prs", return_value=[]),
+                    patch.object(
+                        publish_dashboard, "render_pr_tables", return_value="dashboard\n",
+                    ) as render,
+                    patch.object(
+                        publish_dashboard, "dashboard_markdown_path", return_value=output_path,
+                    ),
+                    redirect_stderr(StringIO()),
+                ):
+                    if members:
+                        publish_dashboard.render_dashboard_markdown(
+                            "open-telemetry/example",
+                            approver_teams=["unavailable", "readable"],
+                        )
+                        self.assertEqual(
+                            frozenset({"approver"}),
+                            render.call_args.kwargs["approver_logins"],
+                        )
+                        self.assertEqual("dashboard\n", output_path.read_text())
+                    else:
+                        with self.assertRaisesRegex(RuntimeError, "no usable roster"):
+                            publish_dashboard.render_dashboard_markdown(
+                                "open-telemetry/example",
+                                approver_teams=["unavailable", "empty"],
+                            )
+                        render.assert_not_called()
+                        self.assertFalse(output_path.exists())
 
     def test_renders_effective_draft_authors_from_the_open_pull_listing(self) -> None:
         pulls = [

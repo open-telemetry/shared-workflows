@@ -4,6 +4,7 @@ import json
 import os
 import re
 import subprocess
+import sys
 import time
 from fnmatch import fnmatchcase
 from typing import Any, Callable, TypeVar
@@ -972,13 +973,30 @@ def detect_repo() -> str:
 def load_team_members(org: str, team_slugs: list[str]) -> set[str]:
     token = os.environ.get("PR_DASHBOARD_TOKEN") or None
     logins: set[str] = set()
+    unavailable_teams: list[str] = []
     for slug in team_slugs:
-        members = gh_api(
-            f"/orgs/{org}/teams/{slug}/members?per_page=100",
-            paginate=True,
-            token=token,
-        )
+        try:
+            members = gh_api(
+                f"/orgs/{org}/teams/{slug}/members?per_page=100",
+                paginate=True,
+                token=token,
+            )
+        except GhNotFoundError:
+            unavailable_teams.append(slug)
+            print(
+                f"warning: unable to read team {org}/{slug} (HTTP 404); "
+                "the team may have been renamed, deleted, or be inaccessible "
+                "to the dashboard app; skipping this team",
+                file=sys.stderr,
+            )
+            continue
         logins.update(m["login"].lower() for m in members)
+    if unavailable_teams and not logins:
+        raise RuntimeError(
+            f"no usable roster found in teams {team_slugs}; "
+            f"team lookups returned HTTP 404 for {unavailable_teams}; "
+            "check team slugs and the dashboard app's org members read permission"
+        )
     return logins
 
 
