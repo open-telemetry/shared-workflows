@@ -40,7 +40,7 @@ See [rollout compatibility](./operations.md#changing-the-workflow) before changi
 
 ### Stale policies
 
-Adding `reviewer_stale` or `draft_stale` enables that policy. Both accept `warn_after_days`, default `21`, and `close_after_days`, default `7`. All intervals are positive integer calendar days. Optional `warning_message` and `close_message` replace the default Markdown for that policy only. The defaults describe the inactivity interval and closure deadline, with draft-specific wording for drafts.
+All warning and closure intervals are disabled by default. To enable `reviewer_stale` or `draft_stale`, set both `warn_after_days` and `close_after_days` to positive integer calendar days. An omitted or empty policy is disabled; setting only one interval is invalid. Optional `warning_message` and `close_message` replace the default Markdown for that policy only. The default messages describe the configured inactivity interval and closure deadline, with draft-specific wording for drafts.
 
 A delivered warning starts the close interval. A fresh live PR update invalidates that warning and restarts inactivity. Posting the warning itself does not restart the clock. Warnings are separate for author, reviewer, and draft states and cannot authorize closure in another state. Maintainer-routed PRs have no stale warning or automatic closure.
 
@@ -52,7 +52,7 @@ The friendly author reminder defaults to two continuous business days waiting on
 
 Set `author_stale.warn_after_days` to add a separate closure warning. It counts quiet calendar days from the later of the delivered friendly reminder or the latest PR update. `close_after_days` then runs from the delivered warning instead. New activity invalidates that warning and restarts the warning interval, without repeating the friendly reminder.
 
-This example enables an author warning after seven quiet days, followed by seven more before closure. Reviewer and draft policies use their default timing and messages:
+This example enables an author warning after seven quiet days, followed by seven more before closure. Reviewer and draft policies warn after 21 quiet days and close after seven more. All use default messages:
 
 ```json
 {
@@ -62,8 +62,14 @@ This example enables an author warning after seven quiet days, followed by seven
     "warn_after_days": 7,
     "close_after_days": 7
   },
-  "reviewer_stale": {},
-  "draft_stale": {}
+  "reviewer_stale": {
+    "warn_after_days": 21,
+    "close_after_days": 7
+  },
+  "draft_stale": {
+    "warn_after_days": 21,
+    "close_after_days": 7
+  }
 }
 ```
 

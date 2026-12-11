@@ -44,13 +44,38 @@ class StalePolicyConfigTest(unittest.TestCase):
                 "warn_after_days": 21, "close_after_days": 7,
                 "warning_message": "One\n\nTwo",
             },
-            "draft_stale": {},
+            "draft_stale": {"warn_after_days": 28, "close_after_days": 9},
         })
         self.assertEqual("5", env["AUTHOR_REMINDER_AFTER_BUSINESS_DAYS"])
         self.assertEqual("14", env["CLOSE_STALE_AFTER_DAYS"])
         self.assertEqual("One\n\nTwo", json.loads(env["REVIEWER_STALE_JSON"])["warning_message"])
-        self.assertEqual(21, json.loads(env["DRAFT_STALE_JSON"])["warn_after_days"])
+        self.assertEqual(
+            {"warn_after_days": 28, "close_after_days": 9},
+            json.loads(env["DRAFT_STALE_JSON"]),
+        )
         self.assertNotIn("warning_message", json.loads(env["DRAFT_STALE_JSON"]))
+
+    def test_empty_policies_keep_all_timers_except_author_reminders_disabled(self) -> None:
+        env = stale_policy_environment({
+            "author_stale": {}, "reviewer_stale": {}, "draft_stale": {},
+        })
+
+        self.assertEqual("2", env["AUTHOR_REMINDER_AFTER_BUSINESS_DAYS"])
+        self.assertEqual("0", env["CLOSE_STALE_AFTER_DAYS"])
+        for mode in ("AUTHOR", "REVIEWER", "DRAFT"):
+            self.assertEqual("null", env[f"{mode}_STALE_JSON"])
+
+    def test_reviewer_and_draft_policies_require_both_intervals(self) -> None:
+        for name in ("reviewer_stale", "draft_stale"):
+            for policy in (
+                {"warn_after_days": 21},
+                {"close_after_days": 7},
+                {"warning_message": "Custom warning"},
+            ):
+                with self.subTest(name=name, policy=policy), self.assertRaisesRegex(
+                    ValueError, f"{name} requires both warn_after_days and close_after_days",
+                ):
+                    stale_policy_environment({name: policy})
 
     def test_legacy_config_cannot_disable_or_customize_the_global_exemption(self) -> None:
         for labels in ([], ["never-stale"], ["never stale"], ["Never Stale", "never-stale"]):
@@ -92,10 +117,10 @@ class StalePolicyConfigTest(unittest.TestCase):
             {"draft_stale": {"exempt_labels": []}},
             {"close_stale_exempt_labels": None},
             {"reviewer_stale": False},
-            {"reviewer_stale": {"warn_after_days": True}},
-            {"draft_stale": {"close_after_days": 0}},
-            {"draft_stale": {"close_message": ""}},
-            {"reviewer_stale": {"warning_message": 1}},
+            {"reviewer_stale": {"warn_after_days": True, "close_after_days": 7}},
+            {"draft_stale": {"warn_after_days": 21, "close_after_days": 0}},
+            {"draft_stale": {"warn_after_days": 21, "close_after_days": 7, "close_message": ""}},
+            {"reviewer_stale": {"warn_after_days": 21, "close_after_days": 7, "warning_message": 1}},
             {"author_stale": {"typo": 14}},
             {"reviewer_stale": {"typo": 7}},
         ):

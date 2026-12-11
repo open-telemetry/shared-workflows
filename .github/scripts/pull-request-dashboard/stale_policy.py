@@ -37,14 +37,18 @@ def days(value: Any, name: str, *, allow_zero: bool = False) -> int:
     return value
 
 
-def inactivity_policy(value: Any, name: str) -> dict[str, Any]:
+def inactivity_policy(value: Any, name: str) -> dict[str, Any] | None:
     policy = policy_object(value, name)
     allowed = {"warn_after_days", "close_after_days", "warning_message", "close_message"}
     if policy.keys() - allowed:
         raise ValueError(f"unknown {name} settings: {sorted(policy.keys() - allowed)}")
+    if not policy:
+        return None
+    if "warn_after_days" not in policy or "close_after_days" not in policy:
+        raise ValueError(f"{name} requires both warn_after_days and close_after_days")
     result: dict[str, Any] = {
-        "warn_after_days": days(policy.get("warn_after_days", 21), f"{name}.warn_after_days"),
-        "close_after_days": days(policy.get("close_after_days", 7), f"{name}.close_after_days"),
+        "warn_after_days": days(policy["warn_after_days"], f"{name}.warn_after_days"),
+        "close_after_days": days(policy["close_after_days"], f"{name}.close_after_days"),
     }
     for field in ("warning_message", "close_message"):
         if field in policy:
@@ -104,7 +108,9 @@ def configured_inactivity_policies() -> dict[str, dict[str, Any]]:
         name = f"{mode}_stale"
         value = json.loads(os.environ.get(f"{name.upper()}_JSON", "null"))
         if value is not None:
-            result[mode] = inactivity_policy(value, name)
+            policy = inactivity_policy(value, name)
+            if policy is not None:
+                result[mode] = policy
     return result
 
 

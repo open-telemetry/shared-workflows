@@ -148,10 +148,31 @@ class StalePullRequestTest(unittest.TestCase):
         self.now += timedelta(days=days, seconds=seconds)
 
     def test_policies_are_disabled_by_default(self) -> None:
-        with patch.dict(os.environ, {"REVIEWER_STALE_JSON": "null", "DRAFT_STALE_JSON": "null"}):
-            self.assertEqual([], self.deliver())
+        for value in ("null", "{}"):
+            with self.subTest(value=value), patch.dict(os.environ, {
+                f"{mode}_STALE_JSON": value for mode in ("AUTHOR", "REVIEWER", "DRAFT")
+            }):
+                self.assertEqual([], self.deliver())
         self.assertEqual([], self.commands)
         self.assertFalse(stale.stale_policy_state_path().exists())
+
+    def test_empty_policy_does_not_close_a_previously_warned_pr(self) -> None:
+        for draft in (False, True):
+            with self.subTest(draft=draft):
+                self.reset_episode()
+                self.pr["draft"] = draft
+                self.assertEqual([], self.deliver())
+                self.advance(days=7)
+                self.fetch_snapshot.reset_mock()
+                with patch.dict(os.environ, stale_policy_environment({
+                    "reviewer_stale": {}, "draft_stale": {},
+                })):
+                    self.assertEqual([], self.deliver())
+
+                self.fetch_snapshot.assert_not_called()
+                self.assertEqual("open", self.pr["state"])
+                self.assertEqual(1, len(self.comments))
+                self.assertFalse(any("state=closed" in cmd for cmd in self.commands))
 
     def test_warns_at_exact_threshold_and_does_not_close_without_warning(self) -> None:
         self.pr["updated_at"] = format_ts(NOW - timedelta(days=21) + timedelta(seconds=1))
@@ -805,7 +826,7 @@ class StalePullRequestTest(unittest.TestCase):
 
     def test_previous_state_version_keeps_delivered_warning_receipt(self) -> None:
         for version, use_retry in (
-            (version, use_retry) for version in (2, 3, 4) for use_retry in (False, True)
+            (version, use_retry) for version in (2, 3, 4, 5) for use_retry in (False, True)
         ):
             with self.subTest(version=version, use_retry=use_retry):
                 self.reset_episode()
