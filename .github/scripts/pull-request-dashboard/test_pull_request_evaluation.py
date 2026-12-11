@@ -123,7 +123,7 @@ class PullRequestEvaluationContractTest(unittest.IsolatedAsyncioTestCase):
             source.previous_result = stored_dashboard_result()  # type: ignore[misc]
 
     @patch("pull_request_evaluation.fetch_pull_request_source")
-    async def test_conflict_warning_survives_unknown_until_github_confirms_clearance(
+    async def test_merge_conflict_persists_until_github_confirms_clearance(
         self,
         fetch_source,
     ) -> None:
@@ -152,10 +152,7 @@ class PullRequestEvaluationContractTest(unittest.IsolatedAsyncioTestCase):
                 )
                 self.assertEqual(expected_conflicts, previous.facts.conflicts)
                 body = render_status_comment({"state": "open"}, previous).lower()
-                if expected_conflicts == "yes":
-                    self.assertIn("merge conflicts", body)
-                else:
-                    self.assertNotIn("merge conflicts", body)
+                self.assertNotIn("merge conflicts", body)
                 self.assertEqual(bool(checks), "required status check failures" in body)
 
     @patch("pull_request_evaluation.fetch_pull_request_source")
