@@ -74,6 +74,16 @@ class MonitorQueueTest(unittest.TestCase):
             "live", [old, closed, new], [*previous, (issues[0][0], issues[0][3])], RUN,
         )), [])
 
+    def test_evicted_dead_letter_leaves_open_issue_unchanged(self):
+        evicted, retained, new = record(1), record(2), record(3)
+        existing = [({"number": 10, "state": "open"}, [
+            dead_letter_id(evicted), dead_letter_id(retained),
+        ])]
+        [(number, body)] = dead_letter_updates("live", [retained, new], existing, RUN)
+        self.assertIsNone(number)
+        self.assertIn("`example#pr:3@1`", body)
+        self.assertNotIn(dead_letter_id(retained), body)
+
     def test_burst_is_split_and_lists_every_reported_dead_letter(self):
         records = [
             {**record(), "deadKey": f"{'r' * 100}#head:{pr:040x}@1"}

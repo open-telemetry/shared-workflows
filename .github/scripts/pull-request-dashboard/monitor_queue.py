@@ -177,15 +177,16 @@ def dead_letter_updates(
         return
     open_issues = [(issue["number"], ids) for issue, ids in issues if issue["state"] == "open"]
     number, prior = max(open_issues, default=(None, []), key=lambda entry: entry[0])
-    # Keep retained IDs on the open issue. Closed issues remain deduplication records.
-    prior = [key for key in prior if key in rows_by_id]
+    # A queue eviction must not erase the triage record.
+    if any(key not in rows_by_id for key in prior):
+        number, prior = None, []
 
     def render_body(ids: list[str]) -> str:
         included = set(ids)
         rows = "\n".join(row for key, row in rows_by_id.items() if key in included)
         return (
             f"<!-- dashboard-alert:v1 {lane} dead-letters {' '.join(ids)} -->\n\n"
-            f"The {lane} dashboard queue has {len(ids)} retained dead letter(s) in this issue. "
+            f"This issue lists {len(ids)} dead letter(s) from the {lane} dashboard queue. "
             "The worker or lease recovery stopped retrying them.\n\n"
             f"{rows}\n\n{links}\n"
         )
