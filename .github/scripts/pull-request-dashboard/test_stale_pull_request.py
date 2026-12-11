@@ -705,6 +705,8 @@ class StalePullRequestTest(unittest.TestCase):
     def test_warning_response_loss_is_recovered_without_duplicate(self) -> None:
         self.fail_post_response = True
         self.assertIn("lost comment response", self.deliver()[0])
+        self.run_gh_json.assert_called_once()
+        self.assertIs(False, self.run_gh_json.call_args.kwargs["retry"])
         self.advance(days=1)
         self.assertEqual([], self.deliver())
         self.assertEqual(1, len(self.comments))
@@ -953,7 +955,7 @@ class StalePullRequestTest(unittest.TestCase):
 
     def test_previous_state_version_keeps_delivered_warning_receipt(self) -> None:
         for version, use_retry in (
-            (version, use_retry) for version in (2, 3, 4, 5, 6, 7, 8) for use_retry in (False, True)
+            (version, use_retry) for version in (2, 3, 4, 5, 6, 7, 8, 9) for use_retry in (False, True)
         ):
             with self.subTest(version=version, use_retry=use_retry):
                 self.reset_episode()

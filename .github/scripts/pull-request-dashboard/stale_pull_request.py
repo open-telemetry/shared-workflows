@@ -171,6 +171,7 @@ def deliver_episode(
                 + "<!-- pull-request-dashboard-stale-context:"
                 + json.dumps(context, sort_keys=True) + " -->\n"
                 + render_message(policy, mode),
+                retry=False,
             )
             entry["warned_at"] = warning["created_at"]
             return
@@ -196,12 +197,14 @@ def deliver_stale_pull_requests(
     failed = set(backfill.get("failed_pr_numbers") or [])
     nudges = load_author_nudges()
     stored = load_state_file(
-        stale_policy_state_path(), STALE_POLICY_STATE_VERSION, compatible_versions=(2, 3, 4, 5, 6, 7, 8),
+        stale_policy_state_path(), STALE_POLICY_STATE_VERSION,
+        compatible_versions=(2, 3, 4, 5, 6, 7, 8, 9),
     ) or {}
     entries = stored.get("prs") or {}
     if retry_snapshot_path is not None:
         retry = load_state_file(
-            retry_snapshot_path, STALE_POLICY_STATE_VERSION, compatible_versions=(2, 3, 4, 5, 6, 7, 8),
+            retry_snapshot_path, STALE_POLICY_STATE_VERSION,
+            compatible_versions=(2, 3, 4, 5, 6, 7, 8, 9),
         ) or {}
         for key, entry in (retry.get("prs") or {}).items():
             if entry.get("observed_at", "") >= entries.get(key, {}).get("observed_at", ""):

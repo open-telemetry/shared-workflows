@@ -115,6 +115,6 @@ Repositories can separately enable `reviewer_stale` for PRs waiting on reviewers
 
 When the dashboard posts an inactivity warning, the deadline uses the `close_after_days` value in effect at that time. Changing the intervals affects new warnings, not existing deadlines. Disabling the warning-based policy still prevents closure under that policy. If a warning has no recorded interval, the dashboard starts a new warning period instead of closing the PR.
 
-The dashboard checks eligibility before posting the close explanation, then closes without another check. Changes made between that check and closure may not prevent the close. If posting the explanation or closing fails, the dashboard stops that attempt. On a later attempt it checks what GitHub recorded and whether the PR still qualifies before trying again.
+The dashboard checks eligibility before posting the close explanation, then closes without another check. Changes made between that check and closure may not prevent the close. If GitHub doesn't confirm a warning, close explanation, or closure, the dashboard stops that attempt. Before trying again, it checks what GitHub recorded and whether the PR still qualifies.
 
 Maintainer-routed PRs never receive stale warnings or automatic closure. The dashboard does not infer reviewer eligibility from an unknown or failed evaluation, and it rechecks the live PR before delivery. See [configuration and cutover](./README.md#stale-policies) for opt-in settings and message overrides.
