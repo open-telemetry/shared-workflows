@@ -656,6 +656,12 @@ export class DashboardQueue {
       }
 
       const hasFollowUp = item.dirty || item.generation !== claimGeneration;
+      if (outcome === "retry" || outcome === "dead") {
+        recordItemFailure(item, this.#isoNow());
+      } else if (outcome === "success" || outcome === "continue") {
+        delete item.firstFailedAt;
+        delete item.lastFailedAt;
+      }
       if (continueStatusComments && !hasFollowUp) {
         item.statusCommentQueuedAt = this.#isoNow();
         item.generation += 1;
@@ -663,6 +669,7 @@ export class DashboardQueue {
         delete item.statusCommentQueuedAt;
       }
       item.phase = "queued";
+      item.queuedAt = this.#isoNow();
       item.dirty = false;
       item.leaseOwner = null;
       item.leaseExpiresAt = null;
@@ -887,6 +894,8 @@ export class DashboardQueue {
             status: "requeued",
           };
           items.push(recovery);
+          const failedAt = this.#isoNow();
+          recordItemFailure(item, failedAt);
           if (item.dirty) {
             item.attempts = 0;
           } else {
@@ -896,7 +905,7 @@ export class DashboardQueue {
             shard.deadLetters[`${itemKey}@${item.generation}`] = {
               ...publicItem(item),
               error: `queue item lease expired ${item.attempts} times without an acknowledgment`,
-              failedAt: this.#isoNow(),
+              failedAt,
             };
             trimDeadLetters(shard.deadLetters);
             delete shard.items[itemKey];
@@ -905,6 +914,7 @@ export class DashboardQueue {
             continue;
           }
           item.phase = "queued";
+          item.queuedAt = failedAt;
           item.dirty = false;
           item.leaseOwner = null;
           item.leaseExpiresAt = null;
@@ -972,7 +982,9 @@ export class DashboardQueue {
     };
   }
 
-  async stats() {
+  async stats({ health = false } = {}) {
+    const now = this.now();
+    const streakThresholdMs = (this.lane === "live" ? 90 : 180) * 60_000;
     const counts = {
       queued: 0,
       inflight: 0,
@@ -984,18 +996,29 @@ export class DashboardQueue {
       backfills: 0,
       reminderSweeps: 0,
     };
+    const details = { deadLetterRecords: [], longFailures: [], oldestRunnableAt: null };
     const shardCounts = await this.#mapShards(async (shardKey) => {
       const entry = await this.store.get(shardKey);
       if (!entry) {
         return null;
       }
       validateShard(entry.value);
+      const deadLetters = Object.entries(entry.value.deadLetters)
+        .filter(([, item]) => queueLane(item.kind) === this.lane);
+      if (health) {
+        for (const [deadKey, item] of deadLetters) {
+          details.deadLetterRecords.push({
+            deadKey,
+            requestId: item.requestId || null,
+            failedAt: item.failedAt,
+          });
+        }
+      }
       const shard = {
         queued: 0,
         inflight: 0,
         dirty: 0,
-        deadLetters: Object.values(entry.value.deadLetters)
-          .filter((item) => queueLane(item.kind) === this.lane).length,
+        deadLetters: deadLetters.length,
         oldestQueuedAt: null,
         oldestUnfinishedAt: null,
         retries: 0,
@@ -1009,6 +1032,22 @@ export class DashboardQueue {
         shard.retries += item.attempts > 0 ? 1 : 0;
         shard.backfills += item.kind === "backfill" ? 1 : 0;
         shard.reminderSweeps += item.kind === "reminders" ? 1 : 0;
+        if (health) {
+          const lastFailure = Date.parse(item.lastFailedAt);
+          if (lastFailure - Date.parse(item.firstFailedAt) >= streakThresholdMs &&
+              now - lastFailure <= streakThresholdMs) {
+            details.longFailures.push({
+              itemKey, firstFailedAt: item.firstFailedAt, lastFailedAt: item.lastFailedAt,
+            });
+          }
+          if (item.phase === "queued" && (!item.notBefore || Date.parse(item.notBefore) <= now)) {
+            const queuedAt = item.queuedAt || item.firstSeenAt;
+            const runnableSince = item.notBefore > queuedAt ? item.notBefore : queuedAt;
+            if (!details.oldestRunnableAt || runnableSince < details.oldestRunnableAt) {
+              details.oldestRunnableAt = runnableSince;
+            }
+          }
+        }
         if (!shard.oldestUnfinishedAt || item.firstSeenAt < shard.oldestUnfinishedAt) {
           shard.oldestUnfinishedAt = item.firstSeenAt;
         }
@@ -1052,6 +1091,7 @@ export class DashboardQueue {
     return {
       ...counts,
       dispatcher,
+      ...(health ? details : {}),
     };
   }
 
@@ -1389,6 +1429,11 @@ function requiredEtag(key, etag) {
     throw new Error(`queue entry ${key} was returned without an ETag`);
   }
   return etag;
+}
+
+function recordItemFailure(item, failedAt) {
+  item.firstFailedAt ||= failedAt;
+  item.lastFailedAt = failedAt;
 }
 
 function publicItem(item) {

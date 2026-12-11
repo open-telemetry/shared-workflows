@@ -2,7 +2,12 @@ import repositories from "../../repositories.json" with { type: "json" };
 import { DashboardQueue, queueItemLane, queueLane } from "../lib/dashboard-queue.mjs";
 import { executionMode } from "../lib/execution-mode.mjs";
 import { dispatchQueueDrain } from "../lib/github-dispatch.mjs";
-import { ENQUEUE_WORKFLOW_REFS, EXPECTED_WORKFLOW_REF, verifyGitHubOidcRequest } from "../lib/github-oidc.mjs";
+import {
+  ENQUEUE_WORKFLOW_REFS,
+  EXPECTED_WORKFLOW_REF,
+  MONITOR_WORKFLOW_REF,
+  verifyGitHubOidcRequest,
+} from "../lib/github-oidc.mjs";
 
 const MAX_REQUEST_BYTES = 64 * 1024;
 const ACKNOWLEDGMENT_OUTCOMES = new Set(["success", "retry", "dead", "continue", "requeue"]);
@@ -32,11 +37,15 @@ export async function handleQueueWorkerRequest(
   if (request.method !== "POST") {
     return Response.json({ error: "method not allowed" }, { status: 405 });
   }
-  await verifyRequest(request, {
-    workflowRef: [EXPECTED_WORKFLOW_REF, ...ENQUEUE_WORKFLOW_REFS],
+  const identity = await verifyRequest(request, {
+    workflowRef: [EXPECTED_WORKFLOW_REF, ...ENQUEUE_WORKFLOW_REFS, MONITOR_WORKFLOW_REF],
   });
   const body = await readJsonBody(request);
   const action = body.action;
+  const monitoring = identity.workflow_ref === MONITOR_WORKFLOW_REF;
+  if (monitoring && action !== "stats") {
+    throw requestError(403, "the monitor is only authorized to read queue stats");
+  }
   if (!["enqueue", "status", "stats"].includes(action)) {
     await verifyRequest(request, { workflowRef: EXPECTED_WORKFLOW_REF });
   }
@@ -203,7 +212,9 @@ export async function handleQueueWorkerRequest(
       return jsonResponse(result);
     }
     case "stats":
-      return jsonResponse(await queue.stats());
+      return jsonResponse(monitoring
+        ? { ...await queue.stats({ health: true }), executionMode: mode }
+        : await queue.stats());
     default:
       return Response.json({ error: "unsupported action" }, { status: 400 });
   }

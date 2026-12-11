@@ -121,6 +121,58 @@ test("a runnerless maintenance dispatcher does not block live ownership or recov
   assert.equal((await live.heartbeat({ generation: event.generation, workerId: "live" })).items, 1);
 });
 
+test("health stats track failed attempts across follow-ups and clear on success", async () => {
+  const { queue, advance } = fixture();
+  const work = { repository: "example", prNumber: 1 };
+  await queue.enqueue(work);
+  const dispatcher = await queue.requestDispatcher();
+  const worker = { generation: dispatcher.generation, workerId: "first" };
+  await queue.activateDispatcher(worker);
+  const [first] = await queue.claimWave(worker);
+  await queue.enqueue(work);
+  const retry = await queue.acknowledge({ ...first, ...worker, outcome: "retry" });
+  assert.equal(retry.attempts, 0);
+  assert.deepEqual((await queue.stats({ health: true })).longFailures, []);
+
+  await queue.claimWave(worker);
+  await queue.enqueue(work);
+  advance(90 * 60_000);
+  assert.deepEqual((await queue.stats({ health: true })).longFailures, []);
+  const recovery = await queue.recoverExpiredLeases();
+  const recoveredStats = await queue.stats({ health: true });
+  assert.deepEqual(recoveredStats.longFailures, [{
+    itemKey: "example#pr:1",
+    firstFailedAt: "2026-08-19T20:00:00.000Z",
+    lastFailedAt: "2026-08-19T21:30:00.000Z",
+  }]);
+
+  const successor = { generation: recovery.generation, workerId: "second" };
+  await queue.activateDispatcher(successor);
+  const [second] = await queue.claimWave(successor);
+  await queue.enqueue(work);
+  await queue.acknowledge({ ...second, ...successor, outcome: "success" });
+  const stats = await queue.stats({ health: true });
+  assert.equal(stats.queued, 1);
+  assert.deepEqual(stats.longFailures, []);
+});
+
+test("health stats date runnable work from its latest return to the queue", async () => {
+  const { queue, advance } = fixture();
+  await queue.enqueue({ repository: "example", prNumber: 1 });
+  advance(4 * 60 * 60_000);
+  const dispatcher = await queue.requestDispatcher();
+  const worker = { generation: dispatcher.generation, workerId: "worker" };
+  await queue.activateDispatcher(worker);
+  const [claim] = await queue.claimWave(worker);
+  await queue.acknowledge({ ...claim, ...worker, outcome: "continue" });
+  assert.equal((await queue.stats({ health: true })).oldestRunnableAt, "2026-08-20T00:00:00.000Z");
+
+  await queue.claimWave(worker);
+  advance(90 * 60_000);
+  await queue.recoverExpiredLeases();
+  assert.equal((await queue.stats({ health: true })).oldestRunnableAt, "2026-08-20T01:30:00.000Z");
+});
+
 test("lanes can claim existing shard records without changing their request identities", async () => {
   const { queue: live, createQueue, store } = fixture();
   const maintenance = createQueue("maintenance");
@@ -934,7 +986,7 @@ test("expired leases are recovered and dispatch is requested", async (t) => {
 test("repeatedly abandoned items stop being recovered", async (t) => {
   const log = t.mock.method(console, "log", () => {});
   const { queue, advance } = fixture();
-  await queue.enqueue({
+  const enqueued = await queue.enqueue({
     repository: "example",
     prNumber: 123,
     headSha: "",
@@ -964,6 +1016,11 @@ test("repeatedly abandoned items stop being recovered", async (t) => {
   assert.equal(stats.queued, 0);
   assert.equal(stats.inflight, 0);
   assert.equal(stats.deadLetters, 1);
+  const { deadLetterRecords } = await queue.stats({ health: true });
+  assert.equal(deadLetterRecords.length, 1);
+  assert.equal(deadLetterRecords[0].deadKey, `${enqueued.itemKey}@${enqueued.generation}`);
+  assert.equal(deadLetterRecords[0].requestId, enqueued.requestId);
+  assert.equal("error" in deadLetterRecords[0], false);
   const events = log.mock.calls.map(({ arguments: [line] }) => JSON.parse(line));
   assert.equal(events.length, queue.maxRecoveryAttempts);
   assert.deepEqual(events.map((event) => event.status), [

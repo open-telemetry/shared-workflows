@@ -1,0 +1,52 @@
+name: Monitor pull request dashboard
+
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: pull-request-dashboard-monitor
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    if: github.repository == 'open-telemetry/shared-workflows' && github.ref == 'refs/heads/main' && github.run_attempt == '1'
+    runs-on: ubuntu-latest
+    environment: protected
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: read
+      id-token: write
+      issues: write
+    defaults:
+      run:
+        working-directory: .github/scripts/pull-request-dashboard
+    env:
+      PR_DASHBOARD_QUEUE_ENDPOINT: https://otel-pull-request-dashboard.netlify.app/.netlify/functions/dashboard-queue-worker
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15'
+      # The monitor uses the probe step names to read previous outcomes from Actions.
+      - name: Read live queue stats
+        id: live
+        run: python3 monitor_queue.py probe live "$RUNNER_TEMP/live-queue-stats.json"
+      - name: Read maintenance queue stats
+        id: maintenance
+        if: ${{ !cancelled() && (steps.live.outcome == 'success' || steps.live.outcome == 'failure') }}
+        run: python3 monitor_queue.py probe maintenance "$RUNNER_TEMP/maintenance-queue-stats.json"
+      - name: Reconcile dashboard alerts
+        if: ${{ !cancelled() && (steps.live.outcome == 'success' || steps.live.outcome == 'failure') }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ALERT_MODE: ${{ vars.PR_DASHBOARD_ALERT_MODE || 'dry-run' }}
+          LIVE_READ: ${{ steps.live.outcome }}
+          MAINTENANCE_READ: ${{ steps.maintenance.outcome }}
+        run: python3 monitor_queue.py reconcile "$RUNNER_TEMP" "$ALERT_MODE"
