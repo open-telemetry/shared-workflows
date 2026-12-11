@@ -15,7 +15,7 @@ from draft_checkout import DraftCheckout
 from generate_instructions import candidate
 from github_data import DataError, GitHubError, blob_url
 from model_trace import ModelTrace
-from publish_instructions import apply_draft, evidence_comments, publish
+from publish_instructions import apply_draft, evidence_comments, pr_body, publish
 from review_instructions import (
     AUTHORING_GUIDE, AUTHORING_INSTRUCTIONS, ROOT_INSTRUCTIONS, SOL_PATCH_NAME, Snapshot, archived_examples, git,
 )
@@ -30,6 +30,7 @@ TEST = "tests/test_runner.py"
 SOL = "gpt-6.2-sol"
 OPUS = "claude-opus-5.5"
 DOC = "Findings include only verified fixes."
+AUDIT = "A reader could count closed reviews without verified fixes and overstate the report; require verified fixes."
 APPROVE_ALL = object()
 
 
@@ -114,8 +115,8 @@ def finding(number):
             "review": "Document which review findings are counted.", "change": "-addressed\n+verified"}
 
 
-def skip(ident, reason, *, ci=None):
-    return {"finding": ident, "reason": reason, "ci": ci or []}
+def skip(ident, reason, *, ci=None, simpler_change=False):
+    return {"finding": ident, "reason": reason, "ci": ci or [], "simpler_change": simpler_change}
 
 
 def proposal(*edits, skipped=None, reason="The edited guidance has a current use.", action="propose"):
@@ -124,6 +125,9 @@ def proposal(*edits, skipped=None, reason="The edited guidance has a current use
 
 
 def edit(path, reason, *, line, side="RIGHT", **evidence):
+    if "kind" in evidence:
+        evidence.setdefault("problem", "Closed reviews were counted without verified fixes.")
+        evidence.setdefault("change", "Count only findings with verified fixes.")
     return {"file": path, "line": line, "end_line": line, "reason": reason, "side": side, **evidence}
 
 
@@ -192,7 +196,7 @@ class AgenticInstructionTests(unittest.TestCase):
             self.assertEqual([row["id"] for row in session.read_evidence("findings.json")], ["F1", "F2"])
             self.assertEqual((session.checkout / "README.md").read_text(encoding="utf-8"), "# Report\n\n" + sol_doc + "\n")
             return proposal(edit("README.md", "Describe the resolved findings.", line=3, kind="docs",
-                                 findings=["F1"], audit_example=None, context=[]),
+                                 findings=["F1"], audit_example=AUDIT, context=[]),
                             skipped=[skip("F2", "Already enforced.")])
 
         async def opus(session, prompt):
@@ -208,7 +212,7 @@ class AgenticInstructionTests(unittest.TestCase):
         def opus_proposal(workflow, check):
             reference = {"path": TEST, "line": 1, "snippet": "assert runner"}
             proposed = edit("README.md", "Clarify what the report counts.", line=3, kind="docs",
-                            findings=["F1"], audit_example=None, context=[reference], confidence="high")
+                            findings=["F1"], audit_example=AUDIT, context=[reference], confidence="high")
             skipped = skip("F2", "PR checks reject the incorrect result.", ci=[{
                 "requirement": "Preserve the rejected input.",
                 "workflow": workflow, "check": check, "confidence": "high",
@@ -289,12 +293,88 @@ class AgenticInstructionTests(unittest.TestCase):
                 self.assertIn(error, logs.getvalue())
                 self.assertFalse((self.output / "copilot-instructions.patch").exists())
 
+    def test_update_body_carries_retained_evidence_and_change_instead_of_doc_notes(self):
+        snapshot = pinned_repo(self.root, {"README.md": "Findings include closed reviews.\n"})
+
+        async def draft(session, _prompt):
+            session.write("README.md", DOC + "\n")
+            return proposal(edit("README.md", "Clarify what counts.", line=1, kind="docs",
+                                 findings=["F1"], audit_example=AUDIT, context=[]), skipped=[
+                skip("F2", "The registry cache workaround may be removable instead of documented.",
+                     simpler_change=True),
+                skip("F3", "The existing docs already explain this."),
+            ])
+
+        with sdk_drafts([draft, accept], [draft]):
+            self.assertEqual(self.draft(snapshot, [finding(1), finding(2), finding(3)]), 0)
+        _, data = self.artifact()
+        self.assertEqual(data["edits"][0]["audit_example"], AUDIT)
+        with patch.dict(os.environ, {"GITHUB_RUN_ID": "42"}):
+            body = pr_body(data, incremental=True)
+        self.assertIn(f"- README.md: Closed reviews were counted without verified fixes. "
+                      f"Count only findings with verified fixes. [review]({REVIEW}).", body)
+        self.assertIn("### May be simpler to change than to document\n\n"
+                      "- The registry cache workaround may be removable instead of documented. "
+                      f"[review](https://github.com/{REPO}/pull/2#discussion_r2).", body)
+        self.assertNotIn("/pull/3", body)
+        self.assertEqual(sum(line.startswith("- README.md:") for line in body.splitlines()), 1)
+
+    def test_update_evidence_repair_is_bounded_for_docs_and_comments(self):
+        snapshot = pinned_repo(self.root, {"README.md": "Existing prose.\n"})
+        for kind, path in [("docs", "README.md"), ("comment", "runner.py")]:
+            for repaired_audit, status in [(AUDIT, 0), (None, 1)]:
+                async def invalid(session, _prompt):
+                    session.write(path, "# " + DOC + "\n")
+                    return proposal(edit(path, "Explain verified fixes.", line=1, kind=kind,
+                                         findings=["F1"], audit_example=None, context=[]), skipped=[])
+
+                async def repair(session, prompt):
+                    self.assertIn("Invalid realistic audit example", prompt)
+                    self.assertIn(path, (session.evidence / "actual.patch").read_text(encoding="utf-8"))
+                    return proposal(edit(path, "Explain verified fixes.", line=1, kind=kind,
+                                         findings=["F1"], audit_example=repaired_audit, context=[]), skipped=[])
+
+                async def unchanged(_session, _prompt):
+                    return proposal(skipped=[skip("F1", "Already documented.")])
+
+                async def retain(session, _prompt):
+                    session.write(path, "# " + DOC + "\n")
+                    return proposal(edit(path, "Explain verified fixes.", line=1, kind=kind,
+                                         findings=["F1"], audit_example=AUDIT, context=[]), skipped=[])
+
+                with self.subTest(kind=kind, repaired=repaired_audit is not None), \
+                        sdk_drafts([invalid, repair, retain], [unchanged, accept]) as sessions:
+                    self.assertEqual(self.draft(snapshot, [finding(1)]), status)
+                    self.assertEqual(len(sessions[SOL].turns), 3 if status == 0 else 2)
+                    self.assertEqual((self.output / "copilot-instructions.patch").exists(), status == 0)
+
+    def test_update_requires_problem_change_and_audit_for_every_edit_kind(self):
+        snapshot = pinned_repo(self.root, {ROOT_INSTRUCTIONS: "Check verified fixes.\n", "README.md": "Report.\n",
+                                           "runner.py": "# Report.\n"})
+        workspace = self.checkout(snapshot, incremental=True)
+        workspace.findings = {"F1": finding(1)}
+        for kind, path in [("instruction", ROOT_INSTRUCTIONS), ("docs", "README.md"), ("comment", "runner.py")]:
+            row = edit(path, "Check verified fixes.", line=1, kind=kind, findings=["F1"],
+                       audit_example=AUDIT, context=[{"path": ROOT_INSTRUCTIONS, "line": 1}])
+            changes = {path: "# " + DOC + "\n"}
+            self.assertEqual(candidate(workspace, proposal(row, skipped=[]), changes).edits[0]["audit_example"], AUDIT)
+            for field in ("problem", "change", "audit_example"):
+                for value in (None, "", " "):
+                    with self.subTest(kind=kind, field=field, value=value), self.assertRaises(DataError):
+                        candidate(workspace, proposal(dict(row, **{field: value}), skipped=[]), changes)
+                missing = dict(row)
+                del missing[field]
+                with self.subTest(kind=kind, missing=field), self.assertRaisesRegex(DataError, "Invalid edit fields"):
+                    candidate(workspace, proposal(missing, skipped=[]), changes)
+        with self.assertRaisesRegex(DataError, "boolean simpler_change"):
+            candidate(workspace, proposal(skipped=[skip("F1", "Remove a workaround.", simpler_change="true")]), {})
+
     def test_edit_evidence_repair_uses_the_captured_patch(self):
         snapshot = pinned_repo(self.root, {"README.md": "Existing prose.\n", "notes.md": "Existing notes.\n"})
         actual = edit("README.md", "Clarify the report.", line=1, kind="docs", findings=["F1"],
-                      audit_example=None, context=[])
+                      audit_example=AUDIT, context=[])
         unapplied = edit("notes.md", "Clarify the notes.", line=1, kind="docs", findings=["F2"],
-                         audit_example=None, context=[])
+                         audit_example=AUDIT, context=[])
 
         async def unchanged(_session, _prompt):
             return proposal(skipped=[skip("F1", "Already documented."), skip("F2", "Already documented.")])
@@ -326,10 +406,35 @@ class AgenticInstructionTests(unittest.TestCase):
             self.assertEqual([row["file"] for row in data["edits"]], ["README.md"])
             self.assertEqual([row["finding"] for row in data["skipped"]], ["F2"])
 
+    def test_update_allows_one_finding_to_support_multiple_edits(self):
+        snapshot = pinned_repo(self.root, {"README.md": "Existing prose.\n", "runner.py": "# Existing comment.\n"})
+        workspace = self.checkout(snapshot, incremental=True)
+        workspace.findings = {"F1": finding(1), "F2": finding(2)}
+        readme = edit("README.md", "Clarify the report.", line=1, kind="docs", findings=["F1"],
+                      audit_example=AUDIT, context=[])
+        comment = edit("runner.py", "Clarify the count.", line=1, kind="comment", findings=["F1"],
+                       audit_example=AUDIT, context=[])
+        changes = {"README.md": DOC + "\n", "runner.py": "# " + DOC + "\n"}
+        skipped = skip("F2", "Already documented.")
+        selected = candidate(workspace, proposal(readme, comment, skipped=[skipped]), changes)
+        self.assertEqual([(row["file"], row["sources"]) for row in selected.edits], [
+            (path, [{"finding": "F1", "urls": finding(1)["urls"]}]) for path in changes
+        ])
+        self.assertEqual([row["finding"] for row in selected.skipped], ["F2"])
+
+        for reply, diagnostic in [
+            (proposal(dict(readme, findings=["F1", "F1"]), comment, skipped=[skipped]), "at most once per edit"),
+            (proposal(readme, comment, skipped=[skip("F1", "No edit needed."), skipped]), "both addressed and skipped"),
+            (proposal(readme, comment, skipped=[skipped, dict(skipped)]), "skipped more than once"),
+            (proposal(dict(readme, findings=["F3"]), comment, skipped=[skipped]), "only supplied finding IDs"),
+        ]:
+            with self.subTest(diagnostic=diagnostic), self.assertRaisesRegex(DataError, diagnostic):
+                candidate(workspace, reply, changes)
+
     def test_edit_evidence_repair_cannot_change_the_checkout_or_retry_again(self):
         snapshot = pinned_repo(self.root, {"README.md": "Existing prose.\n", "notes.md": "Existing notes.\n"})
         claimed = edit("notes.md", "Clarify the notes.", line=1, kind="docs", findings=["F1"],
-                       audit_example=None, context=[])
+                       audit_example=AUDIT, context=[])
 
         async def invalid(_session, _prompt):
             return proposal(claimed, skipped=[])
@@ -376,7 +481,7 @@ class AgenticInstructionTests(unittest.TestCase):
             async def step(session, _prompt):
                 session.write("README.md", text + "\n")
                 return proposal(edit("README.md", text, line=1, kind="docs", findings=["F1"],
-                                     audit_example=None, context=[]), skipped=[])
+                                     audit_example=AUDIT, context=[]), skipped=[])
             return step
 
         async def discard(session, prompt):
@@ -408,7 +513,7 @@ class AgenticInstructionTests(unittest.TestCase):
                 for name, content in files.items():
                     session.write(name, text if name == path else content)
                 return proposal(edit(path, "Clarify the existing docs.", line=1, kind="docs", findings=["F1"],
-                                     audit_example=None, context=[]), action=action, skipped=[])
+                                     audit_example=AUDIT, context=[]), action=action, skipped=[])
             return step
 
         with sdk_drafts(

@@ -47,7 +47,8 @@ references in "context" as the same path-and-line objects.
 
 UPDATE = """
 Read all the verified human review/fix examples in ../evidence/findings.json. Give each finding
-one disposition: use it in an edit or record why you skipped it. Several findings can support one edit.
+one disposition: cite it in one or more edits, or record once why you skipped it, never both.
+Several findings can support one edit. List each finding at most once per edit.
 A single finding suffices if the evidence supports a useful edit today.
 
 Prefer a small clarification in existing relevant prose ("docs") when readers need it
@@ -56,21 +57,30 @@ requirement. Do not invent documentation homes, write standalone sections, use t
 directives, or change behavior, tests, or configuration values. Do not create issues or
 other PRs. Keep the authoring guide unchanged.
 
-Use a Copilot "instruction" for a durable repository-specific review gap. Include an
-"audit_example" that describes a realistic future violation elsewhere in the supported
-scope and its concrete consequence. Do not claim that the violation exists. Verify from
+Use a Copilot "instruction" for a durable repository-specific review gap. For every edit,
+including docs and comments, include an "audit_example" that describes a realistic future
+violation in the supported scope, its concrete consequence, and what a reader would do
+differently after reading the edit. For instructions, use a violation elsewhere in the scope.
+Do not claim that the violation exists. Verify from
 current code or guidance that the kind of change occurs beyond the original fix. Prefer
 requirements that already apply over new conventions. Describe the requirement, not the
 original fix's implementation. Cite the current contract that supports any scope beyond
 the review and fix paths. Similar code alone does not justify a wider scope. Keep unrelated
 rules and scope patterns intact.
 Skip stale, generic, already documented, or demonstrably enforced guidance.
+Skip docs and comments that do not change a reader's future decision. If a proposed doc or
+comment only explains a subtle mechanism or workaround, drop the edit and mark its finding
+"simpler_change": true. Explain the spot that may be simpler to change than to document,
+without claiming an unverified defect or implementing a fix. This is a PR-description note,
+not permission to create issues or other PRs.
 
 In the final JSON, each edit needs "file", "reason", "kind", "findings" (a nonempty array
-of supplied finding IDs), "audit_example" (null for docs and comments), and "context"
-(an array of pinned evidence references), plus the anchor fields when available. Each
-"skipped" entry needs "finding" (one supplied ID), "reason", and "ci". Link findings by ID,
-not URL.
+of supplied finding IDs), "problem" (what went wrong in the verified example), "change"
+(what following the retained guidance changes), "audit_example" (for every kind of edit),
+and "context" (an array of pinned evidence references), plus the anchor fields when available.
+The publisher uses "problem" and "change" with the verified review links for one PR-description
+bullet per retained edit. Each "skipped" entry needs "finding" (one supplied ID), "reason",
+"ci", and "simpler_change" (a boolean, false for other skips). Link findings by ID, not URL.
 """
 
 GENERATE = """
@@ -118,8 +128,8 @@ REPAIR_EDITS = """
 The validator rejected your decision: {error}.
 Read ../evidence/actual.patch as data. Correct the JSON to describe only the changes in that
 patch and account for every changed file except the bundled authoring guide. Remove claims
-about changes that did not land. In Update, account for every finding exactly once. If no
-actual edit addresses a finding, record it as skipped with a reason. Do not invent evidence.
+about changes that did not land. In Update, cite a finding once per edit it supports. If no
+actual edit addresses it, record it as skipped once with a reason. Do not invent evidence.
 Keep the checkout unchanged and return the complete corrected JSON with the same action.
 """
 
@@ -136,6 +146,13 @@ def note(text, label):
     if not isinstance(text, str) or not text.strip() or "\0" in text:
         raise DataError(f"Invalid {label}")
     return text.strip()
+
+
+def update_note(text, label):
+    try:
+        return note(text, label)
+    except DataError as error:
+        raise DraftEvidenceMismatch(str(error)) from error
 
 
 def array(value, label):
@@ -199,18 +216,18 @@ def candidate(workspace, reply, changes):
     updates = workspace.incremental
     keep_fields(reply, "action reason edits skipped" if updates else "action reason edits", "proposal")
     reason = note(reply["reason"], "proposal reason")
-    files, used = set(), set()
+    files, addressed, skipped_ids = set(), set(), set()
     edits, skipped = [], []
 
-    def use_finding(ident):
-        if not isinstance(ident, str) or ident not in workspace.findings or ident in used:
-            raise DataError("Each supplied finding must have exactly one disposition")
-        used.add(ident)
+    def finding_urls(ident):
+        if not isinstance(ident, str) or ident not in workspace.findings:
+            raise DraftEvidenceMismatch("Use only supplied finding IDs")
         return workspace.findings[ident]["urls"]
 
     for row in array(reply["edits"], "edits"):
-        attributes = "kind findings audit_example context" if updates else "ci"
-        keep_fields(row, f"file reason {attributes}", "edit", optional=("line", "end_line", "side"))
+        attributes = "kind findings problem change audit_example context" if updates else "ci"
+        keep_fields(row, f"file reason {attributes}", "edit", optional=("line", "end_line", "side"),
+                    error_type=DraftEvidenceMismatch if updates else DataError)
         path = row["file"]
         if not isinstance(path, str) or path == AUTHORING_INSTRUCTIONS:
             raise DataError("Edit evidence must refer to a changed draft file")
@@ -229,15 +246,19 @@ def candidate(workspace, reply, changes):
             ids = array(row["findings"], "finding IDs")
             if not ids:
                 raise DataError("An update edit needs a verified review finding")
-            edit.update(kind=kind, sources=[{"finding": ident, "urls": use_finding(ident)} for ident in ids],
+            sources = [{"finding": ident, "urls": finding_urls(ident)} for ident in ids]
+            if len(set(ids)) != len(ids):
+                raise DraftEvidenceMismatch("List each finding at most once per edit")
+            addressed.update(ids)
+            edit.update(kind=kind, sources=sources,
+                        problem=update_note(row["problem"], "review problem"),
+                        change=update_note(row["change"], "guidance change"),
+                        audit_example=update_note(row["audit_example"], "realistic audit example"),
                         context=[checked_reference(workspace, ref)
                                  for ref in array(row["context"], "context references")])
             if kind == "instruction":
                 if not edit["context"]:
                     raise DataError("A review instruction needs current evidence for its scope")
-                edit["audit_example"] = note(row["audit_example"], "realistic audit example")
-            elif row["audit_example"] is not None:
-                raise DataError("Only instructions have an audit example")
         else:
             edit.update(kind="instruction", ci=checked_ci(workspace, row["ci"]))
         edits.append(edit)
@@ -246,13 +267,24 @@ def candidate(workspace, reply, changes):
         raise DraftEvidenceMismatch("Every changed file needs edit evidence")
     if updates:
         for row in array(reply["skipped"], "skipped findings"):
-            keep_fields(row, "finding reason ci", "skipped finding")
+            keep_fields(row, "finding reason ci simpler_change", "skipped finding", error_type=DraftEvidenceMismatch)
             ident = row["finding"]
-            skipped.append({"finding": ident, "review_url": use_finding(ident)[0],
-                            "reason": note(row["reason"], "skip reason"), "ci": checked_ci(workspace, row["ci"])})
-        if used != workspace.findings.keys():
-            missing = ", ".join(ident for ident in workspace.findings if ident not in used)
-            raise DraftEvidenceMismatch(f"The proposal did not account for these review findings: {missing}")
+            if type(row["simpler_change"]) is not bool:
+                raise DraftEvidenceMismatch("A skipped finding needs a boolean simpler_change")
+            urls = finding_urls(ident)
+            if ident in addressed:
+                raise DraftEvidenceMismatch(f"Finding {ident} cannot be both addressed and skipped")
+            if ident in skipped_ids:
+                raise DraftEvidenceMismatch(f"Finding {ident} is listed as skipped more than once")
+            skipped_ids.add(ident)
+            skipped.append({"finding": ident, "review_url": urls[0],
+                            "reason": note(row["reason"], "skip reason"), "ci": checked_ci(workspace, row["ci"]),
+                            "simpler_change": row["simpler_change"]})
+        missing = workspace.findings.keys() - addressed - skipped_ids
+        if missing:
+            raise DraftEvidenceMismatch(
+                f"The proposal did not account for these review findings: "
+                f"{', '.join(ident for ident in workspace.findings if ident in missing)}")
     elif AUTHORING_INSTRUCTIONS in changes:
         edits.append({"id": "guide", "file": AUTHORING_INSTRUCTIONS, "line": None, "end_line": None, "side": "RIGHT",
                       "kind": "instruction", "reason": "Install the bundled instruction authoring guide.", "ci": []})
