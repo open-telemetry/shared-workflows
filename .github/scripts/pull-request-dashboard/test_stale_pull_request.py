@@ -350,11 +350,24 @@ class StalePullRequestTest(unittest.TestCase):
     def test_author_warning_never_uses_an_unconfirmed_reminder_timestamp(self) -> None:
         self.route = "author"
         with patch.dict(os.environ, {"AUTHOR_STALE_JSON": json.dumps(POLICY)}):
-            for reminder in (None, {"created_at": "invalid"}, {"created_at": "2026-06-01T00:00:00"}):
+            for reminder in ({"created_at": "invalid"}, {"created_at": "2026-06-01T00:00:00"}):
                 with self.subTest(reminder=reminder):
                     self.reminder = reminder
                     self.assertIn("delivered author reminder timestamp is unavailable", self.deliver()[0])
                     self.assertEqual([], self.commands)
+
+    def test_removed_author_reminder_skips_due_closure_without_delivery_error(self) -> None:
+        self.route = "author"
+        with patch.dict(os.environ, {"AUTHOR_STALE_JSON": json.dumps(POLICY)}):
+            self.assertEqual([], self.deliver())
+            self.reminder = None
+            self.advance(days=7)
+            for _ in range(2):
+                self.assertEqual([], self.deliver())
+                self.advance(days=1)
+
+        self.assertEqual("open", self.pr["state"])
+        self.assertEqual(1, len(self.commands))
 
     def test_author_warning_recovers_delivery_and_close_failures(self) -> None:
         self.route = "author"

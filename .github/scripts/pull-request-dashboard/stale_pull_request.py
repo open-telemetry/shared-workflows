@@ -259,7 +259,9 @@ def deliver_stale_pull_requests(
                     entry = {}
                     continue
                 reminder = existing_nudge_comment(repo, number, nudge_id)
-                delivered_at = live_timestamp((reminder or {}).get("created_at"))
+                if reminder is None:
+                    continue
+                delivered_at = live_timestamp(reminder.get("created_at"))
                 if delivered_at is None:
                     raise RuntimeError("delivered author reminder timestamp is unavailable")
                 since = max(activity, nudged_at, delivered_at)
