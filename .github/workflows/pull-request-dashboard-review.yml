@@ -67,7 +67,6 @@ jobs:
           private-key: ${{ secrets.OTELBOT_PRIVATE_KEY }}
           owner: open-telemetry
           repositories: ${{ needs.gate.outputs.repo_name }}
-          permission-contents: read
           permission-pull-requests: read
       - name: Check PR eligibility and pin both commits
         id: target
