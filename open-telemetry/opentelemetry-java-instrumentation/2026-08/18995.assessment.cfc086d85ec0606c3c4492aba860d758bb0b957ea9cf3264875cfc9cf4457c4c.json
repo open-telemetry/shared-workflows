@@ -1,0 +1,508 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "9b0ea57a6a75845e2f3980dee1dda2c4c6c4b83480a43fa006fca5d78d3276cd",
+  "input_digest": "cfc086d85ec0606c3c4492aba860d758bb0b957ea9cf3264875cfc9cf4457c4c",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/adcf13631d880b433b591795df7852c57c2f38cc/conventions/src/main/kotlin/otel.osgi-conventions.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/02c7b3f45454f7ce44ff620294f71a3c56112e8b/conventions/src/main/kotlin/otel.osgi-conventions.gradle.kts"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "tasks.named<Jar>(\"jar\") {\n  val otelJava = project.the<OtelJavaExtension>()\n  bundle {",
+          "path": "conventions/src/main/kotlin/otel.osgi-conventions.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/02c7b3f45454f7ce44ff620294f71a3c56112e8b/conventions/src/main/kotlin/otel.osgi-conventions.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "afterEvaluate {\n  val otelJava = the<OtelJavaExtension>()\n  if (otelJava.osgiEnabled.get()) {\n    tasks.named<Jar>(\"jar\") {\n      bundle {",
+          "path": "conventions/src/main/kotlin/otel.osgi-conventions.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/adcf13631d880b433b591795df7852c57c2f38cc/conventions/src/main/kotlin/otel.osgi-conventions.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86JayLu",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/adcf13631d880b433b591795df7852c57c2f38cc/osgi-test/src/testLogbackAppender/java/io/opentelemetry/instrumentation/osgi/LogbackAppenderOsgiTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/02c7b3f45454f7ce44ff620294f71a3c56112e8b/smoke-tests-osgi/src/testLogbackAppender/java/io/opentelemetry/instrumentation/osgi/LogbackAppenderOsgiTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Test\n  void appenderInstantiatesWithoutLogstash() {\n    Appender<ILoggingEvent> appender = new OpenTelemetryAppender();\n    assertInstanceOf(OpenTelemetryAppender.class, appender);\n  }",
+          "path": "smoke-tests-osgi/src/testLogbackAppender/java/io/opentelemetry/instrumentation/osgi/LogbackAppenderOsgiTest.java",
+          "source": "merged-lookup-1-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/02c7b3f45454f7ce44ff620294f71a3c56112e8b/smoke-tests-osgi/src/testLogbackAppender/java/io/opentelemetry/instrumentation/osgi/LogbackAppenderOsgiTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Test\n  void appenderInstantiatesWithoutLogstash() {\n    Appender<ILoggingEvent> appender = new OpenTelemetryAppender();\n    assertInstanceOf(OpenTelemetryAppender.class, appender);\n    // logstash-logback-encoder must not be on the runtime classpath for this suite.\n    assertNull(getClass().getClassLoader().getResource(\"net/logstash/logback\"));\n  }",
+          "path": "osgi-test/src/testLogbackAppender/java/io/opentelemetry/instrumentation/osgi/LogbackAppenderOsgiTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/adcf13631d880b433b591795df7852c57c2f38cc/osgi-test/src/testLogbackAppender/java/io/opentelemetry/instrumentation/osgi/LogbackAppenderOsgiTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86JayLw",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ada7affa55fa325034748376c626f2cfe16da792/settings.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/02c7b3f45454f7ce44ff620294f71a3c56112e8b/settings.gradle.kts"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "include(\":smoke-tests-osgi\")",
+          "path": "settings.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/02c7b3f45454f7ce44ff620294f71a3c56112e8b/settings.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "include(\":osgi-test\")",
+          "path": "settings.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ada7affa55fa325034748376c626f2cfe16da792/settings.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86NSb16",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86NShVS",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/50968cb0ac3abbbcf6a7f5c4c0815d96ebbb7f1d/smoke-tests-osgi/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/50968cb0ac3abbbcf6a7f5c4c0815d96ebbb7f1d/smoke-tests-osgi/src/testApi/java/io/opentelemetry/instrumentation/osgi/ApiOsgiTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/02c7b3f45454f7ce44ff620294f71a3c56112e8b/smoke-tests-osgi/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/02c7b3f45454f7ce44ff620294f71a3c56112e8b/smoke-tests-osgi/src/testApi/java/io/opentelemetry/instrumentation/osgi/ApiOsgiTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "val apiSuiteTask = registerOsgiSuite(\n  \"api\",\n  // instrumentation-api and instrumentation-annotations are pulled in transitively because the test\n  // imports their packages. instrumentation-api-incubator and instrumentation-annotations-support\n  // are opt-in bundles that no test class imports, so root them explicitly to prove their generated\n  // OSGi wiring resolves in the container.\n  extraRunrequires = listOf(\n    \"opentelemetry-instrumentation-api-incubator\",\n    \"opentelemetry-instrumentation-annotations-support\",\n  ),\n) {\n  implementation(project(\":instrumentation-api\"))\n  implementation(project(\":instrumentation-api-incubator\"))\n  implementation(project(\":instrumentation-annotations\"))\n  implementation(project(\":instrumentation-annotations-support\"))\n}",
+          "path": "smoke-tests-osgi/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/02c7b3f45454f7ce44ff620294f71a3c56112e8b/smoke-tests-osgi/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "val apiSuiteTask = registerOsgiSuite(\"api\") {\n  implementation(project(\":instrumentation-api\"))\n  implementation(project(\":instrumentation-api-incubator\"))\n  implementation(project(\":instrumentation-annotations\"))\n}",
+          "path": "smoke-tests-osgi/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/50968cb0ac3abbbcf6a7f5c4c0815d96ebbb7f1d/smoke-tests-osgi/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86STMP6",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/50968cb0ac3abbbcf6a7f5c4c0815d96ebbb7f1d/conventions/src/main/kotlin/otel.osgi-conventions.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/02c7b3f45454f7ce44ff620294f71a3c56112e8b/conventions/src/main/kotlin/otel.osgi-conventions.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/50968cb0ac3abbbcf6a7f5c4c0815d96ebbb7f1d/conventions/src/main/kotlin/otel.library-instrumentation.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/02c7b3f45454f7ce44ff620294f71a3c56112e8b/conventions/src/main/kotlin/otel.library-instrumentation.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/50968cb0ac3abbbcf6a7f5c4c0815d96ebbb7f1d/conventions/src/main/kotlin/otel.sdk-extension.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/02c7b3f45454f7ce44ff620294f71a3c56112e8b/conventions/src/main/kotlin/otel.sdk-extension.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/50968cb0ac3abbbcf6a7f5c4c0815d96ebbb7f1d/conventions/src/main/kotlin/io/opentelemetry/instrumentation/gradle/OtelJavaExtension.kt",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/02c7b3f45454f7ce44ff620294f71a3c56112e8b/conventions/src/main/kotlin/io/opentelemetry/instrumentation/gradle/OtelJavaExtension.kt"
+      ],
+      "id": "PRRT_kwDODJKVX86STMPb",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/50968cb0ac3abbbcf6a7f5c4c0815d96ebbb7f1d/smoke-tests-osgi/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/02c7b3f45454f7ce44ff620294f71a3c56112e8b/smoke-tests-osgi/build.gradle.kts"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "// Suite: api - core instrumentation API + annotations bundles in isolation.\nval apiSuiteTask = registerOsgiSuite(\n  \"api\",\n  // instrumentation-api and instrumentation-annotations are pulled in transitively because the test\n  // imports their packages. instrumentation-api-incubator and instrumentation-annotations-support\n  // are opt-in bundles that no test class imports, so root them explicitly to prove their generated\n  // OSGi wiring resolves in the container.\n  extraRunrequires = listOf(\n    \"opentelemetry-instrumentation-api-incubator\",\n    \"opentelemetry-instrumentation-annotations-support\",\n  ),\n) {\n  implementation(project(\":instrumentation-api\"))\n  implementation(project(\":instrumentation-api-incubator\"))\n  implementation(project(\":instrumentation-annotations\"))\n  implementation(project(\":instrumentation-annotations-support\"))\n}",
+          "path": "smoke-tests-osgi/build.gradle.kts",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/02c7b3f45454f7ce44ff620294f71a3c56112e8b/smoke-tests-osgi/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "// Suite: api - core instrumentation API + annotations bundles in isolation.\nval apiSuiteTask = registerOsgiSuite(\"api\") {\n  implementation(project(\":instrumentation-api\"))\n  implementation(project(\":instrumentation-api-incubator\"))\n  implementation(project(\":instrumentation-annotations\"))\n}",
+          "path": "smoke-tests-osgi/build.gradle.kts",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/50968cb0ac3abbbcf6a7f5c4c0815d96ebbb7f1d/smoke-tests-osgi/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86STMQN",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/50968cb0ac3abbbcf6a7f5c4c0815d96ebbb7f1d/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/02c7b3f45454f7ce44ff620294f71a3c56112e8b/CHANGELOG.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- Add `captureTemplate` and `captureArguments` options to the log4j, java-util-logging, and\n  jboss-logmanager logging instrumentations, capturing the log message template and arguments as\n  separate `log.body.template` / `log.body.parameters` attributes; logback already supported these\n  options ([#15423](https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/15423)).\n  ([#19154](https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/19154))\n- Add `server.address` and `server.port` attributes to Redisson client spans.\n  ([#19191](https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/19191))",
+          "path": "CHANGELOG.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/02c7b3f45454f7ce44ff620294f71a3c56112e8b/CHANGELOG.md"
+        },
+        "reviewed": {
+          "excerpt": "- Add `captureTemplate` and `captureArguments` options to the log4j, java-util-logging, and\n  jboss-logmanager logging instrumentations, capturing the log message template and arguments as\n  separate `log.body.template` / `log.body.parameters` attributes. This extends the same option\n  that was previously added for logback in\n  [#15423](https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/15423).\n  ([#19154](https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/19154))\n- A selected set of library, API, and SDK extension artifacts now carry OSGi bundle metadata, so they\n  can be consumed directly in OSGi runtimes without external wrapper bundles.\n  ([#18995](https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/18995))",
+          "path": "CHANGELOG.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/50968cb0ac3abbbcf6a7f5c4c0815d96ebbb7f1d/CHANGELOG.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86STMQ_",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/50968cb0ac3abbbcf6a7f5c4c0815d96ebbb7f1d/smoke-tests-osgi/src/testApacheHttpClient/java/io/opentelemetry/instrumentation/osgi/ApacheHttpClientOsgiTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/02c7b3f45454f7ce44ff620294f71a3c56112e8b/smoke-tests-osgi/src/testApacheHttpClient/java/io/opentelemetry/instrumentation/osgi/ApacheHttpClientOsgiTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  void telemetryWrapsClientInOsgi() throws Exception {\n    ApacheHttpClientTelemetry telemetry = ApacheHttpClientTelemetry.create(OpenTelemetry.noop());\n    try (CloseableHttpClient client = telemetry.createHttpClient()) {\n      assertNotNull(client);\n    }\n  }",
+          "path": "smoke-tests-osgi/src/testApacheHttpClient/java/io/opentelemetry/instrumentation/osgi/ApacheHttpClientOsgiTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/02c7b3f45454f7ce44ff620294f71a3c56112e8b/smoke-tests-osgi/src/testApacheHttpClient/java/io/opentelemetry/instrumentation/osgi/ApacheHttpClientOsgiTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  void telemetryWrapsClientInOsgi() {\n    ApacheHttpClientTelemetry telemetry = ApacheHttpClientTelemetry.create(OpenTelemetry.noop());\n    CloseableHttpClient client = telemetry.createHttpClient();\n    assertNotNull(client);\n  }",
+          "path": "smoke-tests-osgi/src/testApacheHttpClient/java/io/opentelemetry/instrumentation/osgi/ApacheHttpClientOsgiTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/50968cb0ac3abbbcf6a7f5c4c0815d96ebbb7f1d/smoke-tests-osgi/src/testApacheHttpClient/java/io/opentelemetry/instrumentation/osgi/ApacheHttpClientOsgiTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86STMQo",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2bf643542fc00072d2feaaa053bd4db79e836e21/instrumentation/logback/logback-appender-1.0/library/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/02c7b3f45454f7ce44ff620294f71a3c56112e8b/instrumentation/logback/logback-appender-1.0/library/build.gradle.kts"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "otelJava {\n  // Logstash support is optional; the encoder is a compileOnly dependency and may be absent at\n  // runtime in an OSGi container.\n  osgiOptionalPackages.add(\"net.logstash.logback\")\n  // The appender is compiled against Logback 1.3 / SLF4J 2.0 but supports Logback 1.0 / SLF4J 1.6.4\n  // at runtime (newer APIs are guarded via reflection - see LoggingEventMapper). Widen the version\n  // ranges bnd infers from the compile-time dependencies so the bundle also resolves against those\n  // older versions, and make org.slf4j.event (SLF4J 2.0+ only, used only behind Class.forName)\n  // optional so its absence on older SLF4J does not block resolution.\n  osgiImportPackages.addAll(\n    \"ch.qos.logback.*;version=\\\"[1.0,2)\\\"\",\n    \"org.slf4j.event;version=\\\"[2.0,3)\\\";resolution:=optional\",\n    \"org.slf4j;version=\\\"[1.6,3)\\\"\",\n  )\n}",
+          "path": "instrumentation/logback/logback-appender-1.0/library/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/02c7b3f45454f7ce44ff620294f71a3c56112e8b/instrumentation/logback/logback-appender-1.0/library/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "otelJava {\n  // Logstash support is optional; the encoder is a compileOnly dependency and may be absent at\n  // runtime in an OSGi container.\n  osgiOptionalPackages.add(\"net.logstash.logback\")\n}",
+          "path": "instrumentation/logback/logback-appender-1.0/library/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2bf643542fc00072d2feaaa053bd4db79e836e21/instrumentation/logback/logback-appender-1.0/library/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86SacTE",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2bf643542fc00072d2feaaa053bd4db79e836e21/smoke-tests-osgi/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/02c7b3f45454f7ce44ff620294f71a3c56112e8b/smoke-tests-osgi/build.gradle.kts"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    actions.clear()\n    dependsOn(\n      apiSuiteTask,\n      apiNoIncubatorSuiteTask,\n      apacheHttpClientSuiteTask,\n      logbackAppenderSuiteTask,\n      logbackAppenderLegacySuiteTask,\n      resourcesSuiteTask,\n      resourcesNoIncubatorSuiteTask,\n    )\n  }\n}\n\n// The root build only disables tasks of type Test under -PskipTests=true, but the bnd Resolve /\n// TestOSGi tasks are not Test-typed - without this they would still run (booting the OSGi\n// containers) during the CI build phase that is meant to compile without running tests.\nif (project.findProperty(\"skipTests\") as String? == \"true\") {\n  tasks.withType<Resolve>().configureEach { enabled = false }\n  tasks.withType<TestOSGi>().configureEach { enabled = false }\n}\n\n// Skip ossIndexAudit on test module.",
+          "path": "smoke-tests-osgi/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/02c7b3f45454f7ce44ff620294f71a3c56112e8b/smoke-tests-osgi/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "    actions.clear()\n    dependsOn(\n      apiSuiteTask,\n      apacheHttpClientSuiteTask,\n      logbackAppenderSuiteTask,\n      resourcesSuiteTask,\n    )\n  }\n}\n\n// Skip ossIndexAudit on test module.",
+          "path": "smoke-tests-osgi/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2bf643542fc00072d2feaaa053bd4db79e836e21/smoke-tests-osgi/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86SacTQ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0c864cfec6e55b90b596167803987120fdbc92dc/instrumentation/resources/library/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/02c7b3f45454f7ce44ff620294f71a3c56112e8b/instrumentation/resources/library/build.gradle.kts"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "plugins {\n  id(\"otel.sdk-extension\")\n  id(\"otel.osgi-conventions\")\n}\n\notelJava {\n  // opentelemetry-api-incubator is a compileOnly dependency used only by the declarative-config\n  // ComponentProvider (ResourceComponentProvider references DeclarativeConfigProperties). Mark the\n  // incubator package optional so the whole resources bundle - including its plain ResourceProviders\n  // - still resolves in an OSGi runtime that doesn't ship the optional declarative-config stack.\n  osgiOptionalPackages.add(\"io.opentelemetry.api.incubator\")\n}\n\nval mrJarVersions = listOf(9, 11)\n\ndependencies {\n  compileOnly(\"io.opentelemetry:opentelemetry-api-incubator\")",
+          "path": "instrumentation/resources/library/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/02c7b3f45454f7ce44ff620294f71a3c56112e8b/instrumentation/resources/library/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "plugins {\n  id(\"otel.sdk-extension\")\n  id(\"otel.osgi-conventions\")\n}\n\nval mrJarVersions = listOf(9, 11)\n\ndependencies {\n  compileOnly(\"io.opentelemetry:opentelemetry-api-incubator\")",
+          "path": "instrumentation/resources/library/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0c864cfec6e55b90b596167803987120fdbc92dc/instrumentation/resources/library/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Sq8tL",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b6d99955c6e9e8a8724f916218f69aeb1cb4ab45/instrumentation-api/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/02c7b3f45454f7ce44ff620294f71a3c56112e8b/instrumentation-api/build.gradle.kts"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "group = \"io.opentelemetry.instrumentation\"\n\notelJava {\n  // InternalInstrumenterCustomizerUtil looks up an instrumentation-api-incubator class via\n  // Class.forName and tolerates its absence (\"incubator api not available, ignore\"). Mark that\n  // package optional so the stable instrumentation-api bundle still resolves in an OSGi runtime that\n  // does not ship instrumentation-api-incubator. (The upstream io.opentelemetry.api.incubator.*\n  // packages remain mandatory - instrumentation-api genuinely requires opentelemetry-api-incubator.)\n  osgiImportPackages.add(\n    \"io.opentelemetry.instrumentation.api.incubator.instrumenter.internal;resolution:=optional\",\n  )\n}\n\ndependencies {\n  api(\"io.opentelemetry:opentelemetry-api\")\n  implementation(\"io.opentelemetry:opentelemetry-api-incubator\")",
+          "path": "instrumentation-api/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/02c7b3f45454f7ce44ff620294f71a3c56112e8b/instrumentation-api/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "group = \"io.opentelemetry.instrumentation\"\n\ndependencies {\n  api(\"io.opentelemetry:opentelemetry-api\")\n  implementation(\"io.opentelemetry:opentelemetry-api-incubator\")",
+          "path": "instrumentation-api/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b6d99955c6e9e8a8724f916218f69aeb1cb4ab45/instrumentation-api/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86SyQAb",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b6d99955c6e9e8a8724f916218f69aeb1cb4ab45/smoke-tests-osgi/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/02c7b3f45454f7ce44ff620294f71a3c56112e8b/smoke-tests-osgi/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b6d99955c6e9e8a8724f916218f69aeb1cb4ab45/dependencyManagement/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/02c7b3f45454f7ce44ff620294f71a3c56112e8b/dependencyManagement/build.gradle.kts"
+      ],
+      "id": "PRRT_kwDODJKVX86SyQAd",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b6d99955c6e9e8a8724f916218f69aeb1cb4ab45/conventions/src/main/kotlin/otel.osgi-conventions.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/02c7b3f45454f7ce44ff620294f71a3c56112e8b/conventions/src/main/kotlin/otel.osgi-conventions.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b6d99955c6e9e8a8724f916218f69aeb1cb4ab45/instrumentation-api/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/02c7b3f45454f7ce44ff620294f71a3c56112e8b/instrumentation-api/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b6d99955c6e9e8a8724f916218f69aeb1cb4ab45/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/ServiceLoaderUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/02c7b3f45454f7ce44ff620294f71a3c56112e8b/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/ServiceLoaderUtil.java"
+      ],
+      "id": "PRRT_kwDODJKVX86SyQAe",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c26496d6b2d21ac0f08a348193baa58937c77c10/smoke-tests-osgi/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/02c7b3f45454f7ce44ff620294f71a3c56112e8b/smoke-tests-osgi/build.gradle.kts"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "fun registerOsgiSuite(\n  suiteName: String,\n  extraRunrequires: List<String> = emptyList(),\n  resolveOnly: Boolean = false,\n  configureDependencies: OsgiSuiteDependencies.() -> Unit = {},\n): TaskProvider<out Task> {",
+          "path": "smoke-tests-osgi/build.gradle.kts",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/02c7b3f45454f7ce44ff620294f71a3c56112e8b/smoke-tests-osgi/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "fun registerOsgiSuite(\n  suiteName: String,\n  extraRunrequires: List<String> = emptyList(),\n  extraRunsystempackages: List<String> = emptyList(),\n  serviceLoaderProvides: List<String> = emptyList(),\n  minJavaVersion: Int? = null,\n  resolveOnly: Boolean = false,\n  configureDependencies: OsgiSuiteDependencies.() -> Unit = {},\n): TaskProvider<out Task> {",
+          "path": "smoke-tests-osgi/build.gradle.kts",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c26496d6b2d21ac0f08a348193baa58937c77c10/smoke-tests-osgi/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86WLRkF",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c26496d6b2d21ac0f08a348193baa58937c77c10/smoke-tests-osgi/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/02c7b3f45454f7ce44ff620294f71a3c56112e8b/smoke-tests-osgi/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/02c7b3f45454f7ce44ff620294f71a3c56112e8b/smoke-tests-osgi/build.gradle.kts"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  return tasks.register<TestOSGi>(\"testOSGi${suiteName.replaceFirstChar { it.uppercase() }}\") {\n    description = \"OSGi Test $suiteName.bndrun\"\n    group = JavaBasePlugin.VERIFICATION_GROUP\n    bndrun = resolveTask.flatMap { it.outputBndrun }\n    bundles = files(sourceSet.runtimeClasspath, bundleTask.get().archiveFile)\n    enabled = suiteEnabledForJavaVersion\n    // Boot the container on the same JVM the -runee targets (see suiteJavaVersion above) so the\n    // java-version matrix runs the OSGi tests on each target Java version.\n    javaLauncher.set(suiteJavaLauncher)",
+          "path": "smoke-tests-osgi/build.gradle.kts",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/02c7b3f45454f7ce44ff620294f71a3c56112e8b/smoke-tests-osgi/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "  return tasks.register<TestOSGi>(\"testOSGi${suiteName.replaceFirstChar { it.uppercase() }}\") {\n    description = \"OSGi Test $suiteName.bndrun\"\n    group = JavaBasePlugin.VERIFICATION_GROUP\n    bndrun = resolveTask.flatMap { it.outputBndrun }\n    bundles = files(sourceSet.runtimeClasspath, bundleTask.get().archiveFile)\n    if (minJavaVersion != null) {\n      val testJavaVersion: String? by project\n      enabled = testJavaVersion == null || testJavaVersion!!.toInt() >= minJavaVersion\n    }",
+          "path": "smoke-tests-osgi/build.gradle.kts",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c26496d6b2d21ac0f08a348193baa58937c77c10/smoke-tests-osgi/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86WLRkI",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86WLRkL",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX86JayLw",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/941b1b4bc594855e2de10ac68d0ebd8783c4578a/dependencyManagement/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/02c7b3f45454f7ce44ff620294f71a3c56112e8b/dependencyManagement/build.gradle.kts"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  \"org.osgi:org.osgi.test.junit5:1.3.0\",\n  \"org.junit.jupiter:junit-jupiter:5.14.4\",\n  \"org.junit.platform:junit-platform-launcher:1.14.4\"",
+          "path": "dependencyManagement/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/02c7b3f45454f7ce44ff620294f71a3c56112e8b/dependencyManagement/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "  \"org.osgi:org.osgi.test.junit5:1.3.0\",\n  \"org.osgi:org.osgi.test.assertj.framework:1.3.0\",\n  \"biz.aQute.bnd:biz.aQute.tester.junit-platform:7.3.0\",\n  \"org.junit.jupiter:junit-jupiter:5.14.4\",\n  \"org.junit.platform:junit-platform-launcher:1.14.4\"",
+          "path": "dependencyManagement/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/941b1b4bc594855e2de10ac68d0ebd8783c4578a/dependencyManagement/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86WcFJh",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/941b1b4bc594855e2de10ac68d0ebd8783c4578a/smoke-tests-osgi/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/02c7b3f45454f7ce44ff620294f71a3c56112e8b/smoke-tests-osgi/build.gradle.kts"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  val useJ9 = the<OtelPropsExtension>().testJavaVM == \"openj9\"\n  val suiteJavaLauncher = javaToolchains.launcherFor {\n    languageVersion.set(JavaLanguageVersion.of(suiteJavaVersion))\n    implementation.set(if (useJ9) JvmImplementation.J9 else JvmImplementation.VENDOR_SPECIFIC)\n  }",
+          "path": "smoke-tests-osgi/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/02c7b3f45454f7ce44ff620294f71a3c56112e8b/smoke-tests-osgi/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "  val suiteJavaLauncher = javaToolchains.launcherFor {\n    languageVersion.set(JavaLanguageVersion.of(suiteJavaVersion))\n  }",
+          "path": "smoke-tests-osgi/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/941b1b4bc594855e2de10ac68d0ebd8783c4578a/smoke-tests-osgi/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86WcFJs",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/941b1b4bc594855e2de10ac68d0ebd8783c4578a/conventions/src/main/kotlin/io/opentelemetry/instrumentation/gradle/OtelJavaExtension.kt",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/02c7b3f45454f7ce44ff620294f71a3c56112e8b/conventions/src/main/kotlin/io/opentelemetry/instrumentation/gradle/OtelJavaExtension.kt",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/941b1b4bc594855e2de10ac68d0ebd8783c4578a/conventions/src/main/kotlin/otel.osgi-conventions.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/02c7b3f45454f7ce44ff620294f71a3c56112e8b/conventions/src/main/kotlin/otel.osgi-conventions.gradle.kts"
+      ],
+      "id": "PRRT_kwDODJKVX86WcFJv",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/60bd2fd28f41e813bac3529a40f48782b1ffb363/smoke-tests-osgi/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/02c7b3f45454f7ce44ff620294f71a3c56112e8b/smoke-tests-osgi/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/742cb19723136a307de1ff48d801174306edd264"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  // target execution environment instead of always using the build JVM. CI passes the raw matrix\n  // value (e.g. -PtestJavaVersion=25-deny-unsafe), which Gradle's JavaVersion.toVersion truncates\n  // to the major version.\n  val suiteJavaVersion = the<OtelPropsExtension>().testJavaVersion?.majorVersion?.toInt()\n    ?: java.toolchain.languageVersion.get().asInt()",
+          "path": "smoke-tests-osgi/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/02c7b3f45454f7ce44ff620294f71a3c56112e8b/smoke-tests-osgi/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "  // target execution environment instead of always using the build JVM. otelProps.testJavaVersion\n  // is normalized (e.g. \"25-deny-unsafe\" -> 25).\n  val suiteJavaVersion = the<OtelPropsExtension>().testJavaVersion?.majorVersion?.toInt()\n    ?: java.toolchain.languageVersion.get().asInt()",
+          "path": "smoke-tests-osgi/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/60bd2fd28f41e813bac3529a40f48782b1ffb363/smoke-tests-osgi/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86YiULJ",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/60bd2fd28f41e813bac3529a40f48782b1ffb363/smoke-tests-osgi/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/02c7b3f45454f7ce44ff620294f71a3c56112e8b/smoke-tests-osgi/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/742cb19723136a307de1ff48d801174306edd264"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  // can't resolve the bundle set, which needs a JavaSE>=9 EE.) Skip the suites below 17; the matrix\n  // still exercises every Java 17+ entry.\n  val suiteEnabledForJavaVersion = suiteJavaVersion >= 17",
+          "path": "smoke-tests-osgi/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/02c7b3f45454f7ce44ff620294f71a3c56112e8b/smoke-tests-osgi/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "  // can't resolve the bundle set, which needs a JavaSE>=9 EE.) Skip the suites below 17; the matrix\n  // still exercises 17, 21, 25 and 26.\n  val suiteEnabledForJavaVersion = suiteJavaVersion >= 17",
+          "path": "smoke-tests-osgi/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/60bd2fd28f41e813bac3529a40f48782b1ffb363/smoke-tests-osgi/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86YifQi",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

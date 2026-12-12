@@ -1,0 +1,34 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "6f38ab4a0ae519cf537d287516c6a262716e7daf85b4768d9bf5f0cd376724cd",
+  "input_digest": "a5d9d1627d99fe10ba55a0d639ab204eeb134b1f1f3913e853f97f231b56a49b",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f0859967de5af5d9e03da11639f4140862177e40/instrumentation/geode-1.4/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7f81001cfebdd6e8e7e615901a406f529e43e6ec/instrumentation/geode-1.4/javaagent/build.gradle.kts"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "dependencies {\n  library(\"org.apache.geode:geode-core:1.4.0\") {\n    // jna 4.0.0 has invalid ZIP64 headers, broken on JDK 23+ (JDK-8313765)\n    exclude(group = \"net.java.dev.jna\", module = \"jna\")\n  }\n  compileOnly(\"com.google.auto.value:auto-value-annotations\")\n  annotationProcessor(\"com.google.auto.value:auto-value\")\n}",
+          "path": "instrumentation/geode-1.4/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7f81001cfebdd6e8e7e615901a406f529e43e6ec/instrumentation/geode-1.4/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "dependencies {\n  library(\"org.apache.geode:geode-core:1.4.0\") {\n    // jna 4.0.0 has invalid ZIP64 headers, broken on JDK 23+ (JDK-8313765)\n    exclude(group = \"net.java.dev.jna\", module = \"jna\")\n  }\n  compileOnly(\"net.java.dev.jna:jna:4.1.0\")\n\n  compileOnly(\"com.google.auto.value:auto-value-annotations\")\n  annotationProcessor(\"com.google.auto.value:auto-value\")\n}",
+          "path": "instrumentation/geode-1.4/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f0859967de5af5d9e03da11639f4140862177e40/instrumentation/geode-1.4/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85xjFWB",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

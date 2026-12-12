@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "09311128994bb7857b0d214c697460a67f782b47a27971d430d6565f15bced90",
+  "input_digest": "cb2b93a0833320700beb4c4c3a4dc9d8b7e1ce1c6df8c0aec3f646f2e2e79b0e",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f5dd853e8bed8735ceeb04875e00ccd02c97dc73/instrumentation/reactor/reactor-kafka-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/reactor/kafka/v1_0/ReactorKafkaInstrumentationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a6150516b5a7a8fa2797f2d0458e8ab5d248fb39/instrumentation/reactor/reactor-kafka-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/reactor/kafka/v1_0/ReactorKafkaInstrumentationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/b712f4f324f2fb46cfd4e7dbcd567e5d34a8fb13"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "import org.junit.jupiter.api.Test;\n\nclass ReactorKafkaInstrumentationTest extends AbstractReactorKafkaTest {",
+          "path": "instrumentation/reactor/reactor-kafka-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/reactor/kafka/v1_0/ReactorKafkaInstrumentationTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a6150516b5a7a8fa2797f2d0458e8ab5d248fb39/instrumentation/reactor/reactor-kafka-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/reactor/kafka/v1_0/ReactorKafkaInstrumentationTest.java"
+        },
+        "reviewed": {
+          "excerpt": "import org.junit.jupiter.api.Test;\n\n// XXX ilma receive telemetryta\nclass ReactorKafkaInstrumentationTest extends AbstractReactorKafkaTest {",
+          "path": "instrumentation/reactor/reactor-kafka-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/reactor/kafka/v1_0/ReactorKafkaInstrumentationTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f5dd853e8bed8735ceeb04875e00ccd02c97dc73/instrumentation/reactor/reactor-kafka-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/reactor/kafka/v1_0/ReactorKafkaInstrumentationTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX853rDNz",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

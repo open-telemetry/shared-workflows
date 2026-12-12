@@ -1,0 +1,224 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "7bf9706ca721c9e6b46c75ea75130d23e6aff7e19d273bbaafdf1433ff7aa954",
+  "input_digest": "108fc135f3572a32b4ced5db444b3597640b30197c4923aae7630c76fa89ac6b",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/26d0894056fd5cd280fda950f75417bead09b5ff/.github/skills/review-migration/SKILL.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/27d84260b43c972bad41f615ca43cdd3f44a6f8e/.github/skills/review-migration/SKILL.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/c92aad97a174902b59235b15cd2f4d7cf814aa88"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Mention if conformance scenario is skipped, there are expected_violations,\nor `uv run tox -e py312-test-instrumentation-genai-<lib>` fails.",
+          "path": ".github/skills/review-migration/SKILL.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/27d84260b43c972bad41f615ca43cdd3f44a6f8e/.github/skills/review-migration/SKILL.md"
+        },
+        "reviewed": {
+          "excerpt": "Mention if conformance scenatio is skipped, there are expected_violations, \nor `uv run tox -e py312-test-instrumentation-genai-<lib>` fails.",
+          "path": ".github/skills/review-migration/SKILL.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/26d0894056fd5cd280fda950f75417bead09b5ff/.github/skills/review-migration/SKILL.md"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86J9jV_",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/26d0894056fd5cd280fda950f75417bead09b5ff/.github/skills/migrate-from-openinference/SKILL.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/27d84260b43c972bad41f615ca43cdd3f44a6f8e/.github/skills/migrate-from-openinference/SKILL.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/c92aad97a174902b59235b15cd2f4d7cf814aa88"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "User may also provide the **target package name**. If not provided: derive it from the source name:",
+          "path": ".github/skills/migrate-from-openinference/SKILL.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/27d84260b43c972bad41f615ca43cdd3f44a6f8e/.github/skills/migrate-from-openinference/SKILL.md"
+        },
+        "reviewed": {
+          "excerpt": "User may also provide ***target package name**. If not provided: derive it from the source name:  ",
+          "path": ".github/skills/migrate-from-openinference/SKILL.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/26d0894056fd5cd280fda950f75417bead09b5ff/.github/skills/migrate-from-openinference/SKILL.md"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86J9jVf",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/26d0894056fd5cd280fda950f75417bead09b5ff/.github/skills/migrate-from-openinference/SKILL.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/27d84260b43c972bad41f615ca43cdd3f44a6f8e/.github/skills/migrate-from-openinference/SKILL.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/c92aad97a174902b59235b15cd2f4d7cf814aa88"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  diff <(grep ^__version__ instrumentation/<target>/src/opentelemetry/instrumentation/genai/<lib>/version.py) \\\n       <(grep ^__version__ util/opentelemetry-util-genai/src/opentelemetry/util/genai/version.py)",
+          "path": ".github/skills/migrate-from-openinference/SKILL.md",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/27d84260b43c972bad41f615ca43cdd3f44a6f8e/.github/skills/migrate-from-openinference/SKILL.md"
+        },
+        "reviewed": {
+          "excerpt": "  diff <(grep ^__version__ instrumentation/<target>/src/opentelemetry/instrumentation/genai/<lib>/version.py) \\\n       <(grep ^__version__ opentelemetry-util-genai/src/opentelemetry/util/genai/version.py)",
+          "path": ".github/skills/migrate-from-openinference/SKILL.md",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/26d0894056fd5cd280fda950f75417bead09b5ff/.github/skills/migrate-from-openinference/SKILL.md"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86J9jWR",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/26d0894056fd5cd280fda950f75417bead09b5ff/.github/skills/migrate-from-openinference/SKILL.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/27d84260b43c972bad41f615ca43cdd3f44a6f8e/.github/skills/migrate-from-openinference/SKILL.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/c92aad97a174902b59235b15cd2f4d7cf814aa88"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  diff <(grep ^__version__ instrumentation/<target>/src/opentelemetry/instrumentation/genai/<lib>/version.py) \\\n       <(grep ^__version__ util/opentelemetry-util-genai/src/opentelemetry/util/genai/version.py)",
+          "path": ".github/skills/migrate-from-openinference/SKILL.md",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/27d84260b43c972bad41f615ca43cdd3f44a6f8e/.github/skills/migrate-from-openinference/SKILL.md"
+        },
+        "reviewed": {
+          "excerpt": "  diff <(grep ^__version__ instrumentation/<target>/src/opentelemetry/instrumentation/genai/<lib>/version.py) \\\n       <(grep ^__version__ opentelemetry-util-genai/src/opentelemetry/util/genai/version.py)",
+          "path": ".github/skills/migrate-from-openinference/SKILL.md",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/26d0894056fd5cd280fda950f75417bead09b5ff/.github/skills/migrate-from-openinference/SKILL.md"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86J9jWk",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/26d0894056fd5cd280fda950f75417bead09b5ff/.github/skills/migrate-from-openinference/SKILL.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/27d84260b43c972bad41f615ca43cdd3f44a6f8e/.github/skills/migrate-from-openinference/SKILL.md"
+      ],
+      "id": "PRRT_kwDOSbspP86J-P1N",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/26d0894056fd5cd280fda950f75417bead09b5ff/CONTRIBUTING.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/27d84260b43c972bad41f615ca43cdd3f44a6f8e/CONTRIBUTING.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/c92aad97a174902b59235b15cd2f4d7cf814aa88"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- **`write-conformance-tests`** — author conformance scenarios and the\n  `test_conformance.py` runner for an instrumentation package.\n\nPlease contribute back anything you learn while using the skills that could help improve them!\n\n## Keep PRs small",
+          "path": "CONTRIBUTING.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/27d84260b43c972bad41f615ca43cdd3f44a6f8e/CONTRIBUTING.md"
+        },
+        "reviewed": {
+          "excerpt": "- **`write-conformance-tests`** — author conformance scenarios and the\n  `test_conformance.py` runner for an instrumentation package.\n\n## Keep PRs small",
+          "path": "CONTRIBUTING.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/26d0894056fd5cd280fda950f75417bead09b5ff/CONTRIBUTING.md"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86KAipR",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8a51b477a6247efd7ef6f57e59079983505571cd/.github/skills/write-conformance-tests/SKILL.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/27d84260b43c972bad41f615ca43cdd3f44a6f8e/.github/skills/write-conformance-tests/SKILL.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/e02ad2f79638868b72e21fbe4acf70e2e07e69e0"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "When the gap is too big to capture as individual `expected_violations` — the\nwhole operation can't run yet — skip the entire scenario instead, via\n`pytest.mark.xfail` / `skip` on the parametrize entry in\n`test_conformance.py`. Don't invent a one-off `reason=` string: **ask the\nuser to file a tracking bug** and update the skip `reason=` with that issue\n(e.g. `reason=\"blocked by open-telemetry/...#1234\"`) so the skip is traceable\nand gets revisited when the bug is fixed. **Never** drop the scenario file\nitself — a skipped scenario still records that the operation exists; a\ndeleted one hides it.",
+          "path": ".github/skills/write-conformance-tests/SKILL.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/27d84260b43c972bad41f615ca43cdd3f44a6f8e/.github/skills/write-conformance-tests/SKILL.md"
+        },
+        "reviewed": {
+          "excerpt": "When the gap is too big to capture as individual `expected_violations` — the\nwhole operation can't run yet — skip the entire scenario instead, via\n`pytest.mark.xfail` / `skip` on the parametrize entry in\n`test_conformance.py`. Don't invent a one-off `reason=` string: **ask the\nuser to file a tracking bug first**, then use that issue as the skip\n`reason=` (e.g. `reason=\"blocked by open-telemetry/...#1234\"`) so the skip\nis traceable and gets revisited when the bug is fixed. **Never** drop the\nscenario file itself — a skipped scenario still records that the operation\nexists; a deleted one hides it.",
+          "path": ".github/skills/write-conformance-tests/SKILL.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8a51b477a6247efd7ef6f57e59079983505571cd/.github/skills/write-conformance-tests/SKILL.md"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86LrvSV",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSbspP86LqWgJ",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDOSbspP86LsK5H",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8a51b477a6247efd7ef6f57e59079983505571cd/.github/skills/migrate-from-openinference/SKILL.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/27d84260b43c972bad41f615ca43cdd3f44a6f8e/.github/skills/migrate-from-openinference/SKILL.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/30ec83257a25c3b08993ec8c269bfd66999022ed"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Replace every transport-level wrapper with method-level\n`wrap_function_wrapper` calls — one per public API endpoint. Pass\n**positional args only** to `wrap_function_wrapper` (newer wrapt versions reject keyword args):",
+          "path": ".github/skills/migrate-from-openinference/SKILL.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/27d84260b43c972bad41f615ca43cdd3f44a6f8e/.github/skills/migrate-from-openinference/SKILL.md"
+        },
+        "reviewed": {
+          "excerpt": "Replace every transport-level wrapper with method-level\n`wrap_function_wrapper` calls — one per public API endpoint — using\n**positional args only** (newer wrapt versions reject keyword args):",
+          "path": ".github/skills/migrate-from-openinference/SKILL.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8a51b477a6247efd7ef6f57e59079983505571cd/.github/skills/migrate-from-openinference/SKILL.md"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86LsNvv",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8a51b477a6247efd7ef6f57e59079983505571cd/.github/skills/migrate-from-openinference/SKILL.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/27d84260b43c972bad41f615ca43cdd3f44a6f8e/.github/skills/migrate-from-openinference/SKILL.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/compare/8a51b477a6247efd7ef6f57e59079983505571cd...cabf7929c5f48cefe2d258c030d0f3ceb0289efb"
+      ],
+      "id": "PRRT_kwDOSbspP86LsP6i",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

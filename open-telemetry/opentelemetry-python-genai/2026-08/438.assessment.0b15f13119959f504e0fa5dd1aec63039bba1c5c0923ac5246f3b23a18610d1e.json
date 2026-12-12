@@ -1,0 +1,145 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "4f960ef0779f967a2c9676e38c2e690169297e58d2b8db98e48fbbd1291ac193",
+  "input_digest": "0b15f13119959f504e0fa5dd1aec63039bba1c5c0923ac5246f3b23a18610d1e",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f5b73b3a3edd6745005d4ce960100849bfb8a0d8/scripts/check_deps.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/fa8d8de6f80b3432a4b60abce6a56805504f1033/scripts/check_deps.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/56b80a226fbfaf2fd3e2126325be92ecba8c8ae9"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    for req in sorted(pyproject_reqs, key=lambda r: str(r)):\n        if not has_lower_bound(req):\n            errors.append(\n                f\"{pkg_dir.name}: requirement '{req}' in pyproject.toml instruments extra is missing a lower bound (e.g. '>= x.y.z').\"\n            )\n        if not has_upper_bound(req):\n            errors.append(\n                f\"{pkg_dir.name}: requirement '{req}' in pyproject.toml instruments extra is missing an upper bound (e.g. '< 2').\"\n            )",
+          "path": "scripts/check_deps.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/fa8d8de6f80b3432a4b60abce6a56805504f1033/scripts/check_deps.py"
+        },
+        "reviewed": {
+          "excerpt": "    for req in pyproject_reqs:\n        has_lower = any(\n            s.operator in (\">=\", \">\", \"~=\", \"==\") for s in req.specifier\n        )\n        has_upper = any(\n            s.operator in (\"<\", \"<=\", \"~=\", \"==\") for s in req.specifier\n        )\n        if not has_lower:\n            errors.append(\n                f\"{pkg_dir.name}: requirement '{req}' in pyproject.toml instruments extra is missing a lower bound (e.g. '>= x.y.z').\"\n            )\n        if not has_upper:\n            errors.append(\n                f\"{pkg_dir.name}: requirement '{req}' in pyproject.toml instruments extra is missing an upper bound (e.g. '< (x+1)').\"\n            )",
+          "path": "scripts/check_deps.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f5b73b3a3edd6745005d4ce960100849bfb8a0d8/scripts/check_deps.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86bAMFg",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f5b73b3a3edd6745005d4ce960100849bfb8a0d8/instrumentation/opentelemetry-instrumentation-genai-langchain/pyproject.toml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f5b73b3a3edd6745005d4ce960100849bfb8a0d8/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/requirements.latest.txt",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/fa8d8de6f80b3432a4b60abce6a56805504f1033/instrumentation/opentelemetry-instrumentation-genai-langchain/pyproject.toml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/fa8d8de6f80b3432a4b60abce6a56805504f1033/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/requirements.latest.txt",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/15b06cda3b21d256240bcc7fa34eda2f1a0d1ac9"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "[project.optional-dependencies]\ninstruments = [\n  \"langchain >= 0.3.21, < 2\",\n]",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/pyproject.toml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/fa8d8de6f80b3432a4b60abce6a56805504f1033/instrumentation/opentelemetry-instrumentation-genai-langchain/pyproject.toml"
+        },
+        "reviewed": {
+          "excerpt": "[project.optional-dependencies]\ninstruments = [\n  \"langchain >= 0.3.21, < 1\",\n]",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/pyproject.toml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f5b73b3a3edd6745005d4ce960100849bfb8a0d8/instrumentation/opentelemetry-instrumentation-genai-langchain/pyproject.toml"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86bAMFy",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f5b73b3a3edd6745005d4ce960100849bfb8a0d8/scripts/check_deps.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/fa8d8de6f80b3432a4b60abce6a56805504f1033/scripts/check_deps.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/56b80a226fbfaf2fd3e2126325be92ecba8c8ae9"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        if not has_upper_bound(req):\n            errors.append(\n                f\"{pkg_dir.name}: requirement '{req}' in pyproject.toml instruments extra is missing an upper bound (e.g. '< 2').\"\n            )",
+          "path": "scripts/check_deps.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/fa8d8de6f80b3432a4b60abce6a56805504f1033/scripts/check_deps.py"
+        },
+        "reviewed": {
+          "excerpt": "        if not has_upper:\n            errors.append(\n                f\"{pkg_dir.name}: requirement '{req}' in pyproject.toml instruments extra is missing an upper bound (e.g. '< (x+1)').\"\n            )",
+          "path": "scripts/check_deps.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f5b73b3a3edd6745005d4ce960100849bfb8a0d8/scripts/check_deps.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86bAMGE",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f5b73b3a3edd6745005d4ce960100849bfb8a0d8/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/package.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f5b73b3a3edd6745005d4ce960100849bfb8a0d8/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/requirements.latest.txt",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f5b73b3a3edd6745005d4ce960100849bfb8a0d8/instrumentation/opentelemetry-instrumentation-genai-langchain/pyproject.toml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/fa8d8de6f80b3432a4b60abce6a56805504f1033/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/package.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/fa8d8de6f80b3432a4b60abce6a56805504f1033/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/requirements.latest.txt",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/fa8d8de6f80b3432a4b60abce6a56805504f1033/instrumentation/opentelemetry-instrumentation-genai-langchain/pyproject.toml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/15b06cda3b21d256240bcc7fa34eda2f1a0d1ac9"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "_instruments = (\"langchain >= 0.3.21, < 2\",)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/package.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/fa8d8de6f80b3432a4b60abce6a56805504f1033/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/package.py"
+        },
+        "reviewed": {
+          "excerpt": "_instruments = (\"langchain >= 0.3.21, < 1\",)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/package.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f5b73b3a3edd6745005d4ce960100849bfb8a0d8/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/package.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86bAMGT",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f5b73b3a3edd6745005d4ce960100849bfb8a0d8/README.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/fa8d8de6f80b3432a4b60abce6a56805504f1033/README.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/15b06cda3b21d256240bcc7fa34eda2f1a0d1ac9"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "| [opentelemetry-instrumentation-genai-langchain](./instrumentation/opentelemetry-instrumentation-genai-langchain) | langchain >= 0.3.21, < 2 | [1.1b0](https://pypi.org/project/opentelemetry-instrumentation-genai-langchain/) |",
+          "path": "README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/fa8d8de6f80b3432a4b60abce6a56805504f1033/README.md"
+        },
+        "reviewed": {
+          "excerpt": "| [opentelemetry-instrumentation-genai-langchain](./instrumentation/opentelemetry-instrumentation-genai-langchain) | langchain >= 0.3.21, < 1 | [1.1b0](https://pypi.org/project/opentelemetry-instrumentation-genai-langchain/) |",
+          "path": "README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f5b73b3a3edd6745005d4ce960100849bfb8a0d8/README.md"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86bAMGh",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

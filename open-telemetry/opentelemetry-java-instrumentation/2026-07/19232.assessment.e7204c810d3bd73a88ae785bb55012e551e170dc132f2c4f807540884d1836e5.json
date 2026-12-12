@@ -1,0 +1,118 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "72a34d3400d2392e37b05e2a376d9d81b86cddfd1e6c6c6ba01bcefe19ad9a68",
+  "input_digest": "e7204c810d3bd73a88ae785bb55012e551e170dc132f2c4f807540884d1836e5",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2083f40e3a5dc7593eb385785345e398d5d5d6d2/.github/workflows/auto-update-gh-aw-lockfiles.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a105817082ae22488ebdac7a5e57054ae7392859/.github/workflows/auto-update-gh-aw-lockfiles.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/3c795c05024257fed35ddd39bd8a4d1e56bd2b96"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "          gh extension install github/gh-aw --pin \"$version\"\n          gh aw compile --action-tag \"$version\" --approve --no-check-update",
+          "path": ".github/workflows/auto-update-gh-aw-lockfiles.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a105817082ae22488ebdac7a5e57054ae7392859/.github/workflows/auto-update-gh-aw-lockfiles.yml"
+        },
+        "reviewed": {
+          "excerpt": "      - name: Install pinned gh-aw compiler\n        env:\n          GH_TOKEN: ${{ github.token }}\n        run: gh extension install github/gh-aw --pin \"${{ steps.version.outputs.version }}\"\n\n      - name: Regenerate agentic workflow lockfiles\n        env:\n          GH_TOKEN: ${{ github.token }}\n        run: >-\n          gh aw compile\n          --action-tag \"${{ steps.version.outputs.version }}\"\n          --approve\n          --no-check-update",
+          "path": ".github/workflows/auto-update-gh-aw-lockfiles.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2083f40e3a5dc7593eb385785345e398d5d5d6d2/.github/workflows/auto-update-gh-aw-lockfiles.yml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86RLrFL",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2083f40e3a5dc7593eb385785345e398d5d5d6d2/.github/workflows/auto-update-gh-aw-lockfiles.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a105817082ae22488ebdac7a5e57054ae7392859/.github/workflows/auto-update-gh-aw-lockfiles.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/3c795c05024257fed35ddd39bd8a4d1e56bd2b96"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - name: Regenerate agentic workflow lockfiles\n        env:\n          GH_TOKEN: ${{ github.token }}\n        run: |\n          version=$(sed -nE 's/.*gh extension install github\\/gh-aw --pin (v[0-9]+\\.[0-9]+\\.[0-9]+).*/\\1/p' \\\n            .github/workflows/build-common.yml)\n          if [[ ! $version =~ ^v[0-9]+\\.[0-9]+\\.[0-9]+$ ]]; then\n            echo \"Unable to read a single pinned gh-aw version: $version\" >&2\n            exit 1\n          fi\n          gh extension install github/gh-aw --pin \"$version\"\n          gh aw compile --action-tag \"$version\" --approve --no-check-update",
+          "path": ".github/workflows/auto-update-gh-aw-lockfiles.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a105817082ae22488ebdac7a5e57054ae7392859/.github/workflows/auto-update-gh-aw-lockfiles.yml"
+        },
+        "reviewed": {
+          "excerpt": "      - name: Install pinned gh-aw compiler\n        env:\n          GH_TOKEN: ${{ github.token }}\n        run: gh extension install github/gh-aw --pin \"${{ steps.version.outputs.version }}\"\n\n      - name: Regenerate agentic workflow lockfiles\n        env:\n          GH_TOKEN: ${{ github.token }}\n        run: >-\n          gh aw compile\n          --action-tag \"${{ steps.version.outputs.version }}\"\n          --approve\n          --no-check-update",
+          "path": ".github/workflows/auto-update-gh-aw-lockfiles.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2083f40e3a5dc7593eb385785345e398d5d5d6d2/.github/workflows/auto-update-gh-aw-lockfiles.yml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86RLrFk",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2083f40e3a5dc7593eb385785345e398d5d5d6d2/.github/workflows/auto-update-gh-aw-lockfiles.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a105817082ae22488ebdac7a5e57054ae7392859/.github/workflows/auto-update-gh-aw-lockfiles.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/3c795c05024257fed35ddd39bd8a4d1e56bd2b96"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0\n        if: steps.patch.outputs.exists == 'true'\n        with:\n          persist-credentials: false\n\n      - name: Apply patch and push\n        if: steps.patch.outputs.exists == 'true'\n        env:\n          GH_TOKEN: ${{ steps.otelbot-token.outputs.token }}\n        run: |\n          gh auth setup-git\n          git apply --index \"${{ runner.temp }}/gh-aw-lockfiles.patch\"\n          .github/scripts/use-cla-approved-bot.sh\n          git commit -m \"Update gh-aw lockfiles\"\n          git push",
+          "path": ".github/workflows/auto-update-gh-aw-lockfiles.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a105817082ae22488ebdac7a5e57054ae7392859/.github/workflows/auto-update-gh-aw-lockfiles.yml"
+        },
+        "reviewed": {
+          "excerpt": "      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0\n        if: steps.patch.outputs.exists == 'true'\n        with:\n          token: ${{ steps.otelbot-token.outputs.token }}\n\n      - name: Apply patch and push\n        if: steps.patch.outputs.exists == 'true'\n        run: |\n          git apply --index \"${{ runner.temp }}/gh-aw-lockfiles.patch\"\n          .github/scripts/use-cla-approved-bot.sh\n          git commit -m \"Update gh-aw lockfiles\"\n          git push",
+          "path": ".github/workflows/auto-update-gh-aw-lockfiles.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2083f40e3a5dc7593eb385785345e398d5d5d6d2/.github/workflows/auto-update-gh-aw-lockfiles.yml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86RLrFz",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f966c8da696e910eee94dfc36f363b870f49c427/.github/workflows/auto-update-gh-aw-lockfiles.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a105817082ae22488ebdac7a5e57054ae7392859/.github/workflows/auto-update-gh-aw-lockfiles.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/7f33d818e9779620c0687ac8af400d67f3a8f506"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        with:\n          client-id: ${{ vars.OTELBOT_JAVA_INSTRUMENTATION_CLIENT_ID }}\n          private-key: ${{ secrets.OTELBOT_JAVA_INSTRUMENTATION_PRIVATE_KEY }}\n          permission-contents: write\n          permission-workflows: write",
+          "path": ".github/workflows/auto-update-gh-aw-lockfiles.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a105817082ae22488ebdac7a5e57054ae7392859/.github/workflows/auto-update-gh-aw-lockfiles.yml"
+        },
+        "reviewed": {
+          "excerpt": "        with:\n          client-id: ${{ vars.OTELBOT_JAVA_INSTRUMENTATION_CLIENT_ID }}\n          private-key: ${{ secrets.OTELBOT_JAVA_INSTRUMENTATION_PRIVATE_KEY }}\n          permission-contents: write",
+          "path": ".github/workflows/auto-update-gh-aw-lockfiles.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f966c8da696e910eee94dfc36f363b870f49c427/.github/workflows/auto-update-gh-aw-lockfiles.yml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86ROH4Z",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86ROyW8",
+      "kind": null,
+      "status": "other"
+    }
+  ]
+}

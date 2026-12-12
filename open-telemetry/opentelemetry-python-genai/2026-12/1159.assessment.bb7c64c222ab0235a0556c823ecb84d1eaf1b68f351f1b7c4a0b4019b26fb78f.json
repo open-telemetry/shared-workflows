@@ -1,0 +1,290 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "a80e665ab3bfb55e72b6e00dc870d10e9ae2285dfe8778e13f63246da3eb86de",
+  "input_digest": "bb7c64c222ab0235a0556c823ecb84d1eaf1b68f351f1b7c4a0b4019b26fb78f",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/685d55cda9e59138d3c7ba4f9dc527d9cf0ac27a/util/opentelemetry-test-util-genai/pyproject.toml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/299e1575453a6c55144d1685e3a99d6539458cad/util/opentelemetry-test-util-genai/pyproject.toml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/1c52fdf211e502e9560c2ea4d77af740bc76b6f8"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  \"opentelemetry-util-genai >= 1.0b0\",",
+          "path": "util/opentelemetry-test-util-genai/pyproject.toml",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/299e1575453a6c55144d1685e3a99d6539458cad/util/opentelemetry-test-util-genai/pyproject.toml"
+        },
+        "reviewed": {
+          "excerpt": "  \"opentelemetry-util-genai >= 1.0b0, <2\",",
+          "path": "util/opentelemetry-test-util-genai/pyproject.toml",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/685d55cda9e59138d3c7ba4f9dc527d9cf0ac27a/util/opentelemetry-test-util-genai/pyproject.toml"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86-XQs2",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/685d55cda9e59138d3c7ba4f9dc527d9cf0ac27a/scripts/version_utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/685d55cda9e59138d3c7ba4f9dc527d9cf0ac27a/scripts/check_deps.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/299e1575453a6c55144d1685e3a99d6539458cad/scripts/version_utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/299e1575453a6c55144d1685e3a99d6539458cad/scripts/check_deps.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/f00bf440374344be1bc22227a1b268c538e9d788"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "   - Local installs: `opentelemetry-util-genai` is pinned to the current minor (see 4), so\n     tests/requirements.oldest.txt must install it from the workspace. Local installs are only\n     allowed for workspace packages; released versions of those pin an older util-genai minor.",
+          "path": "scripts/check_deps.py",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/299e1575453a6c55144d1685e3a99d6539458cad/scripts/check_deps.py"
+        },
+        "reviewed": {
+          "excerpt": "   - Workspace dependency floors and local installs:\n     - If a workspace dependency floor in pyproject.toml is from a previous release cycle,\n       it resolves and tests from PyPI; it must NOT be installed from local paths in\n       oldest requirements.\n     - If a workspace dependency floor matches the current workspace cycle (either .dev or finalized),\n       tests/requirements.oldest.txt must install it locally so tests can run against\n       the local development version.",
+          "path": "scripts/check_deps.py",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/685d55cda9e59138d3c7ba4f9dc527d9cf0ac27a/scripts/check_deps.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86-XQtn",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1c52fdf211e502e9560c2ea4d77af740bc76b6f8/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/requirements.oldest.txt",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/299e1575453a6c55144d1685e3a99d6539458cad/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/requirements.oldest.txt",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1c52fdf211e502e9560c2ea4d77af740bc76b6f8/scripts/version_utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/299e1575453a6c55144d1685e3a99d6539458cad/scripts/version_utils.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "opentelemetry-instrumentation-httpx >= 0.64b0, <1\n-e instrumentation/opentelemetry-instrumentation-genai-openai[instruments]\n# The oldest OpenAI client still passes the removed httpx proxies argument.\nhttpx==0.27.2",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/requirements.oldest.txt",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/299e1575453a6c55144d1685e3a99d6539458cad/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/requirements.oldest.txt"
+        },
+        "reviewed": {
+          "excerpt": "opentelemetry-instrumentation-httpx >= 0.64b0, <1\nopentelemetry-instrumentation-genai-openai[instruments]==1.2b0\n# The oldest OpenAI client still passes the removed httpx proxies argument.\nhttpx==0.27.2",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/requirements.oldest.txt",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1c52fdf211e502e9560c2ea4d77af740bc76b6f8/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/requirements.oldest.txt"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86-sNV5",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1c52fdf211e502e9560c2ea4d77af740bc76b6f8/scripts/version_utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1c52fdf211e502e9560c2ea4d77af740bc76b6f8/scripts/prepare_package_for_release.sh",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/299e1575453a6c55144d1685e3a99d6539458cad/scripts/version_utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/299e1575453a6c55144d1685e3a99d6539458cad/scripts/prepare_package_for_release.sh",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/f00bf440374344be1bc22227a1b268c538e9d788"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if not args.patch and args.package in (None, UTIL_GENAI):\n        for path in pin_util_genai(repo_root, next_version):\n            print(\n                f\"Pinned {UTIL_GENAI} to {util_genai_specifier(next_version)} in {path.relative_to(repo_root)}\"\n            )",
+          "path": "scripts/version_utils.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/299e1575453a6c55144d1685e3a99d6539458cad/scripts/version_utils.py"
+        },
+        "reviewed": {
+          "excerpt": "        if args.dev or args.major:\n            for path in pin_util_genai(repo_root, next_version):\n                print(\n                    f\"Pinned {UTIL_GENAI} to {util_genai_specifier(next_version)} in {path.relative_to(repo_root)}\"\n                )",
+          "path": "scripts/version_utils.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1c52fdf211e502e9560c2ea4d77af740bc76b6f8/scripts/version_utils.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86-sNVQ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1c52fdf211e502e9560c2ea4d77af740bc76b6f8/scripts/version_utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/299e1575453a6c55144d1685e3a99d6539458cad/scripts/version_utils.py"
+      ],
+      "id": "PRRT_kwDOSbspP86-sNVh",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1c52fdf211e502e9560c2ea4d77af740bc76b6f8/scripts/check_deps.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/299e1575453a6c55144d1685e3a99d6539458cad/scripts/check_deps.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/299e1575453a6c55144d1685e3a99d6539458cad/util/opentelemetry-util-genai/tests/test_check_deps.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        if (\n            len(req.specifier) != 2\n            or floor is None\n            or upper is None\n            or Version(floor).release[:2] != (major, minor)\n            or Version(floor) > Version(util_version)\n            or Version(upper) != Version(f\"{major}.{minor + 1}\")\n        ):",
+          "path": "scripts/check_deps.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/299e1575453a6c55144d1685e3a99d6539458cad/scripts/check_deps.py"
+        },
+        "reviewed": {
+          "excerpt": "        if (\n            len(req.specifier) != 2\n            or floor is None\n            or upper is None\n            or parse_major_minor(floor) != (major, minor)\n            or Version(upper) != Version(f\"{major}.{minor + 1}\")\n        ):",
+          "path": "scripts/check_deps.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1c52fdf211e502e9560c2ea4d77af740bc76b6f8/scripts/check_deps.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86-sNVu",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1c52fdf211e502e9560c2ea4d77af740bc76b6f8/.github/workflows/_release-finalize.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/299e1575453a6c55144d1685e3a99d6539458cad/.github/workflows/_release-finalize.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/f00bf440374344be1bc22227a1b268c538e9d788"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "          ref: main\n          persist-credentials: false\n\n      - name: Copy changelog updates to main\n        if: inputs.sync_main\n        env:\n          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}\n        run: ./scripts/merge_changelog_to_main.sh",
+          "path": ".github/workflows/_release-finalize.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/299e1575453a6c55144d1685e3a99d6539458cad/.github/workflows/_release-finalize.yml"
+        },
+        "reviewed": {
+          "excerpt": "          ref: main\n          persist-credentials: false\n\n      - name: Install uv\n        if: inputs.sync_main\n        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0\n\n      - name: Copy changelog updates to main\n        if: inputs.sync_main\n        env:\n          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}\n        run: ./scripts/merge_changelog_to_main.sh",
+          "path": ".github/workflows/_release-finalize.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1c52fdf211e502e9560c2ea4d77af740bc76b6f8/.github/workflows/_release-finalize.yml"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86-sNWD",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1c52fdf211e502e9560c2ea4d77af740bc76b6f8/.github/workflows/prepare-release.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1c52fdf211e502e9560c2ea4d77af740bc76b6f8/scripts/prepare_package_for_release.sh",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/299e1575453a6c55144d1685e3a99d6539458cad/.github/workflows/prepare-release.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/299e1575453a6c55144d1685e3a99d6539458cad/scripts/prepare_package_for_release.sh",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/f00bf440374344be1bc22227a1b268c538e9d788"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "uv run --locked --only-group packaging ./scripts/version_utils.py bump --package \"$package\" --release\n\nuv run --locked --only-group towncrier towncrier build --yes --version \"$version\" --dir \"$(dirname \"$changelog\")\"",
+          "path": "scripts/prepare_package_for_release.sh",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/299e1575453a6c55144d1685e3a99d6539458cad/scripts/prepare_package_for_release.sh"
+        },
+        "reviewed": {
+          "excerpt": "uv run --locked --only-group packaging ./scripts/version_utils.py bump --package \"$package\" --release\n\npython3 ./scripts/generate_instrumentation_readme.py\nuv run --locked --only-group towncrier towncrier build --yes --version \"$version\" --dir \"$(dirname \"$changelog\")\"",
+          "path": "scripts/prepare_package_for_release.sh",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1c52fdf211e502e9560c2ea4d77af740bc76b6f8/scripts/prepare_package_for_release.sh"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86-sNWR",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1c52fdf211e502e9560c2ea4d77af740bc76b6f8/instrumentation/opentelemetry-instrumentation-genai-agno/tests/requirements.oldest.txt",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/299e1575453a6c55144d1685e3a99d6539458cad/instrumentation/opentelemetry-instrumentation-genai-agno/tests/requirements.oldest.txt",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1c52fdf211e502e9560c2ea4d77af740bc76b6f8/instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/requirements.oldest.txt",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/299e1575453a6c55144d1685e3a99d6539458cad/instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/requirements.oldest.txt",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/f00bf440374344be1bc22227a1b268c538e9d788"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "openai >= 1.68.0\n\n-e util/opentelemetry-util-genai[wrapt]",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-agno/tests/requirements.oldest.txt",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/299e1575453a6c55144d1685e3a99d6539458cad/instrumentation/opentelemetry-instrumentation-genai-agno/tests/requirements.oldest.txt"
+        },
+        "reviewed": {
+          "excerpt": "openai >= 1.68.0\n\n# util-genai floor is always the unreleased current minor, so it installs from the workspace.\n-e util/opentelemetry-util-genai[wrapt]",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-agno/tests/requirements.oldest.txt",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1c52fdf211e502e9560c2ea4d77af740bc76b6f8/instrumentation/opentelemetry-instrumentation-genai-agno/tests/requirements.oldest.txt"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86-sNWd",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/26d3dfa0c3abf561743ec9414d60bd4078652f50/scripts/version_utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/299e1575453a6c55144d1685e3a99d6539458cad/scripts/version_utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/299e1575453a6c55144d1685e3a99d6539458cad/util/opentelemetry-util-genai/tests/test_version_utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/edc4b64cd129c519884facf3c65fa4a3c8e2ee22"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        for dep in dict.fromkeys(_util_genai_deps(tomllib.loads(content))):\n            pinned = _pin_requirement(dep, spec)\n            quoted = [\n                (f\"'{dep}'\", f\"'{pinned}'\"),\n                # Basic strings may escape quotes in markers; JSON escaping matches TOML here.\n                (\n                    json.dumps(dep, ensure_ascii=False),\n                    json.dumps(pinned, ensure_ascii=False),\n                ),\n            ]\n            if not any(old in new_content for old, _ in quoted):",
+          "path": "scripts/version_utils.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/299e1575453a6c55144d1685e3a99d6539458cad/scripts/version_utils.py"
+        },
+        "reviewed": {
+          "excerpt": "        for dep in dict.fromkeys(_util_genai_deps(tomllib.loads(content))):\n            pinned = _pin_requirement(dep, spec)\n            quoted = [(f\"{q}{dep}{q}\", f\"{q}{pinned}{q}\") for q in \"\\\"'\"]\n            if not any(old in new_content for old, _ in quoted):",
+          "path": "scripts/version_utils.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/26d3dfa0c3abf561743ec9414d60bd4078652f50/scripts/version_utils.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86_9zzo",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/edc4b64cd129c519884facf3c65fa4a3c8e2ee22/.github/workflows/release-all.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/299e1575453a6c55144d1685e3a99d6539458cad/.github/workflows/release-all.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/2a26b128e2c5c9c17749f39ec6a90ccb24797457"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "          json=$(printf '%s\\n' \"${packages[@]}\" | jq -R . | jq -s -c .)\n          instrumentations=$(jq -c 'map(select(. != \"opentelemetry-util-genai\"))' <<< \"$json\")\n          if [[ \"$util_is_dev\" == \"true\" && \"$instrumentations\" != \"[]\" ]]; then\n            echo \"Cannot release instrumentations while opentelemetry-util-genai is still at a .dev version\"\n            exit 1\n          fi\n\n          echo \"packages=${json}\" >> \"$GITHUB_OUTPUT\"\n          echo \"util=$(jq -r 'index(\"opentelemetry-util-genai\") != null' <<< \"$json\")\" >> \"$GITHUB_OUTPUT\"\n          echo \"instrumentations=${instrumentations}\" >> \"$GITHUB_OUTPUT\"",
+          "path": ".github/workflows/release-all.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/299e1575453a6c55144d1685e3a99d6539458cad/.github/workflows/release-all.yml"
+        },
+        "reviewed": {
+          "excerpt": "          json=$(printf '%s\\n' \"${packages[@]}\" | jq -R . | jq -s -c .)\n          echo \"packages=${json}\" >> \"$GITHUB_OUTPUT\"\n          echo \"util=$(jq -r 'index(\"opentelemetry-util-genai\") != null' <<< \"$json\")\" >> \"$GITHUB_OUTPUT\"\n          echo \"instrumentations=$(jq -c 'map(select(. != \"opentelemetry-util-genai\"))' <<< \"$json\")\" >> \"$GITHUB_OUTPUT\"",
+          "path": ".github/workflows/release-all.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/edc4b64cd129c519884facf3c65fa4a3c8e2ee22/.github/workflows/release-all.yml"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87Ax2ZK",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

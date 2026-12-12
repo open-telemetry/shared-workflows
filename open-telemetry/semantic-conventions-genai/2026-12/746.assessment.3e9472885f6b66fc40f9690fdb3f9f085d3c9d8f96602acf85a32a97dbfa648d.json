@@ -1,0 +1,81 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "792daed29db7c00e5c1840024cd4dc0d5e6c91abeb24de2ce6dbd174cb276fa4",
+  "input_digest": "3e9472885f6b66fc40f9690fdb3f9f085d3c9d8f96602acf85a32a97dbfa648d",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4e9572df9bf10bec8d10e0f6811654d035a6bebd/model/gen-ai/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/7c8ed01183bf646d8c55d3754d23cb6986af7f47/model/gen-ai/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4e9572df9bf10bec8d10e0f6811654d035a6bebd/docs/gen-ai/gen-ai-metrics.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/7c8ed01183bf646d8c55d3754d23cb6986af7f47/docs/gen-ai/gen-ai-metrics.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/fe75d825e88060974d34ad2583388ab03cd1720c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        examples: [\"create_agent\", \"fetch_response\", \"search_memory\"]\n        note: >\n          SHOULD be one of `create_agent`, `fetch_response`, `create_memory_store`,\n          `search_memory`, `create_memory`, `update_memory`, `upsert_memory`,\n          `delete_memory`, or `delete_memory_store`.",
+          "path": "model/gen-ai/metrics.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/7c8ed01183bf646d8c55d3754d23cb6986af7f47/model/gen-ai/metrics.yaml"
+        },
+        "reviewed": {
+          "excerpt": "        examples: [\"create_agent\", \"fetch_response\", \"search_memory\"]\n        note: >\n          SHOULD be one of `create_agent`, `fetch_response`, `create_memory_store`,\n          `search_memory`, `create_memory`, `update_memory`, `upsert_memory`,\n          `delete_memory`, or `delete_memory_store`, or a custom operation name that\n          does not have a dedicated duration metric.",
+          "path": "model/gen-ai/metrics.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/4e9572df9bf10bec8d10e0f6811654d035a6bebd/model/gen-ai/metrics.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM66eGR3",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4e9572df9bf10bec8d10e0f6811654d035a6bebd/reference/reports/gen-ai-client-operation-duration-metric.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/7c8ed01183bf646d8c55d3754d23cb6986af7f47/reference/reports/gen-ai-client-operation-duration-metric.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/7c8ed01183bf646d8c55d3754d23cb6986af7f47/reference/scenarios/openai/scenario.py"
+      ],
+      "id": "PRRT_kwDOSUeMrM66eGRt",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM68Eo-s",
+      "kind": null,
+      "original": "PRRT_kwDOSUeMrM66eGRt",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/c6b52602ce17f2525dde60cdbf13ed5e0648f03a/reference/scenarios/openai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/7c8ed01183bf646d8c55d3754d23cb6986af7f47/reference/scenarios/openai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/a952fcce0cb85a50d9bfaaf605777a6e16e272bd"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        assert span.status.status_code == (StatusCode.ERROR if stream_error else StatusCode.UNSET)\n        assert (\"error.type\" in span.attributes) == stream_error\n        # Usage mirrors the last fetched response received, even if the stream fails afterwards.\n        usage = {key: value for key, value in span.attributes.items() if key.startswith(\"gen_ai.usage.\")}\n        expected_usage = {\"gen_ai.usage.input_tokens\": 1, \"gen_ai.usage.output_tokens\": 0}\n        assert usage == (expected_usage if status is not None else {})\n        # The duration metric keeps the fetched model even when the stream fails afterwards.\n        duration_metric.record.assert_called_once()\n        metric_attributes = duration_metric.record.call_args.args[1]\n        assert (\"error.type\" in metric_attributes) == stream_error\n        assert metric_attributes.get(\"gen_ai.response.model\") == (response[\"model\"] if status else None)\n\n    try:\n        with patch(f\"{__name__}._reference_tracer\", tracer_provider.get_tracer(\"gen_ai.reference\")):\n            for status, finish_reason in (\n                (None, \"error\"),\n                (\"in_progress\", \"error\"),\n                (\"completed\", \"stop\"),\n                (\"incomplete\", \"length\"),\n                (\"failed\", \"error\"),\n            ):\n                check_fetch(status, finish_reason)\n            check_fetch(None, \"error\", stream_error=True)\n            check_fetch(\"completed\", \"stop\", stream_error=True)",
+          "path": "reference/scenarios/openai/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/7c8ed01183bf646d8c55d3754d23cb6986af7f47/reference/scenarios/openai/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "        assert span.status.status_code == (StatusCode.ERROR if stream_error else StatusCode.UNSET)\n        assert (\"error.type\" in span.attributes) == stream_error\n        assert not any(key.startswith(\"gen_ai.usage.\") for key in span.attributes)\n\n    try:\n        with patch(f\"{__name__}._reference_tracer\", tracer_provider.get_tracer(\"gen_ai.reference\")):\n            for status, finish_reason in (\n                (None, \"error\"),\n                (\"in_progress\", \"error\"),\n                (\"completed\", \"stop\"),\n                (\"incomplete\", \"length\"),\n                (\"failed\", \"error\"),\n            ):\n                check_fetch(status, finish_reason)\n            check_fetch(None, \"error\", stream_error=True)\n            check_fetch(\"completed\", \"stop\", stream_error=True)",
+          "path": "reference/scenarios/openai/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/c6b52602ce17f2525dde60cdbf13ed5e0648f03a/reference/scenarios/openai/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6__2D5",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

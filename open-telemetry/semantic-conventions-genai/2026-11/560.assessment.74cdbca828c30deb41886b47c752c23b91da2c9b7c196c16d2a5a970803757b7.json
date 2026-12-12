@@ -1,0 +1,110 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "6bbb46bce28d739a56a1b317425d83dd8f0a59bbdba608bc61ca8aa8a7b93230",
+  "input_digest": "74cdbca828c30deb41886b47c752c23b91da2c9b7c196c16d2a5a970803757b7",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/c026ec4aa277f45e602250a064b64650bc47e3f9/changelog.d/560.clarification.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/dc3571562603552dc555c667dfa327a638d94ab2/changelog.d/560.clarification.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/c026ec4aa277f45e602250a064b64650bc47e3f9/model/gen-ai/events.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/dc3571562603552dc555c667dfa327a638d94ab2/model/gen-ai/events.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/3d4aecded3682f474c59969f057f71ea7d2f24f5"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Clarify that `gen_ai.usage.input_tokens` and `gen_ai.usage.output_tokens` are totals across all modalities. Per-modality attributes on spans and events are recommended only when the provider reports them. On usage metrics, instrumentations SHOULD record tokens with no known modality as `unknown`.",
+          "path": "changelog.d/560.clarification.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/dc3571562603552dc555c667dfa327a638d94ab2/changelog.d/560.clarification.md"
+        },
+        "reviewed": {
+          "excerpt": "Clarify that `gen_ai.usage.input_tokens` and `gen_ai.usage.output_tokens` are totals across all modalities. Per-modality span attributes are recommended only when the provider reports them. Usage metrics record tokens with no known modality as `unknown`.",
+          "path": "changelog.d/560.clarification.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/c026ec4aa277f45e602250a064b64650bc47e3f9/changelog.d/560.clarification.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6obD85",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM6ocDBj",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/3d4aecded3682f474c59969f057f71ea7d2f24f5/docs/registry/attributes/gen-ai.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/dc3571562603552dc555c667dfa327a638d94ab2/docs/registry/attributes/gen-ai.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/dbde132f97c88d0b69b2389b34a98dc08b7b8b08"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "**[52] `gen_ai.usage.input_tokens`:** This value SHOULD include cached tokens and input tokens of all modalities.",
+          "path": "docs/registry/attributes/gen-ai.md",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/dc3571562603552dc555c667dfa327a638d94ab2/docs/registry/attributes/gen-ai.md"
+        },
+        "reviewed": {
+          "excerpt": "**[46] `gen_ai.usage.input_tokens`:** This value SHOULD include cached tokens and tokens of all modalities.",
+          "path": "docs/registry/attributes/gen-ai.md",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/3d4aecded3682f474c59969f057f71ea7d2f24f5/docs/registry/attributes/gen-ai.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6ocF5l",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/3d4aecded3682f474c59969f057f71ea7d2f24f5/docs/gen-ai/gen-ai-token-metrics.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/dc3571562603552dc555c667dfa327a638d94ab2/docs/gen-ai/gen-ai-token-metrics.md"
+      ],
+      "id": "PRRT_kwDOSUeMrM6ocWt8",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/3eef7234e74d10000888e74c8c96c7993a36dd37/model/gen-ai/token-metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/dc3571562603552dc555c667dfa327a638d94ab2/model/gen-ai/token-metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/fb3efb364bf5483b2f6e27ced6e9c1a6423f37b2"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      See `gen_ai.token.modality` attribute for how to split tokens by modality.",
+          "path": "model/gen-ai/token-metrics.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/dc3571562603552dc555c667dfa327a638d94ab2/model/gen-ai/token-metrics.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      See `gen_ai.token.modality` for how to split tokens by modality.",
+          "path": "model/gen-ai/token-metrics.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/3eef7234e74d10000888e74c8c96c7993a36dd37/model/gen-ai/token-metrics.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6yE5L3",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM6yFB-Q",
+      "kind": null,
+      "status": "other"
+    }
+  ]
+}

@@ -1,0 +1,266 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "8848acc6916c3307dadfe3a984d02467575813a07bf7fbfae196ca2f9aa46680",
+  "input_digest": "3a7d7d8319ea90d8d9ae0dbcbf6bb0b9f228a4c942aecf6e54d61ebda24e9447",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/daed0ba94dc0b18196f456e5c3aa75a7585efe8c/instrumentation/r2dbc-1.0/library/src/test/java/io/opentelemetry/instrumentation/r2dbc/v1_0/R2dbcSqlAttributesGetterTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/00b96b59d2728cf7e72d1b69b4b958d054ab3045/instrumentation/r2dbc-1.0/library/src/test/java/io/opentelemetry/instrumentation/r2dbc/v1_0/R2dbcSqlAttributesGetterTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/9638f85dbbeb8f3c1677c574284ca0b0d2d0dcd3"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @ParameterizedTest\n  @MethodSource(\"dialects\")\n  void sqlDialect(String connectionFactoryUrl, String expectedQueryText) {\n    String query = \"SELECT * FROM \\\"customers\\\"\";\n    QueryExecutionInfo queryExecutionInfo =\n        MockQueryExecutionInfo.builder()\n            .queryInfo(new QueryInfo(query))\n            .connectionInfo(MockConnectionInfo.builder().build())\n            .build();\n    DbExecution dbExecution =\n        new DbExecution(queryExecutionInfo, ConnectionFactoryOptions.parse(connectionFactoryUrl));\n\n    assertThat(\n            SqlQueryAnalyzer.create(true)\n                .analyze(query, getter.getSqlDialect(dbExecution))\n                .getQueryText())\n        .isEqualTo(expectedQueryText);\n  }",
+          "path": "instrumentation/r2dbc-1.0/library/src/test/java/io/opentelemetry/instrumentation/r2dbc/v1_0/R2dbcSqlAttributesGetterTest.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/00b96b59d2728cf7e72d1b69b4b958d054ab3045/instrumentation/r2dbc-1.0/library/src/test/java/io/opentelemetry/instrumentation/r2dbc/v1_0/R2dbcSqlAttributesGetterTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @ParameterizedTest\n  @MethodSource(\"dialects\")\n  void sqlDialect(String connectionFactoryUrl, SqlDialect expectedDialect) {\n    QueryExecutionInfo queryExecutionInfo =\n        MockQueryExecutionInfo.builder()\n            .queryInfo(new QueryInfo(\"SELECT * FROM \\\"customers\\\"\"))\n            .connectionInfo(MockConnectionInfo.builder().build())\n            .build();\n    DbExecution dbExecution =\n        new DbExecution(queryExecutionInfo, ConnectionFactoryOptions.parse(connectionFactoryUrl));\n\n    assertThat(getter.getSqlDialect(dbExecution)).isEqualTo(expectedDialect);\n  }",
+          "path": "instrumentation/r2dbc-1.0/library/src/test/java/io/opentelemetry/instrumentation/r2dbc/v1_0/R2dbcSqlAttributesGetterTest.java",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/daed0ba94dc0b18196f456e5c3aa75a7585efe8c/instrumentation/r2dbc-1.0/library/src/test/java/io/opentelemetry/instrumentation/r2dbc/v1_0/R2dbcSqlAttributesGetterTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX865sM3m",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a1890dbb100c09218d85c4797ad98a7d16c62486/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlDialectTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/00b96b59d2728cf7e72d1b69b4b958d054ab3045/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlDialectTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/00b96b59d2728cf7e72d1b69b4b958d054ab3045/instrumentation/jdbc/library/src/test/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcAttributesGetterTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/95be7edabdd561eb87352ff116aa15814a4bef57"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @ParameterizedTest\n  @MethodSource(\"databaseNamesAndExpectedSanitizedQueries\")\n  void selectsQuotingPolicyForDatabase(String dbSystemName, String expectedQueryText) {\n    assertThat(\n            SqlQueryAnalyzer.create(true)\n                .analyze(\"SELECT \\\"name\\\" FROM catalog\", SqlDialect.forDbSystemName(dbSystemName))\n                .getQueryText())\n        .isEqualTo(expectedQueryText);\n  }",
+          "path": "instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlDialectTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/00b96b59d2728cf7e72d1b69b4b958d054ab3045/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlDialectTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @ParameterizedTest\n  @MethodSource(\"doubleQuotedQueries\")\n  void sanitizesDoubleQuotedQueries(String dbSystemName, boolean identifiers) {\n    assertThat(\n            SqlQueryAnalyzer.create(true)\n                .analyze(\n                    \"SELECT \\\"name\\\" FROM catalog WHERE id = 42\",\n                    SqlDialect.forDbSystemName(dbSystemName))\n                .getQueryText())\n        .isEqualTo(\n            identifiers\n                ? \"SELECT \\\"name\\\" FROM catalog WHERE id = ?\"\n                : \"SELECT ? FROM catalog WHERE id = ?\");\n  }",
+          "path": "instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlDialectTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a1890dbb100c09218d85c4797ad98a7d16c62486/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlDialectTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX865tGCH",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/95be7edabdd561eb87352ff116aa15814a4bef57/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/decorators/DbSpanDecorator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/00b96b59d2728cf7e72d1b69b4b958d054ab3045/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/decorators/DbSpanDecorator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/be3e7a20e078a9bc764bb00aa3a7328c0623499f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  void setQueryAttributes(AttributesBuilder attributes, Exchange exchange) {\n    String rawQueryText = getRawQueryText(exchange);\n    if (rawQueryText != null) {\n      SqlQuery sqlQuery = analyzer.analyze(rawQueryText, SqlDialect.forDbSystemName(system));",
+          "path": "instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/decorators/DbSpanDecorator.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/00b96b59d2728cf7e72d1b69b4b958d054ab3045/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/decorators/DbSpanDecorator.java"
+        },
+        "reviewed": {
+          "excerpt": "  void setQueryAttributes(AttributesBuilder attributes, Exchange exchange) {\n    String rawQueryText = getRawQueryText(exchange);\n    if (rawQueryText != null) {\n      // using the conservative default since the underlying database is unknown to camel\n      SqlQuery sqlQuery = analyzer.analyze(rawQueryText, SqlDialect.UNKNOWN);",
+          "path": "instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/decorators/DbSpanDecorator.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/95be7edabdd561eb87352ff116aa15814a4bef57/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/decorators/DbSpanDecorator.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX865tnoa",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/be3e7a20e078a9bc764bb00aa3a7328c0623499f/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlQueryAnalyzerUtilCacheTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/00b96b59d2728cf7e72d1b69b4b958d054ab3045/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlQueryAnalyzerUtilCacheTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/be3e7a20e078a9bc764bb00aa3a7328c0623499f/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/DbClientSpanNameExtractorTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/00b96b59d2728cf7e72d1b69b4b958d054ab3045/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/DbClientSpanNameExtractorTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/be3e7a20e078a9bc764bb00aa3a7328c0623499f/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlQuerySummaryEdgeCasesTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/00b96b59d2728cf7e72d1b69b4b958d054ab3045/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlQuerySummaryEdgeCasesTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/f1c154bb4df7c6185b98d0756e98098765e986da"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "class SqlQueryAnalyzerUtilCacheTest {\n  private static final SqlDialect DIALECT = SqlDialect.builder().build();",
+          "path": "instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlQueryAnalyzerUtilCacheTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/00b96b59d2728cf7e72d1b69b4b958d054ab3045/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlQueryAnalyzerUtilCacheTest.java"
+        },
+        "reviewed": {
+          "excerpt": "class SqlQueryAnalyzerUtilCacheTest {\n  private static final SqlDialect TEST_DIALECT =\n      SqlDialect.builder().setDoubleQuotesAreIdentifiers(false).build();",
+          "path": "instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlQueryAnalyzerUtilCacheTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/be3e7a20e078a9bc764bb00aa3a7328c0623499f/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlQueryAnalyzerUtilCacheTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX865uT3V",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX865vlVI",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ddc212bc74d61eb31ef55f5b68f18eacb449f9a0/instrumentation/geode-1.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/geode/v1_4/GeodeDbAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/00b96b59d2728cf7e72d1b69b4b958d054ab3045/instrumentation/geode-1.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/geode/v1_4/GeodeDbAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ddc212bc74d61eb31ef55f5b68f18eacb449f9a0/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlDialect.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/00b96b59d2728cf7e72d1b69b4b958d054ab3045/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlDialect.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ddc212bc74d61eb31ef55f5b68f18eacb449f9a0/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlDialectTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/00b96b59d2728cf7e72d1b69b4b958d054ab3045/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlDialectTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/2fcec9448877c02d3e671eb6795cac1731f87ae9"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public String getDbQueryText(GeodeRequest request) {\n    // Geode uses OQL, but SQL sanitization is still useful to mask literals.\n    return analyzer.analyze(request.getQueryText(), OQL_DIALECT).getQueryText();\n  }",
+          "path": "instrumentation/geode-1.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/geode/v1_4/GeodeDbAttributesGetter.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/00b96b59d2728cf7e72d1b69b4b958d054ab3045/instrumentation/geode-1.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/geode/v1_4/GeodeDbAttributesGetter.java"
+        },
+        "reviewed": {
+          "excerpt": "  public String getDbQueryText(GeodeRequest request) {\n    // Geode query language (OQL) is very different from SQL\n    // but SQL sanitization is still useful to mask literals\n    return analyzer\n        .analyze(request.getQueryText(), SqlDialect.forDbSystemName(getDbSystemName(request)))\n        .getQueryText();\n  }",
+          "path": "instrumentation/geode-1.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/geode/v1_4/GeodeDbAttributesGetter.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ddc212bc74d61eb31ef55f5b68f18eacb449f9a0/instrumentation/geode-1.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/geode/v1_4/GeodeDbAttributesGetter.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX865vtrn",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2fcec9448877c02d3e671eb6795cac1731f87ae9/instrumentation/geode-1.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/geode/v1_4/GeodeDbAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/00b96b59d2728cf7e72d1b69b4b958d054ab3045/instrumentation/geode-1.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/geode/v1_4/GeodeDbAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/de156747784e33393826b9cd3ec4fda5f60ec711"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  // \"String literals are delimited by single quotation marks.\"\n  // https://geode.apache.org/docs/guide/114/developing/query_additional/literals.html\n  private static final SqlDialect OQL_DIALECT =\n      SqlDialect.builder().setDoubleQuotesAreIdentifiers(true).build();",
+          "path": "instrumentation/geode-1.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/geode/v1_4/GeodeDbAttributesGetter.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/00b96b59d2728cf7e72d1b69b4b958d054ab3045/instrumentation/geode-1.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/geode/v1_4/GeodeDbAttributesGetter.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static final SqlDialect OQL_DIALECT =\n      SqlDialect.builder().setDoubleQuotesAreIdentifiers(true).build();",
+          "path": "instrumentation/geode-1.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/geode/v1_4/GeodeDbAttributesGetter.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2fcec9448877c02d3e671eb6795cac1731f87ae9/instrumentation/geode-1.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/geode/v1_4/GeodeDbAttributesGetter.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX865wGKz",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX865wOKL",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX865wGKz",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/50c109dbac6089b5ba4800101a32896706121f6f/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlDialect.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/00b96b59d2728cf7e72d1b69b4b958d054ab3045/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlDialect.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/00b96b59d2728cf7e72d1b69b4b958d054ab3045/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/2d02384940bdeef3379fed1a3386a99f112a26a8"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      case \"clickhouse\":\n      // \"A string constant is an arbitrary sequence of characters enclosed by single-quote(').\"\n      // https://cassandra.apache.org/doc/stable/cassandra/developing/cql/definitions.html#constants\n      case \"cassandra\":\n      // \"String literals must be surrounded by single quotes.\"\n      // https://docs.influxdata.com/influxdb/v2/reference/syntax/influxql/spec/#strings\n      case \"influxdb\":\n        return IDENTIFIERS;\n      default:\n        return UNKNOWN;",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlDialect.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/00b96b59d2728cf7e72d1b69b4b958d054ab3045/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlDialect.java"
+        },
+        "reviewed": {
+          "excerpt": "      case \"clickhouse\":\n      // PostgreSQL-compatible fork, inherits PG string literal rules\n      // (not a semantic convention value, produced by the JDBC PolarDB connection url parser)\n      case \"polardb\":\n      // \"A string constant is an arbitrary sequence of characters enclosed by single-quote(').\"\n      // https://cassandra.apache.org/doc/stable/cassandra/developing/cql/definitions.html#constants\n      case \"cassandra\":\n      // \"String literals must be surrounded by single quotes.\"\n      // https://docs.influxdata.com/influxdb/v2/reference/syntax/influxql/spec/#strings\n      case \"influxdb\":\n        return IDENTIFIERS;\n      default:\n        return UNKNOWN;",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlDialect.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/50c109dbac6089b5ba4800101a32896706121f6f/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlDialect.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX865xh-F",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2d02384940bdeef3379fed1a3386a99f112a26a8/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/00b96b59d2728cf7e72d1b69b4b958d054ab3045/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/2bce454794586993f7d151331f98e220cbec9a86"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Override\n  public String getDbSystemName(DbRequest request) {\n    return request.getDbInfo().getDbSystemName();\n  }\n\n  @Nullable\n  @Override\n  public String getDbNamespace(DbRequest request) {\n    return request.getDbInfo().getDbNamespace();\n  }\n\n  @Override\n  public SqlDialect getSqlDialect(DbRequest request) {\n    String dbSystemName = getDbSystemName(request);\n    if (POLARDB.equals(dbSystemName)) {\n      // The JDBC driver for PolarDB's Oracle-compatible edition uses PostgreSQL's wire protocol.\n      // https://www.alibabacloud.com/help/en/polardb/polardb-for-oracle/jdbc-o-1-0\n      return SqlDialect.forDbSystemName(\"postgresql\");\n    }\n    return SqlDialect.forDbSystemName(dbSystemName);\n  }",
+          "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcAttributesGetter.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/00b96b59d2728cf7e72d1b69b4b958d054ab3045/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcAttributesGetter.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Override\n  public String getDbSystemName(DbRequest request) {\n    return request.getDbInfo().getDbSystemName();\n  }\n\n  @Override\n  public SqlDialect getSqlDialect(DbRequest request) {\n    String dbSystemName = getDbSystemName(request);\n    if (POLARDB.equals(dbSystemName)) {\n      // The JDBC driver for PolarDB's Oracle-compatible edition uses PostgreSQL's wire protocol.\n      // https://www.alibabacloud.com/help/en/polardb/polardb-for-oracle/jdbc-o-1-0\n      return SqlDialect.forDbSystemName(\"postgresql\");\n    }\n    return SqlDialect.forDbSystemName(dbSystemName);\n  }\n\n  @Nullable\n  @Override\n  public String getDbNamespace(DbRequest request) {\n    return request.getDbInfo().getDbNamespace();\n  }",
+          "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcAttributesGetter.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2d02384940bdeef3379fed1a3386a99f112a26a8/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcAttributesGetter.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX865x-Qn",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2bce454794586993f7d151331f98e220cbec9a86/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlDialectTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/00b96b59d2728cf7e72d1b69b4b958d054ab3045/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlDialectTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2bce454794586993f7d151331f98e220cbec9a86/instrumentation/jdbc/library/src/test/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcAttributesGetterTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/00b96b59d2728cf7e72d1b69b4b958d054ab3045/instrumentation/jdbc/library/src/test/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcAttributesGetterTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/8d6cde0b56b07b29d982c85c91d8ef4f417a256a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        argumentSet(\"ClickHouse\", \"clickhouse\", \"SELECT \\\"name\\\" FROM catalog\"),\n        argumentSet(\"Cassandra\", \"cassandra\", \"SELECT \\\"name\\\" FROM catalog\"),\n        argumentSet(\"Geode\", \"geode\", \"SELECT ? FROM catalog\"),\n        argumentSet(\"InfluxDB\", \"influxdb\", \"SELECT \\\"name\\\" FROM catalog\"),\n        argumentSet(\"MySQL\", \"mysql\", \"SELECT ? FROM catalog\"),\n        argumentSet(\"MariaDB\", \"mariadb\", \"SELECT ? FROM catalog\"),\n        argumentSet(\"SQL Server\", \"microsoft.sql_server\", \"SELECT ? FROM catalog\"),\n        argumentSet(\"Couchbase\", \"couchbase\", \"SELECT ? FROM catalog\"),\n        argumentSet(\"unknown\", \"unknown_database\", \"SELECT ? FROM catalog\"),\n        argumentSet(\"null\", null, \"SELECT ? FROM catalog\"));",
+          "path": "instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlDialectTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/00b96b59d2728cf7e72d1b69b4b958d054ab3045/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlDialectTest.java"
+        },
+        "reviewed": {
+          "excerpt": "        argumentSet(\"ClickHouse\", \"clickhouse\", \"SELECT \\\"name\\\" FROM catalog\"),\n        argumentSet(\"PolarDB\", \"polardb\", \"SELECT ? FROM catalog\"),\n        argumentSet(\"Cassandra\", \"cassandra\", \"SELECT \\\"name\\\" FROM catalog\"),\n        argumentSet(\"Geode\", \"geode\", \"SELECT ? FROM catalog\"),\n        argumentSet(\"InfluxDB\", \"influxdb\", \"SELECT \\\"name\\\" FROM catalog\"),\n        argumentSet(\"MySQL\", \"mysql\", \"SELECT ? FROM catalog\"),\n        argumentSet(\"MariaDB\", \"mariadb\", \"SELECT ? FROM catalog\"),\n        argumentSet(\"SQL Server\", \"microsoft.sql_server\", \"SELECT ? FROM catalog\"),\n        argumentSet(\"Couchbase\", \"couchbase\", \"SELECT ? FROM catalog\"),\n        argumentSet(\"unknown\", \"other_sql\", \"SELECT ? FROM catalog\"),\n        argumentSet(\"null\", null, \"SELECT ? FROM catalog\"));",
+          "path": "instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlDialectTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2bce454794586993f7d151331f98e220cbec9a86/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlDialectTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX865yLoN",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

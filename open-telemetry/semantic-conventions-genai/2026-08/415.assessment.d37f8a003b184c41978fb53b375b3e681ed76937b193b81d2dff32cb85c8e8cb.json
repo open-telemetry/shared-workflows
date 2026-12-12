@@ -1,0 +1,148 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "4db8185f6e7f05632a5682bb71f150179adbfaf06b1f7cf821abccf438d6512e",
+  "input_digest": "d37f8a003b184c41978fb53b375b3e681ed76937b193b81d2dff32cb85c8e8cb",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/22559e26b2f2baa27c98edc5bd47797cb877deda/reference/src/semconv_genai/semconv_model.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/aa85df42d7d1fcc959c39b66da4d0098399f4c8c/reference/src/semconv_genai/semconv_model.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/161f178471b57b5eb0aae1301a46412894246204"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "# records what the reference scenarios emit, not what instrumentations should emit.",
+          "path": "reference/src/semconv_genai/semconv_model.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/aa85df42d7d1fcc959c39b66da4d0098399f4c8c/reference/src/semconv_genai/semconv_model.py"
+        },
+        "reviewed": {
+          "excerpt": "# records what the reference scenarios emit, not what instrumentations should.",
+          "path": "reference/src/semconv_genai/semconv_model.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/22559e26b2f2baa27c98edc5bd47797cb877deda/reference/src/semconv_genai/semconv_model.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6VXU8P",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/161f178471b57b5eb0aae1301a46412894246204/reference/src/semconv_genai/parse_results.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/aa85df42d7d1fcc959c39b66da4d0098399f4c8c/reference/src/semconv_genai/parse_results.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/cd07fc22fc60b474e4e549548a805224c8399ff7"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    raw_points = metric.get(\"data_points\")\n    if raw_points is None:\n        return []\n    if not isinstance(raw_points, list):\n        _LOGGER.warning(\n            \"Skipping metric %r with invalid data_points: expected list, got %s\",\n            metric.get(\"name\", \"\"),\n            type(raw_points).__name__,\n        )\n        return None\n\n    data_points: list[dict[str, object]] = []\n    for data_point in raw_points:\n        if isinstance(data_point, dict):\n            data_points.append(data_point)\n            continue\n        _LOGGER.warning(\n            \"Skipping non-dict data point for metric %r: %r\",\n            metric.get(\"name\", \"\"),\n            data_point,\n        )\n    return data_points",
+          "path": "reference/src/semconv_genai/parse_results.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/aa85df42d7d1fcc959c39b66da4d0098399f4c8c/reference/src/semconv_genai/parse_results.py"
+        },
+        "reviewed": {
+          "excerpt": "    if raw_points is marker:\n        return [metric]\n    if isinstance(raw_points, dict):\n        return [raw_points]\n    if isinstance(raw_points, list):\n        data_points: list[dict[str, object]] = []\n        for data_point in raw_points:\n            if isinstance(data_point, dict):\n                data_points.append(data_point)\n                continue\n            _LOGGER.warning(\n                \"Skipping non-dict data point for metric %r: %r\",\n                metric.get(\"name\", \"\"),\n                data_point,\n            )\n        return data_points\n\n    _LOGGER.warning(\n        \"Skipping metric %r with invalid data_points: expected dict or list, got %s\",\n        metric.get(\"name\", \"\"),\n        type(raw_points).__name__,\n    )\n    return None",
+          "path": "reference/src/semconv_genai/parse_results.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/161f178471b57b5eb0aae1301a46412894246204/reference/src/semconv_genai/parse_results.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6VYVbx",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/cd07fc22fc60b474e4e549548a805224c8399ff7/reference/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/aa85df42d7d1fcc959c39b66da4d0098399f4c8c/reference/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/cd07fc22fc60b474e4e549548a805224c8399ff7/reference/reports/gen-ai-client-operation-duration-metric.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/aa85df42d7d1fcc959c39b66da4d0098399f4c8c/reference/reports/gen-ai-client-operation-duration-metric.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "| [Client Token Usage](reports/gen-ai-client-token-usage-metric.md) | agent-framework, anthropic |\n| [Client Operation Duration](reports/gen-ai-client-operation-duration-metric.md) | agent-framework, anthropic |",
+          "path": "reference/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/aa85df42d7d1fcc959c39b66da4d0098399f4c8c/reference/README.md"
+        },
+        "reviewed": {
+          "excerpt": "| [Client Token Usage](reports/gen-ai-client-token-usage-metric.md) | agent-framework, google-adk |\n| [Client Operation Duration](reports/gen-ai-client-operation-duration-metric.md) | agent-framework, google-adk |",
+          "path": "reference/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/cd07fc22fc60b474e4e549548a805224c8399ff7/reference/README.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6VtTYu",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/cd07fc22fc60b474e4e549548a805224c8399ff7/reference/scenarios/google-adk/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/aa85df42d7d1fcc959c39b66da4d0098399f4c8c/reference/scenarios/google-adk/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/cd07fc22fc60b474e4e549548a805224c8399ff7/reference/scenarios/google-adk/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/aa85df42d7d1fcc959c39b66da4d0098399f4c8c/reference/scenarios/google-adk/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/cd07fc22fc60b474e4e549548a805224c8399ff7/reference/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/aa85df42d7d1fcc959c39b66da4d0098399f4c8c/reference/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/17402e9a4ce31fde3b09d535c364a49a7d462684"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  \"metrics\": {\n    \"gen_ai.invoke_agent.inference_calls\": [\n      \"gen_ai.agent.name\"\n    ],\n    \"gen_ai.invoke_agent.tool_calls\": [\n      \"gen_ai.agent.name\"\n    ]\n  }",
+          "path": "reference/scenarios/google-adk/data.json",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/aa85df42d7d1fcc959c39b66da4d0098399f4c8c/reference/scenarios/google-adk/data.json"
+        },
+        "reviewed": {
+          "excerpt": "  \"metrics\": {\n    \"gen_ai.client.token.usage\": [\n      \"gen_ai.operation.name\",\n      \"gen_ai.provider.name\",\n      \"gen_ai.request.model\",\n      \"gen_ai.response.model\",\n      \"gen_ai.token.type\"\n    ],\n    \"gen_ai.client.operation.duration\": [\n      \"gen_ai.operation.name\",\n      \"gen_ai.provider.name\",\n      \"gen_ai.request.model\",\n      \"gen_ai.response.model\"\n    ],\n    \"gen_ai.invoke_agent.inference_calls\": [\n      \"gen_ai.agent.name\"\n    ],\n    \"gen_ai.invoke_agent.tool_calls\": [\n      \"gen_ai.agent.name\"\n    ]\n  }",
+          "path": "reference/scenarios/google-adk/data.json",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/cd07fc22fc60b474e4e549548a805224c8399ff7/reference/scenarios/google-adk/data.json"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6VtTYw",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/820af161707920621077172304cd09517b4013be/reference/src/semconv_genai/semconv_model.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/820af161707920621077172304cd09517b4013be/reference/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/820af161707920621077172304cd09517b4013be/reference/scenarios/google-adk/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/aa85df42d7d1fcc959c39b66da4d0098399f4c8c/reference/src/semconv_genai/semconv_model.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/aa85df42d7d1fcc959c39b66da4d0098399f4c8c/reference/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/aa85df42d7d1fcc959c39b66da4d0098399f4c8c/reference/scenarios/google-adk/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/c205a6dffadc64c40cffe816646aa756bc1d9d13"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "# `gen_ai.client.operation.duration` and `gen_ai.client.token.usage` are a\n# single-span read, unlike the `invoke_agent` counters below, which need each\n# call attributed to exactly one invocation across the call tree (#336). They\n# are tracked here because agent-framework and anthropic emit them; this list\n# records what the reference scenarios emit, not what instrumentations should emit.",
+          "path": "reference/src/semconv_genai/semconv_model.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/aa85df42d7d1fcc959c39b66da4d0098399f4c8c/reference/src/semconv_genai/semconv_model.py"
+        },
+        "reviewed": {
+          "excerpt": "# `gen_ai.client.operation.duration` and `gen_ai.client.token.usage` are a\n# single-span read, unlike the `invoke_agent` counters below, which need each\n# call attributed to exactly one invocation across the call tree (#336). They\n# are tracked here because google-adk and agent-framework emit them; this list\n# records what the reference scenarios emit, not what instrumentations should emit.",
+          "path": "reference/src/semconv_genai/semconv_model.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/820af161707920621077172304cd09517b4013be/reference/src/semconv_genai/semconv_model.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6WC7cW",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

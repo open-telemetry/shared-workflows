@@ -1,0 +1,40 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "d6fc20afe6cdeeb5100bcf11f812fae76cfe211feebf58e945a7fe66fa909e82",
+  "input_digest": "e8e3b851091db22c6bb3944a7fc2acdbbe3bb5be619cb883dae0c842ec7aa662",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a9947952729c892095ce9de54d17b3bb4c863c78/scenarios/http/php/laravel/opentelemetry-laravel/server/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/0e7a65df25cdf5e6c43c27400e32cb89038d4c22/scenarios/http/php/laravel/opentelemetry-laravel/server/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/735d708a0c140abe33905112f428a6caf94cfdcd"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "{\n  \"spans\": {\n    \"http.server\": [\n      \"client.address\",\n      \"http.request.method\",\n      \"http.response.status_code\",\n      \"http.route\",\n      \"network.peer.address\",\n      \"network.protocol.version\",\n      \"server.address\",\n      \"server.port\",\n      \"url.path\",\n      \"url.query\",\n      \"url.scheme\",\n      \"user_agent.original\"\n    ]\n  },\n  \"events\": {},\n  \"metrics\": {},",
+          "path": "scenarios/http/php/laravel/opentelemetry-laravel/server/data.json",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/0e7a65df25cdf5e6c43c27400e32cb89038d4c22/scenarios/http/php/laravel/opentelemetry-laravel/server/data.json"
+        },
+        "reviewed": {
+          "excerpt": "{\n  \"spans\": {},\n  \"events\": {},\n  \"metrics\": {},",
+          "path": "scenarios/http/php/laravel/opentelemetry-laravel/server/data.json",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a9947952729c892095ce9de54d17b3bb4c863c78/scenarios/http/php/laravel/opentelemetry-laravel/server/data.json"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6zsBaU",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOTuzK5c6ztCaT",
+      "kind": null,
+      "status": "other"
+    }
+  ]
+}

@@ -1,0 +1,160 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "61f63f2a2e25e41895db9570959639e296e7990659d15913e420b7baa2239f50",
+  "input_digest": "ba42a84cf7660f5cedc7b0a52ea18be0e30f8c039283fb90cd16c21fa5162639",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4d8d6eb6f49f42e011b45c8fb3e61dfa65f95b0f/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/decorators/DecoratorRegistry.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/267f78730769927a940ffda6acba232520860884/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/decorators/DecoratorRegistry.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    result.put(\"cometd\", MessagingSpanDecorator.create(\"cometd\"));\n    result.put(\"cometds\", MessagingSpanDecorator.create(\"cometds\", \"cometd\"));",
+          "path": "instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/decorators/DecoratorRegistry.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/267f78730769927a940ffda6acba232520860884/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/decorators/DecoratorRegistry.java"
+        },
+        "reviewed": {
+          "excerpt": "    registerMessaging(result, \"cometd\");\n    registerMessaging(result, \"cometds\");",
+          "path": "instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/decorators/DecoratorRegistry.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4d8d6eb6f49f42e011b45c8fb3e61dfa65f95b0f/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/decorators/DecoratorRegistry.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86YEisF",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4d8d6eb6f49f42e011b45c8fb3e61dfa65f95b0f/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/decorators/DecoratorRegistry.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/267f78730769927a940ffda6acba232520860884/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/decorators/DecoratorRegistry.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    result.put(\"paho\", MessagingSpanDecorator.create(\"paho\", \"mqtt\", false));",
+          "path": "instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/decorators/DecoratorRegistry.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/267f78730769927a940ffda6acba232520860884/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/decorators/DecoratorRegistry.java"
+        },
+        "reviewed": {
+          "excerpt": "    registerMessaging(result, \"paho\");",
+          "path": "instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/decorators/DecoratorRegistry.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4d8d6eb6f49f42e011b45c8fb3e61dfa65f95b0f/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/decorators/DecoratorRegistry.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86YEisN",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/53ae343c8df7f2c4418e7a37f019130236513004/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/CamelEventNotifier.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/267f78730769927a940ffda6acba232520860884/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/CamelEventNotifier.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    ActiveContextManager.activate(context, request);\n    if (!emitStableMessagingSemconv()\n        || !request.isMessaging()\n        || request.isMessagingSpanContextPropagated()) {\n      CamelPropagationUtil.injectParent(\n          context != null ? context : Context.current(), ese.getExchange().getIn().getHeaders());\n    } else {\n      CamelPropagationUtil.clearPropagationFields(ese.getExchange().getIn().getHeaders());\n    }",
+          "path": "instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/CamelEventNotifier.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/267f78730769927a940ffda6acba232520860884/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/CamelEventNotifier.java"
+        },
+        "reviewed": {
+          "excerpt": "    ActiveContextManager.activate(context, request);\n    CamelPropagationUtil.injectParent(context, ese.getExchange().getIn().getHeaders());",
+          "path": "instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/CamelEventNotifier.java",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/53ae343c8df7f2c4418e7a37f019130236513004/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/CamelEventNotifier.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86ZELDa",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/daf674327f2081705ebd60c638b8395adc0efccb/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/CamelEventNotifier.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/267f78730769927a940ffda6acba232520860884/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/CamelEventNotifier.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/267f78730769927a940ffda6acba232520860884/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/CamelPropagationUtil.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if (!emitStableMessagingSemconv()\n        || !request.isMessaging()\n        || request.isMessagingSpanContextPropagated()) {\n      CamelPropagationUtil.injectParent(\n          context != null ? context : Context.current(), ese.getExchange().getIn().getHeaders());\n    } else {\n      CamelPropagationUtil.clearPropagationFields(ese.getExchange().getIn().getHeaders());\n    }",
+          "path": "instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/CamelEventNotifier.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/267f78730769927a940ffda6acba232520860884/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/CamelEventNotifier.java"
+        },
+        "reviewed": {
+          "excerpt": "    if (!emitStableMessagingSemconv()\n        || !request.isMessaging()\n        || request.isMessagingSpanContextPropagated()) {\n      CamelPropagationUtil.injectParent(\n          context != null ? context : Context.current(), ese.getExchange().getIn().getHeaders());\n    }",
+          "path": "instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/CamelEventNotifier.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/daf674327f2081705ebd60c638b8395adc0efccb/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/CamelEventNotifier.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86bS2EQ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/214c312cd945ab2f346d37313a591da8b9b110a1/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/CamelPropagationUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/267f78730769927a940ffda6acba232520860884/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/CamelPropagationUtil.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  static void clearPropagationFields(Map<String, Object> exchangeHeaders) {\n    for (String field : GlobalOpenTelemetry.getPropagators().getTextMapPropagator().fields()) {\n      exchangeHeaders.remove(field);\n    }\n    exchangeHeaders.remove(\"AWSTraceHeader\");\n  }",
+          "path": "instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/CamelPropagationUtil.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/267f78730769927a940ffda6acba232520860884/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/CamelPropagationUtil.java"
+        },
+        "reviewed": {
+          "excerpt": "  static void clearPropagationFields(Map<String, Object> exchangeHeaders) {\n    for (String field : GlobalOpenTelemetry.getPropagators().getTextMapPropagator().fields()) {\n      exchangeHeaders.remove(field);\n    }\n  }",
+          "path": "instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/CamelPropagationUtil.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/214c312cd945ab2f346d37313a591da8b9b110a1/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/CamelPropagationUtil.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86eUOf7",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/212314040a23d3f2baefc583e3f6e396556c8deb/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/decorators/MessagingSpanDecorator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/267f78730769927a940ffda6acba232520860884/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/decorators/MessagingSpanDecorator.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    StringBuilder destination = new StringBuilder();\n    appendDestinationPart(destination, exchangeName);\n    appendDestinationPart(destination, routingKey);\n    if (!outbound) {\n      String queue = queryParameters.get(\"queue\");\n      if (queue != null && !queue.equals(routingKey)) {\n        appendDestinationPart(destination, queue);\n      }\n    }\n    if (destination.length() == 0) {\n      return outbound ? \"amq.default\" : null;\n    }\n    return destination.toString();\n  }",
+          "path": "instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/decorators/MessagingSpanDecorator.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/267f78730769927a940ffda6acba232520860884/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/decorators/MessagingSpanDecorator.java"
+        },
+        "reviewed": {
+          "excerpt": "    StringBuilder destination = new StringBuilder();\n    appendDestinationPart(destination, exchangeName);\n    appendDestinationPart(destination, routingKey);\n    return destination.length() == 0 ? \"amq.default\" : destination.toString();\n  }",
+          "path": "instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/decorators/MessagingSpanDecorator.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/212314040a23d3f2baefc583e3f6e396556c8deb/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/decorators/MessagingSpanDecorator.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86eggOf",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

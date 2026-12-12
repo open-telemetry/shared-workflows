@@ -1,0 +1,148 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "2aa0742e48ae3f8c7ae1134d1cc4197593355cc2a41cb971087818666bbd9707",
+  "input_digest": "99b9e48b483519d7e9c43e18c349a6d98dd2001c39e5811cace585b2a5a67770",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d6bbdb3386c769926e5e7e900eac82216c8a2b03/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b6eef1ca38aeff7bdf4250a51db17ffaceb717ba/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def to_input_messages(\n    messages: Iterable[Any],\n) -> list[InputMessage]:\n    \"\"\"Convert LangChain messages into spec-conformant ``InputMessage`` s.\"\"\"\n    try:\n        normalized_messages: Iterable[BaseMessage] = convert_to_messages(\n            list(messages)\n        )\n    except Exception:  # pylint: disable=broad-except\n        normalized_messages = [\n            m for m in messages if isinstance(m, BaseMessage)\n        ]\n    result: list[InputMessage] = []\n    for message in normalized_messages:\n        parts = _message_parts(message)\n        if not parts:\n            continue\n        result.append(InputMessage(role=_normalize_role(message), parts=parts))\n    return result",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b6eef1ca38aeff7bdf4250a51db17ffaceb717ba/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py"
+        },
+        "reviewed": {
+          "excerpt": "def to_input_messages(\n    messages: Iterable[BaseMessage],\n) -> list[InputMessage]:\n    \"\"\"Convert LangChain messages into spec-conformant ``InputMessage`` s.\"\"\"\n    result: list[InputMessage] = []\n    for message in messages:\n        if not isinstance(message, BaseMessage):\n            continue\n        parts = _message_parts(message)\n        if not parts:\n            continue\n        result.append(InputMessage(role=_normalize_role(message), parts=parts))\n    return result",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d6bbdb3386c769926e5e7e900eac82216c8a2b03/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86Qenuz",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d6bbdb3386c769926e5e7e900eac82216c8a2b03/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_callback_handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b6eef1ca38aeff7bdf4250a51db17ffaceb717ba/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_callback_handler.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        assert len(result) == 1\n        assert result[0].parts[0].content == \"hello\"\n\n    def test_messages_key_converts_raw_role_content_tuples(self):",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_callback_handler.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b6eef1ca38aeff7bdf4250a51db17ffaceb717ba/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_callback_handler.py"
+        },
+        "reviewed": {
+          "excerpt": "        assert len(result) == 1\n        assert result[0].parts[0].content == \"hello\"\n    \n    def test_messages_key_skips_non_basemessage_entries(self):",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_callback_handler.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d6bbdb3386c769926e5e7e900eac82216c8a2b03/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_callback_handler.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86QenvI",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d6bbdb3386c769926e5e7e900eac82216c8a2b03/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b6eef1ca38aeff7bdf4250a51db17ffaceb717ba/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/b6eef1ca38aeff7bdf4250a51db17ffaceb717ba"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def to_input_messages(\n    messages: Iterable[Any],\n) -> list[InputMessage]:\n    \"\"\"Convert LangChain messages into spec-conformant ``InputMessage`` s.\"\"\"\n    try:\n        normalized_messages: Iterable[BaseMessage] = convert_to_messages(\n            list(messages)\n        )\n    except Exception:  # pylint: disable=broad-except\n        normalized_messages = [\n            m for m in messages if isinstance(m, BaseMessage)\n        ]\n    result: list[InputMessage] = []\n    for message in normalized_messages:\n        parts = _message_parts(message)\n        if not parts:\n            continue\n        result.append(InputMessage(role=_normalize_role(message), parts=parts))\n    return result",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b6eef1ca38aeff7bdf4250a51db17ffaceb717ba/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py"
+        },
+        "reviewed": {
+          "excerpt": "def to_input_messages(\n    messages: Iterable[BaseMessage],\n) -> list[InputMessage]:\n    \"\"\"Convert LangChain messages into spec-conformant ``InputMessage`` s.\"\"\"\n    result: list[InputMessage] = []\n    for message in messages:\n        if not isinstance(message, BaseMessage):\n            continue\n        parts = _message_parts(message)\n        if not parts:\n            continue\n        result.append(InputMessage(role=_normalize_role(message), parts=parts))\n    return result",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d6bbdb3386c769926e5e7e900eac82216c8a2b03/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86QenvZ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d6bbdb3386c769926e5e7e900eac82216c8a2b03/instrumentation/opentelemetry-instrumentation-genai-langchain/.changelog/261.changed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b6eef1ca38aeff7bdf4250a51db17ffaceb717ba/instrumentation/opentelemetry-instrumentation-genai-langchain/.changelog/261.changed"
+      ],
+      "id": "PRRT_kwDOSbspP86Qenvw",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d6bbdb3386c769926e5e7e900eac82216c8a2b03/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b6eef1ca38aeff7bdf4250a51db17ffaceb717ba/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def to_input_messages(\n    messages: Iterable[Any],\n) -> list[InputMessage]:\n    \"\"\"Convert LangChain messages into spec-conformant ``InputMessage`` s.\"\"\"\n    try:\n        normalized_messages: Iterable[BaseMessage] = convert_to_messages(\n            list(messages)\n        )\n    except Exception:  # pylint: disable=broad-except\n        normalized_messages = [\n            m for m in messages if isinstance(m, BaseMessage)\n        ]\n    result: list[InputMessage] = []\n    for message in normalized_messages:\n        parts = _message_parts(message)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b6eef1ca38aeff7bdf4250a51db17ffaceb717ba/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py"
+        },
+        "reviewed": {
+          "excerpt": "def to_input_messages(\n    messages: Iterable[BaseMessage],\n) -> list[InputMessage]:\n    \"\"\"Convert LangChain messages into spec-conformant ``InputMessage`` s.\"\"\"\n    result: list[InputMessage] = []\n    for message in messages:\n        if not isinstance(message, BaseMessage):\n            continue\n        parts = _message_parts(message)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d6bbdb3386c769926e5e7e900eac82216c8a2b03/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86Qe5SZ",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d6bbdb3386c769926e5e7e900eac82216c8a2b03/instrumentation/opentelemetry-instrumentation-genai-langchain/.changelog/261.changed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d6bbdb3386c769926e5e7e900eac82216c8a2b03/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b6eef1ca38aeff7bdf4250a51db17ffaceb717ba/instrumentation/opentelemetry-instrumentation-genai-langchain/.changelog/261.changed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b6eef1ca38aeff7bdf4250a51db17ffaceb717ba/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def to_input_messages(\n    messages: Iterable[Any],\n) -> list[InputMessage]:\n    \"\"\"Convert LangChain messages into spec-conformant ``InputMessage`` s.\"\"\"\n    try:\n        normalized_messages: Iterable[BaseMessage] = convert_to_messages(\n            list(messages)\n        )\n    except Exception:  # pylint: disable=broad-except\n        normalized_messages = [\n            m for m in messages if isinstance(m, BaseMessage)\n        ]\n    result: list[InputMessage] = []\n    for message in normalized_messages:\n        parts = _message_parts(message)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b6eef1ca38aeff7bdf4250a51db17ffaceb717ba/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py"
+        },
+        "reviewed": {
+          "excerpt": "def to_input_messages(\n    messages: Iterable[BaseMessage],\n) -> list[InputMessage]:\n    \"\"\"Convert LangChain messages into spec-conformant ``InputMessage`` s.\"\"\"\n    result: list[InputMessage] = []\n    for message in messages:\n        if not isinstance(message, BaseMessage):\n            continue\n        parts = _message_parts(message)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d6bbdb3386c769926e5e7e900eac82216c8a2b03/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86Qe7lj",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

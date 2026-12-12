@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "7123300fcf1fce658b3096036da114cbe1469038fca7c09994e2cd60fba61f2b",
+  "input_digest": "35d5644827ed8e415075e770b232e48f56cc2d1d1d3975398e457049b46fd3e4",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f7834e2c05c09be246deca69e00883fd5f3f1f5f/tools/database/runner/tests/test_database_backends.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b50f75dcec8bb600a2e81c47f48cbb6591991f3c/tools/database/runner/tests/test_database_backends.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/b57d01264dc8ba205140812cc7b2a1092964281f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    positions = [dockerfile.index(mirror) for mirror in mirrors]\n    assert positions == sorted(positions)\n    assert \"--retry 5 \" in dockerfile\n    assert \"--retry-all-errors\" in dockerfile\n    assert \"ADD https://\" not in dockerfile",
+          "path": "tools/database/runner/tests/test_database_backends.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b50f75dcec8bb600a2e81c47f48cbb6591991f3c/tools/database/runner/tests/test_database_backends.py"
+        },
+        "reviewed": {
+          "excerpt": "    positions = [dockerfile.index(mirror) for mirror in mirrors]\n    assert positions == sorted(positions)\n    assert \"--retry-all-errors\" in dockerfile\n    assert \"ADD https://\" not in dockerfile",
+          "path": "tools/database/runner/tests/test_database_backends.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f7834e2c05c09be246deca69e00883fd5f3f1f5f/tools/database/runner/tests/test_database_backends.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6z9PSr",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

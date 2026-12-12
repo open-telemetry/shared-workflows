@@ -1,0 +1,272 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "c719cc03f662caa0f765a42096c1b55ae1af9f3cf8280d568578e68181bc5f16",
+  "input_digest": "cf8baa788f261a7030d14640c7f19cd8171b8a5ade67d410d5669348192f2afe",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/263f9380ca1831c8ffbec8d73e6f5fc5c430ef2e/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcConnectionPoolNameUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6b6678b38ab92b5cd5fd17687b281073846b56e/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcConnectionPoolMetricsUtil.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    AttributesBuilder attributes = Attributes.builder();\n    attributes.put(DB_SYSTEM_NAME, dbInfo.getDbSystemName());\n    attributes.put(DB_NAMESPACE, dbInfo.getDbNamespace());\n    DbServerTarget target = dbInfo.getConfiguredServerTarget();\n    if (target != null) {\n      attributes.put(SERVER_ADDRESS, target.getAddress());\n      Integer port = target.getPort();\n      attributes.put(SERVER_PORT, port == null ? null : port.longValue());\n    }\n    return attributes.build();",
+          "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcConnectionPoolMetricsUtil.java",
+          "source": "merged-3",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6b6678b38ab92b5cd5fd17687b281073846b56e/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcConnectionPoolMetricsUtil.java"
+        },
+        "reviewed": {
+          "excerpt": "    AttributesBuilder attributes = Attributes.builder();\n    attributes.put(DB_SYSTEM_NAME, dbInfo.getDbSystemName());\n    attributes.put(DB_NAMESPACE, dbInfo.getDbNamespace());\n    attributes.put(SERVER_ADDRESS, dbInfo.getConfiguredServerAddress());\n    attributes.put(SERVER_PORT, dbInfo.getConfiguredServerPort());\n    return attributes.build();",
+          "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcConnectionPoolNameUtil.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/263f9380ca1831c8ffbec8d73e6f5fc5c430ef2e/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcConnectionPoolNameUtil.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86gYwhF",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/263f9380ca1831c8ffbec8d73e6f5fc5c430ef2e/instrumentation/hikaricp-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hikaricp/v3_0/HikariSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/263f9380ca1831c8ffbec8d73e6f5fc5c430ef2e/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcConnectionPoolNameUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6b6678b38ab92b5cd5fd17687b281073846b56e/instrumentation/hikaricp-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hikaricp/v3_0/HikariSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6b6678b38ab92b5cd5fd17687b281073846b56e/instrumentation/hikaricp-3.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/hikaricp/v3_0/HikariInstrumentationTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static DbInfo getDbInfo(HikariConfig config) {\n    if (config.getDataSource() == null && config.getDataSourceClassName() != null) {\n      return JdbcConnectionPoolMetricsUtil.dbInfo(config.getDataSourceProperties());\n    }\n\n    return JdbcConnectionUrlParser.parse(config.getJdbcUrl(), config.getDataSourceProperties());\n  }",
+          "path": "instrumentation/hikaricp-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hikaricp/v3_0/HikariSingletons.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6b6678b38ab92b5cd5fd17687b281073846b56e/instrumentation/hikaricp-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hikaricp/v3_0/HikariSingletons.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static DbInfo getDbInfo(HikariConfig config) {\n    if (config.getDataSource() == null && config.getDataSourceClassName() != null) {\n      return JdbcConnectionUrlParser.parse(null, config.getDataSourceProperties());\n    }\n\n    return JdbcConnectionUrlParser.parse(config.getJdbcUrl(), config.getDataSourceProperties());\n  }",
+          "path": "instrumentation/hikaricp-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hikaricp/v3_0/HikariSingletons.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/263f9380ca1831c8ffbec8d73e6f5fc5c430ef2e/instrumentation/hikaricp-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hikaricp/v3_0/HikariSingletons.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86gYwiD",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/263f9380ca1831c8ffbec8d73e6f5fc5c430ef2e/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcConnectionPoolNameUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6b6678b38ab92b5cd5fd17687b281073846b56e/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcConnectionPoolMetricsUtil.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if (emitStableDatabaseSemconv()) {\n      String dbNamespace = dbInfo.getDbNamespace();\n      if (dbNamespace != null && !dbNamespace.isEmpty()) {\n        return dbNamespace;\n      }\n\n      DbServerTarget target = dbInfo.getConfiguredServerTarget();\n      if (target != null && !target.getAddress().isEmpty()) {\n        return endpoint(target.getAddress(), target.getPort());\n      }\n\n      String dbSystemName = dbInfo.getDbSystemName();\n      if (dbSystemName != null && !dbSystemName.isEmpty()) {\n        return dbSystemName;\n      }\n\n      return fallbackName;\n    }",
+          "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcConnectionPoolMetricsUtil.java",
+          "source": "merged-3",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6b6678b38ab92b5cd5fd17687b281073846b56e/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcConnectionPoolMetricsUtil.java"
+        },
+        "reviewed": {
+          "excerpt": "    if (emitStableDatabaseSemconv()) {\n      String dbNamespace = dbInfo.getDbNamespace();\n      if (dbNamespace != null) {\n        return dbNamespace;\n      }\n\n      String configuredServerAddress = dbInfo.getConfiguredServerAddress();\n      if (configuredServerAddress != null) {\n        return endpoint(configuredServerAddress, dbInfo.getConfiguredServerPort());\n      }\n\n      String dbSystemName = dbInfo.getDbSystemName();\n      if (dbSystemName != null) {\n        return dbSystemName;\n      }\n\n      return fallbackName;\n    }",
+          "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcConnectionPoolNameUtil.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/263f9380ca1831c8ffbec8d73e6f5fc5c430ef2e/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcConnectionPoolNameUtil.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86gYwi5",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/49fac225b8dddebca27006fcd660b0a36fc44ac4/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcConnectionPoolNameUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6b6678b38ab92b5cd5fd17687b281073846b56e/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcConnectionPoolMetricsUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6b6678b38ab92b5cd5fd17687b281073846b56e/instrumentation/jdbc/library/src/test/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcConnectionPoolMetricsUtilTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static String endpoint(String address, @Nullable Integer port) {\n    if (address.indexOf(',') >= 0) {\n      return address;\n    }\n\n    if (port == null) {\n      return address;\n    }\n\n    StringBuilder endpoint = new StringBuilder();\n    if (address.indexOf(':') >= 0) {\n      endpoint.append('[').append(address).append(']');\n    } else {\n      endpoint.append(address);\n    }\n    endpoint.append(':').append(port);\n    return endpoint.toString();\n  }",
+          "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcConnectionPoolMetricsUtil.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6b6678b38ab92b5cd5fd17687b281073846b56e/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcConnectionPoolMetricsUtil.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static String endpoint(String address, @Nullable Integer port) {\n    StringBuilder endpoint = new StringBuilder();\n    if (address.indexOf(':') >= 0) {\n      endpoint.append('[').append(address).append(']');\n    } else {\n      endpoint.append(address);\n    }\n    if (port != null) {\n      endpoint.append(':').append(port);\n    }\n    return endpoint.toString();\n  }",
+          "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcConnectionPoolNameUtil.java",
+          "source": "reviewed-3",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/49fac225b8dddebca27006fcd660b0a36fc44ac4/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcConnectionPoolNameUtil.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86gcgPt",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/49fac225b8dddebca27006fcd660b0a36fc44ac4/instrumentation/oracle-ucp-11.2/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/oracleucp/v11_2/OracleUcpSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/49fac225b8dddebca27006fcd660b0a36fc44ac4/instrumentation/oracle-ucp-11.2/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/oracleucp/v11_2/UniversalConnectionPoolInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6b6678b38ab92b5cd5fd17687b281073846b56e/instrumentation/oracle-ucp-11.2/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/oracleucp/v11_2/OracleUcpSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6b6678b38ab92b5cd5fd17687b281073846b56e/instrumentation/oracle-ucp-11.2/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/oracleucp/v11_2/UniversalConnectionPoolInstrumentation.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public static void updatePoolName(UniversalConnectionPool connectionPool) {\n    PoolMetricsState metricsState = METRICS_STATE_FIELD.get(connectionPool);\n    if (metricsState != null) {\n      String poolName = connectionPool.getName();\n      if (poolName != null && !poolName.isEmpty()) {\n        METRICS_STATE_FIELD.set(connectionPool, metricsState.withPoolName(poolName));\n      }\n    }\n  }\n\n  public static void registerMetrics(UniversalConnectionPool connectionPool) {\n    PoolMetricsState metricsState = METRICS_STATE_FIELD.get(connectionPool);\n    if (metricsState != null) {\n      telemetry()\n          .registerMetrics(connectionPool, metricsState.poolName, metricsState.databaseAttributes);\n      return;\n    }\n\n    telemetry().registerMetrics(connectionPool);\n  }",
+          "path": "instrumentation/oracle-ucp-11.2/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/oracleucp/v11_2/OracleUcpSingletons.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6b6678b38ab92b5cd5fd17687b281073846b56e/instrumentation/oracle-ucp-11.2/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/oracleucp/v11_2/OracleUcpSingletons.java"
+        },
+        "reviewed": {
+          "excerpt": "  public static void clearPoolName(UniversalConnectionPool connectionPool) {\n    METRIC_POOL_NAME_FIELD.set(connectionPool, null);\n    DATABASE_ATTRIBUTES_FIELD.set(connectionPool, null);\n  }\n\n  public static void registerMetrics(UniversalConnectionPool connectionPool) {\n    String poolName = METRIC_POOL_NAME_FIELD.get(connectionPool);\n    Attributes databaseAttributes = DATABASE_ATTRIBUTES_FIELD.get(connectionPool);\n    if (poolName == null) {\n      telemetry().registerMetrics(connectionPool);\n    } else {\n      telemetry().registerMetrics(connectionPool, poolName, databaseAttributes);\n    }\n  }",
+          "path": "instrumentation/oracle-ucp-11.2/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/oracleucp/v11_2/OracleUcpSingletons.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/49fac225b8dddebca27006fcd660b0a36fc44ac4/instrumentation/oracle-ucp-11.2/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/oracleucp/v11_2/OracleUcpSingletons.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86gcgQV",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/49fac225b8dddebca27006fcd660b0a36fc44ac4/instrumentation/oracle-ucp-11.2/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/oracleucp/v11_2/OracleUcpSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/49fac225b8dddebca27006fcd660b0a36fc44ac4/instrumentation/oracle-ucp-11.2/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/oracleucp/v11_2/PoolDataSourceInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/49fac225b8dddebca27006fcd660b0a36fc44ac4/instrumentation/oracle-ucp-11.2/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/oracleucp/v11_2/UniversalConnectionPoolInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6b6678b38ab92b5cd5fd17687b281073846b56e/instrumentation/oracle-ucp-11.2/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/oracleucp/v11_2/OracleUcpSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6b6678b38ab92b5cd5fd17687b281073846b56e/instrumentation/oracle-ucp-11.2/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/oracleucp/v11_2/PoolDataSourceInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6b6678b38ab92b5cd5fd17687b281073846b56e/instrumentation/oracle-ucp-11.2/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/oracleucp/v11_2/UniversalConnectionPoolInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6b6678b38ab92b5cd5fd17687b281073846b56e/instrumentation/oracle-ucp-11.2/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/oracleucp/v11_2/OracleUcpPoolNameTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      if (connectionPool != null) {\n        OracleUcpSingletons.captureMetricsInfo(dataSource, connectionPool, generatedPoolName);\n      }",
+          "path": "instrumentation/oracle-ucp-11.2/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/oracleucp/v11_2/PoolDataSourceInstrumentation.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6b6678b38ab92b5cd5fd17687b281073846b56e/instrumentation/oracle-ucp-11.2/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/oracleucp/v11_2/PoolDataSourceInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "      if (generatedPoolName && connectionPool != null) {\n        OracleUcpSingletons.capturePoolName(dataSource, connectionPool);\n      }",
+          "path": "instrumentation/oracle-ucp-11.2/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/oracleucp/v11_2/PoolDataSourceInstrumentation.java",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/49fac225b8dddebca27006fcd660b0a36fc44ac4/instrumentation/oracle-ucp-11.2/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/oracleucp/v11_2/PoolDataSourceInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86gcgQj",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a9bb5604e4a93ea55e4c25dd87d7faebfc1fbb5a/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/DbConnectionPoolMetrics.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6b6678b38ab92b5cd5fd17687b281073846b56e/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/DbConnectionPoolMetrics.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public static DbConnectionPoolMetrics create(\n      Meter meter, String poolName, Attributes databaseAttributes) {\n    AttributesBuilder attributes = Attributes.builder();\n    if (emitStableDatabaseSemconv()) {\n      attributes.putAll(databaseAttributes);\n    }\n    attributes.put(POOL_NAME, poolName);\n    return new DbConnectionPoolMetrics(meter, attributes.build());\n  }",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/DbConnectionPoolMetrics.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6b6678b38ab92b5cd5fd17687b281073846b56e/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/DbConnectionPoolMetrics.java"
+        },
+        "reviewed": {
+          "excerpt": "  public static DbConnectionPoolMetrics create(\n      Meter meter, String poolName, Attributes databaseAttributes) {\n    Attributes attributes = Attributes.of(POOL_NAME, poolName);\n    if (emitStableDatabaseSemconv()) {\n      attributes = attributes.toBuilder().putAll(databaseAttributes).build();\n    }\n    return new DbConnectionPoolMetrics(meter, attributes);\n  }",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/DbConnectionPoolMetrics.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a9bb5604e4a93ea55e4c25dd87d7faebfc1fbb5a/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/DbConnectionPoolMetrics.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86gc6rv",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a9bb5604e4a93ea55e4c25dd87d7faebfc1fbb5a/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcConnectionPoolNameUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6b6678b38ab92b5cd5fd17687b281073846b56e/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcConnectionPoolMetricsUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6b6678b38ab92b5cd5fd17687b281073846b56e/instrumentation/jdbc/library/src/test/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcConnectionPoolMetricsUtilTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static String endpoint(String address, @Nullable Integer port) {\n    if (address.indexOf(',') >= 0) {\n      return address;\n    }\n\n    if (port == null) {\n      return address;\n    }\n\n    StringBuilder endpoint = new StringBuilder();\n    if (address.indexOf(':') >= 0) {\n      endpoint.append('[').append(address).append(']');\n    } else {\n      endpoint.append(address);\n    }\n    endpoint.append(':').append(port);\n    return endpoint.toString();\n  }",
+          "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcConnectionPoolMetricsUtil.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6b6678b38ab92b5cd5fd17687b281073846b56e/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcConnectionPoolMetricsUtil.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static String endpoint(String address, @Nullable Integer port) {\n    if (address.indexOf(',') >= 0) {\n      return address;\n    }\n\n    StringBuilder endpoint = new StringBuilder();\n    if (address.indexOf(':') >= 0) {\n      endpoint.append('[').append(address).append(']');\n    } else {\n      endpoint.append(address);\n    }\n    if (port != null) {\n      endpoint.append(':').append(port);\n    }\n    return endpoint.toString();\n  }",
+          "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcConnectionPoolNameUtil.java",
+          "source": "reviewed-3",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a9bb5604e4a93ea55e4c25dd87d7faebfc1fbb5a/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcConnectionPoolNameUtil.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86gc6sA",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/46fe1a22490905c39279a4ff69bd7f5df3836fd8/instrumentation/c3p0-0.9/library/src/main/java/io/opentelemetry/instrumentation/c3p0/v0_9/C3p0Telemetry.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6b6678b38ab92b5cd5fd17687b281073846b56e/instrumentation/c3p0-0.9/library/src/main/java/io/opentelemetry/instrumentation/c3p0/v0_9/C3p0Telemetry.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  /** Start collecting metrics for given connection pool using the provided data source name. */\n  public void registerMetrics(PooledDataSource dataSource, String dataSourceName) {\n    ConnectionPoolMetrics.registerMetrics(openTelemetry, dataSource, dataSourceName);\n  }\n\n  /**\n   * Start collecting metrics for given connection pool using the provided data source name and\n   * configured database attributes.\n   */\n  public void registerMetrics(\n      PooledDataSource dataSource, String dataSourceName, Attributes databaseAttributes) {\n    ConnectionPoolMetrics.registerMetrics(\n        openTelemetry, dataSource, dataSourceName, databaseAttributes);\n  }",
+          "path": "instrumentation/c3p0-0.9/library/src/main/java/io/opentelemetry/instrumentation/c3p0/v0_9/C3p0Telemetry.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6b6678b38ab92b5cd5fd17687b281073846b56e/instrumentation/c3p0-0.9/library/src/main/java/io/opentelemetry/instrumentation/c3p0/v0_9/C3p0Telemetry.java"
+        },
+        "reviewed": {
+          "excerpt": "  /** Start collecting metrics for given connection pool using the provided data source name. */\n  public void registerMetrics(PooledDataSource dataSource, String dataSourceName) {\n    ConnectionPoolMetrics.registerMetrics(openTelemetry, dataSource, dataSourceName);\n  }\n\n  public void registerMetrics(\n      PooledDataSource dataSource, String dataSourceName, Attributes databaseAttributes) {\n    ConnectionPoolMetrics.registerMetrics(\n        openTelemetry, dataSource, dataSourceName, databaseAttributes);\n  }",
+          "path": "instrumentation/c3p0-0.9/library/src/main/java/io/opentelemetry/instrumentation/c3p0/v0_9/C3p0Telemetry.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/46fe1a22490905c39279a4ff69bd7f5df3836fd8/instrumentation/c3p0-0.9/library/src/main/java/io/opentelemetry/instrumentation/c3p0/v0_9/C3p0Telemetry.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86kX4Tj",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/46fe1a22490905c39279a4ff69bd7f5df3836fd8/instrumentation/hikaricp-3.0/library/src/main/java/io/opentelemetry/instrumentation/hikaricp/v3_0/HikariTelemetry.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6b6678b38ab92b5cd5fd17687b281073846b56e/instrumentation/hikaricp-3.0/library/src/main/java/io/opentelemetry/instrumentation/hikaricp/v3_0/HikariTelemetry.java"
+      ],
+      "id": "PRRT_kwDODJKVX86kX7St",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e34e49562d5c5a9e42a3dbccdc3b2a0f6686b9c7/instrumentation/apache-dbcp-2.0/javaagent/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6b6678b38ab92b5cd5fd17687b281073846b56e/instrumentation/apache-dbcp-2.0/javaagent/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e34e49562d5c5a9e42a3dbccdc3b2a0f6686b9c7/instrumentation/apache-dbcp-2.0/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6b6678b38ab92b5cd5fd17687b281073846b56e/instrumentation/apache-dbcp-2.0/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e34e49562d5c5a9e42a3dbccdc3b2a0f6686b9c7/instrumentation/tomcat-jdbc-8.5/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6b6678b38ab92b5cd5fd17687b281073846b56e/instrumentation/tomcat-jdbc-8.5/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/3f4f87afde86181f348044d236e4fe269dbb2010"
+      ],
+      "id": "PRRT_kwDODJKVX86kfMBU",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    }
+  ]
+}

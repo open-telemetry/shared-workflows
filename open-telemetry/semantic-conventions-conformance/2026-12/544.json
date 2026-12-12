@@ -1,0 +1,31 @@
+{
+  "head": "a2f777b2ccffa96cf32c7d53b506da5ad902dc1a",
+  "merge": "f50f49abed065cb5beafceb666d060ba094e1bd5",
+  "merged": "2026-12-11T20:02:30Z",
+  "missing_roots": 0,
+  "number": 544,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Provider-response fidelity and the restriction on adding validation are independently enforceable policies, but this line combines them. Please give the validation/fallback policy its own bullet, consistent with `.github/instructions/instruction-authoring.instructions.md:25`.",
+      "created": "2026-12-05T23:14:58Z",
+      "hunk": "@@ -4,9 +4,12 @@ applyTo: \"tools/gen-ai/mock-server/**\"\n \n # GenAI mock server\n \n-- Each distinct mock provider response and behavior is covered by a test in\n-  `tools/gen-ai/mock-server/tests` with inputs or state that make it observable\n-  and assertions on what clients rely on. Exercise alternate triggers\n-  independently, even when they return the same response.\n-\n - Mock provider responses are byte-identical for identical stateless requests. Stored OpenAI responses may depend on an earlier create, but replaying the same sequence from the same starting state produces the same bytes.\n+\n+- Cover each distinct mock provider response and behavior in `tools/gen-ai/mock-server/tests`. Assert on what clients rely on, using inputs or state that make the test fail if the behavior is missing or its trigger is ignored.\n+\n+- Exercise alternate triggers independently, even when they return the same response. Cover combinations only when the triggers interact in a client-visible way.\n+\n+- Test only requests that a client library for the provider can send, including malformed requests the client lets through. Do not test requests no client sends, such as wire fields the provider's API does not define.\n+\n+- Expect the outcome the provider returns for the request. Successful responses must match the provider's format, including structured output, and requests the provider rejects must get an error rather than an invented success. Don't add request validation only to reject requests the mock used to accept. Remove the fallback instead.",
+      "id": "PRRT_kwDOTuzK5c7AM6aq",
+      "opened": "2026-12-05T23:14:58Z",
+      "path": ".github/instructions/gen-ai-mock-server.instructions.md",
+      "replies": [
+        {
+          "at": "2026-12-06T00:01:45Z",
+          "body": "Moved the validation and fallback guidance into its own bullet without changing the wording.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/544#discussion_r4814075008"
+        }
+      ],
+      "reviewed": "5dbe4e7527ad8e0137a961ef517dc38e1b4f0498",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/544#discussion_r4813906971"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "head": "f7d8ce3e83c3af4eb529ef501408869830099146",
+  "merge": "9d842235e623f53576d27c5553c925ef736049d4",
+  "merged": "2026-12-01T09:19:31Z",
+  "missing_roots": 0,
+  "number": 21704,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Revert the changes to exactly the following two files in open-telemetry/opentelemetry-java-instrumentation#21704. Restore each file to its version at the PR merge base with main, so neither file appears in the PR diff.\n\n- `instrumentation/java-http-server/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/javahttpserver/HttpServerInstrumentation.java`\n- `instrumentation/opentelemetry-instrumentation-annotations-1.16/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/instrumentationannotations/v1_16/AddingSpanAttributesInstrumentation.java`\n\nDefer these two class-loader prefilters. Leave the existing module-wide `WithSpan` check, the instruction changes, and all other files unchanged. Verify that only these two paths changed from the pre-attempt head and that both are absent from the resulting PR diff. Run relevant targeted validation if feasible.\n\nUpdate this PR directly on `open-telemetry/opentelemetry-java-instrumentation` head branch `otelbot/instruction-audit-6d981e98a5c95f7030bf172cb0bd2bf7fec25add-d212bfc15ca8c3921e8cdea84d1358d50899830c1dd006c6026c697175f2491c`. Do not create a follow-up PR as a workaround. Keep the branch GitHub assigns, including any platform-assigned follow-up branch, without renaming it or creating a replacement branch.",
+      "created": "2026-12-01T02:21:51Z",
+      "hunk": "@@ -19,6 +21,12 @@\n \n class HttpServerInstrumentation implements TypeInstrumentation {\n \n+  @Override\n+  public ElementMatcher<ClassLoader> classLoaderOptimization() {\n+    // HttpServer is loaded by the bootstrap class loader on Java 8.\n+    return isBootstrapClassLoader().or(hasClassesNamed(\"com.sun.net.httpserver.HttpServer\"));",
+      "id": "PRRT_kwDODJKVX8691lHM",
+      "opened": "2026-12-01T02:21:51Z",
+      "path": "instrumentation/java-http-server/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/javahttpserver/HttpServerInstrumentation.java",
+      "replies": [
+        {
+          "at": "2026-12-01T02:28:18Z",
+          "body": "Restored both files to the PR merge-base versions; neither appears in the PR diff. Only these two paths changed in commit `0389b24e`. Both targeted `compileJava` tasks passed.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21704#discussion_r4748420422"
+        }
+      ],
+      "reviewed": "ac10e8c890f102970b7ff005923e795e2792362d",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21704#discussion_r4748368567"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Correct the earlier revert in open-telemetry/opentelemetry-java-instrumentation#21704. The two paths that should have no PR diff are `instrumentation/java-http-server/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/javahttpserver/HttpServerInstrumentation.java` and `.github/instructions/javaagent.instructions.md`. Leave the HTTP server file reverted. Remove only this PR's changes to the instructions file, restoring the merge-base version and preserving the instructions already on main.\n\nRestore the original annotation prefilter in `instrumentation/opentelemetry-instrumentation-annotations-1.16/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/instrumentationannotations/v1_16/AddingSpanAttributesInstrumentation.java`. Reverse only the annotation-file hunk from `0389b24ecd771e0c70113933da50b11b5073fdb5` (the import and `classLoaderOptimization()` using `hasClassesNamed` for `AddingSpanAttributes`). Do not revert the HTTP server hunk or change the existing module-wide `WithSpan` check.\n\nVerify the resulting PR diff contains the restored annotation change, neither of the two excluded files, and no unrelated edits. Run relevant targeted validation if feasible.\n\nUpdate this PR directly on `open-telemetry/opentelemetry-java-instrumentation` head branch `otelbot/instruction-audit-6d981e98a5c95f7030bf172cb0bd2bf7fec25add-d212bfc15ca8c3921e8cdea84d1358d50899830c1dd006c6026c697175f2491c`. Do not create a follow-up PR as a workaround. Keep the branch GitHub assigns, including any platform-assigned follow-up branch, without renaming it or creating a replacement branch.",
+      "created": "2026-12-01T03:44:04Z",
+      "hunk": "@@ -63,9 +63,11 @@ Apply these rules to javaagent modules, type/method matching, and collaborator h\n - Match only the types genuinely instrumented. Prefer `named(...)` or `namedOneOf(...)` for\n   known classes; use hierarchy or annotation matchers when the target is their implementations,\n   subclasses, or annotated types.\n-- For expensive hierarchy or annotation type matching, use\n-  `TypeInstrumentation.classLoaderOptimization()` with `hasClassesNamed(...)` as an absence\n-  prefilter. Name-only type matchers need no additional optimization.\n+- Use `TypeInstrumentation.classLoaderOptimization()` with `hasClassesNamed(...)` to skip expensive",
+      "id": "PRRT_kwDODJKVX869285T",
+      "opened": "2026-12-01T03:44:04Z",
+      "path": ".github/instructions/javaagent.instructions.md",
+      "replies": [
+        {
+          "at": "2026-12-01T03:52:08Z",
+          "body": "Addressed in f7d8ce3e. The targeted annotation tests and formatting check passed; both excluded files match the PR base. CodeQL analysis was skipped because the database was too large.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21704#discussion_r4749018784"
+        }
+      ],
+      "reviewed": "ce5a0d94bfc220a92d51f477401ba1bd57bd4d02",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21704#discussion_r4748966520"
+    }
+  ]
+}

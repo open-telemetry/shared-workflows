@@ -1,0 +1,98 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "3e3693d2b326f5063bf213f737d015b4c6051220b3ab96aaca4a59406cc60e3a",
+  "input_digest": "be85129f1ce5e9f88f6436261541a0c4181e1aa192957edf34304a81eff46705",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1df54fcc5d8a7512064e4a866440cc5c682b00cf/instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/cpu/ContextSwitchRateHandler.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e98e78fbb56bb2bc15c5e248926b48e84853b0e3/instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/cpu/ContextSwitchRateHandler.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public ContextSwitchRateHandler(Meter meter) {\n    observables.add(\n        meter\n            .upDownCounterBuilder(METRIC_NAME)\n            .ofDoubles()\n            .setUnit(Constants.HERTZ)\n            .buildWithCallback(codm -> codm.record(value)));\n  }",
+          "path": "instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/cpu/ContextSwitchRateHandler.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e98e78fbb56bb2bc15c5e248926b48e84853b0e3/instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/cpu/ContextSwitchRateHandler.java"
+        },
+        "reviewed": {
+          "excerpt": "  public ContextSwitchRateHandler(Meter meter) {\n    DoubleUpDownCounterBuilder builder =\n        meter.upDownCounterBuilder(METRIC_NAME).ofDoubles().setUnit(Constants.HERTZ);\n    Consumer<ObservableDoubleMeasurement> callback = measurement -> measurement.record(value);\n    observables.add(\n        MetricCallbackRegistration.withoutContextClassLoader(\n            () -> builder.buildWithCallback(callback)));\n  }",
+          "path": "instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/cpu/ContextSwitchRateHandler.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1df54fcc5d8a7512064e4a866440cc5c682b00cf/instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/cpu/ContextSwitchRateHandler.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX864yZUh",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX8641iCd",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a9a4ca15008a5c67e70475054060bec1987903a5/instrumentation/opentelemetry-api/opentelemetry-api-1.10/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_10/metrics/CallbackAnchor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e98e78fbb56bb2bc15c5e248926b48e84853b0e3/instrumentation/opentelemetry-api/opentelemetry-api-1.10/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_10/metrics/CallbackAnchor.java"
+      ],
+      "id": "PRRT_kwDODJKVX865yKkA",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5d801bd723172c3aa1978ded4c0ff22c380338c4/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/metrics/internal/MetricCallbackRegistration.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e98e78fbb56bb2bc15c5e248926b48e84853b0e3/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/metrics/internal/MetricCallbackRegistration.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5d801bd723172c3aa1978ded4c0ff22c380338c4/instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/cpu/ContextSwitchRateHandler.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e98e78fbb56bb2bc15c5e248926b48e84853b0e3/instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/cpu/ContextSwitchRateHandler.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5d801bd723172c3aa1978ded4c0ff22c380338c4/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/metrics/internal/MetricCallbackRegistrationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e98e78fbb56bb2bc15c5e248926b48e84853b0e3/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/metrics/internal/MetricCallbackRegistrationTest.java"
+      ],
+      "id": "PRRT_kwDODJKVX865zJ2b",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1699d572b79972054e6b23e63a9d62b873373735/.github/instructions/instrumentation-state.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1699d572b79972054e6b23e63a9d62b873373735/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/metrics/internal/MetricCallbackRegistration.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e98e78fbb56bb2bc15c5e248926b48e84853b0e3/.github/instructions/instrumentation-state.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/04d0575c9325141b1cb04593ae369ed1c217c6a5"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "the pool, the tracker must close the callback handle and clear the field that held it. If a\nshutdown path misses that cleanup, fix the hook rather than weakening the reference.\n\n**Collection without explicit shutdown.** If an object or class loader should be collectible\nwhile the registration is live, trace every strong reference to it from the SDK or other",
+          "path": ".github/instructions/instrumentation-state.instructions.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e98e78fbb56bb2bc15c5e248926b48e84853b0e3/.github/instructions/instrumentation-state.instructions.md"
+        },
+        "reviewed": {
+          "excerpt": "the pool, the tracker must close the callback handle and clear the field that held it. If a\nshutdown path misses that cleanup, fix the hook rather than weakening the reference.\n\n**Saved TCCL.** Use `MetricCallbackRegistration.withoutContextClassLoader(...)` only after\nverifying that registration and callback execution work with a null TCCL. Check lazy\ninitialization and supported providers or overrides. Configure builders and obtain factories\nbefore calling the helper. Otherwise, preserve the existing TCCL behavior. If you hold the\nloader weakly, make sure the SDK does not also save it strongly and define what the callback\ndoes when the loader is gone.\n\n**Collection without explicit shutdown.** If an object or class loader should be collectible\nwhile the registration is live, trace every strong reference to it from the SDK or other",
+          "path": ".github/instructions/instrumentation-state.instructions.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1699d572b79972054e6b23e63a9d62b873373735/.github/instructions/instrumentation-state.instructions.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX866qElR",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX866qddO",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX866qElR",
+      "status": "duplicate"
+    }
+  ]
+}

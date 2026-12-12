@@ -1,0 +1,323 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "413440dbf992de3835673409e0dbcd061e479c94da4a4c3af9e20e695602ec73",
+  "input_digest": "c12754168ebbbc351118fd82e067a2b2ab9cb1289d4c2b3471cbe45cd8cc5967",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/30947108340387e92e5e0c2af3c4b23dacc447d6/instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/24e50ba26f4cf928a939e66b08b71df90034b68d/instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if kwargs and not args:\n        return dict(kwargs)\n    return None",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/24e50ba26f4cf928a939e66b08b71df90034b68d/instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py"
+        },
+        "reviewed": {
+          "excerpt": "    if args and kwargs:\n        return {\"args\": list(args), \"kwargs\": kwargs}\n    if kwargs:\n        return kwargs\n    if args:\n        return list(args)\n    return None",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/30947108340387e92e5e0c2af3c4b23dacc447d6/instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86eRqEo",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/30947108340387e92e5e0c2af3c4b23dacc447d6/instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/24e50ba26f4cf928a939e66b08b71df90034b68d/instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py"
+      ],
+      "id": "PRRT_kwDOSbspP86eRqFD",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/30947108340387e92e5e0c2af3c4b23dacc447d6/tox.ini",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/24e50ba26f4cf928a939e66b08b71df90034b68d/tox.ini"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  dspy-latest: {[testenv]test_deps}\n  dspy-latest: {[testenv]pytest_deps}\n  dspy-latest: -r {toxinidir}/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/requirements.latest.txt\n  dspy-conformance: {[testenv]test_deps}\n  dspy-conformance: {[testenv]pytest_deps}\n  dspy-conformance: -r {toxinidir}/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/requirements.latest.txt",
+          "path": "tox.ini",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/24e50ba26f4cf928a939e66b08b71df90034b68d/tox.ini"
+        },
+        "reviewed": {
+          "excerpt": "  dspy-latest: {[testenv]test_deps}\n  dspy-latest: {[testenv]pytest_deps}\n  dspy-latest: -r {toxinidir}/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/requirements.latest.txt\n  dspy-conformance: {[testenv]pytest_deps}\n  dspy-conformance: -r {toxinidir}/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/requirements.latest.txt",
+          "path": "tox.ini",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/30947108340387e92e5e0c2af3c4b23dacc447d6/tox.ini"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86eRqFr",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/30947108340387e92e5e0c2af3c4b23dacc447d6/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_react.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/24e50ba26f4cf928a939e66b08b71df90034b68d/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_react.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        async_predict = MockAsyncPredict()\n        react.react = async_predict\n        react.extract = MockExtract()\n\n        res = await react.aforward(question=\"What is 3 * 5?\")",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_react.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/24e50ba26f4cf928a939e66b08b71df90034b68d/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_react.py"
+        },
+        "reviewed": {
+          "excerpt": "        async_predict = MockAsyncPredict()\n        react.react = async_predict\n        react.react.acall = async_predict.acall\n        react.extract = MockExtract()\n        react.extract.acall = react.extract.acall\n\n        res = await react.aforward(question=\"What is 3 * 5?\")",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_react.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/30947108340387e92e5e0c2af3c4b23dacc447d6/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_react.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86eRqGS",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9c0e6421b81ca7288009a7afb06b73b8f8fc574b/instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/24e50ba26f4cf928a939e66b08b71df90034b68d/instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    invocation = handler.invoke_local_agent(agent_name=agent_name)\n    if handler.should_capture_content() and kwargs:\n        content_str = extract_input_content(kwargs)\n        invocation.input_messages = [\n            InputMessage(role=\"user\", parts=[TextPart(content=content_str)])\n        ]",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/24e50ba26f4cf928a939e66b08b71df90034b68d/instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py"
+        },
+        "reviewed": {
+          "excerpt": "    invocation = handler.invoke_local_agent(agent_name=agent_name)\n    if kwargs:\n        content_str = extract_input_content(kwargs)\n        invocation.input_messages = [\n            InputMessage(role=\"user\", parts=[TextPart(content=content_str)])\n        ]",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9c0e6421b81ca7288009a7afb06b73b8f8fc574b/instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86fGLQ2",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9c0e6421b81ca7288009a7afb06b73b8f8fc574b/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/conformance/react.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/24e50ba26f4cf928a939e66b08b71df90034b68d/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/conformance/react.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/24e50ba26f4cf928a939e66b08b71df90034b68d/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_react.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "class ReActScenario(Scenario):\n    expected_spans = {\"invoke_agent\": 1, \"execute_tool\": 1}",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/tests/conformance/react.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/24e50ba26f4cf928a939e66b08b71df90034b68d/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/conformance/react.py"
+        },
+        "reviewed": {
+          "excerpt": "class ReActScenario(Scenario):\n    expected_spans = {\"invoke_agent\": 1, \"execute_tool\": 2}",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/tests/conformance/react.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9c0e6421b81ca7288009a7afb06b73b8f8fc574b/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/conformance/react.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86fGLQ7",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9c0e6421b81ca7288009a7afb06b73b8f8fc574b/instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/24e50ba26f4cf928a939e66b08b71df90034b68d/instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if kwargs and not args:\n        return dict(kwargs)\n    return None",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/24e50ba26f4cf928a939e66b08b71df90034b68d/instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py"
+        },
+        "reviewed": {
+          "excerpt": "    if args and kwargs:\n        return {\"args\": list(args), \"kwargs\": dict(kwargs)}\n    if kwargs:\n        return dict(kwargs)\n    if args:\n        return list(args)\n    return None",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9c0e6421b81ca7288009a7afb06b73b8f8fc574b/instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86fGLQn",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9c0e6421b81ca7288009a7afb06b73b8f8fc574b/instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/24e50ba26f4cf928a939e66b08b71df90034b68d/instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    invocation = handler.tool(\n        name=tool_name,\n        tool_type=\"function\",\n    )\n    if tool_desc is not None:\n        invocation.tool_description = str(tool_desc)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/24e50ba26f4cf928a939e66b08b71df90034b68d/instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py"
+        },
+        "reviewed": {
+          "excerpt": "    invocation = handler.tool(\n        name=str(tool_name),\n        tool_type=\"function\",\n        tool_description=str(tool_desc) if tool_desc is not None else None,\n    )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9c0e6421b81ca7288009a7afb06b73b8f8fc574b/instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86fGLQq",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9c0e6421b81ca7288009a7afb06b73b8f8fc574b/instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/24e50ba26f4cf928a939e66b08b71df90034b68d/instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9c0e6421b81ca7288009a7afb06b73b8f8fc574b/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/conformance/react.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/24e50ba26f4cf928a939e66b08b71df90034b68d/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/conformance/react.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def _tool_call(handler: TelemetryHandler) -> Callable[..., Any]:\n    def traced_method(\n        wrapped: Callable[..., Any],\n        instance: Tool,\n        args: tuple[Any, ...],\n        kwargs: dict[str, Any],\n    ) -> Any:\n        if _get_tool_name(instance) in SENTINEL_TOOL_NAMES:\n            return wrapped(*args, **kwargs)\n\n        invocation = _start_tool_invocation(handler, instance, args, kwargs)\n        with invocation:",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/24e50ba26f4cf928a939e66b08b71df90034b68d/instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py"
+        },
+        "reviewed": {
+          "excerpt": "def _tool_call(handler: TelemetryHandler) -> Callable[..., Any]:\n    def traced_method(\n        wrapped: Callable[..., Any],\n        instance: Tool,\n        args: tuple[Any, ...],\n        kwargs: dict[str, Any],\n    ) -> Any:\n        invocation = _start_tool_invocation(handler, instance, args, kwargs)\n        with invocation:",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9c0e6421b81ca7288009a7afb06b73b8f8fc574b/instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86fGLQy",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9c0e6421b81ca7288009a7afb06b73b8f8fc574b/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_conformance.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/24e50ba26f4cf928a939e66b08b71df90034b68d/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_conformance.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "from .conformance.react import ReActScenario\nfrom .conformance.react_v2 import ReActV2Scenario\nfrom .conformance.tool import ToolScenario\n\n\n@pytest.mark.parametrize(\n    \"scenario\",\n    [\n        pytest.param(ReActScenario()),\n        pytest.param(ReActV2Scenario()),\n        pytest.param(ToolScenario()),\n    ],",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_conformance.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/24e50ba26f4cf928a939e66b08b71df90034b68d/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_conformance.py"
+        },
+        "reviewed": {
+          "excerpt": "from .conformance.react import ReActScenario\nfrom .conformance.tool import ToolScenario\n\n\n@pytest.mark.parametrize(\n    \"scenario\",\n    [\n        pytest.param(ReActScenario()),\n        pytest.param(ToolScenario()),\n    ],",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_conformance.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9c0e6421b81ca7288009a7afb06b73b8f8fc574b/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_conformance.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86fGLRB",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a3f2dbb9ca71f8f498289c10cca2bcfe35a56a16/instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/24e50ba26f4cf928a939e66b08b71df90034b68d/instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    react_v2_cls = getattr(\n        sys.modules.get(_REACT_V2_MODULE), _REACT_V2_CLASS, None\n    )\n    if react_v2_cls is not None:\n        wrap_function_wrapper(\n            _REACT_V2_MODULE,\n            f\"{_REACT_V2_CLASS}.forward\",\n            _react_forward(handler, \"dspy.ReActV2\"),\n        )\n        if hasattr(react_v2_cls, \"aforward\"):\n            wrap_function_wrapper(\n                _REACT_V2_MODULE,\n                f\"{_REACT_V2_CLASS}.aforward\",\n                _react_aforward(handler, \"dspy.ReActV2\"),\n            )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/24e50ba26f4cf928a939e66b08b71df90034b68d/instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py"
+        },
+        "reviewed": {
+          "excerpt": "    wrap_function_wrapper(\n        _REACT_V2_MODULE,\n        f\"{_REACT_V2_CLASS}.forward\",\n        _react_forward(handler, \"dspy.ReActV2\"),\n    )\n    react_v2_cls = getattr(\n        sys.modules.get(_REACT_V2_MODULE), _REACT_V2_CLASS, None\n    )\n    if react_v2_cls is not None and hasattr(react_v2_cls, \"aforward\"):\n        wrap_function_wrapper(\n            _REACT_V2_MODULE,\n            f\"{_REACT_V2_CLASS}.aforward\",\n            _react_aforward(handler, \"dspy.ReActV2\"),\n        )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a3f2dbb9ca71f8f498289c10cca2bcfe35a56a16/instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86fb7D8",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a3f2dbb9ca71f8f498289c10cca2bcfe35a56a16/instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/24e50ba26f4cf928a939e66b08b71df90034b68d/instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    react_v2_cls = getattr(\n        sys.modules.get(_REACT_V2_MODULE), _REACT_V2_CLASS, None\n    )\n    if react_v2_cls is not None:\n        unwrap(react_v2_cls, \"forward\")\n        unwrap(react_v2_cls, \"aforward\")",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/24e50ba26f4cf928a939e66b08b71df90034b68d/instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py"
+        },
+        "reviewed": {
+          "excerpt": "    unwrap(f\"{_REACT_V2_MODULE}.{_REACT_V2_CLASS}\", \"forward\")\n    unwrap(f\"{_REACT_V2_MODULE}.{_REACT_V2_CLASS}\", \"aforward\")",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a3f2dbb9ca71f8f498289c10cca2bcfe35a56a16/instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86fb7EC",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a3f2dbb9ca71f8f498289c10cca2bcfe35a56a16/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_react.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/24e50ba26f4cf928a939e66b08b71df90034b68d/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_react.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        class FailingAsyncPredict:\n            async def acall(self, **kwargs: object) -> object:\n                raise RuntimeError(\"Async predict model failure\")\n\n        react.react = FailingAsyncPredict()\n\n        with pytest.raises(RuntimeError, match=\"Async predict model failure\"):\n            await react.aforward(question=\"What is 3 * 5?\")\n\n    spans = span_exporter.get_finished_spans()\n    assert len(spans) == 1\n    span = spans[0]\n    assert span.name == \"invoke_agent dspy.ReAct\"\n    assert span.status.status_code == StatusCode.ERROR\n    attrs = span.attributes or {}\n    assert attrs.get(error_attributes.ERROR_TYPE) == \"RuntimeError\"",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_react.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/24e50ba26f4cf928a939e66b08b71df90034b68d/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_react.py"
+        },
+        "reviewed": {
+          "excerpt": "        class FailingPredict:\n            def __call__(self, **kwargs: object) -> object:\n                raise RuntimeError(\"Predict model failure\")\n\n        react.react = FailingPredict()\n\n        with pytest.raises(RuntimeError, match=\"Predict model failure\"):\n            react(question=\"What is 2 + 2?\")\n\n    spans = span_exporter.get_finished_spans()\n    assert len(spans) == 1\n    span = spans[0]\n    assert span.name == \"invoke_agent dspy.ReAct\"\n    assert span.status.status_code == StatusCode.ERROR\n    attrs = span.attributes or {}\n    assert attrs.get(error_attributes.ERROR_TYPE) == \"RuntimeError\"",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_react.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a3f2dbb9ca71f8f498289c10cca2bcfe35a56a16/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_react.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86fb7EK",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

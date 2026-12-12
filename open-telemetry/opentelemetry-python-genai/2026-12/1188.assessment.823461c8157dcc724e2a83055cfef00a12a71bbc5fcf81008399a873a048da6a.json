@@ -1,0 +1,46 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "0d74a3397d7f87114f1f2d1476576173b621cd8b570a04b5ba72d959b85f9cdc",
+  "input_digest": "823461c8157dcc724e2a83055cfef00a12a71bbc5fcf81008399a873a048da6a",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ad4bb09a109284b46947babf15d1cec0cbb258ef/instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_stream_read_context.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a8ce9be15033f30a98a10022bca8a99ff7c3f307/instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_stream_read_context.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/2738694d9b75df4161fe7946b4d4f3dcee31077c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        with pytest.raises(ValueError, match=\"caller failed\"):\n            with _messages_api(client, api).stream(\n                model=MODEL, max_tokens=10, messages=_MESSAGES\n            ) as stream:\n                _CONSUMERS[consumer](stream, caller)\n                (chat,) = span_exporter.get_finished_spans()\n                _assert_caller_error_after_drain(chat)\n                raise ValueError(\"caller failed\")\n\n    _assert_chat(span_exporter, caller, seen, caplog)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_stream_read_context.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a8ce9be15033f30a98a10022bca8a99ff7c3f307/instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_stream_read_context.py"
+        },
+        "reviewed": {
+          "excerpt": "        with pytest.raises(ValueError, match=\"caller failed\"):\n            with _messages_api(client, api).stream(\n                model=MODEL, max_tokens=10, messages=_MESSAGES\n            ) as stream:\n                _CONSUMERS[consumer](stream, caller)\n                raise ValueError(\"caller failed\")\n\n    chat = _assert_chat(span_exporter, caller, seen, caplog)\n    _assert_caller_error_after_drain(chat)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_stream_read_context.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ad4bb09a109284b46947babf15d1cec0cbb258ef/instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_stream_read_context.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87ASCGQ",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/46d0306163620063d8045acda527425ce463312c/instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_stream_read_context.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a8ce9be15033f30a98a10022bca8a99ff7c3f307/instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_stream_read_context.py"
+      ],
+      "id": "PRRT_kwDOSbspP87B5WRa",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

@@ -1,0 +1,166 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "508fc6bb34e8e96ab7b8d8c1f5a1c908261f545741207291f7cabbeaf1efb2de",
+  "input_digest": "929440145f09fb4aabcd9d27b059cfa99fb078d9243a9fe682f7aa136d977d80",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a1ba96d824f7f0db1bd46f8ce3cc05826e510b33/scenarios/gen-ai/python/mistral/openinference/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b64a670b16664ebf3ead0d6867e4593722f0a30d/scenarios/gen-ai/python/mistral/openinference/conformance.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "runner: genai-conformance\ninstrumented_library: mistralai\ninstrumentation_library: openinference-instrumentation-mistralai",
+          "path": "scenarios/gen-ai/python/mistral/openinference/conformance.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b64a670b16664ebf3ead0d6867e4593722f0a30d/scenarios/gen-ai/python/mistral/openinference/conformance.yaml"
+        },
+        "reviewed": {
+          "excerpt": "runner: genai-conformance\ninstrumented_library: mistral\ninstrumentation_library: openinference-instrumentation-mistralai",
+          "path": "scenarios/gen-ai/python/mistral/openinference/conformance.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a1ba96d824f7f0db1bd46f8ce3cc05826e510b33/scenarios/gen-ai/python/mistral/openinference/conformance.yaml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6dFOSZ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a1ba96d824f7f0db1bd46f8ce3cc05826e510b33/tools/gen-ai/mock-server/src/genai_mock_server/mistral.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b64a670b16664ebf3ead0d6867e4593722f0a30d/tools/gen-ai/mock-server/src/genai_mock_server/mistral.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def _tool_call_response(body):\n    resp = copy.deepcopy(CHAT_RESPONSE)\n    resp[\"id\"] = \"mistral-mock-002\"\n    resp[\"model\"] = body.get(\"model\", resp[\"model\"])\n    tool = body.get(\"tools\", [{}])[0]",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/mistral.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b64a670b16664ebf3ead0d6867e4593722f0a30d/tools/gen-ai/mock-server/src/genai_mock_server/mistral.py"
+        },
+        "reviewed": {
+          "excerpt": "def _tool_call_response(body):\n    resp = copy.deepcopy(CHAT_RESPONSE)\n    resp[\"id\"] = \"mistral-mock-002\"\n    tool = body.get(\"tools\", [{}])[0]",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/mistral.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a1ba96d824f7f0db1bd46f8ce3cc05826e510b33/tools/gen-ai/mock-server/src/genai_mock_server/mistral.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6dFOSr",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOTuzK5c6dN8v3",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/0fdba89f6dc06cdaa10f187a0368c9bd89345a9d/scenarios/gen-ai/AGENTS.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b64a670b16664ebf3ead0d6867e4593722f0a30d/scenarios/gen-ai/AGENTS.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- **A program reads no configuration of its own.** It reaches the mock server\n  through the client library's own base-URL environment variable, which\n  `conformance.yaml` maps from `${MOCK_SERVER_URL}`. Where an SDK has no such\n  variable the program reads one and passes it.",
+          "path": "scenarios/gen-ai/AGENTS.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b64a670b16664ebf3ead0d6867e4593722f0a30d/scenarios/gen-ai/AGENTS.md"
+        },
+        "reviewed": {
+          "excerpt": "- **A program reads no configuration of its own.** It reaches the mock server\n  through the client library's own base-URL environment variable, which\n  `conformance.yaml` maps from `${MOCK_SERVER_URL}`. Where an SDK has no such\n  variable, as Mistral's does not, the program reads one and passes it, and\n  nothing else.",
+          "path": "scenarios/gen-ai/AGENTS.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/0fdba89f6dc06cdaa10f187a0368c9bd89345a9d/scenarios/gen-ai/AGENTS.md"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6dN-bS",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/38e4bc1c0312af7f3aa078faadfb119208842f0a/scenarios/gen-ai/python/mistral/scenarios/embeddings.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b64a670b16664ebf3ead0d6867e4593722f0a30d/scenarios/gen-ai/python/mistral/scenarios/embeddings.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Mistral(server_url=os.environ.get(\"MISTRAL_SERVER_URL\")).embeddings.create(\n    model=\"mistral-embed\",\n    inputs=[\"Say this is a test\", \"And this is another one\"],\n    output_dimension=256,\n    encoding_format=\"float\",\n)",
+          "path": "scenarios/gen-ai/python/mistral/scenarios/embeddings.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b64a670b16664ebf3ead0d6867e4593722f0a30d/scenarios/gen-ai/python/mistral/scenarios/embeddings.py"
+        },
+        "reviewed": {
+          "excerpt": "Mistral(server_url=os.environ.get(\"MISTRAL_SERVER_URL\")).embeddings.create(\n    model=\"mistral-embed\",\n    inputs=[\"Say this is a test\", \"And this is another one\"],\n    output_dimension=256,\n)",
+          "path": "scenarios/gen-ai/python/mistral/scenarios/embeddings.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/38e4bc1c0312af7f3aa078faadfb119208842f0a/scenarios/gen-ai/python/mistral/scenarios/embeddings.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6dP-Um",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/38e4bc1c0312af7f3aa078faadfb119208842f0a/scenarios/gen-ai/python/mistral/scenarios/multimodal.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/38e4bc1c0312af7f3aa078faadfb119208842f0a/tools/gen-ai/mock-server/src/genai_mock_server/mistral.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b64a670b16664ebf3ead0d6867e4593722f0a30d/scenarios/gen-ai/python/mistral/scenarios/multimodal.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b64a670b16664ebf3ead0d6867e4593722f0a30d/tools/gen-ai/mock-server/src/genai_mock_server/mistral.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        {\n            \"role\": \"user\",\n            \"content\": [\n                {\"type\": \"text\", \"text\": \"What is in this image?\"},\n                {\"type\": \"image_url\", \"image_url\": IMAGE},\n            ],\n        },\n    ],\n    max_tokens=100,\n    temperature=0.5,\n)\n\nclient.chat.complete(\n    model=\"voxtral-mini-latest\",\n    messages=[\n        {\"role\": \"system\", \"content\": \"You are a helpful assistant.\"},\n        {\n            \"role\": \"user\",\n            \"content\": [\n                {\"type\": \"text\", \"text\": \"What do you hear?\"},\n                {\"type\": \"input_audio\", \"input_audio\": AUDIO},\n            ],\n        },\n    ],\n    max_tokens=100,\n    temperature=0.5,\n)",
+          "path": "scenarios/gen-ai/python/mistral/scenarios/multimodal.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b64a670b16664ebf3ead0d6867e4593722f0a30d/scenarios/gen-ai/python/mistral/scenarios/multimodal.py"
+        },
+        "reviewed": {
+          "excerpt": "        {\n            \"role\": \"user\",\n            \"content\": [\n                {\"type\": \"text\", \"text\": \"What is in this image?\"},\n                {\"type\": \"image_url\", \"image_url\": IMAGE},\n            ],\n        },\n    ],\n    max_tokens=100,\n    temperature=0.5,\n)",
+          "path": "scenarios/gen-ai/python/mistral/scenarios/multimodal.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/38e4bc1c0312af7f3aa078faadfb119208842f0a/scenarios/gen-ai/python/mistral/scenarios/multimodal.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6dP-Uq",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/38e4bc1c0312af7f3aa078faadfb119208842f0a/tools/gen-ai/mock-server/src/genai_mock_server/mistral.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b64a670b16664ebf3ead0d6867e4593722f0a30d/tools/gen-ai/mock-server/src/genai_mock_server/mistral.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "# Mistral validates a tool call id as exactly nine alphanumeric characters,\n# and rejects the result message that carries it back otherwise.\nTOOL_CALL_ID = \"callmock1\"",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/mistral.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b64a670b16664ebf3ead0d6867e4593722f0a30d/tools/gen-ai/mock-server/src/genai_mock_server/mistral.py"
+        },
+        "reviewed": {
+          "excerpt": "# Mistral validates a tool call id as exactly nine alphanumeric characters,\n# and rejects the result message that carries it back otherwise.\nTOOL_CALL_ID = \"call_mock\"",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/mistral.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/38e4bc1c0312af7f3aa078faadfb119208842f0a/tools/gen-ai/mock-server/src/genai_mock_server/mistral.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6dP-Uu",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

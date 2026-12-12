@@ -1,0 +1,34 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "214e50d36e3bb6fe27b24a51072e67849acf2f789eb3db7b0999b51ed4df8645",
+  "input_digest": "861b08d24ff296ada541b2255ef1eb573a664e19cbe08638868ed0c73c02ca8d",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b9566e3ff3d208514bd0e3c6fe8845ec4244a24c/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/logging/LogbackAppenderInstaller.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b2dbc1d865df79dae2456e6c400806ef3d37c977/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/logging/LogbackAppenderInstaller.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    // org.springframework.boot.context.logging.LoggingApplicationListener.\n    // The evaluateBooleanProperty method handles both declarative and non-declarative config by\n    // transforming property names when declarative config is detected.\n    Boolean codeAttribute =",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/logging/LogbackAppenderInstaller.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b2dbc1d865df79dae2456e6c400806ef3d37c977/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/logging/LogbackAppenderInstaller.java"
+        },
+        "reviewed": {
+          "excerpt": "    // org.springframework.boot.context.logging.LoggingApplicationListener. The\n    // evaluateBooleanProperty\n    // method handles both declarative and non-declarative config by transforming property names\n    // when declarative config is detected.\n    Boolean codeAttribute =",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/logging/LogbackAppenderInstaller.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b9566e3ff3d208514bd0e3c6fe8845ec4244a24c/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/logging/LogbackAppenderInstaller.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85rB4Bw",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

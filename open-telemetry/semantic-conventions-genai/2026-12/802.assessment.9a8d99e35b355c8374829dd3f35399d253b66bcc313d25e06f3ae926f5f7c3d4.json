@@ -1,0 +1,117 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "edc91d60e16c195a8674aed2b96e900d92bcd3ad2b6f27bd11f3cbccee8ee2fe",
+  "input_digest": "9a8d99e35b355c8374829dd3f35399d253b66bcc313d25e06f3ae926f5f7c3d4",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/bd4fbddeb333cf946d6a2ff37fe2a493b9718013/reference/scenarios/agent-framework/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/047dd6f4808a2dcb64d6e677c21571dc53983b6c/reference/scenarios/agent-framework/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/10c93d63a15c409108b8b6f12a48a016ffeffeac"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    run_options = context.options or {}\n    options = agent.default_options | run_options\n    model = run_options.get(\"model\")\n    if model is None:\n        model = agent.default_options.get(\"model\")\n    if request_model := model or agent.client.model:\n        attributes[\"gen_ai.request.model\"] = request_model\n    for option, attribute in (\n        (\"frequency_penalty\", \"gen_ai.request.frequency_penalty\"),\n        (\"max_tokens\", \"gen_ai.request.max_tokens\"),",
+          "path": "reference/scenarios/agent-framework/scenario.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/047dd6f4808a2dcb64d6e677c21571dc53983b6c/reference/scenarios/agent-framework/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "    options = agent.default_options | (context.options or {})\n    for option, attribute in (\n        (\"frequency_penalty\", \"gen_ai.request.frequency_penalty\"),\n        (\"max_tokens\", \"gen_ai.request.max_tokens\"),",
+          "path": "reference/scenarios/agent-framework/scenario.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/bd4fbddeb333cf946d6a2ff37fe2a493b9718013/reference/scenarios/agent-framework/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM7AMOxc",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/10c93d63a15c409108b8b6f12a48a016ffeffeac/reference/scenarios/agent-framework/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/047dd6f4808a2dcb64d6e677c21571dc53983b6c/reference/scenarios/agent-framework/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/5c33609891a65df7ed229248612b63c025134ba8"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        \"gen_ai.agent.invocation.root\": True,\n        \"gen_ai.input.messages\": [{\"role\": prompt.role, \"parts\": message_parts(prompt.contents)}],\n    }\n    with (\n        TRACER.start_as_current_span(f\"invoke_workflow {workflow.name}\", attributes=attributes) as span,\n        invocation_scope(),\n    ):\n        result = await workflow.run(prompt)\n        outputs = result.get_outputs()\n        output_messages = [\n            {\"role\": message.role, \"parts\": message_parts(message.contents)}\n            for response in outputs\n            for message in response.messages\n        ]\n        if output_messages:\n            span.set_attribute(\"gen_ai.output.messages\", output_messages)",
+          "path": "reference/scenarios/agent-framework/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/047dd6f4808a2dcb64d6e677c21571dc53983b6c/reference/scenarios/agent-framework/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "        \"gen_ai.agent.invocation.root\": True,\n    }\n    with (\n        TRACER.start_as_current_span(f\"invoke_workflow {workflow.name}\", attributes=attributes),\n        invocation_scope(),\n    ):\n        result = await workflow.run(\"Create a slogan for a compact electric van.\")\n    outputs = result.get_outputs()",
+          "path": "reference/scenarios/agent-framework/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/10c93d63a15c409108b8b6f12a48a016ffeffeac/reference/scenarios/agent-framework/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM7AeA2E",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/5c33609891a65df7ed229248612b63c025134ba8/reference/scenarios/agent-framework/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/047dd6f4808a2dcb64d6e677c21571dc53983b6c/reference/scenarios/agent-framework/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/def1464cd391947889827cef51574287c1fe83c9"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if instructions := options.get(\"instructions\"):\n        attributes[\"gen_ai.system_instructions\"] = [{\"type\": \"text\", \"content\": instructions}]\n    if tools := context.tools or options.get(\"tools\"):\n        attributes[\"gen_ai.tool.definitions\"] = [\n            {\n                \"type\": \"function\",\n                \"name\": function.name,\n                \"description\": function.description,\n                \"parameters\": function.parameters(),\n            }\n            for function in tools\n        ]",
+          "path": "reference/scenarios/agent-framework/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/047dd6f4808a2dcb64d6e677c21571dc53983b6c/reference/scenarios/agent-framework/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "    if instructions := options.get(\"instructions\"):\n        attributes[\"gen_ai.system_instructions\"] = json.dumps([{\"type\": \"text\", \"content\": instructions}])\n    if tools := context.tools or options.get(\"tools\"):\n        attributes[\"gen_ai.tool.definitions\"] = json.dumps(\n            [\n                {\n                    \"type\": \"function\",\n                    \"name\": function.name,\n                    \"description\": function.description,\n                    \"parameters\": function.parameters(),\n                }\n                for function in tools\n            ]\n        )",
+          "path": "reference/scenarios/agent-framework/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/5c33609891a65df7ed229248612b63c025134ba8/reference/scenarios/agent-framework/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM7A33B5",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/5c33609891a65df7ed229248612b63c025134ba8/reference/scenarios/agent-framework/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/047dd6f4808a2dcb64d6e677c21571dc53983b6c/reference/scenarios/agent-framework/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/5c33609891a65df7ed229248612b63c025134ba8/reference/scenarios/agent-framework/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/047dd6f4808a2dcb64d6e677c21571dc53983b6c/reference/scenarios/agent-framework/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/5c33609891a65df7ed229248612b63c025134ba8/reference/reports/execute-tool-span.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/047dd6f4808a2dcb64d6e677c21571dc53983b6c/reference/reports/execute-tool-span.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/3f3f5d4a04b2582f2fe54a21693911391319389e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                    if isinstance(decoded, dict):\n                        span.set_attribute(\"gen_ai.tool.call.result\", decoded)\n            return result\n\n    function.invoke = invoke_with_span\n    return function\n\n\ndef weather_tool():\n    @tool(approval_mode=\"never_require\")\n    def get_weather(location: Annotated[str, \"The location to get the weather for.\"]) -> dict[str, str]:\n        \"\"\"Get the weather for a given location.\"\"\"\n        return {\"location\": location, \"forecast\": \"sunny\"}",
+          "path": "reference/scenarios/agent-framework/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/047dd6f4808a2dcb64d6e677c21571dc53983b6c/reference/scenarios/agent-framework/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "                    if isinstance(decoded, dict):\n                        span.set_attribute(\"gen_ai.tool.call.result\", json.dumps(decoded))\n            return result\n\n    function.invoke = invoke_with_span\n    return function\n\n\ndef weather_tool():\n    @tool(approval_mode=\"never_require\")\n    def get_weather(location: Annotated[str, \"The location to get the weather for.\"]) -> str:\n        \"\"\"Get the weather for a given location.\"\"\"\n        return f\"Sunny in {location}\"",
+          "path": "reference/scenarios/agent-framework/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/5c33609891a65df7ed229248612b63c025134ba8/reference/scenarios/agent-framework/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM7A33CI",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,480 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "3b1d3b71e0b2c64f274496d369df6acd989cfd5b6cc68ccdb72f3af4aa53de41",
+  "input_digest": "95dec9d93daac6f12d0564e6ab75541f6aac4a5da39b25b90e61ff963946562c",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dd508d5ca4e3bc401ec295c444f3471e8280ef1e/tools/obi/src/otel_conformance_obi/__init__.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c0bfb625efc0e2e32460b70efe0ac9c41717b1d4/tools/obi/src/otel_conformance_obi/__init__.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c0bfb625efc0e2e32460b70efe0ac9c41717b1d4/tools/go/scenario/scenario.go"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    def _signal_group(self, signum: int) -> None:\n        try:\n            os.killpg(self.process.pid, signum)\n        except ProcessLookupError:\n            pass\n\n    def signal(self, signum: int) -> None:\n        if self.process.poll() is None:\n            self._signal_group(signum)\n\n    def kill(self) -> None:\n        if not self.finished:\n            self._signal_group(signal.SIGKILL)\n            self.process.wait()\n        self.close_gate()",
+          "path": "tools/obi/src/otel_conformance_obi/__init__.py",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c0bfb625efc0e2e32460b70efe0ac9c41717b1d4/tools/obi/src/otel_conformance_obi/__init__.py"
+        },
+        "reviewed": {
+          "excerpt": "    def signal(self, signum: int) -> None:\n        if self.process.poll() is None:\n            self.process.send_signal(signum)\n\n    def kill(self) -> None:\n        if self.process.poll() is None:\n            self.process.kill()\n        self.process.wait()\n        self.release()",
+          "path": "tools/obi/src/otel_conformance_obi/__init__.py",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dd508d5ca4e3bc401ec295c444f3471e8280ef1e/tools/obi/src/otel_conformance_obi/__init__.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6zjqpB",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dd508d5ca4e3bc401ec295c444f3471e8280ef1e/tools/obi/src/otel_conformance_obi/__init__.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c0bfb625efc0e2e32460b70efe0ac9c41717b1d4/tools/obi/src/otel_conformance_obi/__init__.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def binary(environ: Mapping[str, str] = os.environ) -> Path:\n    override = environ.get(BINARY_VARIABLE)\n    if override:\n        return Path(override).absolute()\n    return cache_dir(version(), environ) / BINARY",
+          "path": "tools/obi/src/otel_conformance_obi/__init__.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c0bfb625efc0e2e32460b70efe0ac9c41717b1d4/tools/obi/src/otel_conformance_obi/__init__.py"
+        },
+        "reviewed": {
+          "excerpt": "def binary(environ: Mapping[str, str] = os.environ) -> Path:\n    override = environ.get(BINARY_VARIABLE)\n    if override:\n        return Path(override)\n    return cache_dir(version(), environ) / BINARY",
+          "path": "tools/obi/src/otel_conformance_obi/__init__.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dd508d5ca4e3bc401ec295c444f3471e8280ef1e/tools/obi/src/otel_conformance_obi/__init__.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6zjqpw",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c3e1284cb16bddce4f70b074dc3892e24254726a/tools/obi/src/otel_conformance_obi/__init__.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c3e1284cb16bddce4f70b074dc3892e24254726a/tools/obi/src/otel_conformance_obi/__init__.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c0bfb625efc0e2e32460b70efe0ac9c41717b1d4/tools/obi/src/otel_conformance_obi/__init__.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c0bfb625efc0e2e32460b70efe0ac9c41717b1d4/tools/obi/src/otel_conformance_obi/__init__.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/310a6e90e9eb182db76a5fa637996de7d01aa684"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            try:\n                deadline = time.monotonic() + ready_timeout\n                gate = Path(scratch) / \"gate\"\n                scenario = Scenario(command, gate)\n                scenario.wait_at_gate(deadline, ready_timeout)",
+          "path": "tools/obi/src/otel_conformance_obi/__init__.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c0bfb625efc0e2e32460b70efe0ac9c41717b1d4/tools/obi/src/otel_conformance_obi/__init__.py"
+        },
+        "reviewed": {
+          "excerpt": "        try:\n            scenario = Scenario(command, Path(scratch) / \"gate\")\n            scenario.wait_at_gate(ready_timeout)",
+          "path": "tools/obi/src/otel_conformance_obi/__init__.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c3e1284cb16bddce4f70b074dc3892e24254726a/tools/obi/src/otel_conformance_obi/__init__.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6z3Ke3",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c3e1284cb16bddce4f70b074dc3892e24254726a/tools/obi/src/otel_conformance_obi/__init__.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c0bfb625efc0e2e32460b70efe0ac9c41717b1d4/tools/obi/src/otel_conformance_obi/__init__.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/2bf5159bd1209e5b4bfe61280277949f033df2ce"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                scenario.release()\n                status = scenario.finish()\n                settled = time.monotonic() + settle\n                while time.monotonic() < settled and obi.poll() is None:\n                    time.sleep(POLL_INTERVAL)\n                if obi.poll() is not None:\n                    raise LauncherError(\n                        f\"OBI exited with status {obi.returncode} while the \"\n                        f\"scenario ran (the scenario exited with status \"\n                        f\"{status})\"\n                    )\n                _stop(obi)\n                return status\n            except BaseException:\n                if scenario is not None:\n                    scenario.kill()\n                if obi is not None:\n                    _stop(obi)\n                raise",
+          "path": "tools/obi/src/otel_conformance_obi/__init__.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c0bfb625efc0e2e32460b70efe0ac9c41717b1d4/tools/obi/src/otel_conformance_obi/__init__.py"
+        },
+        "reviewed": {
+          "excerpt": "            scenario.release()\n            status = exit_status(scenario.process.wait())\n            deadline = time.monotonic() + settle\n            while time.monotonic() < deadline and obi.poll() is None:\n                time.sleep(POLL_INTERVAL)\n            if obi.poll() is not None:\n                raise LauncherError(\n                    f\"OBI exited with status {obi.returncode} while the \"\n                    \"scenario ran\"\n                )\n            _stop(obi)\n            return status\n        except BaseException:\n            if scenario is not None:\n                scenario.kill()\n            if obi is not None:\n                _stop(obi)\n            raise",
+          "path": "tools/obi/src/otel_conformance_obi/__init__.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c3e1284cb16bddce4f70b074dc3892e24254726a/tools/obi/src/otel_conformance_obi/__init__.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6z3Ke7",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c3e1284cb16bddce4f70b074dc3892e24254726a/tools/obi/src/otel_conformance_obi/__init__.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c0bfb625efc0e2e32460b70efe0ac9c41717b1d4/tools/obi/src/otel_conformance_obi/__init__.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/310a6e90e9eb182db76a5fa637996de7d01aa684"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            except OSError as error:\n                if error.errno != errno.ENXIO:\n                    raise LauncherError(\n                        f\"opening the gate {self._path}: {error}\"\n                    ) from error\n                status = self.status()",
+          "path": "tools/obi/src/otel_conformance_obi/__init__.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c0bfb625efc0e2e32460b70efe0ac9c41717b1d4/tools/obi/src/otel_conformance_obi/__init__.py"
+        },
+        "reviewed": {
+          "excerpt": "            except OSError as error:\n                if error.errno != errno.ENXIO:\n                    raise\n                status = self.status()",
+          "path": "tools/obi/src/otel_conformance_obi/__init__.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c3e1284cb16bddce4f70b074dc3892e24254726a/tools/obi/src/otel_conformance_obi/__init__.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6z3Ke8",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c3e1284cb16bddce4f70b074dc3892e24254726a/tools/obi/src/otel_conformance_obi/__init__.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c0bfb625efc0e2e32460b70efe0ac9c41717b1d4/tools/obi/src/otel_conformance_obi/__init__.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/310a6e90e9eb182db76a5fa637996de7d01aa684"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def _stop(obi: subprocess.Popen[bytes]) -> None:\n    if obi.stdin is not None:\n        obi.stdin.close()\n    try:\n        obi.wait(STOP_TIMEOUT + 5)\n    except subprocess.TimeoutExpired:\n        obi.kill()\n        obi.wait()",
+          "path": "tools/obi/src/otel_conformance_obi/__init__.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c0bfb625efc0e2e32460b70efe0ac9c41717b1d4/tools/obi/src/otel_conformance_obi/__init__.py"
+        },
+        "reviewed": {
+          "excerpt": "def _stop(obi: subprocess.Popen[bytes]) -> None:\n    if obi.poll() is not None:\n        return\n    obi.send_signal(signal.SIGTERM)\n    try:\n        obi.wait(STOP_TIMEOUT)\n    except subprocess.TimeoutExpired:\n        obi.kill()\n        obi.wait()",
+          "path": "tools/obi/src/otel_conformance_obi/__init__.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c3e1284cb16bddce4f70b074dc3892e24254726a/tools/obi/src/otel_conformance_obi/__init__.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6z3Kes",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c3e1284cb16bddce4f70b074dc3892e24254726a/tools/obi/src/otel_conformance_obi/__init__.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c0bfb625efc0e2e32460b70efe0ac9c41717b1d4/tools/obi/src/otel_conformance_obi/__init__.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c3e1284cb16bddce4f70b074dc3892e24254726a/tools/obi/src/otel_conformance_obi/versions.env",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c0bfb625efc0e2e32460b70efe0ac9c41717b1d4/tools/obi/src/otel_conformance_obi/versions.env",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/310a6e90e9eb182db76a5fa637996de7d01aa684"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "# renovate: datasource=github-release-attachments depName=open-telemetry/opentelemetry-ebpf-instrumentation versioning=semver-coerced\nOBI_LINUX_AMD64=v1.0.0@sha256:962a7f05245ccfec0c1c54c4d3671fa22cd497d807e78fc23eddffbe5593a10f\n\n# renovate: datasource=github-release-attachments depName=open-telemetry/opentelemetry-ebpf-instrumentation versioning=semver-coerced\nOBI_LINUX_ARM64=v1.0.0@sha256:1d1de239301bd257e93ca2c89e5876888d1327dfa181ea6f77bf429992f4bed0",
+          "path": "tools/obi/src/otel_conformance_obi/versions.env",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c0bfb625efc0e2e32460b70efe0ac9c41717b1d4/tools/obi/src/otel_conformance_obi/versions.env"
+        },
+        "reviewed": {
+          "excerpt": "# renovate: datasource=github-releases depName=open-telemetry/opentelemetry-ebpf-instrumentation versioning=semver-coerced\nOBI_VERSION=v1.0.0",
+          "path": "tools/obi/src/otel_conformance_obi/versions.env",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c3e1284cb16bddce4f70b074dc3892e24254726a/tools/obi/src/otel_conformance_obi/versions.env"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6z3Keu",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c3e1284cb16bddce4f70b074dc3892e24254726a/tools/go/scenario/scenario.go",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c0bfb625efc0e2e32460b70efe0ac9c41717b1d4/tools/go/scenario/scenario.go",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/310a6e90e9eb182db76a5fa637996de7d01aa684"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "func WaitAtGate() error {\n\tpath := os.Getenv(GateVariable)\n\tif path == \"\" {\n\t\treturn nil\n\t}\n\tgate, err := os.Open(path)\n\tif err != nil {\n\t\treturn fmt.Errorf(\"reaching the gate: %w\", err)\n\t}\n\tdefer gate.Close()\n\treceived, err := io.ReadAll(gate)\n\tif err != nil {\n\t\treturn fmt.Errorf(\"waiting at the gate: %w\", err)\n\t}\n\tif string(received) != GateRelease {\n\t\treturn errors.New(\"the launcher closed the gate without releasing it\")\n\t}\n\treturn nil\n}",
+          "path": "tools/go/scenario/scenario.go",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c0bfb625efc0e2e32460b70efe0ac9c41717b1d4/tools/go/scenario/scenario.go"
+        },
+        "reviewed": {
+          "excerpt": "func WaitAtGate() error {\n\tpath := os.Getenv(GateVariable)\n\tif path == \"\" {\n\t\treturn nil\n\t}\n\tgate, err := os.Open(path)\n\tif err != nil {\n\t\treturn fmt.Errorf(\"reaching the gate: %w\", err)\n\t}\n\tdefer gate.Close()\n\treturn WaitForEOF(gate)\n}",
+          "path": "tools/go/scenario/scenario.go",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c3e1284cb16bddce4f70b074dc3892e24254726a/tools/go/scenario/scenario.go"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6z3Kex",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c3e1284cb16bddce4f70b074dc3892e24254726a/tools/obi/src/otel_conformance_obi/__init__.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c0bfb625efc0e2e32460b70efe0ac9c41717b1d4/tools/obi/src/otel_conformance_obi/__init__.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/310a6e90e9eb182db76a5fa637996de7d01aa684"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    scenario: Scenario | None = None\n    forwarded = (signal.SIGINT, signal.SIGTERM)\n    previous = {signum: signal.getsignal(signum) for signum in forwarded}\n\n    def forward(signum: int, _frame: object) -> None:\n        if scenario is not None and scenario.status() is None:\n            scenario.signal(signum)\n            return\n        handler = previous[signal.Signals(signum)]\n        signal.signal(signum, signal.SIG_DFL if handler is None else handler)\n        signal.raise_signal(signum)\n\n    for signum in forwarded:\n        signal.signal(signum, forward)",
+          "path": "tools/obi/src/otel_conformance_obi/__init__.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c0bfb625efc0e2e32460b70efe0ac9c41717b1d4/tools/obi/src/otel_conformance_obi/__init__.py"
+        },
+        "reviewed": {
+          "excerpt": "    scenario: Scenario | None = None\n\n    def forward(signum: int, _frame: object) -> None:\n        if scenario is not None:\n            scenario.signal(signum)\n\n    for forwarded in (signal.SIGINT, signal.SIGTERM):\n        signal.signal(forwarded, forward)",
+          "path": "tools/obi/src/otel_conformance_obi/__init__.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c3e1284cb16bddce4f70b074dc3892e24254726a/tools/obi/src/otel_conformance_obi/__init__.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6z3Kez",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c3e1284cb16bddce4f70b074dc3892e24254726a/tools/obi/src/otel_conformance_obi/__init__.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c0bfb625efc0e2e32460b70efe0ac9c41717b1d4/tools/obi/src/otel_conformance_obi/__init__.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/310a6e90e9eb182db76a5fa637996de7d01aa684"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        exe = glob_literal(os.path.realpath(resolved))\n    match: dict[str, list[str]] = {}\n    if exe is not None:\n        match[\"exe_path_glob\"] = [exe]",
+          "path": "tools/obi/src/otel_conformance_obi/__init__.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c0bfb625efc0e2e32460b70efe0ac9c41717b1d4/tools/obi/src/otel_conformance_obi/__init__.py"
+        },
+        "reviewed": {
+          "excerpt": "        exe = os.path.realpath(resolved)\n    match: dict[str, list[str]] = {}\n    if exe is not None:\n        match[\"exe_path_glob\"] = [exe]",
+          "path": "tools/obi/src/otel_conformance_obi/__init__.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c3e1284cb16bddce4f70b074dc3892e24254726a/tools/obi/src/otel_conformance_obi/__init__.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6z3KfA",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c3e1284cb16bddce4f70b074dc3892e24254726a/scenarios/http/go/net-http/obi/server/main.go",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c3e1284cb16bddce4f70b074dc3892e24254726a/tools/go/scenariomain/scenariomain.go",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c0bfb625efc0e2e32460b70efe0ac9c41717b1d4/scenarios/http/go/net-http/obi/server/main.go",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c0bfb625efc0e2e32460b70efe0ac9c41717b1d4/tools/go/scenariomain/scenariomain.go",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c0bfb625efc0e2e32460b70efe0ac9c41717b1d4/tools/go/scenario/scenario.go",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/310a6e90e9eb182db76a5fa637996de7d01aa684"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "func main() {\n\tserve := func(stopping <-chan error) error { return scenarios.RunServer(nil, stopping) }\n\tif err := scenario.RunServer(serve); err != nil {\n\t\tlog.Fatal(err)\n\t}\n}",
+          "path": "scenarios/http/go/net-http/obi/server/main.go",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c0bfb625efc0e2e32460b70efe0ac9c41717b1d4/scenarios/http/go/net-http/obi/server/main.go"
+        },
+        "reviewed": {
+          "excerpt": "func main() {\n\tif err := scenario.WaitAtGate(); err != nil {\n\t\tlog.Fatal(err)\n\t}\n\tstopping := make(chan error, 1)\n\tgo func() { stopping <- scenario.WaitForEOF(os.Stdin) }()\n\tif err := scenarios.RunServer(nil, stopping); err != nil {\n\t\tlog.Fatal(err)\n\t}\n}",
+          "path": "scenarios/http/go/net-http/obi/server/main.go",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c3e1284cb16bddce4f70b074dc3892e24254726a/scenarios/http/go/net-http/obi/server/main.go"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6z3KfC",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c3e1284cb16bddce4f70b074dc3892e24254726a/tools/obi/src/otel_conformance_obi/versions.env",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c3e1284cb16bddce4f70b074dc3892e24254726a/.github/workflows/report.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c3e1284cb16bddce4f70b074dc3892e24254726a/.github/workflows/runner.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c0bfb625efc0e2e32460b70efe0ac9c41717b1d4/tools/obi/src/otel_conformance_obi/versions.env",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c0bfb625efc0e2e32460b70efe0ac9c41717b1d4/.github/workflows/report.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c0bfb625efc0e2e32460b70efe0ac9c41717b1d4/.github/workflows/runner.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/310a6e90e9eb182db76a5fa637996de7d01aa684"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "          path: ~/.cache/otel-conformance/semconv\n          key: semconv-${{ matrix.domain }}-${{ hashFiles('tools/**/versions.env', '!tools/obi/**') }}",
+          "path": ".github/workflows/runner.yml",
+          "source": "merged-3",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c0bfb625efc0e2e32460b70efe0ac9c41717b1d4/.github/workflows/runner.yml"
+        },
+        "reviewed": {
+          "excerpt": "          path: ~/.cache/otel-conformance/semconv\n          key: semconv-${{ matrix.domain }}-${{ hashFiles('tools/**/versions.env') }}",
+          "path": ".github/workflows/runner.yml",
+          "source": "reviewed-3",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c3e1284cb16bddce4f70b074dc3892e24254726a/.github/workflows/runner.yml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6z3KfH",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a661e9f4d698528d0b866ecfcc8166fe93adcf33/tools/obi/src/otel_conformance_obi/__init__.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c0bfb625efc0e2e32460b70efe0ac9c41717b1d4/tools/obi/src/otel_conformance_obi/__init__.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a661e9f4d698528d0b866ecfcc8166fe93adcf33/tools/obi/tests/test_obi.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c0bfb625efc0e2e32460b70efe0ac9c41717b1d4/tools/obi/tests/test_obi.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/a6dfa8a9fbceb96ad122b40b939f903a6f94abb5"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        try:\n            wait_for(tmp_path / \"obi.pid\", tmp_path / \"released\")\n            obi_pid = int((tmp_path / \"obi.pid\").read_text())\n            scenario_pid = int((tmp_path / \"scenario.pid\").read_text())\n\n            os.kill(launched.pid, signal.SIGKILL)\n            launched.wait()\n\n            assert not running(obi_pid)\n            assert not running(scenario_pid)\n        finally:\n            cleanup(tmp_path, launched)",
+          "path": "tools/obi/tests/test_obi.py",
+          "source": "merged-3",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c0bfb625efc0e2e32460b70efe0ac9c41717b1d4/tools/obi/tests/test_obi.py"
+        },
+        "reviewed": {
+          "excerpt": "        try:\n            wait_for(tmp_path / \"obi.pid\", tmp_path / \"released\")\n            obi_pid = int((tmp_path / \"obi.pid\").read_text())\n\n            os.kill(launched.pid, signal.SIGKILL)\n            launched.wait()\n\n            assert not running(obi_pid)\n        finally:\n            scenario_pid = (tmp_path / \"scenario.pid\").read_text()\n            os.kill(int(scenario_pid), signal.SIGKILL)",
+          "path": "tools/obi/tests/test_obi.py",
+          "source": "reviewed-3",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a661e9f4d698528d0b866ecfcc8166fe93adcf33/tools/obi/tests/test_obi.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c60ExbE",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a661e9f4d698528d0b866ecfcc8166fe93adcf33/tools/obi/src/otel_conformance_obi/__init__.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a661e9f4d698528d0b866ecfcc8166fe93adcf33/tools/obi/src/otel_conformance_obi/obi.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c0bfb625efc0e2e32460b70efe0ac9c41717b1d4/tools/obi/src/otel_conformance_obi/__init__.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c0bfb625efc0e2e32460b70efe0ac9c41717b1d4/tools/obi/src/otel_conformance_obi/obi.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/a6dfa8a9fbceb96ad122b40b939f903a6f94abb5"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    capture:\n      policy:\n        default_action: exclude\n        match_order: first_match_wins\n        min_process_age: 0s\n      rules:\n        - action: exclude\n          name: launcher\n          match:\n            process:\n              target_pids: ${OBI_LAUNCHER_PIDS}\n        - action: include\n          name: scenario\n          match:\n            process: ${OBI_PROCESS_MATCH}",
+          "path": "tools/obi/src/otel_conformance_obi/obi.yaml",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c0bfb625efc0e2e32460b70efe0ac9c41717b1d4/tools/obi/src/otel_conformance_obi/obi.yaml"
+        },
+        "reviewed": {
+          "excerpt": "    capture:\n      policy:\n        default_action: exclude\n        min_process_age: 0s\n      rules:\n        - action: include\n          name: scenario\n          match:\n            process: ${OBI_PROCESS_MATCH}",
+          "path": "tools/obi/src/otel_conformance_obi/obi.yaml",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a661e9f4d698528d0b866ecfcc8166fe93adcf33/tools/obi/src/otel_conformance_obi/obi.yaml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c60Exbb",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a661e9f4d698528d0b866ecfcc8166fe93adcf33/tools/obi/src/otel_conformance_obi/__init__.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c0bfb625efc0e2e32460b70efe0ac9c41717b1d4/tools/obi/src/otel_conformance_obi/__init__.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/a6dfa8a9fbceb96ad122b40b939f903a6f94abb5"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "obi=$!\n(cat <&3; kill -TERM \"$obi\"; sleep \"$2\"; kill -KILL \"$obi\") >/dev/null 2>&1 &\nwatch=$!\nexec 3<&-\nwait \"$obi\"\nstatus=$?\nkill \"$watch\" 2>/dev/null\nexit \"$status\"",
+          "path": "tools/obi/src/otel_conformance_obi/__init__.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c0bfb625efc0e2e32460b70efe0ac9c41717b1d4/tools/obi/src/otel_conformance_obi/__init__.py"
+        },
+        "reviewed": {
+          "excerpt": "obi=$!\n(cat <&3 >/dev/null; kill -TERM \"$obi\" 2>/dev/null; sleep \"$2\"; kill -KILL \"$obi\" 2>/dev/null) &\nwatch=$!\nexec 3<&-\nwait \"$obi\"\nstatus=$?\nkill \"$watch\" 2>/dev/null\nexit \"$status\"",
+          "path": "tools/obi/src/otel_conformance_obi/__init__.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a661e9f4d698528d0b866ecfcc8166fe93adcf33/tools/obi/src/otel_conformance_obi/__init__.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c60Exb2",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a661e9f4d698528d0b866ecfcc8166fe93adcf33/tools/obi/src/otel_conformance_obi/__init__.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c0bfb625efc0e2e32460b70efe0ac9c41717b1d4/tools/obi/src/otel_conformance_obi/__init__.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c0bfb625efc0e2e32460b70efe0ac9c41717b1d4/tools/obi/src/otel_conformance_obi/__init__.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/a6dfa8a9fbceb96ad122b40b939f903a6f94abb5"
+      ],
+      "id": "PRRT_kwDOTuzK5c60ExcK",
+      "kind": "bug",
+      "regressed": true,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a6dfa8a9fbceb96ad122b40b939f903a6f94abb5/tools/obi/src/otel_conformance_obi/__init__.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c0bfb625efc0e2e32460b70efe0ac9c41717b1d4/tools/obi/src/otel_conformance_obi/__init__.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a6dfa8a9fbceb96ad122b40b939f903a6f94abb5/tools/obi/src/otel_conformance_obi/obi.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c0bfb625efc0e2e32460b70efe0ac9c41717b1d4/tools/obi/src/otel_conformance_obi/obi.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/ca3dda8e85f7240221d5bcfec1c9e1eaaed8518d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                config.write_text(\n                    render_config(\n                        template,\n                        selector,\n                        metrics_port,\n                        environ,\n                        [*lineage(), scenario.reaper_pid],\n                    ),\n                    encoding=\"utf-8\",\n                )",
+          "path": "tools/obi/src/otel_conformance_obi/__init__.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c0bfb625efc0e2e32460b70efe0ac9c41717b1d4/tools/obi/src/otel_conformance_obi/__init__.py"
+        },
+        "reviewed": {
+          "excerpt": "                config.write_text(\n                    render_config(\n                        template, selector, metrics_port, environ, lineage()\n                    ),\n                    encoding=\"utf-8\",\n                )",
+          "path": "tools/obi/src/otel_conformance_obi/__init__.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a6dfa8a9fbceb96ad122b40b939f903a6f94abb5/tools/obi/src/otel_conformance_obi/__init__.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c60TGtL",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ca3dda8e85f7240221d5bcfec1c9e1eaaed8518d/tools/obi/src/otel_conformance_obi/__init__.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c0bfb625efc0e2e32460b70efe0ac9c41717b1d4/tools/obi/src/otel_conformance_obi/__init__.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/5a60ef72c58464ac99711e85b863d7c03e9fd115"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if not 0 <= value < float(\"inf\"):\n        raise LauncherError(\n            f\"{variable} must be a finite, non-negative number of seconds, \"\n            f\"not {raw!r}\"\n        )\n    return value",
+          "path": "tools/obi/src/otel_conformance_obi/__init__.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c0bfb625efc0e2e32460b70efe0ac9c41717b1d4/tools/obi/src/otel_conformance_obi/__init__.py"
+        },
+        "reviewed": {
+          "excerpt": "    if value < 0:\n        raise LauncherError(f\"{variable} must not be negative, not {raw!r}\")\n    return value",
+          "path": "tools/obi/src/otel_conformance_obi/__init__.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ca3dda8e85f7240221d5bcfec1c9e1eaaed8518d/tools/obi/src/otel_conformance_obi/__init__.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c60aQcX",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

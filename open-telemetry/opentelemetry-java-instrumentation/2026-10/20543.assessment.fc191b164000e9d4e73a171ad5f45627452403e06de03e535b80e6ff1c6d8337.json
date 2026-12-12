@@ -1,0 +1,46 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "646a7d96f5991ffea8090907a18f18c9aa40c2017933ca48fbf6b63f04dfa8aa",
+  "input_digest": "fc191b164000e9d4e73a171ad5f45627452403e06de03e535b80e6ff1c6d8337",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4142c9b4f1db483908b0bbbad4c782bb635bd98f/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ad8a0139184a35ff5b7055aee488b746d27d61b5/CHANGELOG.md"
+      ],
+      "id": "PRRT_kwDODJKVX86rkYuQ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/058a5c07baf6b292b4c2908bbd59d7e67e2ded60/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ad8a0139184a35ff5b7055aee488b746d27d61b5/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/5c04b8421c6da1cd1b3dd2a09f4f17d2fcb9ccf4"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- The Java agent no longer instruments Jedis 1.x.",
+          "path": "CHANGELOG.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ad8a0139184a35ff5b7055aee488b746d27d61b5/CHANGELOG.md"
+        },
+        "reviewed": {
+          "excerpt": "- The Java agent no longer instruments Jedis 1.x. Upgrade to Jedis 2.0 or later to continue receiving\n  automatic Redis database client spans and metrics.",
+          "path": "CHANGELOG.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/058a5c07baf6b292b4c2908bbd59d7e67e2ded60/CHANGELOG.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86rlc2r",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

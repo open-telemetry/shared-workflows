@@ -1,0 +1,201 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "1db77ab6af7cc148c1479b923a7f35801653c663f9a360900bca70a74a54cbeb",
+  "input_digest": "fe9b8e979db6b9260e12c212c94186bd68224663771e3fe66f77f023604805a0",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/57f43151631be4e6aacd5bf902b45675a35b203a/scenarios/http/java/settings.gradle.kts",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/57f43151631be4e6aacd5bf902b45675a35b203a/scenarios/http/java/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/46b7a1aaa21eeac84faad1088c357369b2c713c2/scenarios/http/java/settings.gradle.kts",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/46b7a1aaa21eeac84faad1088c357369b2c713c2/scenarios/http/java/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/6341cd6ba946c77ee4ed8100cff30876d4467d4c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "should then be just the method; OBI behaves that way with `routes.unmatched:\nunset`. The baselines record attribute keys, not values, so they don't show\nwhich route OBI reported.\n\n`servlet` has no `obi` package: OBI's Java agent injection can deadlock the\nservlet scenario at startup\n([opentelemetry-ebpf-instrumentation#4244](https://github.com/open-telemetry/opentelemetry-ebpf-instrumentation/issues/4244)).\n\n## Running one",
+          "path": "scenarios/http/java/README.md",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/46b7a1aaa21eeac84faad1088c357369b2c713c2/scenarios/http/java/README.md"
+        },
+        "reviewed": {
+          "excerpt": "span name should then be just the method; OBI behaves that way with\n`routes.unmatched: unset`.\n\n## Running one",
+          "path": "scenarios/http/java/README.md",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/57f43151631be4e6aacd5bf902b45675a35b203a/scenarios/http/java/README.md"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c62Zgx2",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/57f43151631be4e6aacd5bf902b45675a35b203a/scenarios/http/java/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/46b7a1aaa21eeac84faad1088c357369b2c713c2/scenarios/http/java/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/6341cd6ba946c77ee4ed8100cff30876d4467d4c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "OBI can read route templates from the Spring annotations on the classpath, so\nthe Spring WebFlux and Spring Web MVC `obi` packages may report the declared\nroutes. It has no route support for the other servers here, which declare\ntheir routes in code, so for them it falls back to a route derived from the\nrequest path (`/users/*`, `/status/*`). That is OBI's default,\n`routes.unmatched: heuristic`. It does not follow semconv, which says\n`http.route` must not be populated when it is not known and the span name\nshould then be just the method; OBI behaves that way with `routes.unmatched:\nunset`. The baselines record attribute keys, not values, so they don't show\nwhich route OBI reported.",
+          "path": "scenarios/http/java/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/46b7a1aaa21eeac84faad1088c357369b2c713c2/scenarios/http/java/README.md"
+        },
+        "reviewed": {
+          "excerpt": "OBI reads route templates from the Spring annotations on the classpath, so the\nSpring WebFlux and Spring Web MVC `obi` packages report the declared routes.",
+          "path": "scenarios/http/java/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/57f43151631be4e6aacd5bf902b45675a35b203a/scenarios/http/java/README.md"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c62Zgx5",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/57f43151631be4e6aacd5bf902b45675a35b203a/tools/java/scenario-support/src/main/java/io/opentelemetry/conformance/scenario/ScenarioGate.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/46b7a1aaa21eeac84faad1088c357369b2c713c2/tools/java/scenario-support/src/main/java/io/opentelemetry/conformance/scenario/ScenarioGate.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/6341cd6ba946c77ee4ed8100cff30876d4467d4c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    ByteArrayOutputStream received = new ByteArrayOutputStream();\n    try (pipe) {\n      byte[] buffer = new byte[8];\n      for (int read; (read = pipe.read(buffer)) != -1; ) {\n        received.write(buffer, 0, read);\n      }\n    } catch (IOException error) {\n      throw new IllegalStateException(\"waiting at the gate: \" + error.getMessage(), error);\n    }\n    if (!Arrays.equals(received.toByteArray(), RELEASE)) {\n      throw new IllegalStateException(\"the launcher closed the gate without releasing it\");\n    }",
+          "path": "tools/java/scenario-support/src/main/java/io/opentelemetry/conformance/scenario/ScenarioGate.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/46b7a1aaa21eeac84faad1088c357369b2c713c2/tools/java/scenario-support/src/main/java/io/opentelemetry/conformance/scenario/ScenarioGate.java"
+        },
+        "reviewed": {
+          "excerpt": "    byte[] received;\n    try (pipe) {\n      received = pipe.readAllBytes();\n    } catch (IOException error) {\n      throw new IllegalStateException(\"waiting at the gate: \" + error.getMessage(), error);\n    }\n    if (!Arrays.equals(received, RELEASE)) {\n      throw new IllegalStateException(\"the launcher closed the gate without releasing it\");\n    }",
+          "path": "tools/java/scenario-support/src/main/java/io/opentelemetry/conformance/scenario/ScenarioGate.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/57f43151631be4e6aacd5bf902b45675a35b203a/tools/java/scenario-support/src/main/java/io/opentelemetry/conformance/scenario/ScenarioGate.java"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c62Zgxf",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/57f43151631be4e6aacd5bf902b45675a35b203a/tools/java/scenario-support/src/test/java/io/opentelemetry/conformance/scenario/ScenarioGateTest.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/46b7a1aaa21eeac84faad1088c357369b2c713c2/tools/java/scenario-support/src/test/java/io/opentelemetry/conformance/scenario/ScenarioGateTest.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/6341cd6ba946c77ee4ed8100cff30876d4467d4c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Test\n  @EnabledOnOs(OS.LINUX)\n  @Timeout(value = 30, unit = TimeUnit.SECONDS)\n  void releasedNamedPipeLetsTheScenarioRun() throws Exception {\n    Path gate = namedPipe();\n    CompletableFuture<Void> launcher = writeLater(gate, new byte[] {'1'});\n    ScenarioGate.waitAtGate(gate.toString());\n    launcher.get();\n  }",
+          "path": "tools/java/scenario-support/src/test/java/io/opentelemetry/conformance/scenario/ScenarioGateTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/46b7a1aaa21eeac84faad1088c357369b2c713c2/tools/java/scenario-support/src/test/java/io/opentelemetry/conformance/scenario/ScenarioGateTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Test\n  void releasedGateLetsTheScenarioRun() throws Exception {\n    ScenarioGate.waitAtGate(gateHolding(new byte[] {'1'}));\n  }",
+          "path": "tools/java/scenario-support/src/test/java/io/opentelemetry/conformance/scenario/ScenarioGateTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/57f43151631be4e6aacd5bf902b45675a35b203a/tools/java/scenario-support/src/test/java/io/opentelemetry/conformance/scenario/ScenarioGateTest.java"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c62Zgxo",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/57f43151631be4e6aacd5bf902b45675a35b203a/tools/java/scenario-support/src/test/java/io/opentelemetry/conformance/scenario/ScenarioGateTest.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/46b7a1aaa21eeac84faad1088c357369b2c713c2/tools/java/scenario-support/src/test/java/io/opentelemetry/conformance/scenario/ScenarioGateTest.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/6341cd6ba946c77ee4ed8100cff30876d4467d4c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "class ScenarioGateTest {\n  @TempDir Path directory;\n\n  @Test\n  void noGateReturnsAtOnce() {\n    ScenarioGate.waitAtGate(null);\n    ScenarioGate.waitAtGate(\"\");\n  }",
+          "path": "tools/java/scenario-support/src/test/java/io/opentelemetry/conformance/scenario/ScenarioGateTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/46b7a1aaa21eeac84faad1088c357369b2c713c2/tools/java/scenario-support/src/test/java/io/opentelemetry/conformance/scenario/ScenarioGateTest.java"
+        },
+        "reviewed": {
+          "excerpt": "class ScenarioGateTest {\n  @TempDir Path directory;\n\n  @Test\n  void theGateIsNamedByTheLaunchersVariable() {\n    assertEquals(\"OTEL_CONFORMANCE_GATE\", ScenarioGate.GATE_VARIABLE);\n  }\n\n  @Test\n  void noGateReturnsAtOnce() {\n    ScenarioGate.waitAtGate((String) null);\n    ScenarioGate.waitAtGate(\"\");\n  }",
+          "path": "tools/java/scenario-support/src/test/java/io/opentelemetry/conformance/scenario/ScenarioGateTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/57f43151631be4e6aacd5bf902b45675a35b203a/tools/java/scenario-support/src/test/java/io/opentelemetry/conformance/scenario/ScenarioGateTest.java"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c62Zgxu",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/57f43151631be4e6aacd5bf902b45675a35b203a/scenarios/http/java/akka-http/obi/src/main/java/AkkaHttpObiServerScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/57f43151631be4e6aacd5bf902b45675a35b203a/tools/java/scenario-support/src/main/java/io/opentelemetry/conformance/scenario/ScenarioLauncher.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/57f43151631be4e6aacd5bf902b45675a35b203a/scenarios/http/java/akka-http/obi/server/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/46b7a1aaa21eeac84faad1088c357369b2c713c2/scenarios/http/java/akka-http/obi/src/main/java/AkkaHttpObiServerScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/46b7a1aaa21eeac84faad1088c357369b2c713c2/tools/java/scenario-support/src/main/java/io/opentelemetry/conformance/scenario/ScenarioLauncher.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/46b7a1aaa21eeac84faad1088c357369b2c713c2/scenarios/http/java/akka-http/obi/server/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/6341cd6ba946c77ee4ed8100cff30876d4467d4c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  static void run(String[] arguments, IntConsumer exit) throws Exception {\n    run(arguments, exit, System.getenv(ScenarioGate.GATE_VARIABLE));\n  }\n\n  static void run(String[] arguments, IntConsumer exit, String gate) throws Exception {\n    if (arguments.length == 0) {\n      throw new IllegalArgumentException(\"a scenario main class is required\");\n    }\n\n    Throwable scenarioFailure = null;\n    try {\n      ScenarioGate.waitAtGate(gate);\n      invokeScenario(arguments[0], Arrays.copyOfRange(arguments, 1, arguments.length));",
+          "path": "tools/java/scenario-support/src/main/java/io/opentelemetry/conformance/scenario/ScenarioLauncher.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/46b7a1aaa21eeac84faad1088c357369b2c713c2/tools/java/scenario-support/src/main/java/io/opentelemetry/conformance/scenario/ScenarioLauncher.java"
+        },
+        "reviewed": {
+          "excerpt": "  static void run(String[] arguments, IntConsumer exit) throws Exception {\n    if (arguments.length == 0) {\n      throw new IllegalArgumentException(\"a scenario main class is required\");\n    }\n\n    Throwable scenarioFailure = null;\n    try {\n      invokeScenario(arguments[0], Arrays.copyOfRange(arguments, 1, arguments.length));",
+          "path": "tools/java/scenario-support/src/main/java/io/opentelemetry/conformance/scenario/ScenarioLauncher.java",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/57f43151631be4e6aacd5bf902b45675a35b203a/tools/java/scenario-support/src/main/java/io/opentelemetry/conformance/scenario/ScenarioLauncher.java"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c62Zgxx",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/57f43151631be4e6aacd5bf902b45675a35b203a/scenarios/http/java/spring-webmvc/obi/src/main/java/SpringWebMvcObiServerScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/57f43151631be4e6aacd5bf902b45675a35b203a/scenarios/http/java/spring-webmvc/scenarios/src/main/java/io/opentelemetry/conformance/http/springwebmvc/SpringWebMvcServerScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/57f43151631be4e6aacd5bf902b45675a35b203a/scenarios/http/java/spring-webmvc/obi/server/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/46b7a1aaa21eeac84faad1088c357369b2c713c2/scenarios/http/java/spring-webmvc/obi/src/main/java/SpringWebMvcObiServerScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/46b7a1aaa21eeac84faad1088c357369b2c713c2/scenarios/http/java/spring-webmvc/scenarios/src/main/java/io/opentelemetry/conformance/http/springwebmvc/SpringWebMvcServerScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/46b7a1aaa21eeac84faad1088c357369b2c713c2/scenarios/http/java/spring-webmvc/obi/server/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/6341cd6ba946c77ee4ed8100cff30876d4467d4c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public static void main(String[] args) throws Exception {\n    run();\n  }\n\n  public static void run() throws Exception {\n    run((request, response, chain) -> chain.doFilter(request, response));\n  }",
+          "path": "scenarios/http/java/spring-webmvc/scenarios/src/main/java/io/opentelemetry/conformance/http/springwebmvc/SpringWebMvcServerScenario.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/46b7a1aaa21eeac84faad1088c357369b2c713c2/scenarios/http/java/spring-webmvc/scenarios/src/main/java/io/opentelemetry/conformance/http/springwebmvc/SpringWebMvcServerScenario.java"
+        },
+        "reviewed": {
+          "excerpt": "  public static void main(String[] args) throws Exception {\n    ScenarioGate.waitAtGate();\n    SpringWebMvcServerScenario.run((request, response, chain) -> chain.doFilter(request, response));\n  }",
+          "path": "scenarios/http/java/spring-webmvc/obi/src/main/java/SpringWebMvcObiServerScenario.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/57f43151631be4e6aacd5bf902b45675a35b203a/scenarios/http/java/spring-webmvc/obi/src/main/java/SpringWebMvcObiServerScenario.java"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c62Zgxy",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,297 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "4a1989f9e7f182f33293a473e43f96ee57740720ca2fa42b8838c9c489a9d978",
+  "input_digest": "a6f1695f0376836394f3e6648311613838fe8b5b2fb954637614ad6120003f1f",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6f90364de5a8a6e348a334fdc76ce26f3809ea2b/instrumentation/opentelemetry-instrumentation-google-genai/tests/diff_instrumentation_changes.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9ab8d6da2551ecfe11dc366a82161ca4992dffc6/instrumentation/opentelemetry-instrumentation-google-genai/tests/diff_instrumentation_changes.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9ab8d6da2551ecfe11dc366a82161ca4992dffc6/instrumentation/opentelemetry-instrumentation-google-genai/dev/call_instrumentation_lib_and_save_telemetry.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/84db02023a4af3e07668767edd3674acbd96df0c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/diff_instrumentation_changes.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9ab8d6da2551ecfe11dc366a82161ca4992dffc6/instrumentation/opentelemetry-instrumentation-google-genai/tests/diff_instrumentation_changes.py"
+        },
+        "reviewed": {
+          "excerpt": "os.environ[\"OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT\"] = \"SPAN_AND_EVENT\"\"",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/diff_instrumentation_changes.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6f90364de5a8a6e348a334fdc76ce26f3809ea2b/instrumentation/opentelemetry-instrumentation-google-genai/tests/diff_instrumentation_changes.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86CeFE8",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6f90364de5a8a6e348a334fdc76ce26f3809ea2b/instrumentation/opentelemetry-instrumentation-google-genai/tests/diff_instrumentation_changes.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9ab8d6da2551ecfe11dc366a82161ca4992dffc6/instrumentation/opentelemetry-instrumentation-google-genai/tests/diff_instrumentation_changes.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9ab8d6da2551ecfe11dc366a82161ca4992dffc6/instrumentation/opentelemetry-instrumentation-google-genai/dev/README.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/1bc8e7843df4c852555baeba77cae0376261f565"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "2. Then run `uv run --env-file=main.env call_instrumentation_lib_and_save_telemetry.py` after updating the variables in `main.env`. The script will create a `test_span.textproto` and `test_log.textproto` in the current working directory that the instrumentation generated.",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/dev/README.md",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9ab8d6da2551ecfe11dc366a82161ca4992dffc6/instrumentation/opentelemetry-instrumentation-google-genai/dev/README.md"
+        },
+        "reviewed": {
+          "excerpt": "# The script will create a test_span.textproto and test_log.textproto in the current working directory that the instrumenttion\n# generated.",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/diff_instrumentation_changes.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6f90364de5a8a6e348a334fdc76ce26f3809ea2b/instrumentation/opentelemetry-instrumentation-google-genai/tests/diff_instrumentation_changes.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86CeFF4",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6f90364de5a8a6e348a334fdc76ce26f3809ea2b/instrumentation/opentelemetry-instrumentation-google-genai/tests/diff_instrumentation_changes.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9ab8d6da2551ecfe11dc366a82161ca4992dffc6/instrumentation/opentelemetry-instrumentation-google-genai/tests/diff_instrumentation_changes.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9ab8d6da2551ecfe11dc366a82161ca4992dffc6/instrumentation/opentelemetry-instrumentation-google-genai/dev/call_instrumentation_lib_and_save_telemetry.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/1bc8e7843df4c852555baeba77cae0376261f565"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "logger_provider = LoggerProvider(resource=resource)\nlogger_provider.add_log_record_processor(\n    SimpleLogRecordProcessor(in_memory_log_exporter)\n)\nlogs.set_logger_provider(logger_provider)",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/dev/call_instrumentation_lib_and_save_telemetry.py",
+          "source": "merged-3",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9ab8d6da2551ecfe11dc366a82161ca4992dffc6/instrumentation/opentelemetry-instrumentation-google-genai/dev/call_instrumentation_lib_and_save_telemetry.py"
+        },
+        "reviewed": {
+          "excerpt": "logger_provider = LoggerProvider(resource=resource)\nlogger_provider.add_log_record_processor(\n    SimpleLogRecordProcessor(in_memory_log_exporter)\n)\nlogger_provider.add_log_record_processor(\n    SimpleLogRecordProcessor(in_memory_log_exporter)\n)\nlogs.set_logger_provider(logger_provider)",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/diff_instrumentation_changes.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6f90364de5a8a6e348a334fdc76ce26f3809ea2b/instrumentation/opentelemetry-instrumentation-google-genai/tests/diff_instrumentation_changes.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86CeFFO",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6f90364de5a8a6e348a334fdc76ce26f3809ea2b/instrumentation/opentelemetry-instrumentation-google-genai/tests/diff_instrumentation_changes.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6f90364de5a8a6e348a334fdc76ce26f3809ea2b/instrumentation/opentelemetry-instrumentation-google-genai/diff_instrumentation_changes.toml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9ab8d6da2551ecfe11dc366a82161ca4992dffc6/instrumentation/opentelemetry-instrumentation-google-genai/tests/diff_instrumentation_changes.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9ab8d6da2551ecfe11dc366a82161ca4992dffc6/instrumentation/opentelemetry-instrumentation-google-genai/diff_instrumentation_changes.toml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9ab8d6da2551ecfe11dc366a82161ca4992dffc6/instrumentation/opentelemetry-instrumentation-google-genai/dev/pyproject.toml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9ab8d6da2551ecfe11dc366a82161ca4992dffc6/instrumentation/opentelemetry-instrumentation-google-genai/dev/README.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/1bc8e7843df4c852555baeba77cae0376261f565"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "1. Update `pyproject.toml` to point to the branch you want to test. Run uv sync to install the dependencies in a venv.\n2. Then run `uv run --env-file=main.env call_instrumentation_lib_and_save_telemetry.py` after updating the variables in `main.env`. The script will create a `test_span.textproto` and `test_log.textproto` in the current working directory that the instrumentation generated.",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/dev/README.md",
+          "source": "merged-3",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9ab8d6da2551ecfe11dc366a82161ca4992dffc6/instrumentation/opentelemetry-instrumentation-google-genai/dev/README.md"
+        },
+        "reviewed": {
+          "excerpt": "# Update `diff_instrumentation_changes.toml` to point to your local branch with local changes. Run uv sync to install the dependencies in a venv.\n# Then run `uv run diff_instrumentation_changes.py` after updating the variables below: i.e. the project ID, prompt and model, tools etc..",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/diff_instrumentation_changes.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6f90364de5a8a6e348a334fdc76ce26f3809ea2b/instrumentation/opentelemetry-instrumentation-google-genai/tests/diff_instrumentation_changes.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86CeFFj",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6f90364de5a8a6e348a334fdc76ce26f3809ea2b/instrumentation/opentelemetry-instrumentation-google-genai/pyproject.toml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9ab8d6da2551ecfe11dc366a82161ca4992dffc6/instrumentation/opentelemetry-instrumentation-google-genai/dev/pyproject.toml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9ab8d6da2551ecfe11dc366a82161ca4992dffc6/instrumentation/opentelemetry-instrumentation-google-genai/pyproject.toml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9ab8d6da2551ecfe11dc366a82161ca4992dffc6/instrumentation/opentelemetry-instrumentation-google-genai/dev/README.md"
+      ],
+      "id": "PRRT_kwDOSbspP86CeFG0",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6f90364de5a8a6e348a334fdc76ce26f3809ea2b/instrumentation/opentelemetry-instrumentation-google-genai/tests/diff_instrumentation_changes.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9ab8d6da2551ecfe11dc366a82161ca4992dffc6/instrumentation/opentelemetry-instrumentation-google-genai/tests/diff_instrumentation_changes.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9ab8d6da2551ecfe11dc366a82161ca4992dffc6/instrumentation/opentelemetry-instrumentation-google-genai/dev/call_instrumentation_lib_and_save_telemetry.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/84db02023a4af3e07668767edd3674acbd96df0c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "import os\n\nfrom google import genai\nfrom google.genai import types\nfrom google.protobuf import text_format\n\nfrom opentelemetry import _logs as logs\nfrom opentelemetry import trace\nfrom opentelemetry.exporter.otlp.proto.common._internal import (\n    _log_encoder,\n    trace_encoder,\n)\nfrom opentelemetry.instrumentation.google_genai import (\n    GoogleGenAiSdkInstrumentor,\n)\nfrom opentelemetry.sdk._logs import LoggerProvider",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/dev/call_instrumentation_lib_and_save_telemetry.py",
+          "source": "merged-3",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9ab8d6da2551ecfe11dc366a82161ca4992dffc6/instrumentation/opentelemetry-instrumentation-google-genai/dev/call_instrumentation_lib_and_save_telemetry.py"
+        },
+        "reviewed": {
+          "excerpt": "import os\n\nfrom google import genai\nfrom google.genai import types\nfrom opentelemetry.instrumentation.google_genai import (\n    GoogleGenAiSdkInstrumentor,\n)\nimport time\nfrom opentelemetry.sdk._logs import LoggerProvider",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/diff_instrumentation_changes.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6f90364de5a8a6e348a334fdc76ce26f3809ea2b/instrumentation/opentelemetry-instrumentation-google-genai/tests/diff_instrumentation_changes.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86CeFGH",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6f90364de5a8a6e348a334fdc76ce26f3809ea2b/instrumentation/opentelemetry-instrumentation-google-genai/tests/diff_instrumentation_changes.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6f90364de5a8a6e348a334fdc76ce26f3809ea2b/instrumentation/opentelemetry-instrumentation-google-genai/pyproject.toml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9ab8d6da2551ecfe11dc366a82161ca4992dffc6/instrumentation/opentelemetry-instrumentation-google-genai/tests/diff_instrumentation_changes.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9ab8d6da2551ecfe11dc366a82161ca4992dffc6/instrumentation/opentelemetry-instrumentation-google-genai/pyproject.toml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9ab8d6da2551ecfe11dc366a82161ca4992dffc6/instrumentation/opentelemetry-instrumentation-google-genai/dev/README.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/1bc8e7843df4c852555baeba77cae0376261f565"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/diff_instrumentation_changes.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9ab8d6da2551ecfe11dc366a82161ca4992dffc6/instrumentation/opentelemetry-instrumentation-google-genai/tests/diff_instrumentation_changes.py"
+        },
+        "reviewed": {
+          "excerpt": "# Follow the instructions below to see how to use this script to compare logs / spans\n# generated by this instrumentation with another version of the instrumentation (one from your local branch for example).",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/diff_instrumentation_changes.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6f90364de5a8a6e348a334fdc76ce26f3809ea2b/instrumentation/opentelemetry-instrumentation-google-genai/tests/diff_instrumentation_changes.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86CeFGV",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6f90364de5a8a6e348a334fdc76ce26f3809ea2b/instrumentation/opentelemetry-instrumentation-google-genai/dev/call_instrumentation_lib_and_save_telemetry.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9ab8d6da2551ecfe11dc366a82161ca4992dffc6/instrumentation/opentelemetry-instrumentation-google-genai/dev/call_instrumentation_lib_and_save_telemetry.py"
+      ],
+      "id": "PRRT_kwDOSbspP86CeFGh",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6f90364de5a8a6e348a334fdc76ce26f3809ea2b/instrumentation/opentelemetry-instrumentation-google-genai/diff_instrumentation_changes.toml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9ab8d6da2551ecfe11dc366a82161ca4992dffc6/instrumentation/opentelemetry-instrumentation-google-genai/dev/pyproject.toml"
+      ],
+      "id": "PRRT_kwDOSbspP86CeFG_",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/84db02023a4af3e07668767edd3674acbd96df0c/instrumentation/opentelemetry-instrumentation-google-genai/tests/diff_instrumentation_changes.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9ab8d6da2551ecfe11dc366a82161ca4992dffc6/instrumentation/opentelemetry-instrumentation-google-genai/dev/call_instrumentation_lib_and_save_telemetry.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9ab8d6da2551ecfe11dc366a82161ca4992dffc6/instrumentation/opentelemetry-instrumentation-google-genai/dev/README.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/1bc8e7843df4c852555baeba77cae0376261f565"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def main():\n    GoogleGenAiSdkInstrumentor().instrument()\n    client = genai.Client(\n        vertexai=True,\n        project=os.environ[\"PROJECT_ID\"],\n        location=os.environ[\"LOCATION\"],\n    )\n    response = client.models.generate_content(\n        model=os.environ[\"MODEL\"],\n        contents=os.environ[\"PROMPT\"],\n        config=types.GenerateContentConfig(tools=[add]),\n    )",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/dev/call_instrumentation_lib_and_save_telemetry.py",
+          "source": "merged-3",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9ab8d6da2551ecfe11dc366a82161ca4992dffc6/instrumentation/opentelemetry-instrumentation-google-genai/dev/call_instrumentation_lib_and_save_telemetry.py"
+        },
+        "reviewed": {
+          "excerpt": "def main():\n    GoogleGenAiSdkInstrumentor().instrument()\n    client = genai.Client(\n        vertexai=True,\n        project=PROJECT_ID,\n        location=LOCATION,\n    )\n    response = client.models.generate_content(\n        model=MODEL,\n        contents=PROMPT,\n        config=types.GenerateContentConfig(tools=[add]),\n    )",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/diff_instrumentation_changes.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/84db02023a4af3e07668767edd3674acbd96df0c/instrumentation/opentelemetry-instrumentation-google-genai/tests/diff_instrumentation_changes.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86DN6Cr",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSbspP86DOAf1",
+      "kind": null,
+      "original": "PRRT_kwDOSbspP86CeFGV",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/512e04eef7db9316dc20289b89217ba3dd82b61f/instrumentation/opentelemetry-instrumentation-google-genai/.changelog/23.added",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9ab8d6da2551ecfe11dc366a82161ca4992dffc6/instrumentation/opentelemetry-instrumentation-google-genai/.changelog/23.added",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9ab8d6da2551ecfe11dc366a82161ca4992dffc6/instrumentation/opentelemetry-instrumentation-google-genai/dev/README.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/4a0ecf6a5c45fa25435c99a2d60081c85b3b24cb"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/.changelog/23.added",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9ab8d6da2551ecfe11dc366a82161ca4992dffc6/instrumentation/opentelemetry-instrumentation-google-genai/.changelog/23.added"
+        },
+        "reviewed": {
+          "excerpt": "Added a new internal only script to help test/verify changes to the instrumentation.",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/.changelog/23.added",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/512e04eef7db9316dc20289b89217ba3dd82b61f/instrumentation/opentelemetry-instrumentation-google-genai/.changelog/23.added"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86E8OPY",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/512e04eef7db9316dc20289b89217ba3dd82b61f/instrumentation/opentelemetry-instrumentation-google-genai/dev/README.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9ab8d6da2551ecfe11dc366a82161ca4992dffc6/instrumentation/opentelemetry-instrumentation-google-genai/dev/README.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/82c8a3dd1d0514f91e82a56921581cbfb64dc29c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Use `call_instrumentation_lib_and_save_telemetry.py` script to compare logs / spans generated by 2 different versions of this instrumentation (one from your local branch vs the one from main for example). This folder is not included in the PyPi package release.",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/dev/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9ab8d6da2551ecfe11dc366a82161ca4992dffc6/instrumentation/opentelemetry-instrumentation-google-genai/dev/README.md"
+        },
+        "reviewed": {
+          "excerpt": "# Copyright The OpenTelemetry Authors\n# SPDX-License-Identifier: Apache-2.0\n\nUse `call_instrumentation_lib_and_save_telemetry.py` script to compare logs / spans generated by 2 different versions of this instrumentation (one from your local branch vs the one from main for example). This folder is not included in the PyPi package release.",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/dev/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/512e04eef7db9316dc20289b89217ba3dd82b61f/instrumentation/opentelemetry-instrumentation-google-genai/dev/README.md"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86E8QCl",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

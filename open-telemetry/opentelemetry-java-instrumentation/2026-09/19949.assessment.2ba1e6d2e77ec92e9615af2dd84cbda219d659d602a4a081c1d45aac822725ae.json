@@ -1,0 +1,45 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "aab295722f0f8794819ac71db9126e21c0c1caa41582ef21e1a0f82b0f2512c9",
+  "input_digest": "2ba1e6d2e77ec92e9615af2dd84cbda219d659d602a4a081c1d45aac822725ae",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6d1447a86b60da43290f934e9066d6b696d260d2/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/internal/DbServerTargetBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ee3cd6aaefe0f2d4b7fab80d0393aba0fedafc6b/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/internal/DbServerTargetBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/d0c62f4a01318c0abac623d648aff3d1c65c7335"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static boolean isIpv6Literal(String host) {\n    int zoneStart = host.indexOf('%');\n    String literal = zoneStart < 0 ? host : host.substring(0, zoneStart);\n    if (zoneStart >= 0 && !isZoneId(host.substring(zoneStart + 1))) {\n      return false;\n    }\n    for (int i = 0; i < literal.length(); i++) {\n      char c = literal.charAt(i);\n      if (c != ':' && c != '.' && !isAsciiHexDigit(c)) {\n        return false;\n      }\n    }\n    int ipv4Start = literal.lastIndexOf(':') + 1;\n    if (literal.indexOf('.') >= 0 && !isIpv4Literal(literal.substring(ipv4Start))) {\n      return false;\n    }\n    try {\n      // URI parses a bracketed literal without resolving any name\n      return new URI(\"db://[\" + literal + \"]\").getHost() != null;\n    } catch (URISyntaxException ignored) {\n      return false;\n    }\n  }",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/internal/DbServerTargetBuilder.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ee3cd6aaefe0f2d4b7fab80d0393aba0fedafc6b/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/internal/DbServerTargetBuilder.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static boolean isIpv6Literal(String host) {\n    int zoneStart = host.indexOf('%');\n    String literal = zoneStart < 0 ? host : host.substring(0, zoneStart);\n    if (zoneStart >= 0 && !isZoneId(host.substring(zoneStart + 1))) {\n      return false;\n    }\n    for (int i = 0; i < literal.length(); i++) {\n      char c = literal.charAt(i);\n      if (c != ':' && c != '.' && !isAsciiHexDigit(c)) {\n        return false;\n      }\n    }\n    try {\n      // URI parses a bracketed literal without resolving any name\n      return new URI(\"db://[\" + literal + \"]\").getHost() != null;\n    } catch (URISyntaxException ignored) {\n      return false;\n    }\n  }",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/internal/DbServerTargetBuilder.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6d1447a86b60da43290f934e9066d6b696d260d2/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/internal/DbServerTargetBuilder.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86er_hG",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86ez0qO",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86ez2Bw",
+      "kind": null,
+      "status": "other"
+    }
+  ]
+}

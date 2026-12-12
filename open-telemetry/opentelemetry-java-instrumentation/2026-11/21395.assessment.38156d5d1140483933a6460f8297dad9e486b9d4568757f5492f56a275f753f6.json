@@ -1,0 +1,34 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "90e7a4c16efe7e3734b0c85a6e91e297427e95da5098ab0edea953185a92aa26",
+  "input_digest": "38156d5d1140483933a6460f8297dad9e486b9d4568757f5492f56a275f753f6",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fffa798188984a804e2c624871b127efcc385c4a/instrumentation/couchbase/couchbase-common-3.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cba3f4c31393d3f665123ea6271c08dc4de7c77f/instrumentation/couchbase/couchbase-common-3.0/javaagent/build.gradle.kts"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "testing.suites {\n  unitTests().executions {\n    register(\"ExceptionSignalLogs\") {\n      jvmArgs(\"-Dotel.semconv.exception.signal.preview=logs\")\n    }\n    register(\"ExceptionSignalLogsDup\") {\n      jvmArgs(\"-Dotel.semconv.exception.signal.preview=logs/dup\")\n    }\n  }\n}",
+          "path": "instrumentation/couchbase/couchbase-common-3.0/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cba3f4c31393d3f665123ea6271c08dc4de7c77f/instrumentation/couchbase/couchbase-common-3.0/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "testing.suites {\n  unitTests {\n    dependencies {\n      implementation(project(\":instrumentation-api-incubator\"))\n      implementation(project(\":javaagent-extension-api\"))\n      implementation(\"io.opentelemetry:opentelemetry-sdk-testing\")\n    }\n  }\n\n  executions(\"unitTests\") {\n    register(\"ExceptionSignalLogs\") {\n      jvmArgs(\"-Dotel.semconv.exception.signal.preview=logs\")\n    }\n    register(\"ExceptionSignalLogsDup\") {\n      jvmArgs(\"-Dotel.semconv.exception.signal.preview=logs/dup\")\n    }\n  }\n}",
+          "path": "instrumentation/couchbase/couchbase-common-3.0/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fffa798188984a804e2c624871b127efcc385c4a/instrumentation/couchbase/couchbase-common-3.0/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX866PoCk",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

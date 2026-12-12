@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "d942bfdf727d2b4b585c4ef9719e264ee6bf174a2125bce1a76f77aa5c1bc877",
+  "input_digest": "c7d5c5de2763f512c95ee78f45457cd29e955f69853fa822e36face067d607c5",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/9ff73fa9ef742dfa568428e548a20e797178b356/tools/gen-ai/runner/src/genai_conformance/policies/genai_content_validation.rego",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/baf4fbd0d8da699947717124255bb44132e3e89c/tools/gen-ai/runner/src/genai_conformance/policies/genai_content_validation.rego",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/68f9e4918fc7cfaa9fcf3e0f04e0dd2444a93e6b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "deny contains _content_finding(\n\tsample.name,\n\t\"value is not JSON\",\n\tsprintf(\n\t\t\"Attribute '%v' value is not JSON, so it cannot carry the GenAI content schema\",\n\t\t[sample.name],\n\t),\n) if {\n\tsample := _content_sample\n\tnot json.is_valid(sample.value)\n}\n\n# PolicyFinding format per\n# https://github.com/open-telemetry/weaver/blob/main/crates/weaver_live_check/README.md#policyfinding\n_content_finding(attr_name, errors, message) := {\n\t\"id\":    \"genai_content_schema\",\n\t\"level\": \"violation\",\n\t\"context\": {\n\t\t\"attribute\": attr_name,\n\t\t\"errors\":    errors,\n\t},\n\t\"message\": message,\n}",
+          "path": "tools/gen-ai/runner/src/genai_conformance/policies/genai_content_validation.rego",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/baf4fbd0d8da699947717124255bb44132e3e89c/tools/gen-ai/runner/src/genai_conformance/policies/genai_content_validation.rego"
+        },
+        "reviewed": {
+          "excerpt": "deny contains result if {\n\tinput.sample.attribute\n\tattr_name := input.sample.attribute.name\n\tattr_value := input.sample.attribute.value\n\tis_string(attr_value)\n\n\tkey := _genai_content_schema_keys[attr_name]\n\tdata[key]\n\n\tnot json.is_valid(attr_value)\n\n\tresult := {\n\t\t\"id\":    \"genai_content_schema\",\n\t\t\"level\": \"violation\",\n\t\t\"context\": {\n\t\t\t\"attribute\": attr_name,\n\t\t\t\"errors\":    \"value is not JSON\",\n\t\t},\n\t\t\"message\": sprintf(\n\t\t\t\"Attribute '%v' value is not JSON, so it cannot carry the GenAI content schema\",\n\t\t\t[attr_name],\n\t\t),\n\t}\n}",
+          "path": "tools/gen-ai/runner/src/genai_conformance/policies/genai_content_validation.rego",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/9ff73fa9ef742dfa568428e548a20e797178b356/tools/gen-ai/runner/src/genai_conformance/policies/genai_content_validation.rego"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6cH1hT",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

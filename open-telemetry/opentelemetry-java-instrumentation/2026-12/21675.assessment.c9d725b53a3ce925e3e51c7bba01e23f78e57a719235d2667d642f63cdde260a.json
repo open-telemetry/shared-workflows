@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "23de35778f8c6f4dfd0b0266b3313877f7650588ffc281ed3c7c679b718cc5f8",
+  "input_digest": "c9d725b53a3ce925e3e51c7bba01e23f78e57a719235d2667d642f63cdde260a",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0a1798b5daaad3a44e481dbddec0f32eafb789ce/instrumentation/hibernate/hibernate-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/hibernate/v4_0/ExperimentalTestHelperTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/87b8489b6c953a254c7eed5088e24388f9076122/instrumentation/hibernate/hibernate-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/hibernate/v4_0/ExperimentalTestHelperTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/4a8253c5fd231c2e7b4724267bec132ddfddb536"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "instrumentation/hibernate/hibernate-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/hibernate/v4_0/ExperimentalTestHelperTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/87b8489b6c953a254c7eed5088e24388f9076122/instrumentation/hibernate/hibernate-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/hibernate/v4_0/ExperimentalTestHelperTest.java"
+        },
+        "reviewed": {
+          "excerpt": "class ExperimentalTestHelperTest {\n  @Test\n  void matchesReferenceSessionIdWhenEnabled() {\n    assumeTrue(EXPERIMENTAL_ATTRIBUTES);\n\n    assertThat(spanWithSessionId(\"generated-id\"))\n        .hasAttributesSatisfyingExactly(\n            sameExperimentalSessionIdAs(spanWithSessionId(\"generated-id\")));\n  }",
+          "path": "instrumentation/hibernate/hibernate-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/hibernate/v4_0/ExperimentalTestHelperTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0a1798b5daaad3a44e481dbddec0f32eafb789ce/instrumentation/hibernate/hibernate-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/hibernate/v4_0/ExperimentalTestHelperTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX869wKWp",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

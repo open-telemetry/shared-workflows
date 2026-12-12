@@ -1,0 +1,91 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "8d81a349135b6178424cbb3de2c7a09c6b33caafff37e2cb9a7b55f741ff88cf",
+  "input_digest": "a1ace66712224cbd10f9f754a02b0631254198b26c834a9e062364b8b98a6e01",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/82852bced221df3b3787d2681fb53c35acf55b6f/instrumentation/spymemcached-2.12/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spymemcached/v2_12/SpymemcachedSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b31e8f912c74021d5255db51ee562dc48533506a/instrumentation/spymemcached-2.12/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spymemcached/v2_12/SpymemcachedSingletons.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                    // For spymemcached, we can only extract server attributes at the end of the\n                    // request because they are not available at the start.",
+          "path": "instrumentation/spymemcached-2.12/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spymemcached/v2_12/SpymemcachedSingletons.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b31e8f912c74021d5255db51ee562dc48533506a/instrumentation/spymemcached-2.12/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spymemcached/v2_12/SpymemcachedSingletons.java"
+        },
+        "reviewed": {
+          "excerpt": "                            // For spymemcached, we can only extract server attributes at the end of\n                            // the\n                            // request because they are not available at the start.",
+          "path": "instrumentation/spymemcached-2.12/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spymemcached/v2_12/SpymemcachedSingletons.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/82852bced221df3b3787d2681fb53c35acf55b6f/instrumentation/spymemcached-2.12/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spymemcached/v2_12/SpymemcachedSingletons.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86G6DDS",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fcbda86a66da79015b103c295486f6693b07ae75/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/internal/DbExceptionEventExtractorsTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b31e8f912c74021d5255db51ee562dc48533506a/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/internal/DbExceptionEventExtractorsTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    Context context = instrumenter.start(Context.root(), \"request\");\n    IllegalStateException error = new IllegalStateException(\"test\");\n    instrumenter.end(context, \"request\", \"response\", error);\n\n    List<LogRecordData> logs = otelTesting.getLogRecords();\n    if (emitExceptionAsLogs()) {\n      assertThat(logs).hasSize(1);\n      assertThat(logs.get(0))\n          .hasSeverity(Severity.WARN)\n          .hasEventName(\"db.client.operation.exception\")\n          .hasAttributesSatisfyingExactly(\n              equalTo(EXCEPTION_TYPE, \"java.lang.IllegalStateException\"),\n              equalTo(EXCEPTION_MESSAGE, \"test\"),\n              satisfies(EXCEPTION_STACKTRACE, AbstractAssert::isNotNull));\n    } else {\n      assertThat(logs).isEmpty();\n    }\n  }",
+          "path": "instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/internal/DbExceptionEventExtractorsTest.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b31e8f912c74021d5255db51ee562dc48533506a/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/internal/DbExceptionEventExtractorsTest.java"
+        },
+        "reviewed": {
+          "excerpt": null,
+          "path": "instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/internal/DbExceptionEventExtractorsTest.java",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fcbda86a66da79015b103c295486f6693b07ae75/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/internal/DbExceptionEventExtractorsTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86G6_mL",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86HcSkq",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX86G6DDS",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9d22c5dc1a3aa5ccef7786e8e28984926f7f1f43/instrumentation/jdbc/testing/src/main/java/io/opentelemetry/instrumentation/jdbc/testing/AbstractJdbcInstrumentationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b31e8f912c74021d5255db51ee562dc48533506a/instrumentation/jdbc/testing/src/main/java/io/opentelemetry/instrumentation/jdbc/testing/AbstractJdbcInstrumentationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/f16611e2294ec7c12f13a0f0a974175db2d31cfd"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Test\n  void testFailedStatement() throws SQLException {\n    Connection connection = wrap(new org.h2.Driver().connect(JDBC_URLS.get(\"h2\"), null));\n    cleanup.deferCleanup(connection);\n    Statement statement = connection.createStatement();\n    cleanup.deferCleanup(statement);",
+          "path": "instrumentation/jdbc/testing/src/main/java/io/opentelemetry/instrumentation/jdbc/testing/AbstractJdbcInstrumentationTest.java",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b31e8f912c74021d5255db51ee562dc48533506a/instrumentation/jdbc/testing/src/main/java/io/opentelemetry/instrumentation/jdbc/testing/AbstractJdbcInstrumentationTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Test\n  void testFailedStatement() throws SQLException {\n    Connection connection = wrap(new org.h2.Driver().connect(JDBC_URLS.get(\"h2\"), null));\n    Statement statement = connection.createStatement();\n    cleanup.deferCleanup(statement);",
+          "path": "instrumentation/jdbc/testing/src/main/java/io/opentelemetry/instrumentation/jdbc/testing/AbstractJdbcInstrumentationTest.java",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9d22c5dc1a3aa5ccef7786e8e28984926f7f1f43/instrumentation/jdbc/testing/src/main/java/io/opentelemetry/instrumentation/jdbc/testing/AbstractJdbcInstrumentationTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Hm9QX",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

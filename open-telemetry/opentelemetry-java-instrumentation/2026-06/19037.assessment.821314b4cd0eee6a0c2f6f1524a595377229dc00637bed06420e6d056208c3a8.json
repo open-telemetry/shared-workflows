@@ -1,0 +1,87 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "380288510df2921a4036da15960a3fcc8c5ed782226c9c8bc07d95da5969c2a2",
+  "input_digest": "821314b4cd0eee6a0c2f6f1524a595377229dc00637bed06420e6d056208c3a8",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/83cf28a37f29899d31b9ce74ed5e9b7142bc2bc7/instrumentation/r2dbc-1.0/library/src/test/java/io/opentelemetry/instrumentation/r2dbc/v1_0/DbExecutionTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/47d7374920abe3d559e10f2040b58480cb761796/instrumentation/r2dbc-1.0/library/src/test/java/io/opentelemetry/instrumentation/r2dbc/v1_0/DbExecutionTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/47d7374920abe3d559e10f2040b58480cb761796"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    assertThat(dbExecution.getBatchSize()).isEqualTo(2);\n  }\n\n  @Test\n  void dbExecutionWithBatchSizeOne() {",
+          "path": "instrumentation/r2dbc-1.0/library/src/test/java/io/opentelemetry/instrumentation/r2dbc/v1_0/DbExecutionTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/47d7374920abe3d559e10f2040b58480cb761796/instrumentation/r2dbc-1.0/library/src/test/java/io/opentelemetry/instrumentation/r2dbc/v1_0/DbExecutionTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    assertThat(dbExecution.getBatchSize()).isEqualTo(2);\n  }\n\n  @Test\n  void dbExecutionWithEmptyBatch() {\n    QueryExecutionInfo queryExecutionInfo =\n        MockQueryExecutionInfo.builder()\n            .type(ExecutionType.BATCH)\n            .batchSize(0)\n            .connectionInfo(MockConnectionInfo.builder().build())\n            .build();\n    ConnectionFactoryOptions factoryOptions =\n        ConnectionFactoryOptions.parse(\"r2dbc:postgresql://localhost/db\");\n\n    DbExecution dbExecution = new DbExecution(queryExecutionInfo, factoryOptions);\n\n    // an empty batch still reports db.operation.batch.size 0\n    assertThat(dbExecution.getBatchSize()).isEqualTo(0);\n  }\n\n  @Test\n  void dbExecutionWithBatchSizeOne() {",
+          "path": "instrumentation/r2dbc-1.0/library/src/test/java/io/opentelemetry/instrumentation/r2dbc/v1_0/DbExecutionTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/83cf28a37f29899d31b9ce74ed5e9b7142bc2bc7/instrumentation/r2dbc-1.0/library/src/test/java/io/opentelemetry/instrumentation/r2dbc/v1_0/DbExecutionTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86KoyPu",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dff04960f68d24f7a424e97feaf8aa308da21e77/instrumentation/vertx/vertx-sql-client/vertx-sql-client-5.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/v5_0/VertxSqlClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/47d7374920abe3d559e10f2040b58480cb761796/instrumentation/vertx/vertx-sql-client/vertx-sql-client-5.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/v5_0/VertxSqlClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/faf957d95d824bd791da97104ee3fa50990865eb"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    } catch (ExecutionException ignored) {\n      // an empty batch fails to execute; the failure is recorded on the client span\n    }",
+          "path": "instrumentation/vertx/vertx-sql-client/vertx-sql-client-5.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/v5_0/VertxSqlClientTest.java",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/47d7374920abe3d559e10f2040b58480cb761796/instrumentation/vertx/vertx-sql-client/vertx-sql-client-5.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/v5_0/VertxSqlClientTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    } catch (ExecutionException e) {\n      // an empty batch fails to execute; the failure is recorded on the client span\n    }",
+          "path": "instrumentation/vertx/vertx-sql-client/vertx-sql-client-5.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/v5_0/VertxSqlClientTest.java",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dff04960f68d24f7a424e97feaf8aa308da21e77/instrumentation/vertx/vertx-sql-client/vertx-sql-client-5.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/v5_0/VertxSqlClientTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86K5Fit",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dff04960f68d24f7a424e97feaf8aa308da21e77/instrumentation/vertx/vertx-sql-client/vertx-sql-client-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/v4_0/VertxSqlClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/47d7374920abe3d559e10f2040b58480cb761796/instrumentation/vertx/vertx-sql-client/vertx-sql-client-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/v4_0/VertxSqlClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/faf957d95d824bd791da97104ee3fa50990865eb"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    } catch (ExecutionException ignored) {\n      // an empty batch fails to execute; the failure is recorded on the client span\n    }",
+          "path": "instrumentation/vertx/vertx-sql-client/vertx-sql-client-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/v4_0/VertxSqlClientTest.java",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/47d7374920abe3d559e10f2040b58480cb761796/instrumentation/vertx/vertx-sql-client/vertx-sql-client-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/v4_0/VertxSqlClientTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    } catch (ExecutionException e) {\n      // an empty batch fails to execute; the failure is recorded on the client span\n    }",
+          "path": "instrumentation/vertx/vertx-sql-client/vertx-sql-client-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/v4_0/VertxSqlClientTest.java",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dff04960f68d24f7a424e97feaf8aa308da21e77/instrumentation/vertx/vertx-sql-client/vertx-sql-client-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/v4_0/VertxSqlClientTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86K5FjO",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

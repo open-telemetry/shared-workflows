@@ -1,0 +1,96 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "8d0b07ef88351d2c1d6937a0c85602ef93ddc35140d87945bd1a6ec4412a032a",
+  "input_digest": "3c2ff36ea375f656bd69459436c9dfb67e0f5a6758379fe737dff3e744a34224",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a1fa5dabbaf60605fe34114d7a6b248e7ce3858b/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f37a43dcce55c713489c9f961a67cb8511699486/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f37a43dcce55c713489c9f961a67cb8511699486/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_content_parts_unit.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def _content_to_parts(content: Any) -> list[MessagePart]:\n    if isinstance(content, str):\n        return [TextPart(content=content)]\n    # Only a materialized sequence is walked. The SDK accepts any iterable\n    # for `content` and consumes it itself, so iterating a generator here -\n    # this runs before the wrapped call - would drain the caller's input and\n    # leave the request with no content at all.\n    if not isinstance(content, Sequence) or isinstance(\n        content, (bytes, bytearray)\n    ):\n        return []",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/utils.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f37a43dcce55c713489c9f961a67cb8511699486/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/utils.py"
+        },
+        "reviewed": {
+          "excerpt": "def _is_text_part(content: Any) -> bool:\n    return isinstance(content, str) or (\n        isinstance(content, Iterable)\n        and all(isinstance(part, str) for part in content)\n    )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/utils.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a1fa5dabbaf60605fe34114d7a6b248e7ce3858b/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/utils.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86eBwvG",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c6030bb9278a6a91d9516183ecfead2480775318/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f37a43dcce55c713489c9f961a67cb8511699486/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/utils.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        if part_type not in (\"image_url\", \"input_image\"):\n            continue\n\n        image_url = get_property_value(item, \"image_url\")\n        if not isinstance(image_url, str):\n            image_url = get_property_value(image_url, \"url\")\n        if isinstance(image_url, str) and image_url:\n            image_part = image_from_url(image_url)\n            if image_part is not None:\n                parts.append(image_part)\n            continue",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/utils.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f37a43dcce55c713489c9f961a67cb8511699486/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/utils.py"
+        },
+        "reviewed": {
+          "excerpt": "        item_type = get_property_value(item, \"type\")\n        if item_type == \"text\":\n            parts.append(\n                TextPart(content=str(get_property_value(item, \"text\") or \"\"))\n            )\n        else:\n            parts.append(\n                GenericPart(type=str(item_type), value=_as_plain_value(item))\n            )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/utils.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c6030bb9278a6a91d9516183ecfead2480775318/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/utils.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86eSF50",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c6030bb9278a6a91d9516183ecfead2480775318/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f37a43dcce55c713489c9f961a67cb8511699486/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/utils.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if isinstance(content, str):\n        return [TextPart(content=content)]\n    # Only a materialized sequence is walked. The SDK accepts any iterable\n    # for `content` and consumes it itself, so iterating a generator here -\n    # this runs before the wrapped call - would drain the caller's input and\n    # leave the request with no content at all.\n    if not isinstance(content, Sequence) or isinstance(\n        content, (bytes, bytearray)\n    ):\n        return []\n\n    parts: list[MessagePart] = []\n    for item in content:\n        if isinstance(item, str):\n            parts.append(TextPart(content=item))\n            continue",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/utils.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f37a43dcce55c713489c9f961a67cb8511699486/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/utils.py"
+        },
+        "reviewed": {
+          "excerpt": "    if isinstance(content, str):\n        return [TextPart(content=content)]\n    if content is None:\n        return []\n    if isinstance(content, Mapping):\n        if all(isinstance(key, str) for key in content):\n            return [TextPart(content=str(content))]\n        return []\n    if isinstance(content, Iterable):\n        items = list(content)\n        if all(isinstance(item, str) for item in items):\n            return [TextPart(content=str(items))]\n        return _extract_content_parts(items)\n    return []",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/utils.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c6030bb9278a6a91d9516183ecfead2480775318/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/utils.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86eSF55",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7d339a8baf23aecf5126041d1fa65002d09f6d7a/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f37a43dcce55c713489c9f961a67cb8511699486/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/utils.py"
+      ],
+      "id": "PRRT_kwDOSbspP86ejaSu",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

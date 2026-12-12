@@ -1,0 +1,163 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "3c1180ab570be88e645079d6e29a81ba2597eece177363cc5f21ab0ce7d9a638",
+  "input_digest": "72539eff62cc0bfc754c0d3985697c14352662535e898159de5012b32dde0d38",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/13fc5cb0e06abd55fbd9e77848cdb6d596017d3a/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfigTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9cf8ecce873f01b737583a9cafef09edb6f3a2c/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfigTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9cf8ecce873f01b737583a9cafef09edb6f3a2c/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfigTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    assertThat(literal.test(\"other\")).isFalse();\n  }\n\n  private static DeclarativeConfigProperties mockConfig() {",
+          "path": "instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfigTest.java",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9cf8ecce873f01b737583a9cafef09edb6f3a2c/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfigTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    assertThat(literal.test(\"other\")).isFalse();\n  }\n\n  @Test\n  void selectorOnlyIgnoresDeprecatedCapture() {\n    DeclarativeConfigProperties config = mockConfig();\n    when(config.getScalarList(\"capture_mdc_attributes/development\", String.class))\n        .thenReturn(singletonList(\"*\"));\n    assertThat(SelectorConfig.resolveSelector(config, \"test\", SELECTOR)).isNull();\n    verify(config, never()).getScalarList(\"capture_mdc_attributes/development\", String.class);\n  }\n\n  private static DeclarativeConfigProperties mockConfig() {",
+          "path": "instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfigTest.java",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/13fc5cb0e06abd55fbd9e77848cdb6d596017d3a/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfigTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86-4H2u",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/45dcec647ac1e1bb57712b7563a6c1b8ab4ea384/instrumentation/logback/logback-appender-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/appender/v1_0/LogbackSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9cf8ecce873f01b737583a9cafef09edb6f3a2c/instrumentation/logback/logback-appender-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/appender/v1_0/LogbackSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/45dcec647ac1e1bb57712b7563a6c1b8ab4ea384/instrumentation/logback/logback-appender-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/appender/v1_0/internal/LoggingEventMapper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9cf8ecce873f01b737583a9cafef09edb6f3a2c/instrumentation/logback/logback-appender-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/appender/v1_0/internal/LoggingEventMapper.java"
+      ],
+      "id": "PRRT_kwDODJKVX86-8pqt",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/25e2d5e98d95f61840c3174fbcc24da6f541f2fe/instrumentation/logback/logback-appender-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/appender/v1_0/internal/LoggingEventMapper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9cf8ecce873f01b737583a9cafef09edb6f3a2c/instrumentation/logback/logback-appender-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/appender/v1_0/internal/LoggingEventMapper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/25e2d5e98d95f61840c3174fbcc24da6f541f2fe/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/LoggingConfig.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9cf8ecce873f01b737583a9cafef09edb6f3a2c/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/LoggingConfig.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public static final class Builder {\n    private boolean captureExperimentalAttributes;\n    private IncludeExclude mdcAttributes = IncludeExclude.builder().build();\n    private boolean captureCodeAttributes;\n    private boolean captureMarkerAttribute;\n    private IncludeExclude structuredAttributes = IncludeExclude.builder().build();\n    private IncludeExclude loggerContextAttributes = IncludeExclude.builder().build();",
+          "path": "instrumentation/logback/logback-appender-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/appender/v1_0/internal/LoggingEventMapper.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9cf8ecce873f01b737583a9cafef09edb6f3a2c/instrumentation/logback/logback-appender-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/appender/v1_0/internal/LoggingEventMapper.java"
+        },
+        "reviewed": {
+          "excerpt": "  public static final class Builder {\n    private boolean captureExperimentalAttributes;\n    @Nullable private IncludeExclude mdcAttributes;\n    private boolean captureCodeAttributes;\n    private boolean captureMarkerAttribute;\n    @Nullable private Predicate<String> structuredAttributes;\n    @Nullable private IncludeExclude loggerContextAttributes;",
+          "path": "instrumentation/logback/logback-appender-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/appender/v1_0/internal/LoggingEventMapper.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/25e2d5e98d95f61840c3174fbcc24da6f541f2fe/instrumentation/logback/logback-appender-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/appender/v1_0/internal/LoggingEventMapper.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86-9Wc7",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cd79c9db183ed9899708402748b01596fbc44c52/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfig.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9cf8ecce873f01b737583a9cafef09edb6f3a2c/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfig.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cd79c9db183ed9899708402748b01596fbc44c52/instrumentation/log4j/log4j-appender-1.2/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/log4j/appender/v1_2/LogEventMapper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9cf8ecce873f01b737583a9cafef09edb6f3a2c/instrumentation/log4j/log4j-appender-1.2/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/log4j/appender/v1_2/LogEventMapper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cd79c9db183ed9899708402748b01596fbc44c52/instrumentation/log4j/log4j-appender-2.17/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/log4j/appender/v2_17/Log4jHelper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9cf8ecce873f01b737583a9cafef09edb6f3a2c/instrumentation/log4j/log4j-appender-2.17/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/log4j/appender/v2_17/Log4jHelper.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public static IncludeExclude resolveSelector(\n      DeclarativeConfigProperties config, String instrumentationName, String selectorName) {\n    IncludeExclude selector =\n        getSelector(config, instrumentationName, selectorName, Stability.EXPERIMENTAL, false);\n    return selector == null ? IncludeExclude.builder().build() : selector;\n  }",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfig.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9cf8ecce873f01b737583a9cafef09edb6f3a2c/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfig.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Nullable\n  public static IncludeExclude resolveSelector(\n      DeclarativeConfigProperties config, String instrumentationName, String selectorName) {\n    return getSelector(config, instrumentationName, selectorName, Stability.EXPERIMENTAL, false);\n  }",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfig.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cd79c9db183ed9899708402748b01596fbc44c52/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfig.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86-9sRW",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d453b09bc73e14e8f32106b2ef309afc1202885d/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/LoggingConfig.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9cf8ecce873f01b737583a9cafef09edb6f3a2c/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/LoggingConfig.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d453b09bc73e14e8f32106b2ef309afc1202885d/instrumentation/logback/logback-appender-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/appender/v1_0/OpenTelemetryAppender.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9cf8ecce873f01b737583a9cafef09edb6f3a2c/instrumentation/logback/logback-appender-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/appender/v1_0/OpenTelemetryAppender.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private IncludeExclude resolveMdcAttributes() {\n    if (mdcAttributes != null && !mdcAttributes.isEmpty()) {\n      return mdcAttributes;\n    }\n    return IncludeExclude.builder()\n        .setIncluded(split(mdcAttributesIncluded))\n        .setExcluded(split(mdcAttributesExcluded))\n        .build();\n  }",
+          "path": "instrumentation/logback/logback-appender-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/appender/v1_0/OpenTelemetryAppender.java",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9cf8ecce873f01b737583a9cafef09edb6f3a2c/instrumentation/logback/logback-appender-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/appender/v1_0/OpenTelemetryAppender.java"
+        },
+        "reviewed": {
+          "excerpt": "  private IncludeExclude resolveMdcAttributes() {\n    if (mdcAttributes != null && !mdcAttributes.isEmpty()) {\n      return mdcAttributes;\n    }\n    IncludeExclude selector =\n        IncludeExclude.builder()\n            .setIncluded(split(mdcAttributesIncluded))\n            .setExcluded(split(mdcAttributesExcluded))\n            .build();\n    return selector;\n  }",
+          "path": "instrumentation/logback/logback-appender-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/appender/v1_0/OpenTelemetryAppender.java",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d453b09bc73e14e8f32106b2ef309afc1202885d/instrumentation/logback/logback-appender-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/appender/v1_0/OpenTelemetryAppender.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86--HNl",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/aef639f607c4388497062caa9d51050836d1cc43/instrumentation/spring/spring-boot-autoconfigure/src/testLogbackAppender/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/logging/LogbackAppenderTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9cf8ecce873f01b737583a9cafef09edb6f3a2c/instrumentation/spring/spring-boot-autoconfigure/src/testLogbackAppender/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/logging/LogbackAppenderTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/aef639f607c4388497062caa9d51050836d1cc43/instrumentation/spring/spring-boot-autoconfigure/src/testLogbackAppender/resources/logback-logger-context.xml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9cf8ecce873f01b737583a9cafef09edb6f3a2c/instrumentation/spring/spring-boot-autoconfigure/src/testLogbackAppender/resources/logback-logger-context.xml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/testLogbackAppender/resources/logback-logger-context.xml",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9cf8ecce873f01b737583a9cafef09edb6f3a2c/instrumentation/spring/spring-boot-autoconfigure/src/testLogbackAppender/resources/logback-logger-context.xml"
+        },
+        "reviewed": {
+          "excerpt": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<configuration>\n  <property scope=\"context\" name=\"test-context-key\" value=\"test-context-value\"/>\n\n  <appender name=\"OpenTelemetry\"\n            class=\"io.opentelemetry.instrumentation.logback.appender.v1_0.OpenTelemetryAppender\">\n    <loggerContextAttributesIncluded>test-context-key</loggerContextAttributesIncluded>\n  </appender>\n\n  <root level=\"INFO\">\n    <appender-ref ref=\"OpenTelemetry\"/>\n  </root>\n</configuration>",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/testLogbackAppender/resources/logback-logger-context.xml",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/aef639f607c4388497062caa9d51050836d1cc43/instrumentation/spring/spring-boot-autoconfigure/src/testLogbackAppender/resources/logback-logger-context.xml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86--hJL",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86_Ecpt",
+      "kind": null,
+      "status": "other"
+    }
+  ]
+}

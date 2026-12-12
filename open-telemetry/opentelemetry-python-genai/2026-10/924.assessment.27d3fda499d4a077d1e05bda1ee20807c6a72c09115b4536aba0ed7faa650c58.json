@@ -1,0 +1,38 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "e3379fd1c60ae98aa8f19b05c725c20a9077d1b0bd813c7801e49aec6f0c5e76",
+  "input_digest": "27d3fda499d4a077d1e05bda1ee20807c6a72c09115b4536aba0ed7faa650c58",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/497f0cee932564d1556be64675c203aa420ccc03/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/__init__.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/497f0cee932564d1556be64675c203aa420ccc03/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/_execution_context.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/497f0cee932564d1556be64675c203aa420ccc03/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/_run_context.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4a14f8748b478aa2d2999b35643e7d6bec5b0c3b/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/__init__.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4a14f8748b478aa2d2999b35643e7d6bec5b0c3b/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/_execution_context.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4a14f8748b478aa2d2999b35643e7d6bec5b0c3b/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/_run_context.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def _start_run(\n    wrapped: Callable[..., Any],\n    instance: BaseCallbackManager,\n    args: tuple[Any, ...],\n    kwargs: dict[str, Any],\n    *,\n    refresh_handlers: Callable[[BaseCallbackManager], None],\n) -> Any:\n    refresh_handlers(instance)\n    result = wrapped(*args, **kwargs)\n    _started(result)\n    return result\n\n\nasync def _astart_run(\n    wrapped: Callable[..., Any],\n    instance: BaseCallbackManager,\n    args: tuple[Any, ...],\n    kwargs: dict[str, Any],\n    *,\n    refresh_handlers: Callable[[BaseCallbackManager], None],\n) -> Any:\n    refresh_handlers(instance)\n    result = await wrapped(*args, **kwargs)\n    _started(result)\n    return result",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/_run_context.py",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4a14f8748b478aa2d2999b35643e7d6bec5b0c3b/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/_run_context.py"
+        },
+        "reviewed": {
+          "excerpt": "def _start_run(\n    wrapped: Callable[..., Any],\n    instance: Any,\n    args: tuple[Any, ...],\n    kwargs: dict[str, Any],\n) -> Any:\n    result = wrapped(*args, **kwargs)\n    _started(result)\n    return result\n\n\nasync def _astart_run(\n    wrapped: Callable[..., Any],\n    instance: Any,\n    args: tuple[Any, ...],\n    kwargs: dict[str, Any],\n) -> Any:\n    result = await wrapped(*args, **kwargs)\n    _started(result)\n    return result",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/_run_context.py",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/497f0cee932564d1556be64675c203aa420ccc03/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/_run_context.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86uH_0R",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "head": "baac1956ebe71ee05f00522c30fd16b34ef90c23",
+  "merge": "78bd35528f9d38270590424986dbbbe936dbf867",
+  "merged": "2026-12-01T15:55:46Z",
+  "missing_roots": 0,
+  "number": 21759,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Fix the JMS async producer instrumentation regression in this PR only. Update the existing PR directly in `open-telemetry/opentelemetry-java-instrumentation` on `otelbot/instruction-audit-6d981e98a5c95f7030bf172cb0bd2bf7fec25add-7012e4f41d96d666be7d1ed1859328a675f855fa396a04062e39ae25e36a24cd`; do not open a follow-up PR as a workaround. Keep the branch GitHub assigns, including any platform-assigned follow-up branch; do not rename it or create a replacement branch.\n\nIn `instrumentation/jms/jms-1.1/javaagent` and `instrumentation/jms/jms-3.0/javaagent`, all four async advice variants in `JmsMessageProducerInstrumentation.java` now read `scope.listener` directly. Agent helper isolation prevents the private nestmate access and throws `IllegalAccessError` after `AdviceScope.start()` opens the scope, but before entry returns cleanup state. The first failing case is `Jms3InstrumentationTest.asyncSendDelayedFailureIsRecorded()` in https://github.com/open-telemetry/opentelemetry-java-instrumentation/actions/runs/46617757116/job/142539262670. Use a public accessor on `AdviceScope` for the prepared listener in both versions, or an equivalently narrow change that avoids cross-nest private access. Keep listener wrapping before `makeCurrent()` and preserve call depth, caller context, and single span completion for callback success, delayed failure, and immediate throw. Run focused JMS javaagent tests for both versions, including async coverage. Leave Redisson and other modules untouched; Redisson is a separate pre-existing flake.",
+      "created": "2026-12-01T15:13:16Z",
+      "hunk": "@@ -213,8 +220,8 @@ public static Object[] onEnter(\n         @Advice.Argument(0) Message message,\n         @Advice.Argument(1) @Nullable Object listener,\n         @Advice.This MessageProducer producer) {\n-      AdviceScope scope = AdviceScope.start(producer, message);\n-      return new Object[] {scope, scope.wrapListener(listener)};\n+      AdviceScope scope = AdviceScope.start(producer, message, listener);\n+      return new Object[] {scope, scope.listener};",
+      "id": "PRRT_kwDODJKVX86-H9Gd",
+      "opened": "2026-12-01T15:13:16Z",
+      "path": "instrumentation/jms/jms-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jms/v3_0/JmsMessageProducerInstrumentation.java",
+      "replies": [
+        {
+          "at": "2026-12-01T15:24:48Z",
+          "body": "Fixed in baac1956. The Java 11 JMS 1.1 `jms2Test` suite and JMS 3.0 async success, delayed-failure, and immediate-failure tests pass.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21759#discussion_r4756445593"
+        }
+      ],
+      "reviewed": "63a592e1f0d2ae2460acb61c536d37093df821ad",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21759#discussion_r4756280396"
+    }
+  ]
+}

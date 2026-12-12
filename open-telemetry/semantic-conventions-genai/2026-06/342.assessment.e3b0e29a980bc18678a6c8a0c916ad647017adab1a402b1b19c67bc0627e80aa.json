@@ -1,0 +1,66 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "a675b0ce957dea8e50457b59014a6396289825c6c9ac73442639f8e7c8d8ced2",
+  "input_digest": "e3b0e29a980bc18678a6c8a0c916ad647017adab1a402b1b19c67bc0627e80aa",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/cede3ae7dd5b329588ff44f0d95e5a11044b279c/AGENT.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/cede3ae7dd5b329588ff44f0d95e5a11044b279c/CLAUDE.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e153ed94728993acd0ee6a958559032ca8b20afe/AGENT.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e153ed94728993acd0ee6a958559032ca8b20afe/CLAUDE.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/04ddd6d5c0d847b1afa44b53ba3278ac27559907"
+      ],
+      "id": "PRRT_kwDOSUeMrM6L0jE3",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/cede3ae7dd5b329588ff44f0d95e5a11044b279c/AGENT.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e153ed94728993acd0ee6a958559032ca8b20afe/AGENTS.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/607f5191b8f815a1f7fd13d58eac1497bfe35e1f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "GenAI clients, MCP, and provider-specific conventions. Attributes live in\n`model/<namespace>/registry.yaml`; signals in `model/<namespace>/{spans,metrics,events}.yaml`. Human docs are in `docs/gen-ai/`; runnable proofs in `reference/`.",
+          "path": "AGENTS.md",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/e153ed94728993acd0ee6a958559032ca8b20afe/AGENTS.md"
+        },
+        "reviewed": {
+          "excerpt": "GenAI clients, MCP, and provider-specific conventions. Attributes live in\n`model/<namespace>/registry.yaml`; signals in `spans.yaml`, `metrics.yaml`,\n`events.yaml`. Human docs are in `docs/gen-ai/`; runnable proofs in `reference/`.",
+          "path": "AGENT.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/cede3ae7dd5b329588ff44f0d95e5a11044b279c/AGENT.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6L0jFK",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM6L0npA",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/607f5191b8f815a1f7fd13d58eac1497bfe35e1f/AGENT.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e153ed94728993acd0ee6a958559032ca8b20afe/AGENTS.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/e153ed94728993acd0ee6a958559032ca8b20afe"
+      ],
+      "id": "PRRT_kwDOSUeMrM6MYVRk",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

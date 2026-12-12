@@ -1,0 +1,164 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "fa4a3773a7a328ff1dafe16e290706d62ecc49d24eeea4dc25d154803bebc743",
+  "input_digest": "c297c31cddfea0f9594b03b1af2e6c20c079b13c2f67ab79a81746fae850bd08",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f22a59ad80a5f5ab59dc666e899c37430e6c80eb/model/gen-ai/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4f85037ef86e92c510d2ef881a58f1076f6fc0e4/model/gen-ai/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f22a59ad80a5f5ab59dc666e899c37430e6c80eb/reference/scenarios/anthropic/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4f85037ef86e92c510d2ef881a58f1076f6fc0e4/reference/scenarios/anthropic/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4f85037ef86e92c510d2ef881a58f1076f6fc0e4/reference/tests/test_metrics.py"
+      ],
+      "id": "PRRT_kwDOSUeMrM6ivxdE",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f22a59ad80a5f5ab59dc666e899c37430e6c80eb/model/gen-ai/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4f85037ef86e92c510d2ef881a58f1076f6fc0e4/model/gen-ai/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f22a59ad80a5f5ab59dc666e899c37430e6c80eb/reference/scenarios/groq/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4f85037ef86e92c510d2ef881a58f1076f6fc0e4/reference/scenarios/groq/scenario.py"
+      ],
+      "id": "PRRT_kwDOSUeMrM6ivxdR",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f22a59ad80a5f5ab59dc666e899c37430e6c80eb/reference/scenarios/groq/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4f85037ef86e92c510d2ef881a58f1076f6fc0e4/reference/scenarios/groq/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/263fd0ae8e4ef87d5cba9c6fdd2d8fa059836dd1"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "{\n  \"spans\": {\n    \"gen_ai.client.inference\": [\n      \"gen_ai.input.messages\",\n      \"gen_ai.operation.name\",\n      \"gen_ai.provider.name\",\n      \"gen_ai.request.model\",\n      \"gen_ai.response.finish_reasons\",\n      \"gen_ai.response.id\",\n      \"gen_ai.response.model\",\n      \"gen_ai.tool.definitions\",\n      \"gen_ai.usage.input_tokens\",\n      \"gen_ai.usage.output_tokens\"\n    ]\n  },\n  \"events\": {",
+          "path": "reference/scenarios/groq/data.json",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/4f85037ef86e92c510d2ef881a58f1076f6fc0e4/reference/scenarios/groq/data.json"
+        },
+        "reviewed": {
+          "excerpt": "{\n  \"spans\": {},\n  \"events\": {",
+          "path": "reference/scenarios/groq/data.json",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/f22a59ad80a5f5ab59dc666e899c37430e6c80eb/reference/scenarios/groq/data.json"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6ivxde",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f22a59ad80a5f5ab59dc666e899c37430e6c80eb/docs/gen-ai/gen-ai-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4f85037ef86e92c510d2ef881a58f1076f6fc0e4/docs/gen-ai/gen-ai-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/263fd0ae8e4ef87d5cba9c6fdd2d8fa059836dd1"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "### Inference\n\nInference span and metric conventions are defined in [Client Inference](client-inference.md).",
+          "path": "docs/gen-ai/gen-ai-spans.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/4f85037ef86e92c510d2ef881a58f1076f6fc0e4/docs/gen-ai/gen-ai-spans.md"
+        },
+        "reviewed": {
+          "excerpt": "### Inference\n\nInference span and metric conventions are defined in [Inference](inference.md).->",
+          "path": "docs/gen-ai/gen-ai-spans.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/f22a59ad80a5f5ab59dc666e899c37430e6c80eb/docs/gen-ai/gen-ai-spans.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6ivxdu",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/40ec378bf68ac3430b8b80d9eb3ae704c989a85c/changelog.d/%2B.breaking.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/40ec378bf68ac3430b8b80d9eb3ae704c989a85c/changelog.d/521.breaking.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4f85037ef86e92c510d2ef881a58f1076f6fc0e4/changelog.d/%2B.breaking.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4f85037ef86e92c510d2ef881a58f1076f6fc0e4/changelog.d/521.breaking.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/4ffff0e3bfc9999df48b8053987f803f60e68f58"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Add `gen_ai.client.inference.duration` metric, consolidate inference client span, events and metrics in `client-inference.md`.",
+          "path": "changelog.d/521.breaking.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/4f85037ef86e92c510d2ef881a58f1076f6fc0e4/changelog.d/521.breaking.md"
+        },
+        "reviewed": {
+          "excerpt": null,
+          "path": "changelog.d/521.breaking.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/40ec378bf68ac3430b8b80d9eb3ae704c989a85c/changelog.d/521.breaking.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6pKcIP",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/40ec378bf68ac3430b8b80d9eb3ae704c989a85c/model/gen-ai/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/40ec378bf68ac3430b8b80d9eb3ae704c989a85c/model/gen-ai/token-metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/40ec378bf68ac3430b8b80d9eb3ae704c989a85c/docs/gen-ai/openai.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4f85037ef86e92c510d2ef881a58f1076f6fc0e4/model/gen-ai/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4f85037ef86e92c510d2ef881a58f1076f6fc0e4/model/gen-ai/token-metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4f85037ef86e92c510d2ef881a58f1076f6fc0e4/docs/gen-ai/openai.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/07a6a6228b85bd3b147f4e1f479e5a9791ca3a7d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  - id: openai.gen_ai.client.inference.duration\n    ref: gen_ai.client.inference.duration",
+          "path": "model/gen-ai/metrics.yaml",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/4f85037ef86e92c510d2ef881a58f1076f6fc0e4/model/gen-ai/metrics.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  - id: openai.client.inference.duration\n    ref: gen_ai.client.inference.duration",
+          "path": "model/gen-ai/metrics.yaml",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/40ec378bf68ac3430b8b80d9eb3ae704c989a85c/model/gen-ai/metrics.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6pKcIX",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/40ec378bf68ac3430b8b80d9eb3ae704c989a85c/reference/scenarios/groq/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/40ec378bf68ac3430b8b80d9eb3ae704c989a85c/reference/scenarios/groq/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4f85037ef86e92c510d2ef881a58f1076f6fc0e4/reference/scenarios/groq/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4f85037ef86e92c510d2ef881a58f1076f6fc0e4/reference/scenarios/groq/conformance.yaml"
+      ],
+      "id": "PRRT_kwDOSUeMrM6pKcIb",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM6pKcIf",
+      "kind": null,
+      "status": "other"
+    }
+  ]
+}

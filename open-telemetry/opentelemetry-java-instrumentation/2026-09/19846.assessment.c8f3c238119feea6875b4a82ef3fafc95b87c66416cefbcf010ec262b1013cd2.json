@@ -1,0 +1,291 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "db54e9952c07d35c558f08b62d29c76bcd70f1033e7d8623901a9e3ad701e41a",
+  "input_digest": "c8f3c238119feea6875b4a82ef3fafc95b87c66416cefbcf010ec262b1013cd2",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4e8bc465884fd83214bb6a0deca65769959f0078/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/UrlParsingUtils.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1ee2c7868b0333b5f9ff26d49c76a90c2133baa0/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/UrlParsingUtils.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        suffixAuthorityEnd < 0 ? suffix : suffix.substring(0, suffixAuthorityEnd);\n    if (isEndpointAuthority(suffixAuthority)) {\n      return null;\n    }\n    if (authority.indexOf(',') >= 0) {\n      return authority;\n    }\n\n    return suffix.indexOf('/') < 0 && suffix.indexOf(',') < 0 ? authority : null;",
+          "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/UrlParsingUtils.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1ee2c7868b0333b5f9ff26d49c76a90c2133baa0/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/UrlParsingUtils.java"
+        },
+        "reviewed": {
+          "excerpt": "    String authority = url.substring(authorityStart, authorityEnd);\n    if (!hasValidHostPorts(authority)) {\n      return null;\n    }\n    if (authority.indexOf(',') >= 0) {\n      return authority;\n    }\n\n    String suffix = url.substring(credentialsEnd + 1, parameterEnd);\n    return suffix.indexOf('/') < 0 && suffix.indexOf(',') < 0 ? authority : null;",
+          "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/UrlParsingUtils.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4e8bc465884fd83214bb6a0deca65769959f0078/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/UrlParsingUtils.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86cpt-i",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6fb022eabc523390fc70756f269023904f308343/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/service/peer/internal/ServicePeerResolver.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1ee2c7868b0333b5f9ff26d49c76a90c2133baa0/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/service/peer/internal/ServicePeerResolver.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static boolean hasMultipleEndpoints(String peer) {\n    int schemeEnd = peer.indexOf(\"://\");\n    int authorityStart = schemeEnd < 0 ? 0 : schemeEnd + 3;\n    int authorityEnd = peer.length();\n    for (int i = authorityStart; i < peer.length(); i++) {\n      char c = peer.charAt(i);\n      if (c == '/' || c == '?' || c == '#') {\n        authorityEnd = i;\n        break;\n      }\n      if (c == ',') {\n        return true;\n      }\n    }\n    Matcher addressGroups = ADDRESS_GROUP_PATTERN.matcher(peer);\n    addressGroups.region(authorityStart, authorityEnd);\n    if (!addressGroups.find()) {\n      return false;\n    }\n    return addressGroups.find();\n  }",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/service/peer/internal/ServicePeerResolver.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1ee2c7868b0333b5f9ff26d49c76a90c2133baa0/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/service/peer/internal/ServicePeerResolver.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static boolean hasMultipleEndpoints(String peer) {\n    int schemeEnd = peer.indexOf(\"://\");\n    int authorityStart = schemeEnd < 0 ? 0 : schemeEnd + 3;\n    for (int i = authorityStart; i < peer.length(); i++) {\n      char c = peer.charAt(i);\n      if (c == '/' || c == '?' || c == '#') {\n        return false;\n      }\n      if (c == ',') {\n        return true;\n      }\n    }\n    String lowercasePeer = peer.toLowerCase(Locale.ROOT);\n    int firstAddress = lowercasePeer.indexOf(\"(address=\");\n    return firstAddress >= 0 && lowercasePeer.indexOf(\"(address=\", firstAddress + 1) >= 0;\n  }",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/service/peer/internal/ServicePeerResolver.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6fb022eabc523390fc70756f269023904f308343/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/service/peer/internal/ServicePeerResolver.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86ep88Z",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6fb022eabc523390fc70756f269023904f308343/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/UrlParsingUtils.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1ee2c7868b0333b5f9ff26d49c76a90c2133baa0/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/UrlParsingUtils.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1ee2c7868b0333b5f9ff26d49c76a90c2133baa0/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/internal/DbServerTargetBuilder.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private String render(boolean includePort) {\n    List<String> rendered = new ArrayList<>(endpoints.size());\n    for (Endpoint endpoint : endpoints) {\n      rendered.add(\n          includePort && endpoint.port != null\n              ? renderHostAndPort(endpoint.host, endpoint.port)\n              : endpoint.host);\n    }\n    if (sorted) {\n      rendered.sort(String::compareTo);\n    }\n    return String.join(\",\", rendered.subList(0, Math.min(MAX_ENDPOINTS, rendered.size())));\n  }",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/internal/DbServerTargetBuilder.java",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1ee2c7868b0333b5f9ff26d49c76a90c2133baa0/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/internal/DbServerTargetBuilder.java"
+        },
+        "reviewed": {
+          "excerpt": "  public static void appendHostPort(StringBuilder builder, String host, @Nullable Integer port) {\n    // Brackets keep an IPv6 literal unambiguous when a port follows.\n    if (host.contains(\":\") && !host.startsWith(\"[\")) {\n      builder.append('[');\n      builder.append(host);\n      builder.append(']');\n    } else {\n      builder.append(host);\n    }\n    if (port != null) {\n      builder.append(':');\n      builder.append(port);\n    }\n  }",
+          "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/UrlParsingUtils.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6fb022eabc523390fc70756f269023904f308343/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/UrlParsingUtils.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86ep89M",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/51c1de33b2f049a8f250b3813b8a487197ff54b4/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlUrlParser.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/51c1de33b2f049a8f250b3813b8a487197ff54b4/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/UrlParsingUtils.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/51c1de33b2f049a8f250b3813b8a487197ff54b4/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/UrlParsingUtils.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1ee2c7868b0333b5f9ff26d49c76a90c2133baa0/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlUrlParser.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1ee2c7868b0333b5f9ff26d49c76a90c2133baa0/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/UrlParsingUtils.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1ee2c7868b0333b5f9ff26d49c76a90c2133baa0/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/UrlParsingUtils.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    int protocol = url.indexOf(\"://\");\n    int authorityStart = protocol < 0 ? 0 : protocol + 3;\n    if (queryStart > authorityEnd\n        || isSingleEndpointAuthority(url.substring(authorityStart, authorityEnd))) {\n      return true;\n    }\n    int parameterEnd = indexOfAny(url, at + 1, '&', '#');\n    parameterEnd = parameterEnd < 0 ? url.length() : parameterEnd;\n    String suffix = url.substring(at + 1, parameterEnd);\n    return suffix.indexOf('/') < 0 && suffix.indexOf(',') < 0;\n  }",
+          "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/UrlParsingUtils.java",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1ee2c7868b0333b5f9ff26d49c76a90c2133baa0/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/UrlParsingUtils.java"
+        },
+        "reviewed": {
+          "excerpt": "    if (queryStart > authorityEnd) {\n      return true;\n    }\n    int parameterEnd = indexOfAny(url, at + 1, '&', '#');\n    parameterEnd = parameterEnd < 0 ? url.length() : parameterEnd;\n    String suffix = url.substring(at + 1, parameterEnd);\n    return suffix.indexOf('/') < 0 && suffix.indexOf(',') < 0;\n  }",
+          "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/UrlParsingUtils.java",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/51c1de33b2f049a8f250b3813b8a487197ff54b4/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/UrlParsingUtils.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86eqb_4",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/83973f3af650876452aa7025647805516391fb55/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/UrlParsingUtils.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1ee2c7868b0333b5f9ff26d49c76a90c2133baa0/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/UrlParsingUtils.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if (isEndpointAuthority(suffixAuthority)) {\n      return null;\n    }\n    if (authority.indexOf(',') >= 0) {\n      return authority;\n    }\n\n    return suffix.indexOf('/') < 0 && suffix.indexOf(',') < 0 ? authority : null;\n  }\n\n  private static boolean isEndpointAuthority(String authority) {\n    return hasValidHostPorts(authority)\n        || isSingleEndpointAuthority(authority)",
+          "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/UrlParsingUtils.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1ee2c7868b0333b5f9ff26d49c76a90c2133baa0/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/UrlParsingUtils.java"
+        },
+        "reviewed": {
+          "excerpt": "    if (isEndpointAuthority(suffixAuthority)) {\n      return null;\n    }\n    if (authority.indexOf(',') >= 0) {\n      return authority;\n    }\n\n    return suffix.indexOf('/') < 0 && suffix.indexOf(',') < 0 ? authority : null;\n  }\n\n  private static boolean isEndpointAuthority(String authority) {\n    return hasValidHostPorts(authority) || sanitizeHostList(authority) != null;\n  }",
+          "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/UrlParsingUtils.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/83973f3af650876452aa7025647805516391fb55/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/UrlParsingUtils.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86eq61O",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/14486f4b278a2e73392e5838fa97861d245fa234/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/UrlParsingUtils.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1ee2c7868b0333b5f9ff26d49c76a90c2133baa0/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/UrlParsingUtils.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    String addressHost = hostMatcher.group(1).trim();\n    if (!isValidHostPort(addressHost) || hostMatcher.find()) {\n      return null;\n    }\n    StringBuilder sanitized = new StringBuilder(\"address=(host=\");\n    sanitized.append(addressHost).append(')');",
+          "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/UrlParsingUtils.java",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1ee2c7868b0333b5f9ff26d49c76a90c2133baa0/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/UrlParsingUtils.java"
+        },
+        "reviewed": {
+          "excerpt": "    String addressHost = hostMatcher.group(1).trim();\n    if (addressHost.isEmpty()) {\n      return null;\n    }\n    StringBuilder sanitized = new StringBuilder(\"address=(host=\");\n    sanitized.append(addressHost).append(')');",
+          "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/UrlParsingUtils.java",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/14486f4b278a2e73392e5838fa97861d245fa234/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/UrlParsingUtils.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86erQ5h",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/14486f4b278a2e73392e5838fa97861d245fa234/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/UrlParsingUtils.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1ee2c7868b0333b5f9ff26d49c76a90c2133baa0/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/UrlParsingUtils.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    int firstColon = value.indexOf(':');\n    int lastColon = value.lastIndexOf(':');\n    if (firstColon != lastColon) {\n      return DbServerTargetBuilder.isValidHost(value);\n    }\n    return firstColon < 0 || (firstColon > 0 && isValidPort(value.substring(firstColon + 1)));\n  }",
+          "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/UrlParsingUtils.java",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1ee2c7868b0333b5f9ff26d49c76a90c2133baa0/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/UrlParsingUtils.java"
+        },
+        "reviewed": {
+          "excerpt": "    int colon = value.lastIndexOf(':');\n    return colon < 0\n        || value.indexOf(':') != colon\n        || parsePort(value.substring(colon + 1)) != null;\n  }",
+          "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/UrlParsingUtils.java",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/14486f4b278a2e73392e5838fa97861d245fa234/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/UrlParsingUtils.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86erQ6E",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2e2ec0aeff65d7a7bf8c1da1bdb9d380a8e0d4cd/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/UrlParsingUtils.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1ee2c7868b0333b5f9ff26d49c76a90c2133baa0/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/UrlParsingUtils.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1ee2c7868b0333b5f9ff26d49c76a90c2133baa0/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/internal/DbServerTargetBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1ee2c7868b0333b5f9ff26d49c76a90c2133baa0/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/UrlParsingUtils.java"
+      ],
+      "id": "PRRT_kwDODJKVX86erjK5",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86fngvf",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e468c42fc35107d62330f02d07ea17d9d8e87ee2/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/UrlParsingUtils.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1ee2c7868b0333b5f9ff26d49c76a90c2133baa0/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/UrlParsingUtils.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e468c42fc35107d62330f02d07ea17d9d8e87ee2/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/UrlParsingUtils.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1ee2c7868b0333b5f9ff26d49c76a90c2133baa0/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/UrlParsingUtils.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    Matcher portMatcher = ADDRESS_PORT_PATTERN.matcher(host);\n    if (portMatcher.find()) {\n      String addressPort = portMatcher.group(1).trim();\n      if (!isValidPort(addressPort) || portMatcher.find()) {\n        return null;\n      }\n      sanitized.append(\"(port=\").append(addressPort).append(')');\n    }\n    return sanitized.toString();",
+          "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/UrlParsingUtils.java",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1ee2c7868b0333b5f9ff26d49c76a90c2133baa0/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/UrlParsingUtils.java"
+        },
+        "reviewed": {
+          "excerpt": "    Matcher portMatcher = ADDRESS_PORT_PATTERN.matcher(host);\n    if (portMatcher.find()) {\n      sanitized.append(\"(port=\").append(portMatcher.group(1)).append(')');\n    }\n    return sanitized.toString();",
+          "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/UrlParsingUtils.java",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e468c42fc35107d62330f02d07ea17d9d8e87ee2/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/UrlParsingUtils.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86gcTHP",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e468c42fc35107d62330f02d07ea17d9d8e87ee2/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/UrlParsingUtils.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1ee2c7868b0333b5f9ff26d49c76a90c2133baa0/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/UrlParsingUtils.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1ee2c7868b0333b5f9ff26d49c76a90c2133baa0/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/UrlParsingUtils.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    int firstColon = value.indexOf(':');\n    int lastColon = value.lastIndexOf(':');\n    if (firstColon != lastColon) {\n      return DbServerTargetBuilder.isValidHost(value);\n    }\n    return firstColon < 0 || (firstColon > 0 && isValidPort(value.substring(firstColon + 1)));\n  }\n\n  private static boolean isValidPort(String value) {\n    if (value.isEmpty()) {\n      return false;\n    }\n    for (int i = 0; i < value.length(); i++) {\n      char c = value.charAt(i);\n      if (c < '0' || c > '9') {\n        return false;\n      }\n    }\n    Integer port = parsePort(value);\n    return port != null && port >= MIN_PORT && port <= MAX_PORT;\n  }",
+          "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/UrlParsingUtils.java",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1ee2c7868b0333b5f9ff26d49c76a90c2133baa0/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/UrlParsingUtils.java"
+        },
+        "reviewed": {
+          "excerpt": "    int firstColon = value.indexOf(':');\n    int lastColon = value.lastIndexOf(':');\n    if (firstColon != lastColon) {\n      return DbServerTargetBuilder.isValidHost(value);\n    }\n    return firstColon < 0 || (firstColon > 0 && parsePort(value.substring(firstColon + 1)) != null);\n  }",
+          "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/UrlParsingUtils.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e468c42fc35107d62330f02d07ea17d9d8e87ee2/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/UrlParsingUtils.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86gcTHy",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86g7a09",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX86ep88Z",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5f342e6471135dbfeca001bc7a4f19ed0153d3ab/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/UrlParsingUtils.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1ee2c7868b0333b5f9ff26d49c76a90c2133baa0/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/UrlParsingUtils.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    Matcher hostMatcher = ADDRESS_HOST_PATTERN.matcher(host);\n    if (!hostMatcher.find()) {\n      return null;\n    }\n    String addressHost = hostMatcher.group(1).trim();\n    if (!isValidHostPort(addressHost) || hostMatcher.find()) {\n      return null;\n    }",
+          "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/UrlParsingUtils.java",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1ee2c7868b0333b5f9ff26d49c76a90c2133baa0/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/UrlParsingUtils.java"
+        },
+        "reviewed": {
+          "excerpt": "    Matcher hostMatcher = ADDRESS_HOST_PATTERN.matcher(host);\n    if (!hostMatcher.find()) {\n      return null;\n    }\n    String addressHost = hostMatcher.group(1).trim();\n    if (!isValidHostPort(addressHost)) {\n      return null;\n    }",
+          "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/UrlParsingUtils.java",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5f342e6471135dbfeca001bc7a4f19ed0153d3ab/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/UrlParsingUtils.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86g7a1a",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

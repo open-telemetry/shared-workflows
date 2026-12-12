@@ -1,0 +1,116 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "49eeaea9bb3c228dd41bb50b7e1dd5d67841cfd9be86535b6e100571f5a152d2",
+  "input_digest": "9f9cd243a7c63bddc80de1e1f99e405d2952ac5a45f5637bb50772159f8748c4",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/896f939d0f37a3906aed54cddd26dfbccd76f912/instrumentation/netty/netty-4.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/netty/v4_1/ChannelPipelineTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/11a15c7a4255b22f8df3bb74761879edb58a5900/instrumentation/netty/netty-4.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/netty/v4_1/ChannelPipelineTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/40fd0cf34440ae1c38b9712616e697849201d9df"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @ParameterizedTest\n  @MethodSource(\"replaceMethodProvider\")\n  @DisplayName(\"Test replace our handler\")\n  void testReplaceOurHandler(ReplaceMethod replaceMethod) {",
+          "path": "instrumentation/netty/netty-4.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/netty/v4_1/ChannelPipelineTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/11a15c7a4255b22f8df3bb74761879edb58a5900/instrumentation/netty/netty-4.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/netty/v4_1/ChannelPipelineTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @ParameterizedTest\n  @MethodSource(\"replaceMethodProvider\")\n  @DisplayName(\"Test remove our handler\")\n  void testReplaceHandlerDesc(ReplaceMethod replaceMethod) {",
+          "path": "instrumentation/netty/netty-4.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/netty/v4_1/ChannelPipelineTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/896f939d0f37a3906aed54cddd26dfbccd76f912/instrumentation/netty/netty-4.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/netty/v4_1/ChannelPipelineTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86JHnK3",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/896f939d0f37a3906aed54cddd26dfbccd76f912/scripts/migrate-parameterized-tests.py",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/11a15c7a4255b22f8df3bb74761879edb58a5900/scripts/migrate-parameterized-tests.py",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/11a15c7a4255b22f8df3bb74761879edb58a5900/conventions/src/main/kotlin/io/opentelemetry/instrumentation/gradle/StaticImportFormatter.kt",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/40fd0cf34440ae1c38b9712616e697849201d9df"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "scripts/migrate-parameterized-tests.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/11a15c7a4255b22f8df3bb74761879edb58a5900/scripts/migrate-parameterized-tests.py"
+        },
+        "reviewed": {
+          "excerpt": "    target_files = [\n        p for p in root.rglob('*.java')\n        if '@ParameterizedTest(name = \"{0}\")' in p.read_text(encoding='utf-8', errors='ignore')\n    ]",
+          "path": "scripts/migrate-parameterized-tests.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/896f939d0f37a3906aed54cddd26dfbccd76f912/scripts/migrate-parameterized-tests.py"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86JHnLi",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/896f939d0f37a3906aed54cddd26dfbccd76f912/conventions/src/main/kotlin/io/opentelemetry/instrumentation/gradle/StaticImportFormatter.kt",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/11a15c7a4255b22f8df3bb74761879edb58a5900/conventions/src/main/kotlin/io/opentelemetry/instrumentation/gradle/StaticImportFormatter.kt",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/896f939d0f37a3906aed54cddd26dfbccd76f912/instrumentation/kubernetes-client-7.0/javaagent-unit-tests/src/test/java/io/opentelemetry/javaagent/instrumentation/kubernetesclient/v7_0/KubernetesRequestUtilsTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/11a15c7a4255b22f8df3bb74761879edb58a5900/instrumentation/kubernetes-client-7.0/javaagent-unit-tests/src/test/java/io/opentelemetry/javaagent/instrumentation/kubernetesclient/v7_0/KubernetesRequestUtilsTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/40fd0cf34440ae1c38b9712616e697849201d9df"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        lineExcludePattern = \"= AttributeKey.\",\n        filePattern = \"Test\\\\.java$\"\n      ),\n      Rule(\n        \"Arguments\",\n        \"org.junit.jupiter.params.provider.Arguments\",\n        \"argumentSet\",\n        filePattern = \"Test\\\\.java$\",\n      ),\n    )",
+          "path": "conventions/src/main/kotlin/io/opentelemetry/instrumentation/gradle/StaticImportFormatter.kt",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/11a15c7a4255b22f8df3bb74761879edb58a5900/conventions/src/main/kotlin/io/opentelemetry/instrumentation/gradle/StaticImportFormatter.kt"
+        },
+        "reviewed": {
+          "excerpt": "        lineExcludePattern = \"= AttributeKey.\",\n        filePattern = \"Test\\\\.java$\"\n      ),\n    )",
+          "path": "conventions/src/main/kotlin/io/opentelemetry/instrumentation/gradle/StaticImportFormatter.kt",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/896f939d0f37a3906aed54cddd26dfbccd76f912/conventions/src/main/kotlin/io/opentelemetry/instrumentation/gradle/StaticImportFormatter.kt"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86JLSCF",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/06f9f0f6d63178f13d52d08f900679266493587a/scripts/migrate-parameterized-tests.py",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/11a15c7a4255b22f8df3bb74761879edb58a5900/scripts/migrate-parameterized-tests.py",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/cd872207e12eb9517ec560a892ee5df7e281f96c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "scripts/migrate-parameterized-tests.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/11a15c7a4255b22f8df3bb74761879edb58a5900/scripts/migrate-parameterized-tests.py"
+        },
+        "reviewed": {
+          "excerpt": "#!/usr/bin/env python3\n\"\"\"\nMigrates @ParameterizedTest(name = \"{0}\") + String-name-first-param pattern\nto Arguments.argumentSet() pattern.\n\nFor each test method with @ParameterizedTest(name = \"{0}\") + @MethodSource:\n1. Changes annotation to @ParameterizedTest\n2. Removes the first String parameter from the test method signature\n3. Changes Arguments.of(STRING_LIT, ...) and arguments(STRING_LIT, ...)\n   to Arguments.argumentSet(STRING_LIT, ...) inside the provider method\n4. Removes the static import for Arguments.arguments if no longer used\n\"\"\"",
+          "path": "scripts/migrate-parameterized-tests.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/06f9f0f6d63178f13d52d08f900679266493587a/scripts/migrate-parameterized-tests.py"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86OPHkH",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

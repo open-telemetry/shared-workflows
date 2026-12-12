@@ -1,0 +1,149 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "bdee1663efe954279ad4b9e00082d7e46dd975e95c9d394d726b07a8f8365c4d",
+  "input_digest": "14943aad6d459950f5cbfdafd2183e564f9483787c4381fdd6f3f60111aa9a1a",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9b24c1742fa9ad6613bee67490437688036b52c3/instrumentation/runtime-telemetry/library/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c77fb9840b4291508d968bb4c07791929411d601/instrumentation/runtime-telemetry/library/README.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Matching is case-sensitive. `*` matches any number of characters and `?` matches one character. Configuring either selector property activates JFR. An exclude-only selector includes all metrics minus the excluded metrics, and `included=*` selects all metrics explicitly. Exclusions always take precedence, including over shorthand and legacy selections.",
+          "path": "instrumentation/runtime-telemetry/library/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c77fb9840b4291508d968bb4c07791929411d601/instrumentation/runtime-telemetry/library/README.md"
+        },
+        "reviewed": {
+          "excerpt": "Matching is case-sensitive. `*` matches any number of characters and `?` matches one character. Configuring either selector property activates JFR. If `included` is omitted or empty, all metrics are included, so an exclude-only selector means all metrics minus the excluded metrics. Exclusions always take precedence, including over shorthand and legacy selections.",
+          "path": "instrumentation/runtime-telemetry/library/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9b24c1742fa9ad6613bee67490437688036b52c3/instrumentation/runtime-telemetry/library/README.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86XrL17",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9b24c1742fa9ad6613bee67490437688036b52c3/instrumentation/runtime-telemetry/library/src/main/java/io/opentelemetry/instrumentation/runtimetelemetry/internal/Experimental.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9b24c1742fa9ad6613bee67490437688036b52c3/instrumentation/runtime-telemetry/library/src/main/java/io/opentelemetry/instrumentation/runtimetelemetry/RuntimeTelemetryBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c77fb9840b4291508d968bb4c07791929411d601/instrumentation/runtime-telemetry/library/src/main/java/io/opentelemetry/instrumentation/runtimetelemetry/internal/Experimental.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c77fb9840b4291508d968bb4c07791929411d601/instrumentation/runtime-telemetry/library/src/main/java/io/opentelemetry/instrumentation/runtimetelemetry/RuntimeTelemetryBuilder.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public static void setPreferJfrMetrics(\n      RuntimeTelemetryBuilder builder, boolean preferJfrMetrics) {\n    if (setPreferJfrMetrics != null) {\n      setPreferJfrMetrics.accept(builder, preferJfrMetrics);\n    }\n  }",
+          "path": "instrumentation/runtime-telemetry/library/src/main/java/io/opentelemetry/instrumentation/runtimetelemetry/internal/Experimental.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c77fb9840b4291508d968bb4c07791929411d601/instrumentation/runtime-telemetry/library/src/main/java/io/opentelemetry/instrumentation/runtimetelemetry/internal/Experimental.java"
+        },
+        "reviewed": {
+          "excerpt": "  public static void setPreferJfrMetrics(\n      RuntimeTelemetryBuilder builder, boolean preferJfrMetrics) {\n    // passing false was the default and selected no JFR metrics, so there is nothing to apply\n    if (preferJfrMetrics) {\n      setJfrMetrics(\n          builder, IncludeExclude.builder().setIncluded(JMX_OVERLAPPING_JFR_METRICS).build());\n    }\n  }",
+          "path": "instrumentation/runtime-telemetry/library/src/main/java/io/opentelemetry/instrumentation/runtimetelemetry/internal/Experimental.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9b24c1742fa9ad6613bee67490437688036b52c3/instrumentation/runtime-telemetry/library/src/main/java/io/opentelemetry/instrumentation/runtimetelemetry/internal/Experimental.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86XrL1t",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9b24c1742fa9ad6613bee67490437688036b52c3/instrumentation/runtime-telemetry/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c77fb9840b4291508d968bb4c07791929411d601/instrumentation/runtime-telemetry/metadata.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      Enables the capture of experimental JFR-based JVM runtime metrics on Java 17+.\n    type: boolean\n    default: false\n  - name: otel.instrumentation.runtime-telemetry.experimental.prefer-jfr\n    declarative_name: java.runtime_telemetry.prefer_jfr/development\n    description: >\n      Deprecated: use `otel.instrumentation.runtime-telemetry.experimental.jfr-metrics.included`\n      instead. Prefer JFR over JMX for metrics available from both sources, on Java 17+.\n    type: boolean\n    default: false\n  - name: otel.instrumentation.runtime-telemetry.experimental.jfr-metrics.included\n    declarative_name: java.runtime_telemetry.jfr_metrics/development.included",
+          "path": "instrumentation/runtime-telemetry/metadata.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c77fb9840b4291508d968bb4c07791929411d601/instrumentation/runtime-telemetry/metadata.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      Enables the capture of experimental JFR-based JVM runtime metrics on Java 17+.\n    type: boolean\n    default: false\n  - name: otel.instrumentation.runtime-telemetry.experimental.jfr-metrics.included\n    declarative_name: java.runtime_telemetry.jfr_metrics/development.included",
+          "path": "instrumentation/runtime-telemetry/metadata.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9b24c1742fa9ad6613bee67490437688036b52c3/instrumentation/runtime-telemetry/metadata.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86XrL2A",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9b24c1742fa9ad6613bee67490437688036b52c3/instrumentation/runtime-telemetry/library/src/main/java/io/opentelemetry/instrumentation/runtimetelemetry/RuntimeTelemetryBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c77fb9840b4291508d968bb4c07791929411d601/instrumentation/runtime-telemetry/library/src/main/java/io/opentelemetry/instrumentation/runtimetelemetry/RuntimeTelemetryBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9b24c1742fa9ad6613bee67490437688036b52c3/instrumentation/runtime-telemetry/library/src/main/java/io/opentelemetry/instrumentation/runtimetelemetry/internal/JfrConfig.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c77fb9840b4291508d968bb4c07791929411d601/instrumentation/runtime-telemetry/library/src/main/java/io/opentelemetry/instrumentation/runtimetelemetry/internal/JfrConfig.java"
+      ],
+      "id": "PRRT_kwDODJKVX86XrL2H",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9b24c1742fa9ad6613bee67490437688036b52c3/instrumentation/spring/spring-boot-autoconfigure/src/main/resources/META-INF/additional-spring-configuration-metadata.json",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c77fb9840b4291508d968bb4c07791929411d601/instrumentation/spring/spring-boot-autoconfigure/src/main/resources/META-INF/additional-spring-configuration-metadata.json"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      \"description\": \"Enable the capture of experimental JFR-based metrics on Java 17+.\",\n      \"defaultValue\": false\n    },\n    {\n      \"name\": \"otel.instrumentation.runtime-telemetry.experimental.prefer-jfr\",\n      \"type\": \"java.lang.Boolean\",\n      \"description\": \"Prefer JFR over JMX for metrics available from both sources, on Java 17+.\",\n      \"defaultValue\": false,\n      \"deprecation\": {\n        \"level\": \"warning\",\n        \"reason\": \"Use the JFR metric selectors instead.\",\n        \"replacement\": \"otel.instrumentation.runtime-telemetry.experimental.jfr-metrics.included\"\n      }\n    },\n    {\n      \"name\": \"otel.instrumentation.runtime-telemetry.experimental.jfr-metrics.included\",",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/resources/META-INF/additional-spring-configuration-metadata.json",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c77fb9840b4291508d968bb4c07791929411d601/instrumentation/spring/spring-boot-autoconfigure/src/main/resources/META-INF/additional-spring-configuration-metadata.json"
+        },
+        "reviewed": {
+          "excerpt": "      \"description\": \"Enable the capture of experimental JFR-based metrics on Java 17+.\",\n      \"defaultValue\": false\n    },\n    {\n      \"name\": \"otel.instrumentation.runtime-telemetry.experimental.jfr-metrics.included\",",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/resources/META-INF/additional-spring-configuration-metadata.json",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9b24c1742fa9ad6613bee67490437688036b52c3/instrumentation/spring/spring-boot-autoconfigure/src/main/resources/META-INF/additional-spring-configuration-metadata.json"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86XrL2Z",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c543e091354ca3ee9d18f4b4c31a398f2226f78c/instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/HandlerRegistry.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c77fb9840b4291508d968bb4c07791929411d601/instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/HandlerRegistry.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    Predicate<String> effectiveMetricNamePredicate =\n        requireCompleteJmxReplacement\n            ? metricNamePredicate.and(\n                name ->\n                    !INCOMPLETE_JMX_REPLACEMENTS.contains(name)\n                        && !(emitExperimentalJmxMetrics\n                            && INCOMPLETE_EXPERIMENTAL_JMX_REPLACEMENTS.contains(name)))\n            : metricNamePredicate;",
+          "path": "instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/HandlerRegistry.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c77fb9840b4291508d968bb4c07791929411d601/instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/HandlerRegistry.java"
+        },
+        "reviewed": {
+          "excerpt": "    Predicate<String> effectiveMetricNamePredicate =\n        requireCompleteJmxReplacement\n            ? metricNamePredicate.and(name -> !INCOMPLETE_JMX_REPLACEMENTS.contains(name))\n            : metricNamePredicate;",
+          "path": "instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/HandlerRegistry.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c543e091354ca3ee9d18f4b4c31a398f2226f78c/instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/HandlerRegistry.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86XryQy",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "494fee08b7362dc3309f7e018598b6228b42191c7e44c7988fe761f760bdc8b7",
+  "input_digest": "586bd6cc00d869d99ba410b73a4ae6bdd72438423cacb95211050863722c41ff",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/fa8b1dab8e6342eae33cb5d0ea9f19466999f0b0/instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/base.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1516663ff80626741542f18bc20cd8bc599e542b/instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/base.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        self.otel.assert_has_span_named(\"interactions.create gemini-2.5-flash\")\n        span = self.otel.get_span_named(\"interactions.create gemini-2.5-flash\")\n        self.otel.assert_has_event_named(\n            \"gen_ai.client.inference.operation.details\"\n        )\n        event = self.otel.get_event_named(\n            \"gen_ai.client.inference.operation.details\"\n        )\n        self.assertEqual(span.attributes[\"error.type\"], \"ValueError\")\n        self.assertEqual(event.attributes[\"error.type\"], \"ValueError\")",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/base.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1516663ff80626741542f18bc20cd8bc599e542b/instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/base.py"
+        },
+        "reviewed": {
+          "excerpt": "        span = self.otel.get_span_named(\"interactions.create gemini-2.5-flash\")\n        event = self.otel.get_event_named(\n            \"gen_ai.client.inference.operation.details\"\n        )\n        self.assertEqual(span.attributes[\"error.type\"], \"ValueError\")\n        self.assertEqual(event.attributes[\"error.type\"], \"ValueError\")",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/base.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/fa8b1dab8e6342eae33cb5d0ea9f19466999f0b0/instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/base.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86earX8",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/fa8b1dab8e6342eae33cb5d0ea9f19466999f0b0/tox.ini",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1516663ff80626741542f18bc20cd8bc599e542b/tox.ini",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1516663ff80626741542f18bc20cd8bc599e542b/instrumentation/opentelemetry-instrumentation-google-genai/tests/requirements.v2.txt"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "google-genai==2.8.0\n\n-e instrumentation/opentelemetry-instrumentation-google-genai[instruments]\n-e util/opentelemetry-util-genai[upload]",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/requirements.v2.txt",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1516663ff80626741542f18bc20cd8bc599e542b/instrumentation/opentelemetry-instrumentation-google-genai/tests/requirements.v2.txt"
+        },
+        "reviewed": {
+          "excerpt": "  google-genai-interactions-legacy: google-genai==2.8.0\n  google-genai-interactions-legacy: -e {toxinidir}/instrumentation/opentelemetry-instrumentation-google-genai\n  google-genai-interactions-legacy: -e {toxinidir}/util/opentelemetry-util-genai[upload]",
+          "path": "tox.ini",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/fa8b1dab8e6342eae33cb5d0ea9f19466999f0b0/tox.ini"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86earYv",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/fa8b1dab8e6342eae33cb5d0ea9f19466999f0b0/tox.ini",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1516663ff80626741542f18bc20cd8bc599e542b/tox.ini"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  test-instrumentation-google-genai-v2: pytest {toxinidir}/instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions --vcr-record=none {posargs}",
+          "path": "tox.ini",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1516663ff80626741542f18bc20cd8bc599e542b/tox.ini"
+        },
+        "reviewed": {
+          "excerpt": "  test-instrumentation-google-genai-interactions-legacy: pytest {toxinidir}/instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/test_interactions_sync.py::TestInteractionsSync::test_streaming_request_exception_records_error {toxinidir}/instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/test_interactions_async.py::TestInteractionsAsync::test_streaming_request_exception_records_error {posargs}",
+          "path": "tox.ini",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/fa8b1dab8e6342eae33cb5d0ea9f19466999f0b0/tox.ini"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86earZE",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSbspP86eiyJO",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2977eabb9f6ca0198a1cf4b01a941a9cbc24f5c9/tox.ini",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1516663ff80626741542f18bc20cd8bc599e542b/tox.ini",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/6494492fe70b0c4f9303bd5a8c760f47a5d81d3c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  test-instrumentation-google-genai-v2: pytest {toxinidir}/instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions --vcr-record=none {posargs}",
+          "path": "tox.ini",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1516663ff80626741542f18bc20cd8bc599e542b/tox.ini"
+        },
+        "reviewed": {
+          "excerpt": "  test-instrumentation-google-genai-v2: pytest {toxinidir}/instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/test_interactions_sync.py::TestInteractionsSync::test_streaming_request_exception_records_error {toxinidir}/instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/test_interactions_async.py::TestInteractionsAsync::test_streaming_request_exception_records_error --vcr-record=none {posargs}",
+          "path": "tox.ini",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2977eabb9f6ca0198a1cf4b01a941a9cbc24f5c9/tox.ini"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86fCH3v",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

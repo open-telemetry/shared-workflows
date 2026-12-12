@@ -1,0 +1,41 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "9e4f983cb3d554d85178fc6476c7574b42229f211c5c2a705160eb043ad0f4a9",
+  "input_digest": "8b98d9a6d4d7815676779744ffdee44541ec951cb66976e6d2410d3801c824f6",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "id": "PRRT_kwDODJKVX85w61Ed",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/15fc7411a74772970a8f595c681fa2324cd5af4a/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/rpc/RpcCommonAttributesExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/56a4853524ada261ab52c4b18318786d42112d32/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/rpc/RpcCommonAttributesExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/56a4853524ada261ab52c4b18318786d42112d32/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/rpc/RpcMetricsContextCustomizers.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/01fbee6c00ccfe9c140fa979bc2eed984374e606"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "abstract class RpcCommonAttributesExtractor<REQUEST, RESPONSE>\n    implements AttributesExtractor<REQUEST, RESPONSE> {",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/rpc/RpcCommonAttributesExtractor.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/56a4853524ada261ab52c4b18318786d42112d32/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/rpc/RpcCommonAttributesExtractor.java"
+        },
+        "reviewed": {
+          "excerpt": "public abstract class RpcCommonAttributesExtractor<REQUEST, RESPONSE>\n    implements AttributesExtractor<REQUEST, RESPONSE> {",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/rpc/RpcCommonAttributesExtractor.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/15fc7411a74772970a8f595c681fa2324cd5af4a/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/rpc/RpcCommonAttributesExtractor.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85xDW8S",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

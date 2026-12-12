@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "82b8a0f4a0e900828301c56ebd6041e4220ad84721575739e4b26eaeb1b94da4",
+  "input_digest": "a6f8061435349f91b1302e6225021fb31b638242c11d043513c19b13d146f236",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f38a629d2dd12ea683b95d14bc76c58d675f0b23/AGENTS.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4917c00db64ae149db24635a2e425dab2368e5d2/AGENTS.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/1812a3a6d35083bcb2fc1b4c5545e0d7ef67960d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Read [CONTRIBUTING.md](CONTRIBUTING.md) first. It is the source of truth for repository layout,\nbuild and test commands, style expectations, and scope.",
+          "path": "AGENTS.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4917c00db64ae149db24635a2e425dab2368e5d2/AGENTS.md"
+        },
+        "reviewed": {
+          "excerpt": "Read [CONTRIBUTING.md](CONTRIBUTING.md) first. It is the source of truth for repository layout,\nbuild and test commands, style expectations, and scope.\n\nAdditional guidance for agents:\n\n* Prefer small, localized changes over broad refactors.",
+          "path": "AGENTS.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f38a629d2dd12ea683b95d14bc76c58d675f0b23/AGENTS.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX850N_Dj",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

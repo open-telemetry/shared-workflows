@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "f10830a3129b9cefa2bb7411d56ce3ae238e5b96b140621fc8a0c7a2ac787ccf",
+  "input_digest": "16cb6e4f13a4a8a155fae4882fbbb69bc48675a7825c4dad6d0ee43a84838e12",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/77255342a8cb0fef817babdabad1ad4400cce3af/instrumentation/opentelemetry-instrumentation-google-genai/tests/conformance/generate_content.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/24c7ca3ea89f2bbf12488478e83058ae1dc11b2d/instrumentation/opentelemetry-instrumentation-google-genai/tests/conformance/generate_content.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/7b7e6300872f815b2417fa887720a5022cbc633c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        assert response_ids == [\"Ibo-aoj4EpSy1MkPsezpqQE\"], (\n            f\"Expected gen_ai.response.id ['Ibo-aoj4EpSy1MkPsezpqQE'] but saw {response_ids}\"\n        )\n        top_k = [\n            attr\n            for entry in report[\"samples\"]\n            if \"span\" in entry\n            for attr in entry[\"span\"][\"attributes\"]\n            if attr[\"name\"] == \"gen_ai.request.top_k\"\n        ]\n        assert [(attr[\"value\"], attr[\"type\"]) for attr in top_k] == [\n            (40, \"int\")\n        ], f\"Expected gen_ai.request.top_k [(40, 'int')] but saw {top_k}\"",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/conformance/generate_content.py",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/24c7ca3ea89f2bbf12488478e83058ae1dc11b2d/instrumentation/opentelemetry-instrumentation-google-genai/tests/conformance/generate_content.py"
+        },
+        "reviewed": {
+          "excerpt": "        assert response_ids == [\"Ibo-aoj4EpSy1MkPsezpqQE\"], (\n            f\"Expected gen_ai.response.id ['Ibo-aoj4EpSy1MkPsezpqQE'] but saw {response_ids}\"\n        )",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/conformance/generate_content.py",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/77255342a8cb0fef817babdabad1ad4400cce3af/instrumentation/opentelemetry-instrumentation-google-genai/tests/conformance/generate_content.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86-VKoW",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

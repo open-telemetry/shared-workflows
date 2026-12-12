@@ -1,0 +1,241 @@
+{
+  "head": "871b3ee90965a9ac53e9b303e4fb40f61b4fd0da",
+  "merge": "927de4117b9cc8745deba441dbbca889d9e87949",
+  "merged": "2026-12-11T23:15:09Z",
+  "missing_roots": 0,
+  "number": 1174,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "For native calls with `n > 1`, this leaves `provider_usage` unset and drops the text/image and cached-modality token breakdowns recorded for `n=1`. DSPy retains individual responses but combines only their normalized usage ([upstream implementation](https://github.com/stanfordnlp/dspy/blob/e014d6766b38919b7c1c8717d8d6e7dd0b2c0840/dspy/clients/call_result.py#L122-L133), also checked at tag 3.5.0). Aggregate the raw breakdowns consistently with uncached candidate usage, and assert their summed values for sync and async multi-candidate calls.",
+      "created": "2026-12-04T18:16:44Z",
+      "hunk": "@@ -617,50 +702,60 @@ def _set_lm_invocation_response(\n         if resp_model:\n             invocation.response_model_name = str(resp_model)\n \n+        resp_obj: object = entry.response\n+        resp_seq: Sequence[object] | None = (\n+            resp_obj\n+            if is_sequence(resp_obj) and not is_mapping(resp_obj)\n+            else None\n+        )\n+        provider_usage = None\n+        if resp_seq is not None:\n+            if len(resp_seq) == 1:\n+                provider_usage = _extract_provider_usage(resp_seq[0])",
+      "id": "PRRT_kwDOSbspP86_1wmN",
+      "opened": "2026-12-04T18:16:45Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py",
+      "replies": [],
+      "reviewed": "6f5d9e36593d2253feb08da05bef00cffd468758",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1174#discussion_r4803954631"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Exercise these termination cases through an instrumented `dspy.ReAct` call and assert exported `gen_ai.response.finish_reasons`, as required by the [instrumentation test rules](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests). Calling the private helper bypasses patch selection and span recording, so the new `parse_error` and `context_window_exceeded` cases can pass without verifying their emitted telemetry.",
+      "created": "2026-12-04T18:16:45Z",
+      "hunk": "@@ -502,3 +571,20 @@ def test_react_finish_reason_from_trajectory(\n ) -> None:\n     result = dspy.Prediction(answer=\"4\", trajectory=trajectory)\n     assert _react_finish_reason(result) == finish_reason\n+\n+\n+@pytest.mark.parametrize(\n+    (\"termination_reason\", \"finish_reason\"),\n+    [\n+        (\"submit\", \"stop\"),\n+        (\"forced_submit\", \"error\"),\n+        (\"parse_error\", \"error\"),\n+        (\"context_window_exceeded\", \"context_window_exceeded\"),\n+        (None, None),\n+    ],\n+)\n+def test_react_finish_reason_from_termination_reason(\n+    termination_reason: str | None, finish_reason: str | None\n+) -> None:\n+    result = dspy.Prediction(answer=\"4\", termination_reason=termination_reason)\n+    assert _react_finish_reason(result) == finish_reason",
+      "id": "PRRT_kwDOSbspP86_1wnB",
+      "opened": "2026-12-04T18:16:45Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_react.py",
+      "replies": [],
+      "reviewed": "6f5d9e36593d2253feb08da05bef00cffd468758",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1174#discussion_r4803954723"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "DSPy 3.5 hosted batches delegate to the OpenAI SDK (confirmed in 3.5.0 and visible in the [inspected default-branch implementation](https://github.com/stanfordnlp/dspy/blob/e014d6766b38919b7c1c8717d8d6e7dd0b2c0840/dspy/clients/embedding.py#L244-L250)). These wrappers start a DSPy embeddings invocation first, causing TelemetryHandler.embedding to suppress the OpenAI instrumentation's span and metrics. Per [operation ownership](instrumentation/AGENTS.md#model-call-inference--embeddings), skip hosted string models on this path and leave their telemetry to the SDK instrumentation; retain wrappers for custom embedding callables.",
+      "created": "2026-12-05T00:28:54Z",
+      "hunk": "@@ -292,67 +303,119 @@ def patch_dspy(handler: TelemetryHandler) -> None:\n     except (ImportError, AttributeError):\n         pass\n \n+    react_cls = getattr(import_module(_REACT_MODULE), _REACT_CLASS, None)\n+    react_finish_reason: _FinishReasonFn = (\n+        _react_v2_finish_reason\n+        if isinstance(react_cls, type)\n+        and hasattr(react_cls, \"_make_submit_tool\")\n+        else _react_finish_reason\n+    )\n+    react_v2_cls = getattr(\n+        sys.modules.get(_REACT_V2_MODULE), _REACT_V2_CLASS, None\n+    )\n+    react_v2_type = react_v2_cls if isinstance(react_v2_cls, type) else None\n+\n     _wrap_function(\n         _REACT_MODULE,\n         f\"{_REACT_CLASS}.forward\",\n-        _react_forward(handler, \"dspy.ReAct\", _react_finish_reason),\n+        _react_forward(\n+            handler,\n+            _react_agent_name(react_v2_type),\n+            react_finish_reason,\n+        ),\n     )\n     _wrap_function(\n         _REACT_MODULE,\n         f\"{_REACT_CLASS}.aforward\",\n-        _react_aforward(handler, \"dspy.ReAct\", _react_finish_reason),\n+        _react_aforward(\n+            handler,\n+            _react_agent_name(react_v2_type),\n+            react_finish_reason,\n+        ),\n     )\n \n-    react_v2_cls = getattr(\n-        sys.modules.get(_REACT_V2_MODULE), _REACT_V2_CLASS, None\n-    )\n-    if react_v2_cls is not None:\n-        _wrap_function(\n-            _REACT_V2_MODULE,\n-            f\"{_REACT_V2_CLASS}.forward\",\n-            _react_forward(handler, \"dspy.ReActV2\", _react_v2_finish_reason),\n-        )\n-        if hasattr(react_v2_cls, \"aforward\"):\n+    # DSPy 3.5 makes ReActV2 a thin subclass of ReAct without its own forward;\n+    # only patch ReActV2 directly when it defines its own methods to avoid double spans.\n+    if react_v2_type is not None:\n+        if \"forward\" in react_v2_type.__dict__:\n+            _wrap_function(\n+                _REACT_V2_MODULE,\n+                f\"{_REACT_V2_CLASS}.forward\",\n+                _react_forward(\n+                    handler,\n+                    lambda _instance: \"dspy.ReActV2\",\n+                    _react_v2_finish_reason,\n+                ),\n+            )\n+        if \"aforward\" in react_v2_type.__dict__:\n             _wrap_function(\n                 _REACT_V2_MODULE,\n                 f\"{_REACT_V2_CLASS}.aforward\",\n                 _react_aforward(\n-                    handler, \"dspy.ReActV2\", _react_v2_finish_reason\n+                    handler,\n+                    lambda _instance: \"dspy.ReActV2\",\n+                    _react_v2_finish_reason,\n                 ),\n             )\n \n     try:\n-        import_module(_EMBEDDING_MODULE)\n-        _wrap_function(\n-            _EMBEDDING_MODULE,\n-            _COMPUTE_EMBEDDINGS,\n-            _embedder_compute_embeddings(handler),\n-        )\n-        _wrap_function(\n-            _EMBEDDING_MODULE,\n-            _ACOMPUTE_EMBEDDINGS,\n-            _embedder_acompute_embeddings(handler),\n-        )\n-        _wrap_function(\n-            _EMBEDDING_MODULE,\n-            _GET_LITELLM,\n-            _wrap_get_litellm(),\n-        )\n+        embedding_mod = import_module(_EMBEDDING_MODULE)\n+        if hasattr(embedding_mod, _COMPUTE_EMBEDDINGS):\n+            _wrap_function(\n+                _EMBEDDING_MODULE,\n+                _COMPUTE_EMBEDDINGS,\n+                _embedder_compute_embeddings(handler),\n+            )\n+            _wrap_function(\n+                _EMBEDDING_MODULE,\n+                _ACOMPUTE_EMBEDDINGS,\n+                _embedder_acompute_embeddings(handler),\n+            )\n+            if hasattr(embedding_mod, _GET_LITELLM):\n+                _wrap_function(\n+                    _EMBEDDING_MODULE,\n+                    _GET_LITELLM,\n+                    _wrap_get_litellm(),\n+                )\n+        elif hasattr(embedding_mod, _CACHED_COMPUTE_EMBEDDINGS):\n+            _wrap_cached_embedding_fn(\n+                embedding_mod,\n+                _CACHED_COMPUTE_EMBEDDINGS,\n+                _embedder_compute_embeddings(handler),",
+      "id": "PRRT_kwDOSbspP86_-c__",
+      "opened": "2026-12-05T00:28:55Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py",
+      "replies": [
+        {
+          "at": "2026-12-07T16:37:51Z",
+          "body": "Ignoring this, this is the intended behavior, i've updated agents.md to allow for this",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1174#discussion_r4828598839"
+        }
+      ],
+      "reviewed": "8f0dc0161b8e997d51256444f3cf7b629440ae27",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1174#discussion_r4807759733"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The latest-version bump leaves this changed branch untested: DSPy 3.3 has no own `ReActV2.aforward`, while 3.5 inherits it from `ReAct`. DSPy 3.4 defines its own method, so regressions in its direct wrapping or teardown can pass both configured environments. Retain a 3.4 test factor with async ReActV2 and uninstrumentation assertions, per the [version-specific coverage rule](instrumentation/AGENTS.md#library-versions).",
+      "created": "2026-12-05T00:28:54Z",
+      "hunk": "@@ -292,67 +303,119 @@ def patch_dspy(handler: TelemetryHandler) -> None:\n     except (ImportError, AttributeError):\n         pass\n \n+    react_cls = getattr(import_module(_REACT_MODULE), _REACT_CLASS, None)\n+    react_finish_reason: _FinishReasonFn = (\n+        _react_v2_finish_reason\n+        if isinstance(react_cls, type)\n+        and hasattr(react_cls, \"_make_submit_tool\")\n+        else _react_finish_reason\n+    )\n+    react_v2_cls = getattr(\n+        sys.modules.get(_REACT_V2_MODULE), _REACT_V2_CLASS, None\n+    )\n+    react_v2_type = react_v2_cls if isinstance(react_v2_cls, type) else None\n+\n     _wrap_function(\n         _REACT_MODULE,\n         f\"{_REACT_CLASS}.forward\",\n-        _react_forward(handler, \"dspy.ReAct\", _react_finish_reason),\n+        _react_forward(\n+            handler,\n+            _react_agent_name(react_v2_type),\n+            react_finish_reason,\n+        ),\n     )\n     _wrap_function(\n         _REACT_MODULE,\n         f\"{_REACT_CLASS}.aforward\",\n-        _react_aforward(handler, \"dspy.ReAct\", _react_finish_reason),\n+        _react_aforward(\n+            handler,\n+            _react_agent_name(react_v2_type),\n+            react_finish_reason,\n+        ),\n     )\n \n-    react_v2_cls = getattr(\n-        sys.modules.get(_REACT_V2_MODULE), _REACT_V2_CLASS, None\n-    )\n-    if react_v2_cls is not None:\n-        _wrap_function(\n-            _REACT_V2_MODULE,\n-            f\"{_REACT_V2_CLASS}.forward\",\n-            _react_forward(handler, \"dspy.ReActV2\", _react_v2_finish_reason),\n-        )\n-        if hasattr(react_v2_cls, \"aforward\"):\n+    # DSPy 3.5 makes ReActV2 a thin subclass of ReAct without its own forward;\n+    # only patch ReActV2 directly when it defines its own methods to avoid double spans.\n+    if react_v2_type is not None:\n+        if \"forward\" in react_v2_type.__dict__:\n+            _wrap_function(\n+                _REACT_V2_MODULE,\n+                f\"{_REACT_V2_CLASS}.forward\",\n+                _react_forward(\n+                    handler,\n+                    lambda _instance: \"dspy.ReActV2\",\n+                    _react_v2_finish_reason,\n+                ),\n+            )\n+        if \"aforward\" in react_v2_type.__dict__:",
+      "id": "PRRT_kwDOSbspP86_-dA_",
+      "opened": "2026-12-05T00:28:55Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py",
+      "replies": [],
+      "reviewed": "8f0dc0161b8e997d51256444f3cf7b629440ae27",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1174#discussion_r4807759835"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "With content capture enabled, DSPy 3.5 calls using `request=` omit input messages in both sync and async spans: the [new signature](https://github.com/stanfordnlp/dspy/blob/e014d6766b38919b7c1c8717d8d6e7dd0b2c0840/dspy/clients/base_lm.py#L194-L200) binds that alias inside `options`, but content extraction only checks top-level arguments. In `_start_lm_invocation`, set `bound[\"request\"] = req_obj` when a request was recognized before extracting content, and add exact input-message assertions to both tests.",
+      "created": "2026-12-05T00:28:54Z",
+      "hunk": "@@ -235,32 +371,63 @@ def _make_request(lm: FakeLM, **kwargs: Any) -> Any:\n     )\n \n \n+@pytest.mark.anyio\n+@pytest.mark.parametrize(\"use_async\", [False, True], ids=[\"sync\", \"async\"])\n @pytest.mark.parametrize(\n-    \"parameter,value,attribute\",\n+    \"parameter,value,attribute,unset_attribute\",\n     [\n-        (\"temperature\", 0.2, GenAI.GEN_AI_REQUEST_TEMPERATURE),\n-        (\"max_tokens\", 37, GenAI.GEN_AI_REQUEST_MAX_TOKENS),\n+        (\n+            \"temperature\",\n+            0.2,\n+            GenAI.GEN_AI_REQUEST_TEMPERATURE,\n+            GenAI.GEN_AI_REQUEST_MAX_TOKENS,\n+        ),\n+        (\n+            \"max_tokens\",\n+            37,\n+            GenAI.GEN_AI_REQUEST_MAX_TOKENS,\n+            GenAI.GEN_AI_REQUEST_TEMPERATURE,\n+        ),\n     ],\n )\n-def test_explicit_request_parameters(\n+async def test_explicit_request_parameters(\n     instrument_dspy: DSPyInstrumentor,\n     span_exporter,\n+    use_async: bool,\n     parameter: str,\n     value: float,\n     attribute: str,\n+    unset_attribute: str,\n ) -> None:\n     lm = FakeLM(temperature=0.9, max_tokens=100)\n     request = _make_request(lm, **{parameter: value})\n \n-    with mock.patch.object(lm, \"forward\", wraps=lm.forward) as forward:\n-        lm(request=request)\n+    if _USES_CUSTOM_ENGINE:\n+        if use_async:\n+            await lm.acall(request=request)\n+            recorded_request = lm.async_engine.requests[-1]\n+        else:\n+            lm(request=request)",
+      "id": "PRRT_kwDOSbspP86_-dAm",
+      "opened": "2026-12-05T00:28:55Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_lm.py",
+      "replies": [
+        {
+          "at": "2026-12-07T16:38:25Z",
+          "body": "Fixed",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1174#discussion_r4828607353"
+        }
+      ],
+      "reviewed": "8f0dc0161b8e997d51256444f3cf7b629440ae27",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1174#discussion_r4807759791"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "DSPy 3.5 makes LiteLLM optional, so this dependency set silently removes the `engine=\"litellm\"` cases from `test_lm_http.py`: `ENGINES` only includes that engine when LiteLLM is installed. The oldest environment exercises DSPy 3.3, not 3.5's compatibility engine, leaving that previously covered mode untested. Please retain the extra on Python versions that support it, per the [instrumentation test requirements](instrumentation/AGENTS.md#library-versions). LiteLLM's separate extra is also visible in [upstream's default-branch metadata](https://github.com/stanfordnlp/dspy/blob/e014d6766b38919b7c1c8717d8d6e7dd0b2c0840/pyproject.toml#L47-L52).",
+      "created": "2026-12-05T00:28:55Z",
+      "hunk": "@@ -2,8 +2,7 @@\n # SPDX-License-Identifier: Apache-2.0\n \n # Exercise the latest supported DSPy release with workspace instrumentation.\n-dspy~=3.4.1\n-numpy\n+dspy[numpy,openai]~=3.5.0",
+      "id": "PRRT_kwDOSbspP86_-dBl",
+      "opened": "2026-12-05T00:28:55Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/tests/requirements.latest.txt",
+      "replies": [],
+      "reviewed": "8f0dc0161b8e997d51256444f3cf7b629440ae27",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1174#discussion_r4807759896"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "No DSPy test drives `streamify()`, so the new fixtures exercise `complete()` but not DSPy 3.5's [streaming engine path](https://github.com/stanfordnlp/dspy/blob/e014d6766b38919b7c1c8717d8d6e7dd0b2c0840/dspy/clients/execution.py#L412-L416). Add sync/async streaming tests for completion, interruption, and early closure, asserting usage, finish reasons, and invocation finalization, as required by the [variant coverage rule](.github/instructions/instrumentation.instructions.md#top-checks).",
+      "created": "2026-12-05T00:28:55Z",
+      "hunk": "@@ -65,14 +156,53 @@ def __init__(\n         model_type: str = \"chat\",\n         **kwargs: Any,\n     ) -> None:\n-        super().__init__(\n-            model=model,\n-            api_key=\"fake-api-key\",\n-            model_type=model_type,\n-            **kwargs,\n-        )\n         self._responses = list(responses or [\"Paris\"])\n         self._idx = 0\n+        if _USES_CUSTOM_ENGINE:\n+            kwargs.pop(\"api_key\", None)\n+            kwargs.setdefault(\"cache\", False)\n+            super().__init__(\n+                model=model,\n+                model_type=model_type,\n+                engine=_ScriptedEngine(self._complete_lm15),\n+                async_engine=_ScriptedAsyncEngine(self._complete_lm15),",
+      "id": "PRRT_kwDOSbspP86_-dCH",
+      "opened": "2026-12-05T00:28:55Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_lm.py",
+      "replies": [],
+      "reviewed": "8f0dc0161b8e997d51256444f3cf7b629440ae27",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1174#discussion_r4807759955"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new hosted OpenAI/Azure branch is tested only on successful responses; both existing embedder error tests use custom callables, leaving SDK-error propagation and span finalization unverified. Add sync and async hosted Embedder cases returning an HTTP error, asserting the original SDK exception, its exact `error.type`, and exactly one failed span, per the [error coverage rule](.github/instructions/instrumentation.instructions.md#6-tests).",
+      "created": "2026-12-07T16:48:18Z",
+      "hunk": "@@ -292,67 +303,119 @@ def patch_dspy(handler: TelemetryHandler) -> None:\n     except (ImportError, AttributeError):\n         pass\n \n+    react_cls = getattr(import_module(_REACT_MODULE), _REACT_CLASS, None)\n+    react_finish_reason: _FinishReasonFn = (\n+        _react_v2_finish_reason\n+        if isinstance(react_cls, type)\n+        and hasattr(react_cls, \"_make_submit_tool\")\n+        else _react_finish_reason\n+    )\n+    react_v2_cls = getattr(\n+        sys.modules.get(_REACT_V2_MODULE), _REACT_V2_CLASS, None\n+    )\n+    react_v2_type = react_v2_cls if isinstance(react_v2_cls, type) else None\n+\n     _wrap_function(\n         _REACT_MODULE,\n         f\"{_REACT_CLASS}.forward\",\n-        _react_forward(handler, \"dspy.ReAct\", _react_finish_reason),\n+        _react_forward(\n+            handler,\n+            _react_agent_name(react_v2_type),\n+            react_finish_reason,\n+        ),\n     )\n     _wrap_function(\n         _REACT_MODULE,\n         f\"{_REACT_CLASS}.aforward\",\n-        _react_aforward(handler, \"dspy.ReAct\", _react_finish_reason),\n+        _react_aforward(\n+            handler,\n+            _react_agent_name(react_v2_type),\n+            react_finish_reason,\n+        ),\n     )\n \n-    react_v2_cls = getattr(\n-        sys.modules.get(_REACT_V2_MODULE), _REACT_V2_CLASS, None\n-    )\n-    if react_v2_cls is not None:\n-        _wrap_function(\n-            _REACT_V2_MODULE,\n-            f\"{_REACT_V2_CLASS}.forward\",\n-            _react_forward(handler, \"dspy.ReActV2\", _react_v2_finish_reason),\n-        )\n-        if hasattr(react_v2_cls, \"aforward\"):\n+    # DSPy 3.5 makes ReActV2 a thin subclass of ReAct without its own forward;\n+    # only patch ReActV2 directly when it defines its own methods to avoid double spans.\n+    if react_v2_type is not None:\n+        if \"forward\" in react_v2_type.__dict__:\n+            _wrap_function(\n+                _REACT_V2_MODULE,\n+                f\"{_REACT_V2_CLASS}.forward\",\n+                _react_forward(\n+                    handler,\n+                    lambda _instance: \"dspy.ReActV2\",\n+                    _react_v2_finish_reason,\n+                ),\n+            )\n+        if \"aforward\" in react_v2_type.__dict__:\n             _wrap_function(\n                 _REACT_V2_MODULE,\n                 f\"{_REACT_V2_CLASS}.aforward\",\n                 _react_aforward(\n-                    handler, \"dspy.ReActV2\", _react_v2_finish_reason\n+                    handler,\n+                    lambda _instance: \"dspy.ReActV2\",\n+                    _react_v2_finish_reason,\n                 ),\n             )\n \n     try:\n-        import_module(_EMBEDDING_MODULE)\n-        _wrap_function(\n-            _EMBEDDING_MODULE,\n-            _COMPUTE_EMBEDDINGS,\n-            _embedder_compute_embeddings(handler),\n-        )\n-        _wrap_function(\n-            _EMBEDDING_MODULE,\n-            _ACOMPUTE_EMBEDDINGS,\n-            _embedder_acompute_embeddings(handler),\n-        )\n-        _wrap_function(\n-            _EMBEDDING_MODULE,\n-            _GET_LITELLM,\n-            _wrap_get_litellm(),\n-        )\n+        embedding_mod = import_module(_EMBEDDING_MODULE)\n+        if hasattr(embedding_mod, _COMPUTE_EMBEDDINGS):\n+            _wrap_function(\n+                _EMBEDDING_MODULE,\n+                _COMPUTE_EMBEDDINGS,\n+                _embedder_compute_embeddings(handler),\n+            )\n+            _wrap_function(\n+                _EMBEDDING_MODULE,\n+                _ACOMPUTE_EMBEDDINGS,\n+                _embedder_acompute_embeddings(handler),\n+            )\n+            if hasattr(embedding_mod, _GET_LITELLM):\n+                _wrap_function(\n+                    _EMBEDDING_MODULE,\n+                    _GET_LITELLM,\n+                    _wrap_get_litellm(),\n+                )\n+        elif hasattr(embedding_mod, _CACHED_COMPUTE_EMBEDDINGS):\n+            _wrap_cached_embedding_fn(\n+                embedding_mod,\n+                _CACHED_COMPUTE_EMBEDDINGS,\n+                _embedder_compute_embeddings(handler),",
+      "id": "PRRT_kwDOSbspP87Av71l",
+      "opened": "2026-12-07T16:48:19Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py",
+      "replies": [],
+      "reviewed": "0e04009caaac2e3f0b0de93c93280260a99e0af4",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1174#discussion_r4828745983"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Both registered LM conformance scenarios make non-streaming calls, so the DSPy 3.5 `streamify` paths covered by the new unit tests never reach Weaver validation. Add and register a streaming scenario that asserts exported messages and usage and declares the expected metrics, as required by the [conformance coverage rule](instrumentation/AGENTS.md#conformance-tests).",
+      "created": "2026-12-07T16:48:18Z",
+      "hunk": "@@ -38,6 +38,7 @@\n         pytest.param(EmbedderScenario()),\n         pytest.param(HostedEmbedderScenario()),\n         pytest.param(LMScenario()),\n+        pytest.param(LMResponsesScenario()),",
+      "id": "PRRT_kwDOSbspP87Av73R",
+      "opened": "2026-12-07T16:48:19Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_conformance.py",
+      "replies": [],
+      "reviewed": "0e04009caaac2e3f0b0de93c93280260a99e0af4",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1174#discussion_r4828746157"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This streaming scenario checks the HTTP body's `stream` flag but never checks exported streaming telemetry. It therefore passes even though the DSPy wrappers never set `request_stream` or call `record_stream_chunk()`, leaving `gen_ai.request.stream` and chunk-timing signals absent. Please assert the stream attribute and timing metrics here and connect DSPy's stream events to the invocation, per the [conformance guidance](../../../../.github/instructions/instrumentation.instructions.md#top-checks).",
+      "created": "2026-12-07T18:04:24Z",
+      "hunk": "@@ -163,3 +160,186 @@ def validate(self, report: LiveCheckReport) -> None:\n         }\n         for name, expected in expected_usage.items():\n             assert _attr(span, name) == expected, name\n+\n+\n+class LMResponsesScenario(Scenario):\n+    expected_spans = {\"chat\": 1}\n+    expected_metrics = (\n+        \"gen_ai.client.operation.duration\",\n+        \"gen_ai.client.token.usage\",\n+    )\n+    expected_violations = (\n+        ExpectedViolation(\n+            advice_id=\"genai_expected_attribute_missing\",\n+            message_substring=\"server.address\",\n+        ),\n+    )\n+\n+    def run(\n+        self,\n+        *,\n+        tracer_provider: TracerProvider,\n+        meter_provider: MeterProvider,\n+        logger_provider: LoggerProvider,\n+        vcr: Any,\n+    ) -> None:\n+        from ..conftest import run_mock_server\n+\n+        with (\n+            run_mock_server() as server,\n+            instrument(\n+                DSPyInstrumentor(),\n+                tracer_provider=tracer_provider,\n+                logger_provider=logger_provider,\n+                meter_provider=meter_provider,\n+                content_capture=\"SPAN_ONLY\",\n+            ),\n+        ):\n+            lm = dspy.LM(\n+                \"openai/gpt-4o-mini\",\n+                api_base=server.url,\n+                api_key=\"local-test-key\",\n+                cache=False,\n+                num_retries=0,\n+                timeout=5,\n+                temperature=0.2,\n+                max_tokens=40,\n+            )\n+            lm(\"Describe the weather.\")\n+            assert len(server.requests) == 1\n+            assert server.requests[0][\"path\"] == \"/v1/responses\"\n+\n+    def validate(self, report: LiveCheckReport) -> None:\n+        super().validate(report)\n+        span = next(\n+            entry[\"span\"]\n+            for entry in report[\"samples\"]\n+            if \"span\" in entry\n+            and _attr(entry[\"span\"], \"gen_ai.operation.name\") == \"chat\"\n+        )\n+        assert _attr(span, \"gen_ai.response.id\") == \"resp-mock-001\"\n+        assert _attr(span, \"gen_ai.usage.input_tokens\") == 25\n+        assert _attr(span, \"gen_ai.usage.output_tokens\") == 12\n+        assert _attr(span, \"gen_ai.usage.cache_read.input_tokens\") == 5\n+        assert _attr(span, \"gen_ai.usage.cache_write.input_tokens\") == 8\n+        assert _attr(span, \"gen_ai.usage.reasoning.output_tokens\") == 3\n+        assert _attr(span, \"gen_ai.input.messages\") == [\n+            {\n+                \"role\": \"user\",\n+                \"parts\": [\n+                    {\"type\": \"text\", \"content\": \"Describe the weather.\"}\n+                ],\n+            }\n+        ]\n+        assert _attr(span, \"gen_ai.output.messages\") == [\n+            {\n+                \"role\": \"assistant\",\n+                \"parts\": [\n+                    {\n+                        \"type\": \"text\",\n+                        \"content\": \"This is a response from the mock server.\",\n+                    }\n+                ],\n+                \"finish_reason\": \"stop\",\n+            }\n+        ]\n+\n+\n+class _StreamProgram(dspy.Module):\n+    def __init__(self, lm: dspy.LM) -> None:\n+        super().__init__()\n+        self.lm = lm\n+\n+    def forward(self, question: str) -> dspy.Prediction:\n+        return dspy.Prediction(answer=self.lm(question)[0])\n+\n+\n+class LMStreamingScenario(Scenario):\n+    expected_spans = {\"chat\": 1}\n+    expected_metrics = (\n+        \"gen_ai.client.operation.duration\",\n+        \"gen_ai.client.token.usage\",\n+    )",
+      "id": "PRRT_kwDOSbspP87AyWta",
+      "opened": "2026-12-07T18:04:24Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/tests/conformance/lm.py",
+      "replies": [
+        {
+          "at": "2026-12-08T21:20:06Z",
+          "body": "Deferring DSPy streaming telemetry (`gen_ai.request.stream` and `record_stream_chunk()` / chunk-timing metrics) to a follow-up PR — `dspy/patch.py` doesn't currently emit streaming telemetry on `main`, and this PR is scoped to DSPy 3.5 support.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1174#discussion_r4847890821"
+        }
+      ],
+      "reviewed": "f7111f2cba2a6b8bdac2f78cf2aca517c34fee0c",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1174#discussion_r4829796232"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: if a cached response has `usage=None`, DSPy excludes it from the total tokens, but this still includes its per-modality breakdown - so modality tokens can exceed the reported totals.\n\n```suggestion\n        if not _has_usage_tokens(usage):\n```\n",
+      "created": "2026-12-09T20:27:44Z",
+      "hunk": "@@ -564,6 +647,51 @@ def traced_method(\n     return traced_method\n \n \n+def _extract_provider_usage(\n+    response: object,\n+) -> Mapping[str, object] | None:\n+    provider_data = getattr(response, \"provider_data\", None)\n+    if not is_mapping(provider_data):\n+        return None\n+    raw_usage = provider_data.get(\"usage\")\n+    return raw_usage if is_mapping(raw_usage) else None\n+\n+\n+def _extract_response_id(response: object) -> str | None:\n+    resp_id = _get_field(response, \"response_id\") or _get_field(response, \"id\")\n+    if resp_id:\n+        return str(resp_id)\n+    provider_data = _get_field(response, \"provider_data\")\n+    if is_mapping(provider_data):\n+        raw_id = provider_data.get(\"id\")\n+        if raw_id:\n+            return str(raw_id)\n+    return None\n+\n+\n+def _has_usage_tokens(usage: object) -> bool:\n+    return (\n+        _get_field(usage, \"input_tokens\") is not None\n+        or _get_field(usage, \"prompt_tokens\") is not None\n+        or _get_field(usage, \"output_tokens\") is not None\n+        or _get_field(usage, \"completion_tokens\") is not None\n+    )\n+\n+\n+def _extract_provider_usages(\n+    responses: Sequence[object],\n+) -> Mapping[str, object] | None:\n+    raw_usages: list[Mapping[str, object]] = []\n+    for response in responses:\n+        usage = getattr(response, \"usage\", None)\n+        if usage is not None and not _has_usage_tokens(usage):",
+      "id": "PRRT_kwDOSbspP87B-7Ok",
+      "opened": "2026-12-09T20:55:56Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py",
+      "replies": [
+        {
+          "at": "2026-12-10T16:10:55Z",
+          "body": "Ack, applied fix",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1174#discussion_r4875386491"
+        }
+      ],
+      "reviewed": "f7111f2cba2a6b8bdac2f78cf2aca517c34fee0c",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1174#discussion_r4863128683"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new response helper accepts `object` and probes `provider_data` with `getattr`, leaving this SDK-version boundary unchecked by Pyright. Please use a typed response union or structural protocol, with explicit narrowing for older response shapes, rather than adding another untyped extraction path. This is required by the [instrumentation typing rules](../../../../../../../.github/instructions/instrumentation.instructions.md#top-checks).",
+      "created": "2026-12-10T16:21:27Z",
+      "hunk": "@@ -564,6 +647,51 @@ def traced_method(\n     return traced_method\n \n \n+def _extract_provider_usage(\n+    response: object,\n+) -> Mapping[str, object] | None:\n+    provider_data = getattr(response, \"provider_data\", None)",
+      "id": "PRRT_kwDOSbspP87CbfEC",
+      "opened": "2026-12-10T16:21:28Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py",
+      "replies": [
+        {
+          "at": "2026-12-10T17:22:45Z",
+          "body": "Fixed in 871b3ee9 by adding a `@runtime_checkable` `_ProviderDataResponse` protocol (matching `LMRequestProtocol`), typing `_extract_provider_usage(response: _ProviderDataResponse)`, and narrowing explicitly with `isinstance` at the call sites.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1174#discussion_r4876277425"
+        }
+      ],
+      "reviewed": "f89d2e08dc134df94c5ad05dca50f325a0c801c5",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1174#discussion_r4875539718"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This version-dependent setup duplicates `test_sync_embedder_hosted_model` (lines 156–193), including the fake LiteLLM response and expected metadata. Provider-response or DSPy-version changes now require maintaining two copies. Please extract a shared fixture/helper, per the [duplication rule](../../../.github/copilot-instructions.md#top-checks-all-prs).",
+      "created": "2026-12-10T16:21:28Z",
+      "hunk": "@@ -588,3 +617,325 @@ async def test_async_embedder_preserves_requested_dimensions_when_result_unextra\n     (span,) = span_exporter.get_finished_spans()\n     attrs = span.attributes or {}\n     assert attrs.get(GenAI.GEN_AI_EMBEDDINGS_DIMENSION_COUNT) == 256\n+\n+\n+def test_sync_embedder_uncached_repeats_and_uninstrument(\n+    tracer_provider: TracerProvider,\n+    logger_provider: LoggerProvider,\n+    meter_provider: MeterProvider,\n+    span_exporter: InMemorySpanExporter,\n+    monkeypatch: pytest.MonkeyPatch,\n+) -> None:\n+    monkeypatch.setattr(dspy.cache, \"enable_disk_cache\", False)\n+    dspy.cache.reset_memory_cache()\n+    calls = 0\n+\n+    def _counting_embed(texts: list[str], **kwargs: Any) -> list[list[float]]:\n+        nonlocal calls\n+        calls += 1\n+        return [[0.1, 0.2] for _ in texts]\n+\n+    with instrument(\n+        DSPyInstrumentor(),\n+        tracer_provider=tracer_provider,\n+        logger_provider=logger_provider,\n+        meter_provider=meter_provider,\n+    ):\n+        embedder = dspy.Embedder(_counting_embed, caching=False)\n+        embedder([\"same\"])\n+        embedder([\"same\"])\n+        assert calls == 2\n+        assert len(span_exporter.get_finished_spans()) == 2\n+\n+    span_exporter.clear()\n+    embedder([\"same\"])\n+    assert calls == 3\n+    assert span_exporter.get_finished_spans() == ()\n+\n+\n+@pytest.mark.anyio\n+async def test_async_embedder_uncached_repeats_and_uninstrument(\n+    tracer_provider: TracerProvider,\n+    logger_provider: LoggerProvider,\n+    meter_provider: MeterProvider,\n+    span_exporter: InMemorySpanExporter,\n+    monkeypatch: pytest.MonkeyPatch,\n+) -> None:\n+    monkeypatch.setattr(dspy.cache, \"enable_disk_cache\", False)\n+    dspy.cache.reset_memory_cache()\n+    calls = 0\n+\n+    def _counting_embed(texts: list[str], **kwargs: Any) -> list[list[float]]:\n+        nonlocal calls\n+        calls += 1\n+        return [[0.1, 0.2] for _ in texts]\n+\n+    with instrument(\n+        DSPyInstrumentor(),\n+        tracer_provider=tracer_provider,\n+        logger_provider=logger_provider,\n+        meter_provider=meter_provider,\n+    ):\n+        embedder = dspy.Embedder(_counting_embed, caching=False)\n+        await embedder.acall([\"same\"])\n+        await embedder.acall([\"same\"])\n+        assert calls == 2\n+        assert len(span_exporter.get_finished_spans()) == 2\n+\n+    span_exporter.clear()\n+    await embedder.acall([\"same\"])\n+    assert calls == 3\n+    assert span_exporter.get_finished_spans() == ()\n+\n+\n+@pytest.mark.anyio\n+@pytest.mark.parametrize(\"use_async\", [False, True], ids=[\"sync\", \"async\"])\n+async def test_embedder_nested_hosted_batches_preserve_separate_spans(\n+    mock_server: MockServer,\n+    tracer_provider: TracerProvider,\n+    logger_provider: LoggerProvider,\n+    meter_provider: MeterProvider,\n+    span_exporter: InMemorySpanExporter,\n+    monkeypatch: pytest.MonkeyPatch,\n+    use_async: bool,\n+) -> None:\n+    if _USES_LITELLM_EMBEDDER:\n+\n+        def _fake_embedding(\n+            model: str, input: list[str], **kwargs: Any\n+        ) -> SimpleNamespace:\n+            return SimpleNamespace(\n+                model=\"text-embedding-3-small-2024\",",
+      "id": "PRRT_kwDOSbspP87CbfFH",
+      "opened": "2026-12-10T16:21:28Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_embedder.py",
+      "replies": [
+        {
+          "at": "2026-12-10T17:22:47Z",
+          "body": "Fixed in 871b3ee9 by extracting `_configure_sync_hosted_embedder` and reusing it in both `test_sync_embedder_hosted_model` and `test_embedder_nested_hosted_batches_preserve_separate_spans`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1174#discussion_r4876277803"
+        }
+      ],
+      "reviewed": "f89d2e08dc134df94c5ad05dca50f325a0c801c5",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1174#discussion_r4875539846"
+    }
+  ]
+}

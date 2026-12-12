@@ -1,0 +1,66 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "90e19aede4af36fb595a716dc061d643fa9e5356c782eb96424c30f9659c9281",
+  "input_digest": "c697087e5372c6a4042bf8fe4a14a61e24247140bf4d3d7add9e262ca57135e2",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/55a91041b48e89fcef866651aa2349ad0123ffa4/instrumentation/lettuce/lettuce-4.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/55a91041b48e89fcef866651aa2349ad0123ffa4/instrumentation/lettuce/lettuce-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/lettuce/v4_0/LettuceAsyncClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7dc4f164c20c926d15209eacf3af6250524a4272/instrumentation/lettuce/lettuce-4.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7dc4f164c20c926d15209eacf3af6250524a4272/.github/scripts/instrumentations.sh",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/706b2ceb4634566f6a345ff3f04a43b37ceb708e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    systemProperty(\"metadataConfig\", \"otel.semconv-stability.opt-in=database,service.peer\")\n  }\n\n  val testConnectionTelemetryEnabledStableSemconv =\n    register<Test>(\"testConnectionTelemetryEnabledStableSemconv\") {\n      testClassesDirs = sourceSets.test.get().output.classesDirs\n      classpath = sourceSets.test.get().runtimeClasspath\n      jvmArgs(\n        \"-Dotel.instrumentation.lettuce.connection-telemetry.enabled=true\",\n        \"-Dotel.semconv-stability.opt-in=database,service.peer\"\n      )\n      systemProperty(\n        \"metadataConfig\",\n        \"otel.instrumentation.lettuce.connection-telemetry.enabled=true,otel.semconv-stability.opt-in=database,service.peer\"\n      )\n    }\n\n  check {\n    dependsOn(\n      testConnectionTelemetryEnabled,\n      testConnectionTelemetryEnabledStableSemconv,\n      testStableSemconv,\n      testExperimental\n    )\n  }\n}",
+          "path": "instrumentation/lettuce/lettuce-4.0/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7dc4f164c20c926d15209eacf3af6250524a4272/instrumentation/lettuce/lettuce-4.0/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "    systemProperty(\"metadataConfig\", \"otel.semconv-stability.opt-in=database,service.peer\")\n  }\n\n  check {\n    dependsOn(testConnectionTelemetryEnabled, testStableSemconv, testExperimental)\n  }\n}",
+          "path": "instrumentation/lettuce/lettuce-4.0/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/55a91041b48e89fcef866651aa2349ad0123ffa4/instrumentation/lettuce/lettuce-4.0/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86RwUkZ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/55a91041b48e89fcef866651aa2349ad0123ffa4/instrumentation/lettuce/lettuce-4.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/55a91041b48e89fcef866651aa2349ad0123ffa4/instrumentation/lettuce/lettuce-5.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7dc4f164c20c926d15209eacf3af6250524a4272/instrumentation/lettuce/lettuce-4.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7dc4f164c20c926d15209eacf3af6250524a4272/instrumentation/lettuce/lettuce-5.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/compare/55a91041b48e89fcef866651aa2349ad0123ffa4...706b2ceb4634566f6a345ff3f04a43b37ceb708e",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/706b2ceb4634566f6a345ff3f04a43b37ceb708e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    systemProperty(\"metadataConfig\", \"otel.semconv-stability.opt-in=database,service.peer\")\n  }\n\n  val testConnectionTelemetryEnabledStableSemconv =\n    register<Test>(\"testConnectionTelemetryEnabledStableSemconv\") {\n      testClassesDirs = sourceSets.test.get().output.classesDirs\n      classpath = sourceSets.test.get().runtimeClasspath\n      jvmArgs(\n        \"-Dotel.instrumentation.lettuce.connection-telemetry.enabled=true\",\n        \"-Dotel.semconv-stability.opt-in=database,service.peer\"\n      )\n      systemProperty(\n        \"metadataConfig\",\n        \"otel.instrumentation.lettuce.connection-telemetry.enabled=true,otel.semconv-stability.opt-in=database,service.peer\"\n      )\n    }\n\n  // exercises the v3-preview path, where this advice-based module supersedes the SPI-based",
+          "path": "instrumentation/lettuce/lettuce-5.0/javaagent/build.gradle.kts",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7dc4f164c20c926d15209eacf3af6250524a4272/instrumentation/lettuce/lettuce-5.0/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "    systemProperty(\"metadataConfig\", \"otel.semconv-stability.opt-in=database,service.peer\")\n  }\n\n  // exercises the v3-preview path, where this advice-based module supersedes the SPI-based",
+          "path": "instrumentation/lettuce/lettuce-5.0/javaagent/build.gradle.kts",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/55a91041b48e89fcef866651aa2349ad0123ffa4/instrumentation/lettuce/lettuce-5.0/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86RwUk_",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

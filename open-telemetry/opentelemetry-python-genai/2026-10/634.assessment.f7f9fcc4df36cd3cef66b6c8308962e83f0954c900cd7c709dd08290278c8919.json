@@ -1,0 +1,156 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "9fcdd6bf7f6af092d939f0aeb5380b6e3b273e02aa38b1bdc5e0c991ec2d7abc",
+  "input_digest": "f7f9fcc4df36cd3cef66b6c8308962e83f0954c900cd7c709dd08290278c8919",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/79c776b852341f9dfaf498af648a782cb706428f/util/opentelemetry-util-genai/.changelog/597.added",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/79c776b852341f9dfaf498af648a782cb706428f/util/opentelemetry-util-genai/.changelog/634.added",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ea375a9198ab7ea6f4638ce5a08345d52eb42d65/util/opentelemetry-util-genai/.changelog/597.added",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ea375a9198ab7ea6f4638ce5a08345d52eb42d65/util/opentelemetry-util-genai/.changelog/634.added"
+      ],
+      "id": "PRRT_kwDOSbspP86fjL_5",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c7bc53204107fd7baef08b2b22c4ca7c74b1df1c/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_agent_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ea375a9198ab7ea6f4638ce5a08345d52eb42d65/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_agent_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/ea375a9198ab7ea6f4638ce5a08345d52eb42d65",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/d0476e3fc92ecec52695870dfe2867b0a6e99ac7"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        self._request_model: str | None = request_model\n        self._agent_name: str | None = agent_name\n        self._data.attributes = self.attributes\n        self._data.metric_attributes = self.metric_attributes\n\n    @property\n    def agent_name(self) -> str | None:",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_agent_invocation.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ea375a9198ab7ea6f4638ce5a08345d52eb42d65/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_agent_invocation.py"
+        },
+        "reviewed": {
+          "excerpt": "        self.finish_reasons: list[str] | None = None\n\n        self.input_tokens: int | None = None\n        self.output_tokens: int | None = None\n\n        self.inference_calls: int | None = None\n        self.tool_calls: int | None = None\n\n        self.input_messages: list[InputMessage] = []\n        self.output_messages: list[OutputMessage] = []\n        self.system_instruction: (\n            list[SystemInstructionPart] | list[MessagePart]\n        ) = []\n        \"\"\"System instructions for the agent. Passing ``MessagePart`` is deprecated; use ``SystemInstructionPart``.\"\"\"\n        self.tool_definitions: list[ToolDefinition] | None = None\n\n    @property\n    def agent_name(self) -> str | None:",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_agent_invocation.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c7bc53204107fd7baef08b2b22c4ca7c74b1df1c/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_agent_invocation.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86iSPtk",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c7bc53204107fd7baef08b2b22c4ca7c74b1df1c/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_instruments.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ea375a9198ab7ea6f4638ce5a08345d52eb42d65/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_instruments.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/d0476e3fc92ecec52695870dfe2867b0a6e99ac7"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        self.invoke_agent_inference_calls: Histogram = meter.create_histogram(\n            name=_GEN_AI_INVOKE_AGENT_INFERENCE_CALLS,\n            description=(\n                \"The number of inference (model) calls a GenAI agent makes\"\n                \" during a single invocation.\"\n            ),\n            unit=\"{inference_call}\",\n            explicit_bucket_boundaries_advisory=_GEN_AI_INVOKE_AGENT_CALLS_BUCKETS,\n        )\n        self.invoke_agent_tool_calls: Histogram = meter.create_histogram(\n            name=_GEN_AI_INVOKE_AGENT_TOOL_CALLS,\n            description=(\n                \"The number of tool calls a GenAI agent makes during a single\"\n                \" invocation.\"\n            ),\n            unit=\"{tool_call}\",\n            explicit_bucket_boundaries_advisory=_GEN_AI_INVOKE_AGENT_CALLS_BUCKETS,\n        )",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_instruments.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ea375a9198ab7ea6f4638ce5a08345d52eb42d65/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_instruments.py"
+        },
+        "reviewed": {
+          "excerpt": "        self.invoke_agent_inference_calls: Histogram = meter.create_histogram(\n            name=_GEN_AI_INVOKE_AGENT_INFERENCE_CALLS,\n            description=(\n                \"The number of inference (model) calls a GenAI agent makes\"\n                \" during a single invocation.\"\n            ),\n            unit=\"{inference_call}\",\n        )\n        self.invoke_agent_tool_calls: Histogram = meter.create_histogram(\n            name=_GEN_AI_INVOKE_AGENT_TOOL_CALLS,\n            description=(\n                \"The number of tool calls a GenAI agent makes during a single\"\n                \" invocation.\"\n            ),\n            unit=\"{tool_call}\",\n        )",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_instruments.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c7bc53204107fd7baef08b2b22c4ca7c74b1df1c/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_instruments.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86imHHD",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8ebd463c046af5f9b7110150f44ed72734129713/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_agent_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ea375a9198ab7ea6f4638ce5a08345d52eb42d65/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_agent_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8ebd463c046af5f9b7110150f44ed72734129713/util/opentelemetry-util-genai/tests/test_handler_agent.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ea375a9198ab7ea6f4638ce5a08345d52eb42d65/util/opentelemetry-util-genai/tests/test_handler_agent.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/ea375a9198ab7ea6f4638ce5a08345d52eb42d65",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/81ad207aefff1e60f6cd7a031ba9dc03fe7f9fc4"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        metrics = self._harvest_metrics()\n        self.assertIn(\"gen_ai.invoke_agent.inference_calls\", metrics)\n        inf_point = metrics[\"gen_ai.invoke_agent.inference_calls\"][0]\n        self.assertEqual(\n            dict(inf_point.attributes),\n            {GenAI.GEN_AI_AGENT_NAME: \"FailingAgent\"},\n        )\n        self.assertAlmostEqual(inf_point.sum, 2.0, places=3)\n        duration_point = metrics[\"gen_ai.invoke_agent.duration\"][0]\n        self.assertEqual(\n            duration_point.attributes.get(\"error.type\"), \"ValueError\"\n        )",
+          "path": "util/opentelemetry-util-genai/tests/test_handler_agent.py",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ea375a9198ab7ea6f4638ce5a08345d52eb42d65/util/opentelemetry-util-genai/tests/test_handler_agent.py"
+        },
+        "reviewed": {
+          "excerpt": "        metrics = self._harvest_metrics()\n        self.assertIn(\"gen_ai.invoke_agent.inference_calls\", metrics)\n        inf_point = metrics[\"gen_ai.invoke_agent.inference_calls\"][0]\n        self.assertEqual(inf_point.attributes.get(\"error.type\"), \"ValueError\")\n        self.assertAlmostEqual(inf_point.sum, 2.0, places=3)",
+          "path": "util/opentelemetry-util-genai/tests/test_handler_agent.py",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8ebd463c046af5f9b7110150f44ed72734129713/util/opentelemetry-util-genai/tests/test_handler_agent.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86kv8tb",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8ebd463c046af5f9b7110150f44ed72734129713/util/opentelemetry-util-genai/.changelog/634.added",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ea375a9198ab7ea6f4638ce5a08345d52eb42d65/util/opentelemetry-util-genai/.changelog/634.added",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/81ad207aefff1e60f6cd7a031ba9dc03fe7f9fc4"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Add agent call count metrics on LocalAgentInvocation.",
+          "path": "util/opentelemetry-util-genai/.changelog/634.added",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ea375a9198ab7ea6f4638ce5a08345d52eb42d65/util/opentelemetry-util-genai/.changelog/634.added"
+        },
+        "reviewed": {
+          "excerpt": "Add agent call count metrics on AgentInvocation.",
+          "path": "util/opentelemetry-util-genai/.changelog/634.added",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8ebd463c046af5f9b7110150f44ed72734129713/util/opentelemetry-util-genai/.changelog/634.added"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86kv8tj",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7a8e4dec4c10e58dfec4ab63a88174725b5500e0/util/opentelemetry-util-genai/tests/test_handler_agent.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ea375a9198ab7ea6f4638ce5a08345d52eb42d65/util/opentelemetry-util-genai/tests/test_handler_agent.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/847594bb9f567eebb362d75694b5859cce56f2a2"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            server_port=443,\n            agent_name=\"RemoteAgent\",\n        )\n        invocation.stop()\n\n        metrics = self._harvest_metrics()\n        self.assertIn(\"gen_ai.client.operation.duration\", metrics)\n        self.assertNotIn(\"gen_ai.invoke_agent.inference_calls\", metrics)\n        self.assertNotIn(\"gen_ai.invoke_agent.tool_calls\", metrics)",
+          "path": "util/opentelemetry-util-genai/tests/test_handler_agent.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ea375a9198ab7ea6f4638ce5a08345d52eb42d65/util/opentelemetry-util-genai/tests/test_handler_agent.py"
+        },
+        "reviewed": {
+          "excerpt": "            server_port=443,\n            agent_name=\"RemoteAgent\",\n        )\n        invocation.inference_calls = 2\n        invocation.tool_calls = 1\n        invocation.stop()\n\n        metrics = self._harvest_metrics()\n        self.assertIn(\"gen_ai.client.operation.duration\", metrics)\n        self.assertNotIn(\"gen_ai.invoke_agent.inference_calls\", metrics)\n        self.assertNotIn(\"gen_ai.invoke_agent.tool_calls\", metrics)",
+          "path": "util/opentelemetry-util-genai/tests/test_handler_agent.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7a8e4dec4c10e58dfec4ab63a88174725b5500e0/util/opentelemetry-util-genai/tests/test_handler_agent.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86w550w",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

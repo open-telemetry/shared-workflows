@@ -1,0 +1,150 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "a412e70046ca024164f1966133840ccf787fcbc3aede0e2a2a1c296472453669",
+  "input_digest": "f9eb42d916d1dae40626e7505a55c587f8362578b0ab38ea67485ec46f1c1781",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4dbaab3358842523743ff904b69324be2027fa26/CONTRIBUTING.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4e521b4ad5a7ecbf80bcdafbd9ffdbc684cc3f26/CONTRIBUTING.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/51c1b7a7a3764c0813b281827e4fc981adc774ef"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Some existing first-party telemetry is not compatible with OpenTelemetry - for\nexample, it may use tracing primitives not based on the OpenTelemetry API,\nexport via OTLP only without interacting with OpenTelemetry context and SDK\nconfiguration, or not follow the GenAI semantic conventions.",
+          "path": "CONTRIBUTING.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4e521b4ad5a7ecbf80bcdafbd9ffdbc684cc3f26/CONTRIBUTING.md"
+        },
+        "reviewed": {
+          "excerpt": "Some existing native instrumentations are not compatible with OpenTelemetry — for\nexample, they may use tracing primitives not based on the OpenTelemetry API,\nexport via OTLP only without interacting with OpenTelemetry context and SDK\nconfiguration, or not follow the GenAI semantic conventions.",
+          "path": "CONTRIBUTING.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4dbaab3358842523743ff904b69324be2027fa26/CONTRIBUTING.md"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86Ui-Qr",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4dbaab3358842523743ff904b69324be2027fa26/AGENTS.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4e521b4ad5a7ecbf80bcdafbd9ffdbc684cc3f26/AGENTS.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/51c1b7a7a3764c0813b281827e4fc981adc774ef"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- **Check the library's dependencies.** A runtime dependency on `opentelemetry-api` (or other\n  `opentelemetry-*` packages) in the library's metadata (`pyproject.toml` / `setup.py` /\n  `setup.cfg` / lockfile) can indicate it ships native instrumentation or a first-party\n  OpenTelemetry integration — research it before writing any code. (A dev/test-only dependency,\n  e.g. for examples, doesn't count.)",
+          "path": "AGENTS.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4e521b4ad5a7ecbf80bcdafbd9ffdbc684cc3f26/AGENTS.md"
+        },
+        "reviewed": {
+          "excerpt": "- **Check the library's dependencies.** A dependency on `opentelemetry-api` (or other\n  `opentelemetry-*` packages) in the library's metadata (`pyproject.toml` / `setup.py` /\n  `setup.cfg` / lockfile) usually means it ships native instrumentation — research it before\n  writing any code.",
+          "path": "AGENTS.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4dbaab3358842523743ff904b69324be2027fa26/AGENTS.md"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86Ui-RB",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4dbaab3358842523743ff904b69324be2027fa26/.github/instructions/instrumentation.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4e521b4ad5a7ecbf80bcdafbd9ffdbc684cc3f26/.github/instructions/instrumentation.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/51c1b7a7a3764c0813b281827e4fc981adc774ef"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "For a new instrumentation, check whether the instrumented library has a *runtime* dependency on\n`opentelemetry-api` (or other `opentelemetry-*` packages) in its `pyproject.toml` / lockfile (a\ndev/test-only dependency doesn't count), or documents a first-party OpenTelemetry plugin. If so,\nflag the PR and link to the",
+          "path": ".github/instructions/instrumentation.instructions.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4e521b4ad5a7ecbf80bcdafbd9ffdbc684cc3f26/.github/instructions/instrumentation.instructions.md"
+        },
+        "reviewed": {
+          "excerpt": "For a new instrumentation, check whether the instrumented library depends on `opentelemetry-api`\n(or other `opentelemetry-*` packages) in its `pyproject.toml` / lockfile, or documents a\nfirst-party OpenTelemetry plugin. If so, flag the PR and link to the",
+          "path": ".github/instructions/instrumentation.instructions.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4dbaab3358842523743ff904b69324be2027fa26/.github/instructions/instrumentation.instructions.md"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86Ui-RZ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4dbaab3358842523743ff904b69324be2027fa26/CONTRIBUTING.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4e521b4ad5a7ecbf80bcdafbd9ffdbc684cc3f26/CONTRIBUTING.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/51c1b7a7a3764c0813b281827e4fc981adc774ef"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "This isn't a one-time check. If a library we already instrument later ships\ncompatible native instrumentation or a first-party plugin, we should consider\nretiring ours.\n\nThe absence of compatible native instrumentation is just one factor. Whether we\nadd an instrumentation here also depends on things like the library's popularity\nand whether it's actively maintained.\n\n## Keep PRs small",
+          "path": "CONTRIBUTING.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4e521b4ad5a7ecbf80bcdafbd9ffdbc684cc3f26/CONTRIBUTING.md"
+        },
+        "reviewed": {
+          "excerpt": "This isn't a one-time check. If a library we already instrument later ships\ncompatible native instrumentation or a first-party plugin, we should consider\nretiring ours.\n\n## Keep PRs small",
+          "path": "CONTRIBUTING.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4dbaab3358842523743ff904b69324be2027fa26/CONTRIBUTING.md"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86Ui-Uj",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSbspP86UjM2f",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDOSbspP86U6cVe",
+      "kind": null,
+      "original": "PRRT_kwDOSbspP86Ui-Qr",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f4861a5e66dff494ae2af01ca280e04c7d47adf7/CONTRIBUTING.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4e521b4ad5a7ecbf80bcdafbd9ffdbc684cc3f26/CONTRIBUTING.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/3a719ef5ef03c92104296b99c428f8fa0f5b3ed3"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "flowchart TD\n    A[Want to instrument a library] --> B{Has first-party<br/>GenAI telemetry?}\n    B -->|No| P[OK to instrument here]\n    B -->|Yes| C{Based on the<br/>OpenTelemetry API?}\n    C -->|No<br/>alternative primitives / OTLP-only | P",
+          "path": "CONTRIBUTING.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4e521b4ad5a7ecbf80bcdafbd9ffdbc684cc3f26/CONTRIBUTING.md"
+        },
+        "reviewed": {
+          "excerpt": "flowchart TD\n    A[Want to instrument a library] --> B{Natively instrumented<br/>or has a first-party plugin?}\n    B -->|No| P[OK to instrument here]\n    B -->|Yes| C{Based on the<br/>OpenTelemetry API?}\n    C -->|No<br/>alternative primitives / OTLP-only | P",
+          "path": "CONTRIBUTING.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f4861a5e66dff494ae2af01ca280e04c7d47adf7/CONTRIBUTING.md"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86U6cVj",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

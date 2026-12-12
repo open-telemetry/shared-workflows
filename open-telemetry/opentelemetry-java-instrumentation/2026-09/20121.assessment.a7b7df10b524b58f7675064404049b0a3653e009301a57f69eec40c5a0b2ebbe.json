@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "22a4cdad4e00ea97798e211c25e97c758168fac054b36d862ee41d01bcd953ed",
+  "input_digest": "a7b7df10b524b58f7675064404049b0a3653e009301a57f69eec40c5a0b2ebbe",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6fe9acbb926c5cb46e220581cdf66160ab2d9e8e/.github/workflows/update-latest-dep-versions.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3c3b3a84bcfaf9c5dcc85773b58385b700bcae84/.github/workflows/update-latest-dep-versions.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/07b907af3e2206a3cc003803c4280a006dbae467"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "          permission-contents: write\n          permission-pull-requests: write\n          permission-workflows: write\n\n      - name: Create pull request",
+          "path": ".github/workflows/update-latest-dep-versions.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3c3b3a84bcfaf9c5dcc85773b58385b700bcae84/.github/workflows/update-latest-dep-versions.yml"
+        },
+        "reviewed": {
+          "excerpt": "          permission-contents: write\n          permission-pull-requests: write\n\n      - name: Create pull request",
+          "path": ".github/workflows/update-latest-dep-versions.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6fe9acbb926c5cb46e220581cdf66160ab2d9e8e/.github/workflows/update-latest-dep-versions.yml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86hyAV8",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

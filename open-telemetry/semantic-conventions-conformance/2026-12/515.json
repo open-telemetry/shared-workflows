@@ -1,0 +1,199 @@
+{
+  "head": "6092d9741678dfe890b1925ee9e8cc105a9d5f49",
+  "merge": "97c421bfe23ac351181b4d24be3daadfcb441957",
+  "merged": "2026-12-04T22:36:36Z",
+  "missing_roots": 0,
+  "number": 515,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This combines two independently fixable requirements: indexing signals by `(type, name)` and rejecting conflicting declarations. Either can be implemented correctly while the other is broken. Please put conflict rejection in its own top-level bullet, as required by `.github/instructions/instruction-authoring.instructions.md:12`.",
+      "created": "2026-11-25T22:42:42Z",
+      "hunk": "@@ -0,0 +1,7 @@\n+---\n+applyTo: \"docs/assets/**\"\n+---\n+\n+# Code rules for docs/assets\n+\n+- The dashboard indexes signals by both type (`span`, `metric`, or `event`) and name, not by name alone or by span kind. Conflicting declarations from different runners for the same type and name cause loading to fail rather than using one declaration to compare both targets.",
+      "id": "PRRT_kwDOTuzK5c68I64j",
+      "opened": "2026-11-25T22:42:42Z",
+      "path": ".github/instructions/docs-assets.instructions.md",
+      "replies": [
+        {
+          "at": "2026-11-25T23:04:03Z",
+          "body": "Split signal indexing and conflict rejection into separate rules in `1455fcbb`. The conflict rule now specifies that kind and base attributes must agree.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/515#discussion_r4701895985"
+        }
+      ],
+      "reviewed": "2741a23b2e773c5e653c2ce5c0cbd28cc233072e",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/515#discussion_r4701730114"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Excluding Gradle discovery tests from the default Python suite and ensuring CI explicitly runs them are independently fixable requirements. For example, the opt-in guard can work while CI never enables it. Please put the CI requirement in a separate top-level bullet to follow `.github/instructions/instruction-authoring.instructions.md:12`.",
+      "created": "2026-11-25T22:42:42Z",
+      "hunk": "@@ -0,0 +1,7 @@\n+---\n+applyTo: \".github/workflows/**,tools/database/runner/tests/**\"\n+---\n+\n+# Code rules for .github/workflows, tools/database/runner/tests\n+\n+- Database project-discovery tests that invoke real Gradle builds run separately from the default Python unit suite under `OTEL_CONFORMANCE_TEST_JAVA_DISCOVERY=1`. CI enables them in the Linux integration step after setting up Java and Gradle.",
+      "id": "PRRT_kwDOTuzK5c68I65F",
+      "opened": "2026-11-25T22:42:42Z",
+      "path": ".github/instructions/github-workflows-tools-database-runner-tests.instructions.md",
+      "replies": [
+        {
+          "at": "2026-11-25T23:04:03Z",
+          "body": "Split the opt-in rule from the CI rule in `a141746e`. The CI rule now explicitly requires running the discovery tests on Linux after Java and Gradle setup.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/515#discussion_r4701895971"
+        }
+      ],
+      "reviewed": "2741a23b2e773c5e653c2ce5c0cbd28cc233072e",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/515#discussion_r4701730166"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Response reproducibility and background-response lifecycle behavior are independently enforceable: reusing an ID or returning `completed` on the first poll can still produce completely deterministic responses. Please separate the ID and polling constraints from the determinism rule rather than presenting them as part of its stateful exception.",
+      "created": "2026-11-25T22:42:42Z",
+      "hunk": "@@ -0,0 +1,7 @@\n+---\n+applyTo: \"tools/gen-ai/mock-server/**\"\n+---\n+\n+# Code rules for tools/gen-ai/mock-server\n+\n+- Mock provider responses are byte-identical for identical stateless requests. Stored OpenAI responses may depend on an earlier create, but replaying the same sequence from the same state produces the same bytes; a non-streaming `background` create gets its own ID, and only that ID's first `GET` reports `in_progress`.",
+      "id": "PRRT_kwDOTuzK5c68I65a",
+      "opened": "2026-11-25T22:42:42Z",
+      "path": ".github/instructions/tools-gen-ai-mock-server.instructions.md",
+      "replies": [
+        {
+          "at": "2026-11-25T23:04:04Z",
+          "body": "Split determinism, distinct response IDs, and per-ID polling into three rules in `dbc2e682`.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/515#discussion_r4701895995"
+        }
+      ],
+      "reviewed": "2741a23b2e773c5e653c2ce5c0cbd28cc233072e",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/515#discussion_r4701730197"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Please scope both lifecycle rules to creates that return `queued`. Non-streaming `background` requests with `store: false` intentionally complete synchronously without distinct IDs, as covered by `test_unstored_background_response_is_not_queued`; tool-call and web-search responses also bypass pending-poll state. The current wording would flag supported behavior and conflict with stateless response determinism.",
+      "created": "2026-11-25T23:07:56Z",
+      "hunk": "@@ -0,0 +1,11 @@\n+---\n+applyTo: \"tools/gen-ai/mock-server/**\"\n+---\n+\n+# Code rules for tools/gen-ai/mock-server\n+\n+- Mock provider responses are byte-identical for identical stateless requests. Stored OpenAI responses may depend on an earlier create, but replaying the same sequence from the same starting state produces the same bytes.\n+\n+- Each non-streaming OpenAI `background` create returns a distinct response ID, even when the request body is identical.\n+\n+- Polling a non-streaming OpenAI background response returns `in_progress` on the first `GET` for its ID and `completed` on subsequent `GET` requests for that ID.",
+      "id": "PRRT_kwDOTuzK5c68JXbG",
+      "opened": "2026-11-25T23:07:57Z",
+      "path": ".github/instructions/tools-gen-ai-mock-server.instructions.md",
+      "replies": [
+        {
+          "at": "2026-11-25T23:10:06Z",
+          "body": "Scoped both rules to creates that return `queued` in `46e039cc`. Synchronous, tool-call, and web-search responses that bypass the queue are outside those rules.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/515#discussion_r4701939988"
+        }
+      ],
+      "reviewed": "dbc2e682f3f661132896c4a386d0bdad2049907a",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/515#discussion_r4701924572"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The lifecycle rule also covers streaming retrievals, but a queued response's `GET ?stream=true` intentionally returns HTTP 400 without advancing its polling state (`tools/gen-ai/mock-server/tests/test_mock_server.py:1721-1723`). The first non-streaming GET still returns `in_progress` afterward. Please limit this rule to non-streaming polling GETs so it does not contradict the supported error behavior.",
+      "created": "2026-11-26T03:02:59Z",
+      "hunk": "@@ -0,0 +1,13 @@\n+---\n+applyTo: \"tools/gen-ai/mock-server/**\"\n+---\n+\n+# GenAI mock server\n+\n+- Each mock provider response and behavior is covered by a test in `tools/gen-ai/mock-server/tests`.\n+\n+- Mock provider responses are byte-identical for identical stateless requests. Stored OpenAI responses may depend on an earlier create, but replaying the same sequence from the same starting state produces the same bytes.\n+\n+- Each OpenAI Responses API create that returns `queued` gets a distinct response ID, even when the request body is identical.\n+\n+- If an OpenAI Responses API create returns `queued`, the first `GET` for that response ID returns `in_progress` and subsequent `GET` requests return `completed`.",
+      "id": "PRRT_kwDOTuzK5c68Mxs7",
+      "opened": "2026-11-26T03:03:00Z",
+      "path": ".github/instructions/gen-ai-mock-server.instructions.md",
+      "replies": [
+        {
+          "at": "2026-12-03T21:06:08Z",
+          "body": "Scoped the rule to non-streaming `GET`s in `fc89924f`. A streaming request for a queued response returns HTTP 400 and does not consume the first poll.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/515#discussion_r4791491795"
+        }
+      ],
+      "reviewed": "27827b0140ddfc1dccd2c6a2bd1e0c0083cbd2a1",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/515#discussion_r4703421178"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Score eligibility and visibility of unscored counts are separate constraints: scores can exclude these levels correctly while their per-signal counts disappear. Please give count visibility its own bullet to follow `.github/instructions/instruction-authoring.instructions.md:12`.",
+      "created": "2026-11-26T03:02:59Z",
+      "hunk": "@@ -0,0 +1,7 @@\n+---\n+applyTo: \"tools/report/**\"\n+---\n+\n+# Coverage scoring\n+\n+- Coverage scores use only `required` and unconditional `recommended` attributes, scored separately. `conditionally_required_conditional`, `recommended_conditional`, and `opt_in` remain visible as per-signal counts but do not enter either score.",
+      "id": "PRRT_kwDOTuzK5c68MxsV",
+      "opened": "2026-11-26T03:03:00Z",
+      "path": ".github/instructions/coverage-scoring.instructions.md",
+      "replies": [
+        {
+          "at": "2026-12-03T21:06:34Z",
+          "body": "Split scoring eligibility and count visibility in `6383209f`. The unscored levels now have their own rule requiring per-signal counts.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/515#discussion_r4791496956"
+        }
+      ],
+      "reviewed": "27827b0140ddfc1dccd2c6a2bd1e0c0083cbd2a1",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/515#discussion_r4703421127"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "File separation, filename matching, and README registration can each be incorrect while the other two are correct. Please separate these constraints into distinct bullets to follow `.github/instructions/instruction-authoring.instructions.md:12`.",
+      "created": "2026-11-26T03:02:59Z",
+      "hunk": "@@ -1,34 +1,23 @@\n ---\n-applyTo: \"scenarios/gen-ai/**,tools/gen-ai/mock-server/**\"\n+applyTo: \"scenarios/gen-ai/**\"\n ---\n \n-# Reviewing GenAI conformance scenarios\n-\n-The contract these have to obey is in\n-[`scenarios/gen-ai/README.md`](../../scenarios/gen-ai/README.md). The rules for\n-changing the tree are in\n-[`scenarios/gen-ai/AGENTS.md`](../../scenarios/gen-ai/AGENTS.md). Review\n-against those, and check:\n-\n-- **Comparability.** Does the scenario make the exchange its class defines, in\n-  the same shape as the same class under the other libraries? A scenario that\n-  sets fewer request options than its siblings makes its `data.json` look like\n-  an instrumentation gap when it is a scenario gap. Where an option is absent\n-  because the API has no such parameter, say so.\n-- **One class per file**, named after the class. Two classes merged into one\n-  program, or a class not listed in the README, needs the README changed\n-  first.\n-- **No OpenTelemetry import and no instrumentation named** in a scenario\n-  program, and no configuration read beyond the client library's own\n-  environment variables. Telemetry needing programmatic configuration gets an\n-  entry program beside `conformance.yaml`, importing the shared scenario.\n-- **One instrumentation per implementation environment.** A second one in\n-  `pyproject.toml` puts another library's spans in the results.\n-- **`data.json` regenerated and committed**, matching the scenarios as\n-  changed. CI fails on a diff.\n-- **Mock server changes** carry a test and stay deterministic: same request,\n-  same bytes. A scenario working around a missing mock response is the wrong\n-  fix.\n-- **No expectations declared.** No `expected_violations`, and no `spans`,\n-  `metrics` or `events` blocks. Scenarios here measure; a finding is a result\n-  this repo exists to record, so anything that quiets one is a defect.\n+# GenAI scenarios\n+\n+- Each GenAI workload performs the exchange defined for its scenario class, using the client SDK's equivalents for the documented request settings and message roles it supports.\n+\n+- Each GenAI scenario class has its own workload file named after the class, and every implemented class is listed in `scenarios/gen-ai/README.md`.",
+      "id": "PRRT_kwDOTuzK5c68Mxtf",
+      "opened": "2026-11-26T03:03:00Z",
+      "path": ".github/instructions/gen-ai-scenarios.instructions.md",
+      "replies": [
+        {
+          "at": "2026-12-03T21:07:00Z",
+          "body": "Split file separation, filename matching, and README registration into three bullets in `c695a296`.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/515#discussion_r4791501947"
+        }
+      ],
+      "reviewed": "27827b0140ddfc1dccd2c6a2bd1e0c0083cbd2a1",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/515#discussion_r4703421232"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "`docs/assets/data.js` keys on signal type and name and also rejects mismatched base attributes, so this only covers part of the check.\n\n```suggestion\n- When runners declare the same signal type and name with a different span kind or different base attributes, the dashboard fails to load the report instead of treating them as separate signals.\n```",
+      "created": "2026-12-03T23:47:46Z",
+      "hunk": "@@ -0,0 +1,7 @@\n+---\n+applyTo: \"docs/assets/**\"\n+---\n+\n+# Dashboard signal declarations\n+\n+- When different runners declare the same span name with different span kinds, the dashboard fails to load the report instead of treating them as separate signals.",
+      "id": "PRRT_kwDOTuzK5c6_dBR6",
+      "opened": "2026-12-03T23:51:14Z",
+      "path": ".github/instructions/dashboard-signals.instructions.md",
+      "replies": [
+        {
+          "at": "2026-12-04T17:23:20Z",
+          "body": "CI checks that, I'm thinking to not duplicate checks\n\n.github/instructions/instruction-authoring.instructions.md\n\n> - Do not restate requirements enforced by pull request CI. If CI checks only part of a\n>   requirement, document only what can still be wrong when the checks pass.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/515#discussion_r4803265673"
+        }
+      ],
+      "reviewed": "be3ab662f16a2e1fce2e45e11240c426516b205e",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/515#discussion_r4793215210"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "\"classification hint\" only makes sense next to the bullet above, and this doesn't say where the reason goes. Existing configs put it in a YAML comment above the `match`.\n\n```suggestion\n- Each GenAI span `match` used only for classification has a comment above it explaining why reduction cannot classify the span otherwise.\n```",
+      "created": "2026-12-03T23:47:46Z",
+      "hunk": "@@ -1,34 +1,33 @@\n ---\n-applyTo: \"scenarios/gen-ai/**,tools/gen-ai/mock-server/**\"\n+applyTo: \"scenarios/gen-ai/**\"\n ---\n \n-# Reviewing GenAI conformance scenarios\n-\n-The contract these have to obey is in\n-[`scenarios/gen-ai/README.md`](../../scenarios/gen-ai/README.md). The rules for\n-changing the tree are in\n-[`scenarios/gen-ai/AGENTS.md`](../../scenarios/gen-ai/AGENTS.md). Review\n-against those, and check:\n-\n-- **Comparability.** Does the scenario make the exchange its class defines, in\n-  the same shape as the same class under the other libraries? A scenario that\n-  sets fewer request options than its siblings makes its `data.json` look like\n-  an instrumentation gap when it is a scenario gap. Where an option is absent\n-  because the API has no such parameter, say so.\n-- **One class per file**, named after the class. Two classes merged into one\n-  program, or a class not listed in the README, needs the README changed\n-  first.\n-- **No OpenTelemetry import and no instrumentation named** in a scenario\n-  program, and no configuration read beyond the client library's own\n-  environment variables. Telemetry needing programmatic configuration gets an\n-  entry program beside `conformance.yaml`, importing the shared scenario.\n-- **One instrumentation per implementation environment.** A second one in\n-  `pyproject.toml` puts another library's spans in the results.\n-- **`data.json` regenerated and committed**, matching the scenarios as\n-  changed. CI fails on a diff.\n-- **Mock server changes** carry a test and stay deterministic: same request,\n-  same bytes. A scenario working around a missing mock response is the wrong\n-  fix.\n-- **No expectations declared.** No `expected_violations`, and no `spans`,\n-  `metrics` or `events` blocks. Scenarios here measure; a finding is a result\n-  this repo exists to record, so anything that quiets one is a defect.\n+# GenAI scenarios\n+\n+- Each GenAI workload performs the exchange defined for its scenario class, using the client SDK's equivalents for the documented request settings and message roles it supports.\n+\n+- Each GenAI scenario class has its own workload file.\n+\n+- Each GenAI workload file is named after its scenario class.\n+\n+- Every implemented GenAI scenario class is listed in `scenarios/gen-ai/README.md`.\n+\n+- GenAI workloads do not work around missing or incorrect mock responses. Every response field and behavior a workload depends on is served by `tools/gen-ai/mock-server`.\n+\n+- `inference` and `streaming` requests include every sampling option that has a GenAI semantic convention attribute and that the client API accepts. Use the SDK's parameter names and omit options it cannot express.\n+\n+- Each GenAI implementation measures only its own instrumentation. A Python implementation environment must not contain another auto-discoverable instrumenter, and a JavaScript implementation package must not declare another instrumenter even though it shares an npm workspace.\n+\n+- GenAI configurations do not declare `expected_violations`.\n+\n+- GenAI configurations do not declare span, metric, or event expectations. A span `match` with `type` and no `expect` is allowed only when reduction cannot classify the span otherwise.\n+\n+- Document why reduction needs each GenAI span classification hint.",
+      "id": "PRRT_kwDOTuzK5c6_dBSG",
+      "opened": "2026-12-03T23:51:14Z",
+      "path": ".github/instructions/gen-ai-scenarios.instructions.md",
+      "replies": [
+        {
+          "at": "2026-12-04T17:21:14Z",
+          "body": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/515/changes/b0ffa39e8a0e4a01fecfc7e49e8fc9fdd7fdf01a",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/515#discussion_r4803241103"
+        }
+      ],
+      "reviewed": "be3ab662f16a2e1fce2e45e11240c426516b205e",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/515#discussion_r4793215227"
+    }
+  ]
+}

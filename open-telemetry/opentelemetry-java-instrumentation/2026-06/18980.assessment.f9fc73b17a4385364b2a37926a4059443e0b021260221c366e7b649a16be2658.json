@@ -1,0 +1,137 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "dde7faeac6dc2236fe23392637b230851d6856bde242cc39e27c935a96c371ac",
+  "input_digest": "f9fc73b17a4385364b2a37926a4059443e0b021260221c366e7b649a16be2658",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/43499e389dd2f89de97b8217c5eb44dd9ba0acca/instrumentation/r2dbc-1.0/library/src/main/java/io/opentelemetry/instrumentation/r2dbc/v1_0/internal/R2dbcSqlAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5a47cc3848c866e7920e62f2abce1a1002421462/instrumentation/r2dbc-1.0/library/src/main/java/io/opentelemetry/instrumentation/r2dbc/v1_0/internal/R2dbcSqlAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/e724faccc4ba16b9645ad5efcd526b0b9ae20233"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Override\n  public Collection<String> getRawQueryTexts(DbExecution request) {\n    Collection<String> rawQueryTexts = request.getRawQueryTexts();\n    // In old-only mode, join multi-query batches into a single query to preserve the legacy\n    // db.statement and db.operation extraction behavior. In database/dup mode, favor stable\n    // multi-query batch attributes because the shared SQL extractor can only use one raw query\n    // collection.\n    return emitStableDatabaseSemconv() || rawQueryTexts.size() == 1\n        ? rawQueryTexts\n        : singleton(join(\";\\n\", rawQueryTexts));\n  }",
+          "path": "instrumentation/r2dbc-1.0/library/src/main/java/io/opentelemetry/instrumentation/r2dbc/v1_0/internal/R2dbcSqlAttributesGetter.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5a47cc3848c866e7920e62f2abce1a1002421462/instrumentation/r2dbc-1.0/library/src/main/java/io/opentelemetry/instrumentation/r2dbc/v1_0/internal/R2dbcSqlAttributesGetter.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Override\n  public Collection<String> getRawQueryTexts(DbExecution request) {\n    return request.getRawQueryTexts();\n  }",
+          "path": "instrumentation/r2dbc-1.0/library/src/main/java/io/opentelemetry/instrumentation/r2dbc/v1_0/internal/R2dbcSqlAttributesGetter.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/43499e389dd2f89de97b8217c5eb44dd9ba0acca/instrumentation/r2dbc-1.0/library/src/main/java/io/opentelemetry/instrumentation/r2dbc/v1_0/internal/R2dbcSqlAttributesGetter.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86JRjRC",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e724faccc4ba16b9645ad5efcd526b0b9ae20233/instrumentation/r2dbc-1.0/library/src/main/java/io/opentelemetry/instrumentation/r2dbc/v1_0/internal/DbExecution.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5a47cc3848c866e7920e62f2abce1a1002421462/instrumentation/r2dbc-1.0/library/src/main/java/io/opentelemetry/instrumentation/r2dbc/v1_0/internal/DbExecution.java"
+      ],
+      "id": "PRRT_kwDODJKVX86JR96J",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e724faccc4ba16b9645ad5efcd526b0b9ae20233/instrumentation/r2dbc-1.0/library/src/main/java/io/opentelemetry/instrumentation/r2dbc/v1_0/internal/R2dbcSqlAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5a47cc3848c866e7920e62f2abce1a1002421462/instrumentation/r2dbc-1.0/library/src/main/java/io/opentelemetry/instrumentation/r2dbc/v1_0/internal/R2dbcSqlAttributesGetter.java"
+      ],
+      "id": "PRRT_kwDODJKVX86JR96R",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9190bd2c49106140d60aedb3317ca07a1dd2f487/instrumentation/r2dbc-1.0/library/src/main/java/io/opentelemetry/instrumentation/r2dbc/v1_0/internal/R2dbcSqlAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5a47cc3848c866e7920e62f2abce1a1002421462/instrumentation/r2dbc-1.0/library/src/main/java/io/opentelemetry/instrumentation/r2dbc/v1_0/internal/R2dbcSqlAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/d21648a81548934c7b79eef19216d668a49f9afb"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Override\n  public Collection<String> getRawQueryTexts(DbExecution request) {\n    Collection<String> rawQueryTexts = request.getRawQueryTexts();\n    // In old-only mode, join multi-query batches into a single query to preserve the legacy\n    // db.statement and db.operation extraction behavior. In database/dup mode, favor stable\n    // multi-query batch attributes because the shared SQL extractor can only use one raw query\n    // collection.\n    return emitStableDatabaseSemconv() || rawQueryTexts.size() == 1\n        ? rawQueryTexts\n        : singleton(join(\";\\n\", rawQueryTexts));\n  }",
+          "path": "instrumentation/r2dbc-1.0/library/src/main/java/io/opentelemetry/instrumentation/r2dbc/v1_0/internal/R2dbcSqlAttributesGetter.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5a47cc3848c866e7920e62f2abce1a1002421462/instrumentation/r2dbc-1.0/library/src/main/java/io/opentelemetry/instrumentation/r2dbc/v1_0/internal/R2dbcSqlAttributesGetter.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Override\n  public Collection<String> getRawQueryTexts(DbExecution request) {\n    Collection<String> rawQueryTexts = request.getRawQueryTexts();\n    // In old-only mode, return a single joined query to preserve the legacy db.statement and\n    // db.operation extraction behavior. In database/dup mode, favor stable multi-query batch\n    // attributes because the shared SQL extractor can only use one raw query collection.\n    return emitStableDatabaseSemconv() ? rawQueryTexts : singleton(join(\"; \", rawQueryTexts));\n  }",
+          "path": "instrumentation/r2dbc-1.0/library/src/main/java/io/opentelemetry/instrumentation/r2dbc/v1_0/internal/R2dbcSqlAttributesGetter.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9190bd2c49106140d60aedb3317ca07a1dd2f487/instrumentation/r2dbc-1.0/library/src/main/java/io/opentelemetry/instrumentation/r2dbc/v1_0/internal/R2dbcSqlAttributesGetter.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86JSxCK",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d21648a81548934c7b79eef19216d668a49f9afb/instrumentation/r2dbc-1.0/library/src/test/java/io/opentelemetry/instrumentation/r2dbc/v1_0/R2dbcSqlAttributesGetterTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d21648a81548934c7b79eef19216d668a49f9afb/instrumentation/r2dbc-1.0/library/src/main/java/io/opentelemetry/instrumentation/r2dbc/v1_0/internal/R2dbcSqlAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5a47cc3848c866e7920e62f2abce1a1002421462/instrumentation/r2dbc-1.0/library/src/test/java/io/opentelemetry/instrumentation/r2dbc/v1_0/R2dbcSqlAttributesGetterTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5a47cc3848c866e7920e62f2abce1a1002421462/instrumentation/r2dbc-1.0/library/src/main/java/io/opentelemetry/instrumentation/r2dbc/v1_0/internal/R2dbcSqlAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/1536f16cde62003f42f774b5b389e7f2523da4c5"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    } else {\n      assertThat(rawQueryTexts)\n          .containsExactly(\"INSERT INTO person VALUES(1);\\nINSERT INTO person VALUES(2)\");\n      assertThat(getter.getDbOperationBatchSize(dbExecution)).isNull();\n    }",
+          "path": "instrumentation/r2dbc-1.0/library/src/test/java/io/opentelemetry/instrumentation/r2dbc/v1_0/R2dbcSqlAttributesGetterTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5a47cc3848c866e7920e62f2abce1a1002421462/instrumentation/r2dbc-1.0/library/src/test/java/io/opentelemetry/instrumentation/r2dbc/v1_0/R2dbcSqlAttributesGetterTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    } else {\n      assertThat(rawQueryTexts)\n          .containsExactly(\"INSERT INTO person VALUES(1); INSERT INTO person VALUES(2)\");\n      assertThat(getter.getDbOperationBatchSize(dbExecution)).isNull();\n    }",
+          "path": "instrumentation/r2dbc-1.0/library/src/test/java/io/opentelemetry/instrumentation/r2dbc/v1_0/R2dbcSqlAttributesGetterTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d21648a81548934c7b79eef19216d668a49f9afb/instrumentation/r2dbc-1.0/library/src/test/java/io/opentelemetry/instrumentation/r2dbc/v1_0/R2dbcSqlAttributesGetterTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86JS13-",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d21648a81548934c7b79eef19216d668a49f9afb/instrumentation/r2dbc-1.0/library/src/main/java/io/opentelemetry/instrumentation/r2dbc/v1_0/internal/R2dbcSqlAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5a47cc3848c866e7920e62f2abce1a1002421462/instrumentation/r2dbc-1.0/library/src/main/java/io/opentelemetry/instrumentation/r2dbc/v1_0/internal/R2dbcSqlAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/1536f16cde62003f42f774b5b389e7f2523da4c5"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    return emitStableDatabaseSemconv() || rawQueryTexts.size() == 1\n        ? rawQueryTexts\n        : singleton(join(\";\\n\", rawQueryTexts));",
+          "path": "instrumentation/r2dbc-1.0/library/src/main/java/io/opentelemetry/instrumentation/r2dbc/v1_0/internal/R2dbcSqlAttributesGetter.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5a47cc3848c866e7920e62f2abce1a1002421462/instrumentation/r2dbc-1.0/library/src/main/java/io/opentelemetry/instrumentation/r2dbc/v1_0/internal/R2dbcSqlAttributesGetter.java"
+        },
+        "reviewed": {
+          "excerpt": "    return emitStableDatabaseSemconv() || rawQueryTexts.size() == 1\n        ? rawQueryTexts\n        : singleton(join(\"; \", rawQueryTexts));",
+          "path": "instrumentation/r2dbc-1.0/library/src/main/java/io/opentelemetry/instrumentation/r2dbc/v1_0/internal/R2dbcSqlAttributesGetter.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d21648a81548934c7b79eef19216d668a49f9afb/instrumentation/r2dbc-1.0/library/src/main/java/io/opentelemetry/instrumentation/r2dbc/v1_0/internal/R2dbcSqlAttributesGetter.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86JS13s",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

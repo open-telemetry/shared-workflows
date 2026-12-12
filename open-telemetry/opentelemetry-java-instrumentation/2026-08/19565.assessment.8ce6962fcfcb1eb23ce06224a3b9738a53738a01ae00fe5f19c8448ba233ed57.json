@@ -1,0 +1,34 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "a74d9b16598971c5d10ce1102ad62334e3d23af6df2197e44870a7427ce9a3e9",
+  "input_digest": "8ce6962fcfcb1eb23ce06224a3b9738a53738a01ae00fe5f19c8448ba233ed57",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4312064d429eefc49ef7582c6f96896a8308efba/docs/messaging-receive-telemetry.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9e2e15c18b432e86abf098ca39e9c9415751ce50/docs/messaging-receive-telemetry.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "docs/messaging-receive-telemetry.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9e2e15c18b432e86abf098ca39e9c9415751ce50/docs/messaging-receive-telemetry.md"
+        },
+        "reviewed": {
+          "excerpt": "When `true`, messaging instrumentations produce a separate \"receive\" span for the operation that takes messages off the broker, and process spans become children of that receive span rather than of the message creation context.",
+          "path": "docs/messaging-receive-telemetry.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4312064d429eefc49ef7582c6f96896a8308efba/docs/messaging-receive-telemetry.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Y98gj",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

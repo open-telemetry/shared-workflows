@@ -1,0 +1,353 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "919e590322699ac2249d2fdef53c1219c56633e0867ebc74f0387cc6f532c898",
+  "input_digest": "1e9e2cccc4f94b39061335aab1314e05ee5267f3bb5a82e253709d5aef7b2d9c",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/095c668cb05e0fb5f32a184056350e84ffe5ce98/reference/scenarios/groq/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/43c136bbee1b0d2d738823bbb8eaef8dbd8fc800/reference/scenarios/groq/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/095c668cb05e0fb5f32a184056350e84ffe5ce98/reference/scenarios/groq/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/43c136bbee1b0d2d738823bbb8eaef8dbd8fc800/reference/scenarios/groq/conformance.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            _input_tokens.record(input_tokens, metric_attributes)\n            _output_tokens.record(output_tokens, metric_attributes)\n            modality_attributes = {**metric_attributes, \"gen_ai.token.modality\": \"unknown\"}\n            modality_attributes.pop(\"error.type\", None)\n            if input_tokens > 0:\n                _input_token_usage.add(input_tokens, modality_attributes)\n            if output_tokens > 0:\n                _output_token_usage.add(output_tokens, modality_attributes)",
+          "path": "reference/scenarios/groq/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/43c136bbee1b0d2d738823bbb8eaef8dbd8fc800/reference/scenarios/groq/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "    _input_tokens.record(usage.prompt_tokens or 0, attributes)\n    _output_tokens.record(usage.completion_tokens or 0, attributes)",
+          "path": "reference/scenarios/groq/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/095c668cb05e0fb5f32a184056350e84ffe5ce98/reference/scenarios/groq/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6y62n0",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/095c668cb05e0fb5f32a184056350e84ffe5ce98/reference/scenarios/groq/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/43c136bbee1b0d2d738823bbb8eaef8dbd8fc800/reference/scenarios/groq/scenario.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        finally:\n            _inference_duration.record(time.perf_counter() - start_time, metric_attributes)\n            _input_tokens.record(input_tokens, metric_attributes)\n            _output_tokens.record(output_tokens, metric_attributes)",
+          "path": "reference/scenarios/groq/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/43c136bbee1b0d2d738823bbb8eaef8dbd8fc800/reference/scenarios/groq/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "        if resp.usage:\n            span.set_attribute(\"gen_ai.usage.input_tokens\", resp.usage.prompt_tokens)\n            span.set_attribute(\"gen_ai.usage.output_tokens\", resp.usage.completion_tokens)\n            record_token_usage(resp.usage, request_model, resp.model)",
+          "path": "reference/scenarios/groq/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/095c668cb05e0fb5f32a184056350e84ffe5ce98/reference/scenarios/groq/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6y62o6",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/095c668cb05e0fb5f32a184056350e84ffe5ce98/reference/scenarios/groq/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/43c136bbee1b0d2d738823bbb8eaef8dbd8fc800/reference/scenarios/groq/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/43c136bbee1b0d2d738823bbb8eaef8dbd8fc800/reference/scenarios/groq/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/43c136bbee1b0d2d738823bbb8eaef8dbd8fc800/reference/scenarios/groq/scenario.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        except Exception as exc:\n            metric_attributes[\"error.type\"] = type(exc).__name__\n            span.set_attribute(\"error.type\", type(exc).__name__)\n            span.set_status(StatusCode.ERROR)\n            raise\n        finally:\n            _inference_duration.record(time.perf_counter() - start_time, metric_attributes)\n            _input_tokens.record(input_tokens, metric_attributes)\n            _output_tokens.record(output_tokens, metric_attributes)",
+          "path": "reference/scenarios/groq/scenario.py",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/43c136bbee1b0d2d738823bbb8eaef8dbd8fc800/reference/scenarios/groq/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "        if resp.usage:\n            span.set_attribute(\"gen_ai.usage.input_tokens\", resp.usage.prompt_tokens)\n            span.set_attribute(\"gen_ai.usage.output_tokens\", resp.usage.completion_tokens)\n            record_token_usage(resp.usage, request_model, resp.model)\n        choice = resp.choices[0]",
+          "path": "reference/scenarios/groq/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/095c668cb05e0fb5f32a184056350e84ffe5ce98/reference/scenarios/groq/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6y62oj",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4b121a569460d89ac7660c409b54530c264762c2/reference/scenarios/groq/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4b121a569460d89ac7660c409b54530c264762c2/reference/scenarios/groq/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/43c136bbee1b0d2d738823bbb8eaef8dbd8fc800/reference/scenarios/groq/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/43c136bbee1b0d2d738823bbb8eaef8dbd8fc800/reference/scenarios/groq/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/09a6af1bb2cda258e7fc8b70fecf2630627caf57"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    metrics:\n      - gen_ai.client.inference.duration\n      - gen_ai.client.inference.operation.input_tokens\n      - gen_ai.client.inference.operation.output_tokens\n      - gen_ai.client.inference.usage.input_tokens\n      - gen_ai.client.inference.usage.output_tokens\n\n  streaming_usage:\n    run: uv run --frozen --python 3.12 --project . python scenario.py --stream-fixture usage\n    spans:\n      - match:\n          attributes:\n            gen_ai.operation.name: chat\n          type: gen_ai.client.inference\n        expect:\n          count: 1\n          attributes:\n            gen_ai.usage.input_tokens: 5\n            gen_ai.usage.output_tokens: 2\n            gen_ai.usage.cache_read.input_tokens: 3\n            gen_ai.usage.reasoning.output_tokens: 1\n            error.type:\n              present: false",
+          "path": "reference/scenarios/groq/conformance.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/43c136bbee1b0d2d738823bbb8eaef8dbd8fc800/reference/scenarios/groq/conformance.yaml"
+        },
+        "reviewed": {
+          "excerpt": "    metrics:\n      - gen_ai.client.inference.duration\n      - gen_ai.client.inference.operation.input_tokens\n      - gen_ai.client.inference.operation.output_tokens\n      - gen_ai.client.inference.usage.input_tokens\n      - gen_ai.client.inference.usage.output_tokens",
+          "path": "reference/scenarios/groq/conformance.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/4b121a569460d89ac7660c409b54530c264762c2/reference/scenarios/groq/conformance.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM64w8MY",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4b121a569460d89ac7660c409b54530c264762c2/reference/scenarios/groq/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/43c136bbee1b0d2d738823bbb8eaef8dbd8fc800/reference/scenarios/groq/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/09a6af1bb2cda258e7fc8b70fecf2630627caf57"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                    if chunk.choices and chunk.choices[0].finish_reason:\n                        finish_reasons.append(chunk.choices[0].finish_reason)\n                    if chunk.x_groq and chunk.x_groq.error is not None:\n                        # The SDK yields the provider error as data and may finish normally.\n                        error_type = \"groq.stream_error\"\n                        metric_attributes[\"error.type\"] = error_type\n                        span.set_attribute(\"error.type\", error_type)\n                        span.set_status(StatusCode.ERROR)\n                        if not finish_reasons:\n                            finish_reasons.append(\"error\")\n                        break",
+          "path": "reference/scenarios/groq/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/43c136bbee1b0d2d738823bbb8eaef8dbd8fc800/reference/scenarios/groq/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "                    if chunk.choices and chunk.choices[0].finish_reason:\n                        finish_reasons.append(chunk.choices[0].finish_reason)\n            if model:\n                span.set_attribute(\"gen_ai.response.model\", model)\n            if response_id:\n                span.set_attribute(\"gen_ai.response.id\", response_id)\n            if finish_reasons:\n                span.set_attribute(\"gen_ai.response.finish_reasons\", finish_reasons)",
+          "path": "reference/scenarios/groq/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/4b121a569460d89ac7660c409b54530c264762c2/reference/scenarios/groq/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM64w8Mf",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4b121a569460d89ac7660c409b54530c264762c2/reference/scenarios/groq/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/43c136bbee1b0d2d738823bbb8eaef8dbd8fc800/reference/scenarios/groq/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/bff3ab96e62af9190e0f52bbc93f250c51320e74"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                input_tokens = resp.usage.prompt_tokens or 0\n                output_tokens = resp.usage.completion_tokens or 0\n                cache_read_tokens = getattr(resp.usage.prompt_tokens_details, \"cached_tokens\", None) or 0\n                reasoning_tokens = getattr(resp.usage.completion_tokens_details, \"reasoning_tokens\", None) or 0\n                if cache_read_tokens > 0:\n                    span.set_attribute(\"gen_ai.usage.cache_read.input_tokens\", cache_read_tokens)\n                if reasoning_tokens > 0:\n                    span.set_attribute(\"gen_ai.usage.reasoning.output_tokens\", reasoning_tokens)\n        except Exception as exc:",
+          "path": "reference/scenarios/groq/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/43c136bbee1b0d2d738823bbb8eaef8dbd8fc800/reference/scenarios/groq/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "                input_tokens = resp.usage.prompt_tokens or 0\n                output_tokens = resp.usage.completion_tokens or 0\n        except Exception as exc:",
+          "path": "reference/scenarios/groq/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/4b121a569460d89ac7660c409b54530c264762c2/reference/scenarios/groq/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM64w8Mh",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4b121a569460d89ac7660c409b54530c264762c2/reference/src/semconv_genai/weaver.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4b121a569460d89ac7660c409b54530c264762c2/reference/tests/test_weaver.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/43c136bbee1b0d2d738823bbb8eaef8dbd8fc800/reference/src/semconv_genai/weaver.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/43c136bbee1b0d2d738823bbb8eaef8dbd8fc800/reference/tests/test_weaver.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/09a6af1bb2cda258e7fc8b70fecf2630627caf57"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def _download_file(url: str, destination: Path) -> None:\n    \"\"\"Download a file over HTTPS from github.com to disk.\"\"\"\n    parsed = urllib.parse.urlparse(url)\n    if parsed.scheme != \"https\" or parsed.hostname != \"github.com\":\n        raise RuntimeError(f\"Refusing to download non-github.com URL: {url}\")\n    with urllib.request.urlopen(url) as response, destination.open(\"wb\") as out:\n        shutil.copyfileobj(response, out)",
+          "path": "reference/src/semconv_genai/weaver.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/43c136bbee1b0d2d738823bbb8eaef8dbd8fc800/reference/src/semconv_genai/weaver.py"
+        },
+        "reviewed": {
+          "excerpt": "def _download_file(url: str, destination: Path) -> None:\n    \"\"\"Download a file over HTTPS from github.com to disk.\"\"\"\n    parsed = urllib.parse.urlparse(url)\n    if parsed.scheme != \"https\" or parsed.hostname != \"github.com\":\n        raise RuntimeError(f\"Refusing to download non-github.com URL: {url}\")\n    for attempt in range(3):\n        try:\n            with urllib.request.urlopen(url, timeout=120) as response, destination.open(\"wb\") as out:\n                shutil.copyfileobj(response, out)\n            return",
+          "path": "reference/src/semconv_genai/weaver.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/4b121a569460d89ac7660c409b54530c264762c2/reference/src/semconv_genai/weaver.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM64w8Mk",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/bff3ab96e62af9190e0f52bbc93f250c51320e74/reference/scenarios/groq/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/43c136bbee1b0d2d738823bbb8eaef8dbd8fc800/reference/scenarios/groq/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/9a1fb0a0716123a8e0cfca832300ef343477452f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        except Exception as exc:\n            metric_attributes[\"error.type\"] = type(exc).__name__\n            span.set_attribute(\"error.type\", type(exc).__name__)\n            span.set_status(StatusCode.ERROR)\n            if streaming and not finish_reasons:\n                # The stream broke before the final chunk.\n                finish_reasons.append(\"error\")\n            raise\n        finally:\n            if model:\n                metric_attributes[\"gen_ai.response.model\"] = model\n                span.set_attribute(\"gen_ai.response.model\", model)\n            if response_id:\n                span.set_attribute(\"gen_ai.response.id\", response_id)\n            if finish_reasons:\n                span.set_attribute(\"gen_ai.response.finish_reasons\", finish_reasons)",
+          "path": "reference/scenarios/groq/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/43c136bbee1b0d2d738823bbb8eaef8dbd8fc800/reference/scenarios/groq/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "            if model:\n                span.set_attribute(\"gen_ai.response.model\", model)\n            if response_id:\n                span.set_attribute(\"gen_ai.response.id\", response_id)\n            if finish_reasons:\n                span.set_attribute(\"gen_ai.response.finish_reasons\", finish_reasons)\n            if usage:\n                span.set_attribute(\"gen_ai.usage.input_tokens\", usage.prompt_tokens)\n                span.set_attribute(\"gen_ai.usage.output_tokens\", usage.completion_tokens)\n                _set_usage_details(span, cache_read_tokens, reasoning_tokens)\n        except Exception as exc:\n            metric_attributes[\"error.type\"] = type(exc).__name__\n            span.set_attribute(\"error.type\", type(exc).__name__)\n            span.set_status(StatusCode.ERROR)\n            raise",
+          "path": "reference/scenarios/groq/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/bff3ab96e62af9190e0f52bbc93f250c51320e74/reference/scenarios/groq/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM66G3CE",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/bff3ab96e62af9190e0f52bbc93f250c51320e74/reference/scenarios/groq/test_scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/43c136bbee1b0d2d738823bbb8eaef8dbd8fc800/reference/scenarios/groq/test_scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/43c136bbee1b0d2d738823bbb8eaef8dbd8fc800/reference/scenarios/groq/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/9a1fb0a0716123a8e0cfca832300ef343477452f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "reference/scenarios/groq/test_scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/43c136bbee1b0d2d738823bbb8eaef8dbd8fc800/reference/scenarios/groq/test_scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "    def test_stream_failure(self):\n        self.check_call(scenario.run_chat_streaming_reference, \"stream_error\")\n\n\nif __name__ == \"__main__\":\n    unittest.main()",
+          "path": "reference/scenarios/groq/test_scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/bff3ab96e62af9190e0f52bbc93f250c51320e74/reference/scenarios/groq/test_scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM66c8Av",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/9a1fb0a0716123a8e0cfca832300ef343477452f/reference/scenarios/groq/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/43c136bbee1b0d2d738823bbb8eaef8dbd8fc800/reference/scenarios/groq/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/704f163217bfa7138d4d555089e0ad7568bb0ae0"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                input_tokens = resp.usage.prompt_tokens or 0\n                output_tokens = resp.usage.completion_tokens or 0\n                cache_read_tokens = getattr(resp.usage.prompt_tokens_details, \"cached_tokens\", None) or 0\n                reasoning_tokens = getattr(resp.usage.completion_tokens_details, \"reasoning_tokens\", None) or 0\n                if cache_read_tokens > 0:\n                    span.set_attribute(\"gen_ai.usage.cache_read.input_tokens\", cache_read_tokens)\n                if reasoning_tokens > 0:\n                    span.set_attribute(\"gen_ai.usage.reasoning.output_tokens\", reasoning_tokens)",
+          "path": "reference/scenarios/groq/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/43c136bbee1b0d2d738823bbb8eaef8dbd8fc800/reference/scenarios/groq/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "                input_tokens = resp.usage.prompt_tokens or 0\n                output_tokens = resp.usage.completion_tokens or 0\n                cache_read_tokens, reasoning_tokens = _usage_details(resp.usage)\n                _set_usage_details(span, cache_read_tokens, reasoning_tokens)",
+          "path": "reference/scenarios/groq/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/9a1fb0a0716123a8e0cfca832300ef343477452f/reference/scenarios/groq/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM66s_MY",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/9a1fb0a0716123a8e0cfca832300ef343477452f/reference/scenarios/groq/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/43c136bbee1b0d2d738823bbb8eaef8dbd8fc800/reference/scenarios/groq/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/704f163217bfa7138d4d555089e0ad7568bb0ae0"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        finally:\n            if model:\n                metric_attributes[\"gen_ai.response.model\"] = model\n                span.set_attribute(\"gen_ai.response.model\", model)\n            if response_id:\n                span.set_attribute(\"gen_ai.response.id\", response_id)\n            if finish_reasons:\n                span.set_attribute(\"gen_ai.response.finish_reasons\", finish_reasons)\n            input_tokens = output_tokens = cache_read_tokens = reasoning_tokens = 0\n            if usage:\n                input_tokens = usage.prompt_tokens or 0\n                output_tokens = usage.completion_tokens or 0\n                span.set_attribute(\"gen_ai.usage.input_tokens\", usage.prompt_tokens)\n                span.set_attribute(\"gen_ai.usage.output_tokens\", usage.completion_tokens)",
+          "path": "reference/scenarios/groq/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/43c136bbee1b0d2d738823bbb8eaef8dbd8fc800/reference/scenarios/groq/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "        finally:\n            if model:\n                span.set_attribute(\"gen_ai.response.model\", model)\n            if response_id:\n                span.set_attribute(\"gen_ai.response.id\", response_id)\n            if finish_reasons:\n                span.set_attribute(\"gen_ai.response.finish_reasons\", finish_reasons)\n            if usage:\n                span.set_attribute(\"gen_ai.usage.input_tokens\", usage.prompt_tokens)\n                span.set_attribute(\"gen_ai.usage.output_tokens\", usage.completion_tokens)\n                _set_usage_details(span, cache_read_tokens, reasoning_tokens)",
+          "path": "reference/scenarios/groq/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/9a1fb0a0716123a8e0cfca832300ef343477452f/reference/scenarios/groq/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM66s_Me",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/704f163217bfa7138d4d555089e0ad7568bb0ae0/reference/scenarios/groq/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/43c136bbee1b0d2d738823bbb8eaef8dbd8fc800/reference/scenarios/groq/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/bb7a585f64cfe57d80203b35d0be45777665fe86"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                input_tokens = resp.usage.prompt_tokens or 0\n                output_tokens = resp.usage.completion_tokens or 0\n                cache_read_tokens = getattr(resp.usage.prompt_tokens_details, \"cached_tokens\", None) or 0\n                reasoning_tokens = getattr(resp.usage.completion_tokens_details, \"reasoning_tokens\", None) or 0\n                if cache_read_tokens > 0:\n                    span.set_attribute(\"gen_ai.usage.cache_read.input_tokens\", cache_read_tokens)\n                if reasoning_tokens > 0:\n                    span.set_attribute(\"gen_ai.usage.reasoning.output_tokens\", reasoning_tokens)",
+          "path": "reference/scenarios/groq/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/43c136bbee1b0d2d738823bbb8eaef8dbd8fc800/reference/scenarios/groq/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "                input_tokens = resp.usage.prompt_tokens or 0\n                output_tokens = resp.usage.completion_tokens or 0\n                cache_read_tokens, reasoning_tokens = _usage_details(resp.usage)\n                _set_usage_details(span, cache_read_tokens, reasoning_tokens)",
+          "path": "reference/scenarios/groq/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/704f163217bfa7138d4d555089e0ad7568bb0ae0/reference/scenarios/groq/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM67iFhD",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/bb7a585f64cfe57d80203b35d0be45777665fe86/reference/scenarios/groq/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/43c136bbee1b0d2d738823bbb8eaef8dbd8fc800/reference/scenarios/groq/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/cd115d8817bf7741b1a7fbdc18d8782694877cc2"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            response_service_tier = resp.service_tier\n            if response_service_tier is not None:\n                span.set_attribute(\"gen_ai.response.service_tier\", response_service_tier)\n                metric_attributes[\"gen_ai.response.service_tier\"] = response_service_tier",
+          "path": "reference/scenarios/groq/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/43c136bbee1b0d2d738823bbb8eaef8dbd8fc800/reference/scenarios/groq/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "        finally:\n            duration_attributes = metric_attributes.copy()\n            if response_service_tier is not None:\n                duration_attributes[\"gen_ai.response.service_tier\"] = response_service_tier\n            _inference_duration.record(time.perf_counter() - start_time, duration_attributes)\n            _input_tokens.record(input_tokens, metric_attributes)\n            _output_tokens.record(output_tokens, metric_attributes)\n            modality_attributes = {**metric_attributes, \"gen_ai.token.modality\": \"unknown\"}",
+          "path": "reference/scenarios/groq/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/bb7a585f64cfe57d80203b35d0be45777665fe86/reference/scenarios/groq/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM67o5Lj",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

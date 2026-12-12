@@ -1,0 +1,124 @@
+{
+  "head": "8f51d79c02362706e08686a66505450907bf821a",
+  "merge": "4dd33dbe17953fd770012c9efd68b318d028f05c",
+  "merged": "2026-12-04T03:45:52Z",
+  "missing_roots": 0,
+  "number": 759,
+  "repo": "open-telemetry/semantic-conventions-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The ADK skill-tool wrapper still drops returned error payloads because `reference/scenarios/google-adk/scenario.py:879-885` records `gen_ai.tool.call.result` only in the success branch. These spans inherit execute-tool semantics, so the scenario does not demonstrate the revised result-capture rule for failures. Move result capture outside the `error_type` branch in `_TracedSkillTool.run_async`, as this PR does for MCP, to cover the affected scenario per `.github/instructions/evaluate-reference.instructions.md:7-9,43`.",
+      "created": "2026-11-24T18:26:54Z",
+      "hunk": "@@ -640,7 +640,7 @@ attributes:\n     stability: development\n   - key: gen_ai.tool.call.result\n     type: any\n-    brief: The result returned by the tool call (if any and if execution was successful).\n+    brief: The result returned by the tool call, if any, including results that indicate an error.",
+      "id": "PRRT_kwDOSUeMrM67hlqK",
+      "opened": "2026-11-24T18:26:55Z",
+      "path": "model/gen-ai/registry.yaml",
+      "replies": [
+        {
+          "at": "2026-11-24T18:37:24Z",
+          "body": "addressed in https://github.com/open-telemetry/semantic-conventions-genai/pull/759/commits/03d685b004d981953f02f08383f27390e45a197c",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/759#discussion_r4684775623"
+        }
+      ],
+      "reviewed": "73d253555b8d4587057fc068cf9c4054d8e00add",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/759#discussion_r4684655167"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "For `CallToolResult.isError=true` without an error code, this recommends `_OTHER`, but `model/mcp/common.yaml:36-41` recommends `tool_error`. MCP can reuse a GenAI execute-tool span under `model/mcp/spans.yaml:60-64`, leaving conflicting classifications for the same span. Give protocol-specific conventions precedence here and regenerate the docs.",
+      "created": "2026-11-24T18:26:55Z",
+      "hunk": "@@ -11,6 +11,37 @@ attribute_groups:\n           the canonical name of exception that occurred, or another low-cardinality error identifier.\n           Instrumentations SHOULD document the list of errors they report.\n \n+  - id: attributes.gen_ai.execute_tool.error\n+    visibility: internal\n+    attributes:\n+      - ref: error.type\n+        requirement_level:\n+          conditionally_required: \"If the tool call failed or its result object indicates an error.\"\n+        note: |\n+          If the tool call resulted in an exception, `error.type` SHOULD match\n+          the error code obtained from the exception, the canonical name of the\n+          exception, or another low-cardinality error identifier.\n+\n+          If the tool returned a result object that indicates an error, instrumentation\n+          SHOULD detect it using the library's convention. For example (field names and\n+          types vary by language and SDK):\n+\n+          - Anthropic Messages API: `is_error` is `true` on a `tool_result` content block\n+            ([docs](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls#handling-errors-with-is-error))\n+          - MCP: `isError` is `true` on `CallToolResult`\n+            ([spec](https://modelcontextprotocol.io/specification/2025-11-25/server/tools#error-handling))\n+          - Amazon Bedrock Converse API: `status` is `error` on `toolResult`\n+            ([docs](https://docs.aws.amazon.com/bedrock/latest/userguide/tool-use-client-side.html))\n+          - Gemini API: `FunctionResponse.response` contains an `error` key\n+            ([docs](https://ai.google.dev/api/caching#FunctionResponse))\n+          - LangChain: `ToolMessage.status` is `error`\n+            ([docs](https://reference.langchain.com/python/langchain-core/messages/tool/ToolMessage))\n+\n+          `error.type` SHOULD be set to the error code provided in the result when\n+          one is available, and to `_OTHER` otherwise.",
+      "id": "PRRT_kwDOSUeMrM67hlq6",
+      "opened": "2026-11-24T18:26:55Z",
+      "path": "model/gen-ai/common.yaml",
+      "replies": [
+        {
+          "at": "2026-11-24T18:37:27Z",
+          "body": "addressed in https://github.com/open-telemetry/semantic-conventions-genai/pull/759/commits/03d685b004d981953f02f08383f27390e45a197c",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/759#discussion_r4684776094"
+        }
+      ],
+      "reviewed": "73d253555b8d4587057fc068cf9c4054d8e00add",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/759#discussion_r4684655253"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "Nothing in the reference shows how to capture this Gemini rule. The google-genai execute_tool hook doesn't follow it either.\n\nWith automatic function calling, the pinned `google-genai==2.34.0` catches any exception the tool raises in `_extra_utils.get_function_response_parts`. It then returns `{'error': str(e)}` as `FunctionResponse.response` instead of raising.\n\nThe execute_tool hook in `reference/scenarios/google-genai/scenario.py` (around lines 144–159) wraps that function. It sets `error.type` and `Error` status only in its `except` branch, which never runs for tool failures. A failing Gemini tool therefore produces a span with `gen_ai.tool.call.result` = `{\"output\": {\"error\": ...}}`, status `Unset`, and no `error.type`. That contradicts this note.\n\nPlease update the hook: when `result_part.function_response.response` contains `error`, set `error.type` to `_OTHER` and set `Error` status. Also add a google-genai case with a tool that fails, so `error.type` comes from the SDK's own result.",
+      "created": "2026-11-25T15:29:58Z",
+      "hunk": "@@ -11,6 +11,37 @@ attribute_groups:\n           the canonical name of exception that occurred, or another low-cardinality error identifier.\n           Instrumentations SHOULD document the list of errors they report.\n \n+  - id: attributes.gen_ai.execute_tool.error\n+    visibility: internal\n+    attributes:\n+      - ref: error.type\n+        requirement_level:\n+          conditionally_required: \"If the tool call failed or its result object indicates an error.\"\n+        note: |\n+          If the tool call resulted in an exception, `error.type` SHOULD match\n+          the error code obtained from the exception, the canonical name of the\n+          exception, or another low-cardinality error identifier.\n+\n+          If the tool returned a result object that indicates an error, instrumentation\n+          SHOULD detect it using the library's convention. For example (field names and\n+          types vary by language and SDK):\n+\n+          - Anthropic Messages API: `is_error` is `true` on a `tool_result` content block\n+            ([docs](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls#handling-errors-with-is-error))\n+          - MCP: `isError` is `true` on `CallToolResult`\n+            ([spec](https://modelcontextprotocol.io/specification/2025-11-25/server/tools#error-handling))\n+          - Amazon Bedrock Converse API: `status` is `error` on `toolResult`\n+            ([docs](https://docs.aws.amazon.com/bedrock/latest/userguide/tool-use-client-side.html))\n+          - Gemini API: `FunctionResponse.response` contains an `error` key\n+            ([docs](https://googleapis.github.io/python-genai/genai.html#genai.types.FunctionResponseDict.response))",
+      "id": "PRRT_kwDOSUeMrM67-eHh",
+      "opened": "2026-11-25T15:29:58Z",
+      "path": "model/gen-ai/common.yaml",
+      "replies": [
+        {
+          "at": "2026-11-26T00:09:29Z",
+          "body": "addressed in https://github.com/open-telemetry/semantic-conventions-genai/pull/759/commits/2dd0aa023f98355e30d1fdfb5fc660cfc704c9d8",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/759#discussion_r4702387612"
+        }
+      ],
+      "reviewed": "03d685b004d981953f02f08383f27390e45a197c",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/759#discussion_r4697176371"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "aabmass"
+      },
+      "body": "With this change, an unhandled tool exception (which aborts the agent invocation) and a returned tool error (which gets routed back to the LLM to recover) both set `error.type` on `gen_ai.execute_tool` spans and `gen_ai.execute_tool.duration` metrics, and can both land on `_OTHER` or an error code. From an alerting and monitoring perspective, do we care about being able to tell apart those two control-flow outcomes in metrics or traces?",
+      "created": "2026-12-02T04:55:13Z",
+      "hunk": "@@ -11,6 +11,37 @@ attribute_groups:\n           the canonical name of exception that occurred, or another low-cardinality error identifier.\n           Instrumentations SHOULD document the list of errors they report.\n \n+  - id: attributes.gen_ai.execute_tool.error\n+    visibility: internal\n+    attributes:\n+      - ref: error.type\n+        requirement_level:\n+          conditionally_required: \"If the tool call failed or its result object indicates an error.\"\n+        note: |\n+          If the tool call resulted in an exception, `error.type` SHOULD match\n+          the error code obtained from the exception, the canonical name of the\n+          exception, or another low-cardinality error identifier.\n+\n+          If the tool returned a result object that indicates an error, instrumentation\n+          SHOULD detect it using the library's convention. For example (field names and\n+          types vary by language and SDK):\n+\n+          - Anthropic Messages API: `is_error` is `true` on a `tool_result` content block\n+            ([docs](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls#handling-errors-with-is-error))\n+          - MCP: `isError` is `true` on `CallToolResult`\n+            ([spec](https://modelcontextprotocol.io/specification/2025-11-25/server/tools#error-handling))\n+          - Amazon Bedrock Converse API: `status` is `error` on `toolResult`\n+            ([docs](https://docs.aws.amazon.com/bedrock/latest/userguide/tool-use-client-side.html))\n+          - Gemini API: `FunctionResponse.response` contains an `error` key\n+            ([docs](https://googleapis.github.io/python-genai/genai.html#genai.types.FunctionResponseDict.response))\n+          - LangChain: `ToolMessage.status` is `error`\n+            ([docs](https://reference.langchain.com/python/langchain-core/messages/tool/ToolMessage))\n+\n+          `error.type` SHOULD be set to the error code provided in the result when\n+          one is available, and to `_OTHER` otherwise.",
+      "id": "PRRT_kwDOSUeMrM6-b0Vp",
+      "opened": "2026-12-02T04:55:16Z",
+      "path": "model/gen-ai/common.yaml",
+      "replies": [
+        {
+          "at": "2026-12-02T22:29:41Z",
+          "body": "Nice catch! I didn't know there are frameworks that let tool exception fail the invocation!\n\nMost model clients and agent frameworks catch tool exceptions and send them back to the model. A few don't, by default:\n\n- LangChain `create_agent`/LangGraph `ToolNode`: anything other than an argument-validation error propagates and fails the agent invocation.\n- Pydantic AI: depends on the exception type. `ModelRetry` and `ToolFailed` go back to the model, anything else aborts the run. The type is likely to show up in `error.type`, so it's distinguishable.\n- Google ADK: depends on `on_tool_error_callback`. What the `execute_tool` span shows depends on where instrumentation wraps the tool call: right around user code, or higher up, where a custom callback may already have caught the exception.\n\nEither way the tool failed, so `execute_tool` records `error.type`. The two outcomes are still distinguishable:\n\n- When the exception aborts the agent, the parent `invoke_agent` span (and `gen_ai.invoke_agent.duration`) has `error.type` too.\n- When the agent invocation fails with exception, instrumentation records an exception event with a stack trace.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/759#discussion_r4777024017"
+        }
+      ],
+      "reviewed": "2dd0aa023f98355e30d1fdfb5fc660cfc704c9d8",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/759#discussion_r4764922550"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "aabmass"
+      },
+      "body": "This also affects `mcp.client.operation.duration` and `mcp.server.operation.duration` metrics since `model/mcp/common.yaml` is shared by both.\n```suggestion\nSet `error.type` to `_OTHER` instead of `tool_error` on MCP spans and operation metrics when `CallToolResult.isError` is `true`.\n```",
+      "created": "2026-12-02T04:55:14Z",
+      "hunk": "@@ -0,0 +1 @@\n+Set `error.type` to `_OTHER` instead of `tool_error` on MCP spans when `CallToolResult.isError` is `true`.",
+      "id": "PRRT_kwDOSUeMrM6-b0Wk",
+      "opened": "2026-12-02T04:55:16Z",
+      "path": "changelog.d/759.breaking.md",
+      "replies": [],
+      "reviewed": "2dd0aa023f98355e30d1fdfb5fc660cfc704c9d8",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/759#discussion_r4764922645"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "aabmass"
+      },
+      "body": "This also updates `gen_ai.execute_tool.duration`, so worth mentioning the metric here too.\n```suggestion\nRecord `error.type` on `gen_ai.execute_tool` spans and `gen_ai.execute_tool.duration` metrics, `Error` span status, and `gen_ai.tool.call.result` when a tool result indicates an error.\n```",
+      "created": "2026-12-02T04:55:15Z",
+      "hunk": "@@ -0,0 +1 @@\n+Set `error.type` and `Error` span status on `gen_ai.execute_tool` when the tool result indicates an error, and record `gen_ai.tool.call.result` for such results.",
+      "id": "PRRT_kwDOSUeMrM6-b0Xt",
+      "opened": "2026-12-02T04:55:16Z",
+      "path": "changelog.d/759.enhancement.md",
+      "replies": [],
+      "reviewed": "2dd0aa023f98355e30d1fdfb5fc660cfc704c9d8",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/759#discussion_r4764922756"
+    }
+  ]
+}

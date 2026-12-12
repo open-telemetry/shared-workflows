@@ -1,0 +1,37 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "1aa6f11cb5b751cab6a39b112f7b4c8fdc3e34487ac2a7566e391c799709f7e8",
+  "input_digest": "eb7c9206ad3212af0ed8001bc2ab125d371807b9baf86b7522e38b86fef39f0f",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/0c2086cc27193d3e7a48ebe2651c1e1fe4d2a9d1/tools/gen-ai/mock-server/src/genai_mock_server/openai.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/74ca433712d6ba6565c396d98c46d5adf8892bb1/tools/gen-ai/mock-server/src/genai_mock_server/openai.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/0c2086cc27193d3e7a48ebe2651c1e1fe4d2a9d1/tools/gen-ai/mock-server/tests/test_mock_server.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/74ca433712d6ba6565c396d98c46d5adf8892bb1/tools/gen-ai/mock-server/tests/test_mock_server.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/f2d9a7b9814360f73500860246c90666b1186f1c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    empty = \"[MOCK_EMPTY_COMPLETION]\" in _last_user_text(body)\n\n    tool_call = None if empty else _next_tool_call(body)\n    if tool_call:\n        yield from _stream_tool_call(model, chunk_id, *tool_call)\n        return",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/openai.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/74ca433712d6ba6565c396d98c46d5adf8892bb1/tools/gen-ai/mock-server/src/genai_mock_server/openai.py"
+        },
+        "reviewed": {
+          "excerpt": "    empty = \"[MOCK_EMPTY_COMPLETION]\" in _last_user_text(body)\n\n    if should_call_tool(body) and not empty:\n        yield from _stream_tool_call(body, model, chunk_id)\n        return",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/openai.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/0c2086cc27193d3e7a48ebe2651c1e1fe4d2a9d1/tools/gen-ai/mock-server/src/genai_mock_server/openai.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6vbWEz",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

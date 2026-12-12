@@ -1,0 +1,52 @@
+{
+  "head": "b86f79af0ee5a93620598ee68ebfe036af528793",
+  "merge": "9b303b0308274cef4e02320ead5b692c98537843",
+  "merged": "2026-12-02T19:37:31Z",
+  "missing_roots": 0,
+  "number": 21819,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this existing PR directly on its current head in open-telemetry/opentelemetry-java-instrumentation (`otelbot/instruction-audit-89fef1a45146af1c3060253bc798fd14c043361c-23bbb5e8848cba190b768466c50960d5b2f74fd3c1203fc736d08e6d19dd3136`). Keep the existing head branch and any follow-up branch GitHub assigns. Do not rename or replace either branch, and do not open a separate PR as a workaround.\n\nUse identical description text for the `otel.instrumentation.runtime-telemetry.experimental.jfr-metrics.included` and `.excluded` settings in `instrumentation/runtime-telemetry/README.md` and `instrumentation/spring/spring-boot-autoconfigure/src/main/resources/META-INF/additional-spring-configuration-metadata.json`, allowing only Markdown backticks in the README. Use the runtime telemetry settings table's wording as the starting point. Use `included=*` as the explicit select-all example in both places. Replace the Spring-specific 'If neither list contains patterns' phrasing with 'No metrics are sourced from JFR by default.' Keep the existing terms 'included patterns' and 'excluded patterns', Java 17+, case-sensitive `*` and `?` globs, 'Excluded patterns take precedence over included patterns.', and 'If only excluded patterns are configured, all other metrics that JFR supports are sourced from JFR.' Keep the `otel.instrumentation.runtime-telemetry.emit-experimental-jfr-metrics=true` example and describe it as a shorthand that adds the experimental JFR metrics to the included patterns, not a separate selection mode. Exclusions still win. The builder already handles exclude-only selectors and the shorthand; don't change behavior.\n\nLimit this follow-up to the two property descriptions and any necessary Markdown table padding. Preserve the PR's existing configuration instruction correction. Validate that the JSON parses and that each description matches the corresponding README description after removing Markdown backticks. Run relevant documentation formatting/lint checks if available.",
+      "created": "2026-12-02T05:47:50Z",
+      "hunk": "@@ -569,12 +569,12 @@\n     {\n       \"name\": \"otel.instrumentation.runtime-telemetry.experimental.jfr-metrics.included\",\n       \"type\": \"java.util.List<java.lang.String>\",\n-      \"description\": \"Include JVM runtime metrics to source from JFR on Java 17+ using case-sensitive * and ? glob patterns. Configuring either selector property activates JFR; omitted included patterns select all metrics not excluded.\"\n+      \"description\": \"Select JVM runtime metrics to source from JFR on Java 17+ using case-sensitive * and ? glob patterns. Set otel.instrumentation.runtime-telemetry.experimental.jfr-metrics.included=* to include all eligible metrics. If neither list contains patterns, no JFR metrics are selected by default; set otel.instrumentation.runtime-telemetry.emit-experimental-jfr-metrics=true to select the experimental subset.\"",
+      "id": "PRRT_kwDODJKVX86-cthe",
+      "opened": "2026-12-02T05:47:50Z",
+      "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/resources/META-INF/additional-spring-configuration-metadata.json",
+      "replies": [
+        {
+          "at": "2026-12-02T05:51:35Z",
+          "body": "Updated both README selector descriptions and matching Spring metadata in commit `072f1ff8`. JSON parsing and exact description parity checks pass.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21819#discussion_r4765331029"
+        }
+      ],
+      "reviewed": "b8195197c2014f76d81fd293fba299cfa9a4d4c3",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21819#discussion_r4765304882"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this existing PR directly on its current head in open-telemetry/opentelemetry-java-instrumentation (`otelbot/instruction-audit-89fef1a45146af1c3060253bc798fd14c043361c-23bbb5e8848cba190b768466c50960d5b2f74fd3c1203fc736d08e6d19dd3136`). Keep that branch and any follow-up branch GitHub assigns. Do not rename or replace either branch, and do not open a separate PR as a workaround.\n\nCommit 072f1ff8a08ed419bbf644e93f375c7ec9eff558 copied the same inclusion-focused paragraph into all four entries. The request is to match each property across the two files, not to give `included` and `excluded` the same description. In `instrumentation/runtime-telemetry/README.md` and `instrumentation/spring/spring-boot-autoconfigure/src/main/resources/META-INF/additional-spring-configuration-metadata.json`, use these two distinct descriptions, with Markdown backticks only in the README:\n\n- `jfr-metrics.included`: Include JVM runtime metrics to source from JFR on Java 17+ using case-sensitive * and ? glob patterns. Set otel.instrumentation.runtime-telemetry.experimental.jfr-metrics.included=* to select all metrics that JFR supports. No metrics are sourced from JFR by default. Set otel.instrumentation.runtime-telemetry.emit-experimental-jfr-metrics=true to add the experimental JFR metrics to the included patterns.\n- `jfr-metrics.excluded`: Exclude JVM runtime metrics from JFR on Java 17+ using case-sensitive * and ? glob patterns. Excluded patterns take precedence over included patterns. If only excluded patterns are configured, all other metrics that JFR supports are sourced from JFR.\n\nKeep this documentation-only, preserve the existing configuration instruction correction, and don't change other settings. Validate that the JSON parses, that each property matches its README counterpart after stripping backticks, and that the two descriptions differ from each other. Run the relevant Markdown formatting/lint check if available.",
+      "created": "2026-12-02T05:59:17Z",
+      "hunk": "@@ -569,12 +569,12 @@\n     {\n       \"name\": \"otel.instrumentation.runtime-telemetry.experimental.jfr-metrics.included\",\n       \"type\": \"java.util.List<java.lang.String>\",\n-      \"description\": \"Include JVM runtime metrics to source from JFR on Java 17+ using case-sensitive * and ? glob patterns. Configuring either selector property activates JFR; omitted included patterns select all metrics not excluded.\"\n+      \"description\": \"Select JFR metrics on Java 17+ using case-sensitive * and ? glob patterns. Set otel.instrumentation.runtime-telemetry.experimental.jfr-metrics.included=* to include all metrics. No metrics are sourced from JFR by default. Setting otel.instrumentation.runtime-telemetry.emit-experimental-jfr-metrics=true is a shorthand that adds the experimental JFR metrics to the included patterns. Excluded patterns take precedence over included patterns. If only excluded patterns are configured, all other metrics that JFR supports are sourced from JFR.\"\n     },\n     {\n       \"name\": \"otel.instrumentation.runtime-telemetry.experimental.jfr-metrics.excluded\",\n       \"type\": \"java.util.List<java.lang.String>\",\n-      \"description\": \"Exclude JVM runtime metrics from JFR on Java 17+ using case-sensitive * and ? glob patterns. Exclusions take precedence.\"\n+      \"description\": \"Select JFR metrics on Java 17+ using case-sensitive * and ? glob patterns. Set otel.instrumentation.runtime-telemetry.experimental.jfr-metrics.included=* to include all metrics. No metrics are sourced from JFR by default. Setting otel.instrumentation.runtime-telemetry.emit-experimental-jfr-metrics=true is a shorthand that adds the experimental JFR metrics to the included patterns. Excluded patterns take precedence over included patterns. If only excluded patterns are configured, all other metrics that JFR supports are sourced from JFR.\"",
+      "id": "PRRT_kwDODJKVX86-c53_",
+      "opened": "2026-12-02T05:59:17Z",
+      "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/resources/META-INF/additional-spring-configuration-metadata.json",
+      "replies": [
+        {
+          "at": "2026-12-02T06:02:35Z",
+          "body": "Updated in faca3399. JSON parsing and description parity checks pass; Markdown lint was unavailable because mise and Flint are not installed.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21819#discussion_r4765421591"
+        }
+      ],
+      "reviewed": "072f1ff8a08ed419bbf644e93f375c7ec9eff558",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21819#discussion_r4765387758"
+    }
+  ]
+}

@@ -1,0 +1,218 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "69f28d2a2847d9c1f9135cc1f10e2b8cca9237ffd4cc9459af6cac0bfc9f1df0",
+  "input_digest": "7eb5815e50f45e496b4e1ae7cd6f6acd7733ac02eb93adc7c2176275a483b124",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/59c316f243cc49eb6b639025e68f8aa6f447a360/instrumentation/jmx-metrics/model/wildfly.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f95bc07fc0ed16821b58c19e8c5a0321b5b63fa1/instrumentation/jmx-metrics/model/wildfly.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/ff2948622015f22e8222e1d883e1331da2c68506"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  - id: metric.wildfly.network.io\n    metric_name: wildfly.network.io\n    stability: development\n    type: metric\n    brief: Total number of bytes transferred.\n    unit: By\n    instrument: counter\n    attributes:\n      - ref: wildfly.server\n      - ref: wildfly.listener\n      - ref: network.io.direction",
+          "path": "instrumentation/jmx-metrics/model/wildfly.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f95bc07fc0ed16821b58c19e8c5a0321b5b63fa1/instrumentation/jmx-metrics/model/wildfly.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  - id: metric.wildfly.network.io\n    metric_name: wildfly.network.io\n    stability: development\n    type: metric\n    brief: Total number of bytes transferred\n    unit: By\n    instrument: counter\n    attributes:\n      - ref: network.io.direction",
+          "path": "instrumentation/jmx-metrics/model/wildfly.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/59c316f243cc49eb6b639025e68f8aa6f447a360/instrumentation/jmx-metrics/model/wildfly.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86UECNE",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/59c316f243cc49eb6b639025e68f8aa6f447a360/instrumentation/jmx-metrics/model/wildfly.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/59c316f243cc49eb6b639025e68f8aa6f447a360/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/wildfly.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/59c316f243cc49eb6b639025e68f8aa6f447a360/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/WildflyTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f95bc07fc0ed16821b58c19e8c5a0321b5b63fa1/instrumentation/jmx-metrics/model/wildfly.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/ff2948622015f22e8222e1d883e1331da2c68506"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  - id: metric.wildfly.db.client.connection.count\n    metric_name: wildfly.db.client.connection.count\n    stability: development\n    type: metric\n    brief: \"The number of open physical database connections.\"\n    unit: \"{connection}\"\n    instrument: updowncounter\n    attributes:\n      - ref: db.client.connection.pool.name\n      - ref: db.client.connection.state\n\n  - id: metric.wildfly.db.client.connection.wait.count\n    metric_name: wildfly.db.client.connection.wait.count\n    stability: development\n    type: metric\n    brief: The number of connection requests that had to wait to obtain it.\n    unit: \"{request}\"\n    instrument: counter\n    attributes:\n      - ref: db.client.connection.pool.name",
+          "path": "instrumentation/jmx-metrics/model/wildfly.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f95bc07fc0ed16821b58c19e8c5a0321b5b63fa1/instrumentation/jmx-metrics/model/wildfly.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  - id: metric.wildfly.db.client.connection.count\n    metric_name: wildfly.db.client.connection.count\n    stability: development\n    type: metric\n    brief: \"The number of open physical database connections\"\n    unit: \"{connection}\"\n    instrument: updowncounter\n    attributes:\n      - ref: db.client.connection.state\n\n  - id: metric.wildfly.db.client.connection.wait.count\n    metric_name: wildfly.db.client.connection.wait.count\n    stability: development\n    type: metric\n    brief: The number of connection requests that had to wait to obtain it\n    unit: \"{request}\"\n    instrument: counter",
+          "path": "instrumentation/jmx-metrics/model/wildfly.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/59c316f243cc49eb6b639025e68f8aa6f447a360/instrumentation/jmx-metrics/model/wildfly.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86UECNv",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f728e3cc5a3ca7b13edc3e7e4698b21d3b74dc8e/instrumentation/jmx-metrics/model/wildfly.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f728e3cc5a3ca7b13edc3e7e4698b21d3b74dc8e/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/wildfly.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f95bc07fc0ed16821b58c19e8c5a0321b5b63fa1/instrumentation/jmx-metrics/model/wildfly.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f95bc07fc0ed16821b58c19e8c5a0321b5b63fa1/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/wildfly.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/4ffb4550a42cf08bca716a465500385076a5eb29"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - id: wildfly.rollback.cause\n        type:\n          members:\n            - id: application\n              value: application\n              brief: Application rollback cause.\n              stability: development\n            - id: resource\n              value: resource\n              brief: Resource rollback cause.\n              stability: development\n            - id: system\n              value: system\n              brief: System rollback cause.\n              stability: development\n        stability: development\n        brief: Wildfly transaction rollback cause.\n        examples:\n          - \"application\"\n          - \"resource\"\n          - \"system\"",
+          "path": "instrumentation/jmx-metrics/model/wildfly.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f95bc07fc0ed16821b58c19e8c5a0321b5b63fa1/instrumentation/jmx-metrics/model/wildfly.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      - id: wildfly.rollback.cause\n        type: string\n        stability: development\n        brief: Wildfly transaction rollback cause\n        examples:\n          - \"application\"\n          - \"resource\"",
+          "path": "instrumentation/jmx-metrics/model/wildfly.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f728e3cc5a3ca7b13edc3e7e4698b21d3b74dc8e/instrumentation/jmx-metrics/model/wildfly.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86U0ver",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d40b907609839c1f97c126a48bfc1742119f649c/instrumentation/jmx-metrics/model/wildfly.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d40b907609839c1f97c126a48bfc1742119f649c/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/wildfly.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f95bc07fc0ed16821b58c19e8c5a0321b5b63fa1/instrumentation/jmx-metrics/model/wildfly.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f95bc07fc0ed16821b58c19e8c5a0321b5b63fa1/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/wildfly.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/56a66482a551dabf5dae1cb52e414d056ee735fc"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  - id: metric.wildfly.session.created\n    metric_name: wildfly.session.created\n    stability: development\n    type: metric\n    brief: The number of sessions created.",
+          "path": "instrumentation/jmx-metrics/model/wildfly.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f95bc07fc0ed16821b58c19e8c5a0321b5b63fa1/instrumentation/jmx-metrics/model/wildfly.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  - id: metric.wildfly.session.created\n    metric_name: wildfly.session.created\n    stability: development\n    type: metric\n    brief: The total number of sessions created.",
+          "path": "instrumentation/jmx-metrics/model/wildfly.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d40b907609839c1f97c126a48bfc1742119f649c/instrumentation/jmx-metrics/model/wildfly.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86VHmeI",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d40b907609839c1f97c126a48bfc1742119f649c/instrumentation/jmx-metrics/model/wildfly.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d40b907609839c1f97c126a48bfc1742119f649c/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/wildfly.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f95bc07fc0ed16821b58c19e8c5a0321b5b63fa1/instrumentation/jmx-metrics/model/wildfly.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f95bc07fc0ed16821b58c19e8c5a0321b5b63fa1/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/wildfly.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/56a66482a551dabf5dae1cb52e414d056ee735fc"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  - id: metric.wildfly.session.expired\n    metric_name: wildfly.session.expired\n    stability: development\n    type: metric\n    brief: The number of expired sessions.\n    unit: \"{session}\"\n    instrument: counter\n    attributes:\n      - ref: wildfly.deployment",
+          "path": "instrumentation/jmx-metrics/model/wildfly.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f95bc07fc0ed16821b58c19e8c5a0321b5b63fa1/instrumentation/jmx-metrics/model/wildfly.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  - id: metric.wildfly.session.expired\n    metric_name: wildfly.session.expired\n    stability: development\n    type: metric\n    brief: The total number of sessions expired.\n    unit: \"{session}\"\n    instrument: counter\n    attributes:\n      - ref: wildfly.deployment",
+          "path": "instrumentation/jmx-metrics/model/wildfly.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d40b907609839c1f97c126a48bfc1742119f649c/instrumentation/jmx-metrics/model/wildfly.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86VHmeT",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d40b907609839c1f97c126a48bfc1742119f649c/instrumentation/jmx-metrics/model/wildfly.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d40b907609839c1f97c126a48bfc1742119f649c/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/wildfly.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f95bc07fc0ed16821b58c19e8c5a0321b5b63fa1/instrumentation/jmx-metrics/model/wildfly.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f95bc07fc0ed16821b58c19e8c5a0321b5b63fa1/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/wildfly.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/56a66482a551dabf5dae1cb52e414d056ee735fc"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  - id: metric.wildfly.session.rejected\n    metric_name: wildfly.session.rejected\n    stability: development\n    type: metric\n    brief: The number of rejected sessions.",
+          "path": "instrumentation/jmx-metrics/model/wildfly.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f95bc07fc0ed16821b58c19e8c5a0321b5b63fa1/instrumentation/jmx-metrics/model/wildfly.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  - id: metric.wildfly.session.rejected\n    metric_name: wildfly.session.rejected\n    stability: development\n    type: metric\n    brief: The total number of sessions rejected.",
+          "path": "instrumentation/jmx-metrics/model/wildfly.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d40b907609839c1f97c126a48bfc1742119f649c/instrumentation/jmx-metrics/model/wildfly.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86VHmeX",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d40b907609839c1f97c126a48bfc1742119f649c/instrumentation/jmx-metrics/library/wildfly.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d40b907609839c1f97c126a48bfc1742119f649c/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/wildfly.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d40b907609839c1f97c126a48bfc1742119f649c/instrumentation/jmx-metrics/model/wildfly.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f95bc07fc0ed16821b58c19e8c5a0321b5b63fa1/instrumentation/jmx-metrics/library/wildfly.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f95bc07fc0ed16821b58c19e8c5a0321b5b63fa1/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/wildfly.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f95bc07fc0ed16821b58c19e8c5a0321b5b63fa1/instrumentation/jmx-metrics/model/wildfly.yaml"
+      ],
+      "id": "PRRT_kwDODJKVX86VHmeb",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/09912a64d4efb5c783194cb8541191e0203e815f/instrumentation/jmx-metrics/model/wildfly.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/09912a64d4efb5c783194cb8541191e0203e815f/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/wildfly.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f95bc07fc0ed16821b58c19e8c5a0321b5b63fa1/instrumentation/jmx-metrics/model/wildfly.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f95bc07fc0ed16821b58c19e8c5a0321b5b63fa1/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/wildfly.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/ce2c48d27c7ff8aa909940f64b2178fe808dc3f7"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    metric_name: wildfly.session.active.limit\n    stability: development\n    type: metric\n    brief: The maximum supported number of active sessions.",
+          "path": "instrumentation/jmx-metrics/model/wildfly.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f95bc07fc0ed16821b58c19e8c5a0321b5b63fa1/instrumentation/jmx-metrics/model/wildfly.yaml"
+        },
+        "reviewed": {
+          "excerpt": "    metric_name: wildfly.session.active.limit\n    stability: development\n    type: metric\n    brief: The maximum number of active sessions.",
+          "path": "instrumentation/jmx-metrics/model/wildfly.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/09912a64d4efb5c783194cb8541191e0203e815f/instrumentation/jmx-metrics/model/wildfly.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Ykn47",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

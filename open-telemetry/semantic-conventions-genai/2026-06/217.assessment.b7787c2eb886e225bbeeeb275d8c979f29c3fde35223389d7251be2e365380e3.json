@@ -1,0 +1,68 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "5433ddd8621eff0c95f9c064384518314613ca9d36c47ebd78e605ac8375f2a0",
+  "input_digest": "b7787c2eb886e225bbeeeb275d8c979f29c3fde35223389d7251be2e365380e3",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/77eb65308b484d6b7b05cd683454ba58e95dd7dc/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/77eb65308b484d6b7b05cd683454ba58e95dd7dc/docs/gen-ai/anthropic.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/c8e928825be59b601d9f6336bba1a5c51f5f721c/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/c8e928825be59b601d9f6336bba1a5c51f5f721c/docs/gen-ai/anthropic.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/270c8b76e16919f997b7537c937a5ddaf921b05b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  - key: gen_ai.request.top_k\n    type: int\n    brief: >\n      The top-K sampling setting for the GenAI request: restricts token\n      generation at each step to the K most likely next tokens.\n    note: >\n      This is a decoding/sampling parameter (e.g., Anthropic `top_k`,\n      Cohere `k`, Google `topK`), not an output-shaping parameter. In\n      particular, OpenAI's `top_logprobs` controls how many per-token\n      log-probabilities are returned in the response and does not change\n      generation; it MUST NOT be reported as `gen_ai.request.top_k`.\n    examples: [40]\n    stability: development",
+          "path": "model/gen-ai/registry.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/c8e928825be59b601d9f6336bba1a5c51f5f721c/model/gen-ai/registry.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  - key: gen_ai.request.top_k\n    type: double\n    brief: >\n      The top-K sampling setting for the GenAI request: restricts token\n      generation at each step to the K most likely next tokens.\n    note: >\n      This is a decoding/sampling parameter (e.g., Anthropic `top_k`,\n      Cohere `k`, Google `topK`), not an output-shaping parameter. In\n      particular, OpenAI's `top_logprobs` controls how many per-token\n      log-probabilities are returned in the response and does not change\n      generation; it MUST NOT be reported as `gen_ai.request.top_k`.\n    examples: [40]\n    stability: development",
+          "path": "model/gen-ai/registry.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/77eb65308b484d6b7b05cd683454ba58e95dd7dc/model/gen-ai/registry.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6FuuDd",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/270c8b76e16919f997b7537c937a5ddaf921b05b/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/270c8b76e16919f997b7537c937a5ddaf921b05b/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/270c8b76e16919f997b7537c937a5ddaf921b05b/schema-snapshot/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/c8e928825be59b601d9f6336bba1a5c51f5f721c/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/c8e928825be59b601d9f6336bba1a5c51f5f721c/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/c8e928825be59b601d9f6336bba1a5c51f5f721c/docs/registry/attributes/gen-ai.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/c8e928825be59b601d9f6336bba1a5c51f5f721c/schema-snapshot/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/8762468da8c7db6c758074716cb7592308f7e998"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - ref: gen_ai.retrieval.query.text\n        requirement_level: opt_in\n      - ref: gen_ai.retrieval.top_k\n        requirement_level: recommended\n      - ref: gen_ai.retrieval.documents\n        requirement_level: opt_in",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/c8e928825be59b601d9f6336bba1a5c51f5f721c/model/gen-ai/spans.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      - ref: gen_ai.retrieval.query.text\n        requirement_level: opt_in\n      - ref: gen_ai.request.top_k\n        requirement_level: recommended\n      - ref: gen_ai.retrieval.documents\n        requirement_level: opt_in",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/270c8b76e16919f997b7537c937a5ddaf921b05b/model/gen-ai/spans.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6FvGnC",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "ba58cba3fbd9c1b4c7922aea9e7d617ddbdc2de68b259ad3a72ddaa0452dd57a",
+  "input_digest": "f5cb7f912ecc1d481bcbe6242bd410c330d741fc5f99396dc78e0614d3c6f0cc",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7c330a45dff4633c83f5169af7a6ae62956c54ed/tools/js/scenario-support/index.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dff918ad145c99090bdde41fbe526af68b8bda8e/tools/js/scenario-support/index.js"
+      ],
+      "id": "PRRT_kwDOTuzK5c6Zk1bx",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7c330a45dff4633c83f5169af7a6ae62956c54ed/tools/http/test-client/js/src/server-workload.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dff918ad145c99090bdde41fbe526af68b8bda8e/tools/http/test-client/js/src/server-workload.js"
+      ],
+      "id": "PRRT_kwDOTuzK5c6Zk1b0",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7c330a45dff4633c83f5169af7a6ae62956c54ed/tools/js/src/otel_conformance_js/__init__.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dff918ad145c99090bdde41fbe526af68b8bda8e/tools/js/src/otel_conformance_js/__init__.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    # From the build root, so every scenario in it installs the same tree\n    # however deep its own directory sits.\n    try:\n        return subprocess.call(npm_command(), cwd=root)  # noqa: S603\n    except FileNotFoundError:\n        # A `setup:` step reports what it printed, so what is missing should be\n        # the first line of it rather than the bottom of a traceback.\n        print(\n            \"npm is not on PATH, and a Node scenario is built with it\",\n            file=sys.stderr,\n        )\n        return 1",
+          "path": "tools/js/src/otel_conformance_js/__init__.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dff918ad145c99090bdde41fbe526af68b8bda8e/tools/js/src/otel_conformance_js/__init__.py"
+        },
+        "reviewed": {
+          "excerpt": "    # From the build root, so every scenario in it installs the same tree\n    # however deep its own directory sits.\n    return subprocess.call(npm_command(), cwd=root)  # noqa: S603",
+          "path": "tools/js/src/otel_conformance_js/__init__.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7c330a45dff4633c83f5169af7a6ae62956c54ed/tools/js/src/otel_conformance_js/__init__.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6Zk1b3",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/420c1df9292324d6ba1382881e4bbfd5b16dc6c4/.github/workflows/runner.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dff918ad145c99090bdde41fbe526af68b8bda8e/.github/workflows/runner.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/260a12a5c18eee6c7a5b22cc52e36497f49b528b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - name: Set up Node\n        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0\n        with:\n          node-version: \"22.19.0\"",
+          "path": ".github/workflows/runner.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dff918ad145c99090bdde41fbe526af68b8bda8e/.github/workflows/runner.yml"
+        },
+        "reviewed": {
+          "excerpt": "      - name: Set up Node\n        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0\n        with:\n          node-version: \"22\"",
+          "path": ".github/workflows/runner.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/420c1df9292324d6ba1382881e4bbfd5b16dc6c4/.github/workflows/runner.yml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6ZryXq",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f93630168d66de8eee969dd4ad6aa6267bca5036/tools/js/scenario-sdk/index.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dff918ad145c99090bdde41fbe526af68b8bda8e/tools/js/scenario-sdk/index.js"
+      ],
+      "id": "PRRT_kwDOTuzK5c6Z1k5p",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "id": "PRRT_kwDOTuzK5c6aKv6e",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/9cf91e5dac059702d74f10f9dd31e3b8d263f70a/scenarios/http/js/undici/opentelemetry-undici/client/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dff918ad145c99090bdde41fbe526af68b8bda8e/scenarios/http/js/undici/opentelemetry-undici/client/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/9cf91e5dac059702d74f10f9dd31e3b8d263f70a/scenarios/http/js/undici/opentelemetry-undici/client/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dff918ad145c99090bdde41fbe526af68b8bda8e/scenarios/http/js/undici/opentelemetry-undici/client/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/0c112d590130275a7d125b95c3bebfae9532254d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "scenarios:\n  client:\n    run: node ../client.js",
+          "path": "scenarios/http/js/undici/opentelemetry-undici/client/conformance.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dff918ad145c99090bdde41fbe526af68b8bda8e/scenarios/http/js/undici/opentelemetry-undici/client/conformance.yaml"
+        },
+        "reviewed": {
+          "excerpt": "scenarios:\n  client:\n    run: node ../client.js\n    expected_violations:\n      # Both are the instrumentation's, not the scenario's: the requests it\n      # sends carry the information it would need for either.\n      - id: error_type_missing_on_error\n        context:\n          status_code: error\n        reason: >-\n          @opentelemetry/instrumentation-undici sets a span's status to error\n          for a 4xx or 5xx response but never sets error.type, which semantic\n          conventions require whenever an HTTP client span reports an error.",
+          "path": "scenarios/http/js/undici/opentelemetry-undici/client/conformance.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/9cf91e5dac059702d74f10f9dd31e3b8d263f70a/scenarios/http/js/undici/opentelemetry-undici/client/conformance.yaml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6aQLkb",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

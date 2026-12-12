@@ -1,0 +1,36 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "c8c7bd3482ac072052bff71f6aaa88cf770388a9c71b5831100b9f36d0adfa71",
+  "input_digest": "68d8d7fb24e5a80216e23e2e03a99f52a667dee082d5f250980c93ab9f2bca23",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/97bee332fabae4f73b48b730d23730a81f98ce89/instrumentation/rediscala-1.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rediscala/v1_8/RediscalaRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/15df55ef6e2484e034ae6c2cbe9d651cfad87fe9/instrumentation/rediscala-1.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rediscala/v1_8/RediscalaRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/15df55ef6e2484e034ae6c2cbe9d651cfad87fe9/instrumentation/rediscala-1.8/javaagent/src/test/scala/io/opentelemetry/javaagent/instrumentation/rediscala/v1_8/RediscalaClientTest.scala",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/89a3c074adabc9fedc8db052e0c92f8b13426174"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    String commandName = COMMAND_NAMES.get(name);\n    if (commandName != null) {\n      return commandName;\n    }\n    return containerCommand(name);\n  }\n\n  private static String containerCommand(String name) {\n    for (String container : CONTAINER_COMMANDS) {\n      if (name.length() > container.length() && name.startsWith(container)) {\n        return container;\n      }\n    }\n    return name;\n  }\n\n  private static Map<String, String> commandNames() {\n    Map<String, String> names = new HashMap<>();\n    names.put(\"BITCOUNTRANGE\", \"BITCOUNT\");\n    names.put(\"EXISTSMANY\", \"EXISTS\");\n    names.put(\"GEORADIUSBYMEMBERWITHOPT\", \"GEORADIUSBYMEMBER\");\n    names.put(\"RENAMEX\", \"RENAMENX\");\n    names.put(\"SENGETMASTERADDR\", \"SENTINEL\");",
+          "path": "instrumentation/rediscala-1.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rediscala/v1_8/RediscalaRequest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/15df55ef6e2484e034ae6c2cbe9d651cfad87fe9/instrumentation/rediscala-1.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rediscala/v1_8/RediscalaRequest.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static String operationName(RedisCommand<?, ?> command, boolean stable) {\n    String name = command.getClass().getSimpleName().toUpperCase(Locale.ROOT);\n    return stable ? containerCommand(name) : name;\n  }\n\n  private static String containerCommand(String name) {\n    for (String container : CONTAINER_COMMANDS) {\n      if (name.length() > container.length() && name.startsWith(container)) {\n        return container;\n      }\n    }\n    return name;\n  }",
+          "path": "instrumentation/rediscala-1.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rediscala/v1_8/RediscalaRequest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/97bee332fabae4f73b48b730d23730a81f98ce89/instrumentation/rediscala-1.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rediscala/v1_8/RediscalaRequest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86aWMIZ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

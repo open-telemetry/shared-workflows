@@ -1,0 +1,505 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "7684e482985a1bf5c700019e9fb4b696a401e8188ffef75f2f61f518fc7144b3",
+  "input_digest": "d3833ba3c28b34e256bcbd104432d9595806889e9690c83c7f201d3437c61167",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/871d60d599874340eda5e75ac5f06d29aa8ead9d/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/2e004c89a332b3c2b08bcd015391cc9282bb5abf/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/5e4f1f6fac955b41b7beadd769d8e397f9bc5e93"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - ref: gen_ai.usage.input_tokens\n        note: >\n          Corresponds to `usage.input_tokens` on the fetched response. Absent while the response\n          is `queued` or `in_progress`, and on a `failed` response without usage.\n      - ref: gen_ai.usage.output_tokens\n        note: >\n          Corresponds to `usage.output_tokens` on the fetched response. Absent while the response\n          is `queued` or `in_progress`, and on a `failed` response without usage.\n      - ref: gen_ai.usage.cache_read.input_tokens\n        note: >\n          Corresponds to `usage.input_tokens_details.cached_tokens` on the fetched response.\n      - ref: gen_ai.usage.reasoning.output_tokens\n        note: >\n          Corresponds to `usage.output_tokens_details.reasoning_tokens` on the fetched response.\n\n  - id: azure.ai.gen_ai.client.inference",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/2e004c89a332b3c2b08bcd015391cc9282bb5abf/model/gen-ai/spans.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      - ref: gen_ai.usage.input_tokens\n        note: >\n          Corresponds to `usage.input_tokens` on the fetched response. Absent while the response\n          is `queued` or `in_progress`, and on a `failed` response without usage.\n      - ref: gen_ai.usage.output_tokens\n        note: >\n          Corresponds to `usage.output_tokens` on the fetched response. Absent while the response\n          is `queued` or `in_progress`, and on a `failed` response without usage.\n\n  - id: azure.ai.gen_ai.client.inference",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/871d60d599874340eda5e75ac5f06d29aa8ead9d/model/gen-ai/spans.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6u-3VW",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f96d095eb39591fa3d4237779d707bcb855b880f/reference/scenarios/openai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/2e004c89a332b3c2b08bcd015391cc9282bb5abf/reference/scenarios/openai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/2e004c89a332b3c2b08bcd015391cc9282bb5abf/reference/scenarios/openai/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/321c8ef68cc7ef9b75947cb378b302232ec15025"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    # Create a background response first so there is a real id to poll. This\n    # create call is a separate inference operation and not part of the\n    # fetch_response spans below. The first fetch finds the response\n    # `in_progress`, without usage; the second finds it `completed`, and the\n    # third gets the same response and usage again.\n    created = client.responses.create(\n        model=request_model,\n        instructions=\"You are a helpful assistant.\",\n        input=\"Say hello.\",\n        background=True,\n        store=True,\n    )\n    for _ in range(3):\n        _emit_fetch_response_span(client, created.id)",
+          "path": "reference/scenarios/openai/scenario.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/2e004c89a332b3c2b08bcd015391cc9282bb5abf/reference/scenarios/openai/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "    # Create a stored response first so there is a real id to fetch. This\n    # create call is a separate inference operation and not part of the\n    # fetch_response span below.\n    created = client.responses.create(\n        model=request_model,\n        instructions=\"You are a helpful assistant.\",\n        input=\"Say hello.\",\n        store=True,\n    )\n    _emit_fetch_response_span(client, created.id)",
+          "path": "reference/scenarios/openai/scenario.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/f96d095eb39591fa3d4237779d707bcb855b880f/reference/scenarios/openai/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM64uhJv",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f96d095eb39591fa3d4237779d707bcb855b880f/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/2e004c89a332b3c2b08bcd015391cc9282bb5abf/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/d5496d7019eb673c3aaa291a590ace069b123749"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      The `gen_ai.operation.name` SHOULD be `fetch_response`.\n\n      The fetch consumes no tokens. Token usage carried on the fetched response describes the\n      generation identified by `gen_ai.response.id`. Instrumentations SHOULD NOT report\n      token usage metrics for this operation.\n\n    stability: development",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/2e004c89a332b3c2b08bcd015391cc9282bb5abf/model/gen-ai/spans.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      The `gen_ai.operation.name` SHOULD be `fetch_response`.\n\n      The fetch consumes no tokens, and token usage metrics are not reported for this operation.\n      Token usage carried on the fetched response describes the generation identified by\n      `gen_ai.response.id`. The same values may also be present on the inference span that\n      started that generation and on other `fetch_response` spans for the same identifier, so\n      `gen_ai.usage.*` attributes on this span MUST NOT be summed across spans. Consumers SHOULD\n      keep one value per `gen_ai.response.id`.\n\n      For background execution, where the client polls with `fetch_response` until the response\n      reaches a terminal status, the fetch that observes the terminal status is the first place\n      the client sees usage. A fetch of a response that is still `queued` or `in_progress`\n      carries no usage.\n\n    stability: development",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/f96d095eb39591fa3d4237779d707bcb855b880f/model/gen-ai/spans.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM65yYXG",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f96d095eb39591fa3d4237779d707bcb855b880f/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/2e004c89a332b3c2b08bcd015391cc9282bb5abf/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/d5496d7019eb673c3aaa291a590ace069b123749"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      The `gen_ai.operation.name` SHOULD be `fetch_response`.\n\n      The fetch consumes no tokens. Token usage carried on the fetched response describes the\n      generation identified by `gen_ai.response.id`. Instrumentations SHOULD NOT report\n      token usage metrics for this operation.",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/2e004c89a332b3c2b08bcd015391cc9282bb5abf/model/gen-ai/spans.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      The `gen_ai.operation.name` SHOULD be `fetch_response`.\n\n      The fetch consumes no tokens, and token usage metrics are not reported for this operation.\n      Token usage carried on the fetched response describes the generation identified by\n      `gen_ai.response.id`. The same values may also be present on the inference span that\n      started that generation and on other `fetch_response` spans for the same identifier, so\n      `gen_ai.usage.*` attributes on this span MUST NOT be summed across spans. Consumers SHOULD\n      keep one value per `gen_ai.response.id`.\n\n      For background execution, where the client polls with `fetch_response` until the response\n      reaches a terminal status, the fetch that observes the terminal status is the first place\n      the client sees usage. A fetch of a response that is still `queued` or `in_progress`\n      carries no usage.",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/f96d095eb39591fa3d4237779d707bcb855b880f/model/gen-ai/spans.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM65yYXK",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f96d095eb39591fa3d4237779d707bcb855b880f/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f96d095eb39591fa3d4237779d707bcb855b880f/docs/gen-ai/gen-ai-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/2e004c89a332b3c2b08bcd015391cc9282bb5abf/docs/gen-ai/gen-ai-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/2e004c89a332b3c2b08bcd015391cc9282bb5abf/docs/gen-ai/gen-ai-token-metrics.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/d5496d7019eb673c3aaa291a590ace069b123749"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "**[13] `gen_ai.usage.input_tokens`:** This value SHOULD include cached tokens and input tokens of all modalities.\nInstrumentations SHOULD make a best effort to populate this value, using a total\nprovided by the provider when available or, depending on the provider API,\nby summing different token types parsed from the provider output.\n\nWhen the provider reports both billed token counts and model-consumed\ntoken counts (for example, Cohere exposes both `usage.billed_units` and\n`usage.tokens`), instrumentations SHOULD report the billed count so the\nvalue matches the units the customer is charged for.\n\nDetailed usage attributes are subsets of total and aggregate counts. For example,\nif a request has 100 text tokens (40 cached) and 200 image tokens:\n- `gen_ai.usage.input_tokens`: 300\n- `gen_ai.usage.cache_read.input_tokens`: 40\n- `gen_ai.usage.text.input_tokens`: 100\n- `gen_ai.usage.text.cache_read.input_tokens`: 40\n- `gen_ai.usage.image.input_tokens`: 200\n\nThe same tokens can be reported on multiple types of spans. See\n[how to aggregate token usage](/docs/gen-ai/gen-ai-token-metrics.md#how-to-aggregate-token-usage).\n\n**[14] `gen_ai.usage.output_tokens`:** This value SHOULD include reasoning tokens and tokens of all modalities.\n\nWhen the provider reports both billed token counts and model-consumed\ntoken counts (for example, Cohere exposes both `usage.billed_units` and\n`usage.tokens`), instrumentations SHOULD report the billed count so the\nvalue matches the units the customer is charged for.\n\nThe same tokens can be reported on multiple types of spans. See\n[how to aggregate token usage](/docs/gen-ai/gen-ai-token-metrics.md#how-to-aggregate-token-usage).",
+          "path": "docs/gen-ai/gen-ai-spans.md",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/2e004c89a332b3c2b08bcd015391cc9282bb5abf/docs/gen-ai/gen-ai-spans.md"
+        },
+        "reviewed": {
+          "excerpt": "**[13] `gen_ai.usage.input_tokens`:** The input token count of the generation identified by `gen_ai.response.id`, as carried on the fetched response. A snapshot of that generation, not additive across spans.\n\n**[14] `gen_ai.usage.output_tokens`:** The output token count of the generation identified by `gen_ai.response.id`, as carried on the fetched response. A snapshot of that generation, not additive across spans.",
+          "path": "docs/gen-ai/gen-ai-spans.md",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/f96d095eb39591fa3d4237779d707bcb855b880f/docs/gen-ai/gen-ai-spans.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM65yYXS",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f96d095eb39591fa3d4237779d707bcb855b880f/reference/scenarios/openai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/2e004c89a332b3c2b08bcd015391cc9282bb5abf/reference/scenarios/openai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/691dae2886215c5e443745043f4d96100cc12d08"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        # Build usage attributes once so the span and the event stay identical.\n        usage = responses_usage_attributes(response)\n        for attr, value in usage.items():\n            span.set_attribute(attr, value)",
+          "path": "reference/scenarios/openai/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/2e004c89a332b3c2b08bcd015391cc9282bb5abf/reference/scenarios/openai/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "        # Build usage attributes once so the span and the event stay identical.\n        usage = {}\n        if response.usage:\n            usage[\"gen_ai.usage.input_tokens\"] = response.usage.input_tokens\n            usage[\"gen_ai.usage.output_tokens\"] = response.usage.output_tokens\n            itd = response.usage.input_tokens_details\n            otd = response.usage.output_tokens_details\n            cached_tokens = getattr(itd, \"cached_tokens\", None) if itd else None\n            cache_write_tokens = getattr(itd, \"cache_write_tokens\", None) if itd else None\n            reasoning_tokens = getattr(otd, \"reasoning_tokens\", None) if otd else None\n            if cached_tokens:\n                usage[\"gen_ai.usage.cache_read.input_tokens\"] = cached_tokens\n            if cache_write_tokens:\n                usage[\"gen_ai.usage.cache_write.input_tokens\"] = cache_write_tokens\n            if reasoning_tokens:\n                usage[\"gen_ai.usage.reasoning.output_tokens\"] = reasoning_tokens\n        for attr, value in usage.items():\n            span.set_attribute(attr, value)",
+          "path": "reference/scenarios/openai/scenario.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/f96d095eb39591fa3d4237779d707bcb855b880f/reference/scenarios/openai/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM65yYXW",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f96d095eb39591fa3d4237779d707bcb855b880f/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/2e004c89a332b3c2b08bcd015391cc9282bb5abf/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/d8024c9e283fe2725a2fda8c8dfd10428fb1f721"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        - id: fetch_response\n          value: \"fetch_response\"\n          brief: 'Fetch a previously generated model response by its identifier, without performing inference, such as [OpenAI Get a model response](https://platform.openai.com/docs/api-reference/responses/get)'\n          stability: development",
+          "path": "model/gen-ai/registry.yaml",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/2e004c89a332b3c2b08bcd015391cc9282bb5abf/model/gen-ai/registry.yaml"
+        },
+        "reviewed": {
+          "excerpt": "        - id: fetch_response\n          value: \"fetch_response\"\n          brief: 'Fetch a previously generated model response by its identifier, without performing inference, such as [OpenAI Get a model response](https://platform.openai.com/docs/api-reference/responses/get)'\n          note: >\n             The fetch itself consumes no tokens and instrumentations SHOULD NOT report token usage\n             metrics for this operation. Token usage carried on the fetched response describes the\n             original generation. The `fetch_response` span defines how it is recorded.\n          stability: development",
+          "path": "model/gen-ai/registry.yaml",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/f96d095eb39591fa3d4237779d707bcb855b880f/model/gen-ai/registry.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM65zDb-",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/104f154e22f7777ff94ca69ec7bc4fdf3e76f27c/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/2e004c89a332b3c2b08bcd015391cc9282bb5abf/model/gen-ai/spans.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      The fetch consumes no tokens. Token usage carried on the fetched response describes the\n      generation identified by `gen_ai.response.id`. Instrumentations SHOULD NOT report\n      token usage metrics for this operation.",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/2e004c89a332b3c2b08bcd015391cc9282bb5abf/model/gen-ai/spans.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      The fetch consumes no tokens. Token usage carried on the fetched response describes the\n      generation identified by `gen_ai.response.id`.",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/104f154e22f7777ff94ca69ec7bc4fdf3e76f27c/model/gen-ai/spans.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM655kho",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_at_or_before_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/104f154e22f7777ff94ca69ec7bc4fdf3e76f27c/docs/gen-ai/gen-ai-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/2e004c89a332b3c2b08bcd015391cc9282bb5abf/docs/gen-ai/gen-ai-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/56cddf53dc097a725ba11abc90a2784174ffe2d8"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "| [`gen_ai.response.status`](/docs/registry/attributes/gen-ai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` | string | The lifecycle status of a generated response, as reported by the provider when the response is fetched or polled. [10] | `completed`; `in_progress` |\n| [`gen_ai.usage.cache_read.input_tokens`](/docs/registry/attributes/gen-ai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` When available and non-zero. | int | The number of input tokens served from a provider-managed cache. [11] | `50` |\n| [`gen_ai.usage.cache_write.input_tokens`](/docs/registry/attributes/gen-ai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` When available and non-zero. | int | The number of input tokens written to a provider-managed cache. [12] | `25` |\n| [`gen_ai.usage.input_tokens`](/docs/registry/attributes/gen-ai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` | int | The total number of input (prompt) tokens across all modalities. [13] | `100` |\n| [`gen_ai.usage.output_tokens`](/docs/registry/attributes/gen-ai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` | int | The total number of output (completion) tokens across all modalities. [14] | `180` |\n| [`gen_ai.usage.reasoning.output_tokens`](/docs/registry/attributes/gen-ai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` When available and non-zero. | int | The number of output tokens used for reasoning (e.g. chain-of-thought, extended thinking). [15] | `50` |\n| [`server.address`](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/registry/attributes/server.md) | ![Stable](https://img.shields.io/badge/-stable-lightgreen) | `Recommended` | string | GenAI server address. [16] | `example.com`; `10.1.2.80`; `/tmp/my.sock` |",
+          "path": "docs/gen-ai/gen-ai-spans.md",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/2e004c89a332b3c2b08bcd015391cc9282bb5abf/docs/gen-ai/gen-ai-spans.md"
+        },
+        "reviewed": {
+          "excerpt": "| [`gen_ai.response.status`](/docs/registry/attributes/gen-ai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` | string | The lifecycle status of a generated response, as reported by the provider when the response is fetched or polled. [10] | `completed`; `in_progress` |\n| [`server.address`](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/registry/attributes/server.md) | ![Stable](https://img.shields.io/badge/-stable-lightgreen) | `Recommended` | string | GenAI server address. [11] | `example.com`; `10.1.2.80`; `/tmp/my.sock` |",
+          "path": "docs/gen-ai/gen-ai-spans.md",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/104f154e22f7777ff94ca69ec7bc4fdf3e76f27c/docs/gen-ai/gen-ai-spans.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM655ki1",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/104f154e22f7777ff94ca69ec7bc4fdf3e76f27c/docs/gen-ai/gen-ai-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/2e004c89a332b3c2b08bcd015391cc9282bb5abf/docs/gen-ai/gen-ai-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/compare/104f154e22f7777ff94ca69ec7bc4fdf3e76f27c...fa5d5836f4a5c273147a1f912172195b2a995be3"
+      ],
+      "id": "PRRT_kwDOSUeMrM655kiT",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/104f154e22f7777ff94ca69ec7bc4fdf3e76f27c/reference/scenarios/openai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/104f154e22f7777ff94ca69ec7bc4fdf3e76f27c/.github/skills/reference/SKILL.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/2e004c89a332b3c2b08bcd015391cc9282bb5abf/reference/scenarios/openai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/2e004c89a332b3c2b08bcd015391cc9282bb5abf/.github/skills/reference/SKILL.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/2e004c89a332b3c2b08bcd015391cc9282bb5abf"
+      ],
+      "id": "PRRT_kwDOSUeMrM655kjZ",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/321c8ef68cc7ef9b75947cb378b302232ec15025/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/2e004c89a332b3c2b08bcd015391cc9282bb5abf/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/96d762c734522ddc15070eb3416aeeae474eb65e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - ref: gen_ai.usage.input_tokens\n        requirement_level: recommended\n      - ref: gen_ai.usage.output_tokens\n        requirement_level: recommended",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/2e004c89a332b3c2b08bcd015391cc9282bb5abf/model/gen-ai/spans.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      - ref: gen_ai.usage.input_tokens\n        requirement_level:\n          recommended: If the fetched response carries token usage.\n      - ref: gen_ai.usage.output_tokens\n        requirement_level:\n          recommended: If the fetched response carries token usage.",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/321c8ef68cc7ef9b75947cb378b302232ec15025/model/gen-ai/spans.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM66Ob0R",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/321c8ef68cc7ef9b75947cb378b302232ec15025/docs/gen-ai/gen-ai-token-metrics.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/2e004c89a332b3c2b08bcd015391cc9282bb5abf/docs/gen-ai/gen-ai-token-metrics.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/96d762c734522ddc15070eb3416aeeae474eb65e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "> [!WARNING]\n> Don't sum `gen_ai.usage.*` over all spans without filtering by operation name.\n> Count the same tokens only once. Agent and inference spans can report the\n> same tokens, as can inference spans at different layers of the infrastructure.\n> A `fetch_response` span can report the same usage as another fetch of that\n> response or as the original inference span.",
+          "path": "docs/gen-ai/gen-ai-token-metrics.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/2e004c89a332b3c2b08bcd015391cc9282bb5abf/docs/gen-ai/gen-ai-token-metrics.md"
+        },
+        "reviewed": {
+          "excerpt": "> [!WARNING]\n> Don't sum `gen_ai.usage.*` over all spans without filtering by operation name.\n> The same tokens can be reported on multiple types of spans: agent and\n> inference spans, or inference spans from gateways and different layers of\n> the inference infrastructure.",
+          "path": "docs/gen-ai/gen-ai-token-metrics.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/321c8ef68cc7ef9b75947cb378b302232ec15025/docs/gen-ai/gen-ai-token-metrics.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM66Oki3",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM66OxvU",
+      "kind": null,
+      "original": "PRRT_kwDOSUeMrM65zDb-",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/5028bef723b5a4f11c2a087ce5b89cd6c897302b/reference/scenarios/openai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/5028bef723b5a4f11c2a087ce5b89cd6c897302b/reference/scenarios/openai/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/2e004c89a332b3c2b08bcd015391cc9282bb5abf/reference/scenarios/openai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/2e004c89a332b3c2b08bcd015391cc9282bb5abf/reference/scenarios/openai/conformance.yaml"
+      ],
+      "id": "PRRT_kwDOSUeMrM66htPG",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/7e6e5e7b15d8347a4e78ed5a61a8509b15717233/reference/scenarios/openai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/2e004c89a332b3c2b08bcd015391cc9282bb5abf/reference/scenarios/openai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/224ee7273d27cdf9a0d12261820fd0eae8e143c2"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    itd = getattr(usage, \"input_tokens_details\", None)\n    otd = getattr(usage, \"output_tokens_details\", None)\n    cached_tokens = getattr(itd, \"cached_tokens\", None)\n    cache_write_tokens = getattr(itd, \"cache_write_tokens\", None)\n    reasoning_tokens = getattr(otd, \"reasoning_tokens\", None)",
+          "path": "reference/scenarios/openai/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/2e004c89a332b3c2b08bcd015391cc9282bb5abf/reference/scenarios/openai/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "    itd = getattr(usage, \"input_tokens_details\", None)\n    otd = getattr(usage, \"output_tokens_details\", None)\n    cached_tokens = getattr(itd, \"cached_tokens\", None) if itd else None\n    cache_write_tokens = getattr(itd, \"cache_write_tokens\", None) if itd else None\n    reasoning_tokens = getattr(otd, \"reasoning_tokens\", None) if otd else None",
+          "path": "reference/scenarios/openai/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/7e6e5e7b15d8347a4e78ed5a61a8509b15717233/reference/scenarios/openai/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM68HJ_V",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM68HWeb",
+      "kind": null,
+      "original": "PRRT_kwDOSUeMrM655kho",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/7e6e5e7b15d8347a4e78ed5a61a8509b15717233/reference/scenarios/openai/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/2e004c89a332b3c2b08bcd015391cc9282bb5abf/reference/scenarios/openai/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/224ee7273d27cdf9a0d12261820fd0eae8e143c2"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - match:\n          attributes:\n            gen_ai.operation.name: fetch_response\n            gen_ai.response.id: resp-mock-782423c55233622f\n            gen_ai.response.status: completed\n          kind: client\n          type: gen_ai.fetch_response.client\n        expect:\n          count: 2\n          attributes:\n            gen_ai.usage.input_tokens: 25\n            gen_ai.usage.output_tokens: 12\n            gen_ai.usage.cache_read.input_tokens: 5\n            gen_ai.usage.cache_write.input_tokens: 8\n            gen_ai.usage.reasoning.output_tokens: 3",
+          "path": "reference/scenarios/openai/conformance.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/2e004c89a332b3c2b08bcd015391cc9282bb5abf/reference/scenarios/openai/conformance.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      - match:\n          attributes:\n            gen_ai.operation.name: fetch_response\n            gen_ai.response.id: resp-mock-782423c55233622f\n            gen_ai.response.status: completed\n          type: gen_ai.fetch_response.client\n        expect:\n          count: 2\n          attributes:\n            gen_ai.usage.input_tokens: 25\n            gen_ai.usage.output_tokens: 12",
+          "path": "reference/scenarios/openai/conformance.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/7e6e5e7b15d8347a4e78ed5a61a8509b15717233/reference/scenarios/openai/conformance.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM68HWeo",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/1eab228cf6e8c86ebf08b1d20db78bbee6690636/reference/scenarios/openai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/2e004c89a332b3c2b08bcd015391cc9282bb5abf/reference/scenarios/openai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/49458b328645bded9b4826cc754638dd2dfaf5bd"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            span.set_attributes(responses_usage_attributes(fetched))\n            print(f\"    -> fetched {fetched.id} (status={getattr(fetched, 'status', None)})\")\n        except Exception as e:\n            if stream:\n                span.set_attribute(\"gen_ai.response.finish_reasons\", [finish_reason or \"error\"])\n                if fetched is not None:\n                    # Keep the usage of the last response received before the stream failed.\n                    span.set_attributes(responses_usage_attributes(fetched))\n            span.set_status(StatusCode.ERROR, str(e))",
+          "path": "reference/scenarios/openai/scenario.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/2e004c89a332b3c2b08bcd015391cc9282bb5abf/reference/scenarios/openai/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "            span.set_attributes(responses_usage_attributes(fetched))\n            print(f\"    -> fetched {fetched.id} (status={getattr(fetched, 'status', None)})\")\n        except Exception as e:\n            if stream:\n                span.set_attribute(\"gen_ai.response.finish_reasons\", [finish_reason or \"error\"])\n            span.set_status(StatusCode.ERROR, str(e))",
+          "path": "reference/scenarios/openai/scenario.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/1eab228cf6e8c86ebf08b1d20db78bbee6690636/reference/scenarios/openai/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM68rMGo",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/49458b328645bded9b4826cc754638dd2dfaf5bd/docs/gen-ai/gen-ai-token-metrics.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/2e004c89a332b3c2b08bcd015391cc9282bb5abf/docs/gen-ai/gen-ai-token-metrics.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "> [!WARNING]\n> Don't sum `gen_ai.usage.*` over all spans without filtering by operation name.\n> Count the same tokens only once. Agent and inference spans can report the\n> same tokens, as can inference spans at different layers of the infrastructure.\n> A `fetch_response` span can report the same usage as another fetch of that\n> response or as the original inference span.",
+          "path": "docs/gen-ai/gen-ai-token-metrics.md",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/2e004c89a332b3c2b08bcd015391cc9282bb5abf/docs/gen-ai/gen-ai-token-metrics.md"
+        },
+        "reviewed": {
+          "excerpt": "> [!WARNING]\n> Don't sum `gen_ai.usage.*` over all spans without filtering by operation name.\n> The same tokens can be reported on multiple types of spans: agent and\n> inference spans, or inference spans from gateways and different layers of\n> the inference infrastructure.\n>\n> Don't sum token usage across repeated fetches of the same response or add it to inference usage for the same generation.",
+          "path": "docs/gen-ai/gen-ai-token-metrics.md",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/49458b328645bded9b4826cc754638dd2dfaf5bd/docs/gen-ai/gen-ai-token-metrics.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM7B_yRs",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/49458b328645bded9b4826cc754638dd2dfaf5bd/docs/gen-ai/gen-ai-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/2e004c89a332b3c2b08bcd015391cc9282bb5abf/docs/gen-ai/gen-ai-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/fa5d5836f4a5c273147a1f912172195b2a995be3"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "| [`gen_ai.usage.input_tokens`](/docs/registry/attributes/gen-ai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` | int | The total number of input (prompt) tokens across all modalities. [13] | `100` |\n| [`gen_ai.usage.output_tokens`](/docs/registry/attributes/gen-ai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` | int | The total number of output (completion) tokens across all modalities. [14] | `180` |",
+          "path": "docs/gen-ai/gen-ai-spans.md",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/2e004c89a332b3c2b08bcd015391cc9282bb5abf/docs/gen-ai/gen-ai-spans.md"
+        },
+        "reviewed": {
+          "excerpt": "| [`gen_ai.usage.input_tokens`](/docs/registry/attributes/gen-ai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` If the fetched response carries input token usage. | int | The total number of input (prompt) tokens across all modalities. [13] | `100` |\n| [`gen_ai.usage.output_tokens`](/docs/registry/attributes/gen-ai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` [14] | int | The total number of output (completion) tokens across all modalities. [15] | `180` |",
+          "path": "docs/gen-ai/gen-ai-spans.md",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/49458b328645bded9b4826cc754638dd2dfaf5bd/docs/gen-ai/gen-ai-spans.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM7CABix",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/compare/49458b328645bded9b4826cc754638dd2dfaf5bd...fa5d5836f4a5c273147a1f912172195b2a995be3",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/49458b328645bded9b4826cc754638dd2dfaf5bd/reference/scenarios/openai/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/2e004c89a332b3c2b08bcd015391cc9282bb5abf/reference/scenarios/openai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/2e004c89a332b3c2b08bcd015391cc9282bb5abf/reference/scenarios/openai/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/fa5d5836f4a5c273147a1f912172195b2a995be3"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - match:\n          attributes:\n            gen_ai.operation.name: fetch_response\n            gen_ai.response.status: in_progress\n          kind: client\n          type: gen_ai.fetch_response.client\n        expect:\n          count: 1\n          attributes:\n            gen_ai.usage.input_tokens:\n              present: false\n            gen_ai.usage.output_tokens:\n              present: false",
+          "path": "reference/scenarios/openai/conformance.yaml",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/2e004c89a332b3c2b08bcd015391cc9282bb5abf/reference/scenarios/openai/conformance.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      - match:\n          attributes:\n            gen_ai.operation.name: fetch_response\n            gen_ai.response.status: in_progress\n          type: gen_ai.fetch_response.client\n        expect:\n          count: 1\n          attributes:\n            gen_ai.usage.input_tokens:\n              present: false\n            gen_ai.usage.output_tokens:\n              present: false",
+          "path": "reference/scenarios/openai/conformance.yaml",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/49458b328645bded9b4826cc754638dd2dfaf5bd/reference/scenarios/openai/conformance.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM7CGx-Y",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "8498c17566cbd168e748212ecf93649823eb5cea43c0e0044944b6811967a9b9",
+  "input_digest": "63dbd65002f7a02d16351f8ad42ada0ec38848a297a9b3627a8d9088ee0449e7",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a2f9db337a9d2f0d7e567d20dbf5166b8dab3128/tools/gen-ai/mock-server/src/genai_mock_server/openai.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a2f9db337a9d2f0d7e567d20dbf5166b8dab3128/tools/gen-ai/mock-server/src/genai_mock_server/openai.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fa2cf8c4af51a73ae0f45b00e5b76e42e26b8810/tools/gen-ai/mock-server/src/genai_mock_server/openai.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/d470a4dcdd6d773838fb16cf1d55901fbfac81f6"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if body.get(\"tools\") and \"agent_reference\" not in body and not (offered & called):\n        resp = _responses_tool_call_response(body, call_index=len(set(call_ids)) + 1)\n        if background_stream:\n            return _start_background_stream(body, resp)\n        if store:\n            _store_response(body, resp)\n        return resp",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/openai.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fa2cf8c4af51a73ae0f45b00e5b76e42e26b8810/tools/gen-ai/mock-server/src/genai_mock_server/openai.py"
+        },
+        "reviewed": {
+          "excerpt": "    if body.get(\"tools\") and \"agent_reference\" not in body and not (offered & called):\n        resp = _responses_tool_call_response(body, call_index=len(set(call_ids)) + 1)\n        if body.get(\"store\"):\n            _STORED_RESPONSES[resp[\"id\"]] = copy.deepcopy(resp)\n        return resp",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/openai.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a2f9db337a9d2f0d7e567d20dbf5166b8dab3128/tools/gen-ai/mock-server/src/genai_mock_server/openai.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c64teFa",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/6ce99244e1be1226f83624236187aa6253422f3c/tools/gen-ai/mock-server/src/genai_mock_server/openai.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fa2cf8c4af51a73ae0f45b00e5b76e42e26b8810/tools/gen-ai/mock-server/src/genai_mock_server/openai.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fa2cf8c4af51a73ae0f45b00e5b76e42e26b8810/tools/gen-ai/mock-server/src/genai_mock_server/openai.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if body.get(\"tools\") and \"agent_reference\" not in body and not (offered & called):\n        resp = _responses_tool_call_response(body, call_index=len(set(call_ids)) + 1)\n        if background_stream:\n            return _start_background_stream(body, resp)\n        if store:\n            _store_response(body, resp)\n        return resp",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/openai.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fa2cf8c4af51a73ae0f45b00e5b76e42e26b8810/tools/gen-ai/mock-server/src/genai_mock_server/openai.py"
+        },
+        "reviewed": {
+          "excerpt": "    if body.get(\"tools\") and \"agent_reference\" not in body and not (offered & called):\n        resp = _responses_tool_call_response(body, call_index=len(set(call_ids)) + 1)\n        if store:\n            _store_response(body, resp)\n        return resp",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/openai.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/6ce99244e1be1226f83624236187aa6253422f3c/tools/gen-ai/mock-server/src/genai_mock_server/openai.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c66IN6M",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

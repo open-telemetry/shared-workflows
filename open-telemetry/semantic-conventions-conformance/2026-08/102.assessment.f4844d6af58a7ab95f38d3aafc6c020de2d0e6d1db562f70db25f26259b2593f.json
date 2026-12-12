@@ -1,0 +1,39 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "df7f7928504ca1ad6c511d739455a07243caca44fc6dd23e132ff98a1725db17",
+  "input_digest": "f4844d6af58a7ab95f38d3aafc6c020de2d0e6d1db562f70db25f26259b2593f",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/539a5b7c82e4fd70422f35ee391de7d1131b8eb7/scenarios/gen-ai/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/28e9b0b18859055d0cd70f000054b416afe99010/scenarios/gen-ai/README.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "| `agno` | invoke_agent, automatic_tool_calling | `opentelemetry-agno`, `openinference`, `openllmetry` |",
+          "path": "scenarios/gen-ai/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/28e9b0b18859055d0cd70f000054b416afe99010/scenarios/gen-ai/README.md"
+        },
+        "reviewed": {
+          "excerpt": "| `agno` | invoke_agent, automatic_tool_calling | `opentelemetry-agno` |",
+          "path": "scenarios/gen-ai/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/539a5b7c82e4fd70422f35ee391de7d1131b8eb7/scenarios/gen-ai/README.md"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6dFMgm",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOTuzK5c6dOXBT",
+      "kind": null,
+      "status": "other"
+    }
+  ]
+}

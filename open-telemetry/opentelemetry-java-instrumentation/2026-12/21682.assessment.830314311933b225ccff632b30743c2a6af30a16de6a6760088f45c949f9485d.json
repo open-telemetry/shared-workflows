@@ -1,0 +1,203 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "ddac2c7a0425ba65a714fa3919aade30ee80fbf42c4ea298e2d4e3c08c6e9dfb",
+  "input_digest": "830314311933b225ccff632b30743c2a6af30a16de6a6760088f45c949f9485d",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f8a6a85a1c5bad93b3da23c319cb2b79c58ddbd0/instrumentation/rxjava/rxjava-2.0/library/src/main/java/io/opentelemetry/instrumentation/rxjava/v2_0/TracingAssembly.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/490ce501257bad17549d4b44c3039162d2a4dcfe/instrumentation/rxjava/rxjava-2.0/library/src/main/java/io/opentelemetry/instrumentation/rxjava/v2_0/TracingAssembly.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/978311b0dd8f4532e55ee2695fffc4e6de04b157"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "/*\n * Copyright The OpenTelemetry Authors\n * SPDX-License-Identifier: Apache-2.0\n */\n\n// Includes work from:\n/*\n * Copyright 2018 LINE Corporation",
+          "path": "instrumentation/rxjava/rxjava-2.0/library/src/main/java/io/opentelemetry/instrumentation/rxjava/v2_0/TracingAssembly.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/490ce501257bad17549d4b44c3039162d2a4dcfe/instrumentation/rxjava/rxjava-2.0/library/src/main/java/io/opentelemetry/instrumentation/rxjava/v2_0/TracingAssembly.java"
+        },
+        "reviewed": {
+          "excerpt": "/*\n * Copyright The OpenTelemetry Authors\n * SPDX-License-Identifier: Apache-2.0\n */\n\n// Adapted from Armeria for OpenTelemetry context propagation.\n// Comparison source (Armeria 1.5.0):\n// https://github.com/line/armeria/blob/armeria-1.5.0/rxjava2/src/main/java/com/linecorp/armeria/common/rxjava2/RequestContextAssembly.java\n/*\n * Copyright 2018 LINE Corporation",
+          "path": "instrumentation/rxjava/rxjava-2.0/library/src/main/java/io/opentelemetry/instrumentation/rxjava/v2_0/TracingAssembly.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f8a6a85a1c5bad93b3da23c319cb2b79c58ddbd0/instrumentation/rxjava/rxjava-2.0/library/src/main/java/io/opentelemetry/instrumentation/rxjava/v2_0/TracingAssembly.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX869wxYS",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/978311b0dd8f4532e55ee2695fffc4e6de04b157/instrumentation/rxjava/rxjava-2.0/library/src/main/java/io/opentelemetry/instrumentation/rxjava/v2_0/TracingConditionalSubscriber.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/490ce501257bad17549d4b44c3039162d2a4dcfe/instrumentation/rxjava/rxjava-2.0/library/src/main/java/io/opentelemetry/instrumentation/rxjava/v2_0/TracingConditionalSubscriber.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/c12fbc15b7b8f090172299db051d8a6a60a17266"
+      ],
+      "id": "PRRT_kwDODJKVX869xvv7",
+      "kind": "improvement",
+      "regressed": true,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c12fbc15b7b8f090172299db051d8a6a60a17266/instrumentation/rxjava/rxjava-2.0/library/src/main/java/io/opentelemetry/instrumentation/rxjava/v2_0/TracingConditionalSubscriber.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/490ce501257bad17549d4b44c3039162d2a4dcfe/instrumentation/rxjava/rxjava-2.0/library/src/main/java/io/opentelemetry/instrumentation/rxjava/v2_0/TracingConditionalSubscriber.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c12fbc15b7b8f090172299db051d8a6a60a17266/.github/instructions/java-style.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/490ce501257bad17549d4b44c3039162d2a4dcfe/.github/instructions/java-style.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/7841fa4a167b8dbc8677e6069e3e4cd7d2c849d2"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "// Adapted from Armeria for OpenTelemetry context propagation. Comparison source (Armeria 1.5.0):\n// https://github.com/line/armeria/blob/armeria-1.5.0/rxjava2/src/main/java/com/linecorp/armeria/common/rxjava2/RequestContextConditionalSubscriber.java\nclass TracingConditionalSubscriber<T> extends BasicFuseableConditionalSubscriber<T, T> {",
+          "path": "instrumentation/rxjava/rxjava-2.0/library/src/main/java/io/opentelemetry/instrumentation/rxjava/v2_0/TracingConditionalSubscriber.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/490ce501257bad17549d4b44c3039162d2a4dcfe/instrumentation/rxjava/rxjava-2.0/library/src/main/java/io/opentelemetry/instrumentation/rxjava/v2_0/TracingConditionalSubscriber.java"
+        },
+        "reviewed": {
+          "excerpt": "/**\n * Adapted from Armeria for OpenTelemetry context propagation. Comparison source (Armeria 1.5.0):\n * https://github.com/line/armeria/blob/armeria-1.5.0/rxjava2/src/main/java/com/linecorp/armeria/common/rxjava2/RequestContextConditionalSubscriber.java\n */\nclass TracingConditionalSubscriber<T> extends BasicFuseableConditionalSubscriber<T, T> {",
+          "path": "instrumentation/rxjava/rxjava-2.0/library/src/main/java/io/opentelemetry/instrumentation/rxjava/v2_0/TracingConditionalSubscriber.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c12fbc15b7b8f090172299db051d8a6a60a17266/instrumentation/rxjava/rxjava-2.0/library/src/main/java/io/opentelemetry/instrumentation/rxjava/v2_0/TracingConditionalSubscriber.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX869yPc1",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7841fa4a167b8dbc8677e6069e3e4cd7d2c849d2/instrumentation/reactor/reactor-3.1/library/src/main/java/io/opentelemetry/instrumentation/reactor/v3_1/ContextPropagationOperator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/490ce501257bad17549d4b44c3039162d2a4dcfe/instrumentation/reactor/reactor-3.1/library/src/main/java/io/opentelemetry/instrumentation/reactor/v3_1/ContextPropagationOperator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7841fa4a167b8dbc8677e6069e3e4cd7d2c849d2/instrumentation/reactor/reactor-3.1/library/src/main/java/io/opentelemetry/instrumentation/reactor/v3_1/TracingSubscriber.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/490ce501257bad17549d4b44c3039162d2a4dcfe/instrumentation/reactor/reactor-3.1/library/src/main/java/io/opentelemetry/instrumentation/reactor/v3_1/TracingSubscriber.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7841fa4a167b8dbc8677e6069e3e4cd7d2c849d2/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/cache/weaklockfree/AbstractWeakConcurrentMap.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/490ce501257bad17549d4b44c3039162d2a4dcfe/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/cache/weaklockfree/AbstractWeakConcurrentMap.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/d0474afa6f5b02036eace9c05d6cdaed9411200d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "import reactor.util.context.ContextView;\n\n// Based on Spring Cloud Sleuth's Reactor instrumentation. Comparison source:\n// https://github.com/spring-attic/spring-cloud-sleuth/blob/v2.2.0.RELEASE/spring-cloud-sleuth-core/src/main/java/org/springframework/cloud/sleuth/instrument/reactor/ReactorSleuth.java\npublic final class ContextPropagationOperator {",
+          "path": "instrumentation/reactor/reactor-3.1/library/src/main/java/io/opentelemetry/instrumentation/reactor/v3_1/ContextPropagationOperator.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/490ce501257bad17549d4b44c3039162d2a4dcfe/instrumentation/reactor/reactor-3.1/library/src/main/java/io/opentelemetry/instrumentation/reactor/v3_1/ContextPropagationOperator.java"
+        },
+        "reviewed": {
+          "excerpt": "import reactor.util.context.ContextView;\n\n/**\n * Based on Spring Cloud Sleuth's Reactor instrumentation. Comparison source:\n * https://github.com/spring-attic/spring-cloud-sleuth/blob/v2.2.0.RELEASE/spring-cloud-sleuth-core/src/main/java/org/springframework/cloud/sleuth/instrument/reactor/ReactorSleuth.java\n */\npublic final class ContextPropagationOperator {",
+          "path": "instrumentation/reactor/reactor-3.1/library/src/main/java/io/opentelemetry/instrumentation/reactor/v3_1/ContextPropagationOperator.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7841fa4a167b8dbc8677e6069e3e4cd7d2c849d2/instrumentation/reactor/reactor-3.1/library/src/main/java/io/opentelemetry/instrumentation/reactor/v3_1/ContextPropagationOperator.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX869ynno",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX869yswu",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX869ynno",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d0474afa6f5b02036eace9c05d6cdaed9411200d/.github/instructions/java-style.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/490ce501257bad17549d4b44c3039162d2a4dcfe/.github/instructions/java-style.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/96b7abbd65d5eb27be0c90aab802fc860ed6c509"
+      ],
+      "id": "PRRT_kwDODJKVX869zQbC",
+      "kind": "improvement",
+      "regressed": true,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/96b7abbd65d5eb27be0c90aab802fc860ed6c509/.github/instructions/java-style.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/490ce501257bad17549d4b44c3039162d2a4dcfe/.github/instructions/java-style.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/c34cf9353256da7f46f46222ca654e7b0da6875a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- Document copied or adapted code with `//` provenance comments, not Javadoc.\n- Put whole-class or whole-file provenance notes after imports, with a blank line before any\n  class Javadoc, so substantive Javadoc, annotations, and the declaration stay together.\n- Make the copied or adapted scope clear.\n- Place provenance for a copied method or fragment near that code rather than implying the whole\n  class was copied.\n- Pin source and comparison links to a commit or release tag, not a moving branch.\n- Don't describe a comparison version as the original source unless that origin is known.\n- Document non-obvious intentional differences from the source implementation that could be lost\n  during an update.",
+          "path": ".github/instructions/java-style.instructions.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/490ce501257bad17549d4b44c3039162d2a4dcfe/.github/instructions/java-style.instructions.md"
+        },
+        "reviewed": {
+          "excerpt": "- Document maintainer-facing provenance for copied or adapted code as an implementation note, not\n  API Javadoc. Put whole-class or whole-file notes after imports, separate from any class Javadoc,\n  so substantive Javadoc, annotations, and the declaration stay together. Use ordinary `//` or\n  `/* ... */` comments as appropriate; place provenance for a copied method or fragment near that\n  code rather than implying the whole class was copied. Make the copied or adapted scope clear,\n  distinguish a verified copy baseline from a later comparison reference, and retain relevant local\n  differences that help future updates.",
+          "path": ".github/instructions/java-style.instructions.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/96b7abbd65d5eb27be0c90aab802fc860ed6c509/.github/instructions/java-style.instructions.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX869zaNE",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c34cf9353256da7f46f46222ca654e7b0da6875a/.github/instructions/java-style.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/490ce501257bad17549d4b44c3039162d2a4dcfe/.github/instructions/java-style.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/3a5a5c26837db893deb8d3237c86ba6122f494c6"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- Document copied or adapted code with `//` provenance comments, not Javadoc.",
+          "path": ".github/instructions/java-style.instructions.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/490ce501257bad17549d4b44c3039162d2a4dcfe/.github/instructions/java-style.instructions.md"
+        },
+        "reviewed": {
+          "excerpt": "- Document maintainer-facing provenance for copied or adapted code as an implementation note, not\n  API Javadoc.\n- Use ordinary `//` or `/* ... */` comments for provenance.",
+          "path": ".github/instructions/java-style.instructions.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c34cf9353256da7f46f46222ca654e7b0da6875a/.github/instructions/java-style.instructions.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX869zpC8",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5895df1a7904dbe2bd41e8599f0535124d77b68b/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/cache/weaklockfree/AbstractWeakConcurrentMap.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/490ce501257bad17549d4b44c3039162d2a4dcfe/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/cache/weaklockfree/AbstractWeakConcurrentMap.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5895df1a7904dbe2bd41e8599f0535124d77b68b/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/cache/weaklockfree/WeakConcurrentMap.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/490ce501257bad17549d4b44c3039162d2a4dcfe/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/cache/weaklockfree/WeakConcurrentMap.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/d1c3fb4716a386cbccad7ea89f26e1d7b734d9bf"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "// Suppress warnings for code adapted from weak-lock-free.\n// CHECKSTYLE:OFF",
+          "path": "instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/cache/weaklockfree/AbstractWeakConcurrentMap.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/490ce501257bad17549d4b44c3039162d2a4dcfe/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/cache/weaklockfree/AbstractWeakConcurrentMap.java"
+        },
+        "reviewed": {
+          "excerpt": "// Suppress warnings for the adapted upstream implementation.\n// CHECKSTYLE:OFF",
+          "path": "instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/cache/weaklockfree/AbstractWeakConcurrentMap.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5895df1a7904dbe2bd41e8599f0535124d77b68b/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/cache/weaklockfree/AbstractWeakConcurrentMap.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX8690Aeq",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

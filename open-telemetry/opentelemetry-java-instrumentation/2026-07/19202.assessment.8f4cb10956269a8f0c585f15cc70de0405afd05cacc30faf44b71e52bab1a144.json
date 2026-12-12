@@ -1,0 +1,61 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "406c881334956269a12ea8dfb5d27ea53179bcab06164ec1f01983140761da62",
+  "input_digest": "8f4cb10956269a8f0c585f15cc70de0405afd05cacc30faf44b71e52bab1a144",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/041f34600b963efaa53c7bc16bbce4b8d889c9e8/declarative-config-bridge/src/main/java/io/opentelemetry/instrumentation/config/bridge/DeclarativeConfigPropertiesBridge.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d3760417480184f11e7cbedae9ad2f2ffda7111b/declarative-config-bridge/src/main/java/io/opentelemetry/instrumentation/config/bridge/DeclarativeConfigPropertiesBridge.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/6cc3e8fab3de3b1b308d0b5171ac31007b8e3085"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": " * @deprecated Migrate code that reads declarative component configuration to use {@link\n *     DeclarativeConfigProperties} directly. To expose {@link ConfigProperties} through the\n *     declarative configuration API, use {@link ConfigPropertiesBackedConfigProvider}. This class\n *     will be removed in 3.0.",
+          "path": "declarative-config-bridge/src/main/java/io/opentelemetry/instrumentation/config/bridge/DeclarativeConfigPropertiesBridge.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d3760417480184f11e7cbedae9ad2f2ffda7111b/declarative-config-bridge/src/main/java/io/opentelemetry/instrumentation/config/bridge/DeclarativeConfigPropertiesBridge.java"
+        },
+        "reviewed": {
+          "excerpt": " * @deprecated Use {@link ConfigPropertiesBackedConfigProvider} when bridging {@link\n *     ConfigProperties} into declarative configuration. This class will be removed in 3.0.",
+          "path": "declarative-config-bridge/src/main/java/io/opentelemetry/instrumentation/config/bridge/DeclarativeConfigPropertiesBridge.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/041f34600b963efaa53c7bc16bbce4b8d889c9e8/declarative-config-bridge/src/main/java/io/opentelemetry/instrumentation/config/bridge/DeclarativeConfigPropertiesBridge.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86QluLm",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6cc3e8fab3de3b1b308d0b5171ac31007b8e3085/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/OpenTelemetryAutoConfiguration.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d3760417480184f11e7cbedae9ad2f2ffda7111b/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/OpenTelemetryAutoConfiguration.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/93b92a86f0c1404d5206e31008fc6c60f8325f5a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "       * @deprecated Migrate consuming auto-configurations to the Declarative Config API. This\n       *     compatibility bean will be removed in 3.0 together with {@link\n       *     DeclarativeConfigPropertiesBridgeBuilder}.\n       */\n      @Deprecated // will be removed in 3.0\n      @Bean\n      public ConfigProperties otelProperties(OpenTelemetry openTelemetry) {\n        return new DeclarativeConfigPropertiesBridgeBuilder()",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/OpenTelemetryAutoConfiguration.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d3760417480184f11e7cbedae9ad2f2ffda7111b/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/OpenTelemetryAutoConfiguration.java"
+        },
+        "reviewed": {
+          "excerpt": "       * @deprecated use the Declarative Config API instead.\n       */\n      @Deprecated\n      @Bean\n      public ConfigProperties otelProperties(OpenTelemetry openTelemetry) {\n        return new DeclarativeConfigPropertiesBridgeBuilder()",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/OpenTelemetryAutoConfiguration.java",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6cc3e8fab3de3b1b308d0b5171ac31007b8e3085/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/OpenTelemetryAutoConfiguration.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Qmvt0",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "92b03cfed0f78d89ae1913bc65fb5d62b43d8f00e9f54ebdc50907d48944d679",
+  "input_digest": "f0ad5d909f0a0af2e658bc5b73325f8ea9a3bcdd3934e3a48c78d96ada2fbb17",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f3f91d620834a43312fa48022ba585924e2238ca/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/43bd698478353559acb9218dbb389091ed2514c7/CHANGELOG.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- Deprecate the Elasticsearch REST library artifacts and their public entrypoints. Elasticsearch\n  Java API Client users should use its [native OpenTelemetry\n  support](https://www.elastic.co/guide/en/elasticsearch/client/java-api-client/8.10/opentelemetry.html),\n  available in 7.17.20+ on the 7.x line and 8.10+. Applications that use the REST Client directly\n  have no drop-in library replacement; they can use the javaagent or migrate to the Java API Client.\n  ([#19697](https://github.com/open-telemetry/opentelemetry-java-instrumentation/issues/19697))",
+          "path": "CHANGELOG.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/43bd698478353559acb9218dbb389091ed2514c7/CHANGELOG.md"
+        },
+        "reviewed": {
+          "excerpt": "- Deprecate the Elasticsearch REST library artifacts and their public entrypoint\n  and public entrypoints. The recommended replacement is the [Elasticsearch Java API Client's\n  native OpenTelemetry support](https://www.elastic.co/guide/en/elasticsearch/client/java-api-client/8.10/opentelemetry.html),\n  available in 7.17.20+ on the 7.x line and 8.10+. The javaagent remains supported and is separate\n  from this library deprecation.\n  ([#19697](https://github.com/open-telemetry/opentelemetry-java-instrumentation/issues/19697))",
+          "path": "CHANGELOG.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f3f91d620834a43312fa48022ba585924e2238ca/CHANGELOG.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86fnP-w",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

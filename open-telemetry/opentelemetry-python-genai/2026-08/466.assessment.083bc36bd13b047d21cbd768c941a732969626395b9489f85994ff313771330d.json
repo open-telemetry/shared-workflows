@@ -1,0 +1,313 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "aef831c57751daa6f8941bb03b1500baf86dafa6d9f5b346a2eeea472ec0d78a",
+  "input_digest": "083bc36bd13b047d21cbd768c941a732969626395b9489f85994ff313771330d",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f4092498b4706a121e1a132a4139ceea65037821/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/conftest.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1a73c37e5922cfcf514e62aeb8a225cec7df1362/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/conftest.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "@pytest.fixture(autouse=True)\ndef environment(monkeypatch: pytest.MonkeyPatch):\n    if not os.getenv(\"PORTKEY_API_KEY\"):\n        monkeypatch.setenv(\"PORTKEY_API_KEY\", \"test_portkey_api_key\")",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-portkey/tests/conftest.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1a73c37e5922cfcf514e62aeb8a225cec7df1362/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/conftest.py"
+        },
+        "reviewed": {
+          "excerpt": "@pytest.fixture(autouse=True)\ndef environment():\n    if not os.getenv(\"PORTKEY_API_KEY\"):\n        os.environ[\"PORTKEY_API_KEY\"] = \"test_portkey_api_key\"",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-portkey/tests/conftest.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f4092498b4706a121e1a132a4139ceea65037821/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/conftest.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86b0iTl",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f4092498b4706a121e1a132a4139ceea65037821/instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1a73c37e5922cfcf514e62aeb8a225cec7df1362/instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/utils.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        elif content:\n            if isinstance(content, str):\n                parts.append(Text(content=content))\n            elif isinstance(content, Mapping):\n                content_dict = cast(Mapping[str, Any], content)\n                content_type = content_dict.get(\"type\")\n                if content_type == \"text\" and content_dict.get(\"text\"):\n                    parts.append(Text(content=str(content_dict[\"text\"])))\n            elif isinstance(content, Iterable):\n                for item in cast(Iterable[Any], content):\n                    if isinstance(item, str):\n                        parts.append(Text(content=item))",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/utils.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1a73c37e5922cfcf514e62aeb8a225cec7df1362/instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/utils.py"
+        },
+        "reviewed": {
+          "excerpt": "        elif content:\n            if isinstance(content, str):\n                parts.append(Text(content=content))\n            elif isinstance(content, Iterable):\n                for item in cast(Iterable[Any], content):\n                    if isinstance(item, str):\n                        parts.append(Text(content=item))",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/utils.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f4092498b4706a121e1a132a4139ceea65037821/instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/utils.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86b0iUM",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f4092498b4706a121e1a132a4139ceea65037821/instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1a73c37e5922cfcf514e62aeb8a225cec7df1362/instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/wrappers.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        function = get_property_value(tool_call, \"function\")\n        call_id = get_property_value(tool_call, \"id\")\n        func_name = get_property_value(function, \"name\") if function else None\n        buffer = self.tool_calls_buffers[idx]\n        if buffer is None:\n            buffer = ToolCallBuffer(\n                idx,\n                str(call_id) if call_id is not None else None,\n                str(func_name) if func_name is not None else None,\n            )\n            self.tool_calls_buffers[idx] = buffer\n        else:\n            if buffer.tool_call_id is None and call_id is not None:\n                buffer.tool_call_id = str(call_id)\n            if buffer.function_name is None and func_name is not None:\n                buffer.function_name = str(func_name)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/wrappers.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1a73c37e5922cfcf514e62aeb8a225cec7df1362/instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/wrappers.py"
+        },
+        "reviewed": {
+          "excerpt": "        function = get_property_value(tool_call, \"function\")\n        buffer = self.tool_calls_buffers[idx]\n        if buffer is None:\n            func_name = (\n                get_property_value(function, \"name\") if function else None\n            )\n            call_id = get_property_value(tool_call, \"id\")\n            buffer = ToolCallBuffer(\n                idx,\n                str(call_id) if call_id is not None else None,\n                str(func_name) if func_name is not None else None,\n            )\n            self.tool_calls_buffers[idx] = buffer",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/wrappers.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f4092498b4706a121e1a132a4139ceea65037821/instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/wrappers.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86b0iUt",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f4092498b4706a121e1a132a4139ceea65037821/instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1a73c37e5922cfcf514e62aeb8a225cec7df1362/instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/wrappers.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            output_messages.append(\n                OutputMessage(\n                    role=\"assistant\",\n                    finish_reason=choice.finish_reason or \"stop\",\n                    parts=parts,\n                )\n            )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/wrappers.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1a73c37e5922cfcf514e62aeb8a225cec7df1362/instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/wrappers.py"
+        },
+        "reviewed": {
+          "excerpt": "            output_messages.append(\n                OutputMessage(\n                    role=\"assistant\",\n                    finish_reason=choice.finish_reason or \"error\",\n                    parts=parts,\n                )\n            )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/wrappers.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f4092498b4706a121e1a132a4139ceea65037821/instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/wrappers.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86b0iVR",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f4092498b4706a121e1a132a4139ceea65037821/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_chat_completions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1a73c37e5922cfcf514e62aeb8a225cec7df1362/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_chat_completions.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    tool_calls: list[dict[str, object]] | None = None,\n) -> SimpleNamespace:\n    return SimpleNamespace(\n        id=id_val,\n        model=model,",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_chat_completions.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1a73c37e5922cfcf514e62aeb8a225cec7df1362/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_chat_completions.py"
+        },
+        "reviewed": {
+          "excerpt": "    tool_calls: list[dict[str, object]] | None = None,\n) -> SimpleNamespace:\n    msg: dict[str, object] = {\"role\": role, \"content\": content}\n    if tool_calls:\n        msg[\"tool_calls\"] = tool_calls\n    return SimpleNamespace(\n        id=id_val,\n        model=model,",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_chat_completions.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f4092498b4706a121e1a132a4139ceea65037821/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_chat_completions.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86b0iV0",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f4092498b4706a121e1a132a4139ceea65037821/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/requirements.latest.txt",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1a73c37e5922cfcf514e62aeb8a225cec7df1362/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/requirements.latest.txt"
+      ],
+      "id": "PRRT_kwDOSbspP86b0iWP",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f4092498b4706a121e1a132a4139ceea65037821/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/cassettes/inference_conformance.yaml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1a73c37e5922cfcf514e62aeb8a225cec7df1362/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/cassettes/inference_conformance.yaml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f4092498b4706a121e1a132a4139ceea65037821/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/cassettes/inference_streaming_conformance.yaml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1a73c37e5922cfcf514e62aeb8a225cec7df1362/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/cassettes/inference_streaming_conformance.yaml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f4092498b4706a121e1a132a4139ceea65037821/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/cassettes/tool_calling_conformance.yaml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1a73c37e5922cfcf514e62aeb8a225cec7df1362/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/cassettes/tool_calling_conformance.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  response:\n    body:\n      string: |-\n        {\n          \"id\": \"chatcmpl-MFauRWKl5pqaEkNlGeIJRtcEyjKhA\",\n          \"object\": \"chat.completion\",\n          \"created\": 1787667873,\n          \"model\": \"gemini-3.5-flash\",\n          \"provider\": \"google\",\n          \"choices\": [\n            {\n              \"message\": {\n                \"role\": \"assistant\",\n                \"content\": \"This is a test.\",\n                \"content_blocks\": [\n                  {\n                    \"type\": \"text\",\n                    \"text\": \"This is a test.\"\n                  }\n                ]\n              },\n              \"index\": 0,\n              \"finish_reason\": \"STOP\"\n            }\n          ],",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-portkey/tests/cassettes/inference_conformance.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1a73c37e5922cfcf514e62aeb8a225cec7df1362/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/cassettes/inference_conformance.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  response:\n    body:\n      string: '{\"id\": \"chatcmpl-test-conformance\", \"object\": \"chat.completion\", \"created\": 1731368630, \"model\": \"gpt-4o-mini-2024-07-18\", \"choices\": [{\"index\": 0, \"message\": {\"role\": \"assistant\", \"content\": \"This is a test.\"}, \"finish_reason\": \"stop\"}], \"usage\": {\"prompt_tokens\": 12, \"completion_tokens\": 5, \"total_tokens\": 17}}'",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-portkey/tests/cassettes/inference_conformance.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f4092498b4706a121e1a132a4139ceea65037821/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/cassettes/inference_conformance.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86b0iWz",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b26e0b77afb3c055f35cc24d835a0f9675c19ad5/instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1a73c37e5922cfcf514e62aeb8a225cec7df1362/instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/utils.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def get_provider(client_instance: Portkey | AsyncPortkey) -> str:\n    \"\"\"Derive the provider name from the Portkey client instance.\"\"\"\n    provider = getattr(client_instance, \"provider\", None)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/utils.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1a73c37e5922cfcf514e62aeb8a225cec7df1362/instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/utils.py"
+        },
+        "reviewed": {
+          "excerpt": "def get_provider(client_instance: Any) -> str:\n    \"\"\"Derive the provider name from the Portkey client instance.\"\"\"\n    provider = getattr(client_instance, \"provider\", None)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/utils.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b26e0b77afb3c055f35cc24d835a0f9675c19ad5/instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/utils.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86b79d4",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSbspP86b79d5",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDOSbspP86b79d6",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b26e0b77afb3c055f35cc24d835a0f9675c19ad5/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/conformance/tool_calling.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1a73c37e5922cfcf514e62aeb8a225cec7df1362/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/conformance/tool_calling.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b26e0b77afb3c055f35cc24d835a0f9675c19ad5/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/cassettes/tool_calling_conformance.yaml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1a73c37e5922cfcf514e62aeb8a225cec7df1362/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/cassettes/tool_calling_conformance.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                for tc in assistant_message.tool_calls or []:\n                    messages.append(\n                        {\n                            \"role\": \"tool\",\n                            \"content\": \"65 degrees and sunny\",\n                            \"tool_call_id\": tc.id,\n                        }\n                    )\n                client.chat.completions.create(\n                    messages=messages,\n                    model=\"gemini-3.5-flash\",\n                    stream=False,\n                )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-portkey/tests/conformance/tool_calling.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1a73c37e5922cfcf514e62aeb8a225cec7df1362/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/conformance/tool_calling.py"
+        },
+        "reviewed": {
+          "excerpt": "                client.chat.completions.create(\n                    messages=[\n                        {\n                            \"role\": \"user\",\n                            \"content\": \"What is the weather in SF?\",\n                        }\n                    ],\n                    model=\"gpt-4o-mini\",\n                    tools=tools,\n                    stream=False,\n                )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-portkey/tests/conformance/tool_calling.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b26e0b77afb3c055f35cc24d835a0f9675c19ad5/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/conformance/tool_calling.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86b79d9",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b26e0b77afb3c055f35cc24d835a0f9675c19ad5/.github/workflows/prepare-backport-patch.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1a73c37e5922cfcf514e62aeb8a225cec7df1362/.github/workflows/prepare-backport-patch.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b26e0b77afb3c055f35cc24d835a0f9675c19ad5/.github/workflows/prepare-release.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1a73c37e5922cfcf514e62aeb8a225cec7df1362/.github/workflows/prepare-release.yml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        - opentelemetry-instrumentation-genai-openai-agents\n        - opentelemetry-instrumentation-genai-openai\n        - opentelemetry-instrumentation-genai-portkey\n        - opentelemetry-instrumentation-genai-qwen-agent\n        - opentelemetry-util-genai",
+          "path": ".github/workflows/prepare-backport-patch.yml",
+          "source": "merged-lookup-1-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1a73c37e5922cfcf514e62aeb8a225cec7df1362/.github/workflows/prepare-backport-patch.yml"
+        },
+        "reviewed": {
+          "excerpt": "        - opentelemetry-instrumentation-genai-openai-agents\n        - opentelemetry-instrumentation-genai-openai\n        - opentelemetry-instrumentation-genai-qwen-agent\n        - opentelemetry-util-genai",
+          "path": ".github/workflows/prepare-backport-patch.yml",
+          "source": "reviewed-lookup-1-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b26e0b77afb3c055f35cc24d835a0f9675c19ad5/.github/workflows/prepare-backport-patch.yml"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86b79eA",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b26e0b77afb3c055f35cc24d835a0f9675c19ad5/instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1a73c37e5922cfcf514e62aeb8a225cec7df1362/instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/patch.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        invocation = create_inference_invocation(\n            handler, instance, kwargs, capture_content, is_prompt=is_prompt\n        )\n        try:\n            result = wrapped(*args, **kwargs)\n            if is_streaming(kwargs):\n                return PortkeyStreamWrapper(\n                    result, invocation, capture_content\n                )\n\n            set_response_properties(invocation, result, capture_content)\n            invocation.stop()\n            return result\n        except Exception as error:\n            invocation.fail(error)\n            raise",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/patch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1a73c37e5922cfcf514e62aeb8a225cec7df1362/instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/patch.py"
+        },
+        "reviewed": {
+          "excerpt": "        invocation = create_inference_invocation(\n            handler, instance, kwargs, capture_content\n        )\n        if is_streaming(kwargs):\n            return PortkeyStreamWrapper(\n                wrapped(*args, **kwargs), invocation, capture_content\n            )\n\n        with invocation:\n            result = wrapped(*args, **kwargs)\n            set_response_properties(invocation, result, capture_content)\n            return result",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/patch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b26e0b77afb3c055f35cc24d835a0f9675c19ad5/instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/patch.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86b79eE",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b26e0b77afb3c055f35cc24d835a0f9675c19ad5/instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1a73c37e5922cfcf514e62aeb8a225cec7df1362/instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/utils.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if (top_p := get_value(kwargs.get(\"top_p\"))) is not None:\n        invocation.top_p = float(top_p)\n    elif (p := get_value(kwargs.get(\"p\"))) is not None:\n        invocation.top_p = float(p)\n    if (top_k := get_value(kwargs.get(\"top_k\"))) is not None:\n        invocation.top_k = float(top_k)\n    if (max_tokens := get_value(kwargs.get(\"max_tokens\"))) is not None:\n        invocation.max_tokens = int(max_tokens)\n    elif (\n        max_completion_tokens := get_value(kwargs.get(\"max_completion_tokens\"))\n    ) is not None:\n        invocation.max_tokens = int(max_completion_tokens)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/utils.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1a73c37e5922cfcf514e62aeb8a225cec7df1362/instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/utils.py"
+        },
+        "reviewed": {
+          "excerpt": "    if (\n        top_p := get_value(kwargs.get(\"top_p\") or kwargs.get(\"p\"))\n    ) is not None:\n        invocation.top_p = float(top_p)\n    if (top_k := get_value(kwargs.get(\"top_k\"))) is not None:\n        invocation.top_k = float(top_k)\n    if (\n        max_tokens := get_value(\n            kwargs.get(\"max_tokens\") or kwargs.get(\"max_completion_tokens\")\n        )\n    ) is not None:\n        invocation.max_tokens = int(max_tokens)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/utils.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b26e0b77afb3c055f35cc24d835a0f9675c19ad5/instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/utils.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86b79eI",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

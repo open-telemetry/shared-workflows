@@ -1,0 +1,56 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "23f77a9a57edde036c8a536d248a23076c27f599832651c4bcfca3a7e09d6ca2",
+  "input_digest": "7d452f36138a6d768d5ca6a601a8a7c6780952947626d54e66529b01992014cb",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/15e2f09b0f38b16cf7a8ae3985b26956e84c08a5/instrumentation/pekko/pekko-http-1.0/javaagent/src/test/scala/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/AbstractHttpServerInstrumentationTest.scala",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5ea43aa3dfe6d38eb99976bc099db6b398886d1f/instrumentation/pekko/pekko-http-1.0/javaagent/src/test/scala/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/AbstractHttpServerInstrumentationTest.scala"
+      ],
+      "id": "PRRT_kwDODJKVX86gY721",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/15e2f09b0f38b16cf7a8ae3985b26956e84c08a5/instrumentation/akka/akka-http-10.0/javaagent/src/test/scala/io/opentelemetry/javaagent/instrumentation/akkahttp/v10_0/AbstractHttpServerInstrumentationTest.scala",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5ea43aa3dfe6d38eb99976bc099db6b398886d1f/instrumentation/akka/akka-http-10.0/javaagent/src/test/scala/io/opentelemetry/javaagent/instrumentation/akkahttp/v10_0/AbstractHttpServerInstrumentationTest.scala"
+      ],
+      "id": "PRRT_kwDODJKVX86gY73d",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e5358de17f3a778a19b0f181043f5e62b23d029f/instrumentation/akka/akka-http-10.0/javaagent/src/test/scala/io/opentelemetry/javaagent/instrumentation/akkahttp/v10_0/AbstractHttpServerInstrumentationTest.scala",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5ea43aa3dfe6d38eb99976bc099db6b398886d1f/instrumentation/akka/akka-http-10.0/javaagent/src/test/scala/io/opentelemetry/javaagent/instrumentation/akkahttp/v10_0/AbstractHttpServerInstrumentationTest.scala"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  protected def configureRouteServer(options: HttpServerTestOptions): Unit = {\n    configure(options, hasRoute = true)\n\n    options.setTestException(false)\n    options.setTestPathParam(true)\n    options.setExpectedHttpRoute(",
+          "path": "instrumentation/akka/akka-http-10.0/javaagent/src/test/scala/io/opentelemetry/javaagent/instrumentation/akkahttp/v10_0/AbstractHttpServerInstrumentationTest.scala",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5ea43aa3dfe6d38eb99976bc099db6b398886d1f/instrumentation/akka/akka-http-10.0/javaagent/src/test/scala/io/opentelemetry/javaagent/instrumentation/akkahttp/v10_0/AbstractHttpServerInstrumentationTest.scala"
+        },
+        "reviewed": {
+          "excerpt": "  protected def configureRouteServer(options: HttpServerTestOptions): Unit = {\n    configure(options, hasRoute = true)\n\n    options.setTestException(false)\n    options.setTestPathParam(true)\n    options.setHttpAttributes(\n      new Function[ServerEndpoint, util.Set[AttributeKey[_]]] {\n        override def apply(v1: ServerEndpoint): util.Set[AttributeKey[_]] =\n          HttpServerTestOptions.DEFAULT_HTTP_ATTRIBUTES\n      }\n    )\n    options.setExpectedHttpRoute(",
+          "path": "instrumentation/akka/akka-http-10.0/javaagent/src/test/scala/io/opentelemetry/javaagent/instrumentation/akkahttp/v10_0/AbstractHttpServerInstrumentationTest.scala",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e5358de17f3a778a19b0f181043f5e62b23d029f/instrumentation/akka/akka-http-10.0/javaagent/src/test/scala/io/opentelemetry/javaagent/instrumentation/akkahttp/v10_0/AbstractHttpServerInstrumentationTest.scala"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86kQhCG",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

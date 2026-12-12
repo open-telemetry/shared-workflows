@@ -1,0 +1,52 @@
+{
+  "head": "528be3d5637fe2d1de3bbed76f1d9f78f921ac31",
+  "merge": "6d92a8d1ed76c9e43215bfae7401c27089109129",
+  "merged": "2026-12-01T04:33:42Z",
+  "missing_roots": 0,
+  "number": 21726,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this PR directly on its existing head `open-telemetry/opentelemetry-java-instrumentation:otelbot/instruction-audit-6d981e98a5c95f7030bf172cb0bd2bf7fec25add-b55e7c431ed7fca2fca7867c2860ebdb059ef49cc157f9949cf51862a4a2cbac`.\n\nRefactor `BatchAdvice.BatchAdviceScope` in `instrumentation/vertx/vertx-redis-client/vertx-redis-client-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/redisclient/v4_0/RedisStandaloneConnectionInstrumentation.java`. Keep `shouldStart(parentContext, otelRequest)` and the existing null paths in `start()`. After the guard, use `return new BatchAdviceScope(otelRequest, parentContext, requests.isEmpty());`. Have the private constructor store the request and flag, start the span with the parent context, and call `context.makeCurrent()` last. Remove the local `emptyBatch` and the constructor's raw `Scope` parameter. `requests.isEmpty()` must be evaluated before span start or scope attachment; neither may be left without cleanup if it throws.\n\nPreserve exit advice on exceptional exits, synchronous scope closure, asynchronous span completion, and the Vert.x 4.0.x empty-batch handling. Leave single-request advice and this PR's existing instruction change alone. Apply the narrowest Spotless formatting and run focused existing Vert.x Redis instrumentation tests if available.\n\nPreserve the current PR state. Do not open a separate PR as a workaround. Keep the branch assigned by GitHub Copilot cloud agent if the platform creates a follow-up, and do not rename it or create a replacement branch.",
+      "created": "2026-12-01T03:12:40Z",
+      "hunk": "@@ -174,9 +174,9 @@ public static BatchAdviceScope start(\n         if (!instrumenter().shouldStart(parentContext, otelRequest)) {\n           return null;\n         }\n+        boolean emptyBatch = requests.isEmpty();\n         Context context = instrumenter().start(parentContext, otelRequest);\n-        return new BatchAdviceScope(\n-            otelRequest, context, context.makeCurrent(), requests.isEmpty());\n+        return new BatchAdviceScope(otelRequest, context, context.makeCurrent(), emptyBatch);",
+      "id": "PRRT_kwDODJKVX8692dxf",
+      "opened": "2026-12-01T03:12:40Z",
+      "path": "instrumentation/vertx/vertx-redis-client/vertx-redis-client-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/redisclient/v4_0/RedisStandaloneConnectionInstrumentation.java",
+      "replies": [
+        {
+          "at": "2026-12-01T03:23:22Z",
+          "body": "Updated in 1fd46469. Spotless and the default, 4.0.3, and 4.4.5 Redis test suites passed.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21726#discussion_r4748832986"
+        }
+      ],
+      "reviewed": "f26ddc734113bbdfe9e5d2977b9f98dca0bdbc05",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21726#discussion_r4748756968"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this PR directly on its existing head `open-telemetry/opentelemetry-java-instrumentation:otelbot/instruction-audit-6d981e98a5c95f7030bf172cb0bd2bf7fec25add-b55e7c431ed7fca2fca7867c2860ebdb059ef49cc157f9949cf51862a4a2cbac`.\n\nMove `instrumenter().start(parentContext, otelRequest)` out of the private `BatchAdviceScope` constructor in `instrumentation/vertx/vertx-redis-client/vertx-redis-client-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/redisclient/v4_0/RedisStandaloneConnectionInstrumentation.java`. Keep `shouldStart` and the existing null paths in `BatchAdviceScope.start()`. After the guard, compute `boolean emptyBatch = requests.isEmpty();`, then `Context context = instrumenter().start(parentContext, otelRequest);`, and return `new BatchAdviceScope(otelRequest, context, emptyBatch)`. Have the constructor take the already-started context, store the fields, and call `context.makeCurrent()` last. Do not pass an open `Scope` into the constructor. The batch check must still finish before either the span or scope opens.\n\nKeep this change limited to the Vert.x batch advice. Preserve exit cleanup, asynchronous span completion, the Vert.x 4.0.x empty-batch handling, the single-request advice, and the PR's existing instruction change. Apply narrow Spotless formatting and run focused existing Vert.x Redis instrumentation tests if available.\n\nPreserve the current PR state. Do not open a separate PR as a workaround. Keep the branch assigned by GitHub Copilot cloud agent if the platform creates a follow-up; do not rename it or create a replacement branch.",
+      "created": "2026-12-01T03:39:55Z",
+      "hunk": "@@ -132,11 +132,11 @@ public static class BatchAdviceScope {\n       private final boolean emptyBatch;\n \n       private BatchAdviceScope(\n-          VertxRedisClientRequest otelRequest, Context context, Scope scope, boolean emptyBatch) {\n+          VertxRedisClientRequest otelRequest, Context parentContext, boolean emptyBatch) {\n         this.otelRequest = otelRequest;\n-        this.context = context;\n-        this.scope = scope;\n         this.emptyBatch = emptyBatch;\n+        this.context = instrumenter().start(parentContext, otelRequest);",
+      "id": "PRRT_kwDODJKVX86924_9",
+      "opened": "2026-12-01T03:39:54Z",
+      "path": "instrumentation/vertx/vertx-redis-client/vertx-redis-client-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/redisclient/v4_0/RedisStandaloneConnectionInstrumentation.java",
+      "replies": [
+        {
+          "at": "2026-12-01T03:48:50Z",
+          "body": "Updated in 528be3d5. Spotless and the default, 4.0.3, and 4.4.5 Redis test suites passed.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21726#discussion_r4748995871"
+        }
+      ],
+      "reviewed": "1fd464699bdc6c1d078a440f4962f8e89c014b5b",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21726#discussion_r4748940245"
+    }
+  ]
+}

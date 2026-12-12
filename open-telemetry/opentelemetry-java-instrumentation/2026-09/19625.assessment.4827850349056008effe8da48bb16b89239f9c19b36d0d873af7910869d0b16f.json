@@ -1,0 +1,246 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "def4153ef6b8441db11c512554859c8defa824aa74a8fed367e4fe35f9951f72",
+  "input_digest": "4827850349056008effe8da48bb16b89239f9c19b36d0d873af7910869d0b16f",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/654cf90a5cf2f18149a7d22f35c0835c47a097bc/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/CauseUnwrapperTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e305181975fcc708dbb55202bbe95ccc1b8f2756/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/CauseUnwrapperTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Test\n  void supportsCustomAccessor() {\n    IllegalStateException underlying = new IllegalStateException(\"underlying\");\n    // getCause() is null, so reaching the underlying error is only possible via the accessor\n    ExecutionException wrapper = new ExecutionException(\"wrapper\", null);\n\n    Throwable result =\n        CauseUnwrapper.unwrap(\n            wrapper, error -> error instanceof ExecutionException, unused -> underlying);\n\n    assertThat(result).isSameAs(underlying);\n  }",
+          "path": "instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/CauseUnwrapperTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e305181975fcc708dbb55202bbe95ccc1b8f2756/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/CauseUnwrapperTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Test\n  void supportsCustomAccessor() {\n    ExecutionException exception1 = new ExecutionException() {};\n    ExecutionException exception2 = new ExecutionException() {};\n    IllegalStateException root = new IllegalStateException(\"root\");\n    exception1.initCause(exception2);\n    exception2.initCause(root);\n\n    // a custom \"next\" function that always follows getCause(), regardless of type, still stops\n    // safely if the chain (hypothetically) cycled back to an already-visited throwable\n    Throwable result =\n        CauseUnwrapper.unwrap(\n            exception1, error -> error instanceof ExecutionException, Throwable::getCause);\n\n    assertThat(result).isSameAs(root);\n  }",
+          "path": "instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/CauseUnwrapperTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/654cf90a5cf2f18149a7d22f35c0835c47a097bc/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/CauseUnwrapperTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86a6m35",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/654cf90a5cf2f18149a7d22f35c0835c47a097bc/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CauseUnwrapper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e305181975fcc708dbb55202bbe95ccc1b8f2756/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CauseUnwrapper.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public static Throwable unwrap(\n      Throwable error,\n      Predicate<Throwable> shouldUnwrap,\n      Function<Throwable, Throwable> nextCause) {\n    Set<Throwable> visited = null;\n    Throwable current = error;\n    while (shouldUnwrap.test(current)) {\n      Throwable next = nextCause.apply(current);\n      if (next == null) {\n        break;\n      }\n      if (visited == null) {\n        visited = Collections.newSetFromMap(new IdentityHashMap<>());\n      }\n      if (!visited.add(current)) {\n        break;\n      }\n      current = next;\n    }\n    return current;\n  }",
+          "path": "instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CauseUnwrapper.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e305181975fcc708dbb55202bbe95ccc1b8f2756/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CauseUnwrapper.java"
+        },
+        "reviewed": {
+          "excerpt": "  public static Throwable unwrap(\n      Throwable error,\n      Predicate<Throwable> shouldUnwrap,\n      Function<Throwable, Throwable> nextCause) {\n    Set<Throwable> visited = Collections.newSetFromMap(new IdentityHashMap<>());\n    Throwable current = error;\n    while (shouldUnwrap.test(current)) {\n      Throwable next = nextCause.apply(current);\n      if (next == null || !visited.add(current)) {\n        break;\n      }\n      current = next;\n    }\n    return current;\n  }",
+          "path": "instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CauseUnwrapper.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/654cf90a5cf2f18149a7d22f35c0835c47a097bc/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CauseUnwrapper.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86a6m3y",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5375a4a374c75df280ecdf9ecae8dc15bbed564b/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CauseUnwrapper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e305181975fcc708dbb55202bbe95ccc1b8f2756/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CauseUnwrapper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/604814f2c20ba633ccb26f0cd00004cdd7d93b75"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public static Throwable rootCause(Throwable error) {\n    return unwrap(error, unused -> true);\n  }",
+          "path": "instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CauseUnwrapper.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e305181975fcc708dbb55202bbe95ccc1b8f2756/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CauseUnwrapper.java"
+        },
+        "reviewed": {
+          "excerpt": "  public static Throwable deepestCause(Throwable error) {\n    return unwrapCause(error, unused -> true);\n  }",
+          "path": "instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CauseUnwrapper.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5375a4a374c75df280ecdf9ecae8dc15bbed564b/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CauseUnwrapper.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86cfD_x",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5375a4a374c75df280ecdf9ecae8dc15bbed564b/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CauseUnwrapper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e305181975fcc708dbb55202bbe95ccc1b8f2756/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CauseUnwrapper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/604814f2c20ba633ccb26f0cd00004cdd7d93b75"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public static Throwable unwrap(Throwable error, Predicate<Throwable> shouldUnwrap) {\n    return unwrap(error, shouldUnwrap, Throwable::getCause);\n  }",
+          "path": "instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CauseUnwrapper.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e305181975fcc708dbb55202bbe95ccc1b8f2756/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CauseUnwrapper.java"
+        },
+        "reviewed": {
+          "excerpt": "  public static Throwable unwrapCause(Throwable error, Predicate<Throwable> shouldUnwrap) {\n    return unwrap(error, shouldUnwrap, Throwable::getCause);\n  }",
+          "path": "instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CauseUnwrapper.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5375a4a374c75df280ecdf9ecae8dc15bbed564b/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CauseUnwrapper.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86cfFZD",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/604814f2c20ba633ccb26f0cd00004cdd7d93b75/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CauseUnwrapper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e305181975fcc708dbb55202bbe95ccc1b8f2756/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CauseUnwrapper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/7b2ab4bf9353ff040e789004d22ff31de0efb16f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "public class CauseUnwrapper {\n\n  /**\n   * Repeatedly replaces {@code error} with {@code nextCause.apply(error)} while {@code\n   * shouldUnwrap.test(error)} returns {@code true}, and returns the last value reached.",
+          "path": "instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CauseUnwrapper.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e305181975fcc708dbb55202bbe95ccc1b8f2756/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CauseUnwrapper.java"
+        },
+        "reviewed": {
+          "excerpt": "public final class CauseUnwrapper {\n\n  private CauseUnwrapper() {}\n\n  /**\n   * Repeatedly replaces {@code error} with {@code nextCause.apply(error)} while {@code\n   * shouldUnwrap.test(error)} returns {@code true}, and returns the last value reached.",
+          "path": "instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CauseUnwrapper.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/604814f2c20ba633ccb26f0cd00004cdd7d93b75/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CauseUnwrapper.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86dR7me",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7b2ab4bf9353ff040e789004d22ff31de0efb16f/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CauseUnwrapper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e305181975fcc708dbb55202bbe95ccc1b8f2756/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CauseUnwrapper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7b2ab4bf9353ff040e789004d22ff31de0efb16f/docs/contributing/style-guide.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/d7d415b6d6b1ee241a88ccd1ab9718398a8b84aa"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "public class CauseUnwrapper {",
+          "path": "instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CauseUnwrapper.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e305181975fcc708dbb55202bbe95ccc1b8f2756/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CauseUnwrapper.java"
+        },
+        "reviewed": {
+          "excerpt": "public final class CauseUnwrapper {",
+          "path": "instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CauseUnwrapper.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7b2ab4bf9353ff040e789004d22ff31de0efb16f/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CauseUnwrapper.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86eibrL",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7b2ab4bf9353ff040e789004d22ff31de0efb16f/instrumentation/wicket-8.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/wicket/v8_0/WicketErrorUnwrapper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e305181975fcc708dbb55202bbe95ccc1b8f2756/instrumentation/wicket-8.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/wicket/v8_0/WicketErrorUnwrapper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/6684b24311864496a4a8c1b276a34438ff109cf7"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "public class WicketErrorUnwrapper {",
+          "path": "instrumentation/wicket-8.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/wicket/v8_0/WicketErrorUnwrapper.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e305181975fcc708dbb55202bbe95ccc1b8f2756/instrumentation/wicket-8.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/wicket/v8_0/WicketErrorUnwrapper.java"
+        },
+        "reviewed": {
+          "excerpt": "public final class WicketErrorUnwrapper {",
+          "path": "instrumentation/wicket-8.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/wicket/v8_0/WicketErrorUnwrapper.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7b2ab4bf9353ff040e789004d22ff31de0efb16f/instrumentation/wicket-8.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/wicket/v8_0/WicketErrorUnwrapper.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86eibsY",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6684b24311864496a4a8c1b276a34438ff109cf7/instrumentation/wicket-8.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/wicket/v8_0/DefaultExceptionMapperInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e305181975fcc708dbb55202bbe95ccc1b8f2756/instrumentation/wicket-8.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/wicket/v8_0/DefaultExceptionMapperInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6684b24311864496a4a8c1b276a34438ff109cf7/instrumentation/wicket-8.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/wicket/v8_0/WicketErrorUnwrapper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e305181975fcc708dbb55202bbe95ccc1b8f2756/instrumentation/wicket-8.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/wicket/v8_0/WicketErrorUnwrapper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/619146b29b3ca69a507a50e8d24759ffc9cfd396"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        // unwrap exception\n        Throwable throwable = WicketErrorUnwrapper.unwrap(exception);",
+          "path": "instrumentation/wicket-8.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/wicket/v8_0/DefaultExceptionMapperInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e305181975fcc708dbb55202bbe95ccc1b8f2756/instrumentation/wicket-8.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/wicket/v8_0/DefaultExceptionMapperInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "        // unwrap exception\n        // this must be delegated to a helper class: advice is inlined into the instrumented class,\n        // where the synthetic lambda methods of this class would not be accessible\n        Throwable throwable = WicketErrorUnwrapper.unwrap(exception);",
+          "path": "instrumentation/wicket-8.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/wicket/v8_0/DefaultExceptionMapperInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6684b24311864496a4a8c1b276a34438ff109cf7/instrumentation/wicket-8.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/wicket/v8_0/DefaultExceptionMapperInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86el1fe",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6684b24311864496a4a8c1b276a34438ff109cf7/instrumentation/wicket-8.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/wicket/v8_0/WicketErrorUnwrapper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6684b24311864496a4a8c1b276a34438ff109cf7/instrumentation/wicket-8.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/wicket/v8_0/DefaultExceptionMapperInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e305181975fcc708dbb55202bbe95ccc1b8f2756/instrumentation/wicket-8.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/wicket/v8_0/WicketErrorUnwrapper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e305181975fcc708dbb55202bbe95ccc1b8f2756/instrumentation/wicket-8.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/wicket/v8_0/DefaultExceptionMapperInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/619146b29b3ca69a507a50e8d24759ffc9cfd396"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  /**\n   * Unwraps the wicket-specific wrapper exceptions from {@code error} to find the error that\n   * actually caused the failure.\n   */",
+          "path": "instrumentation/wicket-8.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/wicket/v8_0/WicketErrorUnwrapper.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e305181975fcc708dbb55202bbe95ccc1b8f2756/instrumentation/wicket-8.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/wicket/v8_0/WicketErrorUnwrapper.java"
+        },
+        "reviewed": {
+          "excerpt": "  /**\n   * Unwraps the wicket-specific wrapper exceptions from {@code error} to find the error that\n   * actually caused the failure.\n   *\n   * <p>This lives in a helper class rather than in the advice itself because advice bodies are\n   * inlined into the instrumented class, and inlined code cannot reference the synthetic lambda\n   * methods that the compiler would generate for the predicate below.\n   */",
+          "path": "instrumentation/wicket-8.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/wicket/v8_0/WicketErrorUnwrapper.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6684b24311864496a4a8c1b276a34438ff109cf7/instrumentation/wicket-8.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/wicket/v8_0/WicketErrorUnwrapper.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86el1gi",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

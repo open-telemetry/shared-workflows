@@ -1,0 +1,88 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "7862d98447932c15f9200ddfe826ad2271e4db829c4dd21274032ce837e910de",
+  "input_digest": "38a70aa1fbeb3cde3868bb2d86a00ed1b0f3daa3280fd84187571aa94feb0401",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/526ddbfb739363ca0c1a9ac6f6e05557d4539309/instrumentation/jmx-metrics/model/activemq.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4f04220c23657cf8bc3a9f5320104217cdc55f3a/instrumentation/jmx-metrics/model/activemq.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/526ddbfb739363ca0c1a9ac6f6e05557d4539309/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/activemq.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4f04220c23657cf8bc3a9f5320104217cdc55f3a/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/activemq.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/5ac60b0cdb7b5f4eeace87f6171e35b93ad7a805"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  - id: metric.activemq.consumer.count\n    metric_name: activemq.consumer.count\n    type: metric\n    stability: development\n    brief: The number of consumers subscribed to this destination\n    unit: \"{consumer}\"",
+          "path": "instrumentation/jmx-metrics/model/activemq.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4f04220c23657cf8bc3a9f5320104217cdc55f3a/instrumentation/jmx-metrics/model/activemq.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  - id: metric.activemq.consumer.count\n    metric_name: activemq.consumer.count\n    type: metric\n    stability: development\n    brief: The number of consumers attached to this destination\n    unit: \"{consumer}\"",
+          "path": "instrumentation/jmx-metrics/model/activemq.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/526ddbfb739363ca0c1a9ac6f6e05557d4539309/instrumentation/jmx-metrics/model/activemq.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86UFAF2",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5ac60b0cdb7b5f4eeace87f6171e35b93ad7a805/instrumentation/jmx-metrics/model/activemq.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4f04220c23657cf8bc3a9f5320104217cdc55f3a/instrumentation/jmx-metrics/model/activemq.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/e51f0a492a505dc8de2943810565b07c73983c77"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - id: activemq.destination.type\n        type:\n          members:\n            - id: queue\n              value: \"queue\"\n              brief: Queue destination type\n              stability: development\n            - id: topic\n              value: \"topic\"\n              brief: Topic destination type\n              stability: development\n        stability: development\n        brief: ActiveMQ destination type\n        examples:\n          - \"queue\"\n          - \"topic\"",
+          "path": "instrumentation/jmx-metrics/model/activemq.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4f04220c23657cf8bc3a9f5320104217cdc55f3a/instrumentation/jmx-metrics/model/activemq.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      - id: activemq.destination.type\n        type: string\n        stability: development\n        brief: ActiveMQ destination type (queue or topic)\n        examples:\n          - \"queue\"\n          - \"topic\"",
+          "path": "instrumentation/jmx-metrics/model/activemq.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5ac60b0cdb7b5f4eeace87f6171e35b93ad7a805/instrumentation/jmx-metrics/model/activemq.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86U0vgV",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/407b2727ab19b6014b2a3f894e1ec1beea9da65b/instrumentation/jmx-metrics/model/activemq.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/407b2727ab19b6014b2a3f894e1ec1beea9da65b/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/activemq.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4f04220c23657cf8bc3a9f5320104217cdc55f3a/instrumentation/jmx-metrics/model/activemq.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4f04220c23657cf8bc3a9f5320104217cdc55f3a/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/activemq.yaml"
+      ],
+      "id": "PRRT_kwDODJKVX86VGst2",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/407b2727ab19b6014b2a3f894e1ec1beea9da65b/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/activemq.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4f04220c23657cf8bc3a9f5320104217cdc55f3a/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/activemq.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/a5c92ba703be46d82aae1b2b129329faa3f62a59"
+      ],
+      "id": "PRRT_kwDODJKVX86VGstp",
+      "kind": "bug",
+      "regressed": true,
+      "status": "unaddressed"
+    }
+  ]
+}

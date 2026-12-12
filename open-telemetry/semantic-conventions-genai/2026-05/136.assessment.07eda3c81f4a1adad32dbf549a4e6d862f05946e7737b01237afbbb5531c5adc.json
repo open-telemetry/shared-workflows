@@ -1,0 +1,67 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "7d639df86053b997a8a0a11128546e29ce514350f41a5b3382eaa741a2226329",
+  "input_digest": "07eda3c81f4a1adad32dbf549a4e6d862f05946e7737b01237afbbb5531c5adc",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/380725ce2068362cf4239b7b4f6f7d6fe4884d74/CHANGELOG.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8508fbfa5189ae50c7e95aa2fcd90c5c4998cbc7/CHANGELOG.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- Add missing `gen_ai.tool.call.arguments` and `gen_ai.tool.call.result` opt-in attributes to MCP server span.\n  ([#136](https://github.com/open-telemetry/semantic-conventions-genai/pull/136))",
+          "path": "CHANGELOG.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/8508fbfa5189ae50c7e95aa2fcd90c5c4998cbc7/CHANGELOG.md"
+        },
+        "reviewed": {
+          "excerpt": "- Add missing `gen_ai.tool.call.arguments` and `gen_ai.tool.call.result` opt-in attributes to MCP server span.\n  ([#92](https://github.com/open-telemetry/semantic-conventions-genai/issues/92))",
+          "path": "CHANGELOG.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/380725ce2068362cf4239b7b4f6f7d6fe4884d74/CHANGELOG.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6BAlf7",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/380725ce2068362cf4239b7b4f6f7d6fe4884d74/model/mcp/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8508fbfa5189ae50c7e95aa2fcd90c5c4998cbc7/model/mcp/spans.yaml"
+      ],
+      "id": "PRRT_kwDOSUeMrM6BAlfP",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/34165f8aacc4cd0c3c074f55edd85e3d2c603604/schema-snapshot/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8508fbfa5189ae50c7e95aa2fcd90c5c4998cbc7/schema-snapshot/registry.yaml"
+      ],
+      "id": "PRRT_kwDOSUeMrM6BJfvj",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/34165f8aacc4cd0c3c074f55edd85e3d2c603604/docs/gen-ai/mcp.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8508fbfa5189ae50c7e95aa2fcd90c5c4998cbc7/docs/gen-ai/mcp.md"
+      ],
+      "id": "PRRT_kwDOSUeMrM6BJjfD",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

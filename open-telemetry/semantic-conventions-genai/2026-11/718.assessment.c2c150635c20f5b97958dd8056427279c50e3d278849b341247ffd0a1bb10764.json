@@ -1,0 +1,258 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "a4e04dbe431225169dc5ff64c054735e145ac5671a0e3770b83a0ac734ca2904",
+  "input_digest": "c2c150635c20f5b97958dd8056427279c50e3d278849b341247ffd0a1bb10764",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/9fa280055cda712374cc064badf5d9a8d3c9ecac/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/b7f04619aa394bdc622a9e41913872d7bf201566/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/9fa280055cda712374cc064badf5d9a8d3c9ecac/reference/scenarios/google-genai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/b7f04619aa394bdc622a9e41913872d7bf201566/reference/scenarios/google-genai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/9fa280055cda712374cc064badf5d9a8d3c9ecac/reference/scenarios/vertexai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/b7f04619aa394bdc622a9e41913872d7bf201566/reference/scenarios/vertexai/scenario.py"
+      ],
+      "id": "PRRT_kwDOSUeMrM64jDx5",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/9fa280055cda712374cc064badf5d9a8d3c9ecac/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/b7f04619aa394bdc622a9e41913872d7bf201566/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/9fa280055cda712374cc064badf5d9a8d3c9ecac/model/gen-ai/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/b7f04619aa394bdc622a9e41913872d7bf201566/model/gen-ai/metrics.yaml"
+      ],
+      "id": "PRRT_kwDOSUeMrM64jDzO",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/9fa280055cda712374cc064badf5d9a8d3c9ecac/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/b7f04619aa394bdc622a9e41913872d7bf201566/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/fa850f012006ef50ae9d4c415aa189fdf67c6251"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - ref: gen_ai.response.service_tier\n        requirement_level:\n          conditionally_required: If and only if returned by the provider.",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/b7f04619aa394bdc622a9e41913872d7bf201566/model/gen-ai/spans.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      - ref: gen_ai.response.service_tier\n        requirement_level:\n          conditionally_required: If the response was received and includes a service tier.",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/9fa280055cda712374cc064badf5d9a8d3c9ecac/model/gen-ai/spans.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM65Tdc2",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/9fa280055cda712374cc064badf5d9a8d3c9ecac/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/b7f04619aa394bdc622a9e41913872d7bf201566/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/0e794c7c06ecd6fad96991be1f1b1215660c3f89"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  - key: gen_ai.request.service_tier\n    type: string\n    brief: The service tier requested for the inference operation.\n    note: |\n      The service tier affects processing priority, latency, and price of the operation.\n      The value SHOULD be the one passed to the provider.\n      For example, `service_tier` in [OpenAI](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create)\n      and [Anthropic](https://platform.claude.com/docs/en/api/service-tiers),\n      or `serviceTier.type` in [Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_Converse.html).\n    examples: ['auto', 'flex', 'priority']\n    stability: development",
+          "path": "model/gen-ai/registry.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/b7f04619aa394bdc622a9e41913872d7bf201566/model/gen-ai/registry.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  - key: gen_ai.request.service_tier\n    type: string\n    brief: The service tier requested.\n    note: >\n      The value SHOULD be the exact string value sent to the provider.\n    examples: ['auto', 'flex']\n    stability: development",
+          "path": "model/gen-ai/registry.yaml",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/9fa280055cda712374cc064badf5d9a8d3c9ecac/model/gen-ai/registry.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM65Tdcg",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/9fa280055cda712374cc064badf5d9a8d3c9ecac/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/b7f04619aa394bdc622a9e41913872d7bf201566/model/gen-ai/registry.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  - key: gen_ai.response.service_tier\n    type: string\n    brief: The service tier that processed the inference operation.\n    note: |\n      The value SHOULD be the one returned by the provider. It can differ from\n      `gen_ai.request.service_tier` when `auto` is requested.\n      For example, `service_tier` in [OpenAI](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create),\n      `usage.service_tier` in [Anthropic](https://platform.claude.com/docs/en/api/service-tiers),\n      or [`usageMetadata.trafficType`](https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/GenerateContentResponse#UsageMetadata.FIELDS.traffic_type) in Vertex AI.",
+          "path": "model/gen-ai/registry.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/b7f04619aa394bdc622a9e41913872d7bf201566/model/gen-ai/registry.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  - key: gen_ai.response.service_tier\n    type: string\n    brief: The service tier used for the response.\n    note: >\n      The value SHOULD be the exact string value returned by the provider.\n\n      For Vertex AI, the value SHOULD be\n      [`usageMetadata.trafficType`](https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/GenerateContentResponse#UsageMetadata.FIELDS.traffic_type).",
+          "path": "model/gen-ai/registry.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/9fa280055cda712374cc064badf5d9a8d3c9ecac/model/gen-ai/registry.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM65Tdcr",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/9fa280055cda712374cc064badf5d9a8d3c9ecac/model/gen-ai/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/b7f04619aa394bdc622a9e41913872d7bf201566/model/gen-ai/metrics.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  - name: gen_ai.client.inference.time_to_first_chunk\n    requirement_level: recommended\n    instrument: histogram\n    unit: \"s\"\n    brief: 'Time from the start of a logical inference operation to the first chunk in its streaming response.'\n    note: |\n      Instrumentations SHOULD report this metric for streaming calls when the first chunk is received, SHOULD NOT report it for non-streaming calls, and MUST NOT report it if no chunk is received.\n\n      The chunk definition and measurement boundaries are the same as for [`gen_ai.response.time_to_first_chunk`](/docs/registry/attributes/gen-ai.md#gen-ai-response-time-to-first-chunk).\n    stability: development\n    annotations:\n      code_generation:\n        metric_value_type: double\n    attributes:\n      - ref_group: metric_attributes.gen_ai\n      - ref_group: metric_attributes.gen_ai.inference",
+          "path": "model/gen-ai/metrics.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/b7f04619aa394bdc622a9e41913872d7bf201566/model/gen-ai/metrics.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  - name: gen_ai.client.inference.time_to_first_chunk\n    requirement_level: recommended\n    instrument: histogram\n    unit: \"s\"\n    brief: 'Time from the start of a logical inference operation to the first chunk in its streaming response.'\n    note: |\n      Instrumentations SHOULD report this metric for streaming calls when the first chunk is received, SHOULD NOT report it for non-streaming calls, and MUST NOT report it if no chunk is received.\n\n      The chunk definition and measurement boundaries are the same as for [`gen_ai.response.time_to_first_chunk`](/docs/registry/attributes/gen-ai.md#gen-ai-response-time-to-first-chunk).\n    stability: development\n    annotations:\n      code_generation:\n        metric_value_type: double\n    attributes:\n      - ref_group: metric_attributes.gen_ai",
+          "path": "model/gen-ai/metrics.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/9fa280055cda712374cc064badf5d9a8d3c9ecac/model/gen-ai/metrics.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM65Tdcw",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/9fa280055cda712374cc064badf5d9a8d3c9ecac/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/b7f04619aa394bdc622a9e41913872d7bf201566/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/83b22b9f0b5bdc706c7b41eaf54a347856c2014d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - ref: gen_ai.request.service_tier\n        requirement_level:\n          conditionally_required: If and only if provided in the request.",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/b7f04619aa394bdc622a9e41913872d7bf201566/model/gen-ai/spans.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      - ref: gen_ai.request.service_tier\n        requirement_level:\n          conditionally_required: If the request includes a service tier.",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/9fa280055cda712374cc064badf5d9a8d3c9ecac/model/gen-ai/spans.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM65Tdcz",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/3bfc79e45d876255cc2bfed9240a7d580ce3d85e/docs/gen-ai/openai.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/b7f04619aa394bdc622a9e41913872d7bf201566/docs/gen-ai/openai.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/3bfc79e45d876255cc2bfed9240a7d580ce3d85e/docs/registry/attributes/openai.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/b7f04619aa394bdc622a9e41913872d7bf201566/docs/registry/attributes/openai.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "| [`gen_ai.response.service_tier`](/docs/registry/attributes/gen-ai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Conditionally Required` If and only if returned by the provider. | string | The service tier that processed the inference operation. [13] | `default`; `priority`; `ON_DEMAND` |\n| [`server.port`](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/registry/attributes/server.md) | ![Stable](https://img.shields.io/badge/-stable-lightgreen) | `Conditionally Required` If `server.address` is set. | int | GenAI server port. [14] | `80`; `8080`; `443` |",
+          "path": "docs/gen-ai/openai.md",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/b7f04619aa394bdc622a9e41913872d7bf201566/docs/gen-ai/openai.md"
+        },
+        "reviewed": {
+          "excerpt": "| [`gen_ai.response.service_tier`](/docs/registry/attributes/gen-ai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Conditionally Required` If and only if returned by the provider. | string | The service tier that processed the inference operation. [13] | `default`; `priority`; `ON_DEMAND` |\n| [`openai.request.service_tier`](/docs/registry/attributes/openai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Conditionally Required` [14] | string | The service tier requested. May be a specific tier, default, or auto. | `auto`; `default` |\n| [`openai.response.service_tier`](/docs/registry/attributes/openai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Conditionally Required` [15] | string | The service tier used for the response. | `scale`; `default` |",
+          "path": "docs/gen-ai/openai.md",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/3bfc79e45d876255cc2bfed9240a7d580ce3d85e/docs/gen-ai/openai.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM65wTdD",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/53fc6cdc4c0d082bd63033fdecb7a07a23c52bc5/model/gen-ai/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/b7f04619aa394bdc622a9e41913872d7bf201566/model/gen-ai/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/53fc6cdc4c0d082bd63033fdecb7a07a23c52bc5/reference/scenarios/azure-openai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/b7f04619aa394bdc622a9e41913872d7bf201566/reference/scenarios/azure-openai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/b7f04619aa394bdc622a9e41913872d7bf201566/reference/reports/gen-ai-client-inference-operation-input-tokens-metric.md"
+      ],
+      "id": "PRRT_kwDOSUeMrM66CfIq",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/53fc6cdc4c0d082bd63033fdecb7a07a23c52bc5/model/gen-ai/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/b7f04619aa394bdc622a9e41913872d7bf201566/model/gen-ai/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/02cee8363a06f5f8f9d173fd5054f5ea3aa647e2"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  - id: metric_attributes.openai\n    visibility: internal\n    attributes:\n      - ref: gen_ai.provider.name\n        annotations:\n          markdown:\n            omit_enum_table: true\n      - ref: openai.response.system_fingerprint\n        requirement_level: recommended",
+          "path": "model/gen-ai/metrics.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/b7f04619aa394bdc622a9e41913872d7bf201566/model/gen-ai/metrics.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  - id: metric_attributes.openai\n    visibility: internal\n    attributes:\n      - ref: gen_ai.provider.name\n        annotations:\n          markdown:\n            omit_enum_table: true\n      - ref: gen_ai.response.service_tier\n        requirement_level: recommended\n      - ref: openai.response.system_fingerprint\n        requirement_level: recommended",
+          "path": "model/gen-ai/metrics.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/53fc6cdc4c0d082bd63033fdecb7a07a23c52bc5/model/gen-ai/metrics.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM66StaC",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM66b2z0",
+      "kind": null,
+      "original": "PRRT_kwDOSUeMrM66CfIq",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/53fc6cdc4c0d082bd63033fdecb7a07a23c52bc5/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/b7f04619aa394bdc622a9e41913872d7bf201566/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/53fc6cdc4c0d082bd63033fdecb7a07a23c52bc5/reference/reports/gen-ai-client-inference-operation-input-tokens-metric.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/b7f04619aa394bdc622a9e41913872d7bf201566/reference/reports/gen-ai-client-inference-operation-input-tokens-metric.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/b7f04619aa394bdc622a9e41913872d7bf201566/reference/scenarios/azure-openai/scenario.py"
+      ],
+      "id": "PRRT_kwDOSUeMrM66b2z2",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM66b2zx",
+      "kind": null,
+      "original": "PRRT_kwDOSUeMrM64jDzO",
+      "status": "duplicate"
+    }
+  ]
+}

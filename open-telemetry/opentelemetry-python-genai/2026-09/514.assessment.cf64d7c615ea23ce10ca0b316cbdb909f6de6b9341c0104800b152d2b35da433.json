@@ -1,0 +1,422 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "ba67fa797f61fdc757b2982bc9de756a84e5f900f2b56a35a533ac39a2c4857f",
+  "input_digest": "cf64d7c615ea23ce10ca0b316cbdb909f6de6b9341c0104800b152d2b35da433",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/23e27b19419f2ecf22d95b7fd46b85301dac45bf/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1dec72b3720413541cf5fb06a90509ef5def0256/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1dec72b3720413541cf5fb06a90509ef5def0256/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    usage = body.get(\"usage\")\n    if _is_dict(usage):\n        if invocation.input_tokens is None:\n            invocation.input_tokens = _safe_int(\n                _first_not_none(\n                    usage.get(\"input_tokens\"), usage.get(\"inputTokens\")\n                )\n            )\n        if invocation.output_tokens is None:\n            invocation.output_tokens = _safe_int(\n                _first_not_none(\n                    usage.get(\"output_tokens\"), usage.get(\"outputTokens\")\n                )\n            )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1dec72b3720413541cf5fb06a90509ef5def0256/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py"
+        },
+        "reviewed": {
+          "excerpt": "    usage = body.get(\"usage\")\n    if _is_dict(usage):\n        if invocation.input_tokens is None:\n            in_tok = usage.get(\"input_tokens\") or usage.get(\"inputTokens\")\n            if in_tok is not None:\n                invocation.input_tokens = int(in_tok)\n        if invocation.output_tokens is None:\n            out_tok = usage.get(\"output_tokens\") or usage.get(\"outputTokens\")\n            if out_tok is not None:\n                invocation.output_tokens = int(out_tok)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/23e27b19419f2ecf22d95b7fd46b85301dac45bf/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86d1eGs",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/23e27b19419f2ecf22d95b7fd46b85301dac45bf/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1dec72b3720413541cf5fb06a90509ef5def0256/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/patch.py"
+      ],
+      "id": "PRRT_kwDOSbspP86d1eH8",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ef86be9403f10a431125579d024590aef53ddcfe/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1dec72b3720413541cf5fb06a90509ef5def0256/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    \"length\": \"length\",\n    \"stop\": \"stop\",\n    \"tool_calls\": \"tool_call\",\n}",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1dec72b3720413541cf5fb06a90509ef5def0256/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py"
+        },
+        "reviewed": {
+          "excerpt": "    \"length\": \"length\",\n    \"stop\": \"stop\",\n    \"tool_calls\": \"tool_calls\",\n}",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ef86be9403f10a431125579d024590aef53ddcfe/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86d5IwK",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSbspP86d5LgO",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ef86be9403f10a431125579d024590aef53ddcfe/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1dec72b3720413541cf5fb06a90509ef5def0256/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/stream.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        if _is_dict(metrics):\n            if \"inputTokenCount\" in metrics:\n                self._self_input_tokens = _safe_int(metrics[\"inputTokenCount\"])\n            if \"outputTokenCount\" in metrics:\n                self._self_output_tokens = _safe_int(\n                    metrics[\"outputTokenCount\"]\n                )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/stream.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1dec72b3720413541cf5fb06a90509ef5def0256/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/stream.py"
+        },
+        "reviewed": {
+          "excerpt": "        if _is_dict(metrics):\n            if \"inputTokenCount\" in metrics:\n                try:\n                    self._self_input_tokens = int(metrics[\"inputTokenCount\"])\n                except (ValueError, TypeError):\n                    pass\n            if \"outputTokenCount\" in metrics:\n                try:\n                    self._self_output_tokens = int(metrics[\"outputTokenCount\"])\n                except (ValueError, TypeError):\n                    pass",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/stream.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ef86be9403f10a431125579d024590aef53ddcfe/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/stream.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86d5OdI",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ef86be9403f10a431125579d024590aef53ddcfe/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1dec72b3720413541cf5fb06a90509ef5def0256/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            invocation.output_messages = [\n                OutputMessage(\n                    role=role,\n                    parts=parts,\n                    finish_reason=finish_reason or \"error\",\n                )\n            ]",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1dec72b3720413541cf5fb06a90509ef5def0256/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py"
+        },
+        "reviewed": {
+          "excerpt": "            invocation.output_messages = [\n                OutputMessage(\n                    role=role,\n                    parts=parts,\n                    finish_reason=finish_reason or \"stop\",\n                )\n            ]",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ef86be9403f10a431125579d024590aef53ddcfe/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86d5SCo",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ef86be9403f10a431125579d024590aef53ddcfe/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1dec72b3720413541cf5fb06a90509ef5def0256/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1dec72b3720413541cf5fb06a90509ef5def0256/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    # Temperature\n    invocation.temperature = _safe_float(\n        _first_not_none(\n            body.get(\"temperature\"),\n            text_gen_config.get(\"temperature\") if text_gen_config else None,\n            inf_config.get(\"temperature\") if inf_config else None,\n        )\n    )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1dec72b3720413541cf5fb06a90509ef5def0256/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py"
+        },
+        "reviewed": {
+          "excerpt": "    # Temperature\n    invocation.temperature = _safe_float(\n        body.get(\"temperature\")\n        or (\n            body.get(\"textGenerationConfig\", {}).get(\"temperature\")\n            if _is_dict(body.get(\"textGenerationConfig\"))\n            else None\n        )\n        or (\n            body.get(\"inferenceConfig\", {}).get(\"temperature\")\n            if _is_dict(body.get(\"inferenceConfig\"))\n            else None\n        )\n    )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ef86be9403f10a431125579d024590aef53ddcfe/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86d5WKw",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ef86be9403f10a431125579d024590aef53ddcfe/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1dec72b3720413541cf5fb06a90509ef5def0256/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/stream.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                        self._self_cache_read_input_tokens = _safe_int(\n                            _first_not_none(\n                                usage.get(\"cache_read_input_tokens\"),\n                                usage.get(\"cacheReadInputTokens\"),\n                            )\n                        )\n                    if (\n                        \"cache_creation_input_tokens\" in usage\n                        or \"cacheWriteInputTokens\" in usage\n                    ):\n                        self._self_cache_creation_input_tokens = _safe_int(\n                            _first_not_none(\n                                usage.get(\"cache_creation_input_tokens\"),\n                                usage.get(\"cacheWriteInputTokens\"),\n                            )\n                        )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/stream.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1dec72b3720413541cf5fb06a90509ef5def0256/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/stream.py"
+        },
+        "reviewed": {
+          "excerpt": "                usage = message.get(\"usage\", {})\n                if _is_dict(usage) and \"input_tokens\" in usage:\n                    try:\n                        self._self_input_tokens = int(usage[\"input_tokens\"])\n                    except (ValueError, TypeError):\n                        pass",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/stream.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ef86be9403f10a431125579d024590aef53ddcfe/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/stream.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86d5chr",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSbspP86eQC-c",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a5bddf7dce8a84f7c7c4c284500999295dd2af44/instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_invoke_model_stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1dec72b3720413541cf5fb06a90509ef5def0256/instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_invoke_model_stream.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    with stubber:\n        response = bedrock_client.invoke_model_with_response_stream(\n            modelId=\"anthropic.claude-3-sonnet-20240229-v1:0\",\n            body=json.dumps(request_body),\n        )\n\n        assert isinstance(response[\"body\"], BedrockInvokeModelStreamWrapper)\n        stream_events = list(response[\"body\"])\n        assert len(stream_events) == 4\n\n    spans = span_exporter.get_finished_spans()\n    assert len(spans) == 1\n    span = spans[0]",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_invoke_model_stream.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1dec72b3720413541cf5fb06a90509ef5def0256/instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_invoke_model_stream.py"
+        },
+        "reviewed": {
+          "excerpt": "    response = _handle_invoke_model(\n        mock_wrapped,\n        mock_instance,\n        (\"InvokeModelWithResponseStream\", api_params),\n        {},\n        api_params,\n        handler,\n        is_stream=True,\n    )\n\n    assert isinstance(response[\"body\"], BedrockInvokeModelStreamWrapper)\n    list(response[\"body\"])\n\n    spans = span_exporter.get_finished_spans()\n    assert len(spans) == 1\n    assert spans[0].name == \"chat amazon.titan-text-lite-v1\"",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_invoke_model_stream.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a5bddf7dce8a84f7c7c4c284500999295dd2af44/instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_invoke_model_stream.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86eQC-0",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a5bddf7dce8a84f7c7c4c284500999295dd2af44/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1dec72b3720413541cf5fb06a90509ef5def0256/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/stream.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        elif msg_type == \"content_block_delta\":\n            delta = chunk_data.get(\"delta\", {})\n            if _is_dict(delta) and self._self_capture_content:\n                idx = chunk_data.get(\"index\", 0)\n                if idx not in self._self_all_block_indices:\n                    self._self_all_block_indices.append(idx)\n                delta_type = delta.get(\"type\")\n                if delta_type == \"text_delta\" and \"text\" in delta:\n                    self._self_text_blocks[idx] = (\n                        self._self_text_blocks.get(idx, \"\") + delta[\"text\"]\n                    )\n                elif delta_type == \"thinking_delta\" and \"thinking\" in delta:\n                    self._self_reasoning_blocks[idx] = (\n                        self._self_reasoning_blocks.get(idx, \"\")\n                        + delta[\"thinking\"]",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/stream.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1dec72b3720413541cf5fb06a90509ef5def0256/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/stream.py"
+        },
+        "reviewed": {
+          "excerpt": "        elif msg_type == \"content_block_delta\":\n            delta = chunk_data.get(\"delta\", {})\n            if _is_dict(delta):\n                delta_type = delta.get(\"type\")\n                if delta_type == \"text_delta\" and \"text\" in delta:\n                    self._self_accumulated_text.append(delta[\"text\"])\n                elif delta_type == \"thinking_delta\" and \"thinking\" in delta:\n                    self._self_accumulated_reasoning.append(delta[\"thinking\"])",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/stream.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a5bddf7dce8a84f7c7c4c284500999295dd2af44/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/stream.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86eQC-j",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a5bddf7dce8a84f7c7c4c284500999295dd2af44/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1dec72b3720413541cf5fb06a90509ef5def0256/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    tool_use = block.get(\"toolUse\")\n    if _is_dict(tool_use):\n        return ToolCallRequestPart(\n            id=tool_use.get(\"toolUseId\"),\n            name=tool_use.get(\"name\", \"\"),\n            arguments=tool_use.get(\"input\"),\n        )\n    if block_type == \"tool_use\":\n        return ToolCallRequestPart(\n            id=block.get(\"id\"),\n            name=str(block.get(\"name\", \"\")),\n            arguments=block.get(\"input\"),\n        )\n\n    # 6. Tool result (Converse toolResult or Anthropic tool_result)\n    tool_result = block.get(\"toolResult\")\n    if _is_dict(tool_result):\n        return ToolCallResponsePart(\n            id=tool_result.get(\"toolUseId\"),\n            response=tool_result.get(\"content\"),\n        )\n    if block_type == \"tool_result\":\n        return ToolCallResponsePart(\n            id=block.get(\"tool_use_id\"),\n            response=block.get(\"content\"),\n        )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1dec72b3720413541cf5fb06a90509ef5def0256/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py"
+        },
+        "reviewed": {
+          "excerpt": "    tool_use = block.get(\"toolUse\")\n    if _is_dict(tool_use):\n        return ToolCallRequestPart(\n            id=tool_use.get(\"toolUseId\"),\n            name=tool_use.get(\"name\", \"\"),\n            arguments=tool_use.get(\"input\"),\n        )\n\n    tool_result = block.get(\"toolResult\")\n    if _is_dict(tool_result):\n        return ToolCallResponsePart(\n            id=tool_result.get(\"toolUseId\"),\n            response=tool_result.get(\"content\"),\n        )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a5bddf7dce8a84f7c7c4c284500999295dd2af44/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86eQC-p",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a5bddf7dce8a84f7c7c4c284500999295dd2af44/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1dec72b3720413541cf5fb06a90509ef5def0256/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/stream.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                elif delta_type == \"thinking_delta\" and \"thinking\" in delta:\n                    self._self_reasoning_blocks[idx] = (\n                        self._self_reasoning_blocks.get(idx, \"\")\n                        + delta[\"thinking\"]\n                    )\n                elif (\n                    delta_type == \"input_json_delta\"\n                    and \"partial_json\" in delta\n                ):\n                    if idx not in self._self_tool_blocks:\n                        self._self_tool_blocks[idx] = {\n                            \"id\": None,\n                            \"name\": \"\",\n                            \"input_chunks\": [],\n                        }\n                    self._self_tool_blocks[idx][\"input_chunks\"].append(\n                        delta[\"partial_json\"]\n                    )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/stream.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1dec72b3720413541cf5fb06a90509ef5def0256/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/stream.py"
+        },
+        "reviewed": {
+          "excerpt": "                elif delta_type == \"thinking_delta\" and \"thinking\" in delta:\n                    self._self_accumulated_reasoning.append(delta[\"thinking\"])\n                elif \"text\" in delta:\n                    self._self_accumulated_text.append(delta[\"text\"])",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/stream.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a5bddf7dce8a84f7c7c4c284500999295dd2af44/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/stream.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86eQC-v",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/bbc793351e807e4f8295a962357a27f947b667c0/util/opentelemetry-util-genai/src/opentelemetry/util/genai/types.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1dec72b3720413541cf5fb06a90509ef5def0256/util/opentelemetry-util-genai/src/opentelemetry/util/genai/types.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/bbc793351e807e4f8295a962357a27f947b667c0/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/chat_wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1dec72b3720413541cf5fb06a90509ef5def0256/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/chat_wrappers.py"
+      ],
+      "id": "PRRT_kwDOSbspP86er09D",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/bbc793351e807e4f8295a962357a27f947b667c0/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1dec72b3720413541cf5fb06a90509ef5def0256/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/stream.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        self._self_accumulated_text: list[str] = []\n        self._self_text_blocks: dict[int, str] = {}\n        self._self_reasoning_blocks: dict[int, str] = {}",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/stream.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1dec72b3720413541cf5fb06a90509ef5def0256/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/stream.py"
+        },
+        "reviewed": {
+          "excerpt": "        self._self_accumulated_text: list[str] = []\n        self._self_accumulated_reasoning: list[str] = []\n        self._self_text_blocks: dict[int, str] = {}\n        self._self_reasoning_blocks: dict[int, str] = {}",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/stream.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/bbc793351e807e4f8295a962357a27f947b667c0/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/stream.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86er09I",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1dbe176f8d9fb3abd8314c25a4135684dc02e178/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1dec72b3720413541cf5fb06a90509ef5def0256/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/stream.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        if self._self_capture_content:\n            parts: list[MessagePart] = []\n            if self._self_all_block_indices:\n                parts = _build_stream_parts(\n                    self._self_all_block_indices,\n                    self._self_text_blocks,\n                    self._self_reasoning_blocks,\n                    self._self_tool_blocks,\n                )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/stream.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1dec72b3720413541cf5fb06a90509ef5def0256/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/stream.py"
+        },
+        "reviewed": {
+          "excerpt": "        if self._self_capture_content:\n            parts: list[MessagePart] = []\n            if self._self_all_block_indices:\n                for idx in sorted(self._self_all_block_indices):\n                    if idx in self._self_reasoning_blocks:\n                        parts.append(\n                            ReasoningPart(\n                                content=self._self_reasoning_blocks[idx]\n                            )\n                        )\n                    if idx in self._self_text_blocks:\n                        parts.append(\n                            TextPart(content=self._self_text_blocks[idx])\n                        )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/stream.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1dbe176f8d9fb3abd8314c25a4135684dc02e178/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/stream.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86fETxX",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1dbe176f8d9fb3abd8314c25a4135684dc02e178/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1dec72b3720413541cf5fb06a90509ef5def0256/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1dec72b3720413541cf5fb06a90509ef5def0256/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def extract_invoke_model_request(\n    api_params: dict[str, Any],\n    invocation: InferenceInvocation,\n    *,\n    capture_content: bool = True,\n) -> None:\n    \"\"\"Populate request attributes from InvokeModel api_params onto the invocation.\"\"\"\n    _extract_guardrail_id(api_params, invocation)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1dec72b3720413541cf5fb06a90509ef5def0256/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py"
+        },
+        "reviewed": {
+          "excerpt": "def extract_invoke_model_request(\n    api_params: dict[str, Any],\n    invocation: InferenceInvocation,\n    *,\n    capture_content: bool = True,\n) -> None:\n    \"\"\"Populate request attributes from InvokeModel api_params onto the invocation.\"\"\"\n    guardrail_id = api_params.get(\"guardrailIdentifier\")\n    if not guardrail_id and _is_dict(api_params.get(\"guardrailConfig\")):\n        guardrail_id = api_params[\"guardrailConfig\"].get(\"guardrailIdentifier\")\n    if guardrail_id:\n        invocation.attributes[aws_attributes.AWS_BEDROCK_GUARDRAIL_ID] = str(\n            guardrail_id\n        )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1dbe176f8d9fb3abd8314c25a4135684dc02e178/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86fETxb",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1dbe176f8d9fb3abd8314c25a4135684dc02e178/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1dec72b3720413541cf5fb06a90509ef5def0256/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1dec72b3720413541cf5fb06a90509ef5def0256/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    # System instruction (e.g. Anthropic / Nova)\n    raw_system = body.get(\"system\")\n    if raw_system:\n        system_parts = _extract_parts(raw_system)\n        if system_parts:\n            invocation.system_instruction = system_parts",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1dec72b3720413541cf5fb06a90509ef5def0256/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py"
+        },
+        "reviewed": {
+          "excerpt": "    # System instruction (e.g. Anthropic / Nova)\n    raw_system = body.get(\"system\")\n    if raw_system:\n        if isinstance(raw_system, str):\n            invocation.system_instruction = [TextPart(content=raw_system)]\n        elif _is_list(raw_system):\n            system_parts: list[MessagePart] = []\n            for item in raw_system:\n                if isinstance(item, str):\n                    system_parts.append(TextPart(content=item))\n                elif _is_dict(item):\n                    part = extract_content_block(item)\n                    if part is not None:\n                        system_parts.append(part)\n            if system_parts:\n                invocation.system_instruction = system_parts",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1dbe176f8d9fb3abd8314c25a4135684dc02e178/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86fETxh",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1dbe176f8d9fb3abd8314c25a4135684dc02e178/instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_invoke_model.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1dec72b3720413541cf5fb06a90509ef5def0256/instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_invoke_model.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    assert span.name == \"chat mistral.mistral-7b-instruct-v0:2\"\n    assert span.attributes[GenAIAttributes.GEN_AI_RESPONSE_FINISH_REASONS] == (\n        \"stop\",\n    )\n    assert span.attributes[GenAIAttributes.GEN_AI_USAGE_INPUT_TOKENS] == 15\n    assert span.attributes[GenAIAttributes.GEN_AI_USAGE_OUTPUT_TOKENS] == 7\n    output_msgs = json.loads(\n        span.attributes[GenAIAttributes.GEN_AI_OUTPUT_MESSAGES]\n    )\n    assert (\n        output_msgs[0][\"parts\"][0][\"content\"]\n        == \"The capital of France is Paris.\"\n    )\n\n\ndef test_invoke_model_cohere(\n    bedrock_client,\n    instrument_with_content,\n    span_exporter,\n) -> None:",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_invoke_model.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1dec72b3720413541cf5fb06a90509ef5def0256/instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_invoke_model.py"
+        },
+        "reviewed": {
+          "excerpt": "    spans = span_exporter.get_finished_spans()\n    assert len(spans) == 1\n    assert (\n        spans[0].attributes.get(AwsAttributes.AWS_BEDROCK_GUARDRAIL_ID)\n        == \"sgi5gkybzqak\"\n    )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_invoke_model.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1dbe176f8d9fb3abd8314c25a4135684dc02e178/instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_invoke_model.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86fETxm",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

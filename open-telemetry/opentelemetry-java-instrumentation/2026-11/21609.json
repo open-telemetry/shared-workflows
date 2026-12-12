@@ -1,0 +1,31 @@
+{
+  "head": "1a5303c4330113a0992e1b88af10003244203072",
+  "merge": "e5a1a7ac66f238186b721b19e7eb7f25b5da636c",
+  "merged": "2026-11-29T00:10:56Z",
+  "missing_roots": 0,
+  "number": 21609,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this PR to preserve all four existing diagnostic messages in testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/AgentTestRunner.java using AssertJ .as(...) descriptions.\n\nUse \"Instrumentation errors during test\", \"Advice failures during test\", \"Muzzle failures during test\", and \"Transformed classes match global libraries ignore matcher: \" as the descriptions for the corresponding existing assertions. Keep .isZero() for the three counters and .isEmpty() for the ignored-but-transformed class list. Do not concatenate the count or class list into the description; AssertJ supplies those values. Preserve existing counter/reset behavior and assertion ordering. Do not introduce failure-message collection or change logging, and leave the HTTP/Ktor assertions unchanged.\n\nIn .github/instructions/java-tests.instructions.md, retain the prohibition on adding .as(...) descriptions or .withFailMessage(...) in tests, and add only this explicit exception: \"Preserve the existing .as(...) descriptions in AgentTestRunner.\" Retain the existing preference for direct assertions. Do not add a general shared-infrastructure exception or conversion instructions.\n\nUpdate PR #21609 directly in open-telemetry/opentelemetry-java-instrumentation on head branch otelbot/instruction-audit-6d981e98a5c95f7030bf172cb0bd2bf7fec25add-b7c9306842bdd232e9a81e3479718a2e75052da9f80aa9302ab427bf582eab35. Keep the branch assigned by GitHub Copilot cloud agent; do not rename it or create a replacement branch, and keep any platform-assigned follow-up branch if GitHub creates one. Do not create an additional requested PR. Keep the scope to these diagnostic descriptions and the narrow rule exception. Follow repository instructions and run relevant formatting and validation.\n",
+      "created": "2026-11-28T23:19:48Z",
+      "hunk": "@@ -55,13 +57,11 @@ public void beforeTestClass() {\n   @Override\n   public void afterTestClass() throws IOException {\n     // Cleanup before assertion.\n-    assert TestAgentListenerAccess.getInstrumentationErrorCount() == 0\n-        : TestAgentListenerAccess.getInstrumentationErrorCount()\n-            + \" Instrumentation errors during test\";\n+    assertThat(TestAgentListenerAccess.getInstrumentationErrorCount()).isZero();\n     int adviceFailureCount = TestAgentListenerAccess.getAndResetAdviceFailureCount();\n-    assert adviceFailureCount == 0 : adviceFailureCount + \" Advice failures during test\";\n+    assertThat(adviceFailureCount).isZero();",
+      "id": "PRRT_kwDODJKVX869I_3y",
+      "opened": "2026-11-28T23:19:48Z",
+      "path": "testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/AgentTestRunner.java",
+      "replies": [
+        {
+          "at": "2026-11-28T23:25:10Z",
+          "body": "Addressed in 1a5303c4. The targeted Spotless check and shared testing module tests passed.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21609#discussion_r4729227508"
+        }
+      ],
+      "reviewed": "9c8c8ed2b1eb972672ea11da41f4f2c8ad2804b5",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21609#discussion_r4729211276"
+    }
+  ]
+}

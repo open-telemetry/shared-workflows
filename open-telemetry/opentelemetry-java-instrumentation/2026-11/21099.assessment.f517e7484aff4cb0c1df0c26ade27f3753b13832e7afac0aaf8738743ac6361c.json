@@ -1,0 +1,66 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "42f61703a6cb6e89214555b59c81672e7d966943f79bb7d04313763ea4a3e82a",
+  "input_digest": "f517e7484aff4cb0c1df0c26ade27f3753b13832e7afac0aaf8738743ac6361c",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/db85c4561d7389f5527002a1304be37ee46a3235/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e9fd02f224e35089afafa64084977dd1e9127331/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/15dbdbab346a18ff082b15144601c1fa68d4ceb1"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- Apache HttpClient 4.3 library instrumentation no longer automatically emits\n  `network.peer.address` or `network.peer.port` inferred from the route target.\n  Use `server.address` and `server.port` for logical destination grouping.",
+          "path": "CHANGELOG.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e9fd02f224e35089afafa64084977dd1e9127331/CHANGELOG.md"
+        },
+        "reviewed": {
+          "excerpt": "- Apache HttpClient 4.3 library instrumentation no longer automatically emits\n  `network.peer.address` or `network.peer.port` inferred from the route target.\n  Use `server.address` and `server.port` for logical destination grouping;\n  actual socket peer information is no longer provided by this integration.",
+          "path": "CHANGELOG.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/db85c4561d7389f5527002a1304be37ee46a3235/CHANGELOG.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86yRQAs",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/327ae9b9f7c81ba10ed37a0832b2809681af68a1/instrumentation/apache-httpclient/apache-httpclient-4.3/testing/src/main/java/io/opentelemetry/instrumentation/apachehttpclient/v4_3/AbstractApacheHttpClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e9fd02f224e35089afafa64084977dd1e9127331/instrumentation/apache-httpclient/apache-httpclient-4.3/testing/src/main/java/io/opentelemetry/instrumentation/apachehttpclient/v4_3/AbstractApacheHttpClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/e9744f50c44a388df46c0bcaea1cabfba1a04412"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      String host = uri.getHost();\n      byte[] addressBytes = InetAddress.getByName(host).getAddress();\n\n      // Store the host to avoid reverse DNS when HttpCore 4.4 calls InetAddress.getHostName().\n      InetAddress targetAddress = InetAddress.getByAddress(host, addressBytes);\n\n      // Use an explicit destination IP to catch it being incorrectly reported as the network peer.\n      HttpHost target = new HttpHost(targetAddress, uri.getPort(), uri.getScheme());",
+          "path": "instrumentation/apache-httpclient/apache-httpclient-4.3/testing/src/main/java/io/opentelemetry/instrumentation/apachehttpclient/v4_3/AbstractApacheHttpClientTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e9fd02f224e35089afafa64084977dd1e9127331/instrumentation/apache-httpclient/apache-httpclient-4.3/testing/src/main/java/io/opentelemetry/instrumentation/apachehttpclient/v4_3/AbstractApacheHttpClientTest.java"
+        },
+        "reviewed": {
+          "excerpt": "      // Keep an explicit address so the regression exercises target-derived peer attributes.\n      // Preserve the hostname to avoid reverse DNS when HttpCore 4.4 reads it.\n      InetAddress targetAddress =\n          InetAddress.getByAddress(\n              uri.getHost(), InetAddress.getByName(uri.getHost()).getAddress());\n      HttpHost target = new HttpHost(targetAddress, uri.getPort(), uri.getScheme());",
+          "path": "instrumentation/apache-httpclient/apache-httpclient-4.3/testing/src/main/java/io/opentelemetry/instrumentation/apachehttpclient/v4_3/AbstractApacheHttpClientTest.java",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/327ae9b9f7c81ba10ed37a0832b2809681af68a1/instrumentation/apache-httpclient/apache-httpclient-4.3/testing/src/main/java/io/opentelemetry/instrumentation/apachehttpclient/v4_3/AbstractApacheHttpClientTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86yfWya",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86yfXvJ",
+      "kind": null,
+      "status": "other"
+    }
+  ]
+}

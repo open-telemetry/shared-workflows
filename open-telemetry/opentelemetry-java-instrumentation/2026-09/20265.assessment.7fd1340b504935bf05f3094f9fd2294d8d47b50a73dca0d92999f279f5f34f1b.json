@@ -1,0 +1,109 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "bd40efa44a7ab363c939caee5db3e9072926fbc5c1581672637451a33a57decf",
+  "input_digest": "7fd1340b504935bf05f3094f9fd2294d8d47b50a73dca0d92999f279f5f34f1b",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/42cc61997c06016f5e377197818f6c9121e6d5e9/instrumentation/akka/akka-actor-2.3/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6b24681cd0ee64b9bcb83d391a7e2c6703c4b3ec/instrumentation/akka/akka-actor-2.3/metadata.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "description: This instrumentation provides context propagation for Akka actors, it does not emit any telemetry on its own.",
+          "path": "instrumentation/akka/akka-actor-2.3/metadata.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6b24681cd0ee64b9bcb83d391a7e2c6703c4b3ec/instrumentation/akka/akka-actor-2.3/metadata.yaml"
+        },
+        "reviewed": {
+          "excerpt": "description: This instrumentation provides context propagation for Akka actors and the Akka 2.5 Fork-Join Pool; it does not emit any telemetry on its own.",
+          "path": "instrumentation/akka/akka-actor-2.3/metadata.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/42cc61997c06016f5e377197818f6c9121e6d5e9/instrumentation/akka/akka-actor-2.3/metadata.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86mWq5f",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0ef922b37a8e311911d971b0ef43a56032d63d2b/instrumentation/akka/akka-actor-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/akkaactor/v2_3/AkkaActorCellInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6b24681cd0ee64b9bcb83d391a7e2c6703c4b3ec/instrumentation/akka/akka-actor-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/akkaactor/v2_3/AkkaActorCellInstrumentation.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    @Advice.OnMethodEnter(suppress = Throwable.class, inline = false)\n    public static Scope enter(@Advice.Argument(0) Envelope envelope) {\n      return TaskAdviceHelper.makePropagatedContextCurrent(\n          VirtualFields.ENVELOPE_PROPAGATED_CONTEXT, envelope);\n    }",
+          "path": "instrumentation/akka/akka-actor-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/akkaactor/v2_3/AkkaActorCellInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6b24681cd0ee64b9bcb83d391a7e2c6703c4b3ec/instrumentation/akka/akka-actor-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/akkaactor/v2_3/AkkaActorCellInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "    @Advice.OnMethodEnter(suppress = Throwable.class, inline = false)\n    @Nullable\n    public static Scope enter(@Advice.Argument(0) Envelope envelope) {\n      return TaskAdviceHelper.makePropagatedContextCurrent(\n          VirtualFields.ENVELOPE_PROPAGATED_CONTEXT, envelope);\n    }",
+          "path": "instrumentation/akka/akka-actor-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/akkaactor/v2_3/AkkaActorCellInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0ef922b37a8e311911d971b0ef43a56032d63d2b/instrumentation/akka/akka-actor-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/akkaactor/v2_3/AkkaActorCellInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86mWrer",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0ef922b37a8e311911d971b0ef43a56032d63d2b/instrumentation/akka/akka-actor-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/akkaactor/v2_3/AkkaActorCellInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6b24681cd0ee64b9bcb83d391a7e2c6703c4b3ec/instrumentation/akka/akka-actor-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/akkaactor/v2_3/AkkaActorCellInstrumentation.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    @Advice.OnMethodEnter(suppress = Throwable.class, inline = false)\n    public static Scope enter(@Advice.Argument(0) SystemMessage systemMessage) {\n      return TaskAdviceHelper.makePropagatedContextCurrent(\n          VirtualFields.SYSTEM_MESSAGE_PROPAGATED_CONTEXT, systemMessage);\n    }",
+          "path": "instrumentation/akka/akka-actor-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/akkaactor/v2_3/AkkaActorCellInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6b24681cd0ee64b9bcb83d391a7e2c6703c4b3ec/instrumentation/akka/akka-actor-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/akkaactor/v2_3/AkkaActorCellInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "    @Advice.OnMethodEnter(suppress = Throwable.class, inline = false)\n    @Nullable\n    public static Scope enter(@Advice.Argument(0) SystemMessage systemMessage) {\n      return TaskAdviceHelper.makePropagatedContextCurrent(\n          VirtualFields.SYSTEM_MESSAGE_PROPAGATED_CONTEXT, systemMessage);\n    }",
+          "path": "instrumentation/akka/akka-actor-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/akkaactor/v2_3/AkkaActorCellInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0ef922b37a8e311911d971b0ef43a56032d63d2b/instrumentation/akka/akka-actor-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/akkaactor/v2_3/AkkaActorCellInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86mWrhN",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0ef922b37a8e311911d971b0ef43a56032d63d2b/instrumentation/akka/akka-actor-2.3/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6b24681cd0ee64b9bcb83d391a7e2c6703c4b3ec/instrumentation/akka/akka-actor-2.3/javaagent/build.gradle.kts"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "plugins {\n  id(\"otel.javaagent-instrumentation\")\n  id(\"otel.scala-conventions\")\n}",
+          "path": "instrumentation/akka/akka-actor-2.3/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6b24681cd0ee64b9bcb83d391a7e2c6703c4b3ec/instrumentation/akka/akka-actor-2.3/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "plugins {\n  id(\"otel.javaagent-instrumentation\")\n  id(\"otel.scala-conventions\")\n  id(\"otel.nullaway-conventions\")\n}",
+          "path": "instrumentation/akka/akka-actor-2.3/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0ef922b37a8e311911d971b0ef43a56032d63d2b/instrumentation/akka/akka-actor-2.3/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86mWrp9",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

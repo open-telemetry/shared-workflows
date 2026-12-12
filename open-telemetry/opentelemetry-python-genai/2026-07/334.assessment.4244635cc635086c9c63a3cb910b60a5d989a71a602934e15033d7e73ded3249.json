@@ -1,0 +1,34 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "af94f606a6b1569da48485971c6a8ae699fc4f8f03c9411a301603342287e6c7",
+  "input_digest": "4244635cc635086c9c63a3cb910b60a5d989a71a602934e15033d7e73ded3249",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ddb821cc525265a918b120f4d9aa768c8e6b32e1/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2357599f7689b3e99c2f247997b14703b1f7518e/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        elif (\n            tool_type is None and _get_property_value(tool, \"name\") is not None\n        ):\n            # Pre-tools OpenAI ``functions`` entries are flat mappings\n            # (``{\"name\", \"description\", \"parameters\"}``) with no ``type`` or\n            # nested ``function`` wrapper. Surface them so the legacy\n            # function-calling path still populates ``gen_ai.tool.definitions``.\n            func_name = _get_property_value(tool, \"name\")",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2357599f7689b3e99c2f247997b14703b1f7518e/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py"
+        },
+        "reviewed": {
+          "excerpt": "        elif _get_property_value(tool, \"name\") is not None:\n            # Pre-tools OpenAI ``functions`` entries are flat mappings\n            # (``{\"name\", \"description\", \"parameters\"}``) with no ``type`` or\n            # nested ``function`` wrapper. Surface them so the legacy\n            # function-calling path still populates ``gen_ai.tool.definitions``.\n            func_name = _get_property_value(tool, \"name\")",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ddb821cc525265a918b120f4d9aa768c8e6b32e1/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86U2jVh",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,118 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "80233d60348a27c48d7fd8e1026cb4ede77de799d12838b85c9acbd9202d4f4f",
+  "input_digest": "4eef33cba954fc3108f72f67c0e8b02e849ba618559f3c4bc405158654ad5186",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c83d3ac99fb285b387a5fed9bd1c030fc11f72f4/instrumentation/couchbase/couchbase-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/v2_0/CouchbaseAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2f479f4fd08610102c9aa4eb656db520b2e0bd6d/instrumentation/couchbase/couchbase-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/v2_0/CouchbaseAttributesGetter.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if (emitStableDatabaseSemconv()) {\n      return;\n    }\n    Node node = request.getNode();\n    if (node == null) {\n      return;\n    }\n    attributes.put(SERVER_ADDRESS, node.getBackendAddress());\n    int serverPort = node.getBackendPort();\n    if (serverPort > 0) {\n      attributes.put(SERVER_PORT, serverPort);\n    }",
+          "path": "instrumentation/couchbase/couchbase-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/v2_0/CouchbaseAttributesGetter.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2f479f4fd08610102c9aa4eb656db520b2e0bd6d/instrumentation/couchbase/couchbase-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/v2_0/CouchbaseAttributesGetter.java"
+        },
+        "reviewed": {
+          "excerpt": "    if (emitStableDatabaseSemconv() && request.getServerTarget() != null) {\n      return;\n    }\n    Node node = request.getNode();\n    if (node == null) {\n      return;\n    }\n    attributes.put(SERVER_ADDRESS, node.getBackendAddress());\n    int serverPort = node.getBackendPort();\n    if (serverPort > 0) {\n      attributes.put(SERVER_PORT, serverPort);\n    }",
+          "path": "instrumentation/couchbase/couchbase-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/v2_0/CouchbaseAttributesGetter.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c83d3ac99fb285b387a5fed9bd1c030fc11f72f4/instrumentation/couchbase/couchbase-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/v2_0/CouchbaseAttributesGetter.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86cshSz",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5a4defbb35f39b0651f639e6ca88e1977c01fee8/instrumentation/couchbase/couchbase-common-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/common/v2_0/CouchbaseConnectionStrings.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2f479f4fd08610102c9aa4eb656db520b2e0bd6d/instrumentation/couchbase/couchbase-common-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/common/v2_0/CouchbaseConnectionStrings.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "instrumentation/couchbase/couchbase-common-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/common/v2_0/CouchbaseConnectionStrings.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2f479f4fd08610102c9aa4eb656db520b2e0bd6d/instrumentation/couchbase/couchbase-common-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/common/v2_0/CouchbaseConnectionStrings.java"
+        },
+        "reviewed": {
+          "excerpt": "    } catch (ReflectiveOperationException | RuntimeException ignored) {\n      // Fall back to the contacted node when the connection string shape is unknown.\n      return null;\n    }",
+          "path": "instrumentation/couchbase/couchbase-common-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/common/v2_0/CouchbaseConnectionStrings.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5a4defbb35f39b0651f639e6ca88e1977c01fee8/instrumentation/couchbase/couchbase-common-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/common/v2_0/CouchbaseConnectionStrings.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86dAxj-",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/87e80ee305b4d5f8111b35fa8020688eec6a8fd2/instrumentation/couchbase/couchbase-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/v2_0/CouchbaseConnectionStrings.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2f479f4fd08610102c9aa4eb656db520b2e0bd6d/instrumentation/couchbase/couchbase-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/v2_0/CouchbaseConnectionStrings.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      DbServerTargetBuilder builder =\n          DbServerTarget.builder(defaultPort(scheme(type, connectionString))).setSorted(true);\n      for (Object seed : seeds) {\n        addSeed(builder, seed);\n      }\n      return builder.build();",
+          "path": "instrumentation/couchbase/couchbase-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/v2_0/CouchbaseConnectionStrings.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2f479f4fd08610102c9aa4eb656db520b2e0bd6d/instrumentation/couchbase/couchbase-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/v2_0/CouchbaseConnectionStrings.java"
+        },
+        "reviewed": {
+          "excerpt": "      DbServerTargetBuilder builder =\n          DbServerTarget.builder(defaultPort(scheme(type, connectionString)));\n      for (Object seed : seeds) {\n        addSeed(builder, seed);\n      }\n      return builder.build();",
+          "path": "instrumentation/couchbase/couchbase-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/v2_0/CouchbaseConnectionStrings.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/87e80ee305b4d5f8111b35fa8020688eec6a8fd2/instrumentation/couchbase/couchbase-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/v2_0/CouchbaseConnectionStrings.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86ffGpX",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/87e80ee305b4d5f8111b35fa8020688eec6a8fd2/instrumentation/couchbase/couchbase-common/testing/src/main/java/io/opentelemetry/instrumentation/couchbase/AbstractCouchbaseTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2f479f4fd08610102c9aa4eb656db520b2e0bd6d/instrumentation/couchbase/couchbase-common/testing/src/main/java/io/opentelemetry/instrumentation/couchbase/AbstractCouchbaseTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/87e80ee305b4d5f8111b35fa8020688eec6a8fd2/instrumentation/couchbase/couchbase-common/testing/src/main/java/io/opentelemetry/instrumentation/couchbase/AbstractCouchbaseAsyncClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2f479f4fd08610102c9aa4eb656db520b2e0bd6d/instrumentation/couchbase/couchbase-common/testing/src/main/java/io/opentelemetry/instrumentation/couchbase/AbstractCouchbaseAsyncClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/87e80ee305b4d5f8111b35fa8020688eec6a8fd2/instrumentation/couchbase/couchbase-common/testing/src/main/java/io/opentelemetry/instrumentation/couchbase/AbstractCouchbaseClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2f479f4fd08610102c9aa4eb656db520b2e0bd6d/instrumentation/couchbase/couchbase-common/testing/src/main/java/io/opentelemetry/instrumentation/couchbase/AbstractCouchbaseClientTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  protected StringAssertConsumer serverAddress() {\n    if (emitStableDatabaseSemconv()) {\n      return val -> val.isEqualTo(\"127.0.0.1\");\n    }\n    return includesNetworkAttributes() ? val -> val.isNotNull() : val -> val.isNull();\n  }",
+          "path": "instrumentation/couchbase/couchbase-common/testing/src/main/java/io/opentelemetry/instrumentation/couchbase/AbstractCouchbaseTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2f479f4fd08610102c9aa4eb656db520b2e0bd6d/instrumentation/couchbase/couchbase-common/testing/src/main/java/io/opentelemetry/instrumentation/couchbase/AbstractCouchbaseTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  protected String configuredServerAddress() {\n    return emitStableDatabaseSemconv() ? \"127.0.0.1\" : null;\n  }\n\n  protected StringAssertConsumer serverAddress() {\n    if (emitStableDatabaseSemconv()) {\n      return val -> val.isEqualTo(configuredServerAddress());\n    }\n    return includesNetworkAttributes() ? val -> val.isNotNull() : val -> val.isNull();\n  }",
+          "path": "instrumentation/couchbase/couchbase-common/testing/src/main/java/io/opentelemetry/instrumentation/couchbase/AbstractCouchbaseTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/87e80ee305b4d5f8111b35fa8020688eec6a8fd2/instrumentation/couchbase/couchbase-common/testing/src/main/java/io/opentelemetry/instrumentation/couchbase/AbstractCouchbaseTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86ffGpd",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86gMgYJ",
+      "kind": null,
+      "status": "other"
+    }
+  ]
+}

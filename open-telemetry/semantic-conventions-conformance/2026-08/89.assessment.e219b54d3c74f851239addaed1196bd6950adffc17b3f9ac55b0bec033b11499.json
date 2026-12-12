@@ -1,0 +1,34 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "d81f52ccae1b82833acf3b6cf7e5fbe8875585c1b94f925533649a41097ceedf",
+  "input_digest": "e219b54d3c74f851239addaed1196bd6950adffc17b3f9ac55b0bec033b11499",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a71c46c207d3e48776e5d3a23fd8629be9a7e4f2/scenarios/gen-ai/python/bedrock/openinference/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/53fccece654c4f279525355811974993a743aa08/scenarios/gen-ai/python/bedrock/openinference/conformance.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "runner: genai-conformance\ninstrumented_library: botocore\ninstrumentation_library: openinference-instrumentation-bedrock",
+          "path": "scenarios/gen-ai/python/bedrock/openinference/conformance.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/53fccece654c4f279525355811974993a743aa08/scenarios/gen-ai/python/bedrock/openinference/conformance.yaml"
+        },
+        "reviewed": {
+          "excerpt": "runner: genai-conformance\ninstrumented_library: bedrock\ninstrumentation_library: openinference-instrumentation-bedrock",
+          "path": "scenarios/gen-ai/python/bedrock/openinference/conformance.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a71c46c207d3e48776e5d3a23fd8629be9a7e4f2/scenarios/gen-ai/python/bedrock/openinference/conformance.yaml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6cH4PM",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

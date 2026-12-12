@@ -1,0 +1,41 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "3381ce34b67fb210bb5972b29ba38b9a383d5f88dfb4fba901c9af02421a8517",
+  "input_digest": "4621069c71607685f602560894c360b44b2f07c1e57e533377f51de6dea3835f",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/431aec2dabbd38264d01e4a26d28e5ad6ff88de7/versions.env",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/9f72b7f2ad759d49e61304dc4649ce2e68d29716/versions.env",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/431aec2dabbd38264d01e4a26d28e5ad6ff88de7/reference/scenarios/mcp/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/9f72b7f2ad759d49e61304dc4649ce2e68d29716/reference/scenarios/mcp/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/431aec2dabbd38264d01e4a26d28e5ad6ff88de7/reference/scenarios/agent-framework/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/9f72b7f2ad759d49e61304dc4649ce2e68d29716/reference/scenarios/agent-framework/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/431aec2dabbd38264d01e4a26d28e5ad6ff88de7/reference/scenarios/google-adk/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/9f72b7f2ad759d49e61304dc4649ce2e68d29716/reference/scenarios/google-adk/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/bd3581f505d5292f860e7f2102958425eb300317"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    run: uv run --frozen --python 3.12 --project . python scenario.py\n    spans:\n      - match:\n          attributes:\n            mcp.method.name: tools/list",
+          "path": "reference/scenarios/mcp/conformance.yaml",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/9f72b7f2ad759d49e61304dc4649ce2e68d29716/reference/scenarios/mcp/conformance.yaml"
+        },
+        "reviewed": {
+          "excerpt": "    run: uv run --frozen --python 3.12 --project . python scenario.py\n    expected_violations:\n      - id: genai_span_name_format\n        context:\n          expected_form: execute_tool get_weather\n          keyed_attr: gen_ai.tool.name\n          operation: execute_tool\n        reason: MCP spans use the '{mcp.method.name} {target}' span name format ('tools/call get_weather').\n      - id: genai_span_name_format\n        context:\n          expected_form: execute_tool missing_tool\n          keyed_attr: gen_ai.tool.name\n          operation: execute_tool\n        reason: MCP spans use the '{mcp.method.name} {target}' span name format ('tools/call missing_tool').\n    spans:\n      - match:\n          attributes:\n            mcp.method.name: tools/list",
+          "path": "reference/scenarios/mcp/conformance.yaml",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/431aec2dabbd38264d01e4a26d28e5ad6ff88de7/reference/scenarios/mcp/conformance.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM66NqXo",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

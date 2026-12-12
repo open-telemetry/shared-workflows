@@ -1,0 +1,59 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "b7fec0937353703350d1bce311873e7234289c71e9cf0676f638ce52c970bfa5",
+  "input_digest": "246db32e3598ab1fe31058b6e25b23cad7ccfe9f004e5c202c9cba4cdc4a7de0",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cd35d7886d3cf6e224c0d7e454cabc9725549e6a/benchmark-overhead/src/test/java/io/opentelemetry/startup/StartupReport.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/289cd047b9959a89193863479032c9eda07ac20e/benchmark-overhead/src/test/java/io/opentelemetry/startup/StartupReport.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    result.append(\"\\nMeasured result: \");\n    if (noAgentSaved > 0 && agentSaved > noAgentSaved && agentReduction < noAgentReduction) {\n      result\n          .append(\"AOT's relative reduction was smaller with the agent (\")\n          .append(format(agentReduction))\n          .append(\"% versus \")\n          .append(format(noAgentReduction))\n          .append(\"% without it), while the absolute time saved was larger (\")\n          .append(format(agentSaved))\n          .append(\" seconds versus \")\n          .append(format(noAgentSaved))\n          .append(\" seconds).\\n\");",
+          "path": "benchmark-overhead/src/test/java/io/opentelemetry/startup/StartupReport.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/289cd047b9959a89193863479032c9eda07ac20e/benchmark-overhead/src/test/java/io/opentelemetry/startup/StartupReport.java"
+        },
+        "reviewed": {
+          "excerpt": "    result.append(\"\\nMeasured result: \");\n    if (noAgentSaved > 0 && agentSaved > 0 && agentReduction < noAgentReduction) {\n      result\n          .append(\"AOT's relative reduction was smaller with the agent (\")\n          .append(format(agentReduction))\n          .append(\"% versus \")\n          .append(format(noAgentReduction))\n          .append(\"% without it), while the absolute time saved was larger (\")\n          .append(format(agentSaved))\n          .append(\" seconds versus \")\n          .append(format(noAgentSaved))\n          .append(\" seconds).\\n\");",
+          "path": "benchmark-overhead/src/test/java/io/opentelemetry/startup/StartupReport.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cd35d7886d3cf6e224c0d7e454cabc9725549e6a/benchmark-overhead/src/test/java/io/opentelemetry/startup/StartupReport.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86fnpdl",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2cac8bd1ab8c4f17d8c8111f6a764db75f161b0e/benchmark-overhead/src/test/java/io/opentelemetry/startup/StartupTimings.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/289cd047b9959a89193863479032c9eda07ac20e/benchmark-overhead/src/test/java/io/opentelemetry/startup/StartupTimings.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  static StartupTimings parse(String logs) {\n    StartupTimings result = null;\n    Iterator<String> lines = logs.lines().iterator();\n    while (lines.hasNext()) {\n      String line = lines.next();\n      if (!line.contains(\"Started SpringbootApplication\")) {\n        continue;\n      }",
+          "path": "benchmark-overhead/src/test/java/io/opentelemetry/startup/StartupTimings.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/289cd047b9959a89193863479032c9eda07ac20e/benchmark-overhead/src/test/java/io/opentelemetry/startup/StartupTimings.java"
+        },
+        "reviewed": {
+          "excerpt": "  static StartupTimings parse(String logs) {\n    StartupTimings result = null;\n    for (String line : logs.lines().toList()) {\n      if (!line.contains(\"Started SpringbootApplication\")) {\n        continue;\n      }",
+          "path": "benchmark-overhead/src/test/java/io/opentelemetry/startup/StartupTimings.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2cac8bd1ab8c4f17d8c8111f6a764db75f161b0e/benchmark-overhead/src/test/java/io/opentelemetry/startup/StartupTimings.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86gWGPO",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,117 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "b4162961adc72fd2260ae9231183eb1f694893537759a9368dd45035e37e7435",
+  "input_digest": "fa17dafd9480de0af73abaf988a98544b2930a0e04e005910f9762848defe0df",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6fe504ba6322ac37eec564fb6c089600acce350/instrumentation/rocketmq/rocketmq-client-4.8/library/src/main/java/io/opentelemetry/instrumentation/rocketmqclient/v4_8/RocketMqInstrumenterFactory.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8fe4b5b6cca9d4aac0496a365e820c3b90440dba/instrumentation/rocketmq/rocketmq-client-4.8/library/src/main/java/io/opentelemetry/instrumentation/rocketmqclient/v4_8/RocketMqInstrumenterFactory.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8fe4b5b6cca9d4aac0496a365e820c3b90440dba/instrumentation/rocketmq/rocketmq-client-4.8/library/src/test/java/io/opentelemetry/instrumentation/rocketmqclient/v4_8/RocketMqInstrumenterFactoryTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/cbe0ba2e228c0d9f811368e943aaf1ecd6cefbcf"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    Instrumenter<RocketMqConsumerRequest, Void> batchReceiveInstrumenter =\n        Instrumenter.<RocketMqConsumerRequest, Void>builder(\n                openTelemetry, INSTRUMENTATION_NAME, request -> \"multiple_sources receive\")\n            .addAttributesExtractor(constant(MESSAGING_SYSTEM, \"rocketmq\"))\n            .addAttributesExtractor(constant(MESSAGING_OPERATION, \"receive\"))\n            .setSchemaUrl(LEGACY_MESSAGING_SCHEMA_URL)\n            .buildInstrumenter(SpanKindExtractor.alwaysConsumer());",
+          "path": "instrumentation/rocketmq/rocketmq-client-4.8/library/src/main/java/io/opentelemetry/instrumentation/rocketmqclient/v4_8/RocketMqInstrumenterFactory.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8fe4b5b6cca9d4aac0496a365e820c3b90440dba/instrumentation/rocketmq/rocketmq-client-4.8/library/src/main/java/io/opentelemetry/instrumentation/rocketmqclient/v4_8/RocketMqInstrumenterFactory.java"
+        },
+        "reviewed": {
+          "excerpt": "    Instrumenter<RocketMqConsumerRequest, Void> batchReceiveInstrumenter =\n        Instrumenter.<RocketMqConsumerRequest, Void>builder(\n                openTelemetry, INSTRUMENTATION_NAME, request -> \"multiple_sources receive\")\n            .addAttributesExtractor(constant(MESSAGING_SYSTEM, \"rocketmq\"))\n            .addAttributesExtractor(constant(MESSAGING_OPERATION, \"receive\"))\n            .buildInstrumenter(SpanKindExtractor.alwaysConsumer());",
+          "path": "instrumentation/rocketmq/rocketmq-client-4.8/library/src/main/java/io/opentelemetry/instrumentation/rocketmqclient/v4_8/RocketMqInstrumenterFactory.java",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6fe504ba6322ac37eec564fb6c089600acce350/instrumentation/rocketmq/rocketmq-client-4.8/library/src/main/java/io/opentelemetry/instrumentation/rocketmqclient/v4_8/RocketMqInstrumenterFactory.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86h0WVM",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6fe504ba6322ac37eec564fb6c089600acce350/instrumentation-docs/src/main/java/io/opentelemetry/instrumentation/docs/parsers/EmittedScopeParser.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8fe4b5b6cca9d4aac0496a365e820c3b90440dba/instrumentation-docs/src/main/java/io/opentelemetry/instrumentation/docs/parsers/EmittedScopeParser.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/9e329b89588e893bed8c17489f53f3bcf6402ae2"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static int compareSchemaUrls(String left, String right) {\n    Matcher leftMatcher = SCHEMA_VERSION.matcher(left);\n    Matcher rightMatcher = SCHEMA_VERSION.matcher(right);\n    boolean leftMatches = leftMatcher.matches();\n    boolean rightMatches = rightMatcher.matches();\n    int formatComparison = Boolean.compare(leftMatches, rightMatches);\n    if (formatComparison != 0) {\n      return formatComparison;\n    }\n    if (!leftMatches) {\n      return left.compareTo(right);\n    }\n    for (int i = 1; i <= 3; i++) {\n      int comparison =\n          new BigInteger(leftMatcher.group(i)).compareTo(new BigInteger(rightMatcher.group(i)));\n      if (comparison != 0) {\n        return comparison;\n      }\n    }\n    return 0;\n  }",
+          "path": "instrumentation-docs/src/main/java/io/opentelemetry/instrumentation/docs/parsers/EmittedScopeParser.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8fe4b5b6cca9d4aac0496a365e820c3b90440dba/instrumentation-docs/src/main/java/io/opentelemetry/instrumentation/docs/parsers/EmittedScopeParser.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static int compareSchemaUrls(String left, String right) {\n    Matcher leftMatcher = SCHEMA_VERSION.matcher(left);\n    Matcher rightMatcher = SCHEMA_VERSION.matcher(right);\n    if (!leftMatcher.matches() || !rightMatcher.matches()) {\n      return left.compareTo(right);\n    }\n    for (int i = 1; i <= 3; i++) {\n      int comparison =\n          Integer.compare(\n              Integer.parseInt(leftMatcher.group(i)), Integer.parseInt(rightMatcher.group(i)));\n      if (comparison != 0) {\n        return comparison;\n      }\n    }\n    return 0;\n  }",
+          "path": "instrumentation-docs/src/main/java/io/opentelemetry/instrumentation/docs/parsers/EmittedScopeParser.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6fe504ba6322ac37eec564fb6c089600acce350/instrumentation-docs/src/main/java/io/opentelemetry/instrumentation/docs/parsers/EmittedScopeParser.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86h0WVV",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9e329b89588e893bed8c17489f53f3bcf6402ae2/instrumentation-docs/src/main/java/io/opentelemetry/instrumentation/docs/parsers/EmittedScopeParser.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8fe4b5b6cca9d4aac0496a365e820c3b90440dba/instrumentation-docs/src/main/java/io/opentelemetry/instrumentation/docs/parsers/EmittedScopeParser.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/90dedca363cbd6dadd48866baec266bc9a9cb1ca"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    for (int i = 1; i <= 3; i++) {\n      int comparison =\n          new BigInteger(leftMatcher.group(i)).compareTo(new BigInteger(rightMatcher.group(i)));\n      if (comparison != 0) {\n        return comparison;\n      }\n    }",
+          "path": "instrumentation-docs/src/main/java/io/opentelemetry/instrumentation/docs/parsers/EmittedScopeParser.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8fe4b5b6cca9d4aac0496a365e820c3b90440dba/instrumentation-docs/src/main/java/io/opentelemetry/instrumentation/docs/parsers/EmittedScopeParser.java"
+        },
+        "reviewed": {
+          "excerpt": "    for (int i = 1; i <= 3; i++) {\n      int comparison =\n          Integer.compare(\n              Integer.parseInt(leftMatcher.group(i)), Integer.parseInt(rightMatcher.group(i)));\n      if (comparison != 0) {\n        return comparison;\n      }\n    }",
+          "path": "instrumentation-docs/src/main/java/io/opentelemetry/instrumentation/docs/parsers/EmittedScopeParser.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9e329b89588e893bed8c17489f53f3bcf6402ae2/instrumentation-docs/src/main/java/io/opentelemetry/instrumentation/docs/parsers/EmittedScopeParser.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86h0chD",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d3de4597f0a1b8f54da5630a64b8a7f3436a65da/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/CamelSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d3de4597f0a1b8f54da5630a64b8a7f3436a65da/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/decorators/DbSpanDecorator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8fe4b5b6cca9d4aac0496a365e820c3b90440dba/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/CamelSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8fe4b5b6cca9d4aac0496a365e820c3b90440dba/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/CamelRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8fe4b5b6cca9d4aac0496a365e820c3b90440dba/instrumentation/camel-2.20/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/decorators/CassandraTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/2dfe9aecb3bf3a15a859543bdc942bda625ee77d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      return messagingProcessInstrumenter;\n    }\n    if (request.isDatabase()) {\n      return databaseInstrumenter;\n    }\n    return instrumenter;\n  }",
+          "path": "instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/CamelSingletons.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8fe4b5b6cca9d4aac0496a365e820c3b90440dba/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/CamelSingletons.java"
+        },
+        "reviewed": {
+          "excerpt": "      return messagingProcessInstrumenter;\n    }\n    return instrumenter;\n  }",
+          "path": "instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/CamelSingletons.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d3de4597f0a1b8f54da5630a64b8a7f3436a65da/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/CamelSingletons.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86h5e-L",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

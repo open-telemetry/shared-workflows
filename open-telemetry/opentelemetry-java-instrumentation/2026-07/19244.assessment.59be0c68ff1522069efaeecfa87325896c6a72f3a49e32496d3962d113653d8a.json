@@ -1,0 +1,166 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "a295c7de531f21092121347e2c82915ed12cef66366758d39b0cd85f9f026cc1",
+  "input_digest": "59be0c68ff1522069efaeecfa87325896c6a72f3a49e32496d3962d113653d8a",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8655fbf9066a0773636084a76e410fedebe2f46b/instrumentation-docs/src/main/resources/shared-config-definitions.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/26f51b365ece5e6d7c3d6ef3478e5693be3b3bbb/instrumentation-docs/src/main/resources/shared-config-definitions.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/3d309ee0a0d7ea486a78a75d6d7fe67e3af8558a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    description: \"Enable the capture of experimental HTTP client telemetry. Adds the `http.request.body.size` and `http.response.body.size` attributes to spans, and records `http.client.request.body.size` and `http.client.response.body.size` metrics.\"",
+          "path": "instrumentation-docs/src/main/resources/shared-config-definitions.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/26f51b365ece5e6d7c3d6ef3478e5693be3b3bbb/instrumentation-docs/src/main/resources/shared-config-definitions.yaml"
+        },
+        "reviewed": {
+          "excerpt": "    description: \"Enable the capture of experimental HTTP client telemetry. Adds the `http.request.body.size` and `http.response.body.size` attributes to spans, and records `http.client.request.size` and `http.client.response.size` metrics.\"",
+          "path": "instrumentation-docs/src/main/resources/shared-config-definitions.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8655fbf9066a0773636084a76e410fedebe2f46b/instrumentation-docs/src/main/resources/shared-config-definitions.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86RlXa5",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8655fbf9066a0773636084a76e410fedebe2f46b/instrumentation-docs/src/main/resources/shared-config-definitions.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/26f51b365ece5e6d7c3d6ef3478e5693be3b3bbb/instrumentation-docs/src/main/resources/shared-config-definitions.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/3d309ee0a0d7ea486a78a75d6d7fe67e3af8558a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  http.server.emit-experimental-telemetry:\n    name: otel.instrumentation.http.server.emit-experimental-telemetry\n    declarative_name: java.common.http.server.emit_experimental_telemetry/development\n    description: \"Enable the capture of experimental HTTP server telemetry. Adds the `http.request.body.size` and `http.response.body.size` attributes to spans, and records `http.server.request.body.size` and `http.server.response.body.size` metrics.\"",
+          "path": "instrumentation-docs/src/main/resources/shared-config-definitions.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/26f51b365ece5e6d7c3d6ef3478e5693be3b3bbb/instrumentation-docs/src/main/resources/shared-config-definitions.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  http.server.emit-experimental-telemetry:\n    name: otel.instrumentation.http.server.emit-experimental-telemetry\n    declarative_name: java.common.http.server.emit_experimental_telemetry/development\n    description: \"Enable the capture of experimental HTTP server telemetry. Adds the `http.request.body.size` and `http.response.body.size` attributes to spans, and records `http.server.request.size` and `http.server.response.size` metrics.\"",
+          "path": "instrumentation-docs/src/main/resources/shared-config-definitions.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8655fbf9066a0773636084a76e410fedebe2f46b/instrumentation-docs/src/main/resources/shared-config-definitions.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86RlXbS",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8655fbf9066a0773636084a76e410fedebe2f46b/instrumentation/spring/spring-web/spring-web-6.0/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8655fbf9066a0773636084a76e410fedebe2f46b/instrumentation-docs/src/main/resources/shared-config-definitions.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/26f51b365ece5e6d7c3d6ef3478e5693be3b3bbb/instrumentation/spring/spring-web/spring-web-6.0/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/3d309ee0a0d7ea486a78a75d6d7fe67e3af8558a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "configurations:\n  - name: otel.instrumentation.http.client.emit-experimental-telemetry\n    declarative_name: java.common.http.client.emit_experimental_telemetry/development\n    description: >\n      Enables the capture of experimental HTTP client telemetry, including URL template\n      as the span name.\n    type: boolean\n    default: false\n  - declarative_name: java.common.http.client.url_template_rules",
+          "path": "instrumentation/spring/spring-web/spring-web-6.0/metadata.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/26f51b365ece5e6d7c3d6ef3478e5693be3b3bbb/instrumentation/spring/spring-web/spring-web-6.0/metadata.yaml"
+        },
+        "reviewed": {
+          "excerpt": "configurations:\n  - ref: http.client.emit-experimental-telemetry\n  - declarative_name: java.common.http.client.url_template_rules",
+          "path": "instrumentation/spring/spring-web/spring-web-6.0/metadata.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8655fbf9066a0773636084a76e410fedebe2f46b/instrumentation/spring/spring-web/spring-web-6.0/metadata.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86RlXbt",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8655fbf9066a0773636084a76e410fedebe2f46b/instrumentation-docs/src/main/java/io/opentelemetry/instrumentation/docs/internal/ConfigurationOption.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/26f51b365ece5e6d7c3d6ef3478e5693be3b3bbb/instrumentation-docs/src/main/java/io/opentelemetry/instrumentation/docs/internal/ConfigurationOption.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/3d309ee0a0d7ea486a78a75d6d7fe67e3af8558a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if (ref != null) {\n      if (ref.isBlank()) {\n        throw new IllegalArgumentException(\"A ref ConfigurationOption must not have a blank ref\");\n      }\n      if (name != null\n          || declarativeName != null\n          || description != null\n          || defaultValue != null\n          || type != null\n          || examples != null\n          || declarativeType != null\n          || declarativeSchema != null\n          || id != null) {\n        throw new IllegalArgumentException(\n            \"A ref ConfigurationOption must not specify any other fields; it carries only the ref\"\n                + \" id\");\n      }\n    } else {",
+          "path": "instrumentation-docs/src/main/java/io/opentelemetry/instrumentation/docs/internal/ConfigurationOption.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/26f51b365ece5e6d7c3d6ef3478e5693be3b3bbb/instrumentation-docs/src/main/java/io/opentelemetry/instrumentation/docs/internal/ConfigurationOption.java"
+        },
+        "reviewed": {
+          "excerpt": "    if (ref != null) {\n      if (name != null || declarativeName != null || description != null) {\n        throw new IllegalArgumentException(\n            \"A ref ConfigurationOption must not also specify name/declarative_name/description\");\n      }\n    } else {",
+          "path": "instrumentation-docs/src/main/java/io/opentelemetry/instrumentation/docs/internal/ConfigurationOption.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8655fbf9066a0773636084a76e410fedebe2f46b/instrumentation-docs/src/main/java/io/opentelemetry/instrumentation/docs/internal/ConfigurationOption.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86RlXcD",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3d309ee0a0d7ea486a78a75d6d7fe67e3af8558a/instrumentation-docs/src/main/java/io/opentelemetry/instrumentation/docs/internal/ConfigurationOption.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/26f51b365ece5e6d7c3d6ef3478e5693be3b3bbb/instrumentation-docs/src/main/java/io/opentelemetry/instrumentation/docs/internal/ConfigurationOption.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/306cc26c54ed91d990ab33ec3df6aa1cd465aec6"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    @JsonProperty(\"declarative_schema\") @Nullable DeclarativeSchema declarativeSchema,\n    @Nullable String ref,\n    // The definition id is assigned internally via withId() during registry resolution; it must\n    // never be supplied from metadata.yaml, otherwise an inline option could claim a registry id\n    // and\n    // overwrite the shared definition in buildDefinitionCatalog.\n    @JsonIgnore @Nullable String id) {",
+          "path": "instrumentation-docs/src/main/java/io/opentelemetry/instrumentation/docs/internal/ConfigurationOption.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/26f51b365ece5e6d7c3d6ef3478e5693be3b3bbb/instrumentation-docs/src/main/java/io/opentelemetry/instrumentation/docs/internal/ConfigurationOption.java"
+        },
+        "reviewed": {
+          "excerpt": "    @JsonProperty(\"declarative_schema\") @Nullable DeclarativeSchema declarativeSchema,\n    @Nullable String ref,\n    @Nullable String id) {",
+          "path": "instrumentation-docs/src/main/java/io/opentelemetry/instrumentation/docs/internal/ConfigurationOption.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3d309ee0a0d7ea486a78a75d6d7fe67e3af8558a/instrumentation-docs/src/main/java/io/opentelemetry/instrumentation/docs/internal/ConfigurationOption.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Rnb6z",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3d309ee0a0d7ea486a78a75d6d7fe67e3af8558a/instrumentation-docs/readme.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/26f51b365ece5e6d7c3d6ef3478e5693be3b3bbb/instrumentation-docs/readme.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/306cc26c54ed91d990ab33ec3df6aa1cd465aec6"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Configuration ids are the curated ids from the shared registry (see below) for shared options, or the\nconfig `name` for module-specific options. If two module-specific options share the same `name` but\nhave different content, their ids are disambiguated as `<config name>-<short content hash>`. Metric\nids are `<metric name>-<short content hash>`; the\nhash disambiguates metrics that share a name but have different attribute sets. Any consumer of\n`instrumentation-list.yaml` must resolve `configuration_refs` / `metric_refs` against `definitions`\nbefore reading the underlying config/metric content.",
+          "path": "instrumentation-docs/readme.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/26f51b365ece5e6d7c3d6ef3478e5693be3b3bbb/instrumentation-docs/readme.md"
+        },
+        "reviewed": {
+          "excerpt": "Configuration ids are the curated ids from the shared registry (see below) for shared options, or the\nconfig `name` for module-specific options. Metric ids are `<metric name>-<short content hash>`; the\nhash disambiguates metrics that share a name but have different attribute sets. Any consumer of\n`instrumentation-list.yaml` must resolve `configuration_refs` / `metric_refs` against `definitions`\nbefore reading the underlying config/metric content.",
+          "path": "instrumentation-docs/readme.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3d309ee0a0d7ea486a78a75d6d7fe67e3af8558a/instrumentation-docs/readme.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Rnb7T",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

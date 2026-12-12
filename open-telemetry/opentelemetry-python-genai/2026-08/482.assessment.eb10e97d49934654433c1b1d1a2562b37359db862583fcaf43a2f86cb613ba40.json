@@ -1,0 +1,93 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "887ad5e9984bab709f6a3c12093ebf8df894d79bb88542eff340a0f028f462b7",
+  "input_digest": "eb10e97d49934654433c1b1d1a2562b37359db862583fcaf43a2f86cb613ba40",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6601ed96acbf7a5722efb19186216a8f374b7276/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2cf45cf1f7db0f4ec1f7c519d930182fb88190cd/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/de172946576de046378a6dc177c391c466ec762d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    def record_stream_chunk(self) -> None:\n        \"\"\"Mark the request as streamed and record one output chunk arriving.\"\"\"\n        if self._context_token is None:\n            return\n        self._request_stream = True\n        self._on_stream_chunk(timeit.default_timer())",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_invocation.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2cf45cf1f7db0f4ec1f7c519d930182fb88190cd/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_invocation.py"
+        },
+        "reviewed": {
+          "excerpt": "    def record_stream_chunk(self) -> None:\n        \"\"\"Mark the request as streamed and record one output chunk arriving.\"\"\"\n        self._request_stream = True\n        self._on_stream_chunk(timeit.default_timer())",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_invocation.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6601ed96acbf7a5722efb19186216a8f374b7276/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_invocation.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86cRkAh",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c78b4a20ac85efefba8061447692cce5376a3709/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/conformance/inference_streaming.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c78b4a20ac85efefba8061447692cce5376a3709/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_conformance.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2cf45cf1f7db0f4ec1f7c519d930182fb88190cd/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/conformance/inference_streaming.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2cf45cf1f7db0f4ec1f7c519d930182fb88190cd/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_conformance.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "class InferenceStreamingScenario(Scenario):\n    expected_spans = {\"chat\": 1}\n    expected_metrics = (\n        \"gen_ai.client.operation.duration\",\n        \"gen_ai.client.token.usage\",\n        \"gen_ai.client.operation.time_to_first_chunk\",\n        \"gen_ai.client.operation.time_per_output_chunk\",\n    )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/conformance/inference_streaming.py",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2cf45cf1f7db0f4ec1f7c519d930182fb88190cd/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/conformance/inference_streaming.py"
+        },
+        "reviewed": {
+          "excerpt": null,
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/conformance/inference_streaming.py",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c78b4a20ac85efefba8061447692cce5376a3709/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/conformance/inference_streaming.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86cpMNj",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c78b4a20ac85efefba8061447692cce5376a3709/instrumentation/opentelemetry-instrumentation-genai-langchain/.changelog/461.fixed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2cf45cf1f7db0f4ec1f7c519d930182fb88190cd/instrumentation/opentelemetry-instrumentation-genai-langchain/.changelog/461.fixed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c78b4a20ac85efefba8061447692cce5376a3709/instrumentation/opentelemetry-instrumentation-genai-langchain/.changelog/482.fixed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2cf45cf1f7db0f4ec1f7c519d930182fb88190cd/instrumentation/opentelemetry-instrumentation-genai-langchain/.changelog/482.fixed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c78b4a20ac85efefba8061447692cce5376a3709/instrumentation/opentelemetry-instrumentation-genai-langchain/.changelog/482.changed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2cf45cf1f7db0f4ec1f7c519d930182fb88190cd/instrumentation/opentelemetry-instrumentation-genai-langchain/.changelog/482.changed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c78b4a20ac85efefba8061447692cce5376a3709/util/opentelemetry-util-genai/.changelog/482.added",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2cf45cf1f7db0f4ec1f7c519d930182fb88190cd/util/opentelemetry-util-genai/.changelog/482.added"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Mark streamed calls with `gen_ai.request.stream` and record `gen_ai.response.time_to_first_chunk` plus the streaming timing metrics, which were never emitted for LangChain.",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/.changelog/482.fixed",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2cf45cf1f7db0f4ec1f7c519d930182fb88190cd/instrumentation/opentelemetry-instrumentation-genai-langchain/.changelog/482.fixed"
+        },
+        "reviewed": {
+          "excerpt": null,
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/.changelog/482.fixed",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c78b4a20ac85efefba8061447692cce5376a3709/instrumentation/opentelemetry-instrumentation-genai-langchain/.changelog/482.fixed"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86cpMNl",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

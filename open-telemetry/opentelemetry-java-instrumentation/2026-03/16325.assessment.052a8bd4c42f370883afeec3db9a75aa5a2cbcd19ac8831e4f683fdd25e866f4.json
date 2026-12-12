@@ -1,0 +1,99 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "d8675d7cae8dabd857d5ea7666442fd1b6ee3bf7acf22af01cb0c63c1fcb73e3",
+  "input_digest": "052a8bd4c42f370883afeec3db9a75aa5a2cbcd19ac8831e4f683fdd25e866f4",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e9db9892db310537d0cce162e48a5e6516bfdc9a/instrumentation/spring/spring-security-config-6.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d60d5f012df75041a8e5461e14eadca3cc565d4c/instrumentation/spring/spring-security-config-6.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e9db9892db310537d0cce162e48a5e6516bfdc9a/instrumentation-docs/instrumentations.sh",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d60d5f012df75041a8e5461e14eadca3cc565d4c/instrumentation-docs/instrumentations.sh",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/4e035472fc752a31cec494eb9d36513811191ed1"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "tasks {\n  test {\n    systemProperty(\"otel.instrumentation.common.enduser.id.enabled\", \"true\")\n    systemProperty(\"otel.instrumentation.common.enduser.role.enabled\", \"true\")\n    systemProperty(\"otel.instrumentation.common.enduser.scope.enabled\", \"true\")\n  }\n}",
+          "path": "instrumentation/spring/spring-security-config-6.0/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d60d5f012df75041a8e5461e14eadca3cc565d4c/instrumentation/spring/spring-security-config-6.0/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "tasks {\n  withType<Test>().configureEach {\n    systemProperty(\"collectMetadata\", findProperty(\"collectMetadata\")?.toString() ?: \"false\")\n  }\n\n  test {\n    systemProperty(\"otel.instrumentation.common.enduser.id.enabled\", \"true\")\n    systemProperty(\"otel.instrumentation.common.enduser.role.enabled\", \"true\")\n    systemProperty(\"otel.instrumentation.common.enduser.scope.enabled\", \"true\")\n    systemProperty(\"metadataConfig\", \"otel.instrumentation.common.enduser.id.enabled=true,otel.instrumentation.common.enduser.role.enabled=true,otel.instrumentation.common.enduser.scope.enabled=true\")\n  }\n}",
+          "path": "instrumentation/spring/spring-security-config-6.0/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e9db9892db310537d0cce162e48a5e6516bfdc9a/instrumentation/spring/spring-security-config-6.0/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85xY4TI",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e9db9892db310537d0cce162e48a5e6516bfdc9a/instrumentation-docs/instrumentations.sh",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d60d5f012df75041a8e5461e14eadca3cc565d4c/instrumentation-docs/instrumentations.sh",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/4e035472fc752a31cec494eb9d36513811191ed1"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  \"spring:spring-scheduling-3.1:javaagent:testExperimental\"\n  \"spring:spring-web:spring-web-3.1:library:test\"\n  \"spring:spring-webflux:spring-webflux-5.0:javaagent:test\"",
+          "path": "instrumentation-docs/instrumentations.sh",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d60d5f012df75041a8e5461e14eadca3cc565d4c/instrumentation-docs/instrumentations.sh"
+        },
+        "reviewed": {
+          "excerpt": "  \"spring:spring-scheduling-3.1:javaagent:testExperimental\"\n  \"spring:spring-security-config-6.0:javaagent:test\"\n  \"spring:spring-web:spring-web-3.1:library:test\"\n  \"spring:spring-web:spring-web-6.0:javaagent:test\"\n  \"spring:spring-web:spring-web-6.0:javaagent:testExperimental\"\n  \"spring:spring-webflux:spring-webflux-5.0:javaagent:test\"",
+          "path": "instrumentation-docs/instrumentations.sh",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e9db9892db310537d0cce162e48a5e6516bfdc9a/instrumentation-docs/instrumentations.sh"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85xY84V",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e9db9892db310537d0cce162e48a5e6516bfdc9a/instrumentation/spring/spring-web/spring-web-6.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d60d5f012df75041a8e5461e14eadca3cc565d4c/instrumentation/spring/spring-web/spring-web-6.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/4e035472fc752a31cec494eb9d36513811191ed1"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "tasks {\n  val testExperimental by registering(Test::class) {\n    testClassesDirs = sourceSets.test.get().output.classesDirs\n    classpath = sourceSets.test.get().runtimeClasspath\n    jvmArgs(\"-Dotel.instrumentation.http.client.emit-experimental-telemetry=true\")\n  }\n\n  val testStableSemconv by registering(Test::class) {\n    testClassesDirs = sourceSets.test.get().output.classesDirs\n    classpath = sourceSets.test.get().runtimeClasspath\n    jvmArgs(\"-Dotel.semconv-stability.opt-in=service.peer\")\n  }",
+          "path": "instrumentation/spring/spring-web/spring-web-6.0/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d60d5f012df75041a8e5461e14eadca3cc565d4c/instrumentation/spring/spring-web/spring-web-6.0/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "tasks {\n  withType<Test>().configureEach {\n    systemProperty(\"collectMetadata\", findProperty(\"collectMetadata\")?.toString() ?: \"false\")\n  }\n\n  val testExperimental by registering(Test::class) {\n    testClassesDirs = sourceSets.test.get().output.classesDirs\n    classpath = sourceSets.test.get().runtimeClasspath\n    jvmArgs(\"-Dotel.instrumentation.http.client.emit-experimental-telemetry=true\")\n    systemProperty(\"metadataConfig\", \"otel.instrumentation.http.client.emit-experimental-telemetry=true\")\n  }\n\n  val testStableSemconv by registering(Test::class) {\n    testClassesDirs = sourceSets.test.get().output.classesDirs\n    classpath = sourceSets.test.get().runtimeClasspath\n    jvmArgs(\"-Dotel.semconv-stability.opt-in=service.peer\")\n    systemProperty(\"metadataConfig\", \"otel.semconv-stability.opt-in=service.peer\")\n  }",
+          "path": "instrumentation/spring/spring-web/spring-web-6.0/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e9db9892db310537d0cce162e48a5e6516bfdc9a/instrumentation/spring/spring-web/spring-web-6.0/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85xY9Da",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX85xY-3J",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDODJKVX85xY__R",
+      "kind": null,
+      "status": "other"
+    }
+  ]
+}

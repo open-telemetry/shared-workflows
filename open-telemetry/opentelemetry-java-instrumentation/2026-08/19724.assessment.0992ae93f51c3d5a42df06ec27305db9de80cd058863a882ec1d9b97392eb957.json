@@ -1,0 +1,65 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "689e7c5e07b7e6716ac2aa2aeb39a29b54e8232332763e7979e1f170eefdca5e",
+  "input_digest": "0992ae93f51c3d5a42df06ec27305db9de80cd058863a882ec1d9b97392eb957",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8ad6077f6c7357829eec48d0e0a64cdb1f3ab0d5/instrumentation/jmx-metrics/model/kafka-connect.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8ad6077f6c7357829eec48d0e0a64cdb1f3ab0d5/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/experimental-kafka-connect.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8ed163b8fc2f460348fa324932b0a3b34cc85c8b/instrumentation/jmx-metrics/model/kafka-connect.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8ed163b8fc2f460348fa324932b0a3b34cc85c8b/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/experimental-kafka-connect.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/9043cf6ef05734b9ed11916c02b992197c84e934"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      # kafka.connect.connector.status\n      status:\n        metric: status\n        type: updowncounter\n        unit: \"1\"\n        desc: Connector lifecycle state indicator.",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/experimental-kafka-connect.yaml",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8ed163b8fc2f460348fa324932b0a3b34cc85c8b/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/experimental-kafka-connect.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      # kafka.connect.connector.status\n      status:\n        metric: status\n        type: updowncounter\n        unit: \"1\"\n        desc: Connector lifecycle state indicator (1 when the state matches the attribute value). Supports Apache and Confluent status values.",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/experimental-kafka-connect.yaml",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8ad6077f6c7357829eec48d0e0a64cdb1f3ab0d5/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/experimental-kafka-connect.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86cBif_",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2272d6458bf43bde726e77bd40ec4c1599648900/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/experimental-kafka-connect.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2272d6458bf43bde726e77bd40ec4c1599648900/instrumentation/jmx-metrics/library/kafka-connect.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8ed163b8fc2f460348fa324932b0a3b34cc85c8b/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/experimental-kafka-connect.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8ed163b8fc2f460348fa324932b0a3b34cc85c8b/instrumentation/jmx-metrics/library/kafka-connect.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/e692903f3121f8a70865f062b50d1d0f3010bdf5"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "| kafka.connect.connector.status | UpDownCounter | 1    | kafka.connect.connector.state | Connector lifecycle state indicator. |",
+          "path": "instrumentation/jmx-metrics/library/kafka-connect.md",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8ed163b8fc2f460348fa324932b0a3b34cc85c8b/instrumentation/jmx-metrics/library/kafka-connect.md"
+        },
+        "reviewed": {
+          "excerpt": "| kafka.connect.connector.status | UpDownCounter | 1    | kafka.connect.connector.state | Connector lifecycle state indicator (1 when the state matches the attribute value). Supports Apache and Confluent status values. |",
+          "path": "instrumentation/jmx-metrics/library/kafka-connect.md",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2272d6458bf43bde726e77bd40ec4c1599648900/instrumentation/jmx-metrics/library/kafka-connect.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86cgkm9",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

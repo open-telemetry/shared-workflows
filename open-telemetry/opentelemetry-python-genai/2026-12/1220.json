@@ -1,0 +1,94 @@
+{
+  "head": "e1bde05fdb7cd2723c71768a89fd750211433db9",
+  "merge": "84594b14c5ac05aa295a6ef34f8425c4828731ee",
+  "merged": "2026-12-11T23:30:28Z",
+  "missing_roots": 0,
+  "number": 1220,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new tests exercise only resource `create()`; their `response.parse()` calls do not exercise `Messages.parse()`. Removing the new guards from resource `stream()` and `parse()`, including their async/beta variants, would leave these tests passing. Add regressions that retain these public bound methods while instrumented, invoke and consume them after uninstrumenting, and assert zero spans for each supported variant, following the [instrumentation test rules](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests).",
+      "created": "2026-12-09T11:29:40Z",
+      "hunk": "@@ -160,22 +180,22 @@ def _instrument(self, **kwargs: Any) -> None:\n         wrap_function_wrapper(\n             \"anthropic.resources.messages\",\n             \"Messages.create\",\n-            messages_create(handler),\n+            self._active(messages_create(handler)),\n         )\n         wrap_function_wrapper(\n             \"anthropic.resources.messages\",\n             \"AsyncMessages.create\",\n-            async_messages_create(handler),\n+            self._active(async_messages_create(handler)),\n         )\n         wrap_function_wrapper(\n             \"anthropic.resources.messages\",\n             \"Messages.stream\",\n-            messages_stream(handler),\n+            self._active(messages_stream(handler)),",
+      "id": "PRRT_kwDOSbspP87BuBO8",
+      "opened": "2026-12-09T11:29:40Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/__init__.py",
+      "replies": [
+        {
+          "at": "2026-12-09T18:45:18Z",
+          "body": "I have added tests for stream() and parse() (regular and beta, sync and async). The tests keep the method while instrumented, call it after uninstrumenting, and check that there are zero spans. They're in 1e9be5d.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1220#discussion_r4861801522"
+        }
+      ],
+      "reviewed": "390e1df7189081c2039ca51363364dcbf5afa3fb",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1220#discussion_r4855763696"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: we could also cover `beta.messages.with_streaming_response` here.\n\n```suggestion\n    (\"with_raw_response\", True),\n    (\"with_streaming_response\", True),\n```",
+      "created": "2026-12-10T02:01:17Z",
+      "hunk": "@@ -0,0 +1,237 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+import asyncio\n+import inspect\n+import json\n+\n+import anthropic\n+import pytest\n+from anthropic.resources.beta.messages import Messages as BetaMessages\n+from anthropic.resources.messages import Messages\n+from pydantic import BaseModel\n+\n+from opentelemetry.instrumentation.genai.anthropic import AnthropicInstrumentor\n+from opentelemetry.test_util_genai.instrumentor import instrument\n+\n+from ._sse_transport import CHUNKS\n+\n+try:\n+    import httpx2 as httpx\n+except ImportError:\n+    import httpx\n+\n+_ANSWER = {\n+    \"id\": \"msg_1\",\n+    \"type\": \"message\",\n+    \"role\": \"assistant\",\n+    \"model\": \"claude-x\",\n+    \"content\": [{\"type\": \"text\", \"text\": '{\"greeting\": \"hi\"}'}],\n+    \"stop_reason\": \"end_turn\",\n+    \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1},\n+}\n+_KW = {\n+    \"model\": \"claude-x\",\n+    \"max_tokens\": 10,\n+    \"messages\": [{\"role\": \"user\", \"content\": \"hi\"}],\n+}\n+\n+\n+def _respond(request):\n+    if json.loads(request.content).get(\"stream\"):\n+        return httpx.Response(\n+            200,\n+            headers={\"content-type\": \"text/event-stream\"},\n+            content=b\"\".join(CHUNKS),\n+        )\n+    return httpx.Response(200, json=_ANSWER)\n+\n+\n+def _transport():\n+    return httpx.MockTransport(_respond)\n+\n+\n+def _messages(client, beta):\n+    return client.beta.messages if beta else client.messages\n+\n+\n+def _call(client, accessor, beta):\n+    messages = _messages(client, beta)\n+    if accessor == \"with_raw_response\":\n+        messages.with_raw_response.create(**_KW).parse()\n+    else:\n+        with messages.with_streaming_response.create(**_KW) as response:\n+            response.parse()\n+\n+\n+async def _async_call(client, accessor, beta):\n+    messages = _messages(client, beta)\n+    if accessor == \"with_raw_response\":\n+        raw = await messages.with_raw_response.create(**_KW)\n+        # parse() is synchronous in older SDKs and a coroutine in newer ones.\n+        parsed = raw.parse()\n+        if inspect.isawaitable(parsed):\n+            await parsed\n+    else:\n+        async with messages.with_streaming_response.create(**_KW) as response:\n+            await response.parse()\n+\n+\n+_CASES = [\n+    (\"with_raw_response\", False),\n+    (\"with_streaming_response\", False),\n+    (\"with_raw_response\", True),",
+      "id": "PRRT_kwDOSbspP87CGenU",
+      "opened": "2026-12-10T02:21:16Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_uninstrument.py",
+      "replies": [
+        {
+          "at": "2026-12-10T16:04:37Z",
+          "body": "I added the beta with_streaming_response case in d54434d.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1220#discussion_r4875294473"
+        }
+      ],
+      "reviewed": "1e9be5dfa55479723fa59f66ce9480e1966cb9ce",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1220#discussion_r4866458617"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "Closing over `wrapper` here pins the old `TelemetryHandler` and its providers in memory, and if a caller re-instruments with a new `TracerProvider` or config after `uninstrument()`, cached accessors will resume emitting to the old provider instead of the new one.\n\nWe could avoid that by storing the active wrappers in a class-level dict (class-level so `BaseInstrumentor` singleton `__init__` re-runs don't wipe it), populating a fresh dict in `_instrument` keyed by the wrapper factory, clearing it in `_uninstrument`, and looking up the active wrapper at call time:\n\n```python\n_wrappers: dict[Callable[..., Any], Callable[..., Any]] = {}\n\ndef _active(self, factory: Callable[..., Any]) -> Callable[..., Any]:\n    def wrapped_if_active(\n        wrapped: Callable[..., Any],\n        instance: Any,\n        args: tuple[Any, ...],\n        kwargs: dict[str, Any],\n    ) -> Any:\n        wrapper = self._wrappers.get(factory)\n        if wrapper is None:\n            return wrapped(*args, **kwargs)\n        return wrapper(wrapped, instance, args, kwargs)\n\n    return wrapped_if_active\n```\n\nThen `_instrument` sets `self._wrappers = {f: f(handler) for f in (messages_create, async_messages_create, messages_stream, async_messages_stream)}`, call sites pass `self._active(messages_create)`, and `_uninstrument` resets `self._wrappers = {}`.\n\n`OpenAIInstrumentor._active` (from #862) has the same re-instrumentation issue - if you're interested, a follow-up PR fixing it there too would be very welcome!",
+      "created": "2026-12-10T02:19:03Z",
+      "hunk": "@@ -124,6 +124,26 @@ def __init__(self) -> None:\n         self._beta_messages_supported = _is_beta_messages_supported()\n         self._beta_parse_supported = _is_beta_parse_supported()\n \n+    def _active(self, wrapper: Callable[..., Any]) -> Callable[..., Any]:\n+        \"\"\"Pass calls through after uninstrument().\n+\n+        The SDK caches ``with_raw_response`` and ``with_streaming_response``\n+        per client together with the wrapped method, so the wrapper can\n+        outlive ``uninstrument()``.\n+        \"\"\"\n+\n+        def wrapped_if_active(\n+            wrapped: Callable[..., Any],\n+            instance: Any,\n+            args: tuple[Any, ...],\n+            kwargs: dict[str, Any],\n+        ) -> Any:\n+            if not self._is_instrumented_by_opentelemetry:\n+                return wrapped(*args, **kwargs)\n+            return wrapper(wrapped, instance, args, kwargs)\n+\n+        return wrapped_if_active",
+      "id": "PRRT_kwDOSbspP87CGwyP",
+      "opened": "2026-12-10T02:21:16Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/__init__.py",
+      "replies": [
+        {
+          "at": "2026-12-10T16:12:06Z",
+          "body": "Thank you for the suggestions, i have implemented the needful, the class-level _wrappers, filled in _instrument, cleared in _uninstrument, and looked up at call time, in 813f9ab.\r\n\r\nTests re-instrument with a new TracerProvider and check spans go to the new one, for the cached accessors and for retained stream/parse, sync and async (813f9ab, 1fb001b).\r\n \r\n Yes, I'd like to do the OpenAI follow-up PR.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1220#discussion_r4875403715"
+        }
+      ],
+      "reviewed": "1e9be5dfa55479723fa59f66ce9480e1966cb9ce",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1220#discussion_r4866584046"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "All cached-accessor regressions omit `stream=True`, so they do not exercise deferred stream telemetry; `with_streaming_response` alone still parses a non-streaming message. Parameterize these lifecycle tests with `stream=True`, drain the parsed streams, and assert zero spans after uninstrumenting and spans only from the new provider after re-instrumenting, across sync/async and regular/beta variants. This covers the cached-accessor streaming path required by the [instrumentation test rules](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests).",
+      "created": "2026-12-10T16:10:51Z",
+      "hunk": "@@ -0,0 +1,342 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+import asyncio\n+import inspect\n+import json\n+\n+import anthropic\n+import pytest\n+from anthropic.resources.beta.messages import Messages as BetaMessages\n+from anthropic.resources.messages import Messages\n+from pydantic import BaseModel\n+\n+from opentelemetry.instrumentation.genai.anthropic import AnthropicInstrumentor\n+from opentelemetry.sdk.trace import TracerProvider\n+from opentelemetry.sdk.trace.export import SimpleSpanProcessor\n+from opentelemetry.sdk.trace.export.in_memory_span_exporter import (\n+    InMemorySpanExporter,\n+)\n+from opentelemetry.test_util_genai.instrumentor import instrument\n+\n+from ._sse_transport import CHUNKS\n+\n+try:\n+    import httpx2 as httpx\n+except ImportError:\n+    import httpx\n+\n+_ANSWER = {\n+    \"id\": \"msg_1\",\n+    \"type\": \"message\",\n+    \"role\": \"assistant\",\n+    \"model\": \"claude-x\",\n+    \"content\": [{\"type\": \"text\", \"text\": '{\"greeting\": \"hi\"}'}],\n+    \"stop_reason\": \"end_turn\",\n+    \"usage\": {\"input_tokens\": 1, \"output_tokens\": 1},\n+}\n+_KW = {\n+    \"model\": \"claude-x\",\n+    \"max_tokens\": 10,\n+    \"messages\": [{\"role\": \"user\", \"content\": \"hi\"}],\n+}",
+      "id": "PRRT_kwDOSbspP87CbIeW",
+      "opened": "2026-12-10T16:10:52Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_uninstrument.py",
+      "replies": [
+        {
+          "at": "2026-12-10T19:42:42Z",
+          "body": "I have added streamed (stream=True) cases to every cached-accessor test, covering uninstrument and re-instrument, sync and async, regular and beta, in commit e1bde05.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1220#discussion_r4878149732"
+        }
+      ],
+      "reviewed": "1fb001b0777382cee499cd193231093c398934d2",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1220#discussion_r4875385792"
+    }
+  ]
+}

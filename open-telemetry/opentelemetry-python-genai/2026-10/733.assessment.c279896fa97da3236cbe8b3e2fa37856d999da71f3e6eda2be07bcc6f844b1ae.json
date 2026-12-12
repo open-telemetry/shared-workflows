@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "d947829ff326780659813317871505851c350c33cd7332d8081001e3c1e3592c",
+  "input_digest": "c279896fa97da3236cbe8b3e2fa37856d999da71f3e6eda2be07bcc6f844b1ae",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4f61de8c50582f8b7face3533d5d7200932f14fa/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7589f44e86838b0e47f0c20750e8395512c43d0a/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/7589f44e86838b0e47f0c20750e8395512c43d0a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        add_fields = gen_config.get(\"additionalModelRequestFields\")\n        if _is_dict(add_fields):\n            top_k = _first_not_none(\n                add_fields.get(\"topK\"), add_fields.get(\"top_k\")\n            )\n            if top_k is not None:\n                invocation.top_k = _safe_int(top_k)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7589f44e86838b0e47f0c20750e8395512c43d0a/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py"
+        },
+        "reviewed": {
+          "excerpt": "        add_fields = gen_config.get(\"additionalModelRequestFields\")\n        if _is_dict(add_fields):\n            if invocation.top_k is None:\n                invocation.top_k = _safe_int(\n                    _first_not_none(\n                        add_fields.get(\"topK\"), add_fields.get(\"top_k\")\n                    )\n                )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4f61de8c50582f8b7face3533d5d7200932f14fa/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86jHbcK",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

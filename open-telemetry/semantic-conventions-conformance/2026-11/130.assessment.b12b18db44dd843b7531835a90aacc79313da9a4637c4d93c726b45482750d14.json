@@ -1,0 +1,89 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "ee833ead1bfb53720bcf73446ae668330c1a14f83ea2bdb4a80fd7599614c399",
+  "input_digest": "b12b18db44dd843b7531835a90aacc79313da9a4637c4d93c726b45482750d14",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1eac2e946a22db01dd477271009fc2e94ee39663/tools/database/sql-test-client/contracts/oracle.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c3fc0ae3650b984b0448dc4f868da839b73a1992/tools/database/sql-test-client/contracts/oracle.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c3fc0ae3650b984b0448dc4f868da839b73a1992/tools/database/runner/tests/test_sql_contract.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c3fc0ae3650b984b0448dc4f868da839b73a1992/scenarios/database/java/oracle/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/8b31eea30bc7f14eb4dff5033903db07b0ac7430"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "          expect:\n            count: 1\n            attributes:\n              db.query.summary: SELECT conformance.items\n              db.query.text: SELECT CASE WHEN count(*) >= ? THEN ? ELSE ? END FROM conformance.items\n              server.address: 127.0.0.1",
+          "path": "tools/database/sql-test-client/contracts/oracle.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c3fc0ae3650b984b0448dc4f868da839b73a1992/tools/database/sql-test-client/contracts/oracle.yaml"
+        },
+        "reviewed": {
+          "excerpt": "          expect:\n            count: 1\n            attributes:\n              db.namespace: freepdb1\n              db.query.summary: SELECT conformance.items\n              db.query.text: SELECT CASE WHEN count(*) >= ? THEN ? ELSE ? END FROM conformance.items\n              server.address: 127.0.0.1",
+          "path": "tools/database/sql-test-client/contracts/oracle.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1eac2e946a22db01dd477271009fc2e94ee39663/tools/database/sql-test-client/contracts/oracle.yaml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6zADxR",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1eac2e946a22db01dd477271009fc2e94ee39663/tools/database/runner/src/database_conformance/oracle.sql",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c3fc0ae3650b984b0448dc4f868da839b73a1992/tools/database/runner/src/database_conformance/oracle.sql",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/d88cd194cdc439bbc7319aa4f702b4f1714bf364"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "WHENEVER SQLERROR EXIT FAILURE\n\nCREATE TABLE items (\n    id NUMBER(10) PRIMARY KEY,\n    name VARCHAR2(255) NOT NULL\n);",
+          "path": "tools/database/runner/src/database_conformance/oracle.sql",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c3fc0ae3650b984b0448dc4f868da839b73a1992/tools/database/runner/src/database_conformance/oracle.sql"
+        },
+        "reviewed": {
+          "excerpt": "WHENEVER SQLERROR EXIT FAILURE\n\nBEGIN\n    EXECUTE IMMEDIATE 'DROP TABLE items PURGE';\nEXCEPTION\n    WHEN OTHERS THEN\n        IF SQLCODE != -942 THEN\n            RAISE;\n        END IF;\nEND;\n/\n\nCREATE TABLE items (\n    id NUMBER(10) PRIMARY KEY,\n    name VARCHAR2(255) NOT NULL\n);",
+          "path": "tools/database/runner/src/database_conformance/oracle.sql",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1eac2e946a22db01dd477271009fc2e94ee39663/tools/database/runner/src/database_conformance/oracle.sql"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6zADxY",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1eac2e946a22db01dd477271009fc2e94ee39663/tools/database/sql-test-client/contracts/oracle.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c3fc0ae3650b984b0448dc4f868da839b73a1992/tools/database/sql-test-client/contracts/oracle.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/1f6a257d69887a831926bd7f3d120efb057c59b4"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  - description: Calls the no-op stored procedure.\n    action:\n      kind: stored_procedure\n      sql: CALL conformance.noop()",
+          "path": "tools/database/sql-test-client/contracts/oracle.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c3fc0ae3650b984b0448dc4f868da839b73a1992/tools/database/sql-test-client/contracts/oracle.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  - description: Calls the no-op stored procedure.\n    action:\n      kind: stored_procedure\n      sql: '{call conformance.noop()}'",
+          "path": "tools/database/sql-test-client/contracts/oracle.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1eac2e946a22db01dd477271009fc2e94ee39663/tools/database/sql-test-client/contracts/oracle.yaml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6zAh0_",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

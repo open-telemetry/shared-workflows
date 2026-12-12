@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "d2970aa650a1ba8ba6e89ffcefb2e88c71d075acf1e1a8d9945ab158362336f9",
+  "input_digest": "e25227c655f59d656f4e004c925a5f65f7a47e271949c55b65dbcf5755957060",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/97d3e0db6a47e87846d87b028d74622ef0e862a8/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/81a8713a48121cc8e9b65d0a53a87eabfa86df2f/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/dd9a01ab9f65380cbd1fd473076f41b92b58fb5e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  Use `SqlQueryAnalyzer.analyze`, which now always produces query summaries when sanitization is\n  enabled. The public `SqlQuery` factory signatures are unchanged.",
+          "path": "CHANGELOG.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/81a8713a48121cc8e9b65d0a53a87eabfa86df2f/CHANGELOG.md"
+        },
+        "reviewed": {
+          "excerpt": "  Use `SqlQueryAnalyzer.analyze`, which now always produces query summaries when sanitization is\n  enabled, independently of v3-preview. The public `SqlQuery` factory signatures are unchanged.",
+          "path": "CHANGELOG.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/97d3e0db6a47e87846d87b028d74622ef0e862a8/CHANGELOG.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86poXRA",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

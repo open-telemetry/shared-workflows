@@ -1,0 +1,163 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "bc8a19ed5f26b249494f1177eb507b7cce99103dc4fca448f66209e8aa0df81c",
+  "input_digest": "e4bffe1ba3fcdcf70c96bfe900ade036002c3c288b8abec6b4ec55a3f1616020",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/839fbc6e2188ef21e9dd07257b1a33759a9ed79b/testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/util/ExperimentalAttributeAssertions.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/839fbc6e2188ef21e9dd07257b1a33759a9ed79b/instrumentation/grpc-1.6/testing/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/AbstractGrpcStreamingTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/839fbc6e2188ef21e9dd07257b1a33759a9ed79b/instrumentation/grpc-1.6/testing/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/AbstractGrpcTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/839fbc6e2188ef21e9dd07257b1a33759a9ed79b/instrumentation/grpc-1.6/testing/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/ExperimentalTestHelper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba21a5932d242d9435a97bb4217a375d81455cec/testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/util/ExperimentalAttributeAssertions.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba21a5932d242d9435a97bb4217a375d81455cec/instrumentation/grpc-1.6/testing/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/AbstractGrpcStreamingTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba21a5932d242d9435a97bb4217a375d81455cec/instrumentation/grpc-1.6/testing/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/AbstractGrpcTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/766f4fc7d6ba187e444ff9cb943e829b5ea90255"
+      ],
+      "id": "PRRT_kwDODJKVX869ySCU",
+      "kind": "improvement",
+      "regressed": true,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/766f4fc7d6ba187e444ff9cb943e829b5ea90255/instrumentation/rocketmq/rocketmq-client-4.8/testing/src/main/java/io/opentelemetry/instrumentation/rocketmqclient/v4_8/AbstractRocketMqClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba21a5932d242d9435a97bb4217a375d81455cec/instrumentation/rocketmq/rocketmq-client-4.8/testing/src/main/java/io/opentelemetry/instrumentation/rocketmqclient/v4_8/AbstractRocketMqClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/766f4fc7d6ba187e444ff9cb943e829b5ea90255/.github/instructions/testing-modes.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba21a5932d242d9435a97bb4217a375d81455cec/.github/instructions/testing-modes.instructions.md"
+      ],
+      "id": "PRRT_kwDODJKVX869ylzA",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX869yoCs",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX869ylzA",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/766f4fc7d6ba187e444ff9cb943e829b5ea90255/.github/instructions/testing-modes.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba21a5932d242d9435a97bb4217a375d81455cec/.github/instructions/testing-modes.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/8c3a86f4cea20a3b73bee68f8ad5841bd77ead8a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- For exact experimental attribute values, either use `experimental.equalTo(key, value)` on a\n  fixture-bound `ExperimentalAttributeAssertions` or the conventional\n  `equalTo(key, experimental(value))` form. Both assert the expected value when capture is enabled\n  and require the attribute to be absent when disabled. Neither form is mandatory; existing tests\n  need not be rewritten. For example:\n\n  ```java\n  experimental.equalTo(key, value);\n  equalTo(key, experimental(value));\n\n  private static <T> T experimental(T value) {\n    return EXPERIMENTAL_ATTRIBUTES ? value : null;\n  }\n  ```",
+          "path": ".github/instructions/testing-modes.instructions.md",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba21a5932d242d9435a97bb4217a375d81455cec/.github/instructions/testing-modes.instructions.md"
+        },
+        "reviewed": {
+          "excerpt": "- Keep the conventional `experimental(value)` helper. Its meaning is specifically \"value when\n  experimental attributes are enabled, otherwise absent\":\n\n  ```java\n  private static <T> T experimental(T value) {\n    return EXPERIMENTAL_ATTRIBUTES ? value : null;\n  }\n  ```",
+          "path": ".github/instructions/testing-modes.instructions.md",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/766f4fc7d6ba187e444ff9cb943e829b5ea90255/.github/instructions/testing-modes.instructions.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX869yuII",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1fa8bbfcd22f6bcc9facd2f10f983ca9eca5c07a/testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/util/ExperimentalAttributeAssertions.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1fa8bbfcd22f6bcc9facd2f10f983ca9eca5c07a/testing/testing-common/src/test/java/io/opentelemetry/instrumentation/testing/util/ExperimentalAttributeAssertionsTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba21a5932d242d9435a97bb4217a375d81455cec/testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/util/ExperimentalAttributeAssertions.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba21a5932d242d9435a97bb4217a375d81455cec/testing/testing-common/src/test/java/io/opentelemetry/instrumentation/testing/util/ExperimentalAttributeAssertionsTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/45a88e832d9ac430c2332b02e4a222066f7a6b2e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public <T> AttributeAssertion equalTo(AttributeKey<T> key, T value) {\n    return OpenTelemetryAssertions.equalTo(key, enabled ? value : null);\n  }\n\n  public AttributeAssertion equalTo(AttributeKey<Long> key, int value) {\n    return equalTo(key, (long) value);\n  }\n\n  public AttributeAssertion satisfies(AttributeKey<Long> key, LongAssertConsumer assertion) {",
+          "path": "testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/util/ExperimentalAttributeAssertions.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba21a5932d242d9435a97bb4217a375d81455cec/testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/util/ExperimentalAttributeAssertions.java"
+        },
+        "reviewed": {
+          "excerpt": "  public <T> AttributeAssertion equalTo(AttributeKey<T> key, T value) {\n    return OpenTelemetryAssertions.equalTo(key, enabled ? value : null);\n  }\n\n  public AttributeAssertion satisfies(AttributeKey<Long> key, LongAssertConsumer assertion) {",
+          "path": "testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/util/ExperimentalAttributeAssertions.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1fa8bbfcd22f6bcc9facd2f10f983ca9eca5c07a/testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/util/ExperimentalAttributeAssertions.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86-a4iP",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/45a88e832d9ac430c2332b02e4a222066f7a6b2e/testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/util/ExperimentalAttributeAssertions.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba21a5932d242d9435a97bb4217a375d81455cec/testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/util/ExperimentalAttributeAssertions.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/45a88e832d9ac430c2332b02e4a222066f7a6b2e/instrumentation/grpc-1.6/library/src/test/java/io/opentelemetry/instrumentation/grpc/v1_6/GrpcStreamingTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba21a5932d242d9435a97bb4217a375d81455cec/instrumentation/grpc-1.6/library/src/test/java/io/opentelemetry/instrumentation/grpc/v1_6/GrpcStreamingTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/45a88e832d9ac430c2332b02e4a222066f7a6b2e/instrumentation/grpc-1.6/library/src/test/java/io/opentelemetry/instrumentation/grpc/v1_6/GrpcTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba21a5932d242d9435a97bb4217a375d81455cec/instrumentation/grpc-1.6/library/src/test/java/io/opentelemetry/instrumentation/grpc/v1_6/GrpcTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/45a88e832d9ac430c2332b02e4a222066f7a6b2e/instrumentation/grpc-1.6/testing/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/AbstractGrpcStreamingTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba21a5932d242d9435a97bb4217a375d81455cec/instrumentation/grpc-1.6/testing/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/AbstractGrpcStreamingTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/afee722f4a3c1d107aac5f703ff5dd4abf660664"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Override\n  protected ServerBuilder<?> configureServer(ServerBuilder<?> server) {\n    GrpcTelemetry.builder(testing.getOpenTelemetry())\n        .setCaptureExperimentalSpanAttributes(experimental().isEnabled())\n        .build()\n        .configureServerBuilder(server);\n    return server;\n  }",
+          "path": "instrumentation/grpc-1.6/library/src/test/java/io/opentelemetry/instrumentation/grpc/v1_6/GrpcStreamingTest.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba21a5932d242d9435a97bb4217a375d81455cec/instrumentation/grpc-1.6/library/src/test/java/io/opentelemetry/instrumentation/grpc/v1_6/GrpcStreamingTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Override\n  protected ServerBuilder<?> configureServer(ServerBuilder<?> server) {\n    GrpcTelemetry.builder(testing.getOpenTelemetry())\n        .setCaptureExperimentalSpanAttributes(captureExperimentalSpanAttributes())\n        .build()\n        .configureServerBuilder(server);\n    return server;\n  }",
+          "path": "instrumentation/grpc-1.6/library/src/test/java/io/opentelemetry/instrumentation/grpc/v1_6/GrpcStreamingTest.java",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/45a88e832d9ac430c2332b02e4a222066f7a6b2e/instrumentation/grpc-1.6/library/src/test/java/io/opentelemetry/instrumentation/grpc/v1_6/GrpcStreamingTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86-bP-L",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/afee722f4a3c1d107aac5f703ff5dd4abf660664/instrumentation/rocketmq/rocketmq-client-4.8/testing/src/main/java/io/opentelemetry/instrumentation/rocketmqclient/v4_8/AbstractRocketMqClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba21a5932d242d9435a97bb4217a375d81455cec/instrumentation/rocketmq/rocketmq-client-4.8/testing/src/main/java/io/opentelemetry/instrumentation/rocketmqclient/v4_8/AbstractRocketMqClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/afee722f4a3c1d107aac5f703ff5dd4abf660664/instrumentation/rocketmq/rocketmq-client-4.8/javaagent/src/test/java/io/opentelemetry/instrumentation/rocketmqclient/v4_8/RocketMqClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba21a5932d242d9435a97bb4217a375d81455cec/instrumentation/rocketmq/rocketmq-client-4.8/javaagent/src/test/java/io/opentelemetry/instrumentation/rocketmqclient/v4_8/RocketMqClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/afee722f4a3c1d107aac5f703ff5dd4abf660664/instrumentation/grpc-1.6/testing/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/AbstractGrpcStreamingTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba21a5932d242d9435a97bb4217a375d81455cec/instrumentation/grpc-1.6/testing/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/AbstractGrpcStreamingTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/afee722f4a3c1d107aac5f703ff5dd4abf660664/instrumentation/grpc-1.6/testing/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/AbstractGrpcTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba21a5932d242d9435a97bb4217a375d81455cec/instrumentation/grpc-1.6/testing/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/AbstractGrpcTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/e6175f43864e4c702465a85ad13d9db053c4f091"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  abstract boolean hasBatchCreateSpans();\n\n  protected ExperimentalAttributeAssertions experimental() {\n    return new ExperimentalAttributeAssertions(\n        testing() instanceof AgentInstrumentationExtension\n            ? EXPERIMENTAL_ATTRIBUTES\n            : Boolean.getBoolean(\"test.captureExperimentalSpanAttributes\"));\n  }",
+          "path": "instrumentation/rocketmq/rocketmq-client-4.8/testing/src/main/java/io/opentelemetry/instrumentation/rocketmqclient/v4_8/AbstractRocketMqClientTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba21a5932d242d9435a97bb4217a375d81455cec/instrumentation/rocketmq/rocketmq-client-4.8/testing/src/main/java/io/opentelemetry/instrumentation/rocketmqclient/v4_8/AbstractRocketMqClientTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  abstract boolean hasBatchCreateSpans();\n\n  abstract boolean isJavaagent();\n\n  private boolean captureExperimentalSpanAttributes() {\n    return isJavaagent()\n        ? EXPERIMENTAL_ATTRIBUTES\n        : Boolean.getBoolean(\"test.captureExperimentalSpanAttributes\");\n  }\n\n  protected ExperimentalAttributeAssertions experimental() {\n    return new ExperimentalAttributeAssertions(captureExperimentalSpanAttributes());\n  }",
+          "path": "instrumentation/rocketmq/rocketmq-client-4.8/testing/src/main/java/io/opentelemetry/instrumentation/rocketmqclient/v4_8/AbstractRocketMqClientTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/afee722f4a3c1d107aac5f703ff5dd4abf660664/instrumentation/rocketmq/rocketmq-client-4.8/testing/src/main/java/io/opentelemetry/instrumentation/rocketmqclient/v4_8/AbstractRocketMqClientTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86-bnxE",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

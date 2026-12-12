@@ -1,0 +1,61 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "1d542f68925f30acda0dd8ae1841aea7c271a4ce66f3ab026d21adfeffc5f797",
+  "input_digest": "5a3b3464a80f510198dd02b71a42b2eab0361cdef7cc6d819f68e4b0f9c3f87d",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/41b0c4377ae4c8168d202f01235e706f00eca1db/reference/scenarios/google-genai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/9af08349db7e70b2528accde90bae81d4ebcfa1e/reference/scenarios/google-genai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/fbe0c5dba5fe78fe81424f55c6ebde7004c8fe02"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            func = function_map.get(call.name)\n            if func is None:\n                continue\n            tool_span_attributes = {\n                \"gen_ai.operation.name\": \"execute_tool\",\n                \"gen_ai.tool.name\": call.name,\n                \"gen_ai.tool.type\": \"function\",\n            }\n            description = (getattr(func, \"__doc__\", \"\") or \"\").strip().splitlines()\n            if description:\n                tool_span_attributes[\"gen_ai.tool.description\"] = description[0]\n            with _reference_tracer.start_as_current_span(\n                f\"execute_tool {call.name}\", attributes=tool_span_attributes\n            ) as tool_span:",
+          "path": "reference/scenarios/google-genai/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/9af08349db7e70b2528accde90bae81d4ebcfa1e/reference/scenarios/google-genai/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "            func = function_map.get(call.name)\n            tool_span_attributes = {\n                \"gen_ai.operation.name\": \"execute_tool\",\n                \"gen_ai.tool.name\": call.name,\n                \"gen_ai.tool.type\": \"function\",\n            }\n            description = (getattr(func, \"__doc__\", None) or \"\").strip().splitlines()\n            if description:\n                tool_span_attributes[\"gen_ai.tool.description\"] = description[0]\n            with _reference_tracer.start_as_current_span(\n                f\"execute_tool {call.name}\", attributes=tool_span_attributes\n            ) as tool_span:",
+          "path": "reference/scenarios/google-genai/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/41b0c4377ae4c8168d202f01235e706f00eca1db/reference/scenarios/google-genai/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6VqcLC",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/bea961f4b4b3d576a281f286afb9beef9f667045/reference/scenarios/vertexai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/9af08349db7e70b2528accde90bae81d4ebcfa1e/reference/scenarios/vertexai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/2676743583663643e04067a630a443eaf7a3b893"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            with _reference_tracer.start_as_current_span(\n                f\"execute_tool {raw_call['name']}\", attributes=tool_span_attributes\n            ) as tool_span:\n                if raw_call.get(\"id\"):\n                    tool_span.set_attribute(\"gen_ai.tool.call.id\", raw_call[\"id\"])\n                tool_span.set_attribute(\"gen_ai.tool.call.arguments\", json.dumps(raw_call.get(\"args\") or {}))\n                result = function(**kwargs)\n                tool_span.set_attribute(\n                    \"gen_ai.tool.call.result\", result if isinstance(result, str) else json.dumps(result)\n                )\n                return result",
+          "path": "reference/scenarios/vertexai/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/9af08349db7e70b2528accde90bae81d4ebcfa1e/reference/scenarios/vertexai/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "        with _reference_tracer.start_as_current_span(\n            \"execute_tool get_weather\", attributes=tool_span_attributes\n        ) as tool_span:\n            tool_span.set_attribute(\"gen_ai.tool.call.arguments\", json.dumps({\"location\": location}))\n            result = f\"Sunny in {location}\"\n            tool_span.set_attribute(\"gen_ai.tool.call.result\", result)\n            return result",
+          "path": "reference/scenarios/vertexai/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/bea961f4b4b3d576a281f286afb9beef9f667045/reference/scenarios/vertexai/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6VrzWy",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

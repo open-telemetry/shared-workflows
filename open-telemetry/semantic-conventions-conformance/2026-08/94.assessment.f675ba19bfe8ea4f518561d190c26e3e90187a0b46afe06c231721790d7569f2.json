@@ -1,0 +1,90 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "711f168135d2249dfb0fd90a24bcbd63001cee802113c264e51baef901e3bc43",
+  "input_digest": "f675ba19bfe8ea4f518561d190c26e3e90187a0b46afe06c231721790d7569f2",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7486ee9a6dd3a6f06746c70390939f3e8eabc105/scenarios/gen-ai/python/autogen/openinference/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ad9f51497d28b8df182305f38a4f0bee19a28f1c/scenarios/gen-ai/python/autogen/openinference/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ad9f51497d28b8df182305f38a4f0bee19a28f1c/scenarios/gen-ai/python/autogen/openinference/invoke_agent.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ad9f51497d28b8df182305f38a4f0bee19a28f1c/scenarios/gen-ai/python/autogen/openinference/automatic_tool_calling.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "from autogen_agentchat.agents import _base_chat_agent\nfrom autogen_core.tools import _base as _tool_base\n\n\ndef _no_span(*_args, **_kwargs):\n    return contextlib.nullcontext()\n\n\n# AutoGen traces its agent and tool operations itself, with no switch to turn\n# that off, and those spans would land in this report beside OpenInference's.\n# Patching the helpers where AutoGen imports them is what the reference\n# scenarios in semantic-conventions-genai do.\n_base_chat_agent.trace_create_agent_span = _no_span\n_base_chat_agent.trace_invoke_agent_span = _no_span\n_tool_base.trace_tool_span = _no_span\n\nimportlib.import_module(\"scenarios.invoke_agent\")",
+          "path": "scenarios/gen-ai/python/autogen/openinference/invoke_agent.py",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ad9f51497d28b8df182305f38a4f0bee19a28f1c/scenarios/gen-ai/python/autogen/openinference/invoke_agent.py"
+        },
+        "reviewed": {
+          "excerpt": "scenarios:\n  invoke_agent:\n    run: uv run --frozen --project . opentelemetry-instrument python ../scenarios/invoke_agent.py",
+          "path": "scenarios/gen-ai/python/autogen/openinference/conformance.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7486ee9a6dd3a6f06746c70390939f3e8eabc105/scenarios/gen-ai/python/autogen/openinference/conformance.yaml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6dElj5",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7486ee9a6dd3a6f06746c70390939f3e8eabc105/scenarios/gen-ai/python/autogen/native/pyproject.toml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7486ee9a6dd3a6f06746c70390939f3e8eabc105/scenarios/gen-ai/python/autogen/native/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7486ee9a6dd3a6f06746c70390939f3e8eabc105/scenarios/gen-ai/python/autogen/native/uv.lock",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ad9f51497d28b8df182305f38a4f0bee19a28f1c/scenarios/gen-ai/python/autogen/native/pyproject.toml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ad9f51497d28b8df182305f38a4f0bee19a28f1c/scenarios/gen-ai/python/autogen/native/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ad9f51497d28b8df182305f38a4f0bee19a28f1c/scenarios/gen-ai/python/autogen/native/uv.lock"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    \"otel-conformance-python\",\n]\n\n[tool.uv.sources]\notel-conformance-python = { path = \"../../../../../tools/python\", editable = true }",
+          "path": "scenarios/gen-ai/python/autogen/native/pyproject.toml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ad9f51497d28b8df182305f38a4f0bee19a28f1c/scenarios/gen-ai/python/autogen/native/pyproject.toml"
+        },
+        "reviewed": {
+          "excerpt": "    \"opentelemetry-conformance[python]\",\n]\n\n[tool.uv.sources]\nopentelemetry-conformance = { path = \"../../../../../tools/runner\", editable = true }",
+          "path": "scenarios/gen-ai/python/autogen/native/pyproject.toml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7486ee9a6dd3a6f06746c70390939f3e8eabc105/scenarios/gen-ai/python/autogen/native/pyproject.toml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6dEljl",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ed1b393df0ccd8e876d0dd39e5f52db8ebf6b406/scenarios/gen-ai/python/autogen/scenarios/automatic_tool_calling.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ad9f51497d28b8df182305f38a4f0bee19a28f1c/scenarios/gen-ai/python/autogen/scenarios/automatic_tool_calling.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    tools=[get_current_weather],\n    # Off by default, which would end the run at the tool result and never\n    # send it back to the model.\n    reflect_on_tool_use=True,\n)",
+          "path": "scenarios/gen-ai/python/autogen/scenarios/automatic_tool_calling.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ad9f51497d28b8df182305f38a4f0bee19a28f1c/scenarios/gen-ai/python/autogen/scenarios/automatic_tool_calling.py"
+        },
+        "reviewed": {
+          "excerpt": "    tools=[get_current_weather],\n)",
+          "path": "scenarios/gen-ai/python/autogen/scenarios/automatic_tool_calling.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ed1b393df0ccd8e876d0dd39e5f52db8ebf6b406/scenarios/gen-ai/python/autogen/scenarios/automatic_tool_calling.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6dP9nj",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

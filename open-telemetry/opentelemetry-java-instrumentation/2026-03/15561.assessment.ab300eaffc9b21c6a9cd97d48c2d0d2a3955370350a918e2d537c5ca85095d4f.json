@@ -1,0 +1,1059 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "b29c7db2d123ba52093e7f5e7ed21427f426ec1bb5572013c001c874d3302bd2",
+  "input_digest": "ab300eaffc9b21c6a9cd97d48c2d0d2a3955370350a918e2d537c5ca85095d4f",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c985e8692888939b28c56409c47d3ffb9c0cc0cf/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/KafkaConnectRuleTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/KafkaConnectRuleTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/KafkaConnectTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    copyAgentToTarget(kafkaConnect);\n    copyYamlFilesToTarget(kafkaConnect, yamlFiles);\n\n    startTarget(kafkaConnect, singletonList(kafka));\n\n    String connectUrl = connectUrl(kafkaConnect);\n    createConnector(connectUrl, sourceConnectorConfig());\n    createConnector(connectUrl, sinkConnectorConfig());\n\n    awaitConnectorRunning(connectUrl, SOURCE_CONNECTOR);\n    awaitConnectorRunning(connectUrl, SINK_CONNECTOR);\n\n    kafkaConnect.execInContainer(\"sh\", \"-c\", \"printf 'fourth\\\\n' >> \" + SOURCE_FILE_PATH);\n\n    awaitMetricRegistrations(expectedCreatedMetrics, registeredMetrics);\n    verifyMetrics(createKafkaConnectMetricsVerifier());",
+          "path": "instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/KafkaConnectTest.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/KafkaConnectTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    registerMBean(\n        \"kafka.connect:type=connector-task-metrics,connector=confluent-connector,task=0\",\n        mapOf(\n            \"status\", \"DESTROYED\",\n            \"connector-class\", \"io.test.MyConnector\",\n            \"connector-type\", \"sink\",\n            \"connector-version\", \"9.9\",\n            \"task-class\", \"io.test.Task\",\n            \"task-version\", \"1.0\",\n            \"offset-commit-avg-time-ms\", 5L));\n\n    startKafkaConnectTelemetry();\n\n    assertLongSum(\"kafka.connect.worker.connector.count\", Attributes.empty(), 1);\n    assertLongSum(\"kafka.connect.worker.task.count\", Attributes.empty(), 2);",
+          "path": "instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/KafkaConnectRuleTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c985e8692888939b28c56409c47d3ffb9c0cc0cf/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/KafkaConnectRuleTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85lKzgg",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9ccdc08398de748bf6d0c2defa9154c453ddb941/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/8371f7796810feaba9bb416c2d2d7b92d4e520e9"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      # kafka.connect.worker.connector.startup.count\n      connector-startup-failure-total:\n        metric: connector.startup.count\n        type: counter\n        unit: &unit_startup \"{startup}\"\n        desc: &connector_startup_desc The number of connector starts for this worker.\n        metricAttribute:\n          kafka.connect.worker.connector.startup.result: const(failure)\n      # kafka.connect.worker.connector.startup.count\n      connector-startup-success-total:\n        metric: connector.startup.count\n        type: counter\n        unit: *unit_startup\n        desc: *connector_startup_desc\n        metricAttribute:\n          kafka.connect.worker.connector.startup.result: const(success)",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      # kafka.connect.worker.connector.startup.failure.total\n      connector-startup-failure-total:\n        metric: connector.startup.failure.total\n        type: counter\n        unit: \"{startup}\"\n        desc: The total number of connector starts that failed.\n      # kafka.connect.worker.connector.startup.success.percentage\n      connector-startup-success-percentage:\n        metric: connector.startup.success.percentage\n        type: gauge\n        sourceUnit: \"%\"\n        unit: \"1\"\n        desc: The average percentage of this worker's connectors starts that succeeded.\n      # kafka.connect.worker.connector.startup.success.total\n      connector-startup-success-total:\n        metric: connector.startup.success.total\n        type: counter\n        unit: \"{startup}\"\n        desc: The total number of connector starts that succeeded.",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9ccdc08398de748bf6d0c2defa9154c453ddb941/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85lK5aZ",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX85lK6-L",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9ccdc08398de748bf6d0c2defa9154c453ddb941/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/8371f7796810feaba9bb416c2d2d7b92d4e520e9"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      # kafka.connect.worker.task.startup.count\n      task-startup-failure-total:\n        metric: task.startup.count\n        type: counter\n        unit: *unit_startup\n        desc: &task_startup_desc The number of task starts for this worker.\n        metricAttribute:\n          kafka.connect.worker.task.startup.result: const(failure)\n      # kafka.connect.worker.task.startup.count\n      task-startup-success-total:\n        metric: task.startup.count\n        type: counter\n        unit: *unit_startup\n        desc: *task_startup_desc\n        metricAttribute:\n          kafka.connect.worker.task.startup.result: const(success)",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      # kafka.connect.worker.task.startup.failure.total\n      task-startup-failure-total:\n        metric: task.startup.failure.total\n        type: counter\n        unit: \"{startup}\"\n        desc: The total number of task starts that failed.\n      # kafka.connect.worker.task.startup.success.percentage\n      task-startup-success-percentage:\n        metric: task.startup.success.percentage\n        type: gauge\n        sourceUnit: \"%\"\n        unit: \"1\"\n        desc: The average percentage of this worker's tasks starts that succeeded.\n      # kafka.connect.worker.task.startup.success.total\n      task-startup-success-total:\n        metric: task.startup.success.total\n        type: counter\n        unit: \"{startup}\"\n        desc: The total number of task starts that succeeded.",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9ccdc08398de748bf6d0c2defa9154c453ddb941/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85lK7RQ",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/471c9a7ce7e54b347754dbb2f6b283dcbef94d74/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/8371f7796810feaba9bb416c2d2d7b92d4e520e9"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      connector-running-task-count:\n        metric: count\n        desc: *connector_task_count_desc\n        metricAttribute:\n          kafka.connect.worker.connector.task.state: const(running)\n      connector-unassigned-task-count:\n        metric: count\n        desc: *connector_task_count_desc\n        metricAttribute:\n          kafka.connect.worker.connector.task.state: const(unassigned)",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      # kafka.connect.worker.connector.task.running\n      connector-running-task-count:\n        metric: running\n        desc: The number of running tasks of the connector on the worker.\n      # kafka.connect.worker.connector.task.total\n      connector-total-task-count:\n        metric: total\n        desc: The number of tasks of the connector on the worker.\n      # kafka.connect.worker.connector.task.unassigned\n      connector-unassigned-task-count:\n        metric: unassigned\n        desc: The number of unassigned tasks of the connector on the worker.",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/471c9a7ce7e54b347754dbb2f6b283dcbef94d74/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85lK86n",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/471c9a7ce7e54b347754dbb2f6b283dcbef94d74/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/471c9a7ce7e54b347754dbb2f6b283dcbef94d74/instrumentation/jmx-metrics/library/kafka-connect.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/kafka-connect.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/7ceb694ac213518b8d811f44b0cab0c4c5502233"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    metricAttribute:\n      kafka.connect.connector: param(connector)\n    mapping:\n      # kafka.connect.connector.status\n      status:\n        metric: status\n        type: updowncounter\n        unit: \"1\"\n        desc: Connector lifecycle state indicator (1 when the state matches the attribute value). Supports Apache and Confluent status values.",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+        },
+        "reviewed": {
+          "excerpt": "    metricAttribute:\n      kafka.connect.connector: param(connector)\n      kafka.connect.connector.class: beanattr(connector-class)\n      kafka.connect.connector.version: beanattr(connector-version)\n      kafka.connect.connector.type.raw: lowercase(beanattr(connector-type))\n    mapping:\n      # kafka.connect.connector.class\n      connector-class:\n        metric: class\n        type: updowncounter\n        desc: The name of the connector class.\n        metricAttribute:\n          kafka.connect.connector.class.state:\n            configured: \"*\"",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/471c9a7ce7e54b347754dbb2f6b283dcbef94d74/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85lK__h",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX85lgMDS",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX85lK5aZ",
+      "status": "duplicate"
+    },
+    {
+      "id": "PRRT_kwDODJKVX85lgOgB",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX85lK7RQ",
+      "status": "duplicate"
+    },
+    {
+      "id": "PRRT_kwDODJKVX85lgTwT",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX85lK86n",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c3e07e2e0b29d0c8471b76accfa9a909dd958cd8/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/4f08c30391650f88909a46c9105a83967687a246"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      # kafka.connect.worker.task.count\n      task-count:\n        metric: task.count\n        type: updowncounter\n        unit: \"{task}\"\n        desc: The number of currently running tasks for this worker.",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      # kafka.connect.worker.task.count\n      task-count:\n        metric: task.count\n        type: updowncounter\n        unit: \"{task}\"\n        desc: The number of tasks run in this worker.",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c3e07e2e0b29d0c8471b76accfa9a909dd958cd8/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85xME_p",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c3e07e2e0b29d0c8471b76accfa9a909dd958cd8/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+      ],
+      "id": "PRRT_kwDODJKVX85xMH2s",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c3e07e2e0b29d0c8471b76accfa9a909dd958cd8/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/4f08c30391650f88909a46c9105a83967687a246"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      # kafka.connect.worker.rebalance.completed.count\n      completed-rebalances-total:\n        metric: completed.count\n        type: counter\n        unit: \"{rebalance}\"\n        desc: The number of rebalances completed by this worker.",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      # kafka.connect.worker.rebalance.completed.total\n      completed-rebalances-total:\n        metric: completed.total\n        type: counter\n        unit: \"{rebalance}\"\n        desc: The total number of rebalances completed by this worker.",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c3e07e2e0b29d0c8471b76accfa9a909dd958cd8/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85xMiOf",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c3e07e2e0b29d0c8471b76accfa9a909dd958cd8/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/4f08c30391650f88909a46c9105a83967687a246"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      # kafka.connect.worker.rebalance.epoch\n      epoch:\n        metric: epoch\n        type: counter\n        unit: \"{epoch}\"\n        desc: The epoch or generation number of this worker.",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      # kafka.connect.worker.rebalance.epoch\n      epoch:\n        metric: epoch\n        type: updowncounter\n        unit: \"{epoch}\"\n        desc: The epoch or generation number of this worker.",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c3e07e2e0b29d0c8471b76accfa9a909dd958cd8/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85xMwF_",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c3e07e2e0b29d0c8471b76accfa9a909dd958cd8/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/69f32f49c88545b9132d6a4aec92734e78fffd2e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            destroyed: [destroyed, DESTROYED]\n            unknown: \"*\"\n\n  - bean: kafka.connect:type=sink-task-metrics,connector=*,task=*\n    prefix: kafka.connect.sink.",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+        },
+        "reviewed": {
+          "excerpt": "            destroyed: [destroyed, DESTROYED]\n            unknown: \"*\"\n      # kafka.connect.task.class\n\n  - bean: kafka.connect:type=sink-task-metrics,connector=*,task=*\n    prefix: kafka.connect.sink.",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c3e07e2e0b29d0c8471b76accfa9a909dd958cd8/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85xMwvc",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c3e07e2e0b29d0c8471b76accfa9a909dd958cd8/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/3e86517d590d7a14e189ba05a8c71526a270d6ac"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      # kafka.connect.worker.rebalance.time.average\n      rebalance-avg-time-ms:\n        metric: time.average\n        type: gauge\n        sourceUnit: ms\n        unit: s\n        desc: The average time in seconds spent by this worker to rebalance.\n      # kafka.connect.worker.rebalance.time.max\n      rebalance-max-time-ms:\n        metric: time.max\n        type: gauge\n        sourceUnit: ms\n        unit: s\n        desc: The maximum time in seconds spent by this worker to rebalance.",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      # kafka.connect.worker.rebalance.avg.time\n      rebalance-avg-time-ms:\n        metric: avg.time\n        type: gauge\n        sourceUnit: ms\n        unit: s\n        desc: The average time in milliseconds spent by this worker to rebalance.\n      # kafka.connect.worker.rebalance.max.time\n      rebalance-max-time-ms:\n        metric: max.time\n        type: gauge\n        sourceUnit: ms\n        unit: s\n        desc: The maximum time in milliseconds spent by this worker to rebalance.",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c3e07e2e0b29d0c8471b76accfa9a909dd958cd8/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85xMzMa",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c3e07e2e0b29d0c8471b76accfa9a909dd958cd8/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/4f08c30391650f88909a46c9105a83967687a246"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      # kafka.connect.worker.rebalance.time.max\n      rebalance-max-time-ms:\n        metric: time.max\n        type: gauge\n        sourceUnit: ms\n        unit: s",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      # kafka.connect.worker.rebalance.max.time\n      rebalance-max-time-ms:\n        metric: max.time\n        type: gauge\n        sourceUnit: ms\n        unit: s",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c3e07e2e0b29d0c8471b76accfa9a909dd958cd8/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85xM0AJ",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c3e07e2e0b29d0c8471b76accfa9a909dd958cd8/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/4f08c30391650f88909a46c9105a83967687a246"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      # kafka.connect.task.offset.commit.failure.ratio\n      offset-commit-failure-percentage:\n        metric: offset.commit.failure.ratio\n        sourceUnit: \"%\"\n        type: gauge\n        unit: \"1\"\n        desc: The average ratio of this task's offset commit attempts that failed.",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      # kafka.connect.task.offset.commit.failure.percentage\n      offset-commit-failure-percentage:\n        metric: offset.commit.failure.percentage\n        type: gauge\n        unit: *unit_one\n        desc: The average percentage of this task's offset commit attempts that failed.",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c3e07e2e0b29d0c8471b76accfa9a909dd958cd8/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85xM_TR",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c3e07e2e0b29d0c8471b76accfa9a909dd958cd8/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/4f08c30391650f88909a46c9105a83967687a246"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      # kafka.connect.task.offset.commit.time.max\n      offset-commit-max-time-ms:\n        metric: offset.commit.time.max\n        type: gauge\n        sourceUnit: ms\n        unit: s\n        desc: The maximum time in seconds taken by this task to commit offsets.",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      # kafka.connect.task.offset.commit.max.time\n      offset-commit-max-time-ms:\n        metric: offset.commit.max.time\n        type: gauge\n        sourceUnit: ms\n        unit: s\n        desc: The maximum time in milliseconds taken by this task to commit offsets.",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c3e07e2e0b29d0c8471b76accfa9a909dd958cd8/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85xM_w_",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c3e07e2e0b29d0c8471b76accfa9a909dd958cd8/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/4f08c30391650f88909a46c9105a83967687a246"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      # kafka.connect.task.running.ratio\n      running-ratio:\n        metric: running.ratio\n        type: gauge\n        unit: \"1\"\n        desc: The fraction of time this task has spent in the running state.",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      # kafka.connect.task.running.ratio\n      running-ratio:\n        metric: running.ratio\n        type: gauge\n        unit: *unit_one\n        desc: The fraction of time this task has spent in the running state.",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c3e07e2e0b29d0c8471b76accfa9a909dd958cd8/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85xNCd3",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c3e07e2e0b29d0c8471b76accfa9a909dd958cd8/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/4f08c30391650f88909a46c9105a83967687a246"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  - bean: kafka.connect:type=connect-worker-rebalance-metrics\n    prefix: kafka.connect.worker.rebalance.\n    mapping:\n      # kafka.connect.worker.rebalance.completed.count\n      completed-rebalances-total:\n        metric: completed.count\n        type: counter\n        unit: \"{rebalance}\"",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  - bean: kafka.connect:type=connect-worker-rebalance-metrics\n    prefix: kafka.connect.worker.rebalance.\n    mapping:\n      # kafka.connect.worker.rebalance.completed.total\n      completed-rebalances-total:\n        metric: completed.total\n        type: counter\n        unit: \"{rebalance}\"",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c3e07e2e0b29d0c8471b76accfa9a909dd958cd8/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85xNFCc",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c3e07e2e0b29d0c8471b76accfa9a909dd958cd8/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/4f08c30391650f88909a46c9105a83967687a246"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      # kafka.connect.sink.offset.commit.seq\n      offset-commit-seq-no:\n        metric: offset.commit.seq\n        type: counter\n        unit: \"{sequence}\"\n        desc: The current sequence number for offset commits.",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      # kafka.connect.sink.offset.commit.seq\n      offset-commit-seq-no:\n        metric: offset.commit.seq\n        type: updowncounter\n        unit: \"{sequence}\"\n        desc: The current sequence number for offset commits.",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c3e07e2e0b29d0c8471b76accfa9a909dd958cd8/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85xNGAp",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c3e07e2e0b29d0c8471b76accfa9a909dd958cd8/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/39cf369c463ce7fd91f0bd56229b4de862e65f1f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      # kafka.connect.worker.rebalance.completed.count\n      completed-rebalances-total:\n        metric: completed.count\n        type: counter\n        unit: \"{rebalance}\"",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      # kafka.connect.worker.rebalance.completed.total\n      completed-rebalances-total:\n        metric: completed.total\n        type: counter\n        unit: \"{rebalance}\"",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c3e07e2e0b29d0c8471b76accfa9a909dd958cd8/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85xNGgu",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c3e07e2e0b29d0c8471b76accfa9a909dd958cd8/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/3e86517d590d7a14e189ba05a8c71526a270d6ac"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      # kafka.connect.sink.put.batch.time.average\n      put-batch-avg-time-ms:\n        metric: put.batch.time.average\n        type: gauge\n        sourceUnit: ms\n        unit: s",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      # kafka.connect.sink.put.batch.avg.time\n      put-batch-avg-time-ms:\n        metric: put.batch.avg.time\n        type: gauge\n        sourceUnit: ms\n        unit: s",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c3e07e2e0b29d0c8471b76accfa9a909dd958cd8/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85xNIQO",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c3e07e2e0b29d0c8471b76accfa9a909dd958cd8/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/4f08c30391650f88909a46c9105a83967687a246"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      # kafka.connect.sink.put.batch.time.max\n      put-batch-max-time-ms:\n        metric: put.batch.time.max\n        type: gauge\n        sourceUnit: ms\n        unit: s",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      # kafka.connect.sink.put.batch.max.time\n      put-batch-max-time-ms:\n        metric: put.batch.max.time\n        type: gauge\n        sourceUnit: ms\n        unit: s",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c3e07e2e0b29d0c8471b76accfa9a909dd958cd8/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85xNInv",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c3e07e2e0b29d0c8471b76accfa9a909dd958cd8/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/4f08c30391650f88909a46c9105a83967687a246"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      sink-record-active-count:\n        metric: record.active.count\n        type: updowncounter\n        unit: \"{record}\"",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      sink-record-active-count:\n        metric: record.active.count\n        type: updowncounter\n        unit: *unit_record",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c3e07e2e0b29d0c8471b76accfa9a909dd958cd8/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85xNJWy",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c3e07e2e0b29d0c8471b76accfa9a909dd958cd8/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/4f08c30391650f88909a46c9105a83967687a246"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      # kafka.connect.sink.record.read.count\n      sink-record-read-total:\n        metric: record.read.count\n        type: counter",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      # kafka.connect.sink.record.read.total\n      sink-record-read-total:\n        metric: record.read.total\n        type: counter",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c3e07e2e0b29d0c8471b76accfa9a909dd958cd8/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85xNKbE",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c3e07e2e0b29d0c8471b76accfa9a909dd958cd8/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/4f08c30391650f88909a46c9105a83967687a246"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      # kafka.connect.sink.record.send.count\n      sink-record-send-total:\n        metric: record.send.count\n        type: counter",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      # kafka.connect.sink.record.send.total\n      sink-record-send-total:\n        metric: record.send.total\n        type: counter",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c3e07e2e0b29d0c8471b76accfa9a909dd958cd8/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85xNLCQ",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c3e07e2e0b29d0c8471b76accfa9a909dd958cd8/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/4f08c30391650f88909a46c9105a83967687a246"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      # kafka.connect.sink.put.batch.time.average\n      put-batch-avg-time-ms:\n        metric: put.batch.time.average\n        type: gauge\n        sourceUnit: ms\n        unit: s\n        desc: The average time taken by this task to put a batch of sinks records.\n      # kafka.connect.sink.put.batch.time.max\n      put-batch-max-time-ms:\n        metric: put.batch.time.max\n        type: gauge\n        sourceUnit: ms\n        unit: s\n        desc: The maximum time taken by this task to put a batch of sinks records.",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      # kafka.connect.sink.put.batch.avg.time\n      put-batch-avg-time-ms:\n        metric: put.batch.avg.time\n        type: gauge\n        sourceUnit: ms\n        unit: s\n        desc: The average time taken by this task to put a batch of sinks records.\n      # kafka.connect.sink.put.batch.max.time\n      put-batch-max-time-ms:\n        metric: put.batch.max.time\n        type: gauge\n        sourceUnit: ms\n        unit: s\n        desc: The maximum time taken by this task to put a batch of sinks records.",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c3e07e2e0b29d0c8471b76accfa9a909dd958cd8/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85xNL_o",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c3e07e2e0b29d0c8471b76accfa9a909dd958cd8/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/4f08c30391650f88909a46c9105a83967687a246"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      # kafka.connect.worker.rebalance.completed.count\n      completed-rebalances-total:\n        metric: completed.count",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      # kafka.connect.worker.rebalance.completed.total\n      completed-rebalances-total:\n        metric: completed.total",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c3e07e2e0b29d0c8471b76accfa9a909dd958cd8/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85xNNRu",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c3e07e2e0b29d0c8471b76accfa9a909dd958cd8/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/3e86517d590d7a14e189ba05a8c71526a270d6ac"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      # kafka.connect.source.transaction.size.average\n      transaction-size-avg:\n        metric: transaction.size.average\n        type: gauge",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      # kafka.connect.source.transaction.size.avg\n      transaction-size-avg:\n        metric: transaction.size.avg\n        type: gauge",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c3e07e2e0b29d0c8471b76accfa9a909dd958cd8/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85xNOB5",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c3e07e2e0b29d0c8471b76accfa9a909dd958cd8/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      # kafka.connect.task.error.logged.count\n      total-errors-logged:\n        metric: logged.count\n        type: counter\n        unit: \"{error}\"\n        desc: The number of errors that were logged.",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      # kafka.connect.task.error.total.errors.logged\n      total-errors-logged:\n        metric: total.errors.logged\n        type: counter\n        unit: \"{error}\"\n        desc: The number of errors that were logged.",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c3e07e2e0b29d0c8471b76accfa9a909dd958cd8/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85xNQNS",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c3e07e2e0b29d0c8471b76accfa9a909dd958cd8/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      # kafka.connect.task.error.record.error.count\n      total-record-errors:\n        metric: record.error.count\n        type: counter",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      # kafka.connect.task.error.total.record.errors\n      total-record-errors:\n        metric: total.record.errors\n        type: counter",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c3e07e2e0b29d0c8471b76accfa9a909dd958cd8/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85xNRzF",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c3e07e2e0b29d0c8471b76accfa9a909dd958cd8/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      # kafka.connect.task.error.record.failure.count\n      total-record-failures:\n        metric: record.failure.count\n        type: counter\n        unit: *unit_record\n        desc: The number of record processing failures in this task.",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      # kafka.connect.task.error.total.record.failures\n      total-record-failures:\n        metric: total.record.failures\n        type: counter\n        unit: *unit_record\n        desc: The number of record processing failures in this task.",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c3e07e2e0b29d0c8471b76accfa9a909dd958cd8/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85xNSCq",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c3e07e2e0b29d0c8471b76accfa9a909dd958cd8/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      # kafka.connect.task.error.record.skipped.count\n      total-records-skipped:\n        metric: record.skipped.count\n        type: counter\n        unit: *unit_record\n        desc: The number of records skipped due to errors.",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      # kafka.connect.task.error.total.records.skipped\n      total-records-skipped:\n        metric: total.records.skipped\n        type: counter\n        unit: *unit_record\n        desc: The number of records skipped due to errors.",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c3e07e2e0b29d0c8471b76accfa9a909dd958cd8/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85xNTYZ",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c3e07e2e0b29d0c8471b76accfa9a909dd958cd8/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      # kafka.connect.task.error.retry.count\n      total-retries:\n        metric: retry.count\n        type: counter\n        unit: \"{retry}\"\n        desc: The number of operations retried.",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      # kafka.connect.task.error.total.retries\n      total-retries:\n        metric: total.retries\n        type: counter\n        unit: \"{retry}\"\n        desc: The number of operations retried.",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c3e07e2e0b29d0c8471b76accfa9a909dd958cd8/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85xNTzq",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5b20882d8ca936f2f1e874eea86432f7be70f61d/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/KafkaConnectTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/KafkaConnectTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/69f32f49c88545b9132d6a4aec92734e78fffd2e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static MetricsVerifier createKafkaConnectMetricsVerifier() {\n    return MetricsVerifier.create()\n        // Worker metrics\n        .add(\n            \"kafka.connect.worker.connector.count\",\n            metric ->\n                metric\n                    .hasDescription(\"The number of connectors run in this worker.\")\n                    .hasUnit(\"{connector}\")\n                    .isUpDownCounter()\n                    .hasDataPointsWithoutAttributes())",
+          "path": "instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/KafkaConnectTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/KafkaConnectTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  private MetricsVerifier createKafkaConnectMetricsVerifier() throws Exception {\n    Set<String> metricNames = loadKafkaConnectMetricNames(false);\n\n    MetricsVerifier verifier = MetricsVerifier.create().disableStrictMode();\n    for (String metricName : metricNames) {\n      verifier.add(metricName, metric -> {});\n    }\n    return verifier;\n  }",
+          "path": "instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/KafkaConnectTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5b20882d8ca936f2f1e874eea86432f7be70f61d/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/KafkaConnectTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85x2TaT",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5b20882d8ca936f2f1e874eea86432f7be70f61d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/69f32f49c88545b9132d6a4aec92734e78fffd2e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            restarting: [restarting, RESTARTING]\n            destroyed: [destroyed, DESTROYED]\n            unknown: \"*\"\n\n  - bean: kafka.connect:type=sink-task-metrics,connector=*,task=*",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+        },
+        "reviewed": {
+          "excerpt": "            restarting: [restarting, RESTARTING]\n            destroyed: [destroyed, DESTROYED]\n            unknown: \"*\"\n      # kafka.connect.task.class\n\n  - bean: kafka.connect:type=sink-task-metrics,connector=*,task=*",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5b20882d8ca936f2f1e874eea86432f7be70f61d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85x2Xdu",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX85x2aan",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5b20882d8ca936f2f1e874eea86432f7be70f61d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+      ],
+      "id": "PRRT_kwDODJKVX85x2bJX",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5b20882d8ca936f2f1e874eea86432f7be70f61d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+      ],
+      "id": "PRRT_kwDODJKVX85x2ijh",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX85x2i0g",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5b20882d8ca936f2f1e874eea86432f7be70f61d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/69f32f49c88545b9132d6a4aec92734e78fffd2e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      # kafka.connect.task.status\n      status:\n        metric: status\n        type: updowncounter\n        unit: \"1\"\n        desc: The status of the connector task. Supports Apache (unassigned, running, paused, failed, restarting) and Confluent (unassigned, running, paused, failed, destroyed) values.",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      # kafka.connect.task.status\n      status:\n        metric: status\n        type: updowncounter\n        desc: The status of the connector task. Supports Apache (unassigned, running, paused, failed, restarting) and Confluent (unassigned, running, paused, failed, destroyed) values.",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5b20882d8ca936f2f1e874eea86432f7be70f61d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85x2jmD",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5b20882d8ca936f2f1e874eea86432f7be70f61d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-connect.yaml"
+      ],
+      "id": "PRRT_kwDODJKVX85x2kCG",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5b20882d8ca936f2f1e874eea86432f7be70f61d/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/KafkaConnectTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/KafkaConnectTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/69f32f49c88545b9132d6a4aec92734e78fffd2e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    assertThat(config.getRules())\n        .allSatisfy(\n            rule -> {\n              assertThat(rule.getMetricType()).isNotEqualTo(MetricInfo.Type.STATE);",
+          "path": "instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/KafkaConnectTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/KafkaConnectTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    assertThat(config.getRules())\n        .allSatisfy(\n            rule -> {\n              assertThat(rule.getMetricType())\n                  .isNotEqualTo(\n                      io.opentelemetry.instrumentation.jmx.internal.engine.MetricInfo.Type.STATE);",
+          "path": "instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/KafkaConnectTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5b20882d8ca936f2f1e874eea86432f7be70f61d/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/KafkaConnectTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85yDw4f",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5b20882d8ca936f2f1e874eea86432f7be70f61d/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/KafkaConnectTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/KafkaConnectTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/69f32f49c88545b9132d6a4aec92734e78fffd2e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Test\n  void kafkaConnectRulesUseBasicMetricTypes() throws Exception {\n    JmxConfig config = loadKafkaConnectConfig();",
+          "path": "instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/KafkaConnectTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/KafkaConnectTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Test\n  void kafkaConnectRulesUseBasicMetricTypes() throws Exception {\n    io.opentelemetry.instrumentation.jmx.internal.yaml.JmxConfig config = loadKafkaConnectConfig();",
+          "path": "instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/KafkaConnectTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5b20882d8ca936f2f1e874eea86432f7be70f61d/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/KafkaConnectTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85yDz7s",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5b20882d8ca936f2f1e874eea86432f7be70f61d/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/KafkaConnectTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/KafkaConnectTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static AggregatedHttpResponse sendRequest(HttpMethod method, String url, String body) {\n    AggregatedHttpRequest request =\n        body != null\n            ? AggregatedHttpRequest.of(method, url, MediaType.JSON, body)\n            : AggregatedHttpRequest.of(method, url);\n    return client.execute(request).aggregate().join();\n  }",
+          "path": "instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/KafkaConnectTest.java",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/KafkaConnectTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    String responseBody = readResponse(connection);\n    connection.disconnect();\n    return new HttpResponseData(statusCode, responseBody);\n  }\n\n  private static String readResponse(HttpURLConnection connection) throws IOException {\n    InputStream stream =\n        connection.getResponseCode() >= 400\n            ? connection.getErrorStream()\n            : connection.getInputStream();\n    if (stream == null) {\n      return \"\";\n    }\n    try {\n      ByteArrayOutputStream output = new ByteArrayOutputStream();\n      byte[] buffer = new byte[1024];\n      int read;\n      while ((read = stream.read(buffer)) != -1) {\n        output.write(buffer, 0, read);\n      }\n      return output.toString(UTF_8.name());\n    } finally {\n      try {\n        stream.close();\n      } catch (IOException ignored) {\n        // best effort cleanup\n      }\n    }\n  }",
+          "path": "instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/KafkaConnectTest.java",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5b20882d8ca936f2f1e874eea86432f7be70f61d/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/KafkaConnectTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85yD--v",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5b20882d8ca936f2f1e874eea86432f7be70f61d/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/KafkaConnectTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/KafkaConnectTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static AggregatedHttpResponse sendRequest(HttpMethod method, String url, String body) {\n    AggregatedHttpRequest request =\n        body != null\n            ? AggregatedHttpRequest.of(method, url, MediaType.JSON, body)\n            : AggregatedHttpRequest.of(method, url);\n    return client.execute(request).aggregate().join();\n  }",
+          "path": "instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/KafkaConnectTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/KafkaConnectTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static HttpResponseData sendRequest(String method, String url, String body)\n      throws IOException {\n    HttpURLConnection connection = (HttpURLConnection) new URL(url).openConnection();\n    connection.setRequestMethod(method);\n    connection.setConnectTimeout((int) Duration.ofSeconds(15).toMillis());\n    connection.setReadTimeout((int) Duration.ofSeconds(30).toMillis());\n    connection.setDoInput(true);\n    if (body != null) {\n      connection.setDoOutput(true);",
+          "path": "instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/KafkaConnectTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5b20882d8ca936f2f1e874eea86432f7be70f61d/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/KafkaConnectTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85yENVO",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX85yEVRL",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5b20882d8ca936f2f1e874eea86432f7be70f61d/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/KafkaConnectTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21432cfdb32c1f0376acafb6bd8da920400e6a5d/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/KafkaConnectTest.java"
+      ],
+      "id": "PRRT_kwDODJKVX85yEhPu",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

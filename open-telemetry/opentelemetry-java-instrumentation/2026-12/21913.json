@@ -1,0 +1,88 @@
+{
+  "head": "eb7342f568c1173fd1e54363a488e3a7a18caa1b",
+  "merge": "021d8bd6248a5b9c212000509c72a6308c0cb56b",
+  "merged": "2026-12-08T19:14:11Z",
+  "missing_roots": 0,
+  "number": 21913,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The missing-model/ID regression has no coverage: `AbstractChatTest.streamMalformedChoiceIndex()` supplies both fields and uses a numeric index, so it would not catch restoring the throwing getters. Add shared streaming integration cases with absent or wrongly typed model/ID fields for sync and async consumers. Assert that all chunks reach the application and the span completes successfully through the new `receivedChunk` path, retaining available usage while omitting unavailable attributes.",
+      "created": "2026-12-07T21:28:23Z",
+      "hunk": "@@ -53,21 +56,36 @@ final class StreamListener implements ChunkListener<ChatCompletionChunk> {\n \n   @Override\n   public void onChunk(ChatCompletionChunk chunk) {\n-    model = chunk.model();\n-    responseId = chunk.id();\n-    chunk.usage().ifPresent(u -> usage = u);\n+    receivedChunk = true;\n+    chunk._model().asKnown().ifPresent(value -> model = value);\n+    chunk._id().asKnown().ifPresent(value -> responseId = value);",
+      "id": "PRRT_kwDODJKVX87A4Cvo",
+      "opened": "2026-12-07T21:28:23Z",
+      "path": "instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/StreamListener.java",
+      "replies": [],
+      "reviewed": "211e6347bdee33b370b4641869c8f9419e920a41",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21913#discussion_r4832295925"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Validate the two commits already pushed to this existing PR: 490f01d98f simplifies OpenAI stream span finalization, and 1fc5b09dcb adds `AbstractChatTest.streamWithoutResponseIdentity`. Work directly on `open-telemetry/opentelemetry-java-instrumentation:copilot/openai-telemetry-extraction-prefactor` and update this PR, not a new PR. Keep the branch assigned by GitHub Copilot cloud agent; do not rename it or create a replacement branch. If GitHub itself assigns a follow-up branch, keep it.\n\nRun `./gradlew :instrumentation:openai:openai-java-1.1:library:spotlessApply :instrumentation:openai:openai-java-1.1:testing:spotlessApply`, then run the OpenAI library tests with `./gradlew :instrumentation:openai:openai-java-1.1:library:test`, including the inherited streaming regression. The regression should deliver a chunk with no model or ID to both sync and async consumers and keep the available finish reason in the span without inventing response identity attributes.\n\nCommit only formatting changes or fixes needed to make these two commits work. Keep the stream simplification and the regression, and do not reintroduce the separate token-usage and tool-call helper extractions. Record the exact commands and outcomes, including any blockers. Preserve the PR's current draft state and base.",
+      "created": "2026-12-07T21:55:02Z",
+      "hunk": "@@ -1141,6 +1141,33 @@ void streamMalformedChoiceIndex() {\n                         equalTo(GEN_AI_RESPONSE_FINISH_REASONS, singletonList(\"stop\"))))));\n   }\n \n+  @Test\n+  void streamWithoutResponseIdentity() {",
+      "id": "PRRT_kwDODJKVX87A4woa",
+      "opened": "2026-12-07T21:55:02Z",
+      "path": "instrumentation/openai/openai-java-1.1/testing/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/AbstractChatTest.java",
+      "replies": [
+        {
+          "at": "2026-12-07T22:01:39Z",
+          "body": "Validated on the existing `copilot/openai-telemetry-extraction-prefactor` branch; kept the branch unchanged. `./gradlew :instrumentation:openai:openai-java-1.1:library:spotlessApply :instrumentation:openai:openai-java-1.1:testing:spotlessApply` — succeeded. `./gradlew :instrumentation:openai:openai-java-1.1:library:test` — succeeded; `streamWithoutResponseIdentity()` passed in all four sync/async modes, delivering the chunk and asserting finish reason `stop` with response ID/model omitted. The only commit was the Spotless formatting change: `bd3c48ca`. No blockers; Gradle could not resolve the remote build-cache host, but completed using local tasks/cache. Final worktree is clean.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21913#discussion_r4832684736"
+        }
+      ],
+      "reviewed": "1fc5b09dcb82ad0acf84ccd565a287927bd6bcd7",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21913#discussion_r4832609429"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Move the reflected function tool-call safe reads into this prerequisite PR, #21913. Work directly on the existing PR head `open-telemetry/opentelemetry-java-instrumentation:copilot/openai-telemetry-extraction-prefactor`, not on a separate PR as a workaround. Keep the branch assigned by GitHub Copilot cloud agent; do not rename it or create a replacement branch. If GitHub assigns a follow-up branch, keep it. Preserve the current base and draft state. Do not modify #21903 or any stack metadata.\n\nIn `instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/ChatCompletionEventsHelper.java`, move the entire `V3FunctionAccess` switch from typed getters to the cached raw `JsonField` accessors, including `_function`, `_id`, `_name`, `_arguments` and their unwrapping. #21903 head `5a4cf86b5038e061c02c5dd251e49679525f457b` shows the existing implementation to use as a reference. The typed getters require the fields and can throw on SDK 4.119.0; their return types become `Optional` in 5.0.0. The raw accessor signatures already match on 3.0.0, 4.119.0 and 5.0.0. Preserve reflection ownership and supported-version behavior, emitted values for well-formed tool calls, the existing missing-value behavior, and the message-content capture gate. Keep changes to the older `V1FunctionAccess` path out unless strictly needed to retain its current behavior. Keep everything else from the upgrade PR out, including the streamed tool-call `_type()` change, dependency pins, Muzzle range and SDK 5 fixture adaptations.\n\nKeep the diff narrow. Add focused coverage alongside existing OpenAI tests for the reflected tool-call path on valid and missing or malformed input where it adds coverage. Run scoped `spotlessApply` and relevant baseline and pinned-latest OpenAI library tests while this PR still pins SDK 4.119.0. Report exact results or blockers.",
+      "created": "2026-12-07T22:45:28Z",
+      "hunk": "@@ -168,49 +186,72 @@ private static String contentToString(ChatCompletionUserMessageParam.Content con\n   }\n \n   private static String joinContentParts(List<ChatCompletionContentPartText> contentParts) {\n-    return contentParts.stream().map(ChatCompletionContentPartText::text).collect(joining());\n+    return contentParts.stream()\n+        .map(part -> part._text().asKnown().orElse(null))\n+        .filter(Objects::nonNull)\n+        .collect(joining());\n   }\n \n   static void emitCompletionLogEvents(\n       Context context,\n       Logger eventLogger,\n       ChatCompletion completion,\n       boolean captureMessageContent) {\n-    for (ChatCompletion.Choice choice : completion.choices()) {\n-      ChatCompletionMessage choiceMsg = choice.message();\n+    List<ChatCompletion.Choice> choices = completion._choices().asKnown().orElse(null);\n+    if (choices == null) {\n+      return;\n+    }\n+    for (ChatCompletion.Choice choice : choices) {\n+      ChatCompletionMessage choiceMsg = choice._message().asKnown().orElse(null);\n       Map<String, Value<?>> message = new HashMap<>();\n-      if (captureMessageContent) {\n-        choiceMsg.content().ifPresent(content -> message.put(\"content\", Value.of(content)));\n+      if (choiceMsg != null) {\n+        if (captureMessageContent) {\n+          choiceMsg\n+              ._content()\n+              .asKnown()\n+              .ifPresent(content -> message.put(\"content\", Value.of(content)));\n+        }\n+        choiceMsg\n+            ._toolCalls()",
+      "id": "PRRT_kwDODJKVX87A6B55",
+      "opened": "2026-12-07T22:45:28Z",
+      "path": "instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/ChatCompletionEventsHelper.java",
+      "replies": [
+        {
+          "at": "2026-12-07T22:56:25Z",
+          "body": "Implemented in eb7342f5.\n\n- `./gradlew :instrumentation:openai:openai-java-1.1:library:spotlessApply :instrumentation:openai:openai-java-1.1:testing:spotlessApply` — passed.\n- `./gradlew :instrumentation:openai:openai-java-1.1:library:test -PtestLatestDeps=true --tests '*ChatCompletionEventsHelperTest'` — passed after correcting initial test assertions that compared map entries in the wrong order.\n- `./gradlew :instrumentation:openai:openai-java-1.1:library:test` — passed.\n- `./gradlew :instrumentation:openai:openai-java-1.1:library:test -PtestLatestDeps=true` — passed with the existing 4.119.0 pin.\n\nGradle fell back to local execution after remote-cache DNS failures. Secret scan passed; CodeQL skipped Java analysis because its database was too large.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21913#discussion_r4833282871"
+        }
+      ],
+      "reviewed": "bd3c48ca40c792d4e6e97ff362bbb2e8ad887657",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21913#discussion_r4833168245"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "laurit"
+      },
+      "body": "previously message wasn't always null",
+      "created": "2026-12-08T09:14:11Z",
+      "hunk": "@@ -34,22 +33,16 @@ final class StreamedMessageBuffer {\n \n   ChatCompletion.Choice toChoice() {\n     ChatCompletion.Choice.Builder choice =\n-        ChatCompletion.Choice.builder().index(index).logprobs(Optional.empty());\n+        ChatCompletion.Choice.builder()\n+            .index(index)\n+            .logprobs(Optional.empty())\n+            .message(JsonField.ofNullable(null));",
+      "id": "PRRT_kwDODJKVX87BGE3a",
+      "opened": "2026-12-08T09:14:10Z",
+      "path": "instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/StreamedMessageBuffer.java",
+      "replies": [
+        {
+          "at": "2026-12-08T18:38:27Z",
+          "body": "looks like it's ok, we used to copy the text into the synthetic choice, but the span extractor only reads its finish reason",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21913#discussion_r4845785593"
+        }
+      ],
+      "reviewed": "eb7342f568c1173fd1e54363a488e3a7a18caa1b",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21913#discussion_r4838405707"
+    }
+  ]
+}

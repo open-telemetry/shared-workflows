@@ -1,0 +1,99 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "59c44ceaeec86ad18c7e01411d23ea0252881b8c14eae14d6e4f4684bc70cd01",
+  "input_digest": "77f58d2b1e4b9a4b8a195d3e90064e8580d560dba35cf7fe5afc9da2f6271964",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/957bf29067f824215a0025c9269b738871526b66/.github/workflows/runner.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ebe375f2296a06fba7ac4bde7096de6ddb4bcf7e/.github/workflows/runner.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/ccd9a397dcadbfa35153f0a235bac99e926c77a3"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                map(\n                  select(length > 0) |\n                  split(\"/\") |\n                  if length < 4 then\n                    error(\"unexpected conformance scenario path: \" + join(\"/\"))\n                  else\n                    {domain: .[1], language: .[2]}\n                  end\n                ) |",
+          "path": ".github/workflows/runner.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ebe375f2296a06fba7ac4bde7096de6ddb4bcf7e/.github/workflows/runner.yml"
+        },
+        "reviewed": {
+          "excerpt": "                map(\n                  select(length > 0) |\n                  split(\"/\") |\n                  {domain: .[1], language: .[2]}\n                ) |",
+          "path": ".github/workflows/runner.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/957bf29067f824215a0025c9269b738871526b66/.github/workflows/runner.yml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6cHZ-Y",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/957bf29067f824215a0025c9269b738871526b66/.github/workflows/runner.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ebe375f2296a06fba7ac4bde7096de6ddb4bcf7e/.github/workflows/runner.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/c1bcba576bbfe37bbd5d7b382bf32f59c8f4b545"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - name: Set up .NET\n        if: matrix.language == 'dotnet'\n        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0\n        with:\n          global-json-file: scenarios/${{ matrix.domain }}/${{ matrix.language }}/global.json",
+          "path": ".github/workflows/runner.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ebe375f2296a06fba7ac4bde7096de6ddb4bcf7e/.github/workflows/runner.yml"
+        },
+        "reviewed": {
+          "excerpt": "      - name: Set up .NET\n        if: matrix.language == 'dotnet'\n        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0\n        with:\n          global-json-file: scenarios/http/dotnet/global.json",
+          "path": ".github/workflows/runner.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/957bf29067f824215a0025c9269b738871526b66/.github/workflows/runner.yml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6cHZ94",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b69e2648a931dac0f81b9be8ad5c32d3d9a846f9/.github/workflows/runner.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ebe375f2296a06fba7ac4bde7096de6ddb4bcf7e/.github/workflows/runner.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/22c7bd30a2729d1c3580ebf67e8bd2ae854d8797"
+      ],
+      "id": "PRRT_kwDOTuzK5c6cKfmg",
+      "kind": "improvement",
+      "regressed": true,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b69e2648a931dac0f81b9be8ad5c32d3d9a846f9/.github/workflows/runner.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ebe375f2296a06fba7ac4bde7096de6ddb4bcf7e/.github/workflows/runner.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/63ffe501d6aacfb3d6da856d0fb61e813fb7c2a5"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - name: Run scenarios\n        env:\n          FORCE_COLOR: \"1\" # the log renders ANSI; the step's stdout is no tty\n        run: |\n          set -uo pipefail\n          mapfile -t directories < <(\n            find \"$SCENARIO_ROOT\" -name .venv -prune -o \\\n              -name conformance.yaml -exec dirname {} \\; | sort\n          )\n          status=0\n          for directory in \"${directories[@]}\"; do\n            echo \"::group::$directory\"\n            otel-conformance \"$directory\" --report-only || status=1\n            echo \"::endgroup::\"\n          done\n          exit \"$status\"\n\n      - name: Check the committed coverage is up to date\n        if: ${{ !cancelled() }}\n        run: |",
+          "path": ".github/workflows/runner.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ebe375f2296a06fba7ac4bde7096de6ddb4bcf7e/.github/workflows/runner.yml"
+        },
+        "reviewed": {
+          "excerpt": "      - name: Run scenarios\n        env:\n          FORCE_COLOR: \"1\" # the log renders ANSI; the step's stdout is no tty\n          SCENARIO_ROOT: scenarios/${{ matrix.domain }}/${{ matrix.language }}\n        run: |\n          set -uo pipefail\n          mapfile -t directories < <(\n            find \"$SCENARIO_ROOT\" -name .venv -prune -o \\\n              -name conformance.yaml -exec dirname {} \\; | sort\n          )\n          status=0\n          for directory in \"${directories[@]}\"; do\n            echo \"::group::$directory\"\n            otel-conformance \"$directory\" --report-only || status=1\n            echo \"::endgroup::\"\n          done\n          exit \"$status\"\n\n      - name: Check the committed coverage is up to date\n        if: ${{ !cancelled() }}\n        env:\n          SCENARIO_ROOT: scenarios/${{ matrix.domain }}/${{ matrix.language }}\n        run: |",
+          "path": ".github/workflows/runner.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b69e2648a931dac0f81b9be8ad5c32d3d9a846f9/.github/workflows/runner.yml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6cKfm0",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

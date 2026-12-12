@@ -1,0 +1,294 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "7bfebb667d29566c70dc12662f88849bf19687d7a1ee00f26d0edf205aca8ec7",
+  "input_digest": "006b1b46dfa9324f6f468a2e121287348843106f506ec921116e67d18ef5dad3",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7c928eb9aa20a1eec847e07e82ef6abd8ba38fcc/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlUrlParser.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/402b17abfa7907ad9edd3685747aad7117ec3c7a/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlUrlParser.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/402b17abfa7907ad9edd3685747aad7117ec3c7a/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlHostParser.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/b04e835907f6965891f6ea35e668afee47106b4b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        String value = equals < 0 ? \"\" : property.substring(equals + 1).trim();\n        value = mysql ? decodeProperty(value) : value;\n        // Repeated endpoint keys can have case-sensitive driver precedence.\n        if (value == null || (hostKey && host != null) || (portKey && port != null)) {\n          return null;\n        }\n        if (hostKey) {\n          host = value;\n        } else {\n          port = value;\n        }\n      } else if (key.isEmpty() && equals >= 0 && !property.substring(equals + 1).trim().isEmpty()) {\n        return null;\n      }\n      start = end + 1;\n    }\n    port = port == null || port.isEmpty() ? null : port;\n    if (host == null\n        || !host.equals(host.trim())\n        || !DbServerTargetBuilder.isValidHost(host)\n        || (!address && host.indexOf('%') >= 0)\n        || (port != null && !isValidPort(port))) {\n      return null;\n    }",
+          "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlHostParser.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/402b17abfa7907ad9edd3685747aad7117ec3c7a/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlHostParser.java"
+        },
+        "reviewed": {
+          "excerpt": "      String key = keyValue.substring(0, equals).trim();\n      String value = keyValue.substring(equals + 1).trim();\n      if (key.equals(\"host\")) {\n        if (host != null) {\n          return entry;\n        }\n        host = value;\n      } else if (key.equals(\"port\")) {\n        if (port != null) {\n          return entry;\n        }\n        port = value;\n      }\n    }\n    if (host == null\n        || host.isEmpty()\n        || host.indexOf('=') >= 0\n        || (port != null && !isValidPort(port))) {\n      return entry;\n    }\n    String address = \"address=(host=\" + host + \")\";\n    return port == null ? address : address + \"(port=\" + port + \")\";",
+          "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlUrlParser.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7c928eb9aa20a1eec847e07e82ef6abd8ba38fcc/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlUrlParser.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86wJL4_",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7c928eb9aa20a1eec847e07e82ef6abd8ba38fcc/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlUrlParser.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/402b17abfa7907ad9edd3685747aad7117ec3c7a/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlHostParser.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/402b17abfa7907ad9edd3685747aad7117ec3c7a/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlUrlParser.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/b04e835907f6965891f6ea35e668afee47106b4b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static List<String> splitMysqlHostList(String authority) {\n    List<String> entries = new ArrayList<>();\n    int start = 0;\n    for (int i = 0; i < authority.length(); i++) {\n      char c = authority.charAt(i);\n      if (c == '[' || c == '(') {\n        // Connector/J only nests matching markers; '[' inside '(...)' is property text.\n        char closing = c == '[' ? ']' : ')';\n        int depth = 1;\n        while (depth > 0 && ++i < authority.length()) {\n          char nested = authority.charAt(i);\n          if (nested == c) {\n            depth++;\n          } else if (nested == closing) {\n            depth--;\n          }\n        }\n      } else if (c == ',') {\n        entries.add(authority.substring(start, i));\n        start = i + 1;\n      }\n    }\n    entries.add(authority.substring(start));\n    return entries;\n  }",
+          "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlHostParser.java",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/402b17abfa7907ad9edd3685747aad7117ec3c7a/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlHostParser.java"
+        },
+        "reviewed": {
+          "excerpt": "    int entryStart = hostsStart;\n    int depth = 0;\n    for (int i = hostsStart; i <= hostsEnd; i++) {\n      char c = i < hostsEnd ? jdbcUrl.charAt(i) : ',';\n      if (c == '(') {\n        depth++;\n      } else if (c == ')') {\n        depth--;\n      } else if (c == ',' && depth <= 0) {\n        if (entryStart > hostsStart) {\n          hosts.append(',');\n        }\n        hosts.append(toAddressForm(jdbcUrl.substring(entryStart, i)));\n        entryStart = i + 1;\n      }\n    }\n    return jdbcUrl.substring(0, hostsStart) + hosts + jdbcUrl.substring(hostsEnd);",
+          "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlUrlParser.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7c928eb9aa20a1eec847e07e82ef6abd8ba38fcc/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlUrlParser.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86wJL4c",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7c928eb9aa20a1eec847e07e82ef6abd8ba38fcc/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlUrlParser.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7c928eb9aa20a1eec847e07e82ef6abd8ba38fcc/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/UrlParsingUtils.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/402b17abfa7907ad9edd3685747aad7117ec3c7a/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlUrlParser.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/402b17abfa7907ad9edd3685747aad7117ec3c7a/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlHostParser.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/b04e835907f6965891f6ea35e668afee47106b4b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    List<String> entries = mysql ? splitMysqlHostList(authority) : splitHostList(authority);\n    for (String segment : entries) {\n      String entry = segment.trim();\n      // MariaDB parses address properties directly, including any @ in their values.\n      HostPort host = !mysql && isAddressHost(entry) ? parseHost(entry, false) : null;\n      if (host == null) {\n        entry = stripUserInfo(entry);\n        host = parseHost(entry, mysql);\n      }",
+          "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlHostParser.java",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/402b17abfa7907ad9edd3685747aad7117ec3c7a/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlHostParser.java"
+        },
+        "reviewed": {
+          "excerpt": "  // Returns the entry unchanged when it is not a valid key-value host.\n  private static String toAddressForm(String entry) {\n    if (!entry.startsWith(\"(\") || !entry.endsWith(\")\")) {\n      return entry;\n    }\n    String keyValues = entry.substring(1, entry.length() - 1);",
+          "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlUrlParser.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7c928eb9aa20a1eec847e07e82ef6abd8ba38fcc/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlUrlParser.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86wJL4p",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b1062e8e2d9e14e471f4b62483923ef72df641e7/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlUrlParser.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/402b17abfa7907ad9edd3685747aad7117ec3c7a/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlUrlParser.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/402b17abfa7907ad9edd3685747aad7117ec3c7a/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlHostParser.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/9b10b1dbbde8f9fc882dd14aefe8a5a7e1a8e85e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    int hostsStart = jdbcUrl.indexOf(\"://\") + 3;\n    int hostsEnd = indexOfAny(jdbcUrl, hostsStart, '/', '?', '#');\n    hostsEnd = hostsEnd < 0 ? jdbcUrl.length() : hostsEnd;\n    HostList parsedHosts =\n        MysqlHostParser.parseHostList(jdbcUrl.substring(hostsStart, hostsEnd), mysql);\n    List<HostPort> hosts = parsedHosts == null ? null : parsedHosts.hosts();\n    boolean hostProperties = parsedHosts != null && parsedHosts.firstHostProperties();\n    resolveHostGroup(hosts, ctx);\n    int fragmentStart = mysql ? jdbcUrl.indexOf('#', hostsEnd) : -1;\n    String pathAndQuery =\n        jdbcUrl\n            .substring(hostsEnd, fragmentStart < 0 ? jdbcUrl.length() : fragmentStart)\n            .toLowerCase(Locale.ROOT);\n    boolean parsedUrlFields = parseDatabasePath(pathAndQuery, extractSubtype(jdbcUrl) != null, ctx);",
+          "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlUrlParser.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/402b17abfa7907ad9edd3685747aad7117ec3c7a/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlUrlParser.java"
+        },
+        "reviewed": {
+          "excerpt": "      jdbcUrl = rewriteKeyValueHosts(jdbcUrl);\n    }\n\n    // Parse URL (overwrites defaults and props)\n    String subtype = extractSubtype(jdbcUrl);\n    int protoLoc = jdbcUrl.indexOf(\"://\");\n\n    if (subtype != null) {\n      // Has subprotocol (e.g., mysql:aurora://...)\n      parseMariaSubProtocol(jdbcUrl.substring(protoLoc + 3), ctx);\n    } else if (protoLoc > 0) {\n      // Standard URL format - delegate to GenericUrlParser\n      GenericUrlParser.INSTANCE.parse(jdbcUrl, ctx, DEFAULT_PORT);",
+          "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlUrlParser.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b1062e8e2d9e14e471f4b62483923ef72df641e7/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlUrlParser.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86wJrCa",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6450497fb58617256654fb076b45dc3d525648c6/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlUrlParser.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/402b17abfa7907ad9edd3685747aad7117ec3c7a/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlUrlParser.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/402b17abfa7907ad9edd3685747aad7117ec3c7a/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlHostParser.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/402b17abfa7907ad9edd3685747aad7117ec3c7a/instrumentation/jdbc/library/src/test/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlUrlParserTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/4542c08a0ca24740b53f2c8e5ead4490ff718ccc"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static HostPort parseHostProperties(String entry, boolean mysql) {\n    boolean address = isAddressHost(entry);\n    if (!address && (!mysql || !entry.endsWith(\")\") || !hasBalancedParentheses(entry))) {\n      return null;\n    }\n    String host = null;\n    String port = null;\n    int limit = address ? entry.length() : entry.length() - 1;\n    int start = address ? \"address=\".length() : 1;\n    Pattern keyPattern = address ? ADDRESS_KEY_PATTERN : PROPERTY_KEY_PATTERN;\n    while (start < limit) {",
+          "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlHostParser.java",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/402b17abfa7907ad9edd3685747aad7117ec3c7a/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlHostParser.java"
+        },
+        "reviewed": {
+          "excerpt": "    String keyValues = entry.substring(1, entry.length() - 1);\n    // Connector/J reads an unencoded @ as the end of the user info\n    if (keyValues.indexOf('(') >= 0 || keyValues.indexOf(')') >= 0 || keyValues.indexOf('@') >= 0) {\n      return null;\n    }\n    String host = null;\n    String port = null;\n    boolean hasHost = false;\n    boolean hasPort = false;\n    for (String keyValue : keyValues.split(\",\", -1)) {",
+          "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlUrlParser.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6450497fb58617256654fb076b45dc3d525648c6/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlUrlParser.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86wkCGa",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dd76a4d7ef99aee7030ed3957e4d3f0a43ca7738/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlHostParser.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/402b17abfa7907ad9edd3685747aad7117ec3c7a/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlHostParser.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/402b17abfa7907ad9edd3685747aad7117ec3c7a/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlUrlParser.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/8e4332e109ee70b53aa1b7387b202b673236bdc6"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static String stripUserInfo(String entry) {\n    // Connector/J splits each authority entry at its first raw @ before decoding properties.\n    int at = entry.indexOf('@');\n    return at < 0 ? entry : entry.substring(at + 1).trim();\n  }",
+          "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlHostParser.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/402b17abfa7907ad9edd3685747aad7117ec3c7a/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlHostParser.java"
+        },
+        "reviewed": {
+          "excerpt": "    if (authority.indexOf('(') < 0) {\n      int userInfoEnd = authority.lastIndexOf('@');\n      authority = authority.substring(userInfoEnd + 1);\n    }",
+          "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlHostParser.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dd76a4d7ef99aee7030ed3957e4d3f0a43ca7738/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlHostParser.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86yT55y",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/47ae93757f14be00662188a09d1f68e60ab60f95/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlUrlParser.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/47ae93757f14be00662188a09d1f68e60ab60f95/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlHostParser.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/402b17abfa7907ad9edd3685747aad7117ec3c7a/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlUrlParser.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/402b17abfa7907ad9edd3685747aad7117ec3c7a/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlHostParser.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/60df41f7dd28003eaebcc33b6d97f440936acd0a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    boolean hostProperties = parsedHosts != null && parsedHosts.firstHostProperties();\n    resolveHostGroup(hosts, ctx);\n    int fragmentStart = mysql ? jdbcUrl.indexOf('#', hostsEnd) : -1;\n    String pathAndQuery =\n        jdbcUrl\n            .substring(hostsEnd, fragmentStart < 0 ? jdbcUrl.length() : fragmentStart)\n            .toLowerCase(Locale.ROOT);\n    boolean parsedUrlFields = parseDatabasePath(pathAndQuery, extractSubtype(jdbcUrl) != null, ctx);\n    if (parsedUrlFields && hostProperties) {\n      // Explicit host properties take precedence over common URL parameters.\n      ctx.applyCommonParams(pathAndQuery, \"?\", \"&\");\n    }\n    if (hosts != null && !hosts.isEmpty()) {\n      HostPort firstHost = hosts.get(0);",
+          "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlUrlParser.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/402b17abfa7907ad9edd3685747aad7117ec3c7a/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlUrlParser.java"
+        },
+        "reviewed": {
+          "excerpt": "    String firstEntry = authority.trim();\n    boolean hostProperties = firstEntry.startsWith(\"address=\") || firstEntry.startsWith(\"(\");\n    if (!parsedUrlFields && !hostProperties) {\n      return;\n    }\n    if (parsedUrlFields && hostProperties) {\n      // Explicit host properties take precedence over common URL parameters.\n      ctx.applyCommonParams(jdbcUrl, \"?\", \"&\");\n    }\n    HostPort firstHost = hosts.get(0);",
+          "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlUrlParser.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/47ae93757f14be00662188a09d1f68e60ab60f95/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlUrlParser.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86yUftg",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ad8d67b0a62df77c6427042a0546c7eed27170dd/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlUrlParser.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ad8d67b0a62df77c6427042a0546c7eed27170dd/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlHostParser.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ad8d67b0a62df77c6427042a0546c7eed27170dd/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/UrlParsingUtils.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/402b17abfa7907ad9edd3685747aad7117ec3c7a/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlUrlParser.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/402b17abfa7907ad9edd3685747aad7117ec3c7a/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlHostParser.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/9ba73d891a3a9c7ba676ad4a6cc5ec1b00d96706"
+      ],
+      "id": "PRRT_kwDODJKVX86yVOa7",
+      "kind": "bug",
+      "regressed": true,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ad8d67b0a62df77c6427042a0546c7eed27170dd/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlHostParser.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/402b17abfa7907ad9edd3685747aad7117ec3c7a/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlHostParser.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/a70c20af9352f47c2c78f4813798d0f5fc4c83e7"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Nullable\n  private static HostPort parseHost(String entry, boolean mysql) {\n    HostPort host =\n        entry.startsWith(\"(\") || isAddressHost(entry)\n            ? parseHostProperties(entry, mysql)\n            : parseHostPort(entry, mysql);\n    return host != null && DbServerTargetBuilder.isValidHost(host.host())\n        ? new HostPort(host.host().toLowerCase(Locale.ROOT), host.port(), null)\n        : null;\n  }",
+          "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlHostParser.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/402b17abfa7907ad9edd3685747aad7117ec3c7a/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlHostParser.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Nullable\n  private static HostPort parseHost(String entry, boolean mysql) {\n    HostPort host =\n        entry.startsWith(\"(\") || isAddressHost(entry)\n            ? parseHostProperties(entry, mysql)\n            : parseHostPort(entry, mysql);\n    return host != null && DbServerTargetBuilder.isValidHost(host.host()) ? host : null;\n  }",
+          "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlHostParser.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ad8d67b0a62df77c6427042a0546c7eed27170dd/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlHostParser.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86yVObD",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e39009f784104a2b415c1d0a171e75336591f258/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlHostParser.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/402b17abfa7907ad9edd3685747aad7117ec3c7a/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlHostParser.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/838a3e0b75506e599e8a1af44c486b5e929c7ad0"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    List<HostPort> hosts = new ArrayList<>();\n    boolean firstHostProperties = false;\n    List<String> entries = mysql ? splitMysqlHostList(authority) : splitHostList(authority);\n    for (String segment : entries) {\n      String entry = segment.trim();",
+          "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlHostParser.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/402b17abfa7907ad9edd3685747aad7117ec3c7a/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlHostParser.java"
+        },
+        "reviewed": {
+          "excerpt": "    List<HostPort> hosts = new ArrayList<>();\n    boolean firstHostProperties = false;\n    for (String segment : splitHostList(authority)) {\n      String entry = segment.trim();",
+          "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlHostParser.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e39009f784104a2b415c1d0a171e75336591f258/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlHostParser.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86ygK6T",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e39009f784104a2b415c1d0a171e75336591f258/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlHostParser.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/402b17abfa7907ad9edd3685747aad7117ec3c7a/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlHostParser.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/838a3e0b75506e599e8a1af44c486b5e929c7ad0"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    } else {\n      int colon = entry.lastIndexOf(':');\n      portStart = colon >= 0 && (mysql || colon == entry.indexOf(':')) ? colon + 1 : -1;\n    }\n    String host = portStart < 0 ? entry : entry.substring(0, portStart - 1);",
+          "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlHostParser.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/402b17abfa7907ad9edd3685747aad7117ec3c7a/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlHostParser.java"
+        },
+        "reviewed": {
+          "excerpt": "    } else {\n      int colon = entry.indexOf(':');\n      portStart = colon >= 0 && colon == entry.lastIndexOf(':') ? colon + 1 : -1;\n    }\n    String host = portStart < 0 ? entry : entry.substring(0, portStart - 1);",
+          "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlHostParser.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e39009f784104a2b415c1d0a171e75336591f258/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlHostParser.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86ygK6p",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

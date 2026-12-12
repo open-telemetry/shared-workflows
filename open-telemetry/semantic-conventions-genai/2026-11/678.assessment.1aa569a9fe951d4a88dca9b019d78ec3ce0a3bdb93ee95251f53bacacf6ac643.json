@@ -1,0 +1,682 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "97b1e73fe728ec7aa3046c93c6853815d16243d26406e3358ecda969402c6304",
+  "input_digest": "1aa569a9fe951d4a88dca9b019d78ec3ce0a3bdb93ee95251f53bacacf6ac643",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/9a468a9546415246addfd06e67a4bdc3138b7e3e/model/gen-ai/token-metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e2f2e2dc19ad97397cdd0dc008a3207fc567c42a/model/gen-ai/token-metrics.yaml"
+      ],
+      "id": "PRRT_kwDOSUeMrM6y6wAY",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/9a468a9546415246addfd06e67a4bdc3138b7e3e/reference/scenarios/anthropic/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e2f2e2dc19ad97397cdd0dc008a3207fc567c42a/reference/scenarios/anthropic/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/9a468a9546415246addfd06e67a4bdc3138b7e3e/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e2f2e2dc19ad97397cdd0dc008a3207fc567c42a/model/gen-ai/registry.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        print(f\"    -> {first_block.type}\")\n\n\ndef run_chat_streaming_close(handler, client, *, close_early=True):\n    \"\"\"Scenario: leave the Messages stream context after its first text delta.\"\"\"\n    print(\"  [chat_streaming_close] caller closes before the final message\")\n    request_model = \"claude-sonnet-4-20250514\"\n    request_max_tokens = 100\n    messages = [{\"role\": \"user\", \"content\": \"Tell me a story.\"}]\n    host, port = mock_server_host_port(MOCK_BASE_URL)\n    with handler.inference(\n        provider=\"anthropic\",\n        request_model=request_model,\n        server_address=host,\n        server_port=port,\n    ) as inv:\n        inv.attributes[\"gen_ai.request.stream\"] = True",
+          "path": "reference/scenarios/anthropic/scenario.py",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/e2f2e2dc19ad97397cdd0dc008a3207fc567c42a/reference/scenarios/anthropic/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "        print(f\"    -> {first_block.type}\")\n\n\ndef _has_compaction_block_in_input(messages):\n    \"\"\"Return True if any input message contains a compaction content block.\"\"\"",
+          "path": "reference/scenarios/anthropic/scenario.py",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/9a468a9546415246addfd06e67a4bdc3138b7e3e/reference/scenarios/anthropic/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6y6wA_",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/259c5e2e243508fa831577fc8b7f442ff60bb5c2/changelog.d/%2Bcaller-close.clarification.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e2f2e2dc19ad97397cdd0dc008a3207fc567c42a/changelog.d/%2Bcaller-close.clarification.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e2f2e2dc19ad97397cdd0dc008a3207fc567c42a/changelog.d/678.breaking.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Report `interrupted` instead of `error` for streams closed by the caller without an error before a finish reason arrives, and for fetched responses with `cancelled` status.",
+          "path": "changelog.d/678.breaking.md",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/e2f2e2dc19ad97397cdd0dc008a3207fc567c42a/changelog.d/678.breaking.md"
+        },
+        "reviewed": {
+          "excerpt": "Report `cancelled` when a caller intentionally closes a stream before a finish reason arrives and no error was observed. Preserve received finish reasons and known token totals without marking the close as an error. Omit incomplete token counts from usage attributes and metrics.",
+          "path": "changelog.d/+caller-close.clarification.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/259c5e2e243508fa831577fc8b7f442ff60bb5c2/changelog.d/%2Bcaller-close.clarification.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM60SmUT",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/259c5e2e243508fa831577fc8b7f442ff60bb5c2/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e2f2e2dc19ad97397cdd0dc008a3207fc567c42a/model/gen-ai/registry.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      Each position SHOULD contain the finish reason for the corresponding\n      choice/candidate. If an expected finish reason is missing, instrumentations\n      SHOULD report `interrupted` when the caller closes or disposes of the\n      stream without an error, and `error` if generation fails or the stream\n      ends unexpectedly.",
+          "path": "model/gen-ai/registry.yaml",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/e2f2e2dc19ad97397cdd0dc008a3207fc567c42a/model/gen-ai/registry.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      If the caller intentionally closes a stream before receiving a finish reason\n      and no error was observed, instrumentations SHOULD report `cancelled` for\n      that position. Finish reasons already received from the provider SHOULD be\n      preserved. Caller-initiated closure alone SHOULD NOT cause `error.type` or\n      an error span status to be set.",
+          "path": "model/gen-ai/registry.yaml",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/259c5e2e243508fa831577fc8b7f442ff60bb5c2/model/gen-ai/registry.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM60SqBj",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM60SqDb",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/259c5e2e243508fa831577fc8b7f442ff60bb5c2/reference/scenarios/openai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e2f2e2dc19ad97397cdd0dc008a3207fc567c42a/reference/scenarios/openai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e2f2e2dc19ad97397cdd0dc008a3207fc567c42a/reference/scenarios/openai/scenario.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            record_usage.assert_called_once()\n            expected_usage = {}\n            if include_initial_usage or not (close_early or stream_error):\n                expected_usage = {\n                    \"gen_ai.usage.input_tokens\": 1,\n                    \"gen_ai.usage.output_tokens\": initial_output_tokens if close_early or stream_error else 2,\n                }\n            assert record_usage.call_args.args[0] == expected_usage\n            for key, value in expected_usage.items():\n                assert spans[0].attributes[key] == value",
+          "path": "reference/scenarios/openai/scenario.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/e2f2e2dc19ad97397cdd0dc008a3207fc567c42a/reference/scenarios/openai/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "            record_usage.assert_called_once()\n            if close_early or not end_reason:\n                assert record_usage.call_args.args[0] == {}",
+          "path": "reference/scenarios/openai/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/259c5e2e243508fa831577fc8b7f442ff60bb5c2/reference/scenarios/openai/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM60SqHJ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM60Sx-V",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f74fc4b9ca3388d12ca6ac112b3bab20c7a873a2/reference/scenarios/anthropic/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e2f2e2dc19ad97397cdd0dc008a3207fc567c42a/reference/scenarios/anthropic/scenario.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                    elif event.type == \"content_block_delta\" and event.delta.type == \"text_delta\" and event.delta.text:\n                        if not text:\n                            ttfc = received_at - started_at\n                            inv.attributes[\"gen_ai.response.time_to_first_chunk\"] = ttfc\n                            _time_to_first_chunk.record(ttfc, usage_metric_attributes(inv, request_model, host, port))\n                        text += event.delta.text\n                        if close_early:\n                            break\n        finally:\n            if not inv.finish_reasons:\n                inv.finish_reasons = [stream.finish_reason]",
+          "path": "reference/scenarios/anthropic/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/e2f2e2dc19ad97397cdd0dc008a3207fc567c42a/reference/scenarios/anthropic/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "                elif event.type == \"content_block_delta\" and event.delta.type == \"text_delta\" and event.delta.text:\n                    text += event.delta.text\n                    caller_closed = True\n                    break\n        if not inv.finish_reasons:\n            inv.finish_reasons = [\"interrupted\" if caller_closed else \"error\"]",
+          "path": "reference/scenarios/anthropic/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/f74fc4b9ca3388d12ca6ac112b3bab20c7a873a2/reference/scenarios/anthropic/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM60XkOc",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f74fc4b9ca3388d12ca6ac112b3bab20c7a873a2/changelog.d/%2Bcaller-close.clarification.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e2f2e2dc19ad97397cdd0dc008a3207fc567c42a/changelog.d/678.breaking.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Report `interrupted` instead of `error` for streams closed by the caller without an error before a finish reason arrives, and for fetched responses with `cancelled` status.",
+          "path": "changelog.d/678.breaking.md",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/e2f2e2dc19ad97397cdd0dc008a3207fc567c42a/changelog.d/678.breaking.md"
+        },
+        "reviewed": {
+          "excerpt": "Report `interrupted` when a caller closes or disposes a stream before a finish reason arrives and no error was observed. Preserve received finish reasons and available usage.",
+          "path": "changelog.d/+caller-close.clarification.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/f74fc4b9ca3388d12ca6ac112b3bab20c7a873a2/changelog.d/%2Bcaller-close.clarification.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM60XkOg",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f74fc4b9ca3388d12ca6ac112b3bab20c7a873a2/reference/scenarios/anthropic/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e2f2e2dc19ad97397cdd0dc008a3207fc567c42a/reference/scenarios/anthropic/README.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "The scenario publishes inference durations from `opentelemetry-util-genai`\nunder `gen_ai.client.inference.duration` using an OTel SDK view.\n\nThe same client also drives the **Managed Agents** service (`beta.agents`,",
+          "path": "reference/scenarios/anthropic/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/e2f2e2dc19ad97397cdd0dc008a3207fc567c42a/reference/scenarios/anthropic/README.md"
+        },
+        "reviewed": {
+          "excerpt": "The scenario publishes inference durations from `opentelemetry-util-genai`\nunder `gen_ai.client.inference.duration` using an OTel SDK view.\n\nThe streaming example exits `client.messages.stream` after its first text delta.\nIt records `interrupted` and the available usage from `message_start`, and keeps\nstatus unset without `error.type`.\n\nThe same client also drives the **Managed Agents** service (`beta.agents`,",
+          "path": "reference/scenarios/anthropic/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/f74fc4b9ca3388d12ca6ac112b3bab20c7a873a2/reference/scenarios/anthropic/README.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM60Xoqr",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f74fc4b9ca3388d12ca6ac112b3bab20c7a873a2/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e2f2e2dc19ad97397cdd0dc008a3207fc567c42a/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/e2f2e2dc19ad97397cdd0dc008a3207fc567c42a"
+      ],
+      "id": "PRRT_kwDOSUeMrM60Xpim",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f74fc4b9ca3388d12ca6ac112b3bab20c7a873a2/docs/gen-ai/gen-ai-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e2f2e2dc19ad97397cdd0dc008a3207fc567c42a/docs/gen-ai/gen-ai-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/e2f2e2dc19ad97397cdd0dc008a3207fc567c42a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "**[9] `gen_ai.response.finish_reasons`:** When the fetched response has a final status, the finish reason describes the original generation. A completed generation maps to its stop reason, an incomplete one to why it was cut short (for example `length` or `content_filter`), a failed generation to `error`, and a cancelled generation to `interrupted`. If a fetched stream ends before a final status arrives, report `interrupted` for a caller close without an error and `error` for an unexpected ending.",
+          "path": "docs/gen-ai/gen-ai-spans.md",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/e2f2e2dc19ad97397cdd0dc008a3207fc567c42a/docs/gen-ai/gen-ai-spans.md"
+        },
+        "reviewed": {
+          "excerpt": "**[8] `gen_ai.response.finish_reasons`:** Conveys the outcome of the original generation as recorded on the fetched response, derived from its status: a completed generation maps to its stop reason, an incomplete one to why it was cut short (for example `length` or `content_filter`), a failed generation to `error`, and a cancelled generation to `interrupted`.",
+          "path": "docs/gen-ai/gen-ai-spans.md",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/f74fc4b9ca3388d12ca6ac112b3bab20c7a873a2/docs/gen-ai/gen-ai-spans.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM60Xs7p",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM64udK9",
+      "kind": null,
+      "original": "PRRT_kwDOSUeMrM60SqBj",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/3ee2c423690b9c167d8695481316225ab1a7cbda/reference/scenarios/anthropic/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e2f2e2dc19ad97397cdd0dc008a3207fc567c42a/reference/scenarios/anthropic/scenario.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    request_model = \"claude-sonnet-4-20250514\"\n    request_max_tokens = 100\n    messages = [{\"role\": \"user\", \"content\": \"Tell me a story.\"}]\n    host, port = mock_server_host_port(MOCK_BASE_URL)\n    with handler.inference(\n        provider=\"anthropic\",\n        request_model=request_model,\n        server_address=host,\n        server_port=port,\n    ) as inv:\n        inv.attributes[\"gen_ai.request.stream\"] = True\n        inv.max_tokens = request_max_tokens\n        inv.input_messages = [InputMessage(role=\"user\", parts=[Text(content=messages[0][\"content\"])])]\n        text = \"\"\n        started_at = perf_counter()\n        stream = ObservedStream(\n            client.messages.stream(model=request_model, max_tokens=request_max_tokens, messages=messages)\n        )",
+          "path": "reference/scenarios/anthropic/scenario.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/e2f2e2dc19ad97397cdd0dc008a3207fc567c42a/reference/scenarios/anthropic/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "    request_model = \"claude-sonnet-4-20250514\"\n    messages = [{\"role\": \"user\", \"content\": \"Tell me a story.\"}]\n    host, port = mock_server_host_port(MOCK_BASE_URL)\n    with handler.inference(\n        provider=\"anthropic\",\n        request_model=request_model,\n        server_address=host,\n        server_port=port,\n    ) as inv:\n        inv.attributes[\"gen_ai.request.stream\"] = True\n        inv.input_messages = [InputMessage(role=\"user\", parts=[Text(content=messages[0][\"content\"])])]\n        text = \"\"\n        stream = ObservedStream(client.messages.stream(model=request_model, max_tokens=100, messages=messages))",
+          "path": "reference/scenarios/anthropic/scenario.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/3ee2c423690b9c167d8695481316225ab1a7cbda/reference/scenarios/anthropic/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM64udLX",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/3ee2c423690b9c167d8695481316225ab1a7cbda/reference/scenarios/anthropic/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e2f2e2dc19ad97397cdd0dc008a3207fc567c42a/reference/scenarios/anthropic/scenario.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                    elif event.type == \"content_block_delta\" and event.delta.type == \"text_delta\" and event.delta.text:\n                        if not text:\n                            ttfc = received_at - started_at\n                            inv.attributes[\"gen_ai.response.time_to_first_chunk\"] = ttfc\n                            _time_to_first_chunk.record(ttfc, usage_metric_attributes(inv, request_model, host, port))\n                        text += event.delta.text\n                        if close_early:\n                            break",
+          "path": "reference/scenarios/anthropic/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/e2f2e2dc19ad97397cdd0dc008a3207fc567c42a/reference/scenarios/anthropic/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "                    elif event.type == \"content_block_delta\" and event.delta.type == \"text_delta\" and event.delta.text:\n                        text += event.delta.text\n                        if close_early:\n                            break",
+          "path": "reference/scenarios/anthropic/scenario.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/3ee2c423690b9c167d8695481316225ab1a7cbda/reference/scenarios/anthropic/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM64udLp",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/3ee2c423690b9c167d8695481316225ab1a7cbda/reference/scenarios/openai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e2f2e2dc19ad97397cdd0dc008a3207fc567c42a/reference/scenarios/openai/scenario.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    histogram_attributes = {**metric_attributes, \"error.type\": error_type} if error_type else metric_attributes\n    input_tokens = usage.get(\"gen_ai.usage.input_tokens\")\n    if input_tokens is not None or record_missing:\n        _operation_input_tokens.record(input_tokens or 0, histogram_attributes)\n    if input_tokens is not None:\n        _add_by_modality(_input_tokens, input_tokens, usage.get(\"gen_ai.usage.audio.input_tokens\"), metric_attributes)\n    output_tokens = usage.get(\"gen_ai.usage.output_tokens\")\n    if output_tokens is not None or record_missing:\n        _operation_output_tokens.record(output_tokens or 0, histogram_attributes)\n    if output_tokens is not None:\n        _add_by_modality(\n            _output_tokens, output_tokens, usage.get(\"gen_ai.usage.audio.output_tokens\"), metric_attributes\n        )",
+          "path": "reference/scenarios/openai/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/e2f2e2dc19ad97397cdd0dc008a3207fc567c42a/reference/scenarios/openai/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "    input_tokens = usage.get(\"gen_ai.usage.input_tokens\")\n    if input_tokens is not None:\n        _operation_input_tokens.record(input_tokens, metric_attributes)\n        _add_by_modality(_input_tokens, input_tokens, usage.get(\"gen_ai.usage.audio.input_tokens\"), metric_attributes)\n    output_tokens = usage.get(\"gen_ai.usage.output_tokens\")\n    if output_tokens is not None:\n        _operation_output_tokens.record(output_tokens, metric_attributes)\n        _add_by_modality(\n            _output_tokens, output_tokens, usage.get(\"gen_ai.usage.audio.output_tokens\"), metric_attributes\n        )",
+          "path": "reference/scenarios/openai/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/3ee2c423690b9c167d8695481316225ab1a7cbda/reference/scenarios/openai/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM65Ntcd",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/3ee2c423690b9c167d8695481316225ab1a7cbda/reference/scenarios/openai/test_scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e2f2e2dc19ad97397cdd0dc008a3207fc567c42a/reference/scenarios/openai/test_scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/3ee2c423690b9c167d8695481316225ab1a7cbda/reference/scenarios/openai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e2f2e2dc19ad97397cdd0dc008a3207fc567c42a/reference/scenarios/openai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/3ee2c423690b9c167d8695481316225ab1a7cbda/reference/scenarios/anthropic/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e2f2e2dc19ad97397cdd0dc008a3207fc567c42a/reference/scenarios/anthropic/scenario.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def main(*, caller_close=False):\n    print(\"=== Reference Implementation: OpenAI Reference Implementation ===\")\n\n    # Keep controlled-clock checks separate from the OTLP-exported reference run.\n    run_chat_streaming_timing_checks()\n    run_fetch_response_checks()",
+          "path": "reference/scenarios/openai/scenario.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/e2f2e2dc19ad97397cdd0dc008a3207fc567c42a/reference/scenarios/openai/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "def main(*, caller_close=False):\n    print(\"=== Reference Implementation: OpenAI Reference Implementation ===\")\n\n    # Keep controlled-clock checks separate from the OTLP-exported reference run.\n    run_chat_streaming_ttfc_checks()\n    run_fetch_response_cancelled_checks()",
+          "path": "reference/scenarios/openai/scenario.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/3ee2c423690b9c167d8695481316225ab1a7cbda/reference/scenarios/openai/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM65KxC9",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/3ee2c423690b9c167d8695481316225ab1a7cbda/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e2f2e2dc19ad97397cdd0dc008a3207fc567c42a/model/gen-ai/registry.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      Each position SHOULD contain the finish reason for the corresponding\n      choice/candidate. If an expected finish reason is missing, instrumentations\n      SHOULD report `interrupted` when the caller closes or disposes of the\n      stream without an error, and `error` if generation fails or the stream\n      ends unexpectedly.\n\n      `error` indicates that the generation ended abnormally, whether reported\n      by the provider or inferred by the instrumentation.",
+          "path": "model/gen-ai/registry.yaml",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/e2f2e2dc19ad97397cdd0dc008a3207fc567c42a/model/gen-ai/registry.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      Each position SHOULD contain the finish reason for the corresponding\n      choice/candidate. If generation failed before a finish reason was received,\n      instrumentations SHOULD report `error` for that position instead of omitting it.\n\n      `error` indicates that the generation ended abnormally, whether reported\n      by the provider or inferred by the instrumentation.\n\n      If a stream ends gracefully before receiving a finish reason, instrumentations\n      SHOULD report `interrupted` for that position. Finish reasons already received\n      from the provider SHOULD be preserved.",
+          "path": "model/gen-ai/registry.yaml",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/3ee2c423690b9c167d8695481316225ab1a7cbda/model/gen-ai/registry.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM65KxCA",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM65KxCa",
+      "kind": null,
+      "original": "PRRT_kwDOSUeMrM60Xs7p",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/3ee2c423690b9c167d8695481316225ab1a7cbda/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e2f2e2dc19ad97397cdd0dc008a3207fc567c42a/model/gen-ai/spans.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - ref: gen_ai.response.finish_reasons\n        requirement_level: recommended\n        note: >\n          Derived from the fetched response `status`: a `completed` response maps to its stop\n          reason, a `failed` response to `error`, a `cancelled` response to `interrupted`, and an\n          `incomplete` response to its `incomplete_details.reason` (for example `max_output_tokens`\n          maps to `length` and `content_filter` to `content_filter`).",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/e2f2e2dc19ad97397cdd0dc008a3207fc567c42a/model/gen-ai/spans.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      - ref: gen_ai.response.finish_reasons\n        requirement_level: recommended\n        note: >\n          Derived from the fetched response `status`: a `completed` response maps to its stop\n          reason, a `failed` response to `error`, a `cancelled` response to `interrupted`, and an\n          `incomplete` response to its `incomplete_details.reason` (for example `max_output_tokens`\n          maps to `length` and `content_filter` to `content_filter`). If the fetched\n          stream ends gracefully before a final status or finish reason arrives,\n          report `interrupted` without inferring a terminal response status.",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/3ee2c423690b9c167d8695481316225ab1a7cbda/model/gen-ai/spans.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM65KxCk",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/3ee2c423690b9c167d8695481316225ab1a7cbda/reference/scenarios/openai/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e2f2e2dc19ad97397cdd0dc008a3207fc567c42a/reference/scenarios/openai/README.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Fetch response exercises the SDK's `NotFoundError` from\n`client.responses.retrieve` using a mock HTTP 404 response. The error handler\nrecords a correlated `gen_ai.client.fetch_response.exception` WARN log and\nre-raises the exception.",
+          "path": "reference/scenarios/openai/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/e2f2e2dc19ad97397cdd0dc008a3207fc567c42a/reference/scenarios/openai/README.md"
+        },
+        "reviewed": {
+          "excerpt": "Fetch response exercises the SDK's `NotFoundError` from\n`client.responses.retrieve` using a mock HTTP 404 response. The error handler\nrecords a correlated `gen_ai.client.fetch_response.exception` WARN log and\nre-raises the exception.\n\nThe streaming scenario also closes a response early. Missing finish reasons become\n`interrupted`, received provider reasons are preserved, and the close leaves span\nstatus unset without `error.type`.\nAvailable token counts are recorded even when the caller closes the stream\nbefore the final usage event.",
+          "path": "reference/scenarios/openai/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/3ee2c423690b9c167d8695481316225ab1a7cbda/reference/scenarios/openai/README.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM65KxCu",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/3ee2c423690b9c167d8695481316225ab1a7cbda/changelog.d/%2Bcaller-close.clarification.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e2f2e2dc19ad97397cdd0dc008a3207fc567c42a/changelog.d/%2Bcaller-close.clarification.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e2f2e2dc19ad97397cdd0dc008a3207fc567c42a/changelog.d/678.breaking.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Report `interrupted` instead of `error` for streams closed by the caller without an error before a finish reason arrives, and for fetched responses with `cancelled` status.",
+          "path": "changelog.d/678.breaking.md",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/e2f2e2dc19ad97397cdd0dc008a3207fc567c42a/changelog.d/678.breaking.md"
+        },
+        "reviewed": {
+          "excerpt": "Report `interrupted` instead of `error` when a stream ends gracefully before a finish reason arrives, including when a caller closes or disposes it, and for fetched responses with `cancelled` status.",
+          "path": "changelog.d/+caller-close.clarification.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/3ee2c423690b9c167d8695481316225ab1a7cbda/changelog.d/%2Bcaller-close.clarification.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM65KxDE",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/3ee2c423690b9c167d8695481316225ab1a7cbda/reference/scenarios/openai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e2f2e2dc19ad97397cdd0dc008a3207fc567c42a/reference/scenarios/openai/scenario.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                    if close_early and has_output:\n                        break\n        finally:",
+          "path": "reference/scenarios/openai/scenario.py",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/e2f2e2dc19ad97397cdd0dc008a3207fc567c42a/reference/scenarios/openai/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "                    if close_early and first_chunk_received:\n                        stream.close()\n                        break\n        finally:",
+          "path": "reference/scenarios/openai/scenario.py",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/3ee2c423690b9c167d8695481316225ab1a7cbda/reference/scenarios/openai/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM65KxDS",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/3ee2c423690b9c167d8695481316225ab1a7cbda/reference/scenarios/openai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e2f2e2dc19ad97397cdd0dc008a3207fc567c42a/reference/scenarios/openai/scenario.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    - `gen_ai.response.finish_reasons` comes from the fetched status and incomplete\n      details. A non-streaming `queued` or `in_progress` response has no finish reason.\n      Before a final status, a caller close records `interrupted` and an unexpected\n      ending records `error`. A failed or incomplete generation leaves the fetch\n      span's status and `error.type` unset.",
+          "path": "reference/scenarios/openai/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/e2f2e2dc19ad97397cdd0dc008a3207fc567c42a/reference/scenarios/openai/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "    - `gen_ai.response.finish_reasons` conveys the ORIGINAL generation's outcome,\n      derived from the fetched `status`/`incomplete_details` (see helper above).\n      A streamed fetch that ends gracefully before a terminal status arrives\n      records `interrupted` without inferring the original generation's status.\n      A non-streaming `queued` or `in_progress` response has no finish reason.\n      A fetched response whose original generation\n      failed or is incomplete is NOT an error of this fetch, so `error.type`/span\n      status are not set for it.",
+          "path": "reference/scenarios/openai/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/3ee2c423690b9c167d8695481316225ab1a7cbda/reference/scenarios/openai/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM65QWXE",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/70edd9f9ea91a359991925e94d7f907e983d58d1/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e2f2e2dc19ad97397cdd0dc008a3207fc567c42a/model/gen-ai/registry.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      Each position SHOULD contain the finish reason for the corresponding\n      choice/candidate. If an expected finish reason is missing, instrumentations\n      SHOULD report `interrupted` when the caller closes or disposes of the\n      stream without an error, and `error` if generation fails or the stream\n      ends unexpectedly.",
+          "path": "model/gen-ai/registry.yaml",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/e2f2e2dc19ad97397cdd0dc008a3207fc567c42a/model/gen-ai/registry.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      Each position SHOULD contain the finish reason for the corresponding\n      choice/candidate. If none was received, instrumentations SHOULD report\n      `interrupted` when the caller closes or disposes of the stream without an error and\n      `error` if generation fails or the stream ends unexpectedly.",
+          "path": "model/gen-ai/registry.yaml",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/70edd9f9ea91a359991925e94d7f907e983d58d1/model/gen-ai/registry.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM66Gr2E",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4c3e062169185479b871e5ae9b2bdbe817c8865f/reference/scenarios/anthropic/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e2f2e2dc19ad97397cdd0dc008a3207fc567c42a/reference/scenarios/anthropic/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/2b0a1599ef8ad7c86363f51d75c9c1599f932119"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    modality_attributes = {**metric_attributes, \"gen_ai.token.modality\": \"unknown\"}\n    histogram_attributes = metric_attributes\n    if error is not None:\n        error_type = f\"{type(error).__module__}.{type(error).__qualname__}\"\n        histogram_attributes = {**metric_attributes, \"error.type\": error_type}\n    if inv.input_tokens is not None:\n        _operation_input_tokens.record(inv.input_tokens, histogram_attributes)\n        if inv.input_tokens > 0:\n            _input_tokens.add(inv.input_tokens, modality_attributes)\n    if inv.output_tokens is not None:\n        _operation_output_tokens.record(inv.output_tokens, histogram_attributes)\n        if inv.output_tokens > 0:\n            _output_tokens.add(inv.output_tokens, modality_attributes)",
+          "path": "reference/scenarios/anthropic/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/e2f2e2dc19ad97397cdd0dc008a3207fc567c42a/reference/scenarios/anthropic/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "    modality_attributes = {**metric_attributes, \"gen_ai.token.modality\": \"unknown\"}\n    if inv.input_tokens is not None:\n        _operation_input_tokens.record(inv.input_tokens, metric_attributes)\n        if inv.input_tokens > 0:\n            _input_tokens.add(inv.input_tokens, modality_attributes)\n    if inv.output_tokens is not None:\n        _operation_output_tokens.record(inv.output_tokens, metric_attributes)\n        if inv.output_tokens > 0:\n            _output_tokens.add(inv.output_tokens, modality_attributes)",
+          "path": "reference/scenarios/anthropic/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/4c3e062169185479b871e5ae9b2bdbe817c8865f/reference/scenarios/anthropic/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM66spwe",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4c3e062169185479b871e5ae9b2bdbe817c8865f/reference/scenarios/openai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e2f2e2dc19ad97397cdd0dc008a3207fc567c42a/reference/scenarios/openai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/2b0a1599ef8ad7c86363f51d75c9c1599f932119"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        except Exception as e:\n            if stream:\n                span.set_attribute(\"gen_ai.response.finish_reasons\", [finish_reason or \"error\"])\n            span.set_status(StatusCode.ERROR, str(e))\n            span.set_attribute(\"error.type\", f\"{type(e).__module__}.{type(e).__qualname__}\")",
+          "path": "reference/scenarios/openai/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/e2f2e2dc19ad97397cdd0dc008a3207fc567c42a/reference/scenarios/openai/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "        except Exception as e:\n            span.set_status(StatusCode.ERROR, str(e))\n            span.set_attribute(\"error.type\", f\"{type(e).__module__}.{type(e).__qualname__}\")",
+          "path": "reference/scenarios/openai/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/4c3e062169185479b871e5ae9b2bdbe817c8865f/reference/scenarios/openai/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM66spxB",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4c3e062169185479b871e5ae9b2bdbe817c8865f/reference/scenarios/openai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e2f2e2dc19ad97397cdd0dc008a3207fc567c42a/reference/scenarios/openai/scenario.py"
+      ],
+      "id": "PRRT_kwDOSUeMrM66spxb",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4c3e062169185479b871e5ae9b2bdbe817c8865f/changelog.d/%2Bcaller-close.clarification.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e2f2e2dc19ad97397cdd0dc008a3207fc567c42a/changelog.d/%2Bcaller-close.clarification.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4c3e062169185479b871e5ae9b2bdbe817c8865f/changelog.d/678.breaking.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e2f2e2dc19ad97397cdd0dc008a3207fc567c42a/changelog.d/678.breaking.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/632b9fdc2be700847260a654f678629e8c69501a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Report `interrupted` instead of `error` for streams closed by the caller without an error before a finish reason arrives, and for fetched responses with `cancelled` status.",
+          "path": "changelog.d/678.breaking.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/e2f2e2dc19ad97397cdd0dc008a3207fc567c42a/changelog.d/678.breaking.md"
+        },
+        "reviewed": {
+          "excerpt": null,
+          "path": "changelog.d/678.breaking.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/4c3e062169185479b871e5ae9b2bdbe817c8865f/changelog.d/678.breaking.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM67IY0Y",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/632b9fdc2be700847260a654f678629e8c69501a/reference/shared/reference_shared.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e2f2e2dc19ad97397cdd0dc008a3207fc567c42a/reference/shared/reference_shared.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/6c6115bc43c1ef840581b7f814ae3e808e91b457"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    def __iter__(self):\n        yield from self._stream\n        self.exhausted = True\n\n    def __exit__(self, exc_type, exc, tb):\n        self.closed_early = not self.exhausted\n        if exc is not None:\n            self.error = exc",
+          "path": "reference/shared/reference_shared.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/e2f2e2dc19ad97397cdd0dc008a3207fc567c42a/reference/shared/reference_shared.py"
+        },
+        "reviewed": {
+          "excerpt": "    def __iter__(self):\n        try:\n            yield from self._stream\n            self.exhausted = True\n        except Exception as exc:\n            self.error = exc\n            raise\n\n    def __exit__(self, exc_type, exc, tb):\n        self.closed_early = not self.exhausted\n        if exc is not None:\n            self.error = exc",
+          "path": "reference/shared/reference_shared.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/632b9fdc2be700847260a654f678629e8c69501a/reference/shared/reference_shared.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM67m4M5",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/632b9fdc2be700847260a654f678629e8c69501a/reference/scenarios/openai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e2f2e2dc19ad97397cdd0dc008a3207fc567c42a/reference/scenarios/openai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/6e1af292469d3e29b769cc4f57c700ff51dbe57f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            error_type = None\n            if stream.error is not None:\n                error = stream.error\n                error_type = f\"{type(error).__module__}.{type(error).__qualname__}\"\n                span.set_attribute(\"error.type\", error_type)\n                reference_event_logger().emit(\n                    event_name=\"gen_ai.client.inference.exception\",\n                    severity_number=SeverityNumber.WARN,\n                    exception=error,\n                )\n            metric_attributes = usage_metric_attributes(request_model, model, host, port)",
+          "path": "reference/scenarios/openai/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/e2f2e2dc19ad97397cdd0dc008a3207fc567c42a/reference/scenarios/openai/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "            error_type = None\n            if stream.error is not None:\n                error = stream.error\n                error_type = f\"{type(error).__module__}.{type(error).__qualname__}\"\n                span.set_attribute(\"error.type\", error_type)\n            record_inference_usage(",
+          "path": "reference/scenarios/openai/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/632b9fdc2be700847260a654f678629e8c69501a/reference/scenarios/openai/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM67m4Mn",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

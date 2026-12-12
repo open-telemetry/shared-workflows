@@ -1,0 +1,62 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "b55227a820751fdc929a14b9ac9f4f1339f30527452fd08c1d8ca3841d2c4ec3",
+  "input_digest": "cebe30470e95860737351b305364ff22493fdbe1f44357b2cb8c1413120b5957",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7b544c8fea009e2298f91294b621e24a1dc9df08/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_langgraph_interrupt.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/435999a03f312640162fbc3cc6b22a8a3019c5ba/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_langgraph_interrupt.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/435999a03f312640162fbc3cc6b22a8a3019c5ba/util/opentelemetry-test-util-genai/src/opentelemetry/test_util_genai/logs.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/9b6d9d4a201065f8789de737a9b3718c416c78a5"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    with assert_no_warnings(caplog, _CALLBACK_LOGGER):\n        interrupted = graph.invoke({\"answer\": \"\"}, config)\n        resumed = graph.invoke(Command(resume=\"yes\"), config)\n\n    assert \"__interrupt__\" in interrupted\n    assert resumed == {\"answer\": \"yes\"}",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_langgraph_interrupt.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/435999a03f312640162fbc3cc6b22a8a3019c5ba/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_langgraph_interrupt.py"
+        },
+        "reviewed": {
+          "excerpt": "    with caplog.at_level(\"WARNING\"):\n        interrupted = graph.invoke({\"answer\": \"\"}, config)\n        resumed = graph.invoke(Command(resume=\"yes\"), config)\n\n    assert \"__interrupt__\" in interrupted\n    assert resumed == {\"answer\": \"yes\"}\n    _assert_no_callback_warnings(caplog)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_langgraph_interrupt.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7b544c8fea009e2298f91294b621e24a1dc9df08/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_langgraph_interrupt.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86ohG0O",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7b544c8fea009e2298f91294b621e24a1dc9df08/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_langgraph_interrupt.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/435999a03f312640162fbc3cc6b22a8a3019c5ba/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_langgraph_interrupt.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/9b6d9d4a201065f8789de737a9b3718c416c78a5"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "@pytest.mark.skipif(\n    sys.version_info < (3, 11),\n    reason=\"LangGraph async context propagation requires Python 3.11+\",\n)\n@pytest.mark.asyncio\nasync def test_ainvoke_interrupt_and_resume_do_not_log_callback_warnings(\n    caplog: pytest.LogCaptureFixture, start_instrumentation\n) -> None:\n    graph = _build_graph()\n    config: Any = {\"configurable\": {\"thread_id\": \"async\"}}\n\n    with assert_no_warnings(caplog, _CALLBACK_LOGGER):\n        interrupted = await graph.ainvoke({\"answer\": \"\"}, config)\n        resumed = await graph.ainvoke(Command(resume=\"yes\"), config)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_langgraph_interrupt.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/435999a03f312640162fbc3cc6b22a8a3019c5ba/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_langgraph_interrupt.py"
+        },
+        "reviewed": {
+          "excerpt": "def test_ainvoke_interrupt_and_resume_do_not_log_callback_warnings(\n    caplog: pytest.LogCaptureFixture, start_instrumentation\n) -> None:\n    graph = _build_graph()\n    config: Any = {\"configurable\": {\"thread_id\": \"async\"}}\n\n    async def scenario() -> tuple[Any, Any]:\n        interrupted = await graph.ainvoke({\"answer\": \"\"}, config)\n        resumed = await graph.ainvoke(Command(resume=\"yes\"), config)\n        return interrupted, resumed\n\n    with caplog.at_level(\"WARNING\"):\n        interrupted, resumed = asyncio.run(scenario())",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_langgraph_interrupt.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7b544c8fea009e2298f91294b621e24a1dc9df08/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_langgraph_interrupt.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86ohG0R",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

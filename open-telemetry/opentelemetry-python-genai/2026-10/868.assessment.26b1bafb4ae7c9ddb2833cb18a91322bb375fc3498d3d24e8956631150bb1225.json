@@ -1,0 +1,59 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "1efc105267590912aeea9d5e2bec9231f7b14ac4454eecf25d79c1f81f126ce8",
+  "input_digest": "26b1bafb4ae7c9ddb2833cb18a91322bb375fc3498d3d24e8956631150bb1225",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/60b731b676c22a41af38ef13d95e4b6db085524a/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/fce424a16f7926fdfcc4dc5100312a805b85cd32/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    invocation = handler.invoke_local_agent(\n        agent_name=str(agent_name) if agent_name else None,\n        request_model=str(request_model) if request_model else None,\n        conversation_id=conversation_id,\n    )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/fce424a16f7926fdfcc4dc5100312a805b85cd32/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py"
+        },
+        "reviewed": {
+          "excerpt": "    invocation = handler.invoke_local_agent(\n        agent_name=str(agent_name) if agent_name else None,\n        request_model=str(request_model) if request_model else None,\n    )\n    _set_invocation_conversation_id(\n        invocation, instance, args, kwargs, wrapped\n    )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/60b731b676c22a41af38ef13d95e4b6db085524a/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86q7yk2",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ca505027ef813d903af69460bb8f95f5d675bb49/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/fce424a16f7926fdfcc4dc5100312a805b85cd32/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def _resolve_conversation_id(\n    instance: Agent | Team | Workflow,\n    args: tuple[object, ...],\n    kwargs: dict[str, object],\n    wrapped: Callable[..., object],\n) -> str | None:\n    session_id = get_argument(\"session_id\", wrapped, args, kwargs)\n    if session_id is None:\n        session_id = instance.session_id\n    return str(session_id) if session_id is not None else None",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/fce424a16f7926fdfcc4dc5100312a805b85cd32/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py"
+        },
+        "reviewed": {
+          "excerpt": "def _resolve_conversation_id(\n    instance: Any,\n    args: tuple[Any, ...],\n    kwargs: dict[str, Any],\n    wrapped: Callable[..., Any],\n) -> str | None:\n    session_id = get_argument(\"session_id\", wrapped, args, kwargs)\n    if session_id is None:\n        session_id = getattr(instance, \"session_id\", None)\n    return str(session_id) if session_id is not None else None",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ca505027ef813d903af69460bb8f95f5d675bb49/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86rKFeV",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

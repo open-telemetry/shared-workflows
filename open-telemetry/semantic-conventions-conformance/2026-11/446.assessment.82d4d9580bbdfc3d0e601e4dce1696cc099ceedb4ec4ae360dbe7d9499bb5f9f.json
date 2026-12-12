@@ -1,0 +1,148 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "384ea02725dcc7731569d84448e6d9151e4e5d2fb4bc188a219413c337b88c95",
+  "input_digest": "82d4d9580bbdfc3d0e601e4dce1696cc099ceedb4ec4ae360dbe7d9499bb5f9f",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/78341ab82d0086651e2be4650e46fe95f32a4750/tools/runner/src/opentelemetry/conformance/_semconv.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/78341ab82d0086651e2be4650e46fe95f32a4750/tools/runner/src/opentelemetry/conformance/weaver-templates/coverage-model/weaver.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b2860a61263ce2f61c9f170f515dfb07e978611c/tools/runner/src/opentelemetry/conformance/_semconv.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b2860a61263ce2f61c9f170f515dfb07e978611c/tools/runner/src/opentelemetry/conformance/weaver-templates/coverage-model/weaver.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/6ae171631f7ac6136c8496072ff1fc02268afb44"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        metrics: ([.refinements.metrics[]? | select(.id == .name)] | map({\n          key: .name,\n          value: {\n            attributes: attributes,\n            refinements: refinements($metrics; \"name\"; .name),\n          },\n        }) | from_entries),",
+          "path": "tools/runner/src/opentelemetry/conformance/weaver-templates/coverage-model/weaver.yaml",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b2860a61263ce2f61c9f170f515dfb07e978611c/tools/runner/src/opentelemetry/conformance/weaver-templates/coverage-model/weaver.yaml"
+        },
+        "reviewed": {
+          "excerpt": "        metrics: ([.refinements.metrics[]?] | map({\n          key: .id,\n          value: {\n            name: .name,\n            attributes: attributes,\n            refinements: (if .id == .name then refinements($metrics; \"name\"; .name) else {} end),\n          },\n        }) | from_entries),",
+          "path": "tools/runner/src/opentelemetry/conformance/weaver-templates/coverage-model/weaver.yaml",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/78341ab82d0086651e2be4650e46fe95f32a4750/tools/runner/src/opentelemetry/conformance/weaver-templates/coverage-model/weaver.yaml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6zNsLW",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/54a7ad7ee0576a6c4902f9bcbed8fb46829f5166/docs/assets/data.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b2860a61263ce2f61c9f170f515dfb07e978611c/docs/assets/data.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/6ae171631f7ac6136c8496072ff1fc02268afb44"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      } else if (\n        entry.kind !== (declared?.kind ?? null) ||\n        !sameAttributes(entry.attributes, declared?.attributes ?? null)\n      ) {\n        throw new Error(\n          `Conflicting declarations for ${key} in ${entry.runner} and ${target.runner}`,\n        );\n      }\n      // Only base attributes have to agree; refinement fields are merged.\n      for (const refinement of Object.values(declared?.refinements ?? {})) {\n        for (const name of Object.keys(refinement.attributes)) {\n          if (!Object.hasOwn(entry.attributes, name)) {\n            entry.refinementAttributes.add(name);\n          }\n        }\n      }\n      entry.rows.push({ target, signal });",
+          "path": "docs/assets/data.js",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b2860a61263ce2f61c9f170f515dfb07e978611c/docs/assets/data.js"
+        },
+        "reviewed": {
+          "excerpt": "      } else if (\n        entry.kind !== (declared?.kind ?? null) ||\n        !sameAttributes(entry.attributes, displayAttributes(declared))\n      ) {\n        throw new Error(\n          `Conflicting declarations for ${key} in ${entry.runner} and ${target.runner}`,\n        );\n      }\n      entry.rows.push({ target, signal });",
+          "path": "docs/assets/data.js",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/54a7ad7ee0576a6c4902f9bcbed8fb46829f5166/docs/assets/data.js"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6z2sK1",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/54a7ad7ee0576a6c4902f9bcbed8fb46829f5166/docs/assets/data.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b2860a61263ce2f61c9f170f515dfb07e978611c/docs/assets/data.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/54a7ad7ee0576a6c4902f9bcbed8fb46829f5166/docs/assets/views/signals.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b2860a61263ce2f61c9f170f515dfb07e978611c/docs/assets/views/signals.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/6ae171631f7ac6136c8496072ff1fc02268afb44"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "export const LEVELS = [\n  \"required\",\n  \"conditionally_required_conditional\",\n  \"recommended\",\n  \"recommended_conditional\",\n  \"opt_in\",\n];",
+          "path": "docs/assets/data.js",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b2860a61263ce2f61c9f170f515dfb07e978611c/docs/assets/data.js"
+        },
+        "reviewed": {
+          "excerpt": "export const LEVELS = [\n  \"required\",\n  \"conditionally_required_conditional\",\n  \"recommended\",\n  \"recommended_conditional\",\n  \"opt_in\",\n  \"refinement\",\n];",
+          "path": "docs/assets/data.js",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/54a7ad7ee0576a6c4902f9bcbed8fb46829f5166/docs/assets/data.js"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6z2sKs",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/54a7ad7ee0576a6c4902f9bcbed8fb46829f5166/docs/assets/data.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/54a7ad7ee0576a6c4902f9bcbed8fb46829f5166/docs/assets/ui.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b2860a61263ce2f61c9f170f515dfb07e978611c/docs/assets/data.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b2860a61263ce2f61c9f170f515dfb07e978611c/docs/assets/style.css",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b2860a61263ce2f61c9f170f515dfb07e978611c/docs/assets/ui.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/6ae171631f7ac6136c8496072ff1fc02268afb44"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "const LEVEL_VAR = {\n  required: \"--required\",\n  conditionally_required_conditional: \"--conditional\",\n  recommended: \"--recommended\",\n  recommended_conditional: \"--conditional\",\n  opt_in: \"--optin\",\n};\n\n/**\n * @param {string} level a requirement level from {@link LEVELS}\n * @returns {string} a CSS `var()` reference to that level's colour\n */\nexport const levelColor = (level) => `var(${LEVEL_VAR[level] ?? \"--optin\"})`;\n\n/**\n * Attributes only a signal's refinements declare. That is where an attribute\n * came from, not a level: they are shown in a group of their own and never\n * scored, since the signal does not say which refinement applies.\n */\nexport const REFINEMENT_LABEL = \"Refinement attributes (unscored)\";\nexport const REFINEMENT_COLOR = \"var(--refinement)\";",
+          "path": "docs/assets/data.js",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b2860a61263ce2f61c9f170f515dfb07e978611c/docs/assets/data.js"
+        },
+        "reviewed": {
+          "excerpt": "const LEVEL_VAR = {\n  required: \"--required\",\n  conditionally_required_conditional: \"--conditional\",\n  recommended: \"--recommended\",\n  recommended_conditional: \"--conditional\",\n  opt_in: \"--optin\",\n  refinement: \"--conditional\",\n};\n\n/**\n * @param {string} level a requirement level from {@link LEVELS}\n * @returns {string} a CSS `var()` reference to that level's colour\n */\nexport const levelColor = (level) => `var(${LEVEL_VAR[level] ?? \"--optin\"})`;",
+          "path": "docs/assets/data.js",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/54a7ad7ee0576a6c4902f9bcbed8fb46829f5166/docs/assets/data.js"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6z2sKy",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/6ae171631f7ac6136c8496072ff1fc02268afb44/docs/assets/views/target.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b2860a61263ce2f61c9f170f515dfb07e978611c/docs/assets/views/target.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/6ae171631f7ac6136c8496072ff1fc02268afb44/docs/assets/views/signals.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b2860a61263ce2f61c9f170f515dfb07e978611c/docs/assets/views/signals.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/a4c3f6044b0de785206241dde352e2e9d57cb0a8"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "function model(data, found) {\n  const signals = found.signals.map((signal) => {\n    const key = signalKey(signal.type, signal.name);\n    const declaration =\n      data.report.registry?.[found.runner]?.[`${signal.type}s`]?.[signal.name];\n    const levels = declaration?.attributes ?? {};\n    const refined = new Set();\n    for (const refinement of Object.values(declaration?.refinements ?? {})) {\n      for (const name of Object.keys(refinement.attributes)) {\n        if (!Object.hasOwn(levels, name)) refined.add(name);\n      }\n    }",
+          "path": "docs/assets/views/target.js",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b2860a61263ce2f61c9f170f515dfb07e978611c/docs/assets/views/target.js"
+        },
+        "reviewed": {
+          "excerpt": "function model(data, found) {\n  const signals = found.signals.map((signal) => {\n    const key = signalKey(signal.type, signal.name);\n    const declaration = data.signals.get(key);\n    const levels = declaration?.attributes ?? {};\n    const refined = declaration?.refinementAttributes ?? new Set();",
+          "path": "docs/assets/views/target.js",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/6ae171631f7ac6136c8496072ff1fc02268afb44/docs/assets/views/target.js"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c60QKeh",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

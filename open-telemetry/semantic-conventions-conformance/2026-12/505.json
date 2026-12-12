@@ -1,0 +1,163 @@
+{
+  "head": "9a6d725a7ca986a15bef922d1aebb127af11ad8f",
+  "merge": "46aec0aa6dd3087d769d07404e9e79c01d176554",
+  "merged": "2026-12-11T19:10:07Z",
+  "missing_roots": 0,
+  "number": 505,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "`scenarios/gen-ai/README.md:76-82` limits `invoke_agent` and `automatic_tool_calling` to `max_tokens` and `temperature`. These extra settings change the measured exchange, so differences from peer results can come from the scenario rather than the instrumentation. Remove them here and in `automatic_tool_calling.py:44-48`, update the sampling description in `streaming.py:6`, and regenerate `data.json`.",
+      "created": "2026-11-20T14:35:12Z",
+      "hunk": "@@ -0,0 +1,47 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+\"\"\"Conformance scenario: a single Semantic Kernel agent run.\n+\n+Shared by every implementation under ``semantic-kernel/``, which is what makes\n+their results comparable. Nothing here turns instrumentation on, and nothing\n+here may: naming one would defeat the sharing. Semantic Kernel's own spans go\n+to whatever tracer provider the process has installed.\n+\n+Semantic Kernel has no base-URL variable of its own, so the program hands it\n+an OpenAI client, which reads ``OPENAI_BASE_URL`` and ``OPENAI_API_KEY``.\n+\n+No tools, so the run is the agent and the model call it makes and nothing\n+else. That is what makes the agent span readable on its own.\n+\"\"\"\n+\n+import asyncio\n+\n+from openai import AsyncOpenAI\n+from semantic_kernel.agents import ChatCompletionAgent\n+from semantic_kernel.connectors.ai.open_ai import (\n+    OpenAIChatCompletion,\n+    OpenAIChatPromptExecutionSettings,\n+)\n+from semantic_kernel.functions import KernelArguments\n+\n+agent = ChatCompletionAgent(\n+    name=\"weather_assistant\",\n+    service=OpenAIChatCompletion(\n+        ai_model_id=\"gpt-4o-mini\", async_client=AsyncOpenAI()\n+    ),\n+    instructions=\"You are a helpful assistant.\",\n+    arguments=KernelArguments(\n+        settings=OpenAIChatPromptExecutionSettings(\n+            max_tokens=100,\n+            temperature=0.5,\n+            top_p=0.9,\n+            frequency_penalty=0.1,\n+            presence_penalty=0.2,\n+            stop=[\"\\n\\n\"],\n+            seed=42,",
+      "id": "PRRT_kwDOTuzK5c66B0Ji",
+      "opened": "2026-11-20T14:35:12Z",
+      "path": "scenarios/gen-ai/python/semantic-kernel/scenarios/invoke_agent.py",
+      "replies": [],
+      "reviewed": "62164de2c8875d58ab3496d94307d8eeaa331c9d",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/505#discussion_r4643690675"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "`streaming` is defined only for LLM clients (`scenarios/gen-ai/README.md:87,98-102`), but this scenario streams an agent invocation. It therefore measures an exchange that the shared class contract does not define. Extend the contract to describe agent streaming and its comparability, or define a separate class, then align the scenario filename and registration with that contract.",
+      "created": "2026-11-20T14:35:12Z",
+      "hunk": "@@ -0,0 +1,45 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+\"\"\"Conformance scenario: a streamed Semantic Kernel agent run.\n+\n+The same run as invoke_agent.py, with the same sampling options, through ``invoke_stream`` and consumed to the\n+last update so the instrumentation sees the final message, its usage and the time to the first chunk.\n+\"\"\"\n+\n+import asyncio\n+\n+from openai import AsyncOpenAI\n+from semantic_kernel.agents import ChatCompletionAgent\n+from semantic_kernel.connectors.ai.open_ai import (\n+    OpenAIChatCompletion,\n+    OpenAIChatPromptExecutionSettings,\n+)\n+from semantic_kernel.functions import KernelArguments\n+\n+agent = ChatCompletionAgent(\n+    name=\"weather_assistant\",\n+    service=OpenAIChatCompletion(\n+        ai_model_id=\"gpt-4o-mini\", async_client=AsyncOpenAI()\n+    ),\n+    instructions=\"You are a helpful assistant.\",\n+    arguments=KernelArguments(\n+        settings=OpenAIChatPromptExecutionSettings(\n+            max_tokens=100,\n+            temperature=0.5,\n+            top_p=0.9,\n+            frequency_penalty=0.1,\n+            presence_penalty=0.2,\n+            stop=[\"\\n\\n\"],\n+            seed=42,\n+        ),\n+    ),\n+)\n+\n+\n+async def _run() -> None:\n+    async for _ in agent.invoke_stream(messages=\"Say this is a test\"):",
+      "id": "PRRT_kwDOTuzK5c66B0Kd",
+      "opened": "2026-11-20T14:35:12Z",
+      "path": "scenarios/gen-ai/python/semantic-kernel/scenarios/streaming.py",
+      "replies": [],
+      "reviewed": "62164de2c8875d58ab3496d94307d8eeaa331c9d",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/505#discussion_r4643690762"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "kamphaus"
+      },
+      "body": "This breaks on Python 3.15 once rebased on main (#445). semantic-kernel 1.47.0 requires `pydantic<2.14`, which pins pydantic 2.13.5 → `pydantic-core==2.46.5`, and that release only has wheels for cp39–cp314. With `UV_PYTHON_PREFERENCE=system` on 3.15, `uv run --frozen` falls back to building pydantic-core from the sdist (Rust). CI passed here only because the base (1a023705) predates #445.\n\nSame cap and comment style as bedrock, litellm, llama-index and qwen-agent:\n\n```suggestion\n# semantic-kernel 1.47.0 caps pydantic below 2.14, and that pydantic's\n# pydantic-core (2.46.5) has no 3.15 wheel.\nrequires-python = \">=3.12,<3.15\"\n```\n\nThen relock. That also brings pyyaml from 6.0.3 to 6.0.4, which matches the rest of the repo after #445.",
+      "created": "2026-11-24T20:17:43Z",
+      "hunk": "@@ -0,0 +1,20 @@\n+[project]\n+name = \"semantic-kernel-native-conformance\"\n+version = \"0.0.0\"\n+requires-python = \">=3.12\"",
+      "id": "PRRT_kwDOTuzK5c67kmsk",
+      "opened": "2026-11-24T20:21:21Z",
+      "path": "scenarios/gen-ai/python/semantic-kernel/native/pyproject.toml",
+      "replies": [],
+      "reviewed": "e6a4e0e64c937e36249e16bd4463765322783a68",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/505#discussion_r4685974014"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "kamphaus"
+      },
+      "body": "With `..._SENSITIVE` on, semantic-kernel writes prompt and completion content as stdlib `logging` records, not span attributes: `_set_completion_input` / `_set_completion_response` in `semantic_kernel/utils/telemetry/model_diagnostics/decorators.py` call `logger.info(...)`. `otel-conformance-python` installs a `LoggerProvider` but doesn't bridge stdlib `logging` to it, and the root logger stays at WARNING. Those records are dropped, so `data.json` shows the chat span with no content and `\"events\": {}`. That reads as a semantic-kernel gap, but it's a gap in our setup.\n\nSuggestion: add native entry programs next to this file, following the pydantic-ai/native layout (library setup, then import the shared scenario), that attach `opentelemetry.sdk._logs.LoggingHandler` to the `semantic_kernel` logger at INFO. Then point `run:` at them and regenerate `data.json`.",
+      "created": "2026-11-24T20:17:44Z",
+      "hunk": "@@ -0,0 +1,23 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+runner: genai-conformance\n+instrumented_library: semantic-kernel\n+instrumentation_library: semantic-kernel\n+\n+server:\n+  run: genai-mock-server --port ${PORT}\n+\n+env:\n+  OPENAI_BASE_URL: ${MOCK_SERVER_URL}/v1\n+  OPENAI_API_KEY: test_openai_api_key\n+  # Semantic Kernel emits GenAI telemetry only under these experimental switches.\n+  SEMANTICKERNEL_EXPERIMENTAL_GENAI_ENABLE_OTEL_DIAGNOSTICS: \"true\"\n+  SEMANTICKERNEL_EXPERIMENTAL_GENAI_ENABLE_OTEL_DIAGNOSTICS_SENSITIVE: \"true\"",
+      "id": "PRRT_kwDOTuzK5c67kmtD",
+      "opened": "2026-11-24T20:21:21Z",
+      "path": "scenarios/gen-ai/python/semantic-kernel/native/conformance.yaml",
+      "replies": [
+        {
+          "at": "2026-11-25T10:23:30Z",
+          "body": "good catch, thanks\necbbb18148f91653a44afc4e9d61e73575496607",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/505#discussion_r4693483571"
+        }
+      ],
+      "reviewed": "e6a4e0e64c937e36249e16bd4463765322783a68",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/505#discussion_r4685974063"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "kamphaus"
+      },
+      "body": "semantic-kernel's agent tracing decorator reads the input only by position (`messages = args[1] if len(args) > 1 else None` in `agent_diagnostics/decorators.py`). With `messages=` passed by keyword it sees `None`, and the span gets `gen_ai.input.messages = \"[]\"`. That value is valid against the schema, so `data.json` counts the attribute as covered even though the user turn is missing.\n\n`messages` is the first parameter of `get_response`, not keyword-only, so passing it by position works:\n\n```suggestion\nasyncio.run(agent.get_response(\"Say this is a test\"))\n```\n\n(If you'd rather keep the keyword form because it's the documented style, please note in the README row that semantic-kernel drops the input in that case.)",
+      "created": "2026-11-24T20:17:44Z",
+      "hunk": "@@ -0,0 +1,41 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+\"\"\"Conformance scenario: a single Semantic Kernel agent run.\n+\n+Shared by every implementation under ``semantic-kernel/``, which is what makes\n+their results comparable. Nothing here turns instrumentation on, and nothing\n+here may: naming one would defeat the sharing. Semantic Kernel's own spans go\n+to whatever tracer provider the process has installed.\n+\n+Semantic Kernel has no base-URL variable of its own, so the program hands it\n+an OpenAI client, which reads ``OPENAI_BASE_URL`` and ``OPENAI_API_KEY``.\n+\n+No tools, so the run is the agent and the model call it makes and nothing\n+else. That is what makes the agent span readable on its own.\n+\"\"\"\n+\n+import asyncio\n+\n+from openai import AsyncOpenAI\n+from semantic_kernel.agents import ChatCompletionAgent\n+from semantic_kernel.connectors.ai.open_ai import (\n+    OpenAIChatCompletion,\n+    OpenAIChatPromptExecutionSettings,\n+)\n+from semantic_kernel.functions import KernelArguments\n+\n+agent = ChatCompletionAgent(\n+    name=\"weather_assistant\",\n+    service=OpenAIChatCompletion(\n+        ai_model_id=\"gpt-4o-mini\", async_client=AsyncOpenAI()\n+    ),\n+    instructions=\"You are a helpful assistant.\",\n+    arguments=KernelArguments(\n+        settings=OpenAIChatPromptExecutionSettings(\n+            max_tokens=100, temperature=0.5\n+        ),\n+    ),\n+)\n+\n+asyncio.run(agent.get_response(messages=\"Say this is a test\"))",
+      "id": "PRRT_kwDOTuzK5c67kmtL",
+      "opened": "2026-11-24T20:21:21Z",
+      "path": "scenarios/gen-ai/python/semantic-kernel/scenarios/invoke_agent.py",
+      "replies": [],
+      "reviewed": "e6a4e0e64c937e36249e16bd4463765322783a68",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/505#discussion_r4685974076"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "kamphaus"
+      },
+      "body": "Same as in `invoke_agent.py`: passed by keyword, the input is recorded as `\"[]\"`.\n\n```suggestion\n    agent.get_response(\"What's the weather in Seattle today?\")\n```",
+      "created": "2026-11-24T20:17:44Z",
+      "hunk": "@@ -0,0 +1,49 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+\"\"\"Conformance scenario: a Semantic Kernel agent run that calls a tool.\n+\n+The tool actually runs, which is the point: an agent framework executes the\n+call itself rather than handing it back, so the tool execution is a span of\n+its own and not just a message in the next request.\n+\"\"\"\n+\n+import asyncio\n+from typing import Annotated\n+\n+from openai import AsyncOpenAI\n+from semantic_kernel.agents import ChatCompletionAgent\n+from semantic_kernel.connectors.ai.open_ai import (\n+    OpenAIChatCompletion,\n+    OpenAIChatPromptExecutionSettings,\n+)\n+from semantic_kernel.functions import KernelArguments, kernel_function\n+\n+\n+class WeatherPlugin:\n+    @kernel_function(\n+        description=\"Get the current weather in a given location.\"\n+    )\n+    def get_current_weather(\n+        self, location: Annotated[str, \"The city name.\"]\n+    ) -> str:\n+        return f\"70 degrees and sunny in {location}\"\n+\n+\n+agent = ChatCompletionAgent(\n+    name=\"weather_assistant\",\n+    service=OpenAIChatCompletion(\n+        ai_model_id=\"gpt-4o-mini\", async_client=AsyncOpenAI()\n+    ),\n+    instructions=\"You are a helpful assistant.\",\n+    plugins=[WeatherPlugin()],\n+    arguments=KernelArguments(\n+        settings=OpenAIChatPromptExecutionSettings(\n+            max_tokens=100, temperature=0.5\n+        ),\n+    ),\n+)\n+\n+asyncio.run(\n+    agent.get_response(messages=\"What's the weather in Seattle today?\")",
+      "id": "PRRT_kwDOTuzK5c67kmtT",
+      "opened": "2026-11-24T20:21:21Z",
+      "path": "scenarios/gen-ai/python/semantic-kernel/scenarios/automatic_tool_calling.py",
+      "replies": [],
+      "reviewed": "e6a4e0e64c937e36249e16bd4463765322783a68",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/505#discussion_r4685974089"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "kamphaus"
+      },
+      "body": "nit: is the explicit client needed? Without `async_client`, `OpenAIChatCompletion` builds its own `AsyncOpenAI(api_key=..., organization=..., default_headers=...)`, and the openai SDK reads `OPENAI_BASE_URL` itself, so it reaches the mock anyway. The docstring (lines 11–12) says otherwise. A bare `AsyncOpenAI()` also drops the default headers semantic-kernel normally adds, so the scenario no longer uses the library's usual setup.\n\nDropping `async_client=AsyncOpenAI()` (here and in `automatic_tool_calling.py`) and the `openai` imports also fixes an AGENTS.md issue: `openai` is imported directly but isn't pinned in `pyproject.toml` (\"Pin every dependency exactly\"). If you keep the client, please pin `openai` and fix the docstring.",
+      "created": "2026-11-24T20:17:44Z",
+      "hunk": "@@ -0,0 +1,41 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+\"\"\"Conformance scenario: a single Semantic Kernel agent run.\n+\n+Shared by every implementation under ``semantic-kernel/``, which is what makes\n+their results comparable. Nothing here turns instrumentation on, and nothing\n+here may: naming one would defeat the sharing. Semantic Kernel's own spans go\n+to whatever tracer provider the process has installed.\n+\n+Semantic Kernel has no base-URL variable of its own, so the program hands it\n+an OpenAI client, which reads ``OPENAI_BASE_URL`` and ``OPENAI_API_KEY``.\n+\n+No tools, so the run is the agent and the model call it makes and nothing\n+else. That is what makes the agent span readable on its own.\n+\"\"\"\n+\n+import asyncio\n+\n+from openai import AsyncOpenAI\n+from semantic_kernel.agents import ChatCompletionAgent\n+from semantic_kernel.connectors.ai.open_ai import (\n+    OpenAIChatCompletion,\n+    OpenAIChatPromptExecutionSettings,\n+)\n+from semantic_kernel.functions import KernelArguments\n+\n+agent = ChatCompletionAgent(\n+    name=\"weather_assistant\",\n+    service=OpenAIChatCompletion(\n+        ai_model_id=\"gpt-4o-mini\", async_client=AsyncOpenAI()",
+      "id": "PRRT_kwDOTuzK5c67kmte",
+      "opened": "2026-11-24T20:21:21Z",
+      "path": "scenarios/gen-ai/python/semantic-kernel/scenarios/invoke_agent.py",
+      "replies": [
+        {
+          "at": "2026-11-25T10:22:13Z",
+          "body": "Agreed, a default initializer works better\necbbb18148f91653a44afc4e9d61e73575496607",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/505#discussion_r4693469104"
+        }
+      ],
+      "reviewed": "e6a4e0e64c937e36249e16bd4463765322783a68",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/505#discussion_r4685974106"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "kamphaus"
+      },
+      "body": "nit: every other row says which third-party suites are absent (e.g. `no openinference or openllmetry for this library`). Could you add the right note here, so readers know they were checked and not forgotten?",
+      "created": "2026-11-24T20:17:44Z",
+      "hunk": "@@ -138,6 +138,7 @@ classes than the row, the row says so.\n | `portkey` | inference, streaming, tool_calling, server_tool_calling, structured_output, multimodal, embeddings | `opentelemetry-portkey`, `openinference`<br>no `openllmetry` for this library |\n | `pydantic-ai` | invoke_agent, automatic_tool_calling | `native`<br>no `openinference`: the package is a span processor over the library's own spans, not an instrumentation of it, so it adds no coverage<br>no `openllmetry` for this library |\n | `qwen-agent` | invoke_agent, automatic_tool_calling. Assistant runs its Memory sub-agent, so each run carries a second agent span | `opentelemetry-qwen-agent`<br>no `openinference` or `openllmetry` for this library |\n+| `semantic-kernel` | invoke_agent, automatic_tool_calling | `native`, behind the library's experimental `SEMANTICKERNEL_EXPERIMENTAL_GENAI_*` switches |",
+      "id": "PRRT_kwDOTuzK5c67kmtk",
+      "opened": "2026-11-24T20:21:21Z",
+      "path": "scenarios/gen-ai/README.md",
+      "replies": [],
+      "reviewed": "e6a4e0e64c937e36249e16bd4463765322783a68",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/505#discussion_r4685974115"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The SDK’s `LoggingHandler` adds `code.file.path`, `code.function.name`, and `code.line.number` to Semantic Kernel’s model logs, so `data.json` reports SDK-added fields as Semantic Kernel findings. Use a shared native handler that forwards the log body and extra attributes without adding source-location fields, then regenerate `data.json`. Same issue in `scenarios/gen-ai/python/semantic-kernel/native/automatic_tool_calling.py:23`.",
+      "created": "2026-12-06T04:34:26Z",
+      "hunk": "@@ -0,0 +1,25 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+import logging\n+import sys\n+from pathlib import Path\n+\n+# The shared programs, which sit beside the implementation directories rather\n+# than in any one of them. Found from this file rather than from `PYTHONPATH`,\n+# which a machine that already exports one would replace.\n+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))\n+\n+from opentelemetry.sdk._logs import LoggingHandler  # noqa: E402\n+from scenarios import invoke_agent  # noqa: E402\n+\n+# Semantic Kernel writes prompt and completion content as stdlib logging\n+# records from its model diagnostics, not as span attributes. Bridge that\n+# logger, and only it, to the logger provider the launcher installed.\n+diagnostics = logging.getLogger(\n+    \"semantic_kernel.utils.telemetry.model_diagnostics\"\n+)\n+diagnostics.setLevel(logging.INFO)\n+diagnostics.addHandler(LoggingHandler())",
+      "id": "PRRT_kwDOTuzK5c7AP03O",
+      "opened": "2026-12-06T04:34:26Z",
+      "path": "scenarios/gen-ai/python/semantic-kernel/native/invoke_agent.py",
+      "replies": [
+        {
+          "at": "2026-12-10T10:31:29Z",
+          "body": "Doesn't seem like it affects actual scenario coverage",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/505#discussion_r4870889805"
+        }
+      ],
+      "reviewed": "961ba00f4861af7b71093d8adb47950b1a016944",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/505#discussion_r4815125625"
+    }
+  ]
+}

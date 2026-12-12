@@ -1,0 +1,63 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "0bdf17d83ab4590e956fc90c61d6f3c3776c57f31c4db9fabb4c94372d6fda44",
+  "input_digest": "964229d8b01bb68ad4f28891f7c5e349e39f759af580e83af095a73a41f8cfaf",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4e30384e3f8bd722f06867d054ad4038f10c7108/tools/runner/src/opentelemetry/conformance/_semconv.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/6421afdb594c32f2a6211956efcbe24e11a2114a/tools/runner/src/opentelemetry/conformance/_semconv.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    for name, entity in sorted(declared.items()):\n        identity = entity.get(\"identity\", {})\n        if not identity or not set(identity).issubset(resources):\n            continue\n        description = entity.get(\"description\", {})\n        recorded[name] = {\n            \"identity\": sorted(identity.keys() & resources),\n            \"description\": sorted(description.keys() & resources),\n        }\n    return recorded",
+          "path": "tools/runner/src/opentelemetry/conformance/_semconv.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/6421afdb594c32f2a6211956efcbe24e11a2114a/tools/runner/src/opentelemetry/conformance/_semconv.py"
+        },
+        "reviewed": {
+          "excerpt": "    for name, entity in sorted(declared.items()):\n        present = sorted(entity.get(\"attributes\", {}).keys() & resources)\n        if present:\n            recorded[name] = present\n    return recorded",
+          "path": "tools/runner/src/opentelemetry/conformance/_semconv.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4e30384e3f8bd722f06867d054ad4038f10c7108/tools/runner/src/opentelemetry/conformance/_semconv.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6YphrT",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4e30384e3f8bd722f06867d054ad4038f10c7108/tools/runner/src/opentelemetry/conformance/_model.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/6421afdb594c32f2a6211956efcbe24e11a2114a/tools/runner/src/opentelemetry/conformance/_model.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4e30384e3f8bd722f06867d054ad4038f10c7108/tools/runner/src/opentelemetry/conformance/_semconv.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/6421afdb594c32f2a6211956efcbe24e11a2114a/tools/runner/src/opentelemetry/conformance/_semconv.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4e30384e3f8bd722f06867d054ad4038f10c7108/tools/runner/src/opentelemetry/conformance/weaver-templates/coverage-model/weaver.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/6421afdb594c32f2a6211956efcbe24e11a2114a/tools/runner/src/opentelemetry/conformance/weaver-templates/coverage-model/weaver.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    recorded: dict[str, dict[str, list[str]]] = {}\n    for name, entity in sorted(declared.items()):\n        identity = entity.get(\"identity\", {})\n        if not identity or not set(identity).issubset(resources):\n            continue\n        description = entity.get(\"description\", {})\n        recorded[name] = {\n            \"identity\": sorted(identity.keys() & resources),\n            \"description\": sorted(description.keys() & resources),\n        }\n    return recorded",
+          "path": "tools/runner/src/opentelemetry/conformance/_semconv.py",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/6421afdb594c32f2a6211956efcbe24e11a2114a/tools/runner/src/opentelemetry/conformance/_semconv.py"
+        },
+        "reviewed": {
+          "excerpt": "    recorded: dict[str, list[str]] = {}\n    for name, entity in sorted(declared.items()):\n        present = sorted(entity.get(\"attributes\", {}).keys() & resources)\n        if present:\n            recorded[name] = present\n    return recorded",
+          "path": "tools/runner/src/opentelemetry/conformance/_semconv.py",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4e30384e3f8bd722f06867d054ad4038f10c7108/tools/runner/src/opentelemetry/conformance/_semconv.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6Ypj7Z",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,170 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "eec8efa6abf8fdd2a0bb82fe73ab46762210a01e351c4f362f254746e6fe9891",
+  "input_digest": "2749892d6b18f630ca98b97f94c0dccd9e8aa43e4c14a7aa73337a78aa2722ac",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b55d3c3b90e064666d03f26a916ed159864b1692/RELEASING.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/98a6628a62d4ad250e7063b13a329c76a61f290f/RELEASING.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/98a6628a62d4ad250e7063b13a329c76a61f290f/.github/workflows/_prepare-release-package.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/b487c37930767483f584ad4b2d043f6bb98d93e5"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "1. Run\n   [`[Package] Prepare release`](./.github/workflows/package-prepare-release.yml)\n   against `main`. Select the package from the dropdown.\n   - Opens a PR on `main` that drops the `.dev` suffix and runs\n     `towncrier build`.",
+          "path": "RELEASING.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/98a6628a62d4ad250e7063b13a329c76a61f290f/RELEASING.md"
+        },
+        "reviewed": {
+          "excerpt": "From the package directory, build the new release section into `CHANGELOG.md`:\n\n```sh\ncd <path/to/package>\nuv run towncrier build --version <new-version>\n```",
+          "path": "RELEASING.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b55d3c3b90e064666d03f26a916ed159864b1692/RELEASING.md"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86CW3LJ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9c439ade90d5f465cdf4519afc9654da4d8c1b9f/RELEASING.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/98a6628a62d4ad250e7063b13a329c76a61f290f/RELEASING.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/98a6628a62d4ad250e7063b13a329c76a61f290f/.github/workflows/_prepare-release-package.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/98a6628a62d4ad250e7063b13a329c76a61f290f/.github/workflows/_release-package.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/e0697972d913d17ff3d5ce0089b4a9056be87792"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Releases are driven by GitHub Actions workflows. They handle version bumps,\nchangelog generation (via [towncrier](https://towncrier.readthedocs.io/)),\ntagging, PyPI publishing, GitHub releases, and changelog updates on `main`.",
+          "path": "RELEASING.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/98a6628a62d4ad250e7063b13a329c76a61f290f/RELEASING.md"
+        },
+        "reviewed": {
+          "excerpt": "> [!IMPORTANT]\n> The CI workflows for fully automated releases (`prepare-release`,\n> `package-release`, etc.) have **not yet been ported** from\n> `opentelemetry-python-contrib`. Until they are, releases are performed\n> manually using the steps below. Tracked in #15.",
+          "path": "RELEASING.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9c439ade90d5f465cdf4519afc9654da4d8c1b9f/RELEASING.md"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86C_66L",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSbspP86DQcLD",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDOSbspP86DQnps",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/beb49fa164b939bcbf0ecd640d1106ffa8c9c501/RELEASING.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/98a6628a62d4ad250e7063b13a329c76a61f290f/RELEASING.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/98a6628a62d4ad250e7063b13a329c76a61f290f/.github/workflows/_release-package.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/e0697972d913d17ff3d5ce0089b4a9056be87792"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Every package releases independently. The default path is a coordinated\n**release-all** workflow; per-package workflows are for urgent or partial\nreleases.",
+          "path": "RELEASING.md",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/98a6628a62d4ad250e7063b13a329c76a61f290f/RELEASING.md"
+        },
+        "reviewed": {
+          "excerpt": "Every package in this repo releases independently. There is no coordinated\nbulk release across packages.",
+          "path": "RELEASING.md",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/beb49fa164b939bcbf0ecd640d1106ffa8c9c501/RELEASING.md"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86IXTis",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/40f134c7c07f6576669737f5fcf3444559340ad2/RELEASING.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/98a6628a62d4ad250e7063b13a329c76a61f290f/RELEASING.md"
+      ],
+      "id": "PRRT_kwDOSbspP86JRtPp",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/40f134c7c07f6576669737f5fcf3444559340ad2/RELEASING.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/40f134c7c07f6576669737f5fcf3444559340ad2/.github/workflows/package-prepare-patch-release.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/40f134c7c07f6576669737f5fcf3444559340ad2/.github/workflows/package-prepare-release.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/40f134c7c07f6576669737f5fcf3444559340ad2/.github/workflows/package-release.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/98a6628a62d4ad250e7063b13a329c76a61f290f/RELEASING.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/98a6628a62d4ad250e7063b13a329c76a61f290f/.github/workflows/package-prepare-patch-release.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/98a6628a62d4ad250e7063b13a329c76a61f290f/.github/workflows/package-prepare-release.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/98a6628a62d4ad250e7063b13a329c76a61f290f/.github/workflows/package-release.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/44f60847a38232d7a163f2153fe9ba87f787820e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        options:\n        - opentelemetry-instrumentation-genai-anthropic\n        - opentelemetry-instrumentation-google-genai\n        - opentelemetry-instrumentation-genai-langchain\n        - opentelemetry-instrumentation-genai-openai-agents\n        - opentelemetry-instrumentation-genai-openai\n        - opentelemetry-util-genai",
+          "path": ".github/workflows/package-release.yml",
+          "source": "merged-3",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/98a6628a62d4ad250e7063b13a329c76a61f290f/.github/workflows/package-release.yml"
+        },
+        "reviewed": {
+          "excerpt": "        options:\n        - opentelemetry-instrumentation-genai-anthropic\n        - opentelemetry-instrumentation-genai-claude-agent-sdk\n        - opentelemetry-instrumentation-google-genai\n        - opentelemetry-instrumentation-genai-langchain\n        - opentelemetry-instrumentation-genai-openai-agents\n        - opentelemetry-instrumentation-genai-openai\n        - opentelemetry-instrumentation-genai-weaviate-client\n        - opentelemetry-util-genai",
+          "path": ".github/workflows/package-release.yml",
+          "source": "reviewed-3",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/40f134c7c07f6576669737f5fcf3444559340ad2/.github/workflows/package-release.yml"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86JRwPM",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/40f134c7c07f6576669737f5fcf3444559340ad2/RELEASING.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/98a6628a62d4ad250e7063b13a329c76a61f290f/RELEASING.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/44f60847a38232d7a163f2153fe9ba87f787820e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "| Branch sprawl | One branch per package per minor | Branches only for backports |\n\n## Bulk release (default)\n\nFor releasing every package that has towncrier changelog fragments:\n\n1. Run the\n   [`[All] Prepare release`](./.github/workflows/release-all-prepare.yml)\n   workflow against `main`.",
+          "path": "RELEASING.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/98a6628a62d4ad250e7063b13a329c76a61f290f/RELEASING.md"
+        },
+        "reviewed": {
+          "excerpt": "| Branch sprawl | One branch per package per minor | Branches only for backports |\n\n## Prerequisites (one-time, repo-level)\n\nThese must be configured by maintainers before the workflows can run:\n\n- **`OTELBOT_APP_ID`** (repo or org variable) and **`OTELBOT_PRIVATE_KEY`**\n  (repo or org secret) — credentials for the `otelbot` GitHub App. The\n  workflows commit and open PRs through this App so the resulting PRs\n  trigger CI (a plain `GITHUB_TOKEN` doesn't).",
+          "path": "RELEASING.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/40f134c7c07f6576669737f5fcf3444559340ad2/RELEASING.md"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86JRyvc",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

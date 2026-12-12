@@ -1,0 +1,65 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "82c5a20a7ac6ccbdd09730fca975f67f96af9f9cda7334eb8e2e46fd53efbb6a",
+  "input_digest": "96c504d53202dc4166e2fdc58b50d45cd241726a758e7c42dd9ea6f520d63620",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/90944e75f70a634283bada377cc85c97215d6011/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlClientAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/90944e75f70a634283bada377cc85c97215d6011/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlClientAttributesExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/015bdde05de38a978aa17ed0f260753136664a81/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlClientAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/015bdde05de38a978aa17ed0f260753136664a81/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlClientAttributesExtractor.java"
+      ],
+      "id": "PRRT_kwDODJKVX86JXoH_",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/90944e75f70a634283bada377cc85c97215d6011/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlClientAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/015bdde05de38a978aa17ed0f260753136664a81/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlClientAttributesGetter.java"
+      ],
+      "id": "PRRT_kwDODJKVX86JXoID",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/af23dee054dc2eb122103b51e9953b8948f766ed/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlClientAttributesExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/af23dee054dc2eb122103b51e9953b8948f766ed/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlClientAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/015bdde05de38a978aa17ed0f260753136664a81/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlClientAttributesExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/015bdde05de38a978aa17ed0f260753136664a81/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlClientAttributesGetter.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  /**\n   * SQL instrumentations must not override or call this method.\n   *\n   * <p>Provide raw query text through {@link #getRawQueryTexts(REQUEST)} instead. {@link\n   * SqlClientAttributesExtractor} will derive {@code db.query.text} from the raw query text.\n   *\n   * @throws UnsupportedOperationException always\n   */\n  @Override\n  default String getDbQueryText(REQUEST request) {\n    throw new UnsupportedOperationException(\n        \"SQL instrumentations derive db.query.text from the raw query text\");\n  }",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlClientAttributesGetter.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/015bdde05de38a978aa17ed0f260753136664a81/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlClientAttributesGetter.java"
+        },
+        "reviewed": {
+          "excerpt": "  /**\n   * SqlClientAttributesExtractor will try to populate db.query.text based on {@link\n   * #getRawQueryTexts(REQUEST)}, but this can be used to explicitly provide the query text.\n   */\n  @Override\n  @Nullable\n  default String getDbQueryText(REQUEST request) {\n    return null;\n  }",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlClientAttributesGetter.java",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/af23dee054dc2eb122103b51e9953b8948f766ed/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlClientAttributesGetter.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86JcRpN",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86Jcb3b",
+      "kind": null,
+      "status": "other"
+    }
+  ]
+}

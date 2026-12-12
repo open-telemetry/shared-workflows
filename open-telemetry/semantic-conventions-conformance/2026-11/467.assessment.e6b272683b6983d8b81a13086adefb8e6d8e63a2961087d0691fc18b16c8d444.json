@@ -1,0 +1,468 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "ec9b765f4b8df256df955473cd106c65e97e7d91ca3bd72641ef593c5e8f16c0",
+  "input_digest": "e6b272683b6983d8b81a13086adefb8e6d8e63a2961087d0691fc18b16c8d444",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/070de08ce2bd29216a0bcc27b6e3df72d3c7d96a/tools/runner/src/opentelemetry/conformance/_model.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/0a1f0705faa6de0b8e634b19217d689a35951e97/tools/runner/src/opentelemetry/conformance/_model.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/0a1f0705faa6de0b8e634b19217d689a35951e97/tools/runner/tests/test_model.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/9122dd08ee160a2bb1d015f1dd7f8eed68e3c7f0"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def _feed(digest: Any, registry: Path) -> None:\n    \"\"\"Feed the definitions weaver reads in ``registry`` into ``digest``.\"\"\"\n    digest.update(b\"registry\\0\")\n    for relative, path in _definitions(registry):\n        digest.update(relative.encode())\n        digest.update(b\"\\0\")\n        digest.update(hashlib.sha256(path.read_bytes()).digest())",
+          "path": "tools/runner/src/opentelemetry/conformance/_model.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/0a1f0705faa6de0b8e634b19217d689a35951e97/tools/runner/src/opentelemetry/conformance/_model.py"
+        },
+        "reviewed": {
+          "excerpt": "def _digest(registry: Path) -> str:\n    \"\"\"A digest of every file under ``registry`` and where it sits.\"\"\"\n    digest = hashlib.sha256()\n    for path in sorted(registry.rglob(\"*\")):\n        if path.is_file():\n            digest.update(path.relative_to(registry).as_posix().encode())\n            digest.update(b\"\\0\")\n            digest.update(hashlib.sha256(path.read_bytes()).digest())\n    return digest.hexdigest()[:12]",
+          "path": "tools/runner/src/opentelemetry/conformance/_model.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/070de08ce2bd29216a0bcc27b6e3df72d3c7d96a/tools/runner/src/opentelemetry/conformance/_model.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6z2ggD",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/acd5df7be1c9aac228b00e48d32c39c012002a04/tools/runner/src/opentelemetry/conformance/_model.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/0a1f0705faa6de0b8e634b19217d689a35951e97/tools/runner/src/opentelemetry/conformance/_model.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/0a1f0705faa6de0b8e634b19217d689a35951e97/tools/runner/tests/test_model.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    name = registry.resolve().name or \"registry\"\n    digest = None if overridden else _digest(registry)\n    if digest is None:\n        return _uncached(registry, f\"{name}-unpinned\")\n\n    return _cached(\n        registry,\n        models / \"working-trees\",\n        f\"{name}-{digest}-{fingerprint()}\",\n        unchanged=lambda: _digest(registry) == digest,\n    )",
+          "path": "tools/runner/src/opentelemetry/conformance/_model.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/0a1f0705faa6de0b8e634b19217d689a35951e97/tools/runner/src/opentelemetry/conformance/_model.py"
+        },
+        "reviewed": {
+          "excerpt": "    key = pin if pin is not None else f\"{registry.name}-{_digest(registry)}\"\n    return resolve(\n        registry,\n        cache_dir() / \"coverage-models\" / f\"{key}-{fingerprint()}.json\",\n    )",
+          "path": "tools/runner/src/opentelemetry/conformance/_model.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/acd5df7be1c9aac228b00e48d32c39c012002a04/tools/runner/src/opentelemetry/conformance/_model.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c61DQZ-",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/acd5df7be1c9aac228b00e48d32c39c012002a04/tools/runner/src/opentelemetry/conformance/_model.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/0a1f0705faa6de0b8e634b19217d689a35951e97/tools/runner/src/opentelemetry/conformance/_model.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/570d010772c8183f000f29153b0c126804581085"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    cache = cache_dir().resolve()\n    try:\n        within = cache.relative_to(registry)\n    except ValueError:\n        return\n    if not any(part.startswith(\".\") for part in within.parts):\n        raise RuntimeError(\n            f\"SEMCONV_CACHE {cache} is where weaver reads the registry \"\n            f\"{registry}. The runner writes files there, so point it at a \"\n            \"hidden folder or one outside the registry.\"\n        )",
+          "path": "tools/runner/src/opentelemetry/conformance/_model.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/0a1f0705faa6de0b8e634b19217d689a35951e97/tools/runner/src/opentelemetry/conformance/_model.py"
+        },
+        "reviewed": {
+          "excerpt": "    root = registry.resolve()\n    cache = cache_dir().resolve()\n    excluded = (cache / \"coverage-models\").resolve()\n    if cache != root and cache.is_relative_to(root):\n        excluded = cache\n    digest = hashlib.sha256()\n    for path in sorted(registry.rglob(\"*\")):\n        if path.is_file() and not path.resolve().is_relative_to(excluded):\n            digest.update(path.relative_to(registry).as_posix().encode())\n            digest.update(b\"\\0\")\n            digest.update(hashlib.sha256(path.read_bytes()).digest())",
+          "path": "tools/runner/src/opentelemetry/conformance/_model.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/acd5df7be1c9aac228b00e48d32c39c012002a04/tools/runner/src/opentelemetry/conformance/_model.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c61DQaB",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/acd5df7be1c9aac228b00e48d32c39c012002a04/tools/runner/src/opentelemetry/conformance/_model.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/0a1f0705faa6de0b8e634b19217d689a35951e97/tools/runner/src/opentelemetry/conformance/_model.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/570d010772c8183f000f29153b0c126804581085"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def _definitions(root: Path) -> list[tuple[str, Path]]:\n    \"\"\"The YAML files weaver reads under ``root``, by their path within it.\n\n    Like weaver with ``--follow-symlinks=false``, this doesn't go into a\n    symlinked folder, and skips a link that leads to no file.\n    \"\"\"\n    found: list[tuple[str, Path]] = []\n    for directory, folders, files in os.walk(root):\n        folders[:] = [f for f in folders if not f.startswith(\".\")]\n        relative = Path(directory).relative_to(root)\n        for file in files:\n            path = Path(directory, file)\n            if (\n                not file.startswith(\".\")\n                and file.endswith(_DEFINITIONS)\n                and path.is_file()\n            ):\n                found.append(((relative / file).as_posix(), path))\n    return sorted(found)",
+          "path": "tools/runner/src/opentelemetry/conformance/_model.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/0a1f0705faa6de0b8e634b19217d689a35951e97/tools/runner/src/opentelemetry/conformance/_model.py"
+        },
+        "reviewed": {
+          "excerpt": "    for path in sorted(registry.rglob(\"*\")):\n        if path.is_file() and not path.resolve().is_relative_to(excluded):\n            digest.update(path.relative_to(registry).as_posix().encode())\n            digest.update(b\"\\0\")\n            digest.update(hashlib.sha256(path.read_bytes()).digest())",
+          "path": "tools/runner/src/opentelemetry/conformance/_model.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/acd5df7be1c9aac228b00e48d32c39c012002a04/tools/runner/src/opentelemetry/conformance/_model.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c61DQaE",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/acd5df7be1c9aac228b00e48d32c39c012002a04/tools/runner/src/opentelemetry/conformance/_model.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/0a1f0705faa6de0b8e634b19217d689a35951e97/tools/runner/src/opentelemetry/conformance/_model.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/570d010772c8183f000f29153b0c126804581085"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    name = registry.resolve().name or \"registry\"\n    digest = None if overridden else _digest(registry)\n    if digest is None:\n        return _uncached(registry, f\"{name}-unpinned\")\n\n    return _cached(\n        registry,\n        models / \"working-trees\",\n        f\"{name}-{digest}-{fingerprint()}\",\n        unchanged=lambda: _digest(registry) == digest,\n    )",
+          "path": "tools/runner/src/opentelemetry/conformance/_model.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/0a1f0705faa6de0b8e634b19217d689a35951e97/tools/runner/src/opentelemetry/conformance/_model.py"
+        },
+        "reviewed": {
+          "excerpt": "    key = pin if pin is not None else f\"{registry.name}-{_digest(registry)}\"\n    return resolve(\n        registry,\n        cache_dir() / \"coverage-models\" / f\"{key}-{fingerprint()}.json\",\n    )",
+          "path": "tools/runner/src/opentelemetry/conformance/_model.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/acd5df7be1c9aac228b00e48d32c39c012002a04/tools/runner/src/opentelemetry/conformance/_model.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c61DQaG",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/acd5df7be1c9aac228b00e48d32c39c012002a04/tools/runner/src/opentelemetry/conformance/_model.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/0a1f0705faa6de0b8e634b19217d689a35951e97/tools/runner/src/opentelemetry/conformance/_model.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/570d010772c8183f000f29153b0c126804581085"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    output.parent.mkdir(parents=True, exist_ok=True)\n    handle, staged = tempfile.mkstemp(\n        dir=output.parent, prefix=f\".{output.stem}-\", suffix=\".tmp\"\n    )\n    os.close(handle)\n    try:\n        Path(staged).write_bytes(model)\n        try:\n            os.replace(staged, output)\n        except PermissionError:\n            if not output.is_file():\n                raise\n    finally:\n        Path(staged).unlink(missing_ok=True)",
+          "path": "tools/runner/src/opentelemetry/conformance/_model.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/0a1f0705faa6de0b8e634b19217d689a35951e97/tools/runner/src/opentelemetry/conformance/_model.py"
+        },
+        "reviewed": {
+          "excerpt": "        # Moved rather than renamed: the temp directory is often another\n        # filesystem from the cache.\n        shutil.move(str(produced), output)\n    return output",
+          "path": "tools/runner/src/opentelemetry/conformance/_model.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/acd5df7be1c9aac228b00e48d32c39c012002a04/tools/runner/src/opentelemetry/conformance/_model.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c61DQaI",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/acd5df7be1c9aac228b00e48d32c39c012002a04/tools/runner/tests/test_domain.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/0a1f0705faa6de0b8e634b19217d689a35951e97/tools/runner/tests/test_domain.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/570d010772c8183f000f29153b0c126804581085"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    resolved: list[tuple[Path, str | None]] = []\n\n    monkeypatch.setattr(_domain, \"check_weaver\", lambda: None)\n    monkeypatch.setattr(\n        _domain,\n        \"coverage_model_for\",\n        lambda registry, *, pin=None: (\n            resolved.append((registry, pin)) or tmp_path / \"model.json\"\n        ),\n    )",
+          "path": "tools/runner/tests/test_domain.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/0a1f0705faa6de0b8e634b19217d689a35951e97/tools/runner/tests/test_domain.py"
+        },
+        "reviewed": {
+          "excerpt": "    resolved: list[Path] = []\n\n    monkeypatch.setattr(_domain, \"check_weaver\", lambda: None)\n    monkeypatch.setattr(\n        _domain,\n        \"coverage_model_for\",\n        lambda registry: resolved.append(registry),\n    )",
+          "path": "tools/runner/tests/test_domain.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/acd5df7be1c9aac228b00e48d32c39c012002a04/tools/runner/tests/test_domain.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c61DQaL",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/570d010772c8183f000f29153b0c126804581085/tools/runner/src/opentelemetry/conformance/_model.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/0a1f0705faa6de0b8e634b19217d689a35951e97/tools/runner/src/opentelemetry/conformance/_model.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/570d010772c8183f000f29153b0c126804581085/tools/runner/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/0a1f0705faa6de0b8e634b19217d689a35951e97/tools/runner/README.md"
+      ],
+      "id": "PRRT_kwDOTuzK5c61cTU-",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/570d010772c8183f000f29153b0c126804581085/tools/runner/src/opentelemetry/conformance/_model.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/0a1f0705faa6de0b8e634b19217d689a35951e97/tools/runner/src/opentelemetry/conformance/_model.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/570d010772c8183f000f29153b0c126804581085/tools/runner/tests/test_model.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/0a1f0705faa6de0b8e634b19217d689a35951e97/tools/runner/tests/test_model.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/0a1f0705faa6de0b8e634b19217d689a35951e97/tools/runner/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/fdca15f01e184d22aeba23c0587dc59d49c4f315"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    assert commands[0][:-1] == [\n        \"weaver\",\n        \"registry\",\n        \"generate\",\n        \"--quiet\",\n        \"--v2\",\n        \"--follow-symlinks=false\",\n        \"--include-unreferenced=false\",\n        \"--registry\",\n        str(registry),\n        \"--templates\",\n        str(_model._TEMPLATES),  # noqa: SLF001\n        \"coverage-model\",\n    ]",
+          "path": "tools/runner/tests/test_model.py",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/0a1f0705faa6de0b8e634b19217d689a35951e97/tools/runner/tests/test_model.py"
+        },
+        "reviewed": {
+          "excerpt": "    assert commands[0][:-1] == [\n        \"weaver\",\n        \"registry\",\n        \"generate\",\n        \"--quiet\",\n        \"--v2\",\n        \"--registry\",\n        str(registry),\n        \"--templates\",\n        str(_model._TEMPLATES),  # noqa: SLF001\n        \"coverage-model\",\n    ]",
+          "path": "tools/runner/tests/test_model.py",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/570d010772c8183f000f29153b0c126804581085/tools/runner/tests/test_model.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c61cTU7",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/570d010772c8183f000f29153b0c126804581085/tools/runner/src/opentelemetry/conformance/_model.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/0a1f0705faa6de0b8e634b19217d689a35951e97/tools/runner/src/opentelemetry/conformance/_model.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/fdca15f01e184d22aeba23c0587dc59d49c4f315"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def _local_dependencies(root: Path) -> list[Path] | None:\n    \"\"\"The registries ``root`` depends on, directly or not, each once.\n\n    ``None`` when one can change without any file here changing, including\n    when one is published. Only manifests are read for this, so a registry\n    that can't be cached costs no more than that.\n    \"\"\"\n    found: list[Path] = []\n    pending = [root]\n    while pending:\n        registry = pending.pop()\n        dependencies = _dependencies(registry)\n        if dependencies is None:\n            return None\n        for dependency in dependencies:\n            local = _local_dependency(dependency, registry)\n            if local is None:\n                return None\n            if local != root and local not in found:\n                found.append(local)\n                pending.append(local)\n    return found",
+          "path": "tools/runner/src/opentelemetry/conformance/_model.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/0a1f0705faa6de0b8e634b19217d689a35951e97/tools/runner/src/opentelemetry/conformance/_model.py"
+        },
+        "reviewed": {
+          "excerpt": "    digest.update(b\"registry\\0\")\n    for relative, path in _definitions(root, cache):\n        digest.update(relative.encode())\n        digest.update(b\"\\0\")\n        digest.update(hashlib.sha256(path.read_bytes()).digest())\n    for dependency in _dependencies(root):\n        registry_path = dependency.get(\"registry_path\")\n        if registry_path is None:\n            # Weaver fetches the schema URL, whose content can change.\n            return False",
+          "path": "tools/runner/src/opentelemetry/conformance/_model.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/570d010772c8183f000f29153b0c126804581085/tools/runner/src/opentelemetry/conformance/_model.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c61cTVD",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fdca15f01e184d22aeba23c0587dc59d49c4f315/tools/runner/src/opentelemetry/conformance/_model.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/0a1f0705faa6de0b8e634b19217d689a35951e97/tools/runner/src/opentelemetry/conformance/_model.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/ee24b7e8b4e759a53d79e4505ec32ce848873160"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    # Weaver reads a local folder whole: it keeps only ``source`` and\n    # ignores any ``@refspec`` or ``[sub_folder]`` that follows it.\n    local = _local(source, root)\n    if local is None or not local.is_dir():\n        # A manifest file, maybe a published one.\n        return None\n    return local",
+          "path": "tools/runner/src/opentelemetry/conformance/_model.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/0a1f0705faa6de0b8e634b19217d689a35951e97/tools/runner/src/opentelemetry/conformance/_model.py"
+        },
+        "reviewed": {
+          "excerpt": "    # Weaver reads a local folder whole: it keeps only ``source`` and\n    # ignores any ``@refspec`` or ``[sub_folder]`` that follows it.\n    return _local(source, root)",
+          "path": "tools/runner/src/opentelemetry/conformance/_model.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fdca15f01e184d22aeba23c0587dc59d49c4f315/tools/runner/src/opentelemetry/conformance/_model.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c61wNZR",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fdca15f01e184d22aeba23c0587dc59d49c4f315/tools/runner/src/opentelemetry/conformance/_model.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/0a1f0705faa6de0b8e634b19217d689a35951e97/tools/runner/src/opentelemetry/conformance/_model.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/ee24b7e8b4e759a53d79e4505ec32ce848873160"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    found: list[tuple[str, Path]] = []\n    for directory, folders, files in os.walk(root):\n        folders[:] = [f for f in folders if not f.startswith(\".\")]\n        relative = Path(directory).relative_to(root)",
+          "path": "tools/runner/src/opentelemetry/conformance/_model.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/0a1f0705faa6de0b8e634b19217d689a35951e97/tools/runner/src/opentelemetry/conformance/_model.py"
+        },
+        "reviewed": {
+          "excerpt": "    found: list[tuple[str, Path]] = []\n    visited: set[str] = set()\n    for directory, folders, files in os.walk(root, followlinks=True):\n        real = os.path.realpath(directory)\n        if real in visited or Path(real) == cache:\n            folders[:] = []\n            continue",
+          "path": "tools/runner/src/opentelemetry/conformance/_model.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fdca15f01e184d22aeba23c0587dc59d49c4f315/tools/runner/src/opentelemetry/conformance/_model.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c61wNam",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fdca15f01e184d22aeba23c0587dc59d49c4f315/tools/runner/src/opentelemetry/conformance/_model.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/0a1f0705faa6de0b8e634b19217d689a35951e97/tools/runner/src/opentelemetry/conformance/_model.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/ee24b7e8b4e759a53d79e4505ec32ce848873160"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    for name in _MANIFESTS:\n        manifest = root / name\n        if manifest.is_file():\n            try:\n                loaded = yaml.safe_load(manifest.read_text(encoding=\"utf-8\"))\n            except (yaml.YAMLError, UnicodeDecodeError):\n                return None\n            if not isinstance(loaded, dict):\n                return []\n            fields = cast(\"dict[str, object]\", loaded)\n            if fields.get(\"file_format\") == _PUBLISHED or any(\n                key in fields\n                for key in (\"resolved_registry_uri\", \"resolved_schema_uri\")\n            ):\n                return None\n            declared = fields.get(\"dependencies\")\n            if not isinstance(declared, list):\n                return []",
+          "path": "tools/runner/src/opentelemetry/conformance/_model.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/0a1f0705faa6de0b8e634b19217d689a35951e97/tools/runner/src/opentelemetry/conformance/_model.py"
+        },
+        "reviewed": {
+          "excerpt": "    for name in _MANIFESTS:\n        manifest = root / name\n        if manifest.is_file():\n            loaded = yaml.safe_load(manifest.read_text(encoding=\"utf-8\"))\n            if not isinstance(loaded, dict):\n                return []\n            declared = cast(\"dict[str, object]\", loaded).get(\"dependencies\")\n            if not isinstance(declared, list):\n                return []",
+          "path": "tools/runner/src/opentelemetry/conformance/_model.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fdca15f01e184d22aeba23c0587dc59d49c4f315/tools/runner/src/opentelemetry/conformance/_model.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c61wNbr",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fdca15f01e184d22aeba23c0587dc59d49c4f315/tools/runner/src/opentelemetry/conformance/_model.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/0a1f0705faa6de0b8e634b19217d689a35951e97/tools/runner/src/opentelemetry/conformance/_model.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/ee24b7e8b4e759a53d79e4505ec32ce848873160"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    name = registry.resolve().name or \"registry\"\n    digest = None if overridden else _digest(registry)\n    if digest is None:\n        return _uncached(registry, f\"{name}-unpinned\")",
+          "path": "tools/runner/src/opentelemetry/conformance/_model.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/0a1f0705faa6de0b8e634b19217d689a35951e97/tools/runner/src/opentelemetry/conformance/_model.py"
+        },
+        "reviewed": {
+          "excerpt": "    name = registry.resolve().name or \"registry\"\n    digest = _digest(registry)\n    if digest is None:\n        with _generated(registry) as produced:\n            model = produced.read_bytes()\n        content = hashlib.sha256(model).hexdigest()[:16]\n        output = (\n            _process_models()\n            / f\"{name}-unpinned-{content}-{fingerprint()}.json\"\n        )\n        _publish(model, output)\n        return output",
+          "path": "tools/runner/src/opentelemetry/conformance/_model.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fdca15f01e184d22aeba23c0587dc59d49c4f315/tools/runner/src/opentelemetry/conformance/_model.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c61wNcx",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fdca15f01e184d22aeba23c0587dc59d49c4f315/tools/runner/src/opentelemetry/conformance/_model.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/0a1f0705faa6de0b8e634b19217d689a35951e97/tools/runner/src/opentelemetry/conformance/_model.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/ee24b7e8b4e759a53d79e4505ec32ce848873160"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        for file in files:\n            path = Path(directory, file)\n            if (\n                not file.startswith(\".\")\n                and file.endswith(_DEFINITIONS)\n                and path.is_file()\n            ):\n                found.append(((relative / file).as_posix(), path))\n    return sorted(found)",
+          "path": "tools/runner/src/opentelemetry/conformance/_model.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/0a1f0705faa6de0b8e634b19217d689a35951e97/tools/runner/src/opentelemetry/conformance/_model.py"
+        },
+        "reviewed": {
+          "excerpt": "        for file in files:\n            if not file.startswith(\".\") and file.endswith(_DEFINITIONS):\n                found.append(\n                    ((relative / file).as_posix(), Path(directory, file))\n                )\n    return sorted(found)",
+          "path": "tools/runner/src/opentelemetry/conformance/_model.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fdca15f01e184d22aeba23c0587dc59d49c4f315/tools/runner/src/opentelemetry/conformance/_model.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c61wNd3",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ee24b7e8b4e759a53d79e4505ec32ce848873160/tools/runner/src/opentelemetry/conformance/_model.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/0a1f0705faa6de0b8e634b19217d689a35951e97/tools/runner/src/opentelemetry/conformance/_model.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/372ce214f029cd4e5d3a050b91addf0424af3c37"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        with _generated(registry) as produced:\n            model = produced.read_bytes()\n        if unchanged is not None and not unchanged():\n            content = hashlib.sha256(model).hexdigest()[:16]\n            output = _process_models() / f\"{key}-{content}.json\"\n            _publish(model, output)\n            return output\n        _publish(model, stored)",
+          "path": "tools/runner/src/opentelemetry/conformance/_model.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/0a1f0705faa6de0b8e634b19217d689a35951e97/tools/runner/src/opentelemetry/conformance/_model.py"
+        },
+        "reviewed": {
+          "excerpt": "        with _generated(registry) as produced:\n            model = produced.read_bytes()\n        _publish(model, stored)",
+          "path": "tools/runner/src/opentelemetry/conformance/_model.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ee24b7e8b4e759a53d79e4505ec32ce848873160/tools/runner/src/opentelemetry/conformance/_model.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c615ssC",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ee24b7e8b4e759a53d79e4505ec32ce848873160/tools/runner/src/opentelemetry/conformance/_model.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/0a1f0705faa6de0b8e634b19217d689a35951e97/tools/runner/src/opentelemetry/conformance/_model.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/3d0de94c5c58aa804d92771fb5246394f5f114c8"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    for name in _MANIFESTS:\n        manifest = root / name\n        if manifest.is_file():\n            try:\n                loaded = yaml.safe_load(manifest.read_text(encoding=\"utf-8\"))\n            except (yaml.YAMLError, UnicodeDecodeError):\n                return None\n            if not isinstance(loaded, dict):\n                return []",
+          "path": "tools/runner/src/opentelemetry/conformance/_model.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/0a1f0705faa6de0b8e634b19217d689a35951e97/tools/runner/src/opentelemetry/conformance/_model.py"
+        },
+        "reviewed": {
+          "excerpt": "    for name in _MANIFESTS:\n        manifest = root / name\n        if manifest.is_file():\n            loaded = yaml.safe_load(manifest.read_text(encoding=\"utf-8\"))\n            if not isinstance(loaded, dict):\n                return []",
+          "path": "tools/runner/src/opentelemetry/conformance/_model.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ee24b7e8b4e759a53d79e4505ec32ce848873160/tools/runner/src/opentelemetry/conformance/_model.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c615ssI",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ee24b7e8b4e759a53d79e4505ec32ce848873160/tools/runner/src/opentelemetry/conformance/_model.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/0a1f0705faa6de0b8e634b19217d689a35951e97/tools/runner/src/opentelemetry/conformance/_model.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/372ce214f029cd4e5d3a050b91addf0424af3c37"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    root = registry.resolve()\n    _refuse_cache_in(root)\n    if not root.is_dir():\n        # A manifest file, maybe a published one.\n        return None\n    dependencies = _local_dependencies(root)\n    if dependencies is None:\n        return None\n    digest = hashlib.sha256()\n    _feed(digest, root)\n    for dependency in dependencies:\n        _refuse_cache_in(dependency)\n        digest.update(f\"dependency\\0{dependency}\\0\".encode())",
+          "path": "tools/runner/src/opentelemetry/conformance/_model.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/0a1f0705faa6de0b8e634b19217d689a35951e97/tools/runner/src/opentelemetry/conformance/_model.py"
+        },
+        "reviewed": {
+          "excerpt": "    root = registry.resolve()\n    cache = cache_dir().resolve()\n    if cache == root:\n        raise RuntimeError(\n            f\"SEMCONV_CACHE is the registry {registry} itself. The runner \"\n            \"writes generated files there, so point it at another directory.\"\n        )\n    if not root.is_dir():\n        # A manifest file, maybe a published one.\n        return None\n    dependencies = _local_dependencies(root)\n    if dependencies is None:\n        return None\n    digest = hashlib.sha256()\n    _feed(digest, root, cache)\n    for dependency in dependencies:\n        digest.update(f\"dependency\\0{dependency}\\0\".encode())",
+          "path": "tools/runner/src/opentelemetry/conformance/_model.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ee24b7e8b4e759a53d79e4505ec32ce848873160/tools/runner/src/opentelemetry/conformance/_model.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c615ssN",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

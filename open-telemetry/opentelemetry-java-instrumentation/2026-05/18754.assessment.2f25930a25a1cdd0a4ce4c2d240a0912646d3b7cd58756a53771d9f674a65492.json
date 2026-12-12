@@ -1,0 +1,447 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "e273adf653fcbaebfdb8e28d98303ac24e549476b1cf12b0492665fbc2ac1788",
+  "input_digest": "2f25930a25a1cdd0a4ce4c2d240a0912646d3b7cd58756a53771d9f674a65492",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1aef1fc4cc22e8f25b1ac95db6e5d8bcb18c78d2/instrumentation-api-incubator/src/main/jflex/SqlSanitizer.jflex",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7ac7fa6fda6c2e3b65bc5d3c6eba050311a49511/instrumentation-api-incubator/src/main/jflex/SqlSanitizer.jflex",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/f869f0b06470ccfdef2ec4fa2b1a4d0364806cc8"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  \"TABLE\" | \"INDEX\" | \"DATABASE\" | \"PROCEDURE\" | \"VIEW\" | \"USER\" {\n          if (!insideComment && !extractionDone) {\n            markStatementStarted();\n            if (operation.expectingOperationTarget()) {\n              extractionDone = operation.handleOperationTarget(yytext());\n            } else {\n              extractionDone = operation.handleIdentifier();\n            }\n          }\n          appendCurrentFragment();\n          if (isOverLimit()) return YYEOF;\n      }",
+          "path": "instrumentation-api-incubator/src/main/jflex/SqlSanitizer.jflex",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7ac7fa6fda6c2e3b65bc5d3c6eba050311a49511/instrumentation-api-incubator/src/main/jflex/SqlSanitizer.jflex"
+        },
+        "reviewed": {
+          "excerpt": "  \"TABLE\" | \"INDEX\" | \"DATABASE\" | \"PROCEDURE\" | \"VIEW\" {\n          if (!insideComment && !extractionDone) {\n            if (operation.expectingOperationTarget()) {\n              extractionDone = operation.handleOperationTarget(yytext());\n            } else {\n              extractionDone = operation.handleIdentifier();\n            }\n          }\n          appendCurrentFragment();\n          if (isOverLimit()) return YYEOF;\n      }\n  \"USER\" {\n          if (!insideComment && !extractionDone && operation.expectingOperationTarget()) {",
+          "path": "instrumentation-api-incubator/src/main/jflex/SqlSanitizer.jflex",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1aef1fc4cc22e8f25b1ac95db6e5d8bcb18c78d2/instrumentation-api-incubator/src/main/jflex/SqlSanitizer.jflex"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86CNqYN",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1aef1fc4cc22e8f25b1ac95db6e5d8bcb18c78d2/instrumentation-api-incubator/src/main/jflex/SqlSanitizerWithSummary.jflex",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7ac7fa6fda6c2e3b65bc5d3c6eba050311a49511/instrumentation-api-incubator/src/main/jflex/SqlSanitizerWithSummary.jflex",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/f869f0b06470ccfdef2ec4fa2b1a4d0364806cc8"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  \"TABLE\" | \"INDEX\" | \"DATABASE\" | \"PROCEDURE\" | \"VIEW\" | \"USER\" {\n          if (!insideComment) {\n            // If we see a reserved word where we expected a subquery, it's a parenthesized name\n            cancelPendingSubqueryIfNeeded();\n            if (operation.expectingOperationTarget()) {\n              operation.handleOperationTarget(yytext());\n            } else {\n              operation.handleIdentifier();\n            }\n          }\n          appendCurrentFragment();\n          if (isOverLimit()) return YYEOF;\n      }",
+          "path": "instrumentation-api-incubator/src/main/jflex/SqlSanitizerWithSummary.jflex",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7ac7fa6fda6c2e3b65bc5d3c6eba050311a49511/instrumentation-api-incubator/src/main/jflex/SqlSanitizerWithSummary.jflex"
+        },
+        "reviewed": {
+          "excerpt": "  \"TABLE\" | \"INDEX\" | \"DATABASE\" | \"PROCEDURE\" | \"VIEW\" {\n          if (!insideComment) {\n            // If we see a reserved word where we expected a subquery, it's a parenthesized name\n            cancelPendingSubqueryIfNeeded();\n            if (operation.expectingOperationTarget()) {\n              operation.handleOperationTarget(yytext());\n            } else {\n              operation.handleIdentifier();\n            }\n          }\n          appendCurrentFragment();\n          if (isOverLimit()) return YYEOF;\n      }\n  \"USER\" {\n          if (!insideComment && operation.expectingOperationTarget()) {\n            operation.handleOperationTarget(yytext());\n          }\n          appendCurrentFragment();\n          if (isOverLimit()) return YYEOF;\n      }",
+          "path": "instrumentation-api-incubator/src/main/jflex/SqlSanitizerWithSummary.jflex",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1aef1fc4cc22e8f25b1ac95db6e5d8bcb18c78d2/instrumentation-api-incubator/src/main/jflex/SqlSanitizerWithSummary.jflex"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86CNqYp",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f869f0b06470ccfdef2ec4fa2b1a4d0364806cc8/instrumentation-api-incubator/src/main/jflex/SqlSanitizerWithSummary.jflex",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7ac7fa6fda6c2e3b65bc5d3c6eba050311a49511/instrumentation-api-incubator/src/main/jflex/SqlSanitizerWithSummary.jflex",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7ac7fa6fda6c2e3b65bc5d3c6eba050311a49511/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlQueryAnalyzerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/9722f8921b66b35a7117f859d06df9f7f6b109f8"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  \"PASSWORD\" {\n          boolean passwordTokenIsIdentifier = false;\n          if (!insideComment) {\n            cancelPendingSubqueryIfNeeded();\n            passwordTokenIsIdentifier = operation.isCapturingIdentifier();\n            operation.handleIdentifier();\n          }\n          appendCurrentFragment();\n          if (!passwordTokenIsIdentifier && !insideComment && shouldSanitizeRemainderAfterPassword()) {\n            builder.append(\" ?\");\n            return YYEOF;\n          }\n          if (isOverLimit()) return YYEOF;",
+          "path": "instrumentation-api-incubator/src/main/jflex/SqlSanitizerWithSummary.jflex",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7ac7fa6fda6c2e3b65bc5d3c6eba050311a49511/instrumentation-api-incubator/src/main/jflex/SqlSanitizerWithSummary.jflex"
+        },
+        "reviewed": {
+          "excerpt": "  \"PASSWORD\" {\n          if (!insideComment) {\n            cancelPendingSubqueryIfNeeded();\n            operation.handleIdentifier();\n          }\n          appendCurrentFragment();\n          if (shouldSanitizeRemainderAfterSensitivePhrase()) {\n            builder.append(\" ?\");\n            return YYEOF;\n          }\n          if (isOverLimit()) return YYEOF;",
+          "path": "instrumentation-api-incubator/src/main/jflex/SqlSanitizerWithSummary.jflex",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f869f0b06470ccfdef2ec4fa2b1a4d0364806cc8/instrumentation-api-incubator/src/main/jflex/SqlSanitizerWithSummary.jflex"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86CQNmS",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f869f0b06470ccfdef2ec4fa2b1a4d0364806cc8/instrumentation-api-incubator/src/main/jflex/SqlSanitizerWithSummary.jflex",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7ac7fa6fda6c2e3b65bc5d3c6eba050311a49511/instrumentation-api-incubator/src/main/jflex/SqlSanitizerWithSummary.jflex",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7ac7fa6fda6c2e3b65bc5d3c6eba050311a49511/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlQueryAnalyzerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/9722f8921b66b35a7117f859d06df9f7f6b109f8"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  \"PASSWORD\" {\n          boolean passwordTokenIsIdentifier = false;\n          if (!insideComment) {\n            cancelPendingSubqueryIfNeeded();\n            passwordTokenIsIdentifier = operation.isCapturingIdentifier();\n            operation.handleIdentifier();\n          }\n          appendCurrentFragment();\n          if (!passwordTokenIsIdentifier && !insideComment && shouldSanitizeRemainderAfterPassword()) {\n            builder.append(\" ?\");\n            return YYEOF;\n          }\n          if (isOverLimit()) return YYEOF;",
+          "path": "instrumentation-api-incubator/src/main/jflex/SqlSanitizerWithSummary.jflex",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7ac7fa6fda6c2e3b65bc5d3c6eba050311a49511/instrumentation-api-incubator/src/main/jflex/SqlSanitizerWithSummary.jflex"
+        },
+        "reviewed": {
+          "excerpt": "  \"PASSWORD\" {\n          if (!insideComment) {\n            cancelPendingSubqueryIfNeeded();\n            operation.handleIdentifier();\n          }\n          appendCurrentFragment();\n          if (shouldSanitizeRemainderAfterSensitivePhrase()) {\n            builder.append(\" ?\");\n            return YYEOF;\n          }\n          if (isOverLimit()) return YYEOF;",
+          "path": "instrumentation-api-incubator/src/main/jflex/SqlSanitizerWithSummary.jflex",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f869f0b06470ccfdef2ec4fa2b1a4d0364806cc8/instrumentation-api-incubator/src/main/jflex/SqlSanitizerWithSummary.jflex"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86CQNmi",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f869f0b06470ccfdef2ec4fa2b1a4d0364806cc8/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlQueryAnalyzerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7ac7fa6fda6c2e3b65bc5d3c6eba050311a49511/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlQueryAnalyzerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/c41bc83d635f6a9c477d8f9459c790fdf234ab5e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        Arguments.of(\n            \"ALTER USER user IDENTIFIED BY Password1 REPLACE Password2\",\n            \"ALTER USER user IDENTIFIED BY ?\",\n            \"ALTER USER user\"),",
+          "path": "instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlQueryAnalyzerTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7ac7fa6fda6c2e3b65bc5d3c6eba050311a49511/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlQueryAnalyzerTest.java"
+        },
+        "reviewed": {
+          "excerpt": "        Arguments.of(\n            \"ALTER USER user IDENTIFIED BY Password1 REPLACE Password2\",\n            \"ALTER USER user IDENTIFIED BY ?\",\n            \"ALTER USER\"),",
+          "path": "instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlQueryAnalyzerTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f869f0b06470ccfdef2ec4fa2b1a4d0364806cc8/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlQueryAnalyzerTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86CQNmz",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f869f0b06470ccfdef2ec4fa2b1a4d0364806cc8/instrumentation-api-incubator/src/main/jflex/SqlSanitizer.jflex",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7ac7fa6fda6c2e3b65bc5d3c6eba050311a49511/instrumentation-api-incubator/src/main/jflex/SqlSanitizer.jflex",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7ac7fa6fda6c2e3b65bc5d3c6eba050311a49511/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlQueryAnalyzerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/9722f8921b66b35a7117f859d06df9f7f6b109f8"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  \"PASSWORD\" {\n          boolean passwordTokenIsIdentifier = false;\n          if (!insideComment && !extractionDone) {\n            markStatementStarted();\n            passwordTokenIsIdentifier = operation.handleIdentifier();\n            extractionDone = passwordTokenIsIdentifier;\n          }\n          appendCurrentFragment();\n          if (!passwordTokenIsIdentifier && !insideComment && shouldSanitizeRemainderAfterPassword()) {\n            builder.append(\" ?\");\n            return YYEOF;\n          }\n          if (isOverLimit()) return YYEOF;\n      }",
+          "path": "instrumentation-api-incubator/src/main/jflex/SqlSanitizer.jflex",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7ac7fa6fda6c2e3b65bc5d3c6eba050311a49511/instrumentation-api-incubator/src/main/jflex/SqlSanitizer.jflex"
+        },
+        "reviewed": {
+          "excerpt": "  \"PASSWORD\" {\n          if (!insideComment && !extractionDone) {\n            extractionDone = operation.handleIdentifier();\n          }\n          appendCurrentFragment();\n          if (shouldSanitizeRemainderAfterSensitivePhrase()) {\n            builder.append(\" ?\");\n            return YYEOF;\n          }\n          if (isOverLimit()) return YYEOF;\n      }",
+          "path": "instrumentation-api-incubator/src/main/jflex/SqlSanitizer.jflex",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f869f0b06470ccfdef2ec4fa2b1a4d0364806cc8/instrumentation-api-incubator/src/main/jflex/SqlSanitizer.jflex"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86CQNnC",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ae457dc700a37584a7900959f2e47158c4a557d8/instrumentation-api-incubator/src/main/jflex/SqlSanitizer.jflex",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7ac7fa6fda6c2e3b65bc5d3c6eba050311a49511/instrumentation-api-incubator/src/main/jflex/SqlSanitizer.jflex",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/a54cf7382230716f391b5c62b1f340af119ecef5"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  \"GRANT\" {\n          if (!insideComment) {\n            if (statementStart) {\n              identifiedBySanitizationEnabled = true;\n            }\n            markStatementStarted();\n          }\n          appendCurrentFragment();\n          if (isOverLimit()) return YYEOF;\n      }\n  \"CONNECT\" | \"VALIDATE\" | \"CHECK\" | \"EXPORT\" | \"IMPORT\" | \"RECOVER\" {\n          if (!insideComment) {\n            if (statementStart) {\n              passwordSanitizationEnabled = true;\n              identifiedBySanitizationEnabled = true;\n            }\n            markStatementStarted();\n          }\n          appendCurrentFragment();\n          if (isOverLimit()) return YYEOF;\n      }",
+          "path": "instrumentation-api-incubator/src/main/jflex/SqlSanitizer.jflex",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7ac7fa6fda6c2e3b65bc5d3c6eba050311a49511/instrumentation-api-incubator/src/main/jflex/SqlSanitizer.jflex"
+        },
+        "reviewed": {
+          "excerpt": "  \"GRANT\" | \"VALIDATE\" | \"CHECK\" | \"EXPORT\" | \"RECOVER\" {\n          if (!insideComment) {\n            sensitivePhraseSanitizationAllowed = true;\n          }\n          appendCurrentFragment();\n          if (isOverLimit()) return YYEOF;\n      }",
+          "path": "instrumentation-api-incubator/src/main/jflex/SqlSanitizer.jflex",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ae457dc700a37584a7900959f2e47158c4a557d8/instrumentation-api-incubator/src/main/jflex/SqlSanitizer.jflex"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86CQjbB",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a54cf7382230716f391b5c62b1f340af119ecef5/instrumentation-api-incubator/src/main/jflex/SqlSanitizer.jflex",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7ac7fa6fda6c2e3b65bc5d3c6eba050311a49511/instrumentation-api-incubator/src/main/jflex/SqlSanitizer.jflex",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7ac7fa6fda6c2e3b65bc5d3c6eba050311a49511/instrumentation-api-incubator/src/main/jflex/SqlSanitizer.jflex",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7ac7fa6fda6c2e3b65bc5d3c6eba050311a49511/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlQueryAnalyzerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/e6dcc1434ccc269a8a2716772d96535b8ac9f041"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  \"GRANT\" {\n          if (!insideComment) {\n            if (statementStart) {\n              identifiedBySanitizationEnabled = true;\n            }\n            markStatementStarted();\n          }\n          appendCurrentFragment();\n          if (isOverLimit()) return YYEOF;\n      }\n  \"CONNECT\" | \"VALIDATE\" | \"CHECK\" | \"EXPORT\" | \"IMPORT\" | \"RECOVER\" {\n          if (!insideComment) {\n            if (statementStart) {\n              passwordSanitizationEnabled = true;\n              identifiedBySanitizationEnabled = true;\n            }\n            markStatementStarted();\n          }\n          appendCurrentFragment();\n          if (isOverLimit()) return YYEOF;\n      }",
+          "path": "instrumentation-api-incubator/src/main/jflex/SqlSanitizer.jflex",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7ac7fa6fda6c2e3b65bc5d3c6eba050311a49511/instrumentation-api-incubator/src/main/jflex/SqlSanitizer.jflex"
+        },
+        "reviewed": {
+          "excerpt": "  \"GRANT\" | \"VALIDATE\" | \"CHECK\" | \"EXPORT\" | \"RECOVER\" {\n          if (!insideComment && operation == NoOp.INSTANCE) {\n            sensitivePhraseSanitizationAllowed = true;\n          }\n          appendCurrentFragment();\n          if (isOverLimit()) return YYEOF;\n      }",
+          "path": "instrumentation-api-incubator/src/main/jflex/SqlSanitizer.jflex",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a54cf7382230716f391b5c62b1f340af119ecef5/instrumentation-api-incubator/src/main/jflex/SqlSanitizer.jflex"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86CQy6o",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86CV8UZ",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a54cf7382230716f391b5c62b1f340af119ecef5/instrumentation-api-incubator/src/main/jflex/SqlSanitizer.jflex",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7ac7fa6fda6c2e3b65bc5d3c6eba050311a49511/instrumentation-api-incubator/src/main/jflex/SqlSanitizer.jflex",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a54cf7382230716f391b5c62b1f340af119ecef5/instrumentation-api-incubator/src/main/jflex/SqlSanitizerWithSummary.jflex",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7ac7fa6fda6c2e3b65bc5d3c6eba050311a49511/instrumentation-api-incubator/src/main/jflex/SqlSanitizerWithSummary.jflex",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7ac7fa6fda6c2e3b65bc5d3c6eba050311a49511/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlQueryAnalyzerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/compare/a54cf7382230716f391b5c62b1f340af119ecef5...9974bec1dfe43d63852634d94ed61e1ba1bff9ab",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/afcca42728437e02d0a69931aa887661bd147173"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  \"CONNECT\" | \"VALIDATE\" | \"CHECK\" | \"EXPORT\" | \"IMPORT\" | \"RECOVER\" {\n          if (!insideComment) {\n            if (statementStart) {\n              passwordSanitizationEnabled = true;\n              identifiedBySanitizationEnabled = true;\n            }\n            markStatementStarted();\n          }\n          appendCurrentFragment();\n          if (isOverLimit()) return YYEOF;\n      }\n  \"FROM\" {\n          if (!insideComment && !extractionDone) {",
+          "path": "instrumentation-api-incubator/src/main/jflex/SqlSanitizer.jflex",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7ac7fa6fda6c2e3b65bc5d3c6eba050311a49511/instrumentation-api-incubator/src/main/jflex/SqlSanitizer.jflex"
+        },
+        "reviewed": {
+          "excerpt": "          // connect is used or CONNECT BY clause is used in a SELECT statement\n          if (!insideComment && operation == NoOp.INSTANCE) {\n            // CONNECT statement could contain an unquoted password. We are not going to try\n            // figuring out whether that is the case or not, just sanitize the whole statement.\n            builder.append(\" ?\");\n            return YYEOF;\n          }\n          if (isOverLimit()) return YYEOF;\n      }\n  \"FROM\" {\n          if (!insideComment && !extractionDone) {",
+          "path": "instrumentation-api-incubator/src/main/jflex/SqlSanitizer.jflex",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a54cf7382230716f391b5c62b1f340af119ecef5/instrumentation-api-incubator/src/main/jflex/SqlSanitizer.jflex"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86CWIyU",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86CWNgB",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/43cb8c14cceda72c0fad5617e0fe3063d1fb9786/instrumentation-api-incubator/src/main/jflex/SqlSanitizerWithSummary.jflex",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7ac7fa6fda6c2e3b65bc5d3c6eba050311a49511/instrumentation-api-incubator/src/main/jflex/SqlSanitizerWithSummary.jflex",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/5bb06570243f065244ad3d89b99ba78498fb1460"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  /** GRANT operation - blocks other keywords from being parsed. */\n  private class Grant extends Operation {\n    boolean shouldSanitizeRemainderAfterIdentifiedBy() {\n      return true;\n    }\n  }",
+          "path": "instrumentation-api-incubator/src/main/jflex/SqlSanitizerWithSummary.jflex",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7ac7fa6fda6c2e3b65bc5d3c6eba050311a49511/instrumentation-api-incubator/src/main/jflex/SqlSanitizerWithSummary.jflex"
+        },
+        "reviewed": {
+          "excerpt": "  /** GRANT operation - blocks other keywords from being parsed. */\n  private class Grant extends SensitivePhraseOperation {}",
+          "path": "instrumentation-api-incubator/src/main/jflex/SqlSanitizerWithSummary.jflex",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/43cb8c14cceda72c0fad5617e0fe3063d1fb9786/instrumentation-api-incubator/src/main/jflex/SqlSanitizerWithSummary.jflex"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86CZxow",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/43cb8c14cceda72c0fad5617e0fe3063d1fb9786/instrumentation-api-incubator/src/main/jflex/SqlSanitizer.jflex",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7ac7fa6fda6c2e3b65bc5d3c6eba050311a49511/instrumentation-api-incubator/src/main/jflex/SqlSanitizer.jflex",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/e7f4c5215134e27d1f39f81a63a930f145baccbb"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  \"GRANT\" {\n          if (!insideComment) {\n            if (statementStart) {\n              identifiedBySanitizationEnabled = true;\n            }\n            markStatementStarted();\n          }\n          appendCurrentFragment();\n          if (isOverLimit()) return YYEOF;\n      }",
+          "path": "instrumentation-api-incubator/src/main/jflex/SqlSanitizer.jflex",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7ac7fa6fda6c2e3b65bc5d3c6eba050311a49511/instrumentation-api-incubator/src/main/jflex/SqlSanitizer.jflex"
+        },
+        "reviewed": {
+          "excerpt": "  \"CONNECT\" | \"GRANT\" | \"VALIDATE\" | \"CHECK\" | \"EXPORT\" | \"IMPORT\" | \"RECOVER\" {\n          if (!insideComment && operation == NoOp.INSTANCE) {\n            sensitivePhraseSanitizationAllowed = true;\n          }\n          appendCurrentFragment();\n          if (isOverLimit()) return YYEOF;\n      }",
+          "path": "instrumentation-api-incubator/src/main/jflex/SqlSanitizer.jflex",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/43cb8c14cceda72c0fad5617e0fe3063d1fb9786/instrumentation-api-incubator/src/main/jflex/SqlSanitizer.jflex"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86CZxpW",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7f244ae36c6accba48c3afb810cd72d228dbf718/instrumentation-api-incubator/src/main/jflex/SqlSanitizer.jflex",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7ac7fa6fda6c2e3b65bc5d3c6eba050311a49511/instrumentation-api-incubator/src/main/jflex/SqlSanitizer.jflex",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7ac7fa6fda6c2e3b65bc5d3c6eba050311a49511/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlQueryAnalyzerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/3595c953c054208e5b771b5c3afef0cc38f442e2"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  \"PASSWORD\" {\n          boolean passwordTokenIsIdentifier = false;\n          if (!insideComment && !extractionDone) {\n            markStatementStarted();\n            passwordTokenIsIdentifier = operation.handleIdentifier();\n            extractionDone = passwordTokenIsIdentifier;\n          }\n          appendCurrentFragment();\n          if (!passwordTokenIsIdentifier && !insideComment && shouldSanitizeRemainderAfterPassword()) {\n            builder.append(\" ?\");\n            return YYEOF;\n          }\n          if (isOverLimit()) return YYEOF;\n      }",
+          "path": "instrumentation-api-incubator/src/main/jflex/SqlSanitizer.jflex",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7ac7fa6fda6c2e3b65bc5d3c6eba050311a49511/instrumentation-api-incubator/src/main/jflex/SqlSanitizer.jflex"
+        },
+        "reviewed": {
+          "excerpt": "  \"PASSWORD\" {\n          if (!insideComment && !extractionDone) {\n            extractionDone = operation.handleIdentifier();\n          }\n          appendCurrentFragment();\n          if (!insideComment && shouldSanitizeRemainderAfterPassword()) {\n            builder.append(\" ?\");\n            return YYEOF;\n          }\n          if (isOverLimit()) return YYEOF;\n      }",
+          "path": "instrumentation-api-incubator/src/main/jflex/SqlSanitizer.jflex",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7f244ae36c6accba48c3afb810cd72d228dbf718/instrumentation-api-incubator/src/main/jflex/SqlSanitizer.jflex"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86CayV_",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7f244ae36c6accba48c3afb810cd72d228dbf718/instrumentation-api-incubator/src/main/jflex/SqlSanitizerWithSummary.jflex",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7ac7fa6fda6c2e3b65bc5d3c6eba050311a49511/instrumentation-api-incubator/src/main/jflex/SqlSanitizerWithSummary.jflex",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/72c9f2d18396939117847be0364284e7b99c729d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  \"PASSWORD\" {\n          boolean passwordTokenIsIdentifier = false;\n          if (!insideComment) {\n            cancelPendingSubqueryIfNeeded();\n            passwordTokenIsIdentifier = operation.isCapturingIdentifier();\n            operation.handleIdentifier();\n          }\n          appendCurrentFragment();\n          if (!passwordTokenIsIdentifier && !insideComment && shouldSanitizeRemainderAfterPassword()) {\n            builder.append(\" ?\");\n            return YYEOF;\n          }\n          if (isOverLimit()) return YYEOF;\n      }",
+          "path": "instrumentation-api-incubator/src/main/jflex/SqlSanitizerWithSummary.jflex",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7ac7fa6fda6c2e3b65bc5d3c6eba050311a49511/instrumentation-api-incubator/src/main/jflex/SqlSanitizerWithSummary.jflex"
+        },
+        "reviewed": {
+          "excerpt": "  \"PASSWORD\" {\n          if (!insideComment) {\n            cancelPendingSubqueryIfNeeded();\n            operation.handleIdentifier();\n          }\n          appendCurrentFragment();\n          if (!insideComment && shouldSanitizeRemainderAfterPassword()) {\n            builder.append(\" ?\");\n            return YYEOF;\n          }\n          if (isOverLimit()) return YYEOF;\n      }",
+          "path": "instrumentation-api-incubator/src/main/jflex/SqlSanitizerWithSummary.jflex",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7f244ae36c6accba48c3afb810cd72d228dbf718/instrumentation-api-incubator/src/main/jflex/SqlSanitizerWithSummary.jflex"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86CayWh",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7f244ae36c6accba48c3afb810cd72d228dbf718/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlQueryAnalyzerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7ac7fa6fda6c2e3b65bc5d3c6eba050311a49511/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlQueryAnalyzerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7f244ae36c6accba48c3afb810cd72d228dbf718/instrumentation-api-incubator/src/main/jflex/SqlSanitizerWithSummary.jflex",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7ac7fa6fda6c2e3b65bc5d3c6eba050311a49511/instrumentation-api-incubator/src/main/jflex/SqlSanitizerWithSummary.jflex",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/72c9f2d18396939117847be0364284e7b99c729d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        ANALYZER.analyzeWithSummary(\n            \"CREATE USER password PASSWORD Password1\", DOUBLE_QUOTES_ARE_STRING_LITERALS);\n\n    assertThat(result.getQueryText()).isEqualTo(\"CREATE USER password PASSWORD ?\");\n    assertThat(result.getQuerySummary()).isEqualTo(\"CREATE USER password\");\n  }\n\n  private static Stream<Arguments> sensitiveArgs() {\n    return Stream.of(",
+          "path": "instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlQueryAnalyzerTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7ac7fa6fda6c2e3b65bc5d3c6eba050311a49511/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlQueryAnalyzerTest.java"
+        },
+        "reviewed": {
+          "excerpt": "        ANALYZER.analyzeWithSummary(\n            \"GRANT SELECT ON password TO admin\", DOUBLE_QUOTES_ARE_STRING_LITERALS);\n\n    assertThat(result.getQueryText()).isEqualTo(\"GRANT SELECT ON password TO admin\");\n    assertThat(result.getQuerySummary()).isEqualTo(\"GRANT\");\n  }\n\n  private static Stream<Arguments> sensitiveArgs() {\n    return Stream.of(",
+          "path": "instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlQueryAnalyzerTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7f244ae36c6accba48c3afb810cd72d228dbf718/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlQueryAnalyzerTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86CayW7",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/72c9f2d18396939117847be0364284e7b99c729d/instrumentation-api-incubator/src/main/jflex/SqlSanitizer.jflex",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7ac7fa6fda6c2e3b65bc5d3c6eba050311a49511/instrumentation-api-incubator/src/main/jflex/SqlSanitizer.jflex",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/bc0cb96fb575193e0099baa4ac58ce5f6a721ab4"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  \"GRANT\" {\n          if (!insideComment) {\n            if (statementStart) {\n              identifiedBySanitizationEnabled = true;\n            }\n            markStatementStarted();\n          }\n          appendCurrentFragment();\n          if (isOverLimit()) return YYEOF;\n      }\n  \"CONNECT\" | \"VALIDATE\" | \"CHECK\" | \"EXPORT\" | \"IMPORT\" | \"RECOVER\" {\n          if (!insideComment) {\n            if (statementStart) {\n              passwordSanitizationEnabled = true;\n              identifiedBySanitizationEnabled = true;\n            }\n            markStatementStarted();\n          }\n          appendCurrentFragment();\n          if (isOverLimit()) return YYEOF;\n      }",
+          "path": "instrumentation-api-incubator/src/main/jflex/SqlSanitizer.jflex",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7ac7fa6fda6c2e3b65bc5d3c6eba050311a49511/instrumentation-api-incubator/src/main/jflex/SqlSanitizer.jflex"
+        },
+        "reviewed": {
+          "excerpt": "  \"GRANT\" {\n          if (!insideComment && operation == NoOp.INSTANCE) {\n            identifiedBySanitizationEnabled = true;\n          }\n          appendCurrentFragment();\n          if (isOverLimit()) return YYEOF;\n      }\n  \"CONNECT\" | \"VALIDATE\" | \"CHECK\" | \"EXPORT\" | \"IMPORT\" | \"RECOVER\" {\n          if (!insideComment && operation == NoOp.INSTANCE) {\n            passwordSanitizationEnabled = true;\n            identifiedBySanitizationEnabled = true;\n          }\n          appendCurrentFragment();\n          if (isOverLimit()) return YYEOF;\n      }",
+          "path": "instrumentation-api-incubator/src/main/jflex/SqlSanitizer.jflex",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/72c9f2d18396939117847be0364284e7b99c729d/instrumentation-api-incubator/src/main/jflex/SqlSanitizer.jflex"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Cbgbk",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bc0cb96fb575193e0099baa4ac58ce5f6a721ab4/instrumentation-api-incubator/src/main/jflex/SqlSanitizer.jflex",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7ac7fa6fda6c2e3b65bc5d3c6eba050311a49511/instrumentation-api-incubator/src/main/jflex/SqlSanitizer.jflex",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/9974bec1dfe43d63852634d94ed61e1ba1bff9ab"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private boolean shouldSanitizeRemainderAfterIdentifiedBy() {\n    return !insideComment\n      && (identifiedBySanitizationEnabled\n        || operation.shouldSanitizeRemainderAfterIdentifiedBy());\n  }",
+          "path": "instrumentation-api-incubator/src/main/jflex/SqlSanitizer.jflex",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7ac7fa6fda6c2e3b65bc5d3c6eba050311a49511/instrumentation-api-incubator/src/main/jflex/SqlSanitizer.jflex"
+        },
+        "reviewed": {
+          "excerpt": "  private boolean shouldSanitizeRemainderAfterIdentifiedBy() {\n    return !insideComment\n      && (identifiedBySanitizationEnabled\n        || operation.shouldSanitizeRemainderAfterPassword());\n  }",
+          "path": "instrumentation-api-incubator/src/main/jflex/SqlSanitizer.jflex",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bc0cb96fb575193e0099baa4ac58ce5f6a721ab4/instrumentation-api-incubator/src/main/jflex/SqlSanitizer.jflex"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Cb5NL",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

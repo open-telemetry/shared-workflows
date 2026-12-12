@@ -1,0 +1,63 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "44b8e6f713d680dbb6d8401360383da4ce81254b321e9064cd3410a1d5450d62",
+  "input_digest": "3d51cca432cb0266f49c99e41094cc07496f070ba00af998d5e723987ee9c343",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/dcc33df006a32d555e46ddec641fadbd01b5fa5c/util/opentelemetry-util-genai/src/opentelemetry/util/genai/types.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/dcc33df006a32d555e46ddec641fadbd01b5fa5c/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/42adc4f128b7d7f88527cb0e64d940c48a528b4e/util/opentelemetry-util-genai/src/opentelemetry/util/genai/types.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/42adc4f128b7d7f88527cb0e64d940c48a528b4e/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/efca5cea51aeec331531b308774e01c972b79be3"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    Token setters record only ``TEXT``, ``IMAGE``, and ``AUDIO``; other\n    modalities are ignored. Message parts accept all members and plain\n    strings for provider-specific modalities.\n    \"\"\"",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/types.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/42adc4f128b7d7f88527cb0e64d940c48a528b4e/util/opentelemetry-util-genai/src/opentelemetry/util/genai/types.py"
+        },
+        "reviewed": {
+          "excerpt": "    ``TEXT`` also supports token accounting. Use plain strings for\n    provider-specific modalities.\n    \"\"\"",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/types.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/dcc33df006a32d555e46ddec641fadbd01b5fa5c/util/opentelemetry-util-genai/src/opentelemetry/util/genai/types.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86kHokK",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/dcc33df006a32d555e46ddec641fadbd01b5fa5c/util/opentelemetry-util-genai/src/opentelemetry/util/genai/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/42adc4f128b7d7f88527cb0e64d940c48a528b4e/util/opentelemetry-util-genai/src/opentelemetry/util/genai/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/efca5cea51aeec331531b308774e01c972b79be3"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def image_from_url(\n    url: str, *, modality: Modality | str = Modality.IMAGE\n) -> MessagePart | None:\n    \"\"\"Return a media part for a ``url``, defaulting to the image modality.\n\n    Override ``modality`` for other standard or provider-specific media,\n    such as audio or documents.",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/utils.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/42adc4f128b7d7f88527cb0e64d940c48a528b4e/util/opentelemetry-util-genai/src/opentelemetry/util/genai/utils.py"
+        },
+        "reviewed": {
+          "excerpt": "def image_from_url(\n    url: str, *, modality: Modality | str = Modality.IMAGE\n) -> MessagePart | None:\n    \"\"\"Return a media part for an image ``url``.",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/utils.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/dcc33df006a32d555e46ddec641fadbd01b5fa5c/util/opentelemetry-util-genai/src/opentelemetry/util/genai/utils.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86kHokM",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

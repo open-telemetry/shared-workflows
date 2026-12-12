@@ -1,0 +1,247 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "22a0720eec4878696d9ff055ee9a4e2941652574fd3527a05cbfa1b6ad3a5ef4",
+  "input_digest": "7dd80f25bf7a04174f83ce381698d061c87fc6a7d9b124cb58904c0c8adfd9ed",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7cd008f9b95e4b45ae7375d3ac0833d5b1f43a7c/instrumentation/akka/akka-actor-2.3/javaagent/src/test/scala/io/opentelemetry/instrumentation/akkaactor/AkkaSchedulerTest.scala",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b34ea8c288570ee8c7dff25fba8a02debd06790e/instrumentation/akka/akka-actor-2.3/javaagent/src/test/scala/io/opentelemetry/instrumentation/akkaactor/AkkaSchedulerTest.scala",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/86f6b10cdd22716399700b49eac36f7c27995e0c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "class AkkaSchedulerTest {\n\n  @Test\n  def checkThatSpanWorksWithAkkaScheduledEvents(): Unit = {\n    val system = AkkaActors.system\n    implicit val executionContext = system.dispatcher\n    val tracer = GlobalOpenTelemetry.get.getTracer(\"test-tracer\")\n    val initialSpan = tracer.spanBuilder(\"test\").startSpan()\n    val scope = initialSpan.makeCurrent()\n    try {\n      val futureResult = for {\n        result1 <- Future {\n          compareSpanContexts(Span.current(), initialSpan)\n          1\n        }",
+          "path": "instrumentation/akka/akka-actor-2.3/javaagent/src/test/scala/io/opentelemetry/instrumentation/akkaactor/AkkaSchedulerTest.scala",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b34ea8c288570ee8c7dff25fba8a02debd06790e/instrumentation/akka/akka-actor-2.3/javaagent/src/test/scala/io/opentelemetry/instrumentation/akkaactor/AkkaSchedulerTest.scala"
+        },
+        "reviewed": {
+          "excerpt": "class AkkaSchedulerTest {\n  @RegisterExtension val testing: InstrumentationExtension =\n    AgentInstrumentationExtension.create()\n\n  @Test\n  def checkThatSpanWorksWithAkkaScheduledEvents(): Unit = {\n    val system = AkkaActors.system\n    implicit val executionContext = system.dispatcher\n    val tracer = GlobalOpenTelemetry.get.getTracer(\"test-tracer\")\n    val initialSpan = tracer.spanBuilder(\"test\").startSpan()\n    val scope = initialSpan.makeCurrent()\n    try {\n      val futureResult = for {\n        result1 <- Future {\n          tracer.spanBuilder(\"future\").startSpan().end()\n          1\n        }",
+          "path": "instrumentation/akka/akka-actor-2.3/javaagent/src/test/scala/io/opentelemetry/instrumentation/akkaactor/AkkaSchedulerTest.scala",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7cd008f9b95e4b45ae7375d3ac0833d5b1f43a7c/instrumentation/akka/akka-actor-2.3/javaagent/src/test/scala/io/opentelemetry/instrumentation/akkaactor/AkkaSchedulerTest.scala"
+        }
+      },
+      "id": "PRRT_kwDODJKVX868BxnL",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7cd008f9b95e4b45ae7375d3ac0833d5b1f43a7c/instrumentation/pekko/pekko-actor-1.0/javaagent/src/test/scala/io/opentelemetry/javaagent/instrumentation/pekkoactor/v1_0/PekkoSchedulerTest.scala",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b34ea8c288570ee8c7dff25fba8a02debd06790e/instrumentation/pekko/pekko-actor-1.0/javaagent/src/test/scala/io/opentelemetry/javaagent/instrumentation/pekkoactor/v1_0/PekkoSchedulerTest.scala",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/86f6b10cdd22716399700b49eac36f7c27995e0c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "class PekkoSchedulerTest {\n\n  @Test\n  def checkThatSpanWorksWithPekkoScheduledEvents(): Unit = {",
+          "path": "instrumentation/pekko/pekko-actor-1.0/javaagent/src/test/scala/io/opentelemetry/javaagent/instrumentation/pekkoactor/v1_0/PekkoSchedulerTest.scala",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b34ea8c288570ee8c7dff25fba8a02debd06790e/instrumentation/pekko/pekko-actor-1.0/javaagent/src/test/scala/io/opentelemetry/javaagent/instrumentation/pekkoactor/v1_0/PekkoSchedulerTest.scala"
+        },
+        "reviewed": {
+          "excerpt": "class PekkoSchedulerTest {\n  @RegisterExtension val testing: InstrumentationExtension =\n    AgentInstrumentationExtension.create()\n\n  @Test\n  def checkThatSpanWorksWithPekkoScheduledEvents(): Unit = {",
+          "path": "instrumentation/pekko/pekko-actor-1.0/javaagent/src/test/scala/io/opentelemetry/javaagent/instrumentation/pekkoactor/v1_0/PekkoSchedulerTest.scala",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7cd008f9b95e4b45ae7375d3ac0833d5b1f43a7c/instrumentation/pekko/pekko-actor-1.0/javaagent/src/test/scala/io/opentelemetry/javaagent/instrumentation/pekkoactor/v1_0/PekkoSchedulerTest.scala"
+        }
+      },
+      "id": "PRRT_kwDODJKVX868BxnW",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7cd008f9b95e4b45ae7375d3ac0833d5b1f43a7c/instrumentation/jms/jms-1.1/javaagent/src/jms2Test/java/io/opentelemetry/javaagent/instrumentation/jms/v1_1/Jms2InstrumentationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b34ea8c288570ee8c7dff25fba8a02debd06790e/instrumentation/jms/jms-1.1/javaagent/src/jms2Test/java/io/opentelemetry/javaagent/instrumentation/jms/v1_1/Jms2InstrumentationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/86f6b10cdd22716399700b49eac36f7c27995e0c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    testing.waitAndAssertTraces(trace -> {\n      if (hasParentSpan) {\n        trace.hasSpansSatisfyingExactly(\n            span -> span.hasName(\"parent\").hasKind(INTERNAL).hasNoParent(),\n            span ->\n                span.hasName(spanName)\n                    .hasKind(PRODUCER)\n                    .hasParent(trace.getSpan(0))",
+          "path": "instrumentation/jms/jms-1.1/javaagent/src/jms2Test/java/io/opentelemetry/javaagent/instrumentation/jms/v1_1/Jms2InstrumentationTest.java",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b34ea8c288570ee8c7dff25fba8a02debd06790e/instrumentation/jms/jms-1.1/javaagent/src/jms2Test/java/io/opentelemetry/javaagent/instrumentation/jms/v1_1/Jms2InstrumentationTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    testing.waitAndAssertTraces(trace -> {\n      if (hasParentSpan) {\n        trace.hasSpansSatisfyingExactlyInAnyOrder(\n            span -> span.hasName(\"parent\").hasKind(INTERNAL).hasNoParent(),\n            span ->\n                span.hasName(spanName)\n                    .hasKind(PRODUCER)\n                    .hasParent(trace.getSpan(0))",
+          "path": "instrumentation/jms/jms-1.1/javaagent/src/jms2Test/java/io/opentelemetry/javaagent/instrumentation/jms/v1_1/Jms2InstrumentationTest.java",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7cd008f9b95e4b45ae7375d3ac0833d5b1f43a7c/instrumentation/jms/jms-1.1/javaagent/src/jms2Test/java/io/opentelemetry/javaagent/instrumentation/jms/v1_1/Jms2InstrumentationTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX868BxnZ",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7cd008f9b95e4b45ae7375d3ac0833d5b1f43a7c/instrumentation/jms/jms-3.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/jms/v3_0/Jms3InstrumentationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b34ea8c288570ee8c7dff25fba8a02debd06790e/instrumentation/jms/jms-3.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/jms/v3_0/Jms3InstrumentationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/86f6b10cdd22716399700b49eac36f7c27995e0c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      if (hasParentSpan) {\n        trace.hasSpansSatisfyingExactly(\n            span -> span.hasName(\"parent\").hasKind(INTERNAL).hasNoParent(),\n            span ->\n                span.hasName(spanName)\n                    .hasKind(PRODUCER)\n                    .hasParent(trace.getSpan(0))",
+          "path": "instrumentation/jms/jms-3.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/jms/v3_0/Jms3InstrumentationTest.java",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b34ea8c288570ee8c7dff25fba8a02debd06790e/instrumentation/jms/jms-3.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/jms/v3_0/Jms3InstrumentationTest.java"
+        },
+        "reviewed": {
+          "excerpt": "      if (hasParentSpan) {\n        trace.hasSpansSatisfyingExactlyInAnyOrder(\n            span -> span.hasName(\"parent\").hasKind(INTERNAL).hasNoParent(),\n            span ->\n                span.hasName(spanName)\n                    .hasKind(PRODUCER)\n                    .hasParent(trace.getSpan(0))",
+          "path": "instrumentation/jms/jms-3.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/jms/v3_0/Jms3InstrumentationTest.java",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7cd008f9b95e4b45ae7375d3ac0833d5b1f43a7c/instrumentation/jms/jms-3.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/jms/v3_0/Jms3InstrumentationTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX868Bxnk",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7cd008f9b95e4b45ae7375d3ac0833d5b1f43a7c/instrumentation/pekko/pekko-http-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/PekkoStreamAsyncInputTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b34ea8c288570ee8c7dff25fba8a02debd06790e/instrumentation/pekko/pekko-http-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/PekkoStreamAsyncInputTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/86f6b10cdd22716399700b49eac36f7c27995e0c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      AsyncCallback<String> callback = ready.get(10, SECONDS);\n      testing.runWithSpan(\"request\", () -> callback.invoke(\"wake up\"));\n\n      assertThat(callbackHasSpan.get(10, SECONDS)).isFalse();",
+          "path": "instrumentation/pekko/pekko-http-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/PekkoStreamAsyncInputTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b34ea8c288570ee8c7dff25fba8a02debd06790e/instrumentation/pekko/pekko-http-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/PekkoStreamAsyncInputTest.java"
+        },
+        "reviewed": {
+          "excerpt": "      AsyncCallback<String> callback = ready.get(10, SECONDS);\n      testing.runWithSpan(\"request\", () -> callback.invoke(\"wake up\"));\n\n      callbackCompleted.get(10, SECONDS);\n      testing.waitAndAssertTraces(\n          trace -> trace.hasSpansSatisfyingExactly(span -> span.hasName(\"request\").hasNoParent()),\n          trace -> trace.hasSpansSatisfyingExactly(span -> span.hasName(\"wakeup\").hasNoParent()));",
+          "path": "instrumentation/pekko/pekko-http-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/PekkoStreamAsyncInputTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7cd008f9b95e4b45ae7375d3ac0833d5b1f43a7c/instrumentation/pekko/pekko-http-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/PekkoStreamAsyncInputTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX868Bxnu",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7cd008f9b95e4b45ae7375d3ac0833d5b1f43a7c/instrumentation/spring/spring-jms/spring-jms-2.0/javaagent/src/version20Test/java/io/opentelemetry/javaagent/instrumentation/spring/jms/v2_0/SpringJmsBaselineTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b34ea8c288570ee8c7dff25fba8a02debd06790e/instrumentation/spring/spring-jms/spring-jms-2.0/javaagent/src/version20Test/java/io/opentelemetry/javaagent/instrumentation/spring/jms/v2_0/SpringJmsBaselineTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/86f6b10cdd22716399700b49eac36f7c27995e0c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    SpanContext processContext = listenerContext.get(10, SECONDS);\n    assertThat(processContext.isValid()).isTrue();\n\n    assertListenerSpans(processContext);\n    assertMetrics();\n  }",
+          "path": "instrumentation/spring/spring-jms/spring-jms-2.0/javaagent/src/version20Test/java/io/opentelemetry/javaagent/instrumentation/spring/jms/v2_0/SpringJmsBaselineTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b34ea8c288570ee8c7dff25fba8a02debd06790e/instrumentation/spring/spring-jms/spring-jms-2.0/javaagent/src/version20Test/java/io/opentelemetry/javaagent/instrumentation/spring/jms/v2_0/SpringJmsBaselineTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    listenerCompleted.get(10, SECONDS);\n    assertListenerSpans();\n    assertMetrics();\n  }",
+          "path": "instrumentation/spring/spring-jms/spring-jms-2.0/javaagent/src/version20Test/java/io/opentelemetry/javaagent/instrumentation/spring/jms/v2_0/SpringJmsBaselineTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7cd008f9b95e4b45ae7375d3ac0833d5b1f43a7c/instrumentation/spring/spring-jms/spring-jms-2.0/javaagent/src/version20Test/java/io/opentelemetry/javaagent/instrumentation/spring/jms/v2_0/SpringJmsBaselineTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX868Bxnz",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/86f6b10cdd22716399700b49eac36f7c27995e0c/instrumentation/reactor/reactor-netty/reactor-netty-0.9/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/reactornetty/v0_9/AbstractReactorNettyHttpClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b34ea8c288570ee8c7dff25fba8a02debd06790e/instrumentation/reactor/reactor-netty/reactor-netty-0.9/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/reactornetty/v0_9/AbstractReactorNettyHttpClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/2312d89518e5647204c5dd4cee688f42033f4a02"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    testing.waitAndAssertTraces(trace -> {\n      SpanData parentSpan = trace.getSpan(0);\n      SpanData nettyClientSpan = trace.getSpan(1);\n\n      trace.hasSpansSatisfyingExactly(\n          span -> span.hasName(\"parent\").hasKind(INTERNAL).hasNoParent(),\n          span -> span.hasName(\"GET\").hasKind(CLIENT).hasParent(parentSpan),\n          span -> span.hasName(\"test-http-server\").hasKind(SERVER).hasParent(nettyClientSpan));\n\n      assertSameSpan(parentSpan, onRequestSpan);\n      assertSameSpan(nettyClientSpan, afterRequestSpan);\n      assertSameSpan(nettyClientSpan, onResponseSpan);\n      assertSameSpan(parentSpan, afterResponseSpan);\n    });",
+          "path": "instrumentation/reactor/reactor-netty/reactor-netty-0.9/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/reactornetty/v0_9/AbstractReactorNettyHttpClientTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b34ea8c288570ee8c7dff25fba8a02debd06790e/instrumentation/reactor/reactor-netty/reactor-netty-0.9/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/reactornetty/v0_9/AbstractReactorNettyHttpClientTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    testing.waitAndAssertTraces(trace -> {\n      trace.hasSize(7);\n      SpanData parentSpan = trace.getSpan(0);\n      SpanData nettyClientSpan =\n          IntStream.range(0, 7)\n              .mapToObj(trace::getSpan)\n              .filter(span -> span.getKind() == CLIENT)\n              .findFirst()\n              .orElseThrow(AssertionError::new);\n\n      trace.hasSpansSatisfyingExactlyInAnyOrder(\n          span -> span.hasName(\"parent\").hasKind(INTERNAL).hasNoParent(),\n          span -> span.hasName(\"GET\").hasKind(CLIENT).hasParent(parentSpan),\n          span -> span.hasName(\"test-http-server\").hasKind(SERVER).hasParent(nettyClientSpan),",
+          "path": "instrumentation/reactor/reactor-netty/reactor-netty-0.9/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/reactornetty/v0_9/AbstractReactorNettyHttpClientTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/86f6b10cdd22716399700b49eac36f7c27995e0c/instrumentation/reactor/reactor-netty/reactor-netty-0.9/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/reactornetty/v0_9/AbstractReactorNettyHttpClientTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX868DB5A",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/86f6b10cdd22716399700b49eac36f7c27995e0c/instrumentation/reactor/reactor-netty/reactor-netty-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/reactornetty/v1_0/AbstractReactorNettyHttpClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b34ea8c288570ee8c7dff25fba8a02debd06790e/instrumentation/reactor/reactor-netty/reactor-netty-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/reactornetty/v1_0/AbstractReactorNettyHttpClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/2312d89518e5647204c5dd4cee688f42033f4a02"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    testing.waitAndAssertTraces(trace -> {\n      SpanData parentSpan = trace.getSpan(0);\n      SpanData nettyClientSpan = trace.getSpan(1);\n\n      trace.hasSpansSatisfyingExactly(\n          span -> span.hasName(\"parent\").hasKind(INTERNAL).hasNoParent(),\n          span -> span.hasName(\"GET\").hasKind(CLIENT).hasParent(parentSpan),\n          span -> span.hasName(\"test-http-server\").hasKind(SERVER).hasParent(nettyClientSpan));",
+          "path": "instrumentation/reactor/reactor-netty/reactor-netty-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/reactornetty/v1_0/AbstractReactorNettyHttpClientTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b34ea8c288570ee8c7dff25fba8a02debd06790e/instrumentation/reactor/reactor-netty/reactor-netty-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/reactornetty/v1_0/AbstractReactorNettyHttpClientTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    testing.waitAndAssertTraces(trace -> {\n      trace.hasSize(7);\n      SpanData parentSpan = trace.getSpan(0);\n      SpanData nettyClientSpan =\n          IntStream.range(0, 7)\n              .mapToObj(trace::getSpan)\n              .filter(span -> span.getKind() == CLIENT)\n              .findFirst()\n              .orElseThrow(AssertionError::new);",
+          "path": "instrumentation/reactor/reactor-netty/reactor-netty-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/reactornetty/v1_0/AbstractReactorNettyHttpClientTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/86f6b10cdd22716399700b49eac36f7c27995e0c/instrumentation/reactor/reactor-netty/reactor-netty-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/reactornetty/v1_0/AbstractReactorNettyHttpClientTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX868DB5U",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0742fbd2d13228a88c13821ed750c2fe07d0a4bb/instrumentation/akka/akka-actor-2.3/javaagent/src/test/scala/io/opentelemetry/instrumentation/akkaactor/AkkaSchedulerTest.scala",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b34ea8c288570ee8c7dff25fba8a02debd06790e/instrumentation/akka/akka-actor-2.3/javaagent/src/test/scala/io/opentelemetry/instrumentation/akkaactor/AkkaSchedulerTest.scala",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0742fbd2d13228a88c13821ed750c2fe07d0a4bb/instrumentation/mcp-java-sdk-0.14/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpCallbackContextTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b34ea8c288570ee8c7dff25fba8a02debd06790e/instrumentation/mcp-java-sdk-0.14/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpCallbackContextTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0742fbd2d13228a88c13821ed750c2fe07d0a4bb/instrumentation/mcp-java-sdk-0.14/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpSseClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b34ea8c288570ee8c7dff25fba8a02debd06790e/instrumentation/mcp-java-sdk-0.14/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpSseClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/734a8e3bf9f6139eb625054efb761db3b63f3dce"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      val futureResult = for {\n        result1 <- Future {\n          compareSpanContexts(Span.current(), initialSpan)\n          1\n        }\n        _ = compareSpanContexts(Span.current(), initialSpan)\n        result2 <- after(200.millis, system.scheduler)(Future.successful(2))\n        _ = compareSpanContexts(Span.current(), initialSpan)\n      } yield result1 + result2",
+          "path": "instrumentation/akka/akka-actor-2.3/javaagent/src/test/scala/io/opentelemetry/instrumentation/akkaactor/AkkaSchedulerTest.scala",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b34ea8c288570ee8c7dff25fba8a02debd06790e/instrumentation/akka/akka-actor-2.3/javaagent/src/test/scala/io/opentelemetry/instrumentation/akkaactor/AkkaSchedulerTest.scala"
+        },
+        "reviewed": {
+          "excerpt": "      val futureResult = for {\n        result1 <- Future {\n          tracer.spanBuilder(\"future\").startSpan().end()\n          1\n        }\n        _ = tracer.spanBuilder(\"first continuation\").startSpan().end()\n        result2 <- after(200.millis, system.scheduler)(Future.successful(2))\n        _ = tracer.spanBuilder(\"second continuation\").startSpan().end()\n      } yield result1 + result2",
+          "path": "instrumentation/akka/akka-actor-2.3/javaagent/src/test/scala/io/opentelemetry/instrumentation/akkaactor/AkkaSchedulerTest.scala",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0742fbd2d13228a88c13821ed750c2fe07d0a4bb/instrumentation/akka/akka-actor-2.3/javaagent/src/test/scala/io/opentelemetry/instrumentation/akkaactor/AkkaSchedulerTest.scala"
+        }
+      },
+      "id": "PRRT_kwDODJKVX868NTxD",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

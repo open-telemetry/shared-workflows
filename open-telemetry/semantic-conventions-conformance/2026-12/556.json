@@ -1,0 +1,91 @@
+{
+  "head": "12fd8e4dd67a733d9efa550e8e4eb0317ca39548",
+  "merge": "6a9d13b74be385db314544a484262fa5acc8610d",
+  "merged": "2026-12-11T21:32:01Z",
+  "missing_roots": 0,
+  "number": 556,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "github-advanced-security"
+      },
+      "body": "## zizmor / \n\nuse GitHub's dedicated self-repository syntax: use '$/...' instead of './...'\n\n[Show more details](https://github.com/open-telemetry/semantic-conventions-conformance/security/code-scanning/65)",
+      "created": "2026-12-11T17:47:18Z",
+      "hunk": "@@ -76,7 +76,7 @@\n     # A skipped relock (every non-Renovate PR) or a failed one must not skip\n     # the scenarios: without a patch they run against the committed locks.\n     if: ${{ !cancelled() && needs.discover-scenarios.result == 'success' }}\n-    uses: $/.github/workflows/runner-scenarios.yml\n+    uses: ./.github/workflows/runner-scenarios.yml",
+      "id": "PRRT_kwDOTuzK5c7DAet4",
+      "opened": "2026-12-11T17:47:19Z",
+      "path": ".github/workflows/runner.yml",
+      "replies": [],
+      "reviewed": "ad1687a1aa4783f7a2f6c62b74cc15082edf8fa3",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/556#discussion_r4891578235"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "github-advanced-security"
+      },
+      "body": "## zizmor / \n\nuse GitHub's dedicated self-repository syntax: use '$/...' instead of './...'\n\n[Show more details](https://github.com/open-telemetry/semantic-conventions-conformance/security/code-scanning/63)",
+      "created": "2026-12-11T17:47:18Z",
+      "hunk": "@@ -12,7 +12,7 @@\n \n jobs:\n   checks:\n-    uses: $/.github/workflows/runner-checks.yml\n+    uses: ./.github/workflows/runner-checks.yml",
+      "id": "PRRT_kwDOTuzK5c7DAetR",
+      "opened": "2026-12-11T17:47:19Z",
+      "path": ".github/workflows/runner.yml",
+      "replies": [],
+      "reviewed": "ad1687a1aa4783f7a2f6c62b74cc15082edf8fa3",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/556#discussion_r4891578179"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "github-advanced-security"
+      },
+      "body": "## zizmor / \n\nuse GitHub's dedicated self-repository syntax: use '$/...' instead of './...'\n\n[Show more details](https://github.com/open-telemetry/semantic-conventions-conformance/security/code-scanning/64)",
+      "created": "2026-12-11T17:47:18Z",
+      "hunk": "@@ -67,7 +67,7 @@\n   relock:\n     needs: discover-scenarios\n     if: needs.discover-scenarios.outputs.relock_matrix != ''\n-    uses: $/.github/workflows/runner-relock.yml\n+    uses: ./.github/workflows/runner-relock.yml",
+      "id": "PRRT_kwDOTuzK5c7DAetr",
+      "opened": "2026-12-11T17:47:19Z",
+      "path": ".github/workflows/runner.yml",
+      "replies": [],
+      "reviewed": "ad1687a1aa4783f7a2f6c62b74cc15082edf8fa3",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/556#discussion_r4891578209"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Changing `$/` to `./` reintroduces a [`self-repository` alert](https://github.com/zizmorcore/zizmor/blob/fb30559526a890347e6505fa30fe01ed155c6c77/crates/zizmor/src/audit/self_repository.rs#L19-L25) in the Zizmor analysis configured at `.github/workflows/zizmor.yml:20`. Retain the original `$/` references here and at lines 70 and 79; requiring Weaver does not need these syntax changes.",
+      "created": "2026-12-11T17:51:50Z",
+      "hunk": "@@ -12,7 +12,7 @@ permissions:\n \n jobs:\n   checks:\n-    uses: $/.github/workflows/runner-checks.yml\n+    uses: ./.github/workflows/runner-checks.yml",
+      "id": "PRRT_kwDOTuzK5c7DAmpf",
+      "opened": "2026-12-11T17:51:50Z",
+      "path": ".github/workflows/runner.yml",
+      "replies": [],
+      "reviewed": "ad1687a1aa4783f7a2f6c62b74cc15082edf8fa3",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/556#discussion_r4891633131"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "jsuereth"
+      },
+      "body": "nit: Can you add a `gh attestation` here, e.g. `gh attestation verify <file-path of downloaded artifact> --repo open-telemetry/weaver`\n\nThis should give us a modicum of supply chain security.",
+      "created": "2026-12-11T19:21:17Z",
+      "hunk": "@@ -34,6 +34,36 @@ jobs:\n         with:\n           python-version: ${{ matrix.python-version }}\n \n+      - name: Install weaver on Linux",
+      "id": "PRRT_kwDOTuzK5c7DDG_A",
+      "opened": "2026-12-11T19:21:17Z",
+      "path": ".github/workflows/runner-checks.yml",
+      "replies": [
+        {
+          "at": "2026-12-11T21:15:00Z",
+          "body": "12fd8e4dd67a733d9efa550e8e4eb0317ca39548",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/556#discussion_r4894001588"
+        }
+      ],
+      "reviewed": "3124d4af382a5e30ebd3076d1e3b25091d4dd987",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/556#discussion_r4892727373"
+    }
+  ]
+}

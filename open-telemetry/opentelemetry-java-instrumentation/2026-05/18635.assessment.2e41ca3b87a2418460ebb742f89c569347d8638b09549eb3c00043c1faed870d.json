@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "052e84b61c9c06b4719d2ada839147c37142461b9d8e598cb83b431b05562955",
+  "input_digest": "2e41ca3b87a2418460ebb742f89c569347d8638b09549eb3c00043c1faed870d",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4563d3a7caf380fd3077cd73c160c78d8faf8c9e/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/cache/CacheTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/51a1cd7da9ab80908181a66c3a9a4ccba0881173/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/cache/CacheTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/7a5fc99b3db2b8e080478e8ba3d366f1b67413b8"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                        // now trigger inline eviction of the cleared keys in cache1\n                        // note that currently inline eviction is disabled when inside\n                        // computeIfAbsent call to\n                        // trigger the deadlock modify AbstractWeakConcurrentMap.expungeStaleEntries\n                        // method\n                        cache2.get(\"test\");\n                        completed.countDown();\n                        return \"value\";\n                      }));\n      cleanup.deferCleanup(t2::interrupt);\n      t2.start();\n      // this wait will time out when t2 is blocked by t1\n      if (!completed.await(10, SECONDS)) {\n        throw new IllegalStateException(\"wait timed out\");\n      }\n\n      wait.countDown();\n      t1.join(Duration.ofSeconds(10).toMillis());\n    }\n  }\n}",
+          "path": "instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/cache/CacheTest.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/51a1cd7da9ab80908181a66c3a9a4ccba0881173/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/cache/CacheTest.java"
+        },
+        "reviewed": {
+          "excerpt": "      cat = null;\n      System.gc();\n      // Wait for GC to be reflected.\n      await().untilAsserted(() -> assertThat(weakLockFreeCache.size()).isEqualTo(1));\n      assertThat(cache.computeIfAbsent(dog, unused -> \"bark\")).isEqualTo(\"bark\");\n      dog = null;\n      System.gc();\n      // Wait for GC to be reflected.\n      await().untilAsserted(() -> assertThat(weakLockFreeCache.size()).isEqualTo(0));\n    }\n  }\n}",
+          "path": "instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/cache/CacheTest.java",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4563d3a7caf380fd3077cd73c160c78d8faf8c9e/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/cache/CacheTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86A8ATl",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

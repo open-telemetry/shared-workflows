@@ -1,0 +1,446 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "3a6c9b722ece3d84229567161fb8168fc6e28a4a094ebe3a2cb0d73e1d45c74b",
+  "input_digest": "72346b286b6d14f600400fc0ac6ecdda87dd8a9be1111a977e78ca314f333290",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6a8fd53dd3e359a6b9ea39a0f909fa009d53731c/instrumentation/rabbitmq-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/RabbitSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6a8fd53dd3e359a6b9ea39a0f909fa009d53731c/instrumentation/rabbitmq-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/TracedDelegatingConsumer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6a8fd53dd3e359a6b9ea39a0f909fa009d53731c/instrumentation/rabbitmq-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/RabbitChannelInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfdbbae0b3a5c3ab4945e322dbd17bbf915c0814/instrumentation/rabbitmq-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/RabbitSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfdbbae0b3a5c3ab4945e322dbd17bbf915c0814/instrumentation/rabbitmq-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/TracedDelegatingConsumer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfdbbae0b3a5c3ab4945e322dbd17bbf915c0814/instrumentation/rabbitmq-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/RabbitChannelInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/008c89c1ea1f52620e1c293d094a21dc7a7b5546"
+      ],
+      "id": "PRRT_kwDODJKVX86cXyVA",
+      "kind": "bug",
+      "regressed": true,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6a8fd53dd3e359a6b9ea39a0f909fa009d53731c/instrumentation/rabbitmq-2.7/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6a8fd53dd3e359a6b9ea39a0f909fa009d53731c/instrumentation/rabbitmq-2.7/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfdbbae0b3a5c3ab4945e322dbd17bbf915c0814/instrumentation/rabbitmq-2.7/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfdbbae0b3a5c3ab4945e322dbd17bbf915c0814/instrumentation/rabbitmq-2.7/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfdbbae0b3a5c3ab4945e322dbd17bbf915c0814/instrumentation/rabbitmq-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/RabbitConnectionAttributesExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/008c89c1ea1f52620e1c293d094a21dc7a7b5546"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  - name: otel.instrumentation.rabbitmq.experimental-span-attributes\n    declarative_name: java.rabbitmq.experimental_span_attributes/development\n    description: >\n      Enables experimental span attributes `rabbitmq.command`, `rabbitmq.delivery_mode`,\n      `rabbitmq.queue`, `rabbitmq.record.queue_time_ms`, `messaging.rabbitmq.vhost.name`, and\n      `messaging.rabbitmq.cluster.name`.\n    type: boolean\n    default: false",
+          "path": "instrumentation/rabbitmq-2.7/metadata.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfdbbae0b3a5c3ab4945e322dbd17bbf915c0814/instrumentation/rabbitmq-2.7/metadata.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  - name: otel.instrumentation.rabbitmq.experimental.capture-vhost-name\n    declarative_name: java.rabbitmq.capture_vhost_name/development\n    description: >\n      Enables the `messaging.rabbitmq.vhost.name` span attribute, set to the virtual host of the\n      connection. Not part of the messaging semantic conventions yet, see\n      open-telemetry/semantic-conventions#3997.\n    type: boolean\n    default: false\n  - name: otel.instrumentation.rabbitmq.experimental.capture-cluster-name\n    declarative_name: java.rabbitmq.capture_cluster_name/development\n    description: >\n      Enables the `messaging.rabbitmq.cluster.name` span attribute, set to the broker's\n      `cluster_name` server property. Not part of the messaging semantic conventions yet, see\n      open-telemetry/semantic-conventions#3997.\n    type: boolean\n    default: false",
+          "path": "instrumentation/rabbitmq-2.7/metadata.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6a8fd53dd3e359a6b9ea39a0f909fa009d53731c/instrumentation/rabbitmq-2.7/metadata.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86cXyV6",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6a8fd53dd3e359a6b9ea39a0f909fa009d53731c/instrumentation/rabbitmq-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/RabbitMqTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfdbbae0b3a5c3ab4945e322dbd17bbf915c0814/instrumentation/rabbitmq-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/RabbitMqTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/008c89c1ea1f52620e1c293d094a21dc7a7b5546"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                span ->\n                    span.hasAttributesSatisfyingExactly(\n                        equalTo(MESSAGING_SYSTEM, \"rabbitmq\"),\n                        satisfies(NETWORK_PEER_ADDRESS, val -> val.isIn(rabbitMqIp, null)),\n                        satisfies(NETWORK_TYPE, val -> val.isIn(\"ipv4\", \"ipv6\", null)),\n                        satisfies(NETWORK_PEER_PORT, val -> val.isNotNull()),\n                        equalTo(stringKey(\"rabbitmq.command\"), experimental(\"queue.declare\")),\n                        equalTo(\n                            stringKey(\"messaging.rabbitmq.vhost.name\"), experimental(\"otel-test\")),\n                        equalTo(\n                            stringKey(\"messaging.rabbitmq.cluster.name\"),\n                            experimental(\"otel-test-cluster\")))));",
+          "path": "instrumentation/rabbitmq-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/RabbitMqTest.java",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfdbbae0b3a5c3ab4945e322dbd17bbf915c0814/instrumentation/rabbitmq-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/RabbitMqTest.java"
+        },
+        "reviewed": {
+          "excerpt": "                  span ->\n                      span.hasAttributesSatisfying(\n                          equalTo(\n                              stringKey(\"messaging.rabbitmq.vhost.name\"),\n                              CAPTURE_VHOST_NAME ? \"otel-test\" : null))));",
+          "path": "instrumentation/rabbitmq-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/RabbitMqTest.java",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6a8fd53dd3e359a6b9ea39a0f909fa009d53731c/instrumentation/rabbitmq-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/RabbitMqTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86cXyVW",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6a8fd53dd3e359a6b9ea39a0f909fa009d53731c/instrumentation/rabbitmq-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/RabbitMqTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6a8fd53dd3e359a6b9ea39a0f909fa009d53731c/instrumentation/rabbitmq-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/RabbitConnectionAttributes.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfdbbae0b3a5c3ab4945e322dbd17bbf915c0814/instrumentation/rabbitmq-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/RabbitMqTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/008c89c1ea1f52620e1c293d094a21dc7a7b5546"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "   * The vhost attribute is populated from a {@code VirtualField} keyed on {@code Connection} and\n   * set from {@code AMQConnection.start()} (see {@link RabbitConnectionInstrumentation}),",
+          "path": "instrumentation/rabbitmq-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/RabbitMqTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfdbbae0b3a5c3ab4945e322dbd17bbf915c0814/instrumentation/rabbitmq-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/RabbitMqTest.java"
+        },
+        "reviewed": {
+          "excerpt": "   * The vhost attribute is populated from a {@code VirtualField} keyed on {@code AMQConnection} and\n   * set from {@code AMQConnection.start()} (see {@link RabbitConnectionInstrumentation}),",
+          "path": "instrumentation/rabbitmq-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/RabbitMqTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6a8fd53dd3e359a6b9ea39a0f909fa009d53731c/instrumentation/rabbitmq-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/RabbitMqTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86cXyVm",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6e4ccc1e0ec3d5fb2b789ac73c260e510af7b4de/instrumentation/rabbitmq-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/RabbitConnectionInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfdbbae0b3a5c3ab4945e322dbd17bbf915c0814/instrumentation/rabbitmq-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/RabbitConnectionInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/008c89c1ea1f52620e1c293d094a21dc7a7b5546"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "class RabbitConnectionInstrumentation implements TypeInstrumentation {\n\n  @Override\n  public ElementMatcher<TypeDescription> typeMatcher() {\n    // RecoveryAwareAMQConnection inherits start() rather than overriding it, so advising the\n    // declaring class covers the recovering connections too\n    return named(\"com.rabbitmq.client.impl.AMQConnection\");\n  }",
+          "path": "instrumentation/rabbitmq-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/RabbitConnectionInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfdbbae0b3a5c3ab4945e322dbd17bbf915c0814/instrumentation/rabbitmq-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/RabbitConnectionInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "class RabbitConnectionInstrumentation implements TypeInstrumentation {\n\n  @Override\n  public ElementMatcher<ClassLoader> classLoaderOptimization() {\n    return hasClassesNamed(\"com.rabbitmq.client.impl.AMQConnection\");\n  }\n\n  @Override\n  public ElementMatcher<TypeDescription> typeMatcher() {\n    // RecoveryAwareAMQConnection inherits start() rather than overriding it, so advising the\n    // declaring class covers the recovering connections too\n    return named(\"com.rabbitmq.client.impl.AMQConnection\");\n  }",
+          "path": "instrumentation/rabbitmq-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/RabbitConnectionInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6e4ccc1e0ec3d5fb2b789ac73c260e510af7b4de/instrumentation/rabbitmq-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/RabbitConnectionInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86efyPN",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6e4ccc1e0ec3d5fb2b789ac73c260e510af7b4de/instrumentation/rabbitmq-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/RabbitConnectionInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfdbbae0b3a5c3ab4945e322dbd17bbf915c0814/instrumentation/rabbitmq-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/RabbitConnectionInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/008c89c1ea1f52620e1c293d094a21dc7a7b5546"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Override\n  public void transform(TypeTransformer transformer) {\n    transformer.applyAdviceToMethod(\n        named(\"start\").and(takesNoArguments()), getClass().getName() + \"$StartAdvice\");\n  }",
+          "path": "instrumentation/rabbitmq-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/RabbitConnectionInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfdbbae0b3a5c3ab4945e322dbd17bbf915c0814/instrumentation/rabbitmq-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/RabbitConnectionInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Override\n  public void transform(TypeTransformer transformer) {\n    transformer.applyAdviceToMethod(\n        isMethod().and(named(\"start\")).and(takesNoArguments()),\n        getClass().getName() + \"$StartAdvice\");\n  }",
+          "path": "instrumentation/rabbitmq-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/RabbitConnectionInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6e4ccc1e0ec3d5fb2b789ac73c260e510af7b4de/instrumentation/rabbitmq-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/RabbitConnectionInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86efynT",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6e4ccc1e0ec3d5fb2b789ac73c260e510af7b4de/instrumentation/rabbitmq-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/RabbitMqTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfdbbae0b3a5c3ab4945e322dbd17bbf915c0814/instrumentation/rabbitmq-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/RabbitMqTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfdbbae0b3a5c3ab4945e322dbd17bbf915c0814/instrumentation/rabbitmq-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/RabbitMqTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/008c89c1ea1f52620e1c293d094a21dc7a7b5546"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    Connection recoveringConnection = recoveringFactory.newConnection();\n    cleanup.deferCleanup(recoveringConnection);\n    Channel recoveringChannel = recoveringConnection.createChannel();",
+          "path": "instrumentation/rabbitmq-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/RabbitMqTest.java",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfdbbae0b3a5c3ab4945e322dbd17bbf915c0814/instrumentation/rabbitmq-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/RabbitMqTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    Connection recoveringConnection = recoveringFactory.newConnection();\n    try {\n      Channel recoveringChannel = recoveringConnection.createChannel();",
+          "path": "instrumentation/rabbitmq-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/RabbitMqTest.java",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6e4ccc1e0ec3d5fb2b789ac73c260e510af7b4de/instrumentation/rabbitmq-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/RabbitMqTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86ef5gR",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6e4ccc1e0ec3d5fb2b789ac73c260e510af7b4de/instrumentation/rabbitmq-2.7/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfdbbae0b3a5c3ab4945e322dbd17bbf915c0814/instrumentation/rabbitmq-2.7/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/008c89c1ea1f52620e1c293d094a21dc7a7b5546"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  library(\"com.rabbitmq:amqp-client:2.7.0\")\n\n  // automatic recovery (Recoverable, RecoveryListener, ConnectionFactory#setAutomaticRecoveryEnabled)\n  // does not exist at the 2.7.0 muzzle floor. testCompileOnly lets the recovery test compile\n  // against a client new enough to have it without pulling a newer client onto the test runtime\n  // classpath, so the floor (2.7.0) still gets exercised by every other test; the recovery test\n  // itself is gated with Assumptions.assumeTrue(testLatestDeps) and only actually runs when\n  // testLatestDeps bumps the library() floor to a version that has the feature.\n  testCompileOnly(\"com.rabbitmq:amqp-client:4.0.0\")",
+          "path": "instrumentation/rabbitmq-2.7/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfdbbae0b3a5c3ab4945e322dbd17bbf915c0814/instrumentation/rabbitmq-2.7/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "  library(\"com.rabbitmq:amqp-client:2.7.0\")\n\n  // automatic recovery (Recoverable, RecoveryListener, ConnectionFactory#setAutomaticRecoveryEnabled)\n  // does not exist at the 2.7.0 muzzle floor; the recovery test needs a client new enough to have\n  // it, so bump just the test classpath -- the muzzle floor above is unaffected\n  testLibrary(\"com.rabbitmq:amqp-client:4.0.0\")",
+          "path": "instrumentation/rabbitmq-2.7/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6e4ccc1e0ec3d5fb2b789ac73c260e510af7b4de/instrumentation/rabbitmq-2.7/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86egAA3",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6e4ccc1e0ec3d5fb2b789ac73c260e510af7b4de/instrumentation/rabbitmq-2.7/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfdbbae0b3a5c3ab4945e322dbd17bbf915c0814/instrumentation/rabbitmq-2.7/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/008c89c1ea1f52620e1c293d094a21dc7a7b5546"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    systemProperty(\"metadataConfig\", \"otel.semconv-stability.preview=messaging/dup\")\n  }\n\n  check {\n    dependsOn(\n      testExperimental,\n      testMessagingPreview,\n      testBothSemconv,\n    )\n  }",
+          "path": "instrumentation/rabbitmq-2.7/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfdbbae0b3a5c3ab4945e322dbd17bbf915c0814/instrumentation/rabbitmq-2.7/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "    systemProperty(\"metadataConfig\", \"otel.semconv-stability.preview=messaging/dup\")\n  }\n\n  val testCaptureConnectionAttributes = register<Test>(\"testCaptureConnectionAttributes\") {\n    testClassesDirs = sourceSets.test.get().output.classesDirs\n    classpath = sourceSets.test.get().runtimeClasspath\n    jvmArgs(\n      \"-Dotel.instrumentation.rabbitmq.experimental.capture-vhost-name=true\",\n      \"-Dotel.instrumentation.rabbitmq.experimental.capture-cluster-name=true\",\n    )\n    systemProperty(\n      \"metadataConfig\",\n      \"otel.instrumentation.rabbitmq.experimental.capture-vhost-name=true,\" +\n        \"otel.instrumentation.rabbitmq.experimental.capture-cluster-name=true\",\n    )\n  }\n\n  check {\n    dependsOn(\n      testExperimental,\n      testMessagingPreview,\n      testBothSemconv,\n      testCaptureConnectionAttributes,\n    )\n  }",
+          "path": "instrumentation/rabbitmq-2.7/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6e4ccc1e0ec3d5fb2b789ac73c260e510af7b4de/instrumentation/rabbitmq-2.7/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86egBKZ",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b7bdee2bfd7f6e611000c356e774c0a5c2a6bfea/instrumentation/rabbitmq-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/RabbitConnectionAttributes.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfdbbae0b3a5c3ab4945e322dbd17bbf915c0814/instrumentation/rabbitmq-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/RabbitConnectionAttributesExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/dfdbbae0b3a5c3ab4945e322dbd17bbf915c0814"
+      ],
+      "id": "PRRT_kwDODJKVX86gnNVu",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b7bdee2bfd7f6e611000c356e774c0a5c2a6bfea/instrumentation/rabbitmq-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/AbstractRabbitMqTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfdbbae0b3a5c3ab4945e322dbd17bbf915c0814/instrumentation/rabbitmq-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/AbstractRabbitMqTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/a9c690251d8a342bfafad6194f5b5ed487abdb8e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  static GenericContainer<?> rabbitMqContainer;",
+          "path": "instrumentation/rabbitmq-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/AbstractRabbitMqTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfdbbae0b3a5c3ab4945e322dbd17bbf915c0814/instrumentation/rabbitmq-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/AbstractRabbitMqTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  protected static GenericContainer<?> rabbitMqContainer;",
+          "path": "instrumentation/rabbitmq-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/AbstractRabbitMqTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b7bdee2bfd7f6e611000c356e774c0a5c2a6bfea/instrumentation/rabbitmq-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/AbstractRabbitMqTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86gnNWm",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b7bdee2bfd7f6e611000c356e774c0a5c2a6bfea/instrumentation/rabbitmq-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/RabbitMqTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfdbbae0b3a5c3ab4945e322dbd17bbf915c0814/instrumentation/rabbitmq-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/RabbitMqTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/350006823710bbec53dc308bf939a8b0bb0d67b9"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @RegisterExtension\n  private static final AutoCleanupExtension cleanup = AutoCleanupExtension.create();",
+          "path": "instrumentation/rabbitmq-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/RabbitMqTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfdbbae0b3a5c3ab4945e322dbd17bbf915c0814/instrumentation/rabbitmq-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/RabbitMqTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @RegisterExtension static final AutoCleanupExtension cleanup = AutoCleanupExtension.create();",
+          "path": "instrumentation/rabbitmq-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/RabbitMqTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b7bdee2bfd7f6e611000c356e774c0a5c2a6bfea/instrumentation/rabbitmq-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/RabbitMqTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86gnNXP",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/498071100028a4b5e69a81f5db53a45f273cce15/instrumentation/rabbitmq-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/RabbitMqTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfdbbae0b3a5c3ab4945e322dbd17bbf915c0814/instrumentation/rabbitmq-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/RabbitMqTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/dfdbbae0b3a5c3ab4945e322dbd17bbf915c0814",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/447a32ad15bd68126b08e3fa5125714e036e6686"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                        equalTo(stringKey(\"rabbitmq.command\"), experimental(\"queue.declare\")),\n                        equalTo(\n                            stringKey(\"messaging.rabbitmq.vhost.name\"), experimental(\"otel-test\")),\n                        equalTo(\n                            stringKey(\"messaging.rabbitmq.cluster.name\"),\n                            experimental(\"otel-test-cluster\")))));",
+          "path": "instrumentation/rabbitmq-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/RabbitMqTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfdbbae0b3a5c3ab4945e322dbd17bbf915c0814/instrumentation/rabbitmq-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/RabbitMqTest.java"
+        },
+        "reviewed": {
+          "excerpt": "                        equalTo(\n                            stringKey(\"rabbitmq.command\"),\n                            EXPERIMENTAL_ATTRIBUTES ? \"queue.declare\" : null),\n                        equalTo(\n                            stringKey(\"messaging.rabbitmq.vhost.name\"),\n                            EXPERIMENTAL_ATTRIBUTES ? \"otel-test\" : null),\n                        equalTo(\n                            stringKey(\"messaging.rabbitmq.cluster.name\"),\n                            EXPERIMENTAL_ATTRIBUTES ? \"otel-test-cluster\" : null))));",
+          "path": "instrumentation/rabbitmq-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/RabbitMqTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/498071100028a4b5e69a81f5db53a45f273cce15/instrumentation/rabbitmq-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/RabbitMqTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86hNCb_",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/498071100028a4b5e69a81f5db53a45f273cce15/instrumentation/rabbitmq-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/ReactorRabbitMqTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfdbbae0b3a5c3ab4945e322dbd17bbf915c0814/instrumentation/rabbitmq-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/ReactorRabbitMqTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/447a32ad15bd68126b08e3fa5125714e036e6686"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                            equalTo(\n                                stringKey(\"messaging.rabbitmq.vhost.name\"),\n                                experimental(\"otel-test\")),\n                            equalTo(\n                                stringKey(\"messaging.rabbitmq.cluster.name\"),\n                                experimental(\"otel-test-cluster\")))));",
+          "path": "instrumentation/rabbitmq-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/ReactorRabbitMqTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfdbbae0b3a5c3ab4945e322dbd17bbf915c0814/instrumentation/rabbitmq-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/ReactorRabbitMqTest.java"
+        },
+        "reviewed": {
+          "excerpt": "                            equalTo(\n                                stringKey(\"messaging.rabbitmq.vhost.name\"),\n                                EXPERIMENTAL_ATTRIBUTES ? \"otel-test\" : null),\n                            equalTo(\n                                stringKey(\"messaging.rabbitmq.cluster.name\"),\n                                EXPERIMENTAL_ATTRIBUTES ? \"otel-test-cluster\" : null))));",
+          "path": "instrumentation/rabbitmq-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/ReactorRabbitMqTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/498071100028a4b5e69a81f5db53a45f273cce15/instrumentation/rabbitmq-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/ReactorRabbitMqTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86hNCc5",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/498071100028a4b5e69a81f5db53a45f273cce15/instrumentation/rabbitmq-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/RabbitMqTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/498071100028a4b5e69a81f5db53a45f273cce15/instrumentation/rabbitmq-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/RabbitMqTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfdbbae0b3a5c3ab4945e322dbd17bbf915c0814/instrumentation/rabbitmq-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/RabbitMqTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfdbbae0b3a5c3ab4945e322dbd17bbf915c0814/instrumentation/rabbitmq-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/RabbitMqTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/447a32ad15bd68126b08e3fa5125714e036e6686"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "import static java.util.concurrent.TimeUnit.SECONDS;\nimport static org.assertj.core.api.Assertions.catchThrowable;\nimport static org.junit.jupiter.api.Assumptions.assumeTrue;",
+          "path": "instrumentation/rabbitmq-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/RabbitMqTest.java",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfdbbae0b3a5c3ab4945e322dbd17bbf915c0814/instrumentation/rabbitmq-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/RabbitMqTest.java"
+        },
+        "reviewed": {
+          "excerpt": "import static java.util.concurrent.TimeUnit.SECONDS;\nimport static org.assertj.core.api.Assertions.assertThat;\nimport static org.assertj.core.api.Assertions.catchThrowable;\nimport static org.junit.jupiter.api.Assumptions.assumeTrue;",
+          "path": "instrumentation/rabbitmq-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/RabbitMqTest.java",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/498071100028a4b5e69a81f5db53a45f273cce15/instrumentation/rabbitmq-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/RabbitMqTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86hPY43",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/498071100028a4b5e69a81f5db53a45f273cce15/instrumentation/rabbitmq-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/RabbitMqTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfdbbae0b3a5c3ab4945e322dbd17bbf915c0814/instrumentation/rabbitmq-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/RabbitMqTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/447a32ad15bd68126b08e3fa5125714e036e6686"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Test\n  void testVhostSurvivesAutomaticRecovery() throws Exception {\n    Assumptions.assumeTrue(\n        testLatestDeps(), \"automatic recovery is not available at the 2.7.0 muzzle floor\");",
+          "path": "instrumentation/rabbitmq-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/RabbitMqTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfdbbae0b3a5c3ab4945e322dbd17bbf915c0814/instrumentation/rabbitmq-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/RabbitMqTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Test\n  void testVhostSurvivesAutomaticRecovery() throws Exception {\n    Assumptions.assumeTrue(\n        Boolean.getBoolean(\"testLatestDeps\"),\n        \"automatic recovery is not available at the 2.7.0 muzzle floor\");",
+          "path": "instrumentation/rabbitmq-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/RabbitMqTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/498071100028a4b5e69a81f5db53a45f273cce15/instrumentation/rabbitmq-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/RabbitMqTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86hPY4i",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/498071100028a4b5e69a81f5db53a45f273cce15/instrumentation/rabbitmq-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/AbstractRabbitMqTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfdbbae0b3a5c3ab4945e322dbd17bbf915c0814/instrumentation/rabbitmq-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/AbstractRabbitMqTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/447a32ad15bd68126b08e3fa5125714e036e6686"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    // use a non-default vhost to verify that instrumentation reads the connection's configured\n    // value rather than emitting a hard-coded default\n    rabbitMqContainer.execInContainer(\"rabbitmqctl\", \"set_cluster_name\", \"otel-test-cluster\");\n    rabbitMqContainer.execInContainer(\"rabbitmqctl\", \"add_vhost\", \"otel-test\");",
+          "path": "instrumentation/rabbitmq-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/AbstractRabbitMqTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfdbbae0b3a5c3ab4945e322dbd17bbf915c0814/instrumentation/rabbitmq-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/AbstractRabbitMqTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    // a test asserting vhost \"/\" would prove nothing, since that's also what an empty/absent\n    // value looks like\n    rabbitMqContainer.execInContainer(\"rabbitmqctl\", \"set_cluster_name\", \"otel-test-cluster\");\n    rabbitMqContainer.execInContainer(\"rabbitmqctl\", \"add_vhost\", \"otel-test\");",
+          "path": "instrumentation/rabbitmq-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/AbstractRabbitMqTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/498071100028a4b5e69a81f5db53a45f273cce15/instrumentation/rabbitmq-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/AbstractRabbitMqTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86hPY4p",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3a87787f934b398081c8990235bb8f6b7a928125/instrumentation/rabbitmq-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/RabbitSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfdbbae0b3a5c3ab4945e322dbd17bbf915c0814/instrumentation/rabbitmq-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rabbitmq/v2_7/RabbitSingletons.java"
+      ],
+      "id": "PRRT_kwDODJKVX86lrhVF",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

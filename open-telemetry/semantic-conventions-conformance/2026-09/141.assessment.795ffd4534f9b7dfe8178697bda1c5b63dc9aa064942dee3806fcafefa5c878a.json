@@ -1,0 +1,59 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "c1e42953ed66ff87e276d76c700b02a996f0eb9f44209be7638c00e64b39293d",
+  "input_digest": "795ffd4534f9b7dfe8178697bda1c5b63dc9aa064942dee3806fcafefa5c878a",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/680875d08c1830a6c13e86cedaf1f07f4a91989f/scenarios/http/go/echo/otelecho/server/main.go",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17df55b24316a12b1921a6873b24437b52f9f81f/scenarios/http/go/echo/otelecho/server/main.go"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "\t\treturn echoscenarios.RunServer(otelecho.Middleware(\"\"), stopping)",
+          "path": "scenarios/http/go/echo/otelecho/server/main.go",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17df55b24316a12b1921a6873b24437b52f9f81f/scenarios/http/go/echo/otelecho/server/main.go"
+        },
+        "reviewed": {
+          "excerpt": "\treturn echoscenarios.RunServer(\n\t\totelecho.Middleware(httpserver.Host),\n\t\tstopping,\n\t)",
+          "path": "scenarios/http/go/echo/otelecho/server/main.go",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/680875d08c1830a6c13e86cedaf1f07f4a91989f/scenarios/http/go/echo/otelecho/server/main.go"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6fpGVF",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/680875d08c1830a6c13e86cedaf1f07f4a91989f/scenarios/http/go/gin/otelgin/server/main.go",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17df55b24316a12b1921a6873b24437b52f9f81f/scenarios/http/go/gin/otelgin/server/main.go"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "func main() {\n\tscenariomain.RunServer(func(stopping <-chan error) error {\n\t\treturn ginscenarios.RunServer(otelgin.Middleware(\"\"), stopping)\n\t})\n}",
+          "path": "scenarios/http/go/gin/otelgin/server/main.go",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17df55b24316a12b1921a6873b24437b52f9f81f/scenarios/http/go/gin/otelgin/server/main.go"
+        },
+        "reviewed": {
+          "excerpt": "func main() {\n\tstopping := make(chan error, 1)\n\tgo func() { stopping <- scenario.WaitForEOF(os.Stdin) }()\n\n\tif err := run(context.Background(), stopping); err != nil {\n\t\tlog.Fatal(err)\n\t}\n}\n\nfunc run(ctx context.Context, stopping <-chan error) (err error) {\n\tsdk, err := scenariosdk.Initialize(ctx)\n\tif err != nil {\n\t\treturn err\n\t}\n\tdefer func() { err = errors.Join(err, sdk.Shutdown(ctx)) }()\n\n\treturn ginscenarios.RunServer(\n\t\totelgin.Middleware(httpserver.Host),\n\t\tstopping,\n\t)\n}",
+          "path": "scenarios/http/go/gin/otelgin/server/main.go",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/680875d08c1830a6c13e86cedaf1f07f4a91989f/scenarios/http/go/gin/otelgin/server/main.go"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6fpGVG",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

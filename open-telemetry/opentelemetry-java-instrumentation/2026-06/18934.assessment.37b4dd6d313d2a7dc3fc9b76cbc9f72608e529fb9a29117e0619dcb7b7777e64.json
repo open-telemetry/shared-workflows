@@ -1,0 +1,31 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "d161bd205b20ade2c6b9b1675688354c257625e3cbdd7103b8cf5cd313c469e3",
+  "input_digest": "37b4dd6d313d2a7dc3fc9b76cbc9f72608e529fb9a29117e0619dcb7b7777e64",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fde19d0d813096e0f18c31519c00ec4f7f6eea75/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcInstrumenterFactory.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c876f5490b084a94322e4ddaeb5ca0b9e2e4028c/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcInstrumenterFactory.java"
+      ],
+      "id": "PRRT_kwDODJKVX86H0jX4",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fde19d0d813096e0f18c31519c00ec4f7f6eea75/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/DbConfig.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c876f5490b084a94322e4ddaeb5ca0b9e2e4028c/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/DbConfig.java"
+      ],
+      "id": "PRRT_kwDODJKVX86H0jYb",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

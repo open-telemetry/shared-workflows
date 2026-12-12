@@ -1,0 +1,87 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "e97b5406c77aeb50074296d4a84541604c4151c71ca3d3daf5596145e5349367",
+  "input_digest": "28de4d95181b2a8c1139cf1643555f0665b9b4043956c699df07fc248e09603b",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7669717d100803ec70858baa88efc6d40beb1d33/.github/agents/knowledge/semconv-conformance.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7ea0e42e7ddeb5811955f78def2f8ecd08c2d2e0/.github/agents/knowledge/semconv-conformance.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/c8439772ee5a819364fcec7d7437e0b99d952ff3"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Use OpenTelemetry's\n[attribute requirement level rules](https://opentelemetry.io/docs/specs/semconv/general/attribute-requirement-level/)\nas the source of truth for `Required`, `Conditionally Required`, `Recommended`, and `Opt-In`.\nRead the inclusion and configuration table, the full definition for the applicable level, and its\nlinked performance guidance.",
+          "path": ".github/agents/knowledge/semconv-conformance.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7ea0e42e7ddeb5811955f78def2f8ecd08c2d2e0/.github/agents/knowledge/semconv-conformance.md"
+        },
+        "reviewed": {
+          "excerpt": "The semantic conventions define\n[attribute requirement levels](https://opentelemetry.io/docs/specs/semconv/general/attribute-requirement-level/)\nthat control whether instrumentation emits an attribute. For example, instrumentation should add\na `Recommended` attribute by default when it is readily and efficiently available, with documented\nexceptions such as performance, security, or privacy.",
+          "path": ".github/agents/knowledge/semconv-conformance.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7669717d100803ec70858baa88efc6d40beb1d33/.github/agents/knowledge/semconv-conformance.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86g5kfj",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c8439772ee5a819364fcec7d7437e0b99d952ff3/.github/agents/knowledge/semconv-conformance.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7ea0e42e7ddeb5811955f78def2f8ecd08c2d2e0/.github/agents/knowledge/semconv-conformance.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/a87360453799bc3b4d52a255cc7cbfeda022527f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "from an older convention. For a domain with multiple supported modes, resolve the effective mode\nthrough\n[`SemconvSelectionResolver`](../../../instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvSelectionResolver.java).\nThe resolver applies structured per-domain settings before stability and preview flags and accounts\nfor v3-preview behavior. Use the matching released documentation rather than silently comparing\nexisting telemetry with the latest conventions. If the target version cannot be established, do\nnot report a version-specific conformance finding. See\n[testing-semconv-stability.md](testing-semconv-stability.md) for legacy opt-in test modes.",
+          "path": ".github/agents/knowledge/semconv-conformance.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7ea0e42e7ddeb5811955f78def2f8ecd08c2d2e0/.github/agents/knowledge/semconv-conformance.md"
+        },
+        "reviewed": {
+          "excerpt": "Determine the semantic-conventions version that the instrumentation targets. Start with\n`semConvVersion` in `dependencyManagement/build.gradle.kts`, then account for the applicable\n`otel.semconv-stability.opt-in` mode. Use the matching released documentation rather than silently\ncomparing released code with the latest unreleased conventions. See\n[testing-semconv-stability.md](testing-semconv-stability.md) for this repository's modes.",
+          "path": ".github/agents/knowledge/semconv-conformance.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c8439772ee5a819364fcec7d7437e0b99d952ff3/.github/agents/knowledge/semconv-conformance.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86g54i_",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d0daa38682cace2405d4583c241ec66e5e3674af/.github/agents/knowledge/semconv-conformance.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7ea0e42e7ddeb5811955f78def2f8ecd08c2d2e0/.github/agents/knowledge/semconv-conformance.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/8df1cc09d7132bdc63578941d364431f53e0377a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "## Protect telemetry quality and users\n\n- Check metric data-point attribute cardinality and every convention-specific cardinality\n  constraint. Verify that values use the bounded or low-cardinality source the applicable\n  convention defines. A semantic-convention key does not make an unbounded value safe.\n- Follow every applicable redaction, sanitization, sensitive-data, and privacy instruction. A\n  `Recommended` attribute is not permission to expose sensitive values.\n- Do not invent a universal normalization, redaction, or fallback rule. Cite the rule from the\n  applicable convention.",
+          "path": ".github/agents/knowledge/semconv-conformance.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7ea0e42e7ddeb5811955f78def2f8ecd08c2d2e0/.github/agents/knowledge/semconv-conformance.md"
+        },
+        "reviewed": {
+          "excerpt": "## Protect telemetry quality and users\n\n- Follow every applicable redaction, sanitization, sensitive-data, and privacy instruction. A\n  `Recommended` attribute is not permission to expose sensitive values.\n- Do not invent a universal normalization, redaction, or fallback rule. Cite the rule from the\n  applicable convention.",
+          "path": ".github/agents/knowledge/semconv-conformance.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d0daa38682cace2405d4583c241ec66e5e3674af/.github/agents/knowledge/semconv-conformance.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86hzI4p",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

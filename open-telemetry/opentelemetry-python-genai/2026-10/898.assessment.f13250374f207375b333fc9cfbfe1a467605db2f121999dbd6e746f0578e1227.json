@@ -1,0 +1,60 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "29af6d2b658b041948afddb3df7d34c00fff40f6b6f20eb377e483ffe40a57fc",
+  "input_digest": "f13250374f207375b333fc9cfbfe1a467605db2f121999dbd6e746f0578e1227",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e8654ae03fca77ac4cd9603b98974842538fdcd8/instrumentation/opentelemetry-instrumentation-google-genai/tests/generate_content/test_config_span_attributes.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a8b619a2681e7f9a6a923d3f42b5a4c1853af26c/instrumentation/opentelemetry-instrumentation-google-genai/tests/generate_content/nonstreaming_base.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        config = {\"not_a_real_field\": 1}\n        self.generate_content(\n            model=\"gemini-2.0-flash\",\n            contents=\"Some input prompt\",\n            config=config,\n        )\n        calls = [\n            engine.call_args\n            for engine in (\n                self.mock_generate_content,\n                self.mock_generate_content_stream,\n            )\n            if engine.call_args is not None\n        ]\n        self.assertEqual(len(calls), 1, calls)\n        self.assertEqual(calls[0].kwargs[\"config\"], config)",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/generate_content/nonstreaming_base.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a8b619a2681e7f9a6a923d3f42b5a4c1853af26c/instrumentation/opentelemetry-instrumentation-google-genai/tests/generate_content/nonstreaming_base.py"
+        },
+        "reviewed": {
+          "excerpt": "        config = {\"not_a_real_field\": 1}\n        self.client.models.generate_content(\n            model=\"gemini-2.0-flash\",\n            contents=\"Some input prompt\",\n            config=config,\n        )\n        self.assertEqual(\n            self.mock_generate_content.call_args.kwargs[\"config\"], config\n        )",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/generate_content/test_config_span_attributes.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e8654ae03fca77ac4cd9603b98974842538fdcd8/instrumentation/opentelemetry-instrumentation-google-genai/tests/generate_content/test_config_span_attributes.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86sMcb_",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/fbe135825b12151fd0ac29d00d32e5fe902373c1/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/generate_content.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a8b619a2681e7f9a6a923d3f42b5a4c1853af26c/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/generate_content.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/23f8009d8e4ea9142cff0b43c0f92c2cf7909bf5"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        try:\n            config = GenerateContentConfig.model_validate(config)\n        except Exception:\n            _logger.debug(\n                \"Unable to parse GenerateContentConfig, passing the config \"\n                \"through unchanged and skipping request config attributes.\"\n            )\n            return GenerateContentConfig(), False",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/generate_content.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a8b619a2681e7f9a6a923d3f42b5a4c1853af26c/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/generate_content.py"
+        },
+        "reviewed": {
+          "excerpt": "        try:\n            config = GenerateContentConfig.model_validate(config)\n        except Exception:\n            _logger.warning(\n                \"Unable to parse GenerateContentConfig, passing the config \"\n                \"through unchanged and skipping request config attributes.\"\n            )\n            return GenerateContentConfig(), False",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/generate_content.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/fbe135825b12151fd0ac29d00d32e5fe902373c1/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/generate_content.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86s--1L",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

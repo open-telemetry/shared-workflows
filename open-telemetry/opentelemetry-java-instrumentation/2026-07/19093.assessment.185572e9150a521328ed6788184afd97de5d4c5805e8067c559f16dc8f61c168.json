@@ -1,0 +1,37 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "071a3ed9462c0a1b122d05122818c7bc40cb99535995921399cae9a0d7c7a716",
+  "input_digest": "185572e9150a521328ed6788184afd97de5d4c5805e8067c559f16dc8f61c168",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fff321f49bbf1816374ebcbb6505b23716ef3e9f/instrumentation/jdbc/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jdbc/PreparedStatementInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f6b43c36565ae00f0e62e32e8952d751e4a978fb/instrumentation/jdbc/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jdbc/PreparedStatementInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fff321f49bbf1816374ebcbb6505b23716ef3e9f/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/OpenTelemetryPreparedStatement.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f6b43c36565ae00f0e62e32e8952d751e4a978fb/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/OpenTelemetryPreparedStatement.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/4a0b80b49813b808146d9087916af31079ec8fd4"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private void putParameter(int index, Object value) {\n    if (this.captureQueryParameters && value != null) {\n      try {\n        parameters.put(Integer.toString(index - 1), value.toString());\n      } catch (Throwable ignored) {\n        // ignore\n      }\n    }\n  }",
+          "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/OpenTelemetryPreparedStatement.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f6b43c36565ae00f0e62e32e8952d751e4a978fb/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/OpenTelemetryPreparedStatement.java"
+        },
+        "reviewed": {
+          "excerpt": "  private void putParameter(int index, Object value) {\n    if (this.captureQueryParameters && value != null) {\n      parameters.put(Integer.toString(index - 1), value.toString());\n    }\n  }",
+          "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/OpenTelemetryPreparedStatement.java",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fff321f49bbf1816374ebcbb6505b23716ef3e9f/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/OpenTelemetryPreparedStatement.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86QjM8T",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "b1e8b89593ae0e27a31efc7539368c94ccc3b77d0b7b8c6e6ec8d84c4162cc2c",
+  "input_digest": "e437c26925ea5f2f3f70c40ef6b88596831f6fb749706a18a9fa458408c03b8c",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/df92a203f7fceb4a4b005215a9b1b13884ec4758/.github/scripts/pull-request-dashboard/notifications.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/b88768dfaf4d1aa30d0c438d5fe448821611e11a/.github/scripts/pull-request-dashboard/notifications.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/527673444ace6ed211fa504e0014541e35f0af28"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    elapsed_seconds = (now - last_notified).total_seconds()\n    if current_waiting_since > last_notified:\n        if elapsed_seconds < REVIEWER_FOLLOW_UP_SECONDS:\n            return None\n        return \"initial\"\n    if now.weekday() < 5 and elapsed_seconds >= REVIEWER_FOLLOW_UP_SECONDS:\n        return \"follow-up\"\n    return None",
+          "path": ".github/scripts/pull-request-dashboard/notifications.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/b88768dfaf4d1aa30d0c438d5fe448821611e11a/.github/scripts/pull-request-dashboard/notifications.py"
+        },
+        "reviewed": {
+          "excerpt": "    if (now - last_notified).total_seconds() < REVIEWER_FOLLOW_UP_SECONDS:\n        return None\n    if current_waiting_since > last_notified:\n        return \"initial\"\n    if now.weekday() < 5:\n        return \"follow-up\"\n    return None",
+          "path": ".github/scripts/pull-request-dashboard/notifications.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/df92a203f7fceb4a4b005215a9b1b13884ec4758/.github/scripts/pull-request-dashboard/notifications.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6Ht0Wx",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

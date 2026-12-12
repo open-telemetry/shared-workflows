@@ -1,0 +1,46 @@
+{
+  "head": "83c64a78d87271b5aeb6d43ebfec6c845a3d41a6",
+  "merge": "05b33099928aea8ba3de5143fbd91767996fabcc",
+  "merged": "2026-12-10T02:16:21Z",
+  "missing_roots": 0,
+  "number": 1219,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This calls `create_chat_invocation` directly, bypassing the patched SDK entry points; the existing public chat tests use fractional values and do not exercise the int-to-float case. Per the [instrumentation test guidelines](../../AGENTS.md#tests), cover whole-number sampling values through the instrumented sync/async chat and legacy completion APIs, retaining exact exported value and float-type assertions for all four parameters.",
+      "created": "2026-12-09T10:59:51Z",
+      "hunk": "@@ -996,3 +996,41 @@ def test_chat_invocation_records_max_tokens(\n     assert (\n         span.attributes[GenAIAttributes.GEN_AI_REQUEST_MAX_TOKENS] == expected\n     )\n+\n+\n+def test_chat_invocation_records_whole_number_sampling_params_as_doubles(\n+    tracer_provider,\n+    meter_provider,\n+    logger_provider,\n+    span_exporter,\n+):\n+    # Integer values must still export as doubles (semconv type).\n+    handler = TelemetryHandler(\n+        tracer_provider=tracer_provider,\n+        meter_provider=meter_provider,\n+        logger_provider=logger_provider,\n+    )\n+    invocation = create_chat_invocation(",
+      "id": "PRRT_kwDOSbspP87BtOV2",
+      "opened": "2026-12-09T10:59:51Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_utils.py",
+      "replies": [],
+      "reviewed": "176e9d6b3db8fa01c624f0be82dcda9144a93b33",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1219#discussion_r4855419785"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "rads-1996"
+      },
+      "body": "Could we drop the attribute if `float(value)` raises `OverflowError`? A single oversized value like `temperature=10**400` now fails in instrumentation before OpenAI sees the call. A regression test could check that the request still reaches the SDK transport.",
+      "created": "2026-12-09T17:43:45Z",
+      "hunk": "@@ -343,6 +349,12 @@ def set_system_fingerprint(\n     ] = system_fingerprint\n \n \n+def _get_float(value: object) -> float | None:\n+    if isinstance(value, bool) or not isinstance(value, (int, float)):\n+        return None\n+    return float(value)",
+      "id": "PRRT_kwDOSbspP87B6CBD",
+      "opened": "2026-12-09T17:43:45Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/utils.py",
+      "replies": [
+        {
+          "at": "2026-12-09T18:29:56Z",
+          "body": "Yes, that is right, huge values are now dropped instead of crashing\r\nand a test (sync and async) checks the request still reaches the SDK, thank you.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1219#discussion_r4861594446"
+        }
+      ],
+      "reviewed": "fa1ffe79852561958e41e6a49adaf606fad6de09",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1219#discussion_r4860987790"
+    }
+  ]
+}

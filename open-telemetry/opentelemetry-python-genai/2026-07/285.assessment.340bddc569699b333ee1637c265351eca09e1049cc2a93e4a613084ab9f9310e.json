@@ -1,0 +1,180 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "4c6706972a661b1bcd9d1872a3664396cbe0cea1a8d441cd9aa217442b01e733",
+  "input_digest": "340bddc569699b333ee1637c265351eca09e1049cc2a93e4a613084ab9f9310e",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/99adab10a8dfe001eb5b83bff9de48a585e5384b/.github/workflows/auto-conformance-policies.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a776131c83462c536f51021f2a8af0663919d9c9/.github/workflows/auto-conformance-policies.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/99adab10a8dfe001eb5b83bff9de48a585e5384b/Makefile",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a776131c83462c536f51021f2a8af0663919d9c9/Makefile",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/99adab10a8dfe001eb5b83bff9de48a585e5384b/policies/_schemas.rego",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a776131c83462c536f51021f2a8af0663919d9c9/policies/_schemas.rego",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/57caa9badb226b7d0afd5eb082dedc88f67a59ce"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": ".github/workflows/auto-conformance-policies.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a776131c83462c536f51021f2a8af0663919d9c9/.github/workflows/auto-conformance-policies.yml"
+        },
+        "reviewed": {
+          "excerpt": "  apply:\n    runs-on: ubuntu-latest\n    needs: generate\n    steps:\n      - name: Download patch\n        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1\n        with:\n          path: ${{ runner.temp }}\n\n      - id: check-patch\n        name: Check patch\n        working-directory: ${{ runner.temp }}\n        run: |\n          if [ -f patch ]; then\n            echo \"exists=true\" >> \"$GITHUB_OUTPUT\"\n          fi",
+          "path": ".github/workflows/auto-conformance-policies.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/99adab10a8dfe001eb5b83bff9de48a585e5384b/.github/workflows/auto-conformance-policies.yml"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86SBibH",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/99adab10a8dfe001eb5b83bff9de48a585e5384b/.github/workflows/auto-conformance-policies.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a776131c83462c536f51021f2a8af0663919d9c9/.github/workflows/auto-conformance-policies.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/99adab10a8dfe001eb5b83bff9de48a585e5384b/Makefile",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a776131c83462c536f51021f2a8af0663919d9c9/Makefile",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/57caa9badb226b7d0afd5eb082dedc88f67a59ce"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": ".github/workflows/auto-conformance-policies.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a776131c83462c536f51021f2a8af0663919d9c9/.github/workflows/auto-conformance-policies.yml"
+        },
+        "reviewed": {
+          "excerpt": "      - name: Upload patch file\n        if: steps.create-patch.outputs.exists == 'true'\n        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1\n        with:\n          path: patch\n          name: patch\n\n  # Separate job to isolate the OTELBOT private key: job `generate` runs weaver\n  # against freshly-fetched semconv content and never sees the push credential;\n  # this job runs no untrusted code, only `git apply` of the produced patch.\n  apply:\n    runs-on: ubuntu-latest\n    needs: generate\n    steps:\n      - name: Download patch\n        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1\n        with:\n          path: ${{ runner.temp }}",
+          "path": ".github/workflows/auto-conformance-policies.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/99adab10a8dfe001eb5b83bff9de48a585e5384b/.github/workflows/auto-conformance-policies.yml"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86SBibR",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/99adab10a8dfe001eb5b83bff9de48a585e5384b/.github/workflows/auto-conformance-policies.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a776131c83462c536f51021f2a8af0663919d9c9/.github/workflows/auto-conformance-policies.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/99adab10a8dfe001eb5b83bff9de48a585e5384b/Makefile",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a776131c83462c536f51021f2a8af0663919d9c9/Makefile",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/99adab10a8dfe001eb5b83bff9de48a585e5384b/policies/_schemas.rego",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a776131c83462c536f51021f2a8af0663919d9c9/policies/_schemas.rego",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/57caa9badb226b7d0afd5eb082dedc88f67a59ce"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": ".github/workflows/auto-conformance-policies.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a776131c83462c536f51021f2a8af0663919d9c9/.github/workflows/auto-conformance-policies.yml"
+        },
+        "reviewed": {
+          "excerpt": "      - name: Download patch\n        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1\n        with:\n          path: ${{ runner.temp }}\n\n      - id: check-patch\n        name: Check patch\n        working-directory: ${{ runner.temp }}\n        run: |\n          if [ -f patch ]; then\n            echo \"exists=true\" >> \"$GITHUB_OUTPUT\"\n          fi",
+          "path": ".github/workflows/auto-conformance-policies.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/99adab10a8dfe001eb5b83bff9de48a585e5384b/.github/workflows/auto-conformance-policies.yml"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86SBibS",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/57caa9badb226b7d0afd5eb082dedc88f67a59ce/policies/_schemas.rego",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/57caa9badb226b7d0afd5eb082dedc88f67a59ce/policies/genai_content_validation.rego",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a776131c83462c536f51021f2a8af0663919d9c9/policies/_schemas.rego",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a776131c83462c536f51021f2a8af0663919d9c9/policies/genai_content_validation.rego",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/9597c2538976322907b5be4165638be014c2f464"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "\tkey := _genai_content_schema_keys[attr_name]\n\t# Undefined (so the rule skips this attribute) when the schema isn't loaded\n\t# for the pinned semconv version yet — e.g. forward-looking attributes like\n\t# `gen_ai.tool.definitions` before upstream ships the schema.\n\tschema := data[key]",
+          "path": "policies/genai_content_validation.rego",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a776131c83462c536f51021f2a8af0663919d9c9/policies/genai_content_validation.rego"
+        },
+        "reviewed": {
+          "excerpt": "\tschema := _genai_content_schemas[attr_name]\n\t# Skip when the schema constant isn't present in the pinned semconv\n\t# version yet (the script emits `null` stubs for forward-looking\n\t# attributes like `gen_ai.tool.definitions` until upstream catches up).\n\tschema != null",
+          "path": "policies/genai_content_validation.rego",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/57caa9badb226b7d0afd5eb082dedc88f67a59ce/policies/genai_content_validation.rego"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86SBjkt",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7438a1a0d11f578426e01bfad9261a65a1cfc338/.github/workflows/auto-conformance-policies.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a776131c83462c536f51021f2a8af0663919d9c9/.github/workflows/auto-conformance-policies.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/9597c2538976322907b5be4165638be014c2f464"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": ".github/workflows/auto-conformance-policies.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a776131c83462c536f51021f2a8af0663919d9c9/.github/workflows/auto-conformance-policies.yml"
+        },
+        "reviewed": {
+          "excerpt": "      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0\n        with:\n          ref: ${{ github.ref_name }}\n          token: ${{ steps.otelbot-token.outputs.token }}\n\n      - name: Configure CLA-approved git bot\n        run: .github/scripts/use-cla-approved-github-bot.sh",
+          "path": ".github/workflows/auto-conformance-policies.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7438a1a0d11f578426e01bfad9261a65a1cfc338/.github/workflows/auto-conformance-policies.yml"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86SakHm",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7438a1a0d11f578426e01bfad9261a65a1cfc338/.github/workflows/auto-conformance-policies.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a776131c83462c536f51021f2a8af0663919d9c9/.github/workflows/auto-conformance-policies.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7438a1a0d11f578426e01bfad9261a65a1cfc338/Makefile",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a776131c83462c536f51021f2a8af0663919d9c9/Makefile",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a776131c83462c536f51021f2a8af0663919d9c9/policies/_schemas.rego",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/95a5341a9cf9cd38c1a125eb200abd5dfe19a16f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": ".github/workflows/auto-conformance-policies.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a776131c83462c536f51021f2a8af0663919d9c9/.github/workflows/auto-conformance-policies.yml"
+        },
+        "reviewed": {
+          "excerpt": "      - id: create-patch\n        name: Create patch file\n        run: |\n          git add -N --ignore-removal policies\n          git diff > patch",
+          "path": ".github/workflows/auto-conformance-policies.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7438a1a0d11f578426e01bfad9261a65a1cfc338/.github/workflows/auto-conformance-policies.yml"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86SakIQ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

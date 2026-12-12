@@ -1,0 +1,123 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "76c29e957fb6f57990ae009b125de4c831c49c328100e00401e89ddd9b0864af",
+  "input_digest": "f053ebcfb7b0230fbdcb9f5feade9073873eef9fe64c77a9e8b86cb93b661250",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fefa580db8cd5671704f173bf573e748bf5e789b/.github/workflows/runner.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/5589743cf049a0488af1dc7af17fcf470e0db8fa/.github/workflows/runner.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/7156c69d805638526784e04df9457a08c7b5a64d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - name: Scope the lock file regeneration\n        id: relock-scope\n        if: >-\n          github.event_name == 'pull_request' &&\n          github.event.pull_request.user.login == 'renovate[bot]' &&\n          github.event.pull_request.head.repo.full_name == github.repository",
+          "path": ".github/workflows/runner.yml",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/5589743cf049a0488af1dc7af17fcf470e0db8fa/.github/workflows/runner.yml"
+        },
+        "reviewed": {
+          "excerpt": "      - name: Scope the lock file regeneration\n        id: relock-scope\n        if: >-\n          github.event_name == 'pull_request' &&\n          github.actor == 'renovate[bot]' &&\n          github.event.pull_request.head.repo.full_name == github.repository",
+          "path": ".github/workflows/runner.yml",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fefa580db8cd5671704f173bf573e748bf5e789b/.github/workflows/runner.yml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6lTmCV",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fefa580db8cd5671704f173bf573e748bf5e789b/.github/workflows/runner.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/5589743cf049a0488af1dc7af17fcf470e0db8fa/.github/workflows/runner.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/5589743cf049a0488af1dc7af17fcf470e0db8fa"
+      ],
+      "id": "PRRT_kwDOTuzK5c6lTwS9",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fefa580db8cd5671704f173bf573e748bf5e789b/.github/workflows/renovate-autofix.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/5589743cf049a0488af1dc7af17fcf470e0db8fa/.github/workflows/renovate-autofix.yml"
+      ],
+      "id": "PRRT_kwDOTuzK5c6lTwSG",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7156c69d805638526784e04df9457a08c7b5a64d/.github/workflows/renovate-autofix.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/5589743cf049a0488af1dc7af17fcf470e0db8fa/.github/workflows/renovate-autofix.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/9d208632a46baea19c87a391e748509f81dcc5fa"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "          if [[ \"$data_tree\" != \"$lock_tree\" ]]; then\n            verify_layer \"$lock_tree\" \"$data_tree\" '^M$' \"$data_allow\"\n            echo \"data_tree=$data_tree\" >> \"$GITHUB_OUTPUT\"\n          fi",
+          "path": ".github/workflows/renovate-autofix.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/5589743cf049a0488af1dc7af17fcf470e0db8fa/.github/workflows/renovate-autofix.yml"
+        },
+        "reviewed": {
+          "excerpt": "          if [[ \"$data_tree\" != \"$lock_tree\" ]]; then\n            verify_layer \"$lock_tree\" \"$data_tree\" '^[AM]$' \"$data_allow\"\n            echo \"data_tree=$data_tree\" >> \"$GITHUB_OUTPUT\"\n          fi",
+          "path": ".github/workflows/renovate-autofix.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7156c69d805638526784e04df9457a08c7b5a64d/.github/workflows/renovate-autofix.yml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6lsQfC",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7156c69d805638526784e04df9457a08c7b5a64d/.github/workflows/runner.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/5589743cf049a0488af1dc7af17fcf470e0db8fa/.github/workflows/runner.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7156c69d805638526784e04df9457a08c7b5a64d/tools/runner/src/opentelemetry/conformance/_relock_scope.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/5589743cf049a0488af1dc7af17fcf470e0db8fa/tools/runner/src/opentelemetry/conformance/_relock_scope.py"
+      ],
+      "id": "PRRT_kwDOTuzK5c6mxKT2",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7156c69d805638526784e04df9457a08c7b5a64d/.github/workflows/renovate-autofix.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/5589743cf049a0488af1dc7af17fcf470e0db8fa/.github/workflows/renovate-autofix.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/9d208632a46baea19c87a391e748509f81dcc5fa"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "          # ever rewrites tracked files, so it is restricted to `^M$`; the\n          # data layer is similarly restricted to `^M$`),\n          # whose path matches the layer's allowlist regex $4.",
+          "path": ".github/workflows/renovate-autofix.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/5589743cf049a0488af1dc7af17fcf470e0db8fa/.github/workflows/renovate-autofix.yml"
+        },
+        "reviewed": {
+          "excerpt": "          # ever rewrites tracked files, so it is restricted to `^M$`; the\n          # data layer may also create a fresh data.json, so it allows\n          # `^[AM]$`), whose path matches the layer's allowlist regex $4.",
+          "path": ".github/workflows/renovate-autofix.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7156c69d805638526784e04df9457a08c7b5a64d/.github/workflows/renovate-autofix.yml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6m4Tmd",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

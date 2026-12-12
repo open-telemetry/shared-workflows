@@ -1,0 +1,167 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "9b5826c0d2e6bb66910efe3b904e1c739a117a8752b7862d66a5ec9daf7fb8d6",
+  "input_digest": "6835c19d99ed20c30e23924306257c9202a1177920d10ab616f2f22863e253cb",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d685d3b1b22a488d3e40fd63ff6db1165d0ca039/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba817d56b6b7674df9f68ca5fcd46ecee467aa5e/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/b817897dab8a261711119d35761bf02d313d5f80"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public List<DeclarativeConfigProperties> getStructuredList(String name) {\n    List<DeclarativeConfigProperties> value = delegate.getStructuredList(name);\n    if (value == null) {\n      return null;\n    }\n    List<Map<String, Object>> itemProperties = structuredListProperties(name);\n    return unmodifiableList(\n        IntStream.range(0, value.size())\n            .mapToObj(\n                i -> new SpringDeclarativeConfigProperties(value.get(i), itemProperties.get(i)))\n            .collect(toList()));\n  }",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba817d56b6b7674df9f68ca5fcd46ecee467aa5e/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java"
+        },
+        "reviewed": {
+          "excerpt": "  public List<DeclarativeConfigProperties> getStructuredList(String name) {\n    List<DeclarativeConfigProperties> value = delegate.getStructuredList(name);\n    if (value == null) {\n      return null;\n    }\n    return value.stream().map(SpringDeclarativeConfigProperties::new).collect(toList());\n  }",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d685d3b1b22a488d3e40fd63ff6db1165d0ca039/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86sIQ89",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b817897dab8a261711119d35761bf02d313d5f80/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba817d56b6b7674df9f68ca5fcd46ecee467aa5e/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/f0261a606c1857708d55cf72599d7a88311a6ed8"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Nullable\n  private static Boolean parseBoolean(@Nullable String value) {\n    return value == null ? null : Boolean.parseBoolean(value);\n  }",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba817d56b6b7674df9f68ca5fcd46ecee467aa5e/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Nullable\n  private static Boolean parseBoolean(@Nullable String value) {\n    if (\"true\".equalsIgnoreCase(value)) {\n      return true;\n    }\n    if (\"false\".equalsIgnoreCase(value)) {\n      return false;\n    }\n    return null;\n  }",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b817897dab8a261711119d35761bf02d313d5f80/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86sOY06",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b817897dab8a261711119d35761bf02d313d5f80/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba817d56b6b7674df9f68ca5fcd46ecee467aa5e/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/f0261a606c1857708d55cf72599d7a88311a6ed8"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public Integer getInt(String name) {\n    if (delegate.isInt(name)) {\n      // the delegate narrows a Long with Long.intValue(), as the interface documents\n      return delegate.getInt(name);\n    }\n    return parseInt(stringOrNull(name));\n  }",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba817d56b6b7674df9f68ca5fcd46ecee467aa5e/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java"
+        },
+        "reviewed": {
+          "excerpt": "  public Integer getInt(String name) {\n    Long value = getLong(name);\n    if (value == null || value < Integer.MIN_VALUE || value > Integer.MAX_VALUE) {\n      return null;\n    }\n    return value.intValue();\n  }",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b817897dab8a261711119d35761bf02d313d5f80/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86sOcGt",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f0261a606c1857708d55cf72599d7a88311a6ed8/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba817d56b6b7674df9f68ca5fcd46ecee467aa5e/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba817d56b6b7674df9f68ca5fcd46ecee467aa5e/instrumentation/spring/spring-boot-autoconfigure/src/testDeclarativeConfig/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigPropertiesTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/5f1f90fa523850e37068494159754e2b5913c454"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Nullable\n  @Override\n  public Integer getInt(String name) {\n    if (delegate.isInt(name)) {\n      // the delegate narrows a Long with Long.intValue(), as the interface documents\n      return delegate.getInt(name);\n    }\n    return parseInt(stringOrNull(name));\n  }",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba817d56b6b7674df9f68ca5fcd46ecee467aa5e/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Nullable\n  @Override\n  public Integer getInt(String name) {\n    Long value = getLong(name);\n    return value == null ? null : value.intValue();\n  }",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f0261a606c1857708d55cf72599d7a88311a6ed8/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86shga1",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f0261a606c1857708d55cf72599d7a88311a6ed8/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba817d56b6b7674df9f68ca5fcd46ecee467aa5e/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba817d56b6b7674df9f68ca5fcd46ecee467aa5e/instrumentation/spring/spring-boot-autoconfigure/src/testDeclarativeConfig/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigPropertiesTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/5f1f90fa523850e37068494159754e2b5913c454"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public <T> List<T> getScalarList(String name, Class<T> scalarType) {\n    if (!SUPPORTED_SCALAR_TYPES.contains(scalarType)) {\n      // the delegate throws the documented exception\n      return delegate.getScalarList(name, scalarType);\n    }\n    Object value = properties.get(name);\n    if (!(value instanceof List)) {\n      return null;\n    }\n    List<?> list = (List<?>) value;\n    if (!list.stream().allMatch(SpringDeclarativeConfigProperties::isScalar)) {\n      return null;\n    }\n    if (list.isEmpty()) {\n      return emptyList();\n    }\n    List<T> result =\n        list.stream()\n            .map(element -> convert(element, scalarType))\n            .filter(Objects::nonNull)\n            .map(scalarType::cast)\n            .collect(toList());\n    return result.isEmpty() ? null : result;\n  }",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba817d56b6b7674df9f68ca5fcd46ecee467aa5e/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java"
+        },
+        "reviewed": {
+          "excerpt": "  public <T> List<T> getScalarList(String name, Class<T> scalarType) {\n    if (!CONVERTIBLE_LIST_TYPES.contains(scalarType)) {\n      // String, or an unsupported type the delegate rejects\n      return delegate.getScalarList(name, scalarType);\n    }\n    List<String> strings = delegate.getScalarList(name, String.class);\n    if (strings == null) {\n      return null;\n    }\n    if (strings.isEmpty()) {\n      return emptyList();\n    }\n    List<T> result =\n        strings.stream()\n            .map(value -> parse(value, scalarType))\n            .filter(Objects::nonNull)\n            .map(scalarType::cast)\n            .collect(toList());\n    return result.isEmpty() ? null : result;\n  }",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f0261a606c1857708d55cf72599d7a88311a6ed8/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86shga8",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7f14a14f36200c2f1251fe5be370457fe7a4d679/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba817d56b6b7674df9f68ca5fcd46ecee467aa5e/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/8aac25a7b71f3e5a5ffb4346adeaaebc748132be"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if (scalarType == Long.class) {\n      if (element instanceof Integer || element instanceof Long) {\n        return ((Number) element).longValue();\n      }\n      return element instanceof String ? parseLong((String) element) : null;\n    }\n    if (scalarType == Double.class) {\n      if (element instanceof Number) {\n        return ((Number) element).doubleValue();\n      }\n      return element instanceof String ? parseDouble((String) element) : null;\n    }\n    return null;\n  }",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba817d56b6b7674df9f68ca5fcd46ecee467aa5e/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java"
+        },
+        "reviewed": {
+          "excerpt": "    if (scalarType == Long.class) {\n      if (element instanceof Integer || element instanceof Long) {\n        return ((Number) element).longValue();\n      }\n      return element instanceof String ? parseLong((String) element) : null;\n    }\n    if (element instanceof Number) {\n      return ((Number) element).doubleValue();\n    }\n    return element instanceof String ? parseDouble((String) element) : null;\n  }",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7f14a14f36200c2f1251fe5be370457fe7a4d679/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86sqy-e",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "head": "e501814e3c715dfe5ed66d5f5d13ef9a5be0e4e6",
+  "merge": "b5e486b03ef9d54a950d01d955495fa958bd34db",
+  "merged": "2026-12-11T23:05:44Z",
+  "missing_roots": 0,
+  "number": 1199,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "When a providerless remote-agent invocation reports token counts, this assertion accepts `gen_ai.client.token.usage` samples without `gen_ai.provider.name`, which remains required by the [pinned semantic conventions](https://github.com/open-telemetry/semantic-conventions-genai/blob/94f432d7126f5884d30a2cdde6f4e89908ebb6fd/docs/gen-ai/gen-ai-metrics.md#metric-gen_aiclienttokenusage). Semconv #707 relaxes only the agent span and duration metric requirements. Suppress token-usage measurements when the provider is unknown, retain span usage attributes and duration metrics, and update this test to assert that no token samples are emitted.",
+      "created": "2026-12-07T21:44:03Z",
+      "hunk": "@@ -1118,6 +1218,74 @@ def test_agent_name_omitted_from_metrics_when_none(self) -> None:\n         inf_point = metrics[\"gen_ai.invoke_agent.inference_calls\"][0]\n         self.assertEqual(dict(inf_point.attributes), {})\n \n+    def test_remote_agent_omits_provider_from_metrics_when_none(self) -> None:\n+        handler = TelemetryHandler(\n+            tracer_provider=self.tracer_provider,\n+            meter_provider=self.meter_provider,\n+        )\n+        invocation = handler.invoke_remote_agent(\n+            request_model=\"model\",\n+            agent_name=\"calendar-agent\",\n+            server_address=\"agent.example.com\",\n+            server_port=443,\n+        )\n+        invocation.input_tokens = 10\n+        invocation.output_tokens = 20\n+        invocation.stop()\n+\n+        metrics = self._harvest_metrics()\n+        self.assertIn(\"gen_ai.client.operation.duration\", metrics)\n+        duration_point = metrics[\"gen_ai.client.operation.duration\"][0]\n+        self.assertEqual(\n+            duration_point.attributes[GenAI.GEN_AI_OPERATION_NAME],\n+            \"invoke_agent\",\n+        )\n+        self.assertNotIn(GenAI.GEN_AI_PROVIDER_NAME, duration_point.attributes)\n+        self.assertEqual(\n+            duration_point.attributes[GenAI.GEN_AI_REQUEST_MODEL], \"model\"\n+        )\n+        self.assertEqual(\n+            duration_point.attributes[server_attributes.SERVER_ADDRESS],\n+            \"agent.example.com\",\n+        )\n+        self.assertEqual(\n+            duration_point.attributes[server_attributes.SERVER_PORT], 443\n+        )\n+\n+        self.assertIn(\"gen_ai.client.token.usage\", metrics)\n+        token_points = metrics[\"gen_ai.client.token.usage\"]\n+        self.assertEqual(len(token_points), 2)\n+        for point in token_points:\n+            self.assertEqual(\n+                point.attributes[GenAI.GEN_AI_OPERATION_NAME], \"invoke_agent\"\n+            )\n+            self.assertNotIn(GenAI.GEN_AI_PROVIDER_NAME, point.attributes)",
+      "id": "PRRT_kwDOSbspP87A4d-6",
+      "opened": "2026-12-07T21:44:03Z",
+      "path": "util/opentelemetry-util-genai/tests/test_handler_agent.py",
+      "replies": [],
+      "reviewed": "7eac43d61a2d1da90affcf67669b8587f483fae4",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1199#discussion_r4832481106"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Please add a provider-present remote-agent test that sets input/output tokens and asserts both `gen_ai.client.token.usage` samples, their token types, and provider value. The new tests cover suppression only; existing remote-agent metric tests assert duration, not token usage, so accidentally suppressing tokens for provider-hosted agents would go undetected. This covers both sides of the conditional logic required by [the util testing rules](util/opentelemetry-util-genai/AGENTS.md#7-tests).",
+      "created": "2026-12-08T15:06:48Z",
+      "hunk": "@@ -1118,6 +1218,74 @@ def test_agent_name_omitted_from_metrics_when_none(self) -> None:\n         inf_point = metrics[\"gen_ai.invoke_agent.inference_calls\"][0]\n         self.assertEqual(dict(inf_point.attributes), {})\n \n+    def test_remote_agent_omits_provider_from_metrics_when_none(self) -> None:",
+      "id": "PRRT_kwDOSbspP87BQXQP",
+      "opened": "2026-12-08T15:06:48Z",
+      "path": "util/opentelemetry-util-genai/tests/test_handler_agent.py",
+      "replies": [],
+      "reviewed": "6ad8e2a6fb4a67e6afbf3129cd2801a2ea88329d",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1199#discussion_r4842844537"
+    }
+  ]
+}

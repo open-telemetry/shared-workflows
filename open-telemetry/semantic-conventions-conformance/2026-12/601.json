@@ -1,0 +1,289 @@
+{
+  "head": "dddb8e34ae579a20dccdaf9da79f74c66214c3e1",
+  "merge": "a0c4077e735a7961024ca4c559001477c4050055",
+  "merged": "2026-12-11T03:37:19Z",
+  "missing_roots": 0,
+  "number": 601,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "opentelemetrybot"
+      },
+      "body": "Evidence for this change:\n\nThe SQL Server test pins its current batch expectation. The rule covers other SQL entries where a presence-only matcher would defeat a sanitization check.\n\n- https://github.com/open-telemetry/semantic-conventions-conformance/pull/129#discussion_r4383106246",
+      "created": "2026-12-10T22:26:56Z",
+      "hunk": "@@ -7,3 +7,7 @@ applyTo: \"scenarios/database/contracts/**,tools/database/sql-test-client/contrac\n - A semantic expectation for `db.namespace` uses the meaning defined by the pinned backend convention, not a driver-specific identifier. Oracle uses `DB_UNIQUE_NAME`, not the PDB or service name, and PostgreSQL includes the schema in `{database}|{schema}` when the schema is available.\n \n - Database attribute requirements meant to surface semantic-convention gaps belong under `expect.semantic_conventions`, not as hard `expect.attributes` assertions. This lets the contract record a stable-convention gap even if it separately checks the legacy telemetry the client actually emits.\n+\n+- Where a SQL workload checks query sanitization, assert the sanitized content of `db.query.text`, including for batches. A presence-only matcher also accepts the text with its original literal values.",
+      "id": "PRRT_kwDOTuzK5c7CmMC1",
+      "opened": "2026-12-10T22:26:56Z",
+      "path": ".github/instructions/database-contracts.instructions.md",
+      "replies": [
+        {
+          "at": "2026-12-11T01:46:25Z",
+          "body": "Broadened this to any database contract that checks `db.query.text` sanitization. Redis redaction checks have the same issue as SQL Server; this does not add a sanitization requirement for other contracts.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/601#discussion_r4881970668"
+        }
+      ],
+      "reviewed": "a1afaf5fc8ac3a0674d0dcbd0b397bb9754e5800",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/601#discussion_r4880198950"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "opentelemetrybot"
+      },
+      "body": "Evidence for this change:\n\nOracle now uses native call SQL, but SQL Server still uses JDBC escape syntax in both the action and expected telemetry. Explain that local constraint without implying all action SQL is passed through unchanged.\n\n- https://github.com/open-telemetry/semantic-conventions-conformance/pull/130#discussion_r4451689810",
+      "created": "2026-12-10T22:26:57Z",
+      "hunk": "@@ -80,6 +80,8 @@ scenarios:\n   - description: Calls the no-op stored procedure.\n     action:\n       kind: stored_procedure\n+      # This call and the expected query text use JDBC escape syntax, not native\n+      # T-SQL. Check both before reusing this entry with a non-JDBC driver.",
+      "id": "PRRT_kwDOTuzK5c7CmME-",
+      "opened": "2026-12-10T22:26:57Z",
+      "path": "tools/database/sql-test-client/contracts/sql_server.yaml",
+      "replies": [
+        {
+          "at": "2026-12-11T01:46:27Z",
+          "body": "Dropped the comment and left the contract unchanged. If a future client reuses this entry and needs different call syntax or emits different query text, the existing checks will surface that.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/601#discussion_r4881970942"
+        }
+      ],
+      "reviewed": "a1afaf5fc8ac3a0674d0dcbd0b397bb9754e5800",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/601#discussion_r4880199165"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "opentelemetrybot"
+      },
+      "body": "Evidence for this change:\n\nThe guide says to put code under `shared/` but does not explain the client path segment. Clarify it alongside project registration without imposing the backend segment on projects shared across backends.\n\n- https://github.com/open-telemetry/semantic-conventions-conformance/pull/132#discussion_r4451496465\n- https://github.com/open-telemetry/semantic-conventions-conformance/pull/135#discussion_r4451495703\n- https://github.com/open-telemetry/semantic-conventions-conformance/pull/138#discussion_r4451497130",
+      "created": "2026-12-10T22:26:59Z",
+      "hunk": "@@ -1,7 +1,10 @@\n # Database conformance scenarios in Java\n \n-Java scenarios share workloads and launchers under `shared/`. When adding a new\n-Gradle project, list it in [`settings.gradle.kts`](settings.gradle.kts).\n+Java scenarios share workloads and launchers under `shared/`. For a project\n+tied to one backend and client, keep both path segments under\n+`shared/<system>/<client>/`. Projects shared across backends, such as JDBC,\n+use `shared/<client>/`. When adding a new Gradle project, list it in\n+[`settings.gradle.kts`](settings.gradle.kts).",
+      "id": "PRRT_kwDOTuzK5c7CmMH0",
+      "opened": "2026-12-10T22:26:58Z",
+      "path": "scenarios/database/java/README.md",
+      "replies": [],
+      "reviewed": "a1afaf5fc8ac3a0674d0dcbd0b397bb9754e5800",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/601#discussion_r4880199452"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "opentelemetrybot"
+      },
+      "body": "Evidence for this change:\n\nThe HBase package test already pins empty metric expectations for that package. Other database contracts can measure their emitted client metrics without depending on the SDK processor’s own telemetry.\n\n- https://github.com/open-telemetry/semantic-conventions-conformance/pull/137#discussion_r4354570748",
+      "created": "2026-12-10T22:27:00Z",
+      "hunk": "@@ -7,3 +7,7 @@ applyTo: \"scenarios/database/contracts/**,tools/database/sql-test-client/contrac\n - A semantic expectation for `db.namespace` uses the meaning defined by the pinned backend convention, not a driver-specific identifier. Oracle uses `DB_UNIQUE_NAME`, not the PDB or service name, and PostgreSQL includes the schema in `{database}|{schema}` when the schema is available.\n \n - Database attribute requirements meant to surface semantic-convention gaps belong under `expect.semantic_conventions`, not as hard `expect.attributes` assertions. This lets the contract record a stable-convention gap even if it separately checks the legacy telemetry the client actually emits.\n+\n+- Where a SQL workload checks query sanitization, assert the sanitized content of `db.query.text`, including for batches. A presence-only matcher also accepts the text with its original literal values.\n+\n+- Database contract metric expectations do not require SDK self-metrics such as `queueSize`. Those describe the telemetry pipeline, not the database instrumentation under test.",
+      "id": "PRRT_kwDOTuzK5c7CmMJj",
+      "opened": "2026-12-10T22:27:00Z",
+      "path": ".github/instructions/database-contracts.instructions.md",
+      "replies": [
+        {
+          "at": "2026-12-11T01:46:30Z",
+          "body": "Moved this to the shared runner's `metrics` guidance so it applies across domains. Only dedicated SDK scenarios that exercise the behavior should assert these metrics.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/601#discussion_r4881971234"
+        }
+      ],
+      "reviewed": "a1afaf5fc8ac3a0674d0dcbd0b397bb9754e5800",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/601#discussion_r4880199652"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "opentelemetrybot"
+      },
+      "body": "Evidence for this change:\n\nMake ownership of measured routes explicit without repeating the shared-workload rule or imposing one source layout across HTTP implementations.\n\n- https://github.com/open-telemetry/semantic-conventions-conformance/pull/144#discussion_r4451502621",
+      "created": "2026-12-10T22:27:01Z",
+      "hunk": "@@ -6,4 +6,6 @@ applyTo: \"scenarios/http/**\"\n \n - HTTP server workloads declare matching routes in their framework's native routing model, using native parameterized mappings where supported. The shared contract specifies concrete exchanges, not a route-template syntax to implement across frameworks.\n \n+- Instrumentation launchers may load the server workload's routing definitions but must not define measured routes themselves.",
+      "id": "PRRT_kwDOTuzK5c7CmMLU",
+      "opened": "2026-12-10T22:27:01Z",
+      "path": ".github/instructions/http-scenarios.instructions.md",
+      "replies": [
+        {
+          "at": "2026-12-11T01:46:32Z",
+          "body": "Clarified the existing routing rule to say `Shared HTTP server workloads` and dropped the separate launcher rule.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/601#discussion_r4881971503"
+        }
+      ],
+      "reviewed": "a1afaf5fc8ac3a0674d0dcbd0b397bb9754e5800",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/601#discussion_r4880199841"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "opentelemetrybot"
+      },
+      "body": "Evidence for this change:\n\nThe guide explains why scenario runs reinstall local dependencies but not that running a helper’s tests from an installed copy can miss source edits.\n\n- https://github.com/open-telemetry/semantic-conventions-conformance/pull/162#discussion_r4438765613",
+      "created": "2026-12-10T22:27:03Z",
+      "hunk": "@@ -33,7 +33,9 @@ outside the build, where nothing is installed. Copies put a shared package and\n its dependencies in one tree. The cost is that editing a file here has no\n effect on a scenario until the build root is installed again — which a run\n always does, since every package's `setup:` installs before it runs, so a\n-scenario cannot measure a stale copy of what is here.\n+scenario cannot measure a stale copy of what is here. Run a helper's own\n+tests from its source directory; tests that resolve the helper from the\n+workspace's `node_modules` use the installed copy.",
+      "id": "PRRT_kwDOTuzK5c7CmMM3",
+      "opened": "2026-12-10T22:27:02Z",
+      "path": "tools/js/README.md",
+      "replies": [
+        {
+          "at": "2026-12-11T01:46:34Z",
+          "body": "Dropped this rule from the PR. The follow-up gives the shared JavaScript helpers a dedicated test command that runs from source.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/601#discussion_r4881971805"
+        }
+      ],
+      "reviewed": "a1afaf5fc8ac3a0674d0dcbd0b397bb9754e5800",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/601#discussion_r4880200038"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "opentelemetrybot"
+      },
+      "body": "Evidence for this change:\n\nBoth Java test clients have wrapper files in the pinned tree, but their settings and build logic come from the including domain. Identify the correct build root beside the existing Gradle guidance.\n\n- https://github.com/open-telemetry/semantic-conventions-conformance/pull/164#discussion_r4291288954",
+      "created": "2026-12-10T22:27:04Z",
+      "hunk": "@@ -41,6 +41,10 @@ The projects under `tools/java` are shared the same way: a build root includes\n them by directory, so both a `scenario-support` and a domain's own framework\n projects sit in one project list.\n \n+The HTTP and SQL test clients are also shared subprojects, not build roots.\n+Run their tasks with the including domain's wrapper and settings, even if a\n+wrapper is present in the helper directory.",
+      "id": "PRRT_kwDOTuzK5c7CmMPC",
+      "opened": "2026-12-10T22:27:04Z",
+      "path": "tools/java/README.md",
+      "replies": [],
+      "reviewed": "a1afaf5fc8ac3a0674d0dcbd0b397bb9754e5800",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/601#discussion_r4880200264"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "opentelemetrybot"
+      },
+      "body": "Evidence for this change:\n\nPoint Java helpers to the common missing-value checks, while leaving parsing and domain validation with the caller.\n\n- https://github.com/open-telemetry/semantic-conventions-conformance/pull/164#discussion_r4291289334",
+      "created": "2026-12-10T22:27:05Z",
+      "hunk": "@@ -75,6 +79,10 @@ Its `ScenarioLauncher` is the scenario side of\n it waits at the gate before it calls the scenario's `main`, so an OBI package\n runs the shared workload class directly.\n \n+Use `ScenarioEnvironment.require` for required runner variables, or\n+`requirePresent` if an empty value is valid. Validate the value's meaning in\n+the caller.",
+      "id": "PRRT_kwDOTuzK5c7CmMQ0",
+      "opened": "2026-12-10T22:27:05Z",
+      "path": "tools/java/README.md",
+      "replies": [
+        {
+          "at": "2026-12-11T01:46:37Z",
+          "body": "Dropped this guidance for now. `ScenarioEnvironment` and its callers are unchanged; whether the helper is worth keeping is a separate question.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/601#discussion_r4881972102"
+        }
+      ],
+      "reviewed": "a1afaf5fc8ac3a0674d0dcbd0b397bb9754e5800",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/601#discussion_r4880200469"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "opentelemetrybot"
+      },
+      "body": "Evidence for this change:\n\nThe dashboard supports the existing GenAI context key, but the policy guide does not tell authors which field to use for new single-attribute findings.\n\n- https://github.com/open-telemetry/semantic-conventions-conformance/pull/278#discussion_r4310415735",
+      "created": "2026-12-10T22:27:06Z",
+      "hunk": "@@ -489,6 +489,10 @@ A domain adds its own; the two sets are loaded together, each as its own\n a list, and `--policies` can be repeated. Every file lands in one rego package,\n so prefix your helpers: weaver fails when two sources define the same one.\n \n+For new advice about a single attribute, put its name in\n+`context.attribute_key` so the dashboard can group repeated findings for that\n+attribute even when their messages differ.",
+      "id": "PRRT_kwDOTuzK5c7CmMSu",
+      "opened": "2026-12-10T22:27:06Z",
+      "path": "tools/runner/README.md",
+      "replies": [],
+      "reviewed": "a1afaf5fc8ac3a0674d0dcbd0b397bb9754e5800",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/601#discussion_r4880200685"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "opentelemetrybot"
+      },
+      "body": "Evidence for this change:\n\nA direct mock test can meet the existing response and determinism rules with a request the real client API would reject.\n\n- https://github.com/open-telemetry/semantic-conventions-conformance/pull/362#discussion_r4438684787",
+      "created": "2026-12-10T22:27:08Z",
+      "hunk": "@@ -9,4 +9,8 @@ applyTo: \"tools/gen-ai/mock-server/**\"\n   and assertions on what clients rely on. Exercise alternate triggers\n   independently, even when they return the same response.\n \n+- Success-path fixtures representing real client calls use inputs the provider\n+  API accepts, including required fields and collection sizes. This does not\n+  apply to tests of invalid input or intentional mock fallbacks.",
+      "id": "PRRT_kwDOTuzK5c7CmMU7",
+      "opened": "2026-12-10T22:27:07Z",
+      "path": ".github/instructions/gen-ai-mock-server.instructions.md",
+      "replies": [],
+      "reviewed": "a1afaf5fc8ac3a0674d0dcbd0b397bb9754e5800",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/601#discussion_r4880200929"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "opentelemetrybot"
+      },
+      "body": "Evidence for this change:\n\nThe guide explains the default ordering of the deadlines. At the override itself, explain what budget users must leave for the HTTP server after attachment.\n\n- https://github.com/open-telemetry/semantic-conventions-conformance/pull/394#discussion_r4474939913",
+      "created": "2026-12-10T22:27:09Z",
+      "hunk": "@@ -96,9 +96,9 @@ share the scenario's executable name and release the gate early.\n \n | Variable | |\n | --- | --- |\n-| `OTEL_CONFORMANCE_OBI_BINARY` | an OBI binary to use instead of the pinned release |\n+| `OTEL_CONFORMANCE_OBI_BINARY` | a local OBI executable to use instead of the pinned release; the installer does not verify it, so use only a binary you trust to run as root |\n | `OTEL_CONFORMANCE_OBI_CONFIG` | another config template, for example one adding `daemon.logging.debug_trace_output: text` |\n-| `OTEL_CONFORMANCE_OBI_READY_TIMEOUT` | seconds for the scenario to reach the gate and OBI to attach to it, together (45) |\n+| `OTEL_CONFORMANCE_OBI_READY_TIMEOUT` | seconds for the scenario to reach the gate and OBI to attach to it, together (45); for HTTP server runs, leave enough of the driver's startup budget for the server to answer readiness after the gate opens |",
+      "id": "PRRT_kwDOTuzK5c7CmMXb",
+      "opened": "2026-12-10T22:27:09Z",
+      "path": "tools/obi/README.md",
+      "replies": [
+        {
+          "at": "2026-12-11T01:46:39Z",
+          "body": "Dropped the tuning note while we reconsider whether `OTEL_CONFORMANCE_OBI_READY_TIMEOUT` needs to be configurable. The timeout itself is unchanged here.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/601#discussion_r4881972503"
+        }
+      ],
+      "reviewed": "a1afaf5fc8ac3a0674d0dcbd0b397bb9754e5800",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/601#discussion_r4880201207"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "opentelemetrybot"
+      },
+      "body": "Evidence for this change:\n\nThe pinned archive’s checksum is already documented and tested. The explicit binary override bypasses that verification and still runs with root privileges.\n\n- https://github.com/open-telemetry/semantic-conventions-conformance/pull/394#discussion_r4474939901",
+      "created": "2026-12-10T22:27:11Z",
+      "hunk": "@@ -96,9 +96,9 @@ share the scenario's executable name and release the gate early.\n \n | Variable | |\n | --- | --- |\n-| `OTEL_CONFORMANCE_OBI_BINARY` | an OBI binary to use instead of the pinned release |\n+| `OTEL_CONFORMANCE_OBI_BINARY` | a local OBI executable to use instead of the pinned release; the installer does not verify it, so use only a binary you trust to run as root |",
+      "id": "PRRT_kwDOTuzK5c7CmMag",
+      "opened": "2026-12-10T22:27:10Z",
+      "path": "tools/obi/README.md",
+      "replies": [
+        {
+          "at": "2026-12-11T01:46:42Z",
+          "body": "Left out the new warning while we reconsider keeping the binary override. If we keep it, the docs should say that it runs as root without checksum verification.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/601#discussion_r4881972844"
+        }
+      ],
+      "reviewed": "a1afaf5fc8ac3a0674d0dcbd0b397bb9754e5800",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/601#discussion_r4880201493"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "opentelemetrybot"
+      },
+      "body": "Evidence for this change:\n\nExplain the existing OBI exclusion beside the registry cache key; OBI pins select an executable, not a registry.\n\n- https://github.com/open-telemetry/semantic-conventions-conformance/pull/394#discussion_r4474939944",
+      "created": "2026-12-10T22:27:12Z",
+      "hunk": "@@ -176,6 +176,7 @@ jobs:\n \n       # Keyed by domain too: a matrix job fetches only the registry its own\n       # domain pins, so one key per domain keeps every cache complete.\n+      # OBI's pins select its executable, not a registry for this cache.",
+      "id": "PRRT_kwDOTuzK5c7CmMdd",
+      "opened": "2026-12-10T22:27:12Z",
+      "path": ".github/workflows/runner-scenarios.yml",
+      "replies": [
+        {
+          "at": "2026-12-11T01:46:45Z",
+          "body": "Dropped the comment. [#606](https://github.com/open-telemetry/semantic-conventions-conformance/pull/606) removes the GitHub Actions cache separately and keeps the runner's local cache.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/601#discussion_r4881973197"
+        }
+      ],
+      "reviewed": "a1afaf5fc8ac3a0674d0dcbd0b397bb9754e5800",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/601#discussion_r4880201789"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "opentelemetrybot"
+      },
+      "body": "Evidence for this change:\n\nThe report guide incorrectly attributes every non-built-in finding to advice policies. Describe the separately generated runner contract finding where readers look up finding IDs.\n\n- https://github.com/open-telemetry/semantic-conventions-conformance/pull/482#discussion_r4517908260",
+      "created": "2026-12-10T22:27:13Z",
+      "hunk": "@@ -96,15 +96,16 @@ against.\n \n ## Findings\n \n-A finding is one thing weaver flagged: an `id`, a message, the signal it was\n-reported on, and its context. Weaver's\n+A finding records an `id`, a message, the signal it was reported on, and its\n+context. Weaver's\n [finding reference](https://github.com/open-telemetry/weaver/blob/main/crates/weaver_live_check/docs/finding.md)\n-defines those fields, its three severity levels and every built-in `id`. The\n-IDs it does not list come from the runner's and each domain's\n-[advice policies](../runner/README.md#advice-policies).\n+defines those fields, its three severity levels and every built-in `id`.\n+Weaver also produces findings from the runner's and each domain's\n+[advice policies](../runner/README.md#advice-policies). Separately, the runner\n+records `contract_attribute_mismatch` findings for failures under\n+[`expect.semantic_conventions`](../runner/README.md#expectations).\n \n-Only `violation` findings — telemetry weaver reads as breaking the conventions\n-— reach the data files (`_RECORDED_LEVEL` in\n+Only `violation` findings reach the data files (`_RECORDED_LEVEL` in\n [`_report.py`](../runner/src/opentelemetry/conformance/_report.py)).",
+      "id": "PRRT_kwDOTuzK5c7CmMgD",
+      "opened": "2026-12-10T22:27:13Z",
+      "path": "tools/report/README.md",
+      "replies": [],
+      "reviewed": "a1afaf5fc8ac3a0674d0dcbd0b397bb9754e5800",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/601#discussion_r4880202058"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The PR description gives a workflow link and date range, but no concrete review case motivating this restriction or explanation of what would be implemented differently. Please add the source case and that explanation for the new instruction rules, following `.github/instructions/instruction-authoring.instructions.md:11–14`; otherwise reviewers cannot verify how the rules address the cited review feedback.",
+      "created": "2026-12-10T22:30:08Z",
+      "hunk": "@@ -6,4 +6,6 @@ applyTo: \"scenarios/http/**\"\n \n - HTTP server workloads declare matching routes in their framework's native routing model, using native parameterized mappings where supported. The shared contract specifies concrete exchanges, not a route-template syntax to implement across frameworks.\n \n+- Instrumentation launchers may load the server workload's routing definitions but must not define measured routes themselves.",
+      "id": "PRRT_kwDOTuzK5c7CmRK6",
+      "opened": "2026-12-10T22:30:09Z",
+      "path": ".github/instructions/http-scenarios.instructions.md",
+      "replies": [],
+      "reviewed": "a1afaf5fc8ac3a0674d0dcbd0b397bb9754e5800",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/601#discussion_r4880234463"
+    }
+  ]
+}

@@ -1,0 +1,173 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "f9665e5db285056adbed50a500113b7504b779b3da9ef9dfc0c9b617df23a351",
+  "input_digest": "68cf65c41f6b9daa5a0448efe8d99ffdbb81ac9e2c22fc12c75969e2f09017cf",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/3cb027742f53995bf062f4a81ee549c10b35d6ce/reference/tests/test_metrics.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/46d43c8949afb53765a202e89f4534eeb75ca3fa/reference/tests/test_metrics.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/ccf7aeb5290f041ce33ed4b2fb60c5da36b33f0e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def test_registry_span_names_map_onto_report_keys():\n    \"\"\"A data file names spans as the registry does; reports use short keys.\"\"\"\n    entry = _normalize_scenario_data_entry(\n        {\"spans\": {\"gen_ai.inference.client\": [\"gen_ai.operation.name\"]}},\n        \"fake\",\n    )\n    assert set(entry.spans) == {\"inference\"}\n    assert entry.spans[\"inference\"][\"gen_ai.operation.name\"] == \"present\"\n    # Everything else the span type declares is reported as absent, not missing.\n    assert entry.spans[\"inference\"][\"gen_ai.provider.name\"] == \"absent\"\n\n\ndef test_events_keep_their_registry_names():\n    entry = _normalize_scenario_data_entry(\n        {\"events\": {\"gen_ai.evaluation.result\": [\"gen_ai.evaluation.name\"]}},\n        \"fake\",\n    )\n    assert entry.events[\"gen_ai.evaluation.result\"][\"gen_ai.evaluation.name\"] == \"present\"",
+          "path": "reference/tests/test_metrics.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/46d43c8949afb53765a202e89f4534eeb75ca3fa/reference/tests/test_metrics.py"
+        },
+        "reviewed": {
+          "excerpt": "def test_committed_google_adk_metrics_round_trip():\n    entries = {e.library: e for e in load_scenario_data_files()}\n    adk = entries[\"google-adk\"]\n    for name in (_INFERENCE_CALLS, _TOOL_CALLS):\n        assert adk.metrics[name][\"gen_ai.agent.name\"] == \"present\", name\n\n\nif __name__ == \"__main__\":\n    test_metric_specs_expose_recommended_agent_name()\n    test_metric_specs_are_named_as_the_registry_names_them()\n    test_committed_google_adk_metrics_round_trip()\n    print(\"ok\")",
+          "path": "reference/tests/test_metrics.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/3cb027742f53995bf062f4a81ee549c10b35d6ce/reference/tests/test_metrics.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6XgFzl",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/3cb027742f53995bf062f4a81ee549c10b35d6ce/reference/src/semconv_genai/run_scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/46d43c8949afb53765a202e89f4534eeb75ca3fa/reference/src/semconv_genai/run_scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/ccf7aeb5290f041ce33ed4b2fb60c5da36b33f0e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        try:\n            exit_code = conformance.run(\n                reference_project_dir(library),\n                report_only=not args.strict,\n                extra_args=extra,\n            )\n        except RuntimeError as e:\n            # Fetching the runner, finding uv or installing weaver -- the\n            # scenario never got to run, so say so rather than trace.\n            logger.error(\"%s: %s\", library, e)\n            exit_code = 1\n        if exit_code != 0:",
+          "path": "reference/src/semconv_genai/run_scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/46d43c8949afb53765a202e89f4534eeb75ca3fa/reference/src/semconv_genai/run_scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "        exit_code = conformance.run(\n            reference_project_dir(library),\n            report_only=not args.strict,\n            extra_args=extra,\n        )\n        if exit_code != 0:",
+          "path": "reference/src/semconv_genai/run_scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/3cb027742f53995bf062f4a81ee549c10b35d6ce/reference/src/semconv_genai/run_scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6XgFzu",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/3cb027742f53995bf062f4a81ee549c10b35d6ce/reference/src/semconv_genai/conformance.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/46d43c8949afb53765a202e89f4534eeb75ca3fa/reference/src/semconv_genai/conformance.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/ccf7aeb5290f041ce33ed4b2fb60c5da36b33f0e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if not script.is_file():\n        raise RuntimeError(f\"The pinned conformance checkout has no coverage model script at {script}\")",
+          "path": "reference/src/semconv_genai/conformance.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/46d43c8949afb53765a202e89f4534eeb75ca3fa/reference/src/semconv_genai/conformance.py"
+        },
+        "reviewed": {
+          "excerpt": "    if not script.is_file():\n        raise RuntimeError(f\"The pinned conformance checkout has no {script.name}\")",
+          "path": "reference/src/semconv_genai/conformance.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/3cb027742f53995bf062f4a81ee549c10b35d6ce/reference/src/semconv_genai/conformance.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6XgF0D",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/3cb027742f53995bf062f4a81ee549c10b35d6ce/reference/src/semconv_genai/semconv_model.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/3cb027742f53995bf062f4a81ee549c10b35d6ce/reference/src/semconv_genai/conformance.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/3cb027742f53995bf062f4a81ee549c10b35d6ce/reference/src/semconv_genai/data_files.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/3cb027742f53995bf062f4a81ee549c10b35d6ce/reference/src/semconv_genai/report.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/46d43c8949afb53765a202e89f4534eeb75ca3fa/reference/src/semconv_genai/semconv_model.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/46d43c8949afb53765a202e89f4534eeb75ca3fa/reference/src/semconv_genai/conformance.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/46d43c8949afb53765a202e89f4534eeb75ca3fa/reference/src/semconv_genai/data_files.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/46d43c8949afb53765a202e89f4534eeb75ca3fa/reference/src/semconv_genai/report.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/ccf7aeb5290f041ce33ed4b2fb60c5da36b33f0e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "@cache\ndef _model() -> dict[str, dict]:\n    return json.loads(coverage_model().read_text(encoding=\"utf-8\"))\n\n\n@cache\ndef span_specs() -> dict[str, AttributeSpec]:\n    model = _model()\n    return {key: _spec(model, \"spans\", registry_id, label) for key, (registry_id, label) in _SPANS.items()}",
+          "path": "reference/src/semconv_genai/semconv_model.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/46d43c8949afb53765a202e89f4534eeb75ca3fa/reference/src/semconv_genai/semconv_model.py"
+        },
+        "reviewed": {
+          "excerpt": "_model = json.loads(coverage_model().read_text(encoding=\"utf-8\"))\n\nSPAN_SPECS: dict[str, AttributeSpec] = {\n    key: _spec(_model, \"spans\", registry_id, label) for key, (registry_id, label) in _SPANS.items()\n}",
+          "path": "reference/src/semconv_genai/semconv_model.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/3cb027742f53995bf062f4a81ee549c10b35d6ce/reference/src/semconv_genai/semconv_model.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6XgFz1",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/ccf7aeb5290f041ce33ed4b2fb60c5da36b33f0e/versions.env",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/ccf7aeb5290f041ce33ed4b2fb60c5da36b33f0e/.github/renovate.json5",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/46d43c8949afb53765a202e89f4534eeb75ca3fa/versions.env",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/46d43c8949afb53765a202e89f4534eeb75ca3fa/.github/renovate.json5",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/46151a016e804ea42e2cb3f890b1bef85eabe9ad"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        \"# renovate: datasource=(?<datasource>\\\\S+) depName=(?<depName>\\\\S+) versioning=(?<versioning>\\\\S+)(?:\\\\s+ref=\\\\S+)?\\\\s+POLICY_REPO_URL=(?<packageName>\\\\S+)\\\\s+POLICY_REPO_REF=(?<currentValue>\\\\S+)\",\n        \"# renovate: datasource=(?<datasource>\\\\S+) depName=(?<depName>\\\\S+) versioning=(?<versioning>\\\\S+)(?:\\\\s+ref=\\\\S+)?\\\\s+CONFORMANCE_REPO_URL=(?<packageName>\\\\S+)\\\\s+CONFORMANCE_REF=(?<currentValue>\\\\S+)\",\n        \"# renovate: datasource=(?<datasource>\\\\S+) depName=(?<depName>\\\\S+) versioning=(?<versioning>\\\\S+)\\\\s+- schema_url: https://opentelemetry\\\\.io/schemas/(?<currentValue>\\\\d+\\\\.\\\\d+\\\\.\\\\d+)\",",
+          "path": ".github/renovate.json5",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/46d43c8949afb53765a202e89f4534eeb75ca3fa/.github/renovate.json5"
+        },
+        "reviewed": {
+          "excerpt": "        \"# renovate: datasource=(?<datasource>\\\\S+) depName=(?<depName>\\\\S+) versioning=(?<versioning>\\\\S+)\\\\s+POLICY_REPO_URL=(?<packageName>\\\\S+)\\\\s+POLICY_REPO_REF=(?<currentValue>\\\\S+)\",\n        \"# renovate: datasource=(?<datasource>\\\\S+) depName=(?<depName>\\\\S+) versioning=(?<versioning>\\\\S+)\\\\s+- schema_url: https://opentelemetry\\\\.io/schemas/(?<currentValue>\\\\d+\\\\.\\\\d+\\\\.\\\\d+)\",",
+          "path": ".github/renovate.json5",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/ccf7aeb5290f041ce33ed4b2fb60c5da36b33f0e/.github/renovate.json5"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6XhLpO",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/ccf7aeb5290f041ce33ed4b2fb60c5da36b33f0e/reference/src/semconv_genai/conformance.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/46d43c8949afb53765a202e89f4534eeb75ca3fa/reference/src/semconv_genai/conformance.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/46151a016e804ea42e2cb3f890b1bef85eabe9ad"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def _is_stale(model: Path) -> bool:\n    \"\"\"True unless ``model`` is there and newer than all source dependencies.\"\"\"\n    if not model.is_file():\n        return True\n    resolved_at = model.stat().st_mtime\n    versions_env = SEMCONV_ROOT / \"versions.env\"\n    if versions_env.is_file() and versions_env.stat().st_mtime > resolved_at:\n        return True\n    return any(source.stat().st_mtime > resolved_at for source in MODEL_ROOT.rglob(\"*\") if source.is_file())",
+          "path": "reference/src/semconv_genai/conformance.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/46d43c8949afb53765a202e89f4534eeb75ca3fa/reference/src/semconv_genai/conformance.py"
+        },
+        "reviewed": {
+          "excerpt": "def _is_stale(model: Path) -> bool:\n    \"\"\"True unless ``model`` is there and newer than every registry source.\"\"\"\n    if not model.is_file():\n        return True\n    resolved_at = model.stat().st_mtime\n    return any(source.stat().st_mtime > resolved_at for source in MODEL_ROOT.rglob(\"*\") if source.is_file())",
+          "path": "reference/src/semconv_genai/conformance.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/ccf7aeb5290f041ce33ed4b2fb60c5da36b33f0e/reference/src/semconv_genai/conformance.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6XhLpQ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,1084 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "ca3380d912dbfe0ae9a54e8fd52f3db0581901d58788766cb0930558b31a2a52",
+  "input_digest": "ff5f9e6e19ecfb14a4069919013ece3613dfce23837b682b20e955611459046c",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/96e6a62018f82cee5a23c80dab8adb50d01c7f36/instrumentation/aws-sdk/aws-sdk-2.2/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/aws-sdk/aws-sdk-2.2/javaagent/build.gradle.kts"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    systemProperty(\"otel.instrumentation.aws-sdk.experimental-use-propagator-for-messaging\", \"true\")\n    systemProperty(\"otel.instrumentation.common.messaging.experimental.receive-telemetry.enabled\", \"true\")\n    systemProperty(\n      \"metadataConfig\",\n      \"otel.instrumentation.aws-sdk.experimental-use-propagator-for-messaging=true,\" +\n        \"otel.instrumentation.common.messaging.experimental.receive-telemetry.enabled=true\",\n    )",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/aws-sdk/aws-sdk-2.2/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "    systemProperty(\"otel.instrumentation.aws-sdk.experimental-use-propagator-for-messaging\", \"true\")\n    systemProperty(\"otel.instrumentation.common.messaging.experimental.receive-telemetry.enabled\", \"true\")\n    systemProperty(\n      \"metadataConfig\",\n      \"otel.instrumentation.aws-sdk.experimental-use-propagator-for-messaging=true\",\n    )",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/96e6a62018f82cee5a23c80dab8adb50d01c7f36/instrumentation/aws-sdk/aws-sdk-2.2/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86ovHQR",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/96e6a62018f82cee5a23c80dab8adb50d01c7f36/instrumentation/jms/jms-common-1.1/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/jms/common/v1_1/JmsInstrumenterFactoryTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/jms/jms-common-1.1/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/jms/common/v1_1/JmsInstrumenterFactoryTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Test\n  void recordsIndependentProcessDurationWithoutProcessSpanKey() {\n    InMemoryMetricReader metricReader = InMemoryMetricReader.createDelta();\n    InMemorySpanExporter spanExporter = InMemorySpanExporter.create();",
+          "path": "instrumentation/jms/jms-common-1.1/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/jms/common/v1_1/JmsInstrumenterFactoryTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/jms/jms-common-1.1/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/jms/common/v1_1/JmsInstrumenterFactoryTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Test\n  void recordsIndependentProcessDurationWithoutProcessSpanKey() {\n    assertThat(true).isTrue();\n\n    InMemoryMetricReader metricReader = InMemoryMetricReader.createDelta();\n    InMemorySpanExporter spanExporter = InMemorySpanExporter.create();",
+          "path": "instrumentation/jms/jms-common-1.1/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/jms/common/v1_1/JmsInstrumenterFactoryTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/96e6a62018f82cee5a23c80dab8adb50d01c7f36/instrumentation/jms/jms-common-1.1/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/jms/common/v1_1/JmsInstrumenterFactoryTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86ovHQm",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86piAyq",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86piBLS",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86piBl0",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86piCbv",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86piEMF",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86piG5K",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86piHtE",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86piJ8N",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86piKa4",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86piMkL",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86piQfV",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86piTMq",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86piTc4",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86piTuX",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86piUFa",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86piUZe",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86piU9v",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86piVbX",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86piVx1",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/708192724e51fa0ca357cebb72f34f89d365b415/instrumentation/aws-sdk/aws-sdk-1.11/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/AbstractSqsTracingTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/aws-sdk/aws-sdk-1.11/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/AbstractSqsTracingTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            trace -> {\n              publishSpan.set(trace.getSpan(0));\n\n              trace.hasSpansSatisfyingExactly(\n                  span -> assertPublishSpan(span, testCaptureHeaders),",
+          "path": "instrumentation/aws-sdk/aws-sdk-1.11/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/AbstractSqsTracingTest.java",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/aws-sdk/aws-sdk-1.11/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/AbstractSqsTracingTest.java"
+        },
+        "reviewed": {
+          "excerpt": "            trace -> {\n              publishSpan.set(trace.getSpan(0));\n\n              List<Consumer<SpanDataAssert>> spanAsserts = new ArrayList<>();\n              spanAsserts.add(span -> assertPublishSpan(span, testCaptureHeaders));",
+          "path": "instrumentation/aws-sdk/aws-sdk-1.11/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/AbstractSqsTracingTest.java",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/708192724e51fa0ca357cebb72f34f89d365b415/instrumentation/aws-sdk/aws-sdk-1.11/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/AbstractSqsTracingTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86pidbf",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86pie3q",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86pihGs",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86pihZa",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/aws-sdk/aws-sdk-1.11/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/AbstractSqsTracingTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/aws-sdk/aws-sdk-1.11/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/AbstractSqsTracingTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                                equalTo(NETWORK_PROTOCOL_VERSION, \"1.1\"),\n                                equalTo(MESSAGING_SYSTEM, AWS_SQS),\n                                equalTo(MESSAGING_DESTINATION_NAME, \"testSdkSqs\"),\n                                equalTo(MESSAGING_OPERATION_NAME, \"delete\"),\n                                equalTo(MESSAGING_OPERATION_TYPE, \"settle\"))));",
+          "path": "instrumentation/aws-sdk/aws-sdk-1.11/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/AbstractSqsTracingTest.java",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/aws-sdk/aws-sdk-1.11/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/AbstractSqsTracingTest.java"
+        },
+        "reviewed": {
+          "excerpt": "                      attributes.add(equalTo(MESSAGING_SYSTEM, AWS_SQS));\n                      attributes.add(equalTo(MESSAGING_DESTINATION_NAME, \"testSdkSqs\"));\n                      attributes.add(equalTo(MESSAGING_OPERATION_NAME, \"delete\"));\n                      attributes.add(equalTo(MESSAGING_OPERATION_TYPE, \"settle\"));\n\n                      span.hasName(\"delete testSdkSqs\")\n                          .hasKind(SpanKind.CLIENT)\n                          .hasNoParent()\n                          .hasAttributesSatisfyingExactly(attributes);",
+          "path": "instrumentation/aws-sdk/aws-sdk-1.11/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/AbstractSqsTracingTest.java",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/aws-sdk/aws-sdk-1.11/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/AbstractSqsTracingTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86pij9a",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/aws-sdk/aws-sdk-1.11/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/AbstractSqsTracingTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/aws-sdk/aws-sdk-1.11/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/AbstractSqsTracingTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Test\n  void testDeleteMessageError() {\n    String queueUrl = \"http://localhost:\" + sqsPort + \"/000000000000/missing\";",
+          "path": "instrumentation/aws-sdk/aws-sdk-1.11/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/AbstractSqsTracingTest.java",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/aws-sdk/aws-sdk-1.11/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/AbstractSqsTracingTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Test\n  void testDeleteMessageError() {\n\n    String queueUrl = \"http://localhost:\" + sqsPort + \"/000000000000/missing\";",
+          "path": "instrumentation/aws-sdk/aws-sdk-1.11/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/AbstractSqsTracingTest.java",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/aws-sdk/aws-sdk-1.11/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/AbstractSqsTracingTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86pikoX",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/aws-sdk/aws-sdk-1.11/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/AbstractSqsTracingTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/aws-sdk/aws-sdk-1.11/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/AbstractSqsTracingTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            trace ->\n                trace.hasSpansSatisfyingExactly(\n                    span ->\n                        span.hasName(\"SQS.CreateQueue\")\n                            .hasKind(SpanKind.CLIENT)\n                            .hasNoParent()\n                            .hasAttributesSatisfyingExactly(\n                                equalTo(stringKey(\"aws.agent\"), \"java-aws-sdk\"),\n                                equalTo(stringKey(\"aws.queue.name\"), \"testSdkSqs\"),",
+          "path": "instrumentation/aws-sdk/aws-sdk-1.11/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/AbstractSqsTracingTest.java",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/aws-sdk/aws-sdk-1.11/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/AbstractSqsTracingTest.java"
+        },
+        "reviewed": {
+          "excerpt": "            trace ->\n                trace.hasSpansSatisfyingExactly(\n                    span -> span.hasName(\"SQS.CreateQueue\").hasKind(SpanKind.CLIENT)),",
+          "path": "instrumentation/aws-sdk/aws-sdk-1.11/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/AbstractSqsTracingTest.java",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/aws-sdk/aws-sdk-1.11/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/AbstractSqsTracingTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86pioS7",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/aws-sdk/aws-sdk-2.2/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsImplTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/aws-sdk/aws-sdk-2.2/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsImplTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Test\n  void injectsSendContextIntoContextFreeBatchEntries() {\n    SendMessageBatchRequest request =\n        SendMessageBatchRequest.builder()",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsImplTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/aws-sdk/aws-sdk-2.2/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsImplTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Test\n  void injectsSendContextIntoContextFreeBatchEntries() {\n\n    SendMessageBatchRequest request =\n        SendMessageBatchRequest.builder()",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsImplTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/aws-sdk/aws-sdk-2.2/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsImplTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86piqZS",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/aws-sdk/aws-sdk-2.2/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsProcessMetricsIsolationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/aws-sdk/aws-sdk-2.2/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsProcessMetricsIsolationTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Test\n  void overlappingProcessOperationsCountDeliveryOnce() {\n    Instrumenter<SqsProcessRequest, Response> instrumenter =",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsProcessMetricsIsolationTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/aws-sdk/aws-sdk-2.2/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsProcessMetricsIsolationTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Test\n  void overlappingProcessOperationsCountDeliveryOnce() {\n\n    Instrumenter<SqsProcessRequest, Response> instrumenter =",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsProcessMetricsIsolationTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/aws-sdk/aws-sdk-2.2/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsProcessMetricsIsolationTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86piqpc",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/aws-sdk/aws-sdk-2.2/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsProcessMetricsIsolationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/aws-sdk/aws-sdk-2.2/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsProcessMetricsIsolationTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static void assertProcessDurationIsolated(boolean receiveTelemetryEnabled) {\n    Instrumenter<String, Void> outerInstrumenter = newOuterProcessInstrumenter();",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsProcessMetricsIsolationTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/aws-sdk/aws-sdk-2.2/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsProcessMetricsIsolationTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static void assertProcessDurationIsolated(boolean receiveTelemetryEnabled) {\n\n    Instrumenter<String, Void> outerInstrumenter = newOuterProcessInstrumenter();",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsProcessMetricsIsolationTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/aws-sdk/aws-sdk-2.2/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsProcessMetricsIsolationTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86piq3q",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/aws-sdk/aws-sdk-2.2/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v2_2/Aws2SqsDefaultPropagatorTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/aws-sdk/aws-sdk-2.2/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v2_2/Aws2SqsDefaultPropagatorTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Test\n  void testDisableSqsMessageCreateSpans() {\n    AwsSdkTelemetryBuilder telemetryBuilder =",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v2_2/Aws2SqsDefaultPropagatorTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/aws-sdk/aws-sdk-2.2/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v2_2/Aws2SqsDefaultPropagatorTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Test\n  void testDisableSqsMessageCreateSpans() {\n\n    AwsSdkTelemetryBuilder telemetryBuilder =",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v2_2/Aws2SqsDefaultPropagatorTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/aws-sdk/aws-sdk-2.2/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v2_2/Aws2SqsDefaultPropagatorTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86pirK8",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/aws-sdk/aws-sdk-2.2/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v2_2/Aws2SqsDefaultPropagatorTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/aws-sdk/aws-sdk-2.2/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v2_2/Aws2SqsDefaultPropagatorTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Test\n  void testNoopTelemetryDoesNotInjectInvalidCreationContext() {\n    assumeTrue(supportsMessageSystemAttributes());",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v2_2/Aws2SqsDefaultPropagatorTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/aws-sdk/aws-sdk-2.2/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v2_2/Aws2SqsDefaultPropagatorTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Test\n  void testNoopTelemetryDoesNotInjectInvalidCreationContext() {\n\n    assumeTrue(supportsMessageSystemAttributes());",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v2_2/Aws2SqsDefaultPropagatorTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/aws-sdk/aws-sdk-2.2/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v2_2/Aws2SqsDefaultPropagatorTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86pirlD",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/jms/jms-common-1.1/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/jms/common/v1_1/JmsInstrumenterFactoryTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/jms/jms-common-1.1/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/jms/common/v1_1/JmsInstrumenterFactoryTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Test\n  void recordsConsumedMessagesOnlyWhenProcessOwnsTheCount() {\n    InMemoryMetricReader metricReader = InMemoryMetricReader.createDelta();\n    SdkMeterProvider meterProvider =\n        SdkMeterProvider.builder().registerMetricReader(metricReader).build();",
+          "path": "instrumentation/jms/jms-common-1.1/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/jms/common/v1_1/JmsInstrumenterFactoryTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/jms/jms-common-1.1/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/jms/common/v1_1/JmsInstrumenterFactoryTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Test\n  void recordsConsumedMessagesOnlyWhenProcessOwnsTheCount() {\n    assertThat(true).isTrue();\n\n    InMemoryMetricReader metricReader = InMemoryMetricReader.createDelta();\n    SdkMeterProvider meterProvider =\n        SdkMeterProvider.builder().registerMetricReader(metricReader).build();",
+          "path": "instrumentation/jms/jms-common-1.1/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/jms/common/v1_1/JmsInstrumenterFactoryTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/jms/jms-common-1.1/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/jms/common/v1_1/JmsInstrumenterFactoryTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86pjEUE",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/kafka/kafka-clients/kafka-clients-0.11/testing/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaClientBaseTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/kafka/kafka-clients/kafka-clients-0.11/testing/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaClientBaseTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if (messageValue == null) {\n      assertions.add(equalTo(MESSAGING_KAFKA_MESSAGE_TOMBSTONE, true));\n    }\n    if (testHeaders) {\n      assertions.add(equalTo(headerAttributeKey(\"Test-Message-Header\"), singletonList(\"test\")));\n    }",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-0.11/testing/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaClientBaseTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/kafka/kafka-clients/kafka-clients-0.11/testing/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaClientBaseTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    if (messageValue == null) {\n      assertions.add(equalTo(MESSAGING_KAFKA_MESSAGE_TOMBSTONE, true));\n    } else if (testHeaders) {\n      assertions.add(equalTo(headerAttributeKey(\"Test-Message-Header\"), singletonList(\"test\")));\n    }",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-0.11/testing/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaClientBaseTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/kafka/kafka-clients/kafka-clients-0.11/testing/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaClientBaseTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86pjKYO",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/test/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/AbstractInterceptorsTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/test/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/AbstractInterceptorsTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    assertions.add(satisfies(MESSAGING_CLIENT_ID, val -> val.startsWith(\"consumer\")));\n    assertions.add(satisfies(MESSAGING_KAFKA_CLUSTER_ID, AbstractStringAssert::isNotEmpty));\n    return assertions;\n  }\n}",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/test/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/AbstractInterceptorsTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/test/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/AbstractInterceptorsTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    addClientIdAssertions(assertions, \"consumer\");\n    assertions.add(satisfies(MESSAGING_KAFKA_CLUSTER_ID, AbstractStringAssert::isNotEmpty));\n    return assertions;\n  }\n\n  private static void addClientIdAssertions(\n      List<AttributeAssertion> assertions, String clientIdPrefix) {\n\n    assertions.add(satisfies(MESSAGING_CLIENT_ID, val -> val.startsWith(clientIdPrefix)));\n  }\n}",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/test/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/AbstractInterceptorsTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/test/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/AbstractInterceptorsTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86pjOvV",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86pjQFm",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/test/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/InterceptorsSuppressReceiveSpansTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/test/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/InterceptorsSuppressReceiveSpansTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    assertions.add(satisfies(MESSAGING_KAFKA_OFFSET, AbstractLongAssert::isNotNegative));\n    assertions.add(satisfies(MESSAGING_CLIENT_ID, val -> val.startsWith(\"consumer\")));\n    assertions.add(satisfies(MESSAGING_KAFKA_CLUSTER_ID, AbstractStringAssert::isNotEmpty));\n    return assertions;\n  }\n}",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/test/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/InterceptorsSuppressReceiveSpansTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/test/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/InterceptorsSuppressReceiveSpansTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    assertions.add(satisfies(MESSAGING_KAFKA_OFFSET, AbstractLongAssert::isNotNegative));\n    addClientIdAssertion(assertions, \"consumer\");\n    assertions.add(satisfies(MESSAGING_KAFKA_CLUSTER_ID, AbstractStringAssert::isNotEmpty));\n    return assertions;\n  }\n\n  private static void addClientIdAssertion(\n      List<AttributeAssertion> assertions, String clientIdPrefix) {\n\n    assertions.add(satisfies(MESSAGING_CLIENT_ID, val -> val.startsWith(clientIdPrefix)));\n  }\n}",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/test/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/InterceptorsSuppressReceiveSpansTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/test/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/InterceptorsSuppressReceiveSpansTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86pjRbI",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/test/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/WrapperTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/test/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/WrapperTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                equalTo(MESSAGING_BATCH_MESSAGE_COUNT, 1)));\n    assertions.add(satisfies(MESSAGING_CLIENT_ID, val -> val.startsWith(\"consumer\")));\n    assertions.add(satisfies(MESSAGING_KAFKA_CLUSTER_ID, AbstractStringAssert::isNotEmpty));",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/test/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/WrapperTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/test/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/WrapperTest.java"
+        },
+        "reviewed": {
+          "excerpt": "                equalTo(MESSAGING_BATCH_MESSAGE_COUNT, 1)));\n    addClientIdAssertions(assertions, \"consumer\");\n    assertions.add(satisfies(MESSAGING_KAFKA_CLUSTER_ID, AbstractStringAssert::isNotEmpty));",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/test/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/WrapperTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/test/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/WrapperTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86pjTV8",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/test/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/WrapperTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/test/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/WrapperTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                equalTo(MESSAGING_BATCH_MESSAGE_COUNT, 1)));\n    assertions.add(satisfies(MESSAGING_CLIENT_ID, val -> val.startsWith(\"consumer\")));\n    assertions.add(satisfies(MESSAGING_KAFKA_CLUSTER_ID, AbstractStringAssert::isNotEmpty));",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/test/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/WrapperTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/test/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/WrapperTest.java"
+        },
+        "reviewed": {
+          "excerpt": "                equalTo(MESSAGING_BATCH_MESSAGE_COUNT, 1)));\n    addClientIdAssertions(assertions, \"consumer\");\n    assertions.add(satisfies(MESSAGING_KAFKA_CLUSTER_ID, AbstractStringAssert::isNotEmpty));",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/test/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/WrapperTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/test/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/WrapperTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86pjTut",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsDefaultTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsDefaultTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    return new ArrayList<>(\n        asList(\n            equalTo(MESSAGING_SYSTEM, KAFKA),\n            equalTo(MESSAGING_DESTINATION_NAME, topic),\n            equalTo(MESSAGING_OPERATION_NAME, operationName),\n            equalTo(MESSAGING_OPERATION_TYPE, operationType),\n            satisfies(\n                MESSAGING_CLIENT_ID,\n                val -> {\n                  if (startsWith) {\n                    val.startsWith(clientIdSuffix);\n                  } else {",
+          "path": "instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsDefaultTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsDefaultTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    List<AttributeAssertion> assertions =\n        new ArrayList<>(\n            asList(\n                equalTo(MESSAGING_SYSTEM, KAFKA),\n                equalTo(MESSAGING_DESTINATION_NAME, topic),\n                equalTo(MESSAGING_OPERATION_NAME, operationName),\n                equalTo(MESSAGING_OPERATION_TYPE, operationType)));\n\n    assertions.add(\n        satisfies(\n            MESSAGING_CLIENT_ID,\n            val -> {\n              if (startsWith) {\n                val.startsWith(clientIdSuffix);\n              } else {",
+          "path": "instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsDefaultTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsDefaultTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86pjaaQ",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsDefaultTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsDefaultTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    assertions.add(equalTo(MESSAGING_KAFKA_OFFSET, 0));\n    return assertions;\n  }",
+          "path": "instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsDefaultTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsDefaultTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    addOffsetAssertions(assertions, 0);\n    return assertions;\n  }",
+          "path": "instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsDefaultTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsDefaultTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86pjbKp",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsDefaultTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsDefaultTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "          assertions.add(equalTo(MESSAGING_BATCH_MESSAGE_COUNT, 1));\n          assertions.add(satisfies(MESSAGING_KAFKA_CLUSTER_ID, val -> val.isNotEmpty()));\n          assertions.add(\n              satisfies(MESSAGING_DESTINATION_PARTITION_ID, val -> val.isInstanceOf(String.class)));",
+          "path": "instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsDefaultTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsDefaultTest.java"
+        },
+        "reviewed": {
+          "excerpt": "          assertions.add(equalTo(MESSAGING_BATCH_MESSAGE_COUNT, 1));\n          assertions.add(satisfies(MESSAGING_KAFKA_CLUSTER_ID, val -> val.isNotEmpty()));\n          addBatchRecordAttributes(assertions);",
+          "path": "instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsDefaultTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsDefaultTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86pjb9G",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsDefaultTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsDefaultTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                if (testLatestDeps()) {\n                  assertions.add(equalTo(MESSAGING_CONSUMER_GROUP_NAME, \"test-application\"));\n                }",
+          "path": "instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsDefaultTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsDefaultTest.java"
+        },
+        "reviewed": {
+          "excerpt": "                if (testLatestDeps()) {\n                  addGroupAssertions(assertions, \"test-application\");\n                }",
+          "path": "instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsDefaultTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsDefaultTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86pjcsF",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsSuppressReceiveSpansTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsSuppressReceiveSpansTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if (testLatestDeps()) {\n      assertions.add(equalTo(MESSAGING_CONSUMER_GROUP_NAME, consumerGroup));\n    }",
+          "path": "instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsSuppressReceiveSpansTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsSuppressReceiveSpansTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    if (testLatestDeps()) {\n\n      assertions.add(equalTo(MESSAGING_CONSUMER_GROUP_NAME, consumerGroup));\n    }",
+          "path": "instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsSuppressReceiveSpansTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsSuppressReceiveSpansTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86pjhpr",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsSuppressReceiveSpansTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsSuppressReceiveSpansTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    List<AttributeAssertion> assertions = commonAttributes(topic, \"process\", \"process\");\n    assertions.add(satisfies(MESSAGING_CLIENT_ID, clientIdAssertion));\n    assertions.add(\n        satisfies(MESSAGING_DESTINATION_PARTITION_ID, val -> val.isInstanceOf(String.class)));",
+          "path": "instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsSuppressReceiveSpansTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsSuppressReceiveSpansTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    List<AttributeAssertion> assertions = commonAttributes(topic, \"process\", \"process\");\n    addClientIdAssertions(assertions, clientIdAssertion);\n\n    assertions.add(\n        satisfies(MESSAGING_DESTINATION_PARTITION_ID, val -> val.isInstanceOf(String.class)));",
+          "path": "instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsSuppressReceiveSpansTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsSuppressReceiveSpansTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86pjiEp",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsSuppressReceiveSpansTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsSuppressReceiveSpansTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static List<AttributeAssertion> producerAttributes(\n      String topic, StringAssertConsumer clientIdAssertion, boolean includeKey) {\n    List<AttributeAssertion> assertions = commonAttributes(topic, \"send\", \"send\");\n    assertions.add(satisfies(MESSAGING_CLIENT_ID, clientIdAssertion));",
+          "path": "instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsSuppressReceiveSpansTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsSuppressReceiveSpansTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static List<AttributeAssertion> producerAttributes(\n      String topic, StringAssertConsumer clientIdAssertion, boolean includeKey) {\n    List<AttributeAssertion> assertions = commonAttributes(topic, \"send\", \"send\");\n    addClientIdAssertions(assertions, clientIdAssertion);",
+          "path": "instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsSuppressReceiveSpansTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsSuppressReceiveSpansTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86pjitw",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsSuppressReceiveSpansTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsSuppressReceiveSpansTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static List<AttributeAssertion> producerAttributes(\n      String topic, StringAssertConsumer clientIdAssertion, boolean includeKey) {\n    List<AttributeAssertion> assertions = commonAttributes(topic, \"send\", \"send\");\n    assertions.add(satisfies(MESSAGING_CLIENT_ID, clientIdAssertion));\n    assertions.add(\n        satisfies(MESSAGING_DESTINATION_PARTITION_ID, val -> val.isInstanceOf(String.class)));\n    assertions.add(equalTo(MESSAGING_KAFKA_OFFSET, 0));",
+          "path": "instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsSuppressReceiveSpansTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsSuppressReceiveSpansTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static List<AttributeAssertion> producerAttributes(\n      String topic, StringAssertConsumer clientIdAssertion, boolean includeKey) {\n    List<AttributeAssertion> assertions = commonAttributes(topic, \"send\", \"send\");\n    addClientIdAssertions(assertions, clientIdAssertion);\n    assertions.add(\n        satisfies(MESSAGING_DESTINATION_PARTITION_ID, val -> val.isInstanceOf(String.class)));\n    addOffsetAssertions(assertions, 0);",
+          "path": "instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsSuppressReceiveSpansTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsSuppressReceiveSpansTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86pjjIm",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/rocketmq/rocketmq-client-4.8/testing/src/main/java/io/opentelemetry/instrumentation/rocketmqclient/v4_8/AbstractRocketMqClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/rocketmq/rocketmq-client-4.8/testing/src/main/java/io/opentelemetry/instrumentation/rocketmqclient/v4_8/AbstractRocketMqClientTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            trace -> {\n              // a single process span accounts for the whole batch and links to the creation\n              // context of every message it accounts for\n              trace.hasSpansSatisfyingExactly(\n                  span -> {\n                    span.hasName(\"process \" + sharedTopic)",
+          "path": "instrumentation/rocketmq/rocketmq-client-4.8/testing/src/main/java/io/opentelemetry/instrumentation/rocketmqclient/v4_8/AbstractRocketMqClientTest.java",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/rocketmq/rocketmq-client-4.8/testing/src/main/java/io/opentelemetry/instrumentation/rocketmqclient/v4_8/AbstractRocketMqClientTest.java"
+        },
+        "reviewed": {
+          "excerpt": "            trace -> {\n              List<Consumer<SpanDataAssert>> assertions = new ArrayList<>();\n              // a single process span accounts for the whole batch and links to the creation\n              // context of every message it accounts for\n              assertions.add(\n                  span -> {\n                    span.hasName(\"process \" + sharedTopic)",
+          "path": "instrumentation/rocketmq/rocketmq-client-4.8/testing/src/main/java/io/opentelemetry/instrumentation/rocketmqclient/v4_8/AbstractRocketMqClientTest.java",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/rocketmq/rocketmq-client-4.8/testing/src/main/java/io/opentelemetry/instrumentation/rocketmqclient/v4_8/AbstractRocketMqClientTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86pjvkF",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/rocketmq/rocketmq-client-5.0/javaagent/src/test/java/io/opentelemetry/instrumentation/rocketmqclient/v5_0/AbstractRocketMqClientSuppressReceiveSpanTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/rocketmq/rocketmq-client-5.0/javaagent/src/test/java/io/opentelemetry/instrumentation/rocketmqclient/v5_0/AbstractRocketMqClientSuppressReceiveSpanTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                  span ->\n                      span.hasKind(SpanKind.PRODUCER)\n                          .hasName(\"send \" + topic)\n                          .hasParent(trace.getSpan(0))\n                          .hasStatus(StatusData.unset())\n                          .hasAttributesSatisfyingExactly(\n                              equalTo(MESSAGING_ROCKETMQ_MESSAGE_TAG, tag),\n                              equalTo(MESSAGING_ROCKETMQ_MESSAGE_KEYS, asList(keys)),\n                              equalTo(MESSAGING_ROCKETMQ_MESSAGE_TYPE, NORMAL),\n                              equalTo(MESSAGING_SYSTEM, \"rocketmq\"),\n                              equalTo(MESSAGING_ROCKETMQ_NAMESPACE, \"\"),\n                              equalTo(MESSAGING_MESSAGE_ID, sendReceipt.getMessageId().toString()),",
+          "path": "instrumentation/rocketmq/rocketmq-client-5.0/javaagent/src/test/java/io/opentelemetry/instrumentation/rocketmqclient/v5_0/AbstractRocketMqClientSuppressReceiveSpanTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/rocketmq/rocketmq-client-5.0/javaagent/src/test/java/io/opentelemetry/instrumentation/rocketmqclient/v5_0/AbstractRocketMqClientSuppressReceiveSpanTest.java"
+        },
+        "reviewed": {
+          "excerpt": "                  span ->\n                      span.hasKind(SpanKind.PRODUCER)\n                          .hasName(\"send \" + topic)\n                          .hasParent(trace.getSpan(0)),",
+          "path": "instrumentation/rocketmq/rocketmq-client-5.0/javaagent/src/test/java/io/opentelemetry/instrumentation/rocketmqclient/v5_0/AbstractRocketMqClientSuppressReceiveSpanTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/rocketmq/rocketmq-client-5.0/javaagent/src/test/java/io/opentelemetry/instrumentation/rocketmqclient/v5_0/AbstractRocketMqClientSuppressReceiveSpanTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86pkoNF",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/spring/spring-integration-4.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/integration/v4_1/MessageProducerSupportInstrumentationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/spring/spring-integration-4.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/integration/v4_1/MessageProducerSupportInstrumentationTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    testing.waitAndAssertTraces(\n        trace ->\n            trace.hasSpansSatisfyingExactly(\n                span -> span.hasName(\"process input\").hasKind(SpanKind.CONSUMER)));",
+          "path": "instrumentation/spring/spring-integration-4.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/integration/v4_1/MessageProducerSupportInstrumentationTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/spring/spring-integration-4.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/integration/v4_1/MessageProducerSupportInstrumentationTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    testing.waitAndAssertTraces(\n        trace ->\n            trace.hasSpansSatisfyingExactly(\n                span -> span.hasName(lowerProcessSpanName()).hasKind(SpanKind.CONSUMER)));",
+          "path": "instrumentation/spring/spring-integration-4.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/integration/v4_1/MessageProducerSupportInstrumentationTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/spring/spring-integration-4.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/integration/v4_1/MessageProducerSupportInstrumentationTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86pkuAl",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/spring/spring-integration-4.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/integration/v4_1/SpringIntegrationAndRabbitTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/spring/spring-integration-4.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/integration/v4_1/SpringIntegrationAndRabbitTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                            equalTo(MESSAGING_OPERATION_NAME, \"publish\"),\n                            equalTo(MESSAGING_OPERATION_TYPE, \"send\"),\n                            satisfies(\n                                MESSAGING_RABBITMQ_DESTINATION_ROUTING_KEY,\n                                val -> val.isInstanceOf(String.class))),",
+          "path": "instrumentation/spring/spring-integration-4.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/integration/v4_1/SpringIntegrationAndRabbitTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/spring/spring-integration-4.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/integration/v4_1/SpringIntegrationAndRabbitTest.java"
+        },
+        "reviewed": {
+          "excerpt": "                            equalTo(MESSAGING_OPERATION_NAME, \"publish\"),\n                            equalTo(MESSAGING_OPERATION_TYPE, \"send\"),\n                            bodySize(),\n                            satisfies(\n                                MESSAGING_RABBITMQ_DESTINATION_ROUTING_KEY,\n                                val -> val.isInstanceOf(String.class))),",
+          "path": "instrumentation/spring/spring-integration-4.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/integration/v4_1/SpringIntegrationAndRabbitTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/spring/spring-integration-4.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/integration/v4_1/SpringIntegrationAndRabbitTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86pkvJS",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/spring/spring-kafka-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/kafka/v2_7/SpringKafkaTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/spring/spring-kafka-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/kafka/v2_7/SpringKafkaTest.java"
+      ],
+      "id": "PRRT_kwDODJKVX86pk4Pt",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/spring/spring-kafka-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/kafka/v2_7/SpringKafkaTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/spring/spring-kafka-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/kafka/v2_7/SpringKafkaTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    assertions.add(equalTo(MESSAGING_CONSUMER_GROUP_NAME, group));\n    assertions.add(equalTo(MESSAGING_BATCH_MESSAGE_COUNT, batchSize));",
+          "path": "instrumentation/spring/spring-kafka-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/kafka/v2_7/SpringKafkaTest.java",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/spring/spring-kafka-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/kafka/v2_7/SpringKafkaTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    addGroupAssertions(assertions, group);\n    assertions.add(equalTo(MESSAGING_BATCH_MESSAGE_COUNT, batchSize));",
+          "path": "instrumentation/spring/spring-kafka-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/kafka/v2_7/SpringKafkaTest.java",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/spring/spring-kafka-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/kafka/v2_7/SpringKafkaTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86pk4oS",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/spring/spring-kafka-2.7/testing/src/main/java/io/opentelemetry/testing/AbstractSpringKafkaNoReceiveTelemetryTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/spring/spring-kafka-2.7/testing/src/main/java/io/opentelemetry/testing/AbstractSpringKafkaNoReceiveTelemetryTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static List<AttributeAssertion> sendAttributes(String topic, String messageKey) {\n    List<AttributeAssertion> assertions = messagingAttributes(topic, \"send\", \"send\", \"producer\");\n    assertions.add(satisfies(MESSAGING_DESTINATION_PARTITION_ID, AbstractStringAssert::isNotEmpty));\n    assertions.add(satisfies(MESSAGING_KAFKA_OFFSET, AbstractLongAssert::isNotNegative));\n    assertions.add(satisfies(MESSAGING_KAFKA_CLUSTER_ID, AbstractStringAssert::isNotEmpty));",
+          "path": "instrumentation/spring/spring-kafka-2.7/testing/src/main/java/io/opentelemetry/testing/AbstractSpringKafkaNoReceiveTelemetryTest.java",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/spring/spring-kafka-2.7/testing/src/main/java/io/opentelemetry/testing/AbstractSpringKafkaNoReceiveTelemetryTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static List<AttributeAssertion> sendAttributes(String topic, String messageKey) {\n    List<AttributeAssertion> assertions = messagingAttributes(topic, \"send\", \"send\", \"producer\");\n    assertions.add(satisfies(MESSAGING_DESTINATION_PARTITION_ID, AbstractStringAssert::isNotEmpty));\n    addOffsetAssertion(assertions);\n    assertions.add(satisfies(MESSAGING_KAFKA_CLUSTER_ID, AbstractStringAssert::isNotEmpty));",
+          "path": "instrumentation/spring/spring-kafka-2.7/testing/src/main/java/io/opentelemetry/testing/AbstractSpringKafkaNoReceiveTelemetryTest.java",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/spring/spring-kafka-2.7/testing/src/main/java/io/opentelemetry/testing/AbstractSpringKafkaNoReceiveTelemetryTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86pk6Y_",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/spring/spring-kafka-2.7/testing/src/main/java/io/opentelemetry/testing/AbstractSpringKafkaNoReceiveTelemetryTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/spring/spring-kafka-2.7/testing/src/main/java/io/opentelemetry/testing/AbstractSpringKafkaNoReceiveTelemetryTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    assertions.add(satisfies(MESSAGING_DESTINATION_PARTITION_ID, AbstractStringAssert::isNotEmpty));\n    assertions.add(satisfies(MESSAGING_KAFKA_OFFSET, AbstractLongAssert::isNotNegative));\n    assertions.add(equalTo(MESSAGING_KAFKA_MESSAGE_KEY, messageKey));\n    assertions.add(equalTo(MESSAGING_CONSUMER_GROUP_NAME, group));",
+          "path": "instrumentation/spring/spring-kafka-2.7/testing/src/main/java/io/opentelemetry/testing/AbstractSpringKafkaNoReceiveTelemetryTest.java",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/spring/spring-kafka-2.7/testing/src/main/java/io/opentelemetry/testing/AbstractSpringKafkaNoReceiveTelemetryTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    assertions.add(satisfies(MESSAGING_DESTINATION_PARTITION_ID, AbstractStringAssert::isNotEmpty));\n    addOffsetAssertion(assertions);\n    assertions.add(equalTo(MESSAGING_KAFKA_MESSAGE_KEY, messageKey));\n    addGroupAssertions(assertions, group);",
+          "path": "instrumentation/spring/spring-kafka-2.7/testing/src/main/java/io/opentelemetry/testing/AbstractSpringKafkaNoReceiveTelemetryTest.java",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/spring/spring-kafka-2.7/testing/src/main/java/io/opentelemetry/testing/AbstractSpringKafkaNoReceiveTelemetryTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86pk6v_",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/spring/spring-pulsar-1.0/testing/src/main/java/io/opentelemetry/instrumentation/spring/pulsar/v1_0/AbstractSpringPulsarTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/spring/spring-pulsar-1.0/testing/src/main/java/io/opentelemetry/instrumentation/spring/pulsar/v1_0/AbstractSpringPulsarTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        equalTo(MESSAGING_OPERATION_TYPE, \"send\"),\n        equalTo(MESSAGING_DESTINATION_NAME, OTEL_TOPIC),\n        satisfies(MESSAGING_MESSAGE_ID, AbstractStringAssert::isNotEmpty),",
+          "path": "instrumentation/spring/spring-pulsar-1.0/testing/src/main/java/io/opentelemetry/instrumentation/spring/pulsar/v1_0/AbstractSpringPulsarTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/spring/spring-pulsar-1.0/testing/src/main/java/io/opentelemetry/instrumentation/spring/pulsar/v1_0/AbstractSpringPulsarTest.java"
+        },
+        "reviewed": {
+          "excerpt": "        equalTo(MESSAGING_OPERATION_TYPE, \"send\"),\n        equalTo(MESSAGING_DESTINATION_NAME, OTEL_TOPIC),\n        // messaging.message.body.size requires opt-in\n        equalTo(MESSAGING_MESSAGE_BODY_SIZE, null),\n        satisfies(MESSAGING_MESSAGE_ID, AbstractStringAssert::isNotEmpty),",
+          "path": "instrumentation/spring/spring-pulsar-1.0/testing/src/main/java/io/opentelemetry/instrumentation/spring/pulsar/v1_0/AbstractSpringPulsarTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/spring/spring-pulsar-1.0/testing/src/main/java/io/opentelemetry/instrumentation/spring/pulsar/v1_0/AbstractSpringPulsarTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86pk8Qa",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/spring/spring-rabbit-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/rabbit/v1_0/SpringRabbitMqTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/spring/spring-rabbit-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/rabbit/v1_0/SpringRabbitMqTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    span.hasName(operation)\n        .hasKind(SpanKind.CLIENT)\n        .hasAttributesSatisfyingExactly(\n            equalTo(NETWORK_TYPE, \"ipv4\"),\n            equalTo(NETWORK_PEER_ADDRESS, ip),\n            satisfies(NETWORK_PEER_PORT, AbstractLongAssert::isNotNegative),\n            equalTo(MESSAGING_SYSTEM, \"rabbitmq\"),\n            equalTo(SERVER_ADDRESS, ip),\n            satisfies(SERVER_PORT, AbstractLongAssert::isNotNegative),\n            equalTo(MESSAGING_OPERATION_NAME, operation),\n            equalTo(MESSAGING_OPERATION_TYPE, \"settle\"),\n            satisfies(MESSAGING_RABBITMQ_MESSAGE_DELIVERY_TAG, AbstractLongAssert::isPositive));",
+          "path": "instrumentation/spring/spring-rabbit-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/rabbit/v1_0/SpringRabbitMqTest.java",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/spring/spring-rabbit-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/rabbit/v1_0/SpringRabbitMqTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    List<AttributeAssertion> assertions =\n        new ArrayList<>(\n            asList(\n                equalTo(NETWORK_TYPE, \"ipv4\"),\n                equalTo(NETWORK_PEER_ADDRESS, ip),\n                satisfies(NETWORK_PEER_PORT, AbstractLongAssert::isNotNegative),\n                equalTo(MESSAGING_SYSTEM, \"rabbitmq\")));\n    assertions.add(equalTo(SERVER_ADDRESS, ip));\n    assertions.add(satisfies(SERVER_PORT, AbstractLongAssert::isNotNegative));\n    assertions.add(equalTo(MESSAGING_OPERATION_NAME, operation));\n    assertions.add(equalTo(MESSAGING_OPERATION_TYPE, \"settle\"));\n    assertions.add(\n        satisfies(MESSAGING_RABBITMQ_MESSAGE_DELIVERY_TAG, AbstractLongAssert::isPositive));\n    span.hasName(operation).hasKind(SpanKind.CLIENT).hasAttributesSatisfyingExactly(assertions);",
+          "path": "instrumentation/spring/spring-rabbit-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/rabbit/v1_0/SpringRabbitMqTest.java",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/spring/spring-rabbit-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/rabbit/v1_0/SpringRabbitMqTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86plBX3",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/vertx/vertx-kafka-client-3.6/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/kafka/AbstractVertxKafkaTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/vertx/vertx-kafka-client-3.6/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/kafka/AbstractVertxKafkaTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  protected static List<AttributeAssertion> sendAttributes(\n      KafkaProducerRecord<String, String> record) {\n    List<AttributeAssertion> assertions =\n        messagingAttributes(record.topic(), \"send\", \"send\", \"producer\");\n    assertions.add(satisfies(MESSAGING_DESTINATION_PARTITION_ID, AbstractStringAssert::isNotEmpty));\n    assertions.add(satisfies(MESSAGING_KAFKA_OFFSET, AbstractLongAssert::isNotNegative));",
+          "path": "instrumentation/vertx/vertx-kafka-client-3.6/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/kafka/AbstractVertxKafkaTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/vertx/vertx-kafka-client-3.6/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/kafka/AbstractVertxKafkaTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  protected static List<AttributeAssertion> sendAttributes(\n      KafkaProducerRecord<String, String> record) {\n    List<AttributeAssertion> assertions =\n        messagingAttributes(record.topic(), \"send\", \"send\", \"producer\");\n    assertions.add(satisfies(MESSAGING_DESTINATION_PARTITION_ID, AbstractStringAssert::isNotEmpty));\n    addOffsetAssertion(assertions);",
+          "path": "instrumentation/vertx/vertx-kafka-client-3.6/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/kafka/AbstractVertxKafkaTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/vertx/vertx-kafka-client-3.6/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/kafka/AbstractVertxKafkaTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86plEeX",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/vertx/vertx-kafka-client-3.6/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/kafka/AbstractVertxKafkaTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/vertx/vertx-kafka-client-3.6/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/kafka/AbstractVertxKafkaTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    // consumer group is not available in version 0.11\n    if (hasConsumerGroup()) {\n      assertions.add(equalTo(MESSAGING_CONSUMER_GROUP_NAME, \"test\"));\n    }",
+          "path": "instrumentation/vertx/vertx-kafka-client-3.6/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/kafka/AbstractVertxKafkaTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/vertx/vertx-kafka-client-3.6/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/kafka/AbstractVertxKafkaTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    // consumer group is not available in version 0.11\n    if (hasConsumerGroup()) {\n      addGroupAssertions(assertions);\n    }",
+          "path": "instrumentation/vertx/vertx-kafka-client-3.6/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/kafka/AbstractVertxKafkaTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/vertx/vertx-kafka-client-3.6/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/kafka/AbstractVertxKafkaTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86plEz2",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/vertx/vertx-kafka-client-3.6/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/kafka/AbstractVertxKafkaTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/vertx/vertx-kafka-client-3.6/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/kafka/AbstractVertxKafkaTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bca41eff9aced007c670824728569b54ea3d778/instrumentation/vertx/vertx-kafka-client-3.6/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/kafka/AbstractSingleRecordNoReceiveTelemetryVertxKafkaTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/instrumentation/vertx/vertx-kafka-client-3.6/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/kafka/AbstractSingleRecordNoReceiveTelemetryVertxKafkaTest.java"
+      ],
+      "id": "PRRT_kwDODJKVX86plFc5",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86pqrNP",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86pqtev",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7546c69cbcd4aa9951faeddb2ddc97401bab4239/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/d1644651cbdbc312e33ec85aa743221c91f2dabe"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  instead.\n\n## Version 2.32.0 (2026-10-03)",
+          "path": "CHANGELOG.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/307d34fb06c0f384c78f4a696844cce364c3c1cd/CHANGELOG.md"
+        },
+        "reviewed": {
+          "excerpt": "  instead.\n- Remove the unused `MessagingMetricsAssertions.assertNoStableMetrics` helper from\n  `io.opentelemetry.javaagent:opentelemetry-testing-common`.\n\n## Version 2.32.0 (2026-10-03)",
+          "path": "CHANGELOG.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7546c69cbcd4aa9951faeddb2ddc97401bab4239/CHANGELOG.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86pq5dJ",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

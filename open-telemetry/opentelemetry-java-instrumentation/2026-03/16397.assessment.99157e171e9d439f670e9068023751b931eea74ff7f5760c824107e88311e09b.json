@@ -1,0 +1,59 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "0760921389176586c92687fe2c356668c51a7ea0b2cec6726d081042d3dd1d47",
+  "input_digest": "99157e171e9d439f670e9068023751b931eea74ff7f5760c824107e88311e09b",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2ac50c678d5f93d9aa4e3ea8898d6671f2f4a960/instrumentation/xxl-job/xxl-job-common/testing/src/main/java/io/opentelemetry/instrumentation/xxljob/ExperimentalTestHelper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c7ed20484412726eba42f620066c4005ad28b28b/instrumentation/xxl-job/xxl-job-common/testing/src/main/java/io/opentelemetry/instrumentation/xxljob/ExperimentalTestHelper.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "class ExperimentalTestHelper {\n  private static final boolean isEnabled =",
+          "path": "instrumentation/xxl-job/xxl-job-common/testing/src/main/java/io/opentelemetry/instrumentation/xxljob/ExperimentalTestHelper.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c7ed20484412726eba42f620066c4005ad28b28b/instrumentation/xxl-job/xxl-job-common/testing/src/main/java/io/opentelemetry/instrumentation/xxljob/ExperimentalTestHelper.java"
+        },
+        "reviewed": {
+          "excerpt": "public class ExperimentalTestHelper {\n  private static final boolean isEnabled =",
+          "path": "instrumentation/xxl-job/xxl-job-common/testing/src/main/java/io/opentelemetry/instrumentation/xxljob/ExperimentalTestHelper.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2ac50c678d5f93d9aa4e3ea8898d6671f2f4a960/instrumentation/xxl-job/xxl-job-common/testing/src/main/java/io/opentelemetry/instrumentation/xxljob/ExperimentalTestHelper.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85yeDLE",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2ac50c678d5f93d9aa4e3ea8898d6671f2f4a960/instrumentation/xxl-job/xxl-job-common/testing/src/main/java/io/opentelemetry/instrumentation/xxljob/ExperimentalTestHelper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c7ed20484412726eba42f620066c4005ad28b28b/instrumentation/xxl-job/xxl-job-common/testing/src/main/java/io/opentelemetry/instrumentation/xxljob/ExperimentalTestHelper.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Nullable\n  static <T> T experimental(T value) {\n    if (isEnabled) {\n      return value;\n    }\n    return null;\n  }",
+          "path": "instrumentation/xxl-job/xxl-job-common/testing/src/main/java/io/opentelemetry/instrumentation/xxljob/ExperimentalTestHelper.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c7ed20484412726eba42f620066c4005ad28b28b/instrumentation/xxl-job/xxl-job-common/testing/src/main/java/io/opentelemetry/instrumentation/xxljob/ExperimentalTestHelper.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Nullable\n  public static String experimental(String value) {\n    if (isEnabled) {\n      return value;\n    }\n    return null;\n  }\n\n  @Nullable\n  public static Long experimental(long value) {\n    if (isEnabled) {\n      return value;\n    }\n    return null;\n  }",
+          "path": "instrumentation/xxl-job/xxl-job-common/testing/src/main/java/io/opentelemetry/instrumentation/xxljob/ExperimentalTestHelper.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2ac50c678d5f93d9aa4e3ea8898d6671f2f4a960/instrumentation/xxl-job/xxl-job-common/testing/src/main/java/io/opentelemetry/instrumentation/xxljob/ExperimentalTestHelper.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85yeEF-",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

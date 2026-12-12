@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "89dd11b63871d82396009ddcc68f7077a2cb4e72f07e195e903016bb4541c647",
+  "input_digest": "004ee20ac3f4399867b70fb521bd19208a82ed14506ae0842bdf06fdbe798511",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e4f37e152a693c38e75b21ef83954eb082707528/instrumentation/wicket-8.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/wicket/v8_0/RequestHandlerExecutorInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/37540625c9d7928152a4fe3e52ed255255f6d895/instrumentation/wicket-8.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/wicket/v8_0/RequestHandlerExecutorInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/53aed57cfe6904f7b7e5e8fd6a2d90d30ba70ce2"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      if (handler instanceof ResourceReferenceRequestHandler && v3Preview()) {",
+          "path": "instrumentation/wicket-8.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/wicket/v8_0/RequestHandlerExecutorInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/37540625c9d7928152a4fe3e52ed255255f6d895/instrumentation/wicket-8.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/wicket/v8_0/RequestHandlerExecutorInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "      if (v3Preview() && handler instanceof ResourceReferenceRequestHandler) {",
+          "path": "instrumentation/wicket-8.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/wicket/v8_0/RequestHandlerExecutorInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e4f37e152a693c38e75b21ef83954eb082707528/instrumentation/wicket-8.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/wicket/v8_0/RequestHandlerExecutorInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86CtUm9",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

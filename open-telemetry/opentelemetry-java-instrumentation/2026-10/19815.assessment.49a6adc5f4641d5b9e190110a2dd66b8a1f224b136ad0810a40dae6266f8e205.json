@@ -1,0 +1,61 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "3d1aa582f7bc85e6c5842deffa64b09d5ea59bdd01aca76b921a39a9acb01b01",
+  "input_digest": "49a6adc5f4641d5b9e190110a2dd66b8a1f224b136ad0810a40dae6266f8e205",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7a5e89f09a2d1c1836332ee80a945cb6a23f4abf/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/BedrockRuntimeImpl.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/409a183d94752d76d5bd306131c84914bfaa6b4d/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/BedrockRuntimeImpl.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/e56714f01443476862f39f1976c156f020d2070c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    final void handleEventSafely(S event) {\n      try {\n        handleEvent(event);\n      } catch (RuntimeException e) {\n        // Keep the original event flowing to the delegate subscriber.\n        logger.log(FINE, \"Failed to handle event\", e);\n      }\n    }",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/BedrockRuntimeImpl.java",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/409a183d94752d76d5bd306131c84914bfaa6b4d/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/BedrockRuntimeImpl.java"
+        },
+        "reviewed": {
+          "excerpt": "    final void handleEventSafely(S event) {\n      try {\n        handleEvent(event);\n      } catch (RuntimeException ignored) {\n        // Keep the original event flowing to the delegate subscriber.\n      }\n    }",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/BedrockRuntimeImpl.java",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7a5e89f09a2d1c1836332ee80a945cb6a23f4abf/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/BedrockRuntimeImpl.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86dt8uV",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7a5e89f09a2d1c1836332ee80a945cb6a23f4abf/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/BedrockRuntimeImpl.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/409a183d94752d76d5bd306131c84914bfaa6b4d/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/BedrockRuntimeImpl.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/e56714f01443476862f39f1976c156f020d2070c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    // Telemetry parsing must never change the behavior of the application's stream.\n    // visible for testing\n    final void handleEventSafely(S event) {",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/BedrockRuntimeImpl.java",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/409a183d94752d76d5bd306131c84914bfaa6b4d/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/BedrockRuntimeImpl.java"
+        },
+        "reviewed": {
+          "excerpt": "    // Telemetry parsing must never change the behavior of the application's stream. A provider,\n    // proxy, or future SDK version can deliver an incomplete or out-of-order event, and the\n    // instrumentation should simply omit telemetry for that event instead of failing the stream.\n    final void handleEventSafely(S event) {",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/BedrockRuntimeImpl.java",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7a5e89f09a2d1c1836332ee80a945cb6a23f4abf/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/BedrockRuntimeImpl.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86dt9tR",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

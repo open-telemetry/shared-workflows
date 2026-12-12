@@ -1,0 +1,327 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "6e5c65eea6a06e7d2f788a83fb43e7f9585bc8bc0cf107a1754838a09dd9fbeb",
+  "input_digest": "2794e4cfed2f7eaed8a3ec076b21527fbf642b5401e5d0010f11208c4df146ae",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9dd8630dd277c9b0cc1a64ed3d68ad5094326f2a/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/messaging/internal/MessagingConfig.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/223bce4a8f2c441f7bffbc01d2be1072b2d9e399/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/messaging/internal/MessagingConfig.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    enabled =\n        getBoolean(\n            DeclarativeConfigUtil.getInstrumentationConfig(openTelemetry, \"messaging\")\n                .get(\"receive_telemetry/development\"),\n            \"enabled\",\n            deprecatedProperty,\n            systemPropertyFallback);\n    if (enabled != null) {\n      warnDeprecatedProperty(\n          deprecatedProperty,\n          COMMON_MESSAGING_PROPERTY_PREFIX + \".experimental.receive-telemetry.enabled\");\n      return enabled;\n    }",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/messaging/internal/MessagingConfig.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/223bce4a8f2c441f7bffbc01d2be1072b2d9e399/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/messaging/internal/MessagingConfig.java"
+        },
+        "reviewed": {
+          "excerpt": "    enabled =\n        getBoolean(\n            DeclarativeConfigUtil.getInstrumentationConfig(openTelemetry, \"messaging\")\n                .get(\"receive_telemetry/development\"),\n            \"enabled\",\n            deprecatedProperty,\n            systemPropertyFallback);\n    if (enabled != null) {\n      warnDeprecatedFlatProperty(\n          deprecatedProperty,\n          COMMON_MESSAGING_PROPERTY_PREFIX + \".experimental.receive-telemetry.enabled\");\n      return enabled;\n    }",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/messaging/internal/MessagingConfig.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9dd8630dd277c9b0cc1a64ed3d68ad5094326f2a/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/messaging/internal/MessagingConfig.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86gwwFD",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9dd8630dd277c9b0cc1a64ed3d68ad5094326f2a/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/messaging/internal/MessagingConfig.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/223bce4a8f2c441f7bffbc01d2be1072b2d9e399/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/messaging/internal/MessagingConfig.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static void warnDeprecatedProperty(\n      String deprecatedProperty, String replacementProperty) {\n    if (warnedDeprecatedProperties.add(deprecatedProperty)) {\n      logger.warning(\n          \"The \"\n              + deprecatedProperty\n              + \" setting and the equivalent declarative configuration property are deprecated\"\n              + \" and may be removed in the next minor release. Use \"\n              + replacementProperty\n              + \" or equivalent declarative configuration instead.\");\n    }\n  }",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/messaging/internal/MessagingConfig.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/223bce4a8f2c441f7bffbc01d2be1072b2d9e399/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/messaging/internal/MessagingConfig.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static void warnDeprecatedFlatProperty(\n      String deprecatedProperty, String replacementProperty) {\n    if (warnedDeprecatedProperties.add(deprecatedProperty)) {\n      logger.warning(\n          \"The \"\n              + deprecatedProperty\n              + \" system property is deprecated and will be removed in 3.0. Use \"\n              + replacementProperty\n              + \" instead.\");\n    }\n  }",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/messaging/internal/MessagingConfig.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9dd8630dd277c9b0cc1a64ed3d68ad5094326f2a/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/messaging/internal/MessagingConfig.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86gwwFt",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9dd8630dd277c9b0cc1a64ed3d68ad5094326f2a/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/messaging/internal/MessagingConfigTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/223bce4a8f2c441f7bffbc01d2be1072b2d9e399/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/messaging/internal/MessagingConfigTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static DeclarativeConfigProperties deprecatedMessagingConfig(\n      ExtendedOpenTelemetry openTelemetry) {\n    return openTelemetry.getInstrumentationConfig(\"messaging\");\n  }\n}",
+          "path": "instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/messaging/internal/MessagingConfigTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/223bce4a8f2c441f7bffbc01d2be1072b2d9e399/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/messaging/internal/MessagingConfigTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static DeclarativeConfigProperties deprecatedMessagingConfig(\n      ExtendedOpenTelemetry openTelemetry) {\n    return openTelemetry.getInstrumentationConfig(\"messaging\");\n  }\n\n  private static TestHandler attachWarningHandler() {\n    TestHandler handler = new TestHandler();\n    Logger.getLogger(MessagingConfig.class.getName()).addHandler(handler);\n    return handler;\n  }\n\n  private static void detachWarningHandler(TestHandler handler) {\n    Logger.getLogger(MessagingConfig.class.getName()).removeHandler(handler);\n  }\n\n  private static final class TestHandler extends Handler {\n    private final List<LogRecord> records = new ArrayList<>();\n\n    @Override\n    public void publish(LogRecord record) {\n      records.add(record);\n    }",
+          "path": "instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/messaging/internal/MessagingConfigTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9dd8630dd277c9b0cc1a64ed3d68ad5094326f2a/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/messaging/internal/MessagingConfigTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86gwwGY",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4b35a2af9241dca444416aebc3d261a95a6a2a88/instrumentation/spring/spring-boot-autoconfigure/src/main/resources/META-INF/additional-spring-configuration-metadata.json",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/223bce4a8f2c441f7bffbc01d2be1072b2d9e399/instrumentation/spring/spring-boot-autoconfigure/src/main/resources/META-INF/additional-spring-configuration-metadata.json"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      \"description\": \"A comma-separated list of message header name patterns to capture as span attributes. Matching is case-sensitive. `?` matches one character and `*` matches zero or more characters.\"\n    },\n    {\n      \"name\": \"otel.instrumentation.messaging.experimental.headers.included\",\n      \"type\": \"java.util.List<java.lang.String>\",\n      \"description\": \"Deprecated: use otel.instrumentation.common.messaging.experimental.headers.included instead. It may be removed in the next minor release. A comma-separated list of message header name patterns to capture as span attributes. Matching is case-sensitive. `?` matches one character and `*` matches zero or more characters.\",\n      \"deprecation\": {\n        \"replacement\": \"otel.instrumentation.common.messaging.experimental.headers.included\"\n      }\n    },",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/resources/META-INF/additional-spring-configuration-metadata.json",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/223bce4a8f2c441f7bffbc01d2be1072b2d9e399/instrumentation/spring/spring-boot-autoconfigure/src/main/resources/META-INF/additional-spring-configuration-metadata.json"
+        },
+        "reviewed": {
+          "excerpt": "      \"name\": \"otel.instrumentation.common.messaging.experimental.headers.included\",\n      \"type\": \"java.util.List<java.lang.String>\",\n      \"description\": \"A comma-separated list of message header name patterns to capture as span attributes. Matching is case-sensitive. `?` matches one character and `*` matches zero or more characters.\"\n    },\n    {\n      \"name\": \"otel.instrumentation.common.messaging.experimental.headers.excluded\",",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/resources/META-INF/additional-spring-configuration-metadata.json",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4b35a2af9241dca444416aebc3d261a95a6a2a88/instrumentation/spring/spring-boot-autoconfigure/src/main/resources/META-INF/additional-spring-configuration-metadata.json"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86gyBCP",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4b35a2af9241dca444416aebc3d261a95a6a2a88/instrumentation/spring/spring-boot-autoconfigure/src/main/resources/META-INF/additional-spring-configuration-metadata.json",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/223bce4a8f2c441f7bffbc01d2be1072b2d9e399/instrumentation/spring/spring-boot-autoconfigure/src/main/resources/META-INF/additional-spring-configuration-metadata.json"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      \"name\": \"otel.instrumentation.messaging.experimental.headers.excluded\",\n      \"type\": \"java.util.List<java.lang.String>\",\n      \"description\": \"Deprecated: use otel.instrumentation.common.messaging.experimental.headers.excluded instead. It may be removed in the next minor release. A comma-separated list of message header name patterns to exclude from span attributes. Excluded patterns take precedence over included patterns. Matching is case-sensitive. `?` matches one character and `*` matches zero or more characters. If included is not configured, all non-excluded headers are captured, which may expose sensitive information.\",\n      \"deprecation\": {\n        \"replacement\": \"otel.instrumentation.common.messaging.experimental.headers.excluded\"\n      }\n    },\n    {\n      \"name\": \"otel.instrumentation.messaging.experimental.capture-headers\",",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/resources/META-INF/additional-spring-configuration-metadata.json",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/223bce4a8f2c441f7bffbc01d2be1072b2d9e399/instrumentation/spring/spring-boot-autoconfigure/src/main/resources/META-INF/additional-spring-configuration-metadata.json"
+        },
+        "reviewed": {
+          "excerpt": "      \"name\": \"otel.instrumentation.common.messaging.experimental.headers.excluded\",\n      \"type\": \"java.util.List<java.lang.String>\",\n      \"description\": \"A comma-separated list of message header name patterns to exclude from span attributes. Excluded patterns take precedence over included patterns. Matching is case-sensitive. `?` matches one character and `*` matches zero or more characters. If included is not configured, all non-excluded headers are captured, which may expose sensitive information.\"\n    },\n    {\n      \"name\": \"otel.instrumentation.messaging.experimental.capture-headers\",",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/resources/META-INF/additional-spring-configuration-metadata.json",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4b35a2af9241dca444416aebc3d261a95a6a2a88/instrumentation/spring/spring-boot-autoconfigure/src/main/resources/META-INF/additional-spring-configuration-metadata.json"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86gyBC4",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bab05ca2e381879cb5d78536a2140ef4496df033/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfig.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/223bce4a8f2c441f7bffbc01d2be1072b2d9e399/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfig.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/223bce4a8f2c441f7bffbc01d2be1072b2d9e399/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfigTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    return resolveDeprecatedCapture(\n        config,\n        instrumentationName,\n        selectorName,\n        selectorFlatProperties(replacementInstrumentationName, selectorName, replacementStability),\n        replacementIncludedProperty,\n        systemPropertyFallback);",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfig.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/223bce4a8f2c441f7bffbc01d2be1072b2d9e399/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfig.java"
+        },
+        "reviewed": {
+          "excerpt": "    return resolveDeprecatedCapture(\n        config,\n        instrumentationName,\n        selectorName,\n        replacementIncludedProperty,\n        replacementIncludedProperty,\n        systemPropertyFallback);",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfig.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bab05ca2e381879cb5d78536a2140ef4496df033/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfig.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86g0ori",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bab05ca2e381879cb5d78536a2140ef4496df033/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/messaging/internal/MessagingConfig.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/223bce4a8f2c441f7bffbc01d2be1072b2d9e399/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/messaging/internal/MessagingConfig.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  /**\n   * Returns whether an instrumentation should emit a creation span for each message in a batch\n   * send.\n   *\n   * <p>Resolves the instrumentation-specific {@code message_create_spans} declarative setting and\n   * {@code message-create-spans.enabled} flat property, then falls back to the common messaging\n   * setting.\n   *\n   * @param systemPropertyFallback whether to fall back to flat system properties when declarative\n   *     configuration does not contain a value. This is needed by library instrumentation entry\n   *     points that have no programmatic configuration surface.\n   */\n  public static boolean isBatchSendMessageCreationSpansEnabled(\n      OpenTelemetry openTelemetry, String instrumentationName, boolean systemPropertyFallback) {",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/messaging/internal/MessagingConfig.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/223bce4a8f2c441f7bffbc01d2be1072b2d9e399/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/messaging/internal/MessagingConfig.java"
+        },
+        "reviewed": {
+          "excerpt": "  /**\n   * Returns whether an instrumentation should emit a creation span for each message in a batch\n   * send.\n   *\n   * @param systemPropertyFallback whether to fall back to flat system properties when declarative\n   *     configuration does not contain a value. This is needed by library instrumentation entry\n   *     points that have no programmatic configuration surface.\n   */\n  public static boolean isBatchSendMessageCreationSpansEnabled(\n      OpenTelemetry openTelemetry, String instrumentationName, boolean systemPropertyFallback) {",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/messaging/internal/MessagingConfig.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bab05ca2e381879cb5d78536a2140ef4496df033/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/messaging/internal/MessagingConfig.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86g0osH",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bab05ca2e381879cb5d78536a2140ef4496df033/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/messaging/internal/MessagingConfig.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/223bce4a8f2c441f7bffbc01d2be1072b2d9e399/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/messaging/internal/MessagingConfig.java"
+      ],
+      "id": "PRRT_kwDODJKVX86g0ose",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8f7f635bfa0169506dbbe8ecf867d906bc4f5c05/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/messaging/internal/MessagingConfig.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/223bce4a8f2c441f7bffbc01d2be1072b2d9e399/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/messaging/internal/MessagingConfig.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    List<String> included =\n        getHeaderPatterns(\"included\", headers, deprecatedHeaders, systemPropertyFallback);\n    List<String> excluded =\n        getHeaderPatterns(\"excluded\", headers, deprecatedHeaders, systemPropertyFallback);\n    IncludeExclude selector =\n        IncludeExclude.builder()\n            .setIncluded(included == null ? emptyList() : included)\n            .setExcluded(excluded == null ? emptyList() : excluded)\n            .build();\n    if (!selector.isEmpty()) {\n      return selector;\n    }",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/messaging/internal/MessagingConfig.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/223bce4a8f2c441f7bffbc01d2be1072b2d9e399/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/messaging/internal/MessagingConfig.java"
+        },
+        "reviewed": {
+          "excerpt": "    IncludeExclude selector =\n        getHeaders(\n            messagingConfig.get(\"headers/development\"),\n            COMMON_MESSAGING_PROPERTY_PREFIX + \".experimental.headers.\",\n            systemPropertyFallback);\n    if (selector != null) {\n      return selector;\n    }\n\n    // TODO: remove the deprecated flat messaging names in a future minor release.\n    selector = getDeprecatedHeaderAliases(openTelemetry, systemPropertyFallback);\n    if (selector != null) {\n      return selector;\n    }",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/messaging/internal/MessagingConfig.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8f7f635bfa0169506dbbe8ecf867d906bc4f5c05/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/messaging/internal/MessagingConfig.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86g8WKZ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6c33e57c8294feae85817afbc1eea57bb8aa4e25/instrumentation/spring/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/223bce4a8f2c441f7bffbc01d2be1072b2d9e399/instrumentation/spring/README.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "| `otel.instrumentation.common.messaging.experimental.receive-telemetry.enabled` | Boolean | `false` | Enables experimental receive telemetry, which will cause consumers to start a new trace, with only a span link connecting it to the producer trace.                                                                                                                                                                                                     |\n| `otel.instrumentation.messaging.experimental.receive-telemetry.enabled`        | Boolean | `false` | Deprecated: use `otel.instrumentation.common.messaging.experimental.receive-telemetry.enabled` instead. It may be removed in the next minor release. Enables experimental receive telemetry, which will cause consumers to start a new trace, with only a span link connecting it to the producer trace.                                                |",
+          "path": "instrumentation/spring/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/223bce4a8f2c441f7bffbc01d2be1072b2d9e399/instrumentation/spring/README.md"
+        },
+        "reviewed": {
+          "excerpt": "| `otel.instrumentation.common.messaging.experimental.receive-telemetry.enabled` | Boolean | `false` | Enables experimental receive telemetry, which will cause consumers to start a new trace, with only a span link connecting it to the producer trace.                                                                                                                                                                                                     |",
+          "path": "instrumentation/spring/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6c33e57c8294feae85817afbc1eea57bb8aa4e25/instrumentation/spring/README.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86jk1w7",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6c33e57c8294feae85817afbc1eea57bb8aa4e25/instrumentation/rabbitmq-2.7/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/223bce4a8f2c441f7bffbc01d2be1072b2d9e399/instrumentation/rabbitmq-2.7/metadata.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    type: boolean\n    default: false\n  - name: otel.instrumentation.messaging.experimental.receive-telemetry.enabled\n    description: >\n      Deprecated: use\n      `otel.instrumentation.common.messaging.experimental.receive-telemetry.enabled` instead. It\n      may be removed in the next minor release. Enables consumer spans for RabbitMQ `basicGet`\n      receive operations when legacy messaging semantic conventions are emitted. Stable messaging\n      semantic conventions emit these spans regardless of this setting.\n    type: boolean\n    default: false\n  - ref: messaging.headers.included",
+          "path": "instrumentation/rabbitmq-2.7/metadata.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/223bce4a8f2c441f7bffbc01d2be1072b2d9e399/instrumentation/rabbitmq-2.7/metadata.yaml"
+        },
+        "reviewed": {
+          "excerpt": "    type: boolean\n    default: false\n  - ref: messaging.deprecated-receive-telemetry.enabled\n  - ref: messaging.headers.included",
+          "path": "instrumentation/rabbitmq-2.7/metadata.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6c33e57c8294feae85817afbc1eea57bb8aa4e25/instrumentation/rabbitmq-2.7/metadata.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86jk1wj",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6c33e57c8294feae85817afbc1eea57bb8aa4e25/instrumentation/spring/spring-boot-autoconfigure/src/main/resources/META-INF/additional-spring-configuration-metadata.json",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/223bce4a8f2c441f7bffbc01d2be1072b2d9e399/instrumentation/spring/spring-boot-autoconfigure/src/main/resources/META-INF/additional-spring-configuration-metadata.json",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6c33e57c8294feae85817afbc1eea57bb8aa4e25/instrumentation/spring/spring-boot-autoconfigure/src/main/resources/META-INF/additional-spring-configuration-metadata.json",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/223bce4a8f2c441f7bffbc01d2be1072b2d9e399/instrumentation/spring/spring-boot-autoconfigure/src/main/resources/META-INF/additional-spring-configuration-metadata.json"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      \"name\": \"otel.instrumentation.messaging.experimental.receive-telemetry.enabled\",\n      \"type\": \"java.lang.Boolean\",\n      \"description\": \"Deprecated: use otel.instrumentation.common.messaging.experimental.receive-telemetry.enabled instead. It may be removed in the next minor release. Enables experimental receive telemetry, which will cause consumers to start a new trace, with only a span link connecting it to the producer trace.\",",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/resources/META-INF/additional-spring-configuration-metadata.json",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/223bce4a8f2c441f7bffbc01d2be1072b2d9e399/instrumentation/spring/spring-boot-autoconfigure/src/main/resources/META-INF/additional-spring-configuration-metadata.json"
+        },
+        "reviewed": {
+          "excerpt": "      \"name\": \"otel.instrumentation.messaging.experimental.receive-telemetry.enabled\",\n      \"type\": \"java.lang.Boolean\",\n      \"description\": \"Deprecated: use otel.instrumentation.common.messaging.experimental.receive-telemetry.enabled instead. Enables experimental receive telemetry, which will cause consumers to start a new trace, with only a span link connecting it to the producer trace.\",",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/resources/META-INF/additional-spring-configuration-metadata.json",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6c33e57c8294feae85817afbc1eea57bb8aa4e25/instrumentation/spring/spring-boot-autoconfigure/src/main/resources/META-INF/additional-spring-configuration-metadata.json"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86jk1xN",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8f5532b711336bb48b538e9d55ac37f334af8652/instrumentation-docs/src/main/resources/shared-config-definitions.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/223bce4a8f2c441f7bffbc01d2be1072b2d9e399/instrumentation-docs/src/main/resources/shared-config-definitions.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8f5532b711336bb48b538e9d55ac37f334af8652/instrumentation/aws-sdk/aws-sdk-1.11/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/223bce4a8f2c441f7bffbc01d2be1072b2d9e399/instrumentation/aws-sdk/aws-sdk-1.11/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8f5532b711336bb48b538e9d55ac37f334af8652/instrumentation/aws-sdk/aws-sdk-2.2/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/223bce4a8f2c441f7bffbc01d2be1072b2d9e399/instrumentation/aws-sdk/aws-sdk-2.2/metadata.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  messaging.batch-send.message-creation-spans.enabled:\n    name: otel.instrumentation.common.messaging.message-create-spans.enabled\n    declarative_name: java.common.messaging.message_create_spans.enabled",
+          "path": "instrumentation-docs/src/main/resources/shared-config-definitions.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/223bce4a8f2c441f7bffbc01d2be1072b2d9e399/instrumentation-docs/src/main/resources/shared-config-definitions.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  common.messaging.message-create-spans.enabled:\n    name: otel.instrumentation.common.messaging.message-create-spans.enabled\n    declarative_name: java.common.messaging.message_create_spans.enabled",
+          "path": "instrumentation-docs/src/main/resources/shared-config-definitions.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8f5532b711336bb48b538e9d55ac37f334af8652/instrumentation-docs/src/main/resources/shared-config-definitions.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86jzeGi",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

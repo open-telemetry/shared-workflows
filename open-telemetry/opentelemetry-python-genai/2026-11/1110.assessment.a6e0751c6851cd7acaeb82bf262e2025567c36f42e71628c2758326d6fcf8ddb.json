@@ -1,0 +1,60 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "e1c5d0701980ad3ca7d432ff658fa0925f51f6176f7e39066fb0b630cd9b5ffc",
+  "input_digest": "a6e0751c6851cd7acaeb82bf262e2025567c36f42e71628c2758326d6fcf8ddb",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5a8a15ce5126b3c5c6e5680496ae789d2b3e607b/policies/genai_content_validation.rego",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/15fc78edbf5dc7d6e90d668fdba0fbe9bc9bc624/policies/genai_content_validation.rego"
+      ],
+      "id": "PRRT_kwDOSbspP865oX_9",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5a8a15ce5126b3c5c6e5680496ae789d2b3e607b/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/15fc78edbf5dc7d6e90d668fdba0fbe9bc9bc624/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/80cf9d1704a7f4cdce269a4fee16562164f2ef6c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        (\n            _GEN_AI_PROMPT_VARIABLES,\n            (object_to_any_value(prompt_variables) or None)\n            if prompt_variables\n            else None,\n        ),",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_invocation.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/15fc78edbf5dc7d6e90d668fdba0fbe9bc9bc624/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_invocation.py"
+        },
+        "reviewed": {
+          "excerpt": "        (\n            _GEN_AI_PROMPT_VARIABLES,\n            _prompt_variables_to_any_value(prompt_variables),\n        ),",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_invocation.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5a8a15ce5126b3c5c6e5680496ae789d2b3e607b/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_invocation.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP865oYAk",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5a8a15ce5126b3c5c6e5680496ae789d2b3e607b/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/15fc78edbf5dc7d6e90d668fdba0fbe9bc9bc624/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5a8a15ce5126b3c5c6e5680496ae789d2b3e607b/instrumentation/AGENTS.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/15fc78edbf5dc7d6e90d668fdba0fbe9bc9bc624/instrumentation/AGENTS.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/80cf9d1704a7f4cdce269a4fee16562164f2ef6c"
+      ],
+      "id": "PRRT_kwDOSbspP865oYBO",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unclear"
+    }
+  ]
+}

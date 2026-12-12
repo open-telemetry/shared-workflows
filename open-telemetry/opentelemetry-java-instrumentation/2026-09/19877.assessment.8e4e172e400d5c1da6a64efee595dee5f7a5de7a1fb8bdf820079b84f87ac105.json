@@ -1,0 +1,283 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "bf60b53ecaba61b305655533f191ff1cf7eda11cfd086a191f66d4457b7821af",
+  "input_digest": "8e4e172e400d5c1da6a64efee595dee5f7a5de7a1fb8bdf820079b84f87ac105",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8330370ab9e4f1760e800fa06cf35d39e9de2884/instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraSqlAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9d61b8b6fabd3144df847d380ed7e8f42b6705e6/instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraSqlAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9d61b8b6fabd3144df847d380ed7e8f42b6705e6/instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraRequest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Override\n  @Nullable\n  public String getServerAddress(CassandraRequest request) {\n    DbServerTarget serverTarget = request.getServerTarget();\n    return serverTarget == null ? null : serverTarget.getAddress();\n  }\n\n  @Override\n  @Nullable\n  public Integer getServerPort(CassandraRequest request) {\n    DbServerTarget serverTarget = request.getServerTarget();\n    return serverTarget == null ? null : serverTarget.getPort();\n  }",
+          "path": "instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraSqlAttributesGetter.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9d61b8b6fabd3144df847d380ed7e8f42b6705e6/instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraSqlAttributesGetter.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Nullable\n  private static CassandraServerTarget getServerTarget(CassandraRequest request) {\n    if (!emitStableDatabaseSemconv()) {\n      return null;\n    }\n    for (Node node : request.getSession().getMetadata().getNodes().values()) {\n      if (node.getEndPoint() instanceof SniEndPoint) {\n        return null;\n      }\n    }\n    return request.getServerTarget();\n  }",
+          "path": "instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraSqlAttributesGetter.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8330370ab9e4f1760e800fa06cf35d39e9de2884/instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraSqlAttributesGetter.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86c4_ax",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8330370ab9e4f1760e800fa06cf35d39e9de2884/instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraAttributesExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8330370ab9e4f1760e800fa06cf35d39e9de2884/instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraSqlAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9d61b8b6fabd3144df847d380ed7e8f42b6705e6/instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraAttributesExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9d61b8b6fabd3144df847d380ed7e8f42b6705e6/instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraSqlAttributesGetter.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Override\n  @Nullable\n  public String getServerAddress(CassandraRequest request) {\n    DbServerTarget serverTarget = request.getServerTarget();\n    return serverTarget == null ? null : serverTarget.getAddress();\n  }\n\n  @Override\n  @Nullable\n  public Integer getServerPort(CassandraRequest request) {\n    DbServerTarget serverTarget = request.getServerTarget();\n    return serverTarget == null ? null : serverTarget.getPort();\n  }",
+          "path": "instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraSqlAttributesGetter.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9d61b8b6fabd3144df847d380ed7e8f42b6705e6/instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraSqlAttributesGetter.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Override\n  @Nullable\n  public String getServerAddress(CassandraRequest request) {\n    CassandraServerTarget serverTarget = getServerTarget(request);\n    return serverTarget == null ? null : serverTarget.getAddress();\n  }\n\n  @Override\n  @Nullable\n  public Integer getServerPort(CassandraRequest request) {\n    CassandraServerTarget serverTarget = getServerTarget(request);\n    return serverTarget == null ? null : serverTarget.getPort();\n  }",
+          "path": "instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraSqlAttributesGetter.java",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8330370ab9e4f1760e800fa06cf35d39e9de2884/instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraSqlAttributesGetter.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86c4_bY",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8330370ab9e4f1760e800fa06cf35d39e9de2884/instrumentation/cassandra/cassandra-4.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/cassandra/v4_4/SessionBuilderInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9d61b8b6fabd3144df847d380ed7e8f42b6705e6/instrumentation/cassandra/cassandra-4.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/cassandra/v4_4/SessionBuilderInstrumentation.java"
+      ],
+      "id": "PRRT_kwDODJKVX86c4_cE",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8330370ab9e4f1760e800fa06cf35d39e9de2884/instrumentation/cassandra/cassandra-4.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/cassandra/v4_4/CassandraSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9d61b8b6fabd3144df847d380ed7e8f42b6705e6/instrumentation/cassandra/cassandra-4.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/cassandra/v4_4/CassandraSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9d61b8b6fabd3144df847d380ed7e8f42b6705e6/instrumentation/cassandra/cassandra-4.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/cassandra/v4_4/SessionBuilderInstrumentation.java"
+      ],
+      "id": "PRRT_kwDODJKVX86c4_ce",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8330370ab9e4f1760e800fa06cf35d39e9de2884/instrumentation/cassandra/cassandra-4.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/cassandra/v4_4/CassandraSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9d61b8b6fabd3144df847d380ed7e8f42b6705e6/instrumentation/cassandra/cassandra-4.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/cassandra/v4_4/CassandraSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8330370ab9e4f1760e800fa06cf35d39e9de2884/instrumentation/cassandra/cassandra-4.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/cassandra/v4_4/SessionBuilderInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9d61b8b6fabd3144df847d380ed7e8f42b6705e6/instrumentation/cassandra/cassandra-4.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/cassandra/v4_4/SessionBuilderInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9d61b8b6fabd3144df847d380ed7e8f42b6705e6/instrumentation/cassandra/cassandra-4.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/cassandra/v4_4/CompletionStageFunction.java"
+      ],
+      "id": "PRRT_kwDODJKVX86c4_cz",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8330370ab9e4f1760e800fa06cf35d39e9de2884/instrumentation/cassandra/cassandra-4.4/library/src/test/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraServerTargetTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9d61b8b6fabd3144df847d380ed7e8f42b6705e6/instrumentation/cassandra/cassandra-4.4/library/src/test/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraServerTargetTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        argumentSet(\n            \"configured contact points are sorted and omit the shared default port\",\n            asList(\"node1.example.com:9042\", \"10.0.0.5:9042\"),\n            \"10.0.0.5,node1.example.com\",\n            null),\n        argumentSet(\n            \"several contact points inline every shared non-default port\",\n            asList(\"node1.example.com:9142\", \"10.0.0.5:9142\"),\n            \"10.0.0.5:9142,node1.example.com:9142\",\n            null),",
+          "path": "instrumentation/cassandra/cassandra-4.4/library/src/test/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraServerTargetTest.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9d61b8b6fabd3144df847d380ed7e8f42b6705e6/instrumentation/cassandra/cassandra-4.4/library/src/test/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraServerTargetTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Test\n  void severalContactPointsBecomeOneAddressWithoutAPort() {\n    CassandraServerTarget target =\n        CassandraServerTarget.of(asList(\"node1.example.com:9042\", \"10.0.0.5:9042\"));\n\n    assertThat(target).isNotNull();\n    assertThat(target.getAddress()).isEqualTo(\"10.0.0.5:9042,node1.example.com:9042\");\n    assertThat(target.getPort()).isNull();\n  }",
+          "path": "instrumentation/cassandra/cassandra-4.4/library/src/test/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraServerTargetTest.java",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8330370ab9e4f1760e800fa06cf35d39e9de2884/instrumentation/cassandra/cassandra-4.4/library/src/test/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraServerTargetTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86c4_dE",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f316fb8edd16d53241f662dbd4671d0b21447bb8/instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraServerTarget.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9d61b8b6fabd3144df847d380ed7e8f42b6705e6/instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraServerTarget.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Nullable\n  static DbServerTarget ofAddresses(Collection<InetSocketAddress> contactPoints) {\n    try {\n      DbServerTargetBuilder target = DbServerTarget.builder(DEFAULT_PORT).setSorted(true);\n      for (InetSocketAddress contactPoint : contactPoints) {\n        target.addEndpoint(contactPoint);\n      }\n      return target.build();\n    } catch (RuntimeException ignored) {\n      // Unsafe or malformed contact points have no stable server target.\n      return null;\n    }\n  }",
+          "path": "instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraServerTarget.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9d61b8b6fabd3144df847d380ed7e8f42b6705e6/instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraServerTarget.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Nullable\n  static DbServerTarget ofAddresses(Collection<InetSocketAddress> contactPoints) {\n    DbServerTargetBuilder target = DbServerTarget.builder(DEFAULT_PORT).setSorted(true);\n    for (InetSocketAddress contactPoint : contactPoints) {\n      target.addEndpoint(contactPoint);\n    }\n    return target.build();\n  }",
+          "path": "instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraServerTarget.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f316fb8edd16d53241f662dbd4671d0b21447bb8/instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraServerTarget.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86gW9po",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f316fb8edd16d53241f662dbd4671d0b21447bb8/instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraServerTarget.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9d61b8b6fabd3144df847d380ed7e8f42b6705e6/instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraServerTarget.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    String host = contactPoint.substring(0, separator);\n    if (host.startsWith(\"[\")) {\n      if (!host.endsWith(\"]\") || host.indexOf(':') < 0) {\n        target.addEndpoint((String) null, -1);\n        return;\n      }\n      host = host.substring(1, host.length() - 1);\n    } else if (host.indexOf(':') >= 0) {\n      target.addEndpoint((String) null, -1);\n      return;\n    }\n    try {\n      int port = Integer.parseInt(contactPoint.substring(separator + 1));",
+          "path": "instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraServerTarget.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9d61b8b6fabd3144df847d380ed7e8f42b6705e6/instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraServerTarget.java"
+        },
+        "reviewed": {
+          "excerpt": "    String host = contactPoint.substring(0, separator);\n    if (host.startsWith(\"[\")) {\n      if (!host.endsWith(\"]\")) {\n        target.addEndpoint((String) null, -1);\n        return null;\n      }\n      host = host.substring(1, host.length() - 1);\n    }\n    try {\n      int port = Integer.parseInt(contactPoint.substring(separator + 1));",
+          "path": "instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraServerTarget.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f316fb8edd16d53241f662dbd4671d0b21447bb8/instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraServerTarget.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86gW9qE",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f316fb8edd16d53241f662dbd4671d0b21447bb8/instrumentation/cassandra/cassandra-common-4.0/testing/src/main/java/io/opentelemetry/cassandra/common/v4_0/AbstractCassandraTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9d61b8b6fabd3144df847d380ed7e8f42b6705e6/instrumentation/cassandra/cassandra-common-4.0/testing/src/main/java/io/opentelemetry/cassandra/common/v4_0/AbstractCassandraTest.java"
+      ],
+      "id": "PRRT_kwDODJKVX86gW9ql",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86gW9rN",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX86c4_ce",
+      "status": "duplicate"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86gW9ry",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX86c4_ce",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8759138c312ba2256fe1f414ea8500b236cfb9ce/instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraServerTarget.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9d61b8b6fabd3144df847d380ed7e8f42b6705e6/instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraServerTarget.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8759138c312ba2256fe1f414ea8500b236cfb9ce/instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/TracingCqlSession.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9d61b8b6fabd3144df847d380ed7e8f42b6705e6/instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/TracingCqlSession.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/b8694d25f35749cdacd2d0688c7bb2bc86ec7057"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Nullable\n  static DbServerTarget of(@Nullable List<String> contactPoints) {\n    if (contactPoints == null || contactPoints.isEmpty()) {\n      return null;\n    }\n    DbServerTargetBuilder target = DbServerTarget.builder(DEFAULT_PORT).setSorted(true);\n    for (String contactPoint : contactPoints) {\n      addContactPoint(target, contactPoint);\n    }\n    return target.build();\n  }",
+          "path": "instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraServerTarget.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9d61b8b6fabd3144df847d380ed7e8f42b6705e6/instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraServerTarget.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Nullable\n  static DbServerTarget of(@Nullable List<String> contactPoints) {\n    if (contactPoints == null || contactPoints.isEmpty()) {\n      return null;\n    }\n    DbServerTargetBuilder target = DbServerTarget.builder(DEFAULT_PORT);\n    for (String contactPoint : contactPoints) {\n      addContactPoint(target, contactPoint);\n    }\n    return target.build();\n  }",
+          "path": "instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraServerTarget.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8759138c312ba2256fe1f414ea8500b236cfb9ce/instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraServerTarget.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86ghU16",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8759138c312ba2256fe1f414ea8500b236cfb9ce/instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraTelemetry.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9d61b8b6fabd3144df847d380ed7e8f42b6705e6/instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraTelemetry.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/a41b46daa1c0a7b631334fe41fed1103b41c7a9e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "   * <p>{@code contactPoints} must contain every original contact point from every source, including\n   * the session builder and driver configuration. Do not pass the current coordinator, discovered\n   * cluster nodes, or only a subset of the configured contact points.\n   *\n   * @param session the configured session to wrap\n   * @param contactPoints all original contact points from every configuration source",
+          "path": "instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraTelemetry.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9d61b8b6fabd3144df847d380ed7e8f42b6705e6/instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraTelemetry.java"
+        },
+        "reviewed": {
+          "excerpt": "   * <p>{@code contactPoints} must contain every contact point supplied to the builder. Do not pass\n   * the current coordinator, discovered cluster nodes, or only a subset of the configured contact\n   * points.\n   *\n   * @param session the configured session to wrap\n   * @param contactPoints all contact points supplied directly to the session builder",
+          "path": "instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraTelemetry.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8759138c312ba2256fe1f414ea8500b236cfb9ce/instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraTelemetry.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86ghU2K",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86gjsNH",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cc287c510a0dd47b2f2f0b67f88b4c46c9f7627b/instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraServerTarget.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9d61b8b6fabd3144df847d380ed7e8f42b6705e6/instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraServerTarget.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9d61b8b6fabd3144df847d380ed7e8f42b6705e6/instrumentation/cassandra/cassandra-4.4/library/src/test/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraServerTargetTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/7ec3c533582f5a0785265470782b63a52404eec7"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    String host = contactPoint.substring(0, separator);\n    if (host.startsWith(\"[\")) {\n      if (!host.endsWith(\"]\") || host.indexOf(':') < 0) {\n        target.addEndpoint((String) null, -1);\n        return;\n      }\n      host = host.substring(1, host.length() - 1);",
+          "path": "instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraServerTarget.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9d61b8b6fabd3144df847d380ed7e8f42b6705e6/instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraServerTarget.java"
+        },
+        "reviewed": {
+          "excerpt": "    String host = contactPoint.substring(0, separator);\n    if (host.startsWith(\"[\")) {\n      if (!host.endsWith(\"]\")) {\n        target.addEndpoint((String) null, -1);\n        return;\n      }\n      host = host.substring(1, host.length() - 1);",
+          "path": "instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraServerTarget.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cc287c510a0dd47b2f2f0b67f88b4c46c9f7627b/instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraServerTarget.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86gvH-V",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

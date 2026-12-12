@@ -1,0 +1,101 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "4bc2467d8f669d7738664f6f043385b63533cd3d56cf59496b51657722c0877b",
+  "input_digest": "e9737a0cd83a87adc861948c1678a07e25090a768ad0e21e8fcf13a4d41cabe3",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "id": "PRRT_kwDOSbspP86QCfKY",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/11713c54e4c0a9041b9bc7c7ebefb2962ef24f36/instrumentation/opentelemetry-instrumentation-google-genai/pyproject.toml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/68f7ecd6675ae53fc1bd09f6c2e70228abf5f342/instrumentation/opentelemetry-instrumentation-google-genai/pyproject.toml"
+      ],
+      "id": "PRRT_kwDOSbspP86QCfn9",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "id": "PRRT_kwDOSbspP86QCfxT",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDOSbspP86QCf9m",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/11713c54e4c0a9041b9bc7c7ebefb2962ef24f36/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/requirements.oldest.txt",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/68f7ecd6675ae53fc1bd09f6c2e70228abf5f342/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/requirements.oldest.txt"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "# (via the instruments extra) — are resolved to their\n# pyproject floors by UV_RESOLUTION=lowest-direct on the oldest tox factor, so they are NOT pinned\n# here to avoid drift between the declared bound and the tested version.\n\nlangchain-openai==0.2.0\nlangchain-aws==0.2.2\nlangchain-google-genai==2.0.0\nboto3==1.37.0",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/requirements.oldest.txt",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/68f7ecd6675ae53fc1bd09f6c2e70228abf5f342/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/requirements.oldest.txt"
+        },
+        "reviewed": {
+          "excerpt": "langchain-openai==0.2.0\nlangchain-aws==0.2.2\nlangchain-google-genai==2.0.0\nboto3==1.37.0\n\n-e util/opentelemetry-util-genai\n-e instrumentation/opentelemetry-instrumentation-genai-langchain[instruments]",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/requirements.oldest.txt",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/11713c54e4c0a9041b9bc7c7ebefb2962ef24f36/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/requirements.oldest.txt"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86QCgPp",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/11713c54e4c0a9041b9bc7c7ebefb2962ef24f36/scripts/check_oldest_deps.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/68f7ecd6675ae53fc1bd09f6c2e70228abf5f342/scripts/check_oldest_deps.py"
+      ],
+      "id": "PRRT_kwDOSbspP86QCgk9",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/11713c54e4c0a9041b9bc7c7ebefb2962ef24f36/scripts/check_oldest_deps.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/68f7ecd6675ae53fc1bd09f6c2e70228abf5f342/scripts/check_oldest_deps.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    for raw in oldest_req_path.read_text(encoding=\"utf-8\").splitlines():\n        line = raw.split(\"#\", 1)[0].strip()\n        if not line or line.startswith(\"-\"):\n            continue\n        try:\n            names.add(canonicalize_name(Requirement(line).name))\n        except Exception:\n            continue",
+          "path": "scripts/check_oldest_deps.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/68f7ecd6675ae53fc1bd09f6c2e70228abf5f342/scripts/check_oldest_deps.py"
+        },
+        "reviewed": {
+          "excerpt": "                # Check for editable install\n                if line.startswith(\"-e\"):\n                    # e.g., \"-e util/opentelemetry-util-genai\"\n                    path_str = line[2:].strip()\n                    target_pyproject = repo_root / path_str / \"pyproject.toml\"\n                    if target_pyproject.exists():",
+          "path": "scripts/check_oldest_deps.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/11713c54e4c0a9041b9bc7c7ebefb2962ef24f36/scripts/check_oldest_deps.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86QCglJ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSbspP86QdPjx",
+      "kind": null,
+      "status": "other"
+    }
+  ]
+}

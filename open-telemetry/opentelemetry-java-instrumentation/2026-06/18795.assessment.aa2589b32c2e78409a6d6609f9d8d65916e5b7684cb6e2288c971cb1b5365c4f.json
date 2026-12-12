@@ -1,0 +1,371 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "f324bab3d7be670ad6d78e626d2da1296f334f77c72043efee0914774546afb5",
+  "input_digest": "aa2589b32c2e78409a6d6609f9d8d65916e5b7684cb6e2288c971cb1b5365c4f",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/789477c47ace5d989ef4b1630c650b5bd3b9bffc/instrumentation/spring/spring-security-config-6.0/library/src/test/java/io/opentelemetry/instrumentation/spring/security/config/v6_0/servlet/EnduserAttributesCapturingServletFilterTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f4174174c36e76f0c6753aa47c0aec8847e271f5/instrumentation/spring/spring-security-config-6.0/library/src/test/java/io/opentelemetry/instrumentation/spring/security/config/v6_0/servlet/EnduserAttributesCapturingServletFilterTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/83156eb5aa2b640a5de915cef79452f9d84dbc5c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "class EnduserAttributesCapturingServletFilterTest {\n\n  @RegisterExtension\n  static final InstrumentationExtension testing = LibraryInstrumentationExtension.create();\n\n  /**\n   * Tests to ensure enduser attributes are captured.\n   *\n   * <p>This just tests one scenario of {@link EnduserAttributesCapturer} to ensure that it is\n   * invoked properly by the filter. {@link\n   * io.opentelemetry.instrumentation.spring.security.config.v6_0.EnduserAttributesCapturerTest}\n   * tests many other scenarios.\n   */\n  @SuppressWarnings(\"deprecation\") // using deprecated semconv\n  @Test\n  void test() throws Exception {",
+          "path": "instrumentation/spring/spring-security-config-6.0/library/src/test/java/io/opentelemetry/instrumentation/spring/security/config/v6_0/servlet/EnduserAttributesCapturingServletFilterTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f4174174c36e76f0c6753aa47c0aec8847e271f5/instrumentation/spring/spring-security-config-6.0/library/src/test/java/io/opentelemetry/instrumentation/spring/security/config/v6_0/servlet/EnduserAttributesCapturingServletFilterTest.java"
+        },
+        "reviewed": {
+          "excerpt": "@SuppressWarnings(\"deprecation\") // using deprecated semconv\nclass EnduserAttributesCapturingServletFilterTest {\n\n  @RegisterExtension\n  static final InstrumentationExtension testing = LibraryInstrumentationExtension.create();\n\n  /**\n   * Tests to ensure enduser attributes are captured.\n   *\n   * <p>This just tests one scenario of {@link EnduserAttributesCapturer} to ensure that it is\n   * invoked properly by the filter. {@link\n   * io.opentelemetry.instrumentation.spring.security.config.v6_0.EnduserAttributesCapturerTest}\n   * tests many other scenarios.\n   */\n  @Test\n  void test() throws Exception {",
+          "path": "instrumentation/spring/spring-security-config-6.0/library/src/test/java/io/opentelemetry/instrumentation/spring/security/config/v6_0/servlet/EnduserAttributesCapturingServletFilterTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/789477c47ace5d989ef4b1630c650b5bd3b9bffc/instrumentation/spring/spring-security-config-6.0/library/src/test/java/io/opentelemetry/instrumentation/spring/security/config/v6_0/servlet/EnduserAttributesCapturingServletFilterTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86DCWVF",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/789477c47ace5d989ef4b1630c650b5bd3b9bffc/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/EnduserConfig.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f4174174c36e76f0c6753aa47c0aec8847e271f5/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/UserConfig.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/119d256cadec889275cc9a2868d92762242473e0"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  /**\n   * Returns true if capturing the id semantic attribute is enabled.\n   *\n   * <p>In v3 preview mode, this controls the {@code user.name} attribute; otherwise it controls the\n   * {@code enduser.id} attribute.\n   */\n  public boolean isNameEnabled() {\n    return this.nameEnabled;\n  }\n\n  /**\n   * Returns true if capturing the role(s) semantic attribute is enabled.\n   *\n   * <p>In v3 preview mode, this controls the {@code user.roles} attribute; otherwise it controls\n   * the {@code enduser.role} attribute.\n   */\n  public boolean isRolesEnabled() {\n    return this.rolesEnabled;\n  }\n\n  /**\n   * Returns true if capturing the {@code enduser.scope} semantic attribute is enabled.\n   *\n   * <p>This is always disabled in v3 preview mode, since {@code enduser.scope} has no {@code\n   * user.*} equivalent.\n   */\n  public boolean isScopeEnabled() {\n    return this.scopeEnabled;\n  }",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/UserConfig.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f4174174c36e76f0c6753aa47c0aec8847e271f5/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/UserConfig.java"
+        },
+        "reviewed": {
+          "excerpt": "  /**\n   * Returns true if capturing the {@code enduser.id} semantic attribute is enabled.\n   *\n   * @return true if capturing the {@code enduser.id} semantic attribute is enabled.\n   */\n  public boolean isIdEnabled() {\n    return this.idEnabled;\n  }\n\n  /**\n   * Returns true if capturing the {@code enduser.role} semantic attribute is enabled.\n   *\n   * @return true if capturing the {@code enduser.role} semantic attribute is enabled.\n   */\n  public boolean isRoleEnabled() {\n    return this.roleEnabled;\n  }\n\n  /**\n   * Returns true if capturing the {@code enduser.scope} semantic attribute is enabled.\n   *\n   * @return true if capturing the {@code enduser.scope} semantic attribute is enabled.\n   */\n  public boolean isScopeEnabled() {\n    return this.scopeEnabled;\n  }",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/EnduserConfig.java",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/789477c47ace5d989ef4b1630c650b5bd3b9bffc/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/EnduserConfig.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86DCWVR",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/eabd7a63a691afba11dc65663963718e8c27502f/instrumentation/spring/spring-security-config-6.0/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f4174174c36e76f0c6753aa47c0aec8847e271f5/instrumentation/spring/spring-security-config-6.0/metadata.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  - name: otel.instrumentation.common.enduser.scope.enabled\n    declarative_name: java.common.enduser.scope.enabled\n    description: Enables capturing the enduser.scope attribute when v3 preview is not enabled. This property is not honored when v3 preview is enabled.",
+          "path": "instrumentation/spring/spring-security-config-6.0/metadata.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f4174174c36e76f0c6753aa47c0aec8847e271f5/instrumentation/spring/spring-security-config-6.0/metadata.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  - name: otel.instrumentation.common.enduser.scope.enabled\n    declarative_name: java.common.enduser.scope.enabled\n    description: Enables capturing the enduser.scope attribute. This attribute is not emitted when v3 preview is enabled.",
+          "path": "instrumentation/spring/spring-security-config-6.0/metadata.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/eabd7a63a691afba11dc65663963718e8c27502f/instrumentation/spring/spring-security-config-6.0/metadata.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86DCh6O",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/119d256cadec889275cc9a2868d92762242473e0/instrumentation/spring/spring-security-config-6.0/library/src/main/java/io/opentelemetry/instrumentation/spring/security/config/v6_0/EnduserAttributesCapturer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f4174174c36e76f0c6753aa47c0aec8847e271f5/instrumentation/spring/spring-security-config-6.0/library/src/main/java/io/opentelemetry/instrumentation/spring/security/config/v6_0/EnduserAttributesCapturer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f4174174c36e76f0c6753aa47c0aec8847e271f5/instrumentation/spring/spring-security-config-6.0/library/src/main/java/io/opentelemetry/instrumentation/spring/security/config/v6_0/UserAttributesCapturer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/7a240a0a3f02e838c72ae6d35d91b0f86e5ceed1"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "   *   <li>{@code enduser.role} - a comma-separated list from the {@link\n   *       Authentication#getAuthorities()} with the configured {@link\n   *       #setRoleGrantedAuthorityPrefix(String) role prefix}\n   *   <li>{@code enduser.scope} - a comma-separated list from the {@link\n   *       Authentication#getAuthorities()} with the configured {@link\n   *       #setScopeGrantedAuthorityPrefix(String) scope prefix}\n   * </ul>\n   *\n   * <p>When the v3 preview is enabled, the following attributes are captured instead:\n   *\n   * <ul>\n   *   <li>{@code user.name} - from {@link Authentication#getName()}\n   *   <li>{@code user.roles} - a string array from the {@link Authentication#getAuthorities()} with\n   *       the configured {@link #setRoleGrantedAuthorityPrefix(String) role prefix}\n   * </ul>",
+          "path": "instrumentation/spring/spring-security-config-6.0/library/src/main/java/io/opentelemetry/instrumentation/spring/security/config/v6_0/UserAttributesCapturer.java",
+          "source": "merged-3",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f4174174c36e76f0c6753aa47c0aec8847e271f5/instrumentation/spring/spring-security-config-6.0/library/src/main/java/io/opentelemetry/instrumentation/spring/security/config/v6_0/UserAttributesCapturer.java"
+        },
+        "reviewed": {
+          "excerpt": "   *   <li>{@code enduser.role} - a comma-separated list from the {@link\n   *       Authentication#getAuthorities()} with the configured {@link\n   *       #getRoleGrantedAuthorityPrefix() role prefix}\n   *   <li>{@code enduser.scope} - a comma-separated list from the {@link\n   *       Authentication#getAuthorities()} with the configured {@link\n   *       #getScopeGrantedAuthorityPrefix() scope prefix}\n   * </ul>",
+          "path": "instrumentation/spring/spring-security-config-6.0/library/src/main/java/io/opentelemetry/instrumentation/spring/security/config/v6_0/EnduserAttributesCapturer.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/119d256cadec889275cc9a2868d92762242473e0/instrumentation/spring/spring-security-config-6.0/library/src/main/java/io/opentelemetry/instrumentation/spring/security/config/v6_0/EnduserAttributesCapturer.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86DCuq-",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7a240a0a3f02e838c72ae6d35d91b0f86e5ceed1/instrumentation/servlet/servlet-common/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/servlet/common/BaseServletHelper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f4174174c36e76f0c6753aa47c0aec8847e271f5/instrumentation/servlet/servlet-common/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/servlet/common/BaseServletHelper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/e44bb07f30b47a52e47141e8c25921ce85725dc2"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  /**\n   * Capture {@link EnduserIncubatingAttributes#ENDUSER_ID}, or {@link\n   * UserIncubatingAttributes#USER_NAME} when v3 preview is enabled, as a span attribute when SERVER\n   * span is not created by servlet instrumentation.\n   *\n   * <p>When SERVER span is created by servlet instrumentation we register {@link\n   * ServletAdditionalAttributesExtractor} as an attribute extractor. When SERVER span is not\n   * created by servlet instrumentation we call this method on exit from the last servlet or filter.\n   */\n  private void captureEnduserId(Span serverSpan, REQUEST request) {\n    if (!AgentCommonConfig.get().getUserConfig().isNameEnabled()) {\n      return;\n    }\n\n    Principal principal = accessor.getRequestUserPrincipal(request);\n    if (principal != null) {\n      serverSpan.setAttribute(v3Preview() ? USER_NAME : ENDUSER_ID, principal.getName());\n    }\n  }",
+          "path": "instrumentation/servlet/servlet-common/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/servlet/common/BaseServletHelper.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f4174174c36e76f0c6753aa47c0aec8847e271f5/instrumentation/servlet/servlet-common/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/servlet/common/BaseServletHelper.java"
+        },
+        "reviewed": {
+          "excerpt": "  /**\n   * Capture {@link EnduserIncubatingAttributes#ENDUSER_ID} as span attributes when SERVER span is\n   * not created by servlet instrumentation.\n   *\n   * <p>When SERVER span is created by servlet instrumentation we register {@link\n   * ServletAdditionalAttributesExtractor} as an attribute extractor. When SERVER span is not\n   * created by servlet instrumentation we call this method on exit from the last servlet or filter.\n   */\n  private void captureEnduserId(Span serverSpan, REQUEST request) {\n    if (!AgentCommonConfig.get().getEnduserConfig().isIdEnabled()) {\n      return;\n    }\n\n    Principal principal = accessor.getRequestUserPrincipal(request);\n    if (principal != null) {\n      serverSpan.setAttribute(v3Preview() ? USER_ID : ENDUSER_ID, principal.getName());\n    }\n  }",
+          "path": "instrumentation/servlet/servlet-common/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/servlet/common/BaseServletHelper.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7a240a0a3f02e838c72ae6d35d91b0f86e5ceed1/instrumentation/servlet/servlet-common/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/servlet/common/BaseServletHelper.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86DC65t",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7a240a0a3f02e838c72ae6d35d91b0f86e5ceed1/instrumentation/spring/spring-security-config-6.0/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f4174174c36e76f0c6753aa47c0aec8847e271f5/instrumentation/spring/spring-security-config-6.0/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/e44bb07f30b47a52e47141e8c25921ce85725dc2"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  NOTE: The `enduser` attributes have been deprecated. When `otel.instrumentation.common.v3-preview`\n  is enabled, `enduser.id` is emitted as `user.name`, `enduser.role` is emitted as the string array\n  `user.roles`, and `enduser.scope` is not emitted.",
+          "path": "instrumentation/spring/spring-security-config-6.0/metadata.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f4174174c36e76f0c6753aa47c0aec8847e271f5/instrumentation/spring/spring-security-config-6.0/metadata.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  NOTE: The `enduser` attributes have been deprecated. When `otel.instrumentation.common.v3-preview`\n  is enabled, `enduser.id` is emitted as `user.id`, `enduser.role` is emitted as `user.roles`,\n  and `enduser.scope` is not emitted.",
+          "path": "instrumentation/spring/spring-security-config-6.0/metadata.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7a240a0a3f02e838c72ae6d35d91b0f86e5ceed1/instrumentation/spring/spring-security-config-6.0/metadata.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86DC65-",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7a240a0a3f02e838c72ae6d35d91b0f86e5ceed1/instrumentation/spring/spring-security-config-6.0/library/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f4174174c36e76f0c6753aa47c0aec8847e271f5/instrumentation/spring/spring-security-config-6.0/library/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/e44bb07f30b47a52e47141e8c25921ce85725dc2"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "By default this instrumentation emits the deprecated `enduser.*` attributes when enabled. When\n`otel.instrumentation.common.v3-preview` is enabled, it emits `user.name` and the string array\n`user.roles` instead, and `enduser.scope` is not supported.",
+          "path": "instrumentation/spring/spring-security-config-6.0/library/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f4174174c36e76f0c6753aa47c0aec8847e271f5/instrumentation/spring/spring-security-config-6.0/library/README.md"
+        },
+        "reviewed": {
+          "excerpt": "By default this instrumentation emits the deprecated `enduser.*` attributes when enabled. When\n`otel.instrumentation.common.v3-preview` is enabled, it emits `user.id` and `user.roles` instead,\nand `enduser.scope` is not supported.",
+          "path": "instrumentation/spring/spring-security-config-6.0/library/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7a240a0a3f02e838c72ae6d35d91b0f86e5ceed1/instrumentation/spring/spring-security-config-6.0/library/README.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86DC66I",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7a240a0a3f02e838c72ae6d35d91b0f86e5ceed1/instrumentation/spring/spring-security-config-6.0/javaagent/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f4174174c36e76f0c6753aa47c0aec8847e271f5/instrumentation/spring/spring-security-config-6.0/javaagent/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/e44bb07f30b47a52e47141e8c25921ce85725dc2"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "By default this instrumentation emits the deprecated `enduser.*` attributes when enabled. When\n`otel.instrumentation.common.v3-preview` is enabled, it emits `user.name` and the string array\n`user.roles` instead, and `enduser.scope` is not supported.",
+          "path": "instrumentation/spring/spring-security-config-6.0/javaagent/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f4174174c36e76f0c6753aa47c0aec8847e271f5/instrumentation/spring/spring-security-config-6.0/javaagent/README.md"
+        },
+        "reviewed": {
+          "excerpt": "By default this instrumentation emits the deprecated `enduser.*` attributes when enabled. When\n`otel.instrumentation.common.v3-preview` is enabled, it emits `user.id` and `user.roles` instead,\nand `enduser.scope` is not supported.",
+          "path": "instrumentation/spring/spring-security-config-6.0/javaagent/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7a240a0a3f02e838c72ae6d35d91b0f86e5ceed1/instrumentation/spring/spring-security-config-6.0/javaagent/README.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86DC66e",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7f16db7ff871a4319fc25b9b8d54366a8e36e3c6/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/CommonConfig.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f4174174c36e76f0c6753aa47c0aec8847e271f5/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/CommonConfig.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7f16db7ff871a4319fc25b9b8d54366a8e36e3c6/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/UserConfig.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f4174174c36e76f0c6753aa47c0aec8847e271f5/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/UserConfig.java"
+      ],
+      "id": "PRRT_kwDODJKVX86G2SwY",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7f16db7ff871a4319fc25b9b8d54366a8e36e3c6/instrumentation/spring/spring-security-config-6.0/library/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f4174174c36e76f0c6753aa47c0aec8847e271f5/instrumentation/spring/spring-security-config-6.0/library/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/9f08543ad01e2f108060cf3930eb0bad4c14ce1f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "When not using [automatic instrumentation](../javaagent/), you can enable identity attribute capturing\nfor a `SecurityFilterChain` by applying a `UserAttributesHttpSecurityCustomizer`\nto the `HttpSecurity` which constructs the `SecurityFilterChain`.",
+          "path": "instrumentation/spring/spring-security-config-6.0/library/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f4174174c36e76f0c6753aa47c0aec8847e271f5/instrumentation/spring/spring-security-config-6.0/library/README.md"
+        },
+        "reviewed": {
+          "excerpt": "When not using [automatic instrumentation](../javaagent/), you can enable identity attribute capturing\nfor a `SecurityFilterChain` by appling a `UserAttributesHttpSecurityCustomizer`\nto the `HttpSecurity` which constructs the `SecurityFilterChain`.",
+          "path": "instrumentation/spring/spring-security-config-6.0/library/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7f16db7ff871a4319fc25b9b8d54366a8e36e3c6/instrumentation/spring/spring-security-config-6.0/library/README.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86G2Sw9",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7f16db7ff871a4319fc25b9b8d54366a8e36e3c6/instrumentation/spring/spring-security-config-6.0/library/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f4174174c36e76f0c6753aa47c0aec8847e271f5/instrumentation/spring/spring-security-config-6.0/library/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/9f08543ad01e2f108060cf3930eb0bad4c14ce1f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "for a `SecurityWebFilterChain` by applying a `UserAttributesServerHttpSecurityCustomizer`",
+          "path": "instrumentation/spring/spring-security-config-6.0/library/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f4174174c36e76f0c6753aa47c0aec8847e271f5/instrumentation/spring/spring-security-config-6.0/library/README.md"
+        },
+        "reviewed": {
+          "excerpt": "for a `SecurityWebFilterChain` by appling a `UserAttributesServerHttpSecurityCustomizer`",
+          "path": "instrumentation/spring/spring-security-config-6.0/library/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7f16db7ff871a4319fc25b9b8d54366a8e36e3c6/instrumentation/spring/spring-security-config-6.0/library/README.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86G2SxN",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9f08543ad01e2f108060cf3930eb0bad4c14ce1f/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/UserConfig.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f4174174c36e76f0c6753aa47c0aec8847e271f5/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/UserConfig.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/e999fc140e6f03dfe066825268c2282f7043ee37"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "   * <p>In v3 preview mode, this controls the {@code user.name} attribute; otherwise it controls the\n   * {@code enduser.id} attribute.\n   */\n  public boolean isNameEnabled() {\n    return this.nameEnabled;\n  }",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/UserConfig.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f4174174c36e76f0c6753aa47c0aec8847e271f5/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/UserConfig.java"
+        },
+        "reviewed": {
+          "excerpt": "   * <p>In v3 preview mode, this controls the {@code user.name} attribute; otherwise it controls the\n   * {@code enduser.id} attribute.\n   */\n  public boolean isIdEnabled() {\n    return this.nameEnabled;\n  }",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/UserConfig.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9f08543ad01e2f108060cf3930eb0bad4c14ce1f/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/UserConfig.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86HDOPj",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/921d89fe6870018585604b74e1881a6511ae1208/instrumentation/spring/spring-security-config-6.0/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f4174174c36e76f0c6753aa47c0aec8847e271f5/instrumentation/spring/spring-security-config-6.0/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/921d89fe6870018585604b74e1881a6511ae1208/instrumentation/spring/spring-security-config-6.0/javaagent/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f4174174c36e76f0c6753aa47c0aec8847e271f5/instrumentation/spring/spring-security-config-6.0/javaagent/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/921d89fe6870018585604b74e1881a6511ae1208/instrumentation/spring/spring-security-config-6.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f4174174c36e76f0c6753aa47c0aec8847e271f5/instrumentation/spring/spring-security-config-6.0/javaagent/build.gradle.kts"
+      ],
+      "id": "PRRT_kwDODJKVX86IQfsc",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/921d89fe6870018585604b74e1881a6511ae1208/instrumentation/spring/spring-security-config-6.0/library/src/main/java/io/opentelemetry/instrumentation/spring/security/config/v6_0/UserAttributesCapturer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f4174174c36e76f0c6753aa47c0aec8847e271f5/instrumentation/spring/spring-security-config-6.0/library/src/main/java/io/opentelemetry/instrumentation/spring/security/config/v6_0/UserAttributesCapturer.java"
+      ],
+      "id": "PRRT_kwDODJKVX86IQftE",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/921d89fe6870018585604b74e1881a6511ae1208/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/UserConfig.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f4174174c36e76f0c6753aa47c0aec8847e271f5/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/UserConfig.java"
+      ],
+      "id": "PRRT_kwDODJKVX86IQftk",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/921d89fe6870018585604b74e1881a6511ae1208/instrumentation/servlet/servlet-common/library/src/main/java/io/opentelemetry/instrumentation/servlet/common/internal/ServletAdditionalAttributesExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f4174174c36e76f0c6753aa47c0aec8847e271f5/instrumentation/servlet/servlet-common/library/src/main/java/io/opentelemetry/instrumentation/servlet/common/internal/ServletAdditionalAttributesExtractor.java"
+      ],
+      "id": "PRRT_kwDODJKVX86IQfuC",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/921d89fe6870018585604b74e1881a6511ae1208/instrumentation/servlet/servlet-common/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/servlet/common/BaseServletHelper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f4174174c36e76f0c6753aa47c0aec8847e271f5/instrumentation/servlet/servlet-common/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/servlet/common/BaseServletHelper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/921d89fe6870018585604b74e1881a6511ae1208/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/UserConfig.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f4174174c36e76f0c6753aa47c0aec8847e271f5/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/UserConfig.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/921d89fe6870018585604b74e1881a6511ae1208/instrumentation/servlet/servlet-common/library/src/main/java/io/opentelemetry/instrumentation/servlet/common/internal/ServletAdditionalAttributesExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f4174174c36e76f0c6753aa47c0aec8847e271f5/instrumentation/servlet/servlet-common/library/src/main/java/io/opentelemetry/instrumentation/servlet/common/internal/ServletAdditionalAttributesExtractor.java"
+      ],
+      "id": "PRRT_kwDODJKVX86IQfum",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

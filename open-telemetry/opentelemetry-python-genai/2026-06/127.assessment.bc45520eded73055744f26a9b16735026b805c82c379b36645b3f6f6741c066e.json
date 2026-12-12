@@ -1,0 +1,158 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "b090a5b697023470bafac2ad55126e19d3a4ec35b3b5618e0338beb023aac37b",
+  "input_digest": "bc45520eded73055744f26a9b16735026b805c82c379b36645b3f6f6741c066e",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5cbf2a08d846a3aca6a8e0e64af60e10ff12be04/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/af817c2c8537816fc44aed67deda1fbce215c764/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/9dc385462912f7c0bbfffab2020e43e6163af55f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        try:\n            result = wrapped(*args, **kwargs)\n        except Exception as error:\n            invocation.fail(Error(type=type(error), message=str(error)))\n            raise\n\n        _safe_set_embeddings_response_properties(invocation, result)\n        invocation.stop()\n        return result",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/patch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/af817c2c8537816fc44aed67deda1fbce215c764/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/patch.py"
+        },
+        "reviewed": {
+          "excerpt": "        try:\n            result = wrapped(*args, **kwargs)\n            _set_embeddings_response_properties(invocation, result)\n            invocation.stop()\n            return result\n        except Exception as error:\n            invocation.fail(error)\n            raise",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/patch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5cbf2a08d846a3aca6a8e0e64af60e10ff12be04/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/patch.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86I8HC1",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5cbf2a08d846a3aca6a8e0e64af60e10ff12be04/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/af817c2c8537816fc44aed67deda1fbce215c764/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/af817c2c8537816fc44aed67deda1fbce215c764/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_embedding_invocation_unit.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/9dc385462912f7c0bbfffab2020e43e6163af55f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    address, port = get_server_address_and_port(client_instance)\n    invocation = handler.embedding(\n        GenAIAttributes.GenAiProviderNameValues.OPENAI.value,\n        request_model=get_value(kwargs.get(\"model\")),\n        server_address=address if address else None,\n        server_port=port if port else None,\n    )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/patch.py",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/af817c2c8537816fc44aed67deda1fbce215c764/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/patch.py"
+        },
+        "reviewed": {
+          "excerpt": "    address, port = get_server_address_and_port(client_instance)\n    invocation = handler.embedding(\n        GenAIAttributes.GenAiProviderNameValues.OPENAI.value,\n        request_model=kwargs.get(\"model\", \"\"),\n        server_address=address if address else None,\n        server_port=port if port else None,\n    )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/utils.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5cbf2a08d846a3aca6a8e0e64af60e10ff12be04/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/utils.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86I8HCd",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5cbf2a08d846a3aca6a8e0e64af60e10ff12be04/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5cbf2a08d846a3aca6a8e0e64af60e10ff12be04/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/af817c2c8537816fc44aed67deda1fbce215c764/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/9dc385462912f7c0bbfffab2020e43e6163af55f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        if getattr(first_embedding, \"embedding\", None):\n            dimension_count = len(first_embedding.embedding)\n            invocation.dimension_count = dimension_count\n            # Mirror _create_embedding_invocation: EmbeddingInvocation does\n            # not put dimension_count on metric attributes, so surface it\n            # explicitly when we derive it from the response too.\n            invocation.metric_attributes[\n                GenAIAttributes.GEN_AI_EMBEDDINGS_DIMENSION_COUNT\n            ] = dimension_count",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/patch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/af817c2c8537816fc44aed67deda1fbce215c764/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/patch.py"
+        },
+        "reviewed": {
+          "excerpt": "        if getattr(first_embedding, \"embedding\", None):\n            invocation.dimension_count = len(first_embedding.embedding)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/patch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5cbf2a08d846a3aca6a8e0e64af60e10ff12be04/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/patch.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86I8HDF",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5cbf2a08d846a3aca6a8e0e64af60e10ff12be04/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_embedding_invocation_unit.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5cbf2a08d846a3aca6a8e0e64af60e10ff12be04/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_request_attributes.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/af817c2c8537816fc44aed67deda1fbce215c764/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_embedding_invocation_unit.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/9dc385462912f7c0bbfffab2020e43e6163af55f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def test_model_omitted_when_missing(handler, span_exporter):\n    \"\"\"When 'model' is not in kwargs, GEN_AI_REQUEST_MODEL must be unset.\"\"\"\n    invocation = create_embedding_invocation(handler, {}, _make_client())\n    invocation.stop()\n\n    assert invocation.request_model is None\n\n    spans = span_exporter.get_finished_spans()\n    assert len(spans) == 1\n    span = spans[0]\n    # Span name must NOT include a trailing space / empty model.\n    assert span.name == \"embeddings\"\n    assert GenAIAttributes.GEN_AI_REQUEST_MODEL not in span.attributes",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_embedding_invocation_unit.py",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/af817c2c8537816fc44aed67deda1fbce215c764/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_embedding_invocation_unit.py"
+        },
+        "reviewed": {
+          "excerpt": null,
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_embedding_invocation_unit.py",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5cbf2a08d846a3aca6a8e0e64af60e10ff12be04/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_embedding_invocation_unit.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86I8HDR",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSbspP86JXj_p",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/71751a1730d842b6ca39e0ca79d187cb52b7f8f3/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/af817c2c8537816fc44aed67deda1fbce215c764/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/3061e94ceb2d6b71690d0bb8d42dfd9ddd8aecee"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def _set_embeddings_response_properties(\n    invocation: EmbeddingInvocation,\n    result: CreateEmbeddingResponse,\n) -> None:",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/patch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/af817c2c8537816fc44aed67deda1fbce215c764/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/patch.py"
+        },
+        "reviewed": {
+          "excerpt": "def _set_embeddings_response_properties(\n    invocation: EmbeddingInvocation,\n    result: Any,\n) -> None:",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/patch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/71751a1730d842b6ca39e0ca79d187cb52b7f8f3/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/patch.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86JXkdP",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/71751a1730d842b6ca39e0ca79d187cb52b7f8f3/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/af817c2c8537816fc44aed67deda1fbce215c764/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/patch.py"
+      ],
+      "id": "PRRT_kwDOSbspP86JXmz3",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

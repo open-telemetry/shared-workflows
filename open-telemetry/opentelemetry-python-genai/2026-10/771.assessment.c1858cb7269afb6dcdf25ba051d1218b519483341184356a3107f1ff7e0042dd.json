@@ -1,0 +1,138 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "a5811941367bc5afffe477993f3b317ecf698ba6bb9e6cd9a03f34cbabaceef8",
+  "input_digest": "c1858cb7269afb6dcdf25ba051d1218b519483341184356a3107f1ff7e0042dd",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/654dd31bc30b5754f332dba35cb241ee0bdd4217/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/3fcf5acf55acdfdf1c39dfe498a84293af516afc/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                    if self._telemetry_handler.should_capture_content():\n                        message_parts = _ai_message_parts(\n                            chat_generation.message\n                        )\n                        # Skip empty messages, consistent with\n                        # ``to_output_messages``.\n                        if message_parts:\n                            output_message = OutputMessage(\n                                role=_normalize_role(chat_generation.message)\n                                or Role.ASSISTANT.value,\n                                parts=message_parts,\n                                finish_reason=finish_reason,\n                                name=name_str,\n                            )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/3fcf5acf55acdfdf1c39dfe498a84293af516afc/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py"
+        },
+        "reviewed": {
+          "excerpt": "                    if message_tool_calls:\n                        tool_calls: list[ToolCallRequestPart] = []\n                        for tool_call in message_tool_calls:\n                            tool_call_request = ToolCallRequestPart(\n                                name=tool_call[\"name\"],\n                                id=tool_call[\"id\"],\n                                arguments=tool_call[\"args\"],\n                            )\n                            tool_calls.append(tool_call_request)\n                        output_message = OutputMessage(\n                            role=_normalize_role(chat_generation.message)\n                            or Role.ASSISTANT.value,\n                            parts=cast(list[MessagePart], tool_calls),",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/654dd31bc30b5754f332dba35cb241ee0bdd4217/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86kt5QC",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/91340d9c5a4ae2c8e1a0f1f69a70523dfb26b7be/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/3fcf5acf55acdfdf1c39dfe498a84293af516afc/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/a06ce15ab350c7261243b681bcc22909c862967b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                            or chat_generation.message.response_metadata.get(\n                                \"done_reason\"\n                            )\n                        )\n                    finish_reason = finish_reason or \"error\"\n\n                    name_str = _message_name(chat_generation.message)\n\n                    # Build parts via ``_ai_message_parts`` so text, reasoning\n                    # and tool calls are all preserved. Only decode content when\n                    # capture is enabled; finish reason, usage, model and id are\n                    # collected unconditionally below.\n                    if self._telemetry_handler.should_capture_content():\n                        message_parts = _ai_message_parts(\n                            chat_generation.message\n                        )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/3fcf5acf55acdfdf1c39dfe498a84293af516afc/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py"
+        },
+        "reviewed": {
+          "excerpt": "                            or chat_generation.message.response_metadata.get(\n                                \"stop_reason\"\n                            )\n                        )\n                    finish_reason = finish_reason or \"error\"\n\n                    name_str = _message_name(chat_generation.message)\n\n                    # Gate on the presence of tool calls, not the provider's\n                    # finish-reason spelling. ChatOllama reports its stop\n                    # reason as `done_reason` (so `finish_reason` resolves\n                    # to `\"error\"` above), and an allowlist of\n                    # `(\"tool_calls\", \"tool_use\")` would drop its\n                    # `message.tool_calls` from the output message.\n                    message_tool_calls = chat_generation.message.tool_calls\n                    if message_tool_calls:",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/91340d9c5a4ae2c8e1a0f1f69a70523dfb26b7be/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86kw7Fn",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c0c9aaf1be54d1f65ffad0e16cfa26c506a6ef41/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/3fcf5acf55acdfdf1c39dfe498a84293af516afc/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/20384746a8f2d9f9bd7b18df9a86472d93284b75"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                    # Build parts via ``_ai_message_parts`` so text, reasoning\n                    # and tool calls are all preserved. Only decode content when\n                    # capture is enabled; finish reason, usage, model and id are\n                    # collected unconditionally below.\n                    if self._telemetry_handler.should_capture_content():\n                        message_parts = _ai_message_parts(\n                            chat_generation.message\n                        )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/3fcf5acf55acdfdf1c39dfe498a84293af516afc/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py"
+        },
+        "reviewed": {
+          "excerpt": "                    # Build parts via ``_ai_message_parts`` so assistant text\n                    # (and reasoning) is preserved alongside tool calls when a\n                    # response carries both, and legacy ``function_call`` is\n                    # still surfaced. Gating only on ``tool_calls`` previously\n                    # dropped the text; falling back to a bare ``TextPart``\n                    # dropped the tool calls.\n                    message_parts = _ai_message_parts(chat_generation.message)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c0c9aaf1be54d1f65ffad0e16cfa26c506a6ef41/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86kzZu4",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7e219f0af52a564248f9e038b0b3f62e8ac9b6cd/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/3fcf5acf55acdfdf1c39dfe498a84293af516afc/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/5b20186a0ac08968b1f7517e05fbb9ea3ebdc0ce"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                    # Build parts via ``_ai_message_parts`` so text, reasoning\n                    # and tool calls are all preserved. Only decode content when\n                    # capture is enabled; finish reason, usage, model and id are\n                    # collected unconditionally below.",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/3fcf5acf55acdfdf1c39dfe498a84293af516afc/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py"
+        },
+        "reviewed": {
+          "excerpt": "                    # Build parts via ``_ai_message_parts`` so assistant text\n                    # (and reasoning) is preserved alongside tool calls when a\n                    # response carries both, and legacy ``function_call`` is\n                    # still surfaced. Gating only on ``tool_calls`` previously\n                    # dropped the text; falling back to a bare ``TextPart``\n                    # dropped the tool calls.\n                    # Only build the output message (which for image blocks can\n                    # decode the full base64 payload via ``_ai_message_parts``)\n                    # when content capture is enabled; the message would be\n                    # discarded otherwise. Finish reasons, token usage, model,\n                    # and response id are collected unconditionally below.",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7e219f0af52a564248f9e038b0b3f62e8ac9b6cd/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86lMbOv",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7e219f0af52a564248f9e038b0b3f62e8ac9b6cd/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/3fcf5acf55acdfdf1c39dfe498a84293af516afc/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/5b20186a0ac08968b1f7517e05fbb9ea3ebdc0ce"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                        message_parts = _ai_message_parts(\n                            chat_generation.message\n                        )\n                        # Skip empty messages, consistent with\n                        # ``to_output_messages``.\n                        if message_parts:\n                            output_message = OutputMessage(\n                                role=_normalize_role(chat_generation.message)\n                                or Role.ASSISTANT.value,\n                                parts=message_parts,\n                                finish_reason=finish_reason,\n                                name=name_str,\n                            )\n                            output_messages.append(output_message)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/3fcf5acf55acdfdf1c39dfe498a84293af516afc/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py"
+        },
+        "reviewed": {
+          "excerpt": "                        message_parts = _ai_message_parts(\n                            chat_generation.message\n                        )\n                        if not message_parts:\n                            message_parts = [\n                                TextPart(\n                                    content=chat_generation.message.content,\n                                    type=\"text\",\n                                )\n                            ]\n                        output_message = OutputMessage(",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7e219f0af52a564248f9e038b0b3f62e8ac9b6cd/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86lPXCh",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "f657d422257461c785cf5bee083bfabc99e9cf38e56587ca7fa1633a2a04ec91",
+  "input_digest": "4a9e25d145886bf455c45259a70056244ed760fda46630b16c5cf5b4e0fabe88",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/097b7d1d0690465741d7b2d4713f48a0282099b3/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/builder/internal/DefaultHttpClientInstrumenterBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dd23165f7f91a47dfb30fc6e5c8d0b13d6d4f9a4/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/builder/internal/DefaultHttpClientInstrumenterBuilder.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public DefaultHttpClientInstrumenterBuilder<REQUEST, RESPONSE> configure(CommonConfig config) {\n    set(config::getKnownHttpRequestMethods, this::setKnownMethods);\n    set(config::getClientRequestHeaders, this::setCapturedRequestHeaders);\n    set(config::getClientResponseHeaders, this::setCapturedResponseHeaders);",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/builder/internal/DefaultHttpClientInstrumenterBuilder.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dd23165f7f91a47dfb30fc6e5c8d0b13d6d4f9a4/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/builder/internal/DefaultHttpClientInstrumenterBuilder.java"
+        },
+        "reviewed": {
+          "excerpt": "  public DefaultHttpClientInstrumenterBuilder<REQUEST, RESPONSE> configure(CommonConfig config) {\n    set(config::getKnownHttpRequestMethods, this::setKnownMethods);\n    set(\n        config::getClientRequestHeaders,\n        headers -> setRequestHeaders(IncludeExclude.builder().setIncluded(headers).build()));\n    set(\n        config::getClientResponseHeaders,\n        headers -> setResponseHeaders(IncludeExclude.builder().setIncluded(headers).build()));",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/builder/internal/DefaultHttpClientInstrumenterBuilder.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/097b7d1d0690465741d7b2d4713f48a0282099b3/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/builder/internal/DefaultHttpClientInstrumenterBuilder.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86ZcZZ1",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/097b7d1d0690465741d7b2d4713f48a0282099b3/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/builder/internal/DefaultHttpServerInstrumenterBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dd23165f7f91a47dfb30fc6e5c8d0b13d6d4f9a4/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/builder/internal/DefaultHttpServerInstrumenterBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/097b7d1d0690465741d7b2d4713f48a0282099b3/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/builder/internal/DefaultHttpClientInstrumenterBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dd23165f7f91a47dfb30fc6e5c8d0b13d6d4f9a4/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/builder/internal/DefaultHttpClientInstrumenterBuilder.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    set(config::getServerRequestHeaders, this::setCapturedRequestHeaders);\n    set(config::getServerResponseHeaders, this::setCapturedResponseHeaders);",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/builder/internal/DefaultHttpServerInstrumenterBuilder.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dd23165f7f91a47dfb30fc6e5c8d0b13d6d4f9a4/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/builder/internal/DefaultHttpServerInstrumenterBuilder.java"
+        },
+        "reviewed": {
+          "excerpt": "    set(\n        config::getServerRequestHeaders,\n        headers -> setRequestHeaders(IncludeExclude.builder().setIncluded(headers).build()));\n    set(\n        config::getServerResponseHeaders,\n        headers -> setResponseHeaders(IncludeExclude.builder().setIncluded(headers).build()));",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/builder/internal/DefaultHttpServerInstrumenterBuilder.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/097b7d1d0690465741d7b2d4713f48a0282099b3/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/builder/internal/DefaultHttpServerInstrumenterBuilder.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86ZcZZ_",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/097b7d1d0690465741d7b2d4713f48a0282099b3/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/semconv/http/HttpCommonAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dd23165f7f91a47dfb30fc6e5c8d0b13d6d4f9a4/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/semconv/http/HttpCommonAttributesGetter.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "   * @since 2.31.0\n   */\n  default Collection<String> getHttpRequestHeaderNames(REQUEST request) {\n    return emptyList();\n  }",
+          "path": "instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/semconv/http/HttpCommonAttributesGetter.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dd23165f7f91a47dfb30fc6e5c8d0b13d6d4f9a4/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/semconv/http/HttpCommonAttributesGetter.java"
+        },
+        "reviewed": {
+          "excerpt": "   * @since 2.24.0\n   */\n  default Collection<String> getHttpRequestHeaderNames(REQUEST request) {\n    return emptyList();\n  }",
+          "path": "instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/semconv/http/HttpCommonAttributesGetter.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/097b7d1d0690465741d7b2d4713f48a0282099b3/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/semconv/http/HttpCommonAttributesGetter.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86ZcZaD",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dbfc676e7ef1ebf0fd0961c710422e242ae8fb7d/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/semconv/http/CapturedHttpHeaders.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dd23165f7f91a47dfb30fc6e5c8d0b13d6d4f9a4/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/semconv/http/CapturedHttpHeaders.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dbfc676e7ef1ebf0fd0961c710422e242ae8fb7d/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/semconv/http/HttpClientAttributesExtractorBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dd23165f7f91a47dfb30fc6e5c8d0b13d6d4f9a4/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/semconv/http/HttpClientAttributesExtractorBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dbfc676e7ef1ebf0fd0961c710422e242ae8fb7d/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/builder/internal/DefaultHttpClientInstrumenterBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dd23165f7f91a47dfb30fc6e5c8d0b13d6d4f9a4/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/builder/internal/DefaultHttpClientInstrumenterBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dbfc676e7ef1ebf0fd0961c710422e242ae8fb7d/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/builder/internal/DefaultHttpServerInstrumenterBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dd23165f7f91a47dfb30fc6e5c8d0b13d6d4f9a4/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/builder/internal/DefaultHttpServerInstrumenterBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dbfc676e7ef1ebf0fd0961c710422e242ae8fb7d/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/semconv/http/HttpServerAttributesExtractorBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dd23165f7f91a47dfb30fc6e5c8d0b13d6d4f9a4/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/semconv/http/HttpServerAttributesExtractorBuilder.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public HttpClientAttributesExtractorBuilder<REQUEST, RESPONSE> setCapturedRequestHeaders(\n      Collection<String> requestHeaders) {\n    this.capturedRequestHeaders = CapturedHttpHeaders.createExact(\"request\", requestHeaders);\n    return this;\n  }",
+          "path": "instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/semconv/http/HttpClientAttributesExtractorBuilder.java",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dd23165f7f91a47dfb30fc6e5c8d0b13d6d4f9a4/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/semconv/http/HttpClientAttributesExtractorBuilder.java"
+        },
+        "reviewed": {
+          "excerpt": "  public HttpClientAttributesExtractorBuilder<REQUEST, RESPONSE> setCapturedRequestHeaders(\n      Collection<String> requestHeaders) {\n    this.capturedRequestHeaders =\n        CapturedHttpHeaders.create(\n            \"request\",\n            DeprecatedCaptureNames.toSelector(\n                requestHeaders,\n                \"HttpClientAttributesExtractorBuilder.setCapturedRequestHeaders()\",\n                \"setRequestHeaders(IncludeExclude)\"));\n    return this;\n  }",
+          "path": "instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/semconv/http/HttpClientAttributesExtractorBuilder.java",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dbfc676e7ef1ebf0fd0961c710422e242ae8fb7d/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/semconv/http/HttpClientAttributesExtractorBuilder.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Zi4X0",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,158 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "4d4b2a9320e54a739ee3f31feace2ff82323f93fa8e053bd58825c2a64d852f5",
+  "input_digest": "47ed694b4c9a103895020b784738e6cffe8267d3a9305a6a8c5fa248ca919246",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/62d0daef37d88210833dc6b7c090e16fe4c70902/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-broker_unstable.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/62d0daef37d88210833dc6b7c090e16fe4c70902/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1d95ddeaa66af70e2ca88b19453ccb8aadaebe5b/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-broker_unstable.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1d95ddeaa66af70e2ca88b19453ccb8aadaebe5b/CHANGELOG.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  `otel.instrumentation.elasticsearch.query-sanitization.enabled` or\n  `otel.instrumentation.opensearch.query-sanitization.enabled`, which override\n  `otel.instrumentation.common.db.query-sanitization.enabled`.\n- The experimental Kafka broker JMX metrics now start with the JMX domain of their MBean, use\n  singular count units (for example `{message}` instead of `{messages}`), and report durations in\n  seconds. Update dashboards and alerts that use the old names:\n  - `kafka.network.io`, `kafka.purgatory.size`, `kafka.partition.count` and\n    `kafka.lag.max` are prefixed with `kafka.server.`.\n  - `kafka.message.count` becomes `kafka.server.messages`.\n  - `kafka.request.count` becomes `kafka.server.requests`.\n  - `kafka.request.failed` becomes `kafka.server.failed_requests`.",
+          "path": "CHANGELOG.md",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1d95ddeaa66af70e2ca88b19453ccb8aadaebe5b/CHANGELOG.md"
+        },
+        "reviewed": {
+          "excerpt": "  `otel.instrumentation.elasticsearch.query-sanitization.enabled` or\n  `otel.instrumentation.opensearch.query-sanitization.enabled`, which override\n  `otel.instrumentation.common.db.query-sanitization.enabled`.\n\n### ⚠️ Breaking changes to non-stable APIs",
+          "path": "CHANGELOG.md",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/62d0daef37d88210833dc6b7c090e16fe4c70902/CHANGELOG.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86r2_qb",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/62d0daef37d88210833dc6b7c090e16fe4c70902/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-broker_unstable.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1d95ddeaa66af70e2ca88b19453ccb8aadaebe5b/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-broker_unstable.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/f343dca7fcf173cdbc0b6d72a275ccdabb79d84e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    metricAttribute:\n      kafka.request.type: lowercase(param(request))\n    mapping:\n      # This is not redundant with kafka.server.requests because a single network request can trigger\n      # multiple increments to 'kafka.server.requests'. It also provides an additional breakdown of\n      # fetch requests with 'fetchconsumer' and 'fetchfollower' request types.",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-broker_unstable.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1d95ddeaa66af70e2ca88b19453ccb8aadaebe5b/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-broker_unstable.yaml"
+        },
+        "reviewed": {
+          "excerpt": "    metricAttribute:\n      kafka.request.type: lowercase(param(request))\n    mapping:\n      # This is not redundant with kafka.server.request.count because a single network request can trigger\n      # multiple increments to 'kafka.server.request.count', also it provide an additional breakdown of\n      # fetch requests with 'fetchrequest' and 'fetchfollower' request types.",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-broker_unstable.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/62d0daef37d88210833dc6b7c090e16fe4c70902/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-broker_unstable.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86r2_rQ",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/342818a5738d9574619d0d8758e622bc7ed06255/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1d95ddeaa66af70e2ca88b19453ccb8aadaebe5b/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/compare/342818a5738d9574619d0d8758e622bc7ed06255...340d878855d3e78c6f972f13e0c3b0289b2c4e59",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/4fc1e631e6f28c66db47873244f8cb97fdccd865",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/4e169bf6b017c6cee7b1a945bf88d8b02775c77f"
+      ],
+      "id": "PRRT_kwDODJKVX86sM-Jk",
+      "kind": "improvement",
+      "regressed": true,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4e169bf6b017c6cee7b1a945bf88d8b02775c77f/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1d95ddeaa66af70e2ca88b19453ccb8aadaebe5b/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/4fc1e631e6f28c66db47873244f8cb97fdccd865"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- Elasticsearch and OpenSearch query bodies are now always captured.\n  The `otel.instrumentation.elasticsearch.capture-search-query` and\n  `otel.instrumentation.opensearch.capture-search-query` properties\n  are no longer supported and have no replacement. Query sanitization remains enabled\n  by default and configurable with\n  `otel.instrumentation.elasticsearch.query-sanitization.enabled` or\n  `otel.instrumentation.opensearch.query-sanitization.enabled`, which override\n  `otel.instrumentation.common.db.query-sanitization.enabled`.\n- The experimental Kafka broker JMX metrics now start with the JMX domain of their MBean, use\n  singular count units (for example `{message}` instead of `{messages}`), and report durations in\n  seconds. Update dashboards and alerts that use the old names:",
+          "path": "CHANGELOG.md",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1d95ddeaa66af70e2ca88b19453ccb8aadaebe5b/CHANGELOG.md"
+        },
+        "reviewed": {
+          "excerpt": "- Remove `MessageOperation` and its overloads in the messaging attribute, span-name and span-kind\n  extractors from `opentelemetry-instrumentation-api-incubator`.\n  `MessagingAttributesGetter` no longer requires or exposes `getMessageBodySize()` or\n  `getMessageEnvelopeSize()`.\n- The experimental Kafka broker JMX metrics now start with the JMX domain of their MBean, use\n  singular count units (for example `{message}` instead of `{messages}`), and report durations in\n  seconds. Update dashboards and alerts that use the old names:",
+          "path": "CHANGELOG.md",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4e169bf6b017c6cee7b1a945bf88d8b02775c77f/CHANGELOG.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86sw2oY",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e4e46a6523fea69b04cee7a8b1a8fe31a2576149/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1d95ddeaa66af70e2ca88b19453ccb8aadaebe5b/CHANGELOG.md"
+      ],
+      "id": "PRRT_kwDODJKVX86u5KXe",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e4e46a6523fea69b04cee7a8b1a8fe31a2576149/instrumentation/jmx-metrics/model/kafka-broker.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1d95ddeaa66af70e2ca88b19453ccb8aadaebe5b/instrumentation/jmx-metrics/model/kafka-broker.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e4e46a6523fea69b04cee7a8b1a8fe31a2576149/instrumentation/jmx-metrics/library/kafka-broker.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1d95ddeaa66af70e2ca88b19453ccb8aadaebe5b/instrumentation/jmx-metrics/library/kafka-broker.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e4e46a6523fea69b04cee7a8b1a8fe31a2576149/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-broker_unstable.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1d95ddeaa66af70e2ca88b19453ccb8aadaebe5b/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-broker_unstable.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e4e46a6523fea69b04cee7a8b1a8fe31a2576149/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/containers/KafkaBrokerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1d95ddeaa66af70e2ca88b19453ccb8aadaebe5b/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/containers/KafkaBrokerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/340d878855d3e78c6f972f13e0c3b0289b2c4e59"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  - id: metric.kafka.server.messages\n    metric_name: kafka.server.messages\n    type: metric\n    stability: development\n    brief: The number of messages received by the broker.\n    unit: \"{message}\"\n    instrument: counter\n    attributes:\n      - ref: kafka.topic.name\n\n  - id: metric.kafka.server.requests\n    metric_name: kafka.server.requests",
+          "path": "instrumentation/jmx-metrics/model/kafka-broker.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1d95ddeaa66af70e2ca88b19453ccb8aadaebe5b/instrumentation/jmx-metrics/model/kafka-broker.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  - id: metric.kafka.server.message.count\n    metric_name: kafka.server.message.count\n    type: metric\n    stability: development\n    brief: The number of messages received by the broker.\n    unit: \"{message}\"\n    instrument: counter\n    attributes:\n      - ref: kafka.topic\n\n  - id: metric.kafka.server.request.count\n    metric_name: kafka.server.request.count",
+          "path": "instrumentation/jmx-metrics/model/kafka-broker.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e4e46a6523fea69b04cee7a8b1a8fe31a2576149/instrumentation/jmx-metrics/model/kafka-broker.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86vArRR",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/340d878855d3e78c6f972f13e0c3b0289b2c4e59/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/containers/KafkaBrokerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1d95ddeaa66af70e2ca88b19453ccb8aadaebe5b/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/containers/KafkaBrokerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/340d878855d3e78c6f972f13e0c3b0289b2c4e59/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-broker_unstable.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1d95ddeaa66af70e2ca88b19453ccb8aadaebe5b/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/kafka-broker_unstable.yaml"
+      ],
+      "id": "PRRT_kwDODJKVX86vvTmE",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

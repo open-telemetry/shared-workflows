@@ -1,0 +1,248 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "2e64765782a5e017fb1e4c2bab3101ffc2b250da1e381022749489c87d5cf7dd",
+  "input_digest": "6c5ed05ae9d45aea91154b532e283fb104422d08025dabd147e2dfe9e55253a1",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/fd3cfc3793b7429b0628408d2dc6494771be8c4a/changelog.d/%2B.breaking.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8a3767d6c5d09bc0917722720973c0c44182d960/changelog.d/%2B.breaking.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/fd3cfc3793b7429b0628408d2dc6494771be8c4a/changelog.d/440.breaking.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8a3767d6c5d09bc0917722720973c0c44182d960/changelog.d/440.breaking.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/b9449702673fa5ea79d3c4cee3733f6d5e2b1e40"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "changelog.d/+.breaking.md",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/8a3767d6c5d09bc0917722720973c0c44182d960/changelog.d/%2B.breaking.md"
+        },
+        "reviewed": {
+          "excerpt": "Rename `gen_ai.usage.cache_creation.input_tokens` to `gen_ai.usage.cache_write.input_tokens`.",
+          "path": "changelog.d/+.breaking.md",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/fd3cfc3793b7429b0628408d2dc6494771be8c4a/changelog.d/%2B.breaking.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6XbDiK",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/fd3cfc3793b7429b0628408d2dc6494771be8c4a/reference/scenarios/vertexai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8a3767d6c5d09bc0917722720973c0c44182d960/reference/scenarios/vertexai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/b9449702673fa5ea79d3c4cee3733f6d5e2b1e40"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "from contextlib import contextmanager\n\nfrom reference_shared import flush_and_shutdown, reference_event_logger, reference_tracer, setup_otel",
+          "path": "reference/scenarios/vertexai/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/8a3767d6c5d09bc0917722720973c0c44182d960/reference/scenarios/vertexai/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "from contextlib import contextmanager\n\nfrom opentelemetry.trace import SpanKind, StatusCode\nfrom reference_shared import flush_and_shutdown, reference_event_logger, reference_tracer, setup_otel",
+          "path": "reference/scenarios/vertexai/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/fd3cfc3793b7429b0628408d2dc6494771be8c4a/reference/scenarios/vertexai/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6XbDiO",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/fd3cfc3793b7429b0628408d2dc6494771be8c4a/reference/scenarios/vertexai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8a3767d6c5d09bc0917722720973c0c44182d960/reference/scenarios/vertexai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/b9449702673fa5ea79d3c4cee3733f6d5e2b1e40"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def run_chat_multimodal():\n    \"\"\"Scenario: multimodal (text + image + audio) input, per-modality usage.\"\"\"",
+          "path": "reference/scenarios/vertexai/scenario.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/8a3767d6c5d09bc0917722720973c0c44182d960/reference/scenarios/vertexai/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "def run_chat_multimodal():\n    \"\"\"Scenario: multimodal (text + image + audio + video + document) input, per-modality usage.\"\"\"",
+          "path": "reference/scenarios/vertexai/scenario.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/fd3cfc3793b7429b0628408d2dc6494771be8c4a/reference/scenarios/vertexai/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6XbDiS",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/fd3cfc3793b7429b0628408d2dc6494771be8c4a/reference/scenarios/google-genai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8a3767d6c5d09bc0917722720973c0c44182d960/reference/scenarios/google-genai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/b9449702673fa5ea79d3c4cee3733f6d5e2b1e40"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def run_chat_multimodal():\n    \"\"\"Scenario: multimodal (text + image + audio) input, per-modality usage.\"\"\"",
+          "path": "reference/scenarios/google-genai/scenario.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/8a3767d6c5d09bc0917722720973c0c44182d960/reference/scenarios/google-genai/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "def run_chat_multimodal():\n    \"\"\"Scenario: multimodal (text + image + audio + video + document) input, per-modality usage.\"\"\"",
+          "path": "reference/scenarios/google-genai/scenario.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/fd3cfc3793b7429b0628408d2dc6494771be8c4a/reference/scenarios/google-genai/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6XbDia",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/fd3cfc3793b7429b0628408d2dc6494771be8c4a/changelog.d/%2B.enhancement.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8a3767d6c5d09bc0917722720973c0c44182d960/changelog.d/440.enhancement.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8a3767d6c5d09bc0917722720973c0c44182d960/changelog.d/%2B.enhancement.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/b9449702673fa5ea79d3c4cee3733f6d5e2b1e40"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Add per-modality token usage attributes: `gen_ai.usage.{text,image,audio}.{input_tokens,output_tokens}` and `gen_ai.usage.{text,image,audio}.cache_read.input_tokens`.",
+          "path": "changelog.d/440.enhancement.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/8a3767d6c5d09bc0917722720973c0c44182d960/changelog.d/440.enhancement.md"
+        },
+        "reviewed": {
+          "excerpt": "Add per-modality token usage attributes: `gen_ai.usage.{text,image,audio}.{input_tokens,output_tokens}`, `gen_ai.usage.{text,image,audio}.cache_read.input_tokens`, and `gen_ai.usage.tool.input_tokens`.",
+          "path": "changelog.d/+.enhancement.md",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/fd3cfc3793b7429b0628408d2dc6494771be8c4a/changelog.d/%2B.enhancement.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6XbDig",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/fd3cfc3793b7429b0628408d2dc6494771be8c4a/reference/scenarios/vertexai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8a3767d6c5d09bc0917722720973c0c44182d960/reference/scenarios/vertexai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/b9449702673fa5ea79d3c4cee3733f6d5e2b1e40"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "_MODALITY_MAP = {\n    \"TEXT\": \"text\",\n    \"IMAGE\": \"image\",\n    \"AUDIO\": \"audio\",\n}",
+          "path": "reference/scenarios/vertexai/scenario.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/8a3767d6c5d09bc0917722720973c0c44182d960/reference/scenarios/vertexai/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "_MODALITY_MAP = {\n    \"TEXT\": \"text\",\n    \"IMAGE\": \"image\",\n    \"AUDIO\": \"audio\",\n    \"VIDEO\": \"video\",\n    \"DOCUMENT\": \"document\",\n}",
+          "path": "reference/scenarios/vertexai/scenario.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/fd3cfc3793b7429b0628408d2dc6494771be8c4a/reference/scenarios/vertexai/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6XbDio",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM6YzYTC",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM6Yzf5t",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/04fe349d6eef429418f78b56dbd3430a373a04c0/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8a3767d6c5d09bc0917722720973c0c44182d960/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/c02c75d200ee23ff216243e246a9f19587a520ee"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  - key: gen_ai.usage.text.cache_read.input_tokens\n    type: int\n    brief: The number of text input tokens served from a provider-managed cache.\n    note: >\n      The value SHOULD be included in `gen_ai.usage.cache_read.input_tokens`\n      and in `gen_ai.usage.text.input_tokens`.\n    examples: [40]\n    stability: development",
+          "path": "model/gen-ai/registry.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/8a3767d6c5d09bc0917722720973c0c44182d960/model/gen-ai/registry.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  - key: gen_ai.usage.text.cache_read.input_tokens\n    type: int\n    brief: The number of text input tokens served from a provider-managed cache.\n    note: >\n      The value SHOULD be included in `gen_ai.usage.cache_read.input_tokens`.\n    examples: [40]\n    stability: development",
+          "path": "model/gen-ai/registry.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/04fe349d6eef429418f78b56dbd3430a373a04c0/model/gen-ai/registry.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6Yztar",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/d116e3fc5c174024a81ece6a7f571d33ee6d333d/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8a3767d6c5d09bc0917722720973c0c44182d960/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/d116e3fc5c174024a81ece6a7f571d33ee6d333d/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8a3767d6c5d09bc0917722720973c0c44182d960/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/49739a7b91301fd111e3d95e47f169c1829ff830"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  - key: gen_ai.usage.cache_write.input_tokens\n    type: int\n    brief: The number of input tokens written to a provider-managed cache.\n    note: >\n      The value SHOULD be included in `gen_ai.usage.input_tokens`.\n    examples: [25]\n    stability: development\n  - key: gen_ai.usage.text.input_tokens\n    type: int\n    brief: The number of text input tokens.",
+          "path": "model/gen-ai/registry.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/8a3767d6c5d09bc0917722720973c0c44182d960/model/gen-ai/registry.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  - key: gen_ai.usage.cache_write.input_tokens\n    type: int\n    brief: The number of input tokens written to a provider-managed cache.\n    note: >\n      The value SHOULD be included in `gen_ai.usage.input_tokens`.\n    examples: [25]\n    stability: development\n  - key: gen_ai.usage.tool.input_tokens\n    type: int\n    brief: The number of input tokens used for tool definitions and tool call results.\n    note: >\n      The value SHOULD be included in `gen_ai.usage.input_tokens`.\n    examples: [30]\n    stability: development\n  - key: gen_ai.usage.text.input_tokens\n    type: int\n    brief: The number of text input tokens.",
+          "path": "model/gen-ai/registry.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/d116e3fc5c174024a81ece6a7f571d33ee6d333d/model/gen-ai/registry.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6ZzFyE",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM6ZzKXl",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/d116e3fc5c174024a81ece6a7f571d33ee6d333d/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8a3767d6c5d09bc0917722720973c0c44182d960/model/gen-ai/registry.yaml"
+      ],
+      "id": "PRRT_kwDOSUeMrM6ZzMyq",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

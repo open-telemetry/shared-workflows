@@ -1,0 +1,335 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "1b57055fc3f7d6dd04032cbfa0840a22b6644dc9eb3446d4dac0b86e09b7a4b4",
+  "input_digest": "f7f4fc9171f0cc5b3891f8e00470936f7f065a21e029cf363a21722757072f33",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a48fff3b97352b5ec404d475859b184dfb144938/smoke-tests/src/test/java/io/opentelemetry/smoketest/appserver/AppServerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a48fff3b97352b5ec404d475859b184dfb144938/smoke-tests/src/test/java/io/opentelemetry/smoketest/appserver/JettyJpmsSmokeTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5a3857c9d00480962117f2f286c4f75dd37de56e/smoke-tests/src/test/java/io/opentelemetry/smoketest/appserver/AppServerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5a3857c9d00480962117f2f286c4f75dd37de56e/smoke-tests/src/test/java/io/opentelemetry/smoketest/appserver/JettyJpmsSmokeTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/dc6576358809611ee0ef80bcbbae2573ae394d50"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @AppServer(version = \"11.0.26\", jdk = \"11\", inReducedMatrix = true)\n  static class Jetty11JpmsJdk11 extends JettyJpmsSmokeTest {}\n\n  @AppServer(version = \"11.0.26\", jdk = \"17\", inReducedMatrix = true)\n  static class Jetty11JpmsJdk17 extends JettyJpmsSmokeTest {}\n\n  @AppServer(version = \"11.0.26\", jdk = \"21\", inReducedMatrix = true)\n  static class Jetty11JpmsJdk21 extends JettyJpmsSmokeTest {}\n\n  @AppServer(version = \"11.0.26\", jdk = \"25\", inReducedMatrix = true)\n  static class Jetty11JpmsJdk25 extends JettyJpmsSmokeTest {}",
+          "path": "smoke-tests/src/test/java/io/opentelemetry/smoketest/appserver/JettyJpmsSmokeTest.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5a3857c9d00480962117f2f286c4f75dd37de56e/smoke-tests/src/test/java/io/opentelemetry/smoketest/appserver/JettyJpmsSmokeTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @AppServer(version = \"11.0.26\", jdk = \"11\")\n  static class Jetty11JpmsJdk11 extends JettyJpmsSmokeTest {}\n\n  @AppServer(version = \"11.0.26\", jdk = \"17\")\n  static class Jetty11JpmsJdk17 extends JettyJpmsSmokeTest {}\n\n  @AppServer(version = \"11.0.26\", jdk = \"21\")\n  static class Jetty11JpmsJdk21 extends JettyJpmsSmokeTest {}\n\n  @AppServer(version = \"11.0.26\", jdk = \"25\")\n  static class Jetty11JpmsJdk25 extends JettyJpmsSmokeTest {}",
+          "path": "smoke-tests/src/test/java/io/opentelemetry/smoketest/appserver/JettyJpmsSmokeTest.java",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a48fff3b97352b5ec404d475859b184dfb144938/smoke-tests/src/test/java/io/opentelemetry/smoketest/appserver/JettyJpmsSmokeTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86IywnT",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a48fff3b97352b5ec404d475859b184dfb144938/.github/workflows/build-common.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a48fff3b97352b5ec404d475859b184dfb144938/smoke-tests/src/test/java/io/opentelemetry/smoketest/appserver/AppServerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a48fff3b97352b5ec404d475859b184dfb144938/.github/workflows/build-pull-request.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a48fff3b97352b5ec404d475859b184dfb144938/.github/workflows/reusable-pr-build.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5a3857c9d00480962117f2f286c4f75dd37de56e/.github/workflows/build-common.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5a3857c9d00480962117f2f286c4f75dd37de56e/smoke-tests/src/test/java/io/opentelemetry/smoketest/appserver/AppServerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5a3857c9d00480962117f2f286c4f75dd37de56e/.github/workflows/build-pull-request.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5a3857c9d00480962117f2f286c4f75dd37de56e/.github/workflows/reusable-pr-build.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/dc6576358809611ee0ef80bcbbae2573ae394d50"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        run: >\n          ./gradlew\n          :smoke-tests:test\n          -PsmokeTestSuite=${{ matrix.smoke-test-suite }}\n          ${{ inputs.reduced-appserver-tests && matrix.os != 'windows-latest' && '-PreducedAppServerTests=true' || '' }}\n          ${{ inputs.skip-openj9-tests && !inputs.reduced-appserver-tests && matrix.smoke-test-suite != 'websphere' && '-PskipOpenJ9SmokeTests=true' || '' }}",
+          "path": ".github/workflows/build-common.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5a3857c9d00480962117f2f286c4f75dd37de56e/.github/workflows/build-common.yml"
+        },
+        "reviewed": {
+          "excerpt": "        run: >\n          ./gradlew\n          :smoke-tests:test\n          -PsmokeTestSuite=${{ matrix.smoke-test-suite }}\n          ${{ inputs.reduced-smoke-tests && '-PreducedSmokeTests=true' || '' }}\n          ${{ inputs.skip-openj9-tests && matrix.smoke-test-suite != 'websphere' && '-PskipOpenJ9SmokeTests=true' || '' }}",
+          "path": ".github/workflows/build-common.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a48fff3b97352b5ec404d475859b184dfb144938/.github/workflows/build-common.yml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Iywni",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ee6052a5dce5f87931be3b200614943fe93e9df4/.github/workflows/build-common.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5a3857c9d00480962117f2f286c4f75dd37de56e/.github/workflows/build-common.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/06abe1cab8181bf4dc3b5656135f8ffb9c63afe5"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        # Reduced app-server mode owns the OpenJ9 policy; disabling it here would make the TomEE suite run no tests.\n        run: >\n          ./gradlew\n          :smoke-tests:test\n          -PsmokeTestSuite=${{ matrix.smoke-test-suite }}\n          ${{ inputs.reduced-appserver-tests && matrix.os != 'windows-latest' && '-PreducedAppServerTests=true' || '' }}\n          ${{ inputs.skip-openj9-tests && !inputs.reduced-appserver-tests && matrix.smoke-test-suite != 'websphere' && '-PskipOpenJ9SmokeTests=true' || '' }}",
+          "path": ".github/workflows/build-common.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5a3857c9d00480962117f2f286c4f75dd37de56e/.github/workflows/build-common.yml"
+        },
+        "reviewed": {
+          "excerpt": "        run: >\n          ./gradlew\n          :smoke-tests:test\n          -PsmokeTestSuite=${{ matrix.smoke-test-suite }}\n          ${{ inputs.reduced-smoke-tests && '-PreducedSmokeTests=true' || '' }}\n          ${{ inputs.skip-openj9-tests && !inputs.reduced-smoke-tests && matrix.smoke-test-suite != 'websphere' && '-PskipOpenJ9SmokeTests=true' || '' }}",
+          "path": ".github/workflows/build-common.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ee6052a5dce5f87931be3b200614943fe93e9df4/.github/workflows/build-common.yml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86U5Uw7",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ee6052a5dce5f87931be3b200614943fe93e9df4/.github/workflows/build-pull-request.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5a3857c9d00480962117f2f286c4f75dd37de56e/.github/workflows/build-pull-request.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/06abe1cab8181bf4dc3b5656135f8ffb9c63afe5"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    with:\n      skip-native-tests: ${{ !(needs.resolve-native.outputs.run-native-tests == 'true' || contains(github.event.pull_request.labels.*.name, 'test native')) }}\n      skip-openj9-tests: ${{ !contains(github.event.pull_request.labels.*.name, 'test openj9') }}",
+          "path": ".github/workflows/build-pull-request.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5a3857c9d00480962117f2f286c4f75dd37de56e/.github/workflows/build-pull-request.yml"
+        },
+        "reviewed": {
+          "excerpt": "    with:\n      # `test native` is applied automatically by .github/labeler.yml when the\n      # PR diff touches native-relevant paths. `test openj9`, `test windows`,\n      # and `test full smoke` are manual force-enables that are picked up on\n      # the next PR sync/open/reopen event.\n      skip-native-tests: ${{ !(needs.resolve-native.outputs.run-native-tests == 'true' || contains(github.event.pull_request.labels.*.name, 'test native')) }}\n      skip-openj9-tests: ${{ !contains(github.event.pull_request.labels.*.name, 'test openj9') }}",
+          "path": ".github/workflows/build-pull-request.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ee6052a5dce5f87931be3b200614943fe93e9df4/.github/workflows/build-pull-request.yml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86U5Uwl",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ee6052a5dce5f87931be3b200614943fe93e9df4/.github/workflows/build-pull-request.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5a3857c9d00480962117f2f286c4f75dd37de56e/.github/workflows/build-pull-request.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ee6052a5dce5f87931be3b200614943fe93e9df4/.github/workflows/comment-on-test-label.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5a3857c9d00480962117f2f286c4f75dd37de56e/.github/workflows/comment-on-test-label.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/06abe1cab8181bf4dc3b5656135f8ffb9c63afe5"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      skip-openj9-tests: ${{ !contains(github.event.pull_request.labels.*.name, 'test openj9') }}\n      skip-windows-smoke-tests: ${{ !contains(github.event.pull_request.labels.*.name, 'test windows') }}\n      reduced-appserver-tests: ${{ !contains(github.event.pull_request.labels.*.name, 'test full smoke') && !contains(github.event.pull_request.labels.*.name, 'test openj9') }}",
+          "path": ".github/workflows/build-pull-request.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5a3857c9d00480962117f2f286c4f75dd37de56e/.github/workflows/build-pull-request.yml"
+        },
+        "reviewed": {
+          "excerpt": "      skip-openj9-tests: ${{ !contains(github.event.pull_request.labels.*.name, 'test openj9') }}\n      skip-windows-smoke-tests: ${{ !contains(github.event.pull_request.labels.*.name, 'test windows') }}\n      reduced-smoke-tests: ${{ !contains(github.event.pull_request.labels.*.name, 'test full smoke') }}",
+          "path": ".github/workflows/build-pull-request.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ee6052a5dce5f87931be3b200614943fe93e9df4/.github/workflows/build-pull-request.yml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86U5Uwy",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ee6052a5dce5f87931be3b200614943fe93e9df4/smoke-tests/src/test/java/io/opentelemetry/smoketest/appserver/AppServerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5a3857c9d00480962117f2f286c4f75dd37de56e/smoke-tests/src/test/java/io/opentelemetry/smoketest/appserver/AppServerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ee6052a5dce5f87931be3b200614943fe93e9df4/smoke-tests/src/test/java/io/opentelemetry/smoketest/appserver/AppServer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5a3857c9d00480962117f2f286c4f75dd37de56e/smoke-tests/src/test/java/io/opentelemetry/smoketest/appserver/AppServer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ee6052a5dce5f87931be3b200614943fe93e9df4/smoke-tests/src/test/java/io/opentelemetry/smoketest/appserver/JettySmokeTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5a3857c9d00480962117f2f286c4f75dd37de56e/smoke-tests/src/test/java/io/opentelemetry/smoketest/appserver/JettySmokeTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/06abe1cab8181bf4dc3b5656135f8ffb9c63afe5"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    // In reduced app-server mode (PR builds), only run a representative subset of the full matrix.\n    // The full matrix runs on merge to main.\n    assumeTrue(appServer.inReducedMatrix() || !Boolean.getBoolean(\"reducedAppServerTests\"));",
+          "path": "smoke-tests/src/test/java/io/opentelemetry/smoketest/appserver/AppServerTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5a3857c9d00480962117f2f286c4f75dd37de56e/smoke-tests/src/test/java/io/opentelemetry/smoketest/appserver/AppServerTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    // In reduced mode (PR builds), only run a representative subset of the full matrix.\n    // The full matrix runs on merge to main.\n    skipIfNotReduced(appServer);",
+          "path": "smoke-tests/src/test/java/io/opentelemetry/smoketest/appserver/AppServerTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ee6052a5dce5f87931be3b200614943fe93e9df4/smoke-tests/src/test/java/io/opentelemetry/smoketest/appserver/AppServerTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86U5UxA",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ee6052a5dce5f87931be3b200614943fe93e9df4/smoke-tests/src/test/java/io/opentelemetry/smoketest/appserver/AppServerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ee6052a5dce5f87931be3b200614943fe93e9df4/smoke-tests/src/test/java/io/opentelemetry/smoketest/appserver/JettySmokeTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5a3857c9d00480962117f2f286c4f75dd37de56e/smoke-tests/src/test/java/io/opentelemetry/smoketest/appserver/AppServerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5a3857c9d00480962117f2f286c4f75dd37de56e/smoke-tests/src/test/java/io/opentelemetry/smoketest/appserver/AppServer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5a3857c9d00480962117f2f286c4f75dd37de56e/smoke-tests/src/test/java/io/opentelemetry/smoketest/appserver/JettySmokeTest.java"
+      ],
+      "id": "PRRT_kwDODJKVX86U5UxF",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ee6052a5dce5f87931be3b200614943fe93e9df4/smoke-tests/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5a3857c9d00480962117f2f286c4f75dd37de56e/smoke-tests/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/06abe1cab8181bf4dc3b5656135f8ffb9c63afe5"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    val skipOpenJ9SmokeTests = (findProperty(\"skipOpenJ9SmokeTests\") as String?) == \"true\"\n    systemProperty(\"reducedAppServerTests\", findProperty(\"reducedAppServerTests\") == \"true\")",
+          "path": "smoke-tests/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5a3857c9d00480962117f2f286c4f75dd37de56e/smoke-tests/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "    val extensionTestAppJarPath = extensionTestAppTask.flatMap { it.archiveFile }\n\n    val reducedSmokeTests = findProperty(\"reducedSmokeTests\") == \"true\"\n    if (reducedSmokeTests) {\n      systemProperty(\"reducedSmokeTests\", \"true\")\n    }",
+          "path": "smoke-tests/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ee6052a5dce5f87931be3b200614943fe93e9df4/smoke-tests/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86U5UxK",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ee6052a5dce5f87931be3b200614943fe93e9df4/smoke-tests/images/servlet/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5a3857c9d00480962117f2f286c4f75dd37de56e/smoke-tests/images/servlet/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/06abe1cab8181bf4dc3b5656135f8ffb9c63afe5"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  val linuxImages = createDockerTasks(buildLinuxTestImages, false)\n  val windowsImages = createDockerTasks(buildWindowsTestImages, true)",
+          "path": "smoke-tests/images/servlet/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5a3857c9d00480962117f2f286c4f75dd37de56e/smoke-tests/images/servlet/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "  val linuxImages = createDockerTasks(buildLinuxTestImages, false, targets)\n  val windowsImages = createDockerTasks(buildWindowsTestImages, true, targets)",
+          "path": "smoke-tests/images/servlet/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ee6052a5dce5f87931be3b200614943fe93e9df4/smoke-tests/images/servlet/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86U5UxT",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ee6052a5dce5f87931be3b200614943fe93e9df4/smoke-tests/images/servlet/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5a3857c9d00480962117f2f286c4f75dd37de56e/smoke-tests/images/servlet/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/06abe1cab8181bf4dc3b5656135f8ffb9c63afe5"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "fun createDockerTasks(parentTask: TaskProvider<out Task>, isWindows: Boolean): Set<String> {\n  val resultImages = mutableSetOf<String>()\n  for ((server, matrices) in targets) {",
+          "path": "smoke-tests/images/servlet/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5a3857c9d00480962117f2f286c4f75dd37de56e/smoke-tests/images/servlet/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "fun createDockerTasks(parentTask: TaskProvider<out Task>, isWindows: Boolean, targets: Map<String, List<ImageTarget>>): Set<String> {\n  val resultImages = mutableSetOf<String>()\n  for ((server, matrices) in targets) {",
+          "path": "smoke-tests/images/servlet/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ee6052a5dce5f87931be3b200614943fe93e9df4/smoke-tests/images/servlet/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86U5Uxf",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a2b9c36e976ca0ef8bc0c8d0f5696557c8ca17ef/.github/workflows/build-common.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a2b9c36e976ca0ef8bc0c8d0f5696557c8ca17ef/smoke-tests/src/test/java/io/opentelemetry/smoketest/appserver/AppServerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a2b9c36e976ca0ef8bc0c8d0f5696557c8ca17ef/.github/workflows/build-pull-request.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a2b9c36e976ca0ef8bc0c8d0f5696557c8ca17ef/.github/workflows/reusable-pr-build.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5a3857c9d00480962117f2f286c4f75dd37de56e/.github/workflows/build-common.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5a3857c9d00480962117f2f286c4f75dd37de56e/smoke-tests/src/test/java/io/opentelemetry/smoketest/appserver/AppServerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5a3857c9d00480962117f2f286c4f75dd37de56e/.github/workflows/build-pull-request.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5a3857c9d00480962117f2f286c4f75dd37de56e/.github/workflows/reusable-pr-build.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/1145fd719a44cfb78ce3845ae84ca2782f168510"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "          -PsmokeTestSuite=${{ matrix.smoke-test-suite }}\n          ${{ inputs.reduced-appserver-tests && matrix.os != 'windows-latest' && '-PreducedAppServerTests=true' || '' }}\n          ${{ inputs.skip-openj9-tests && !inputs.reduced-appserver-tests && matrix.smoke-test-suite != 'websphere' && '-PskipOpenJ9SmokeTests=true' || '' }}",
+          "path": ".github/workflows/build-common.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5a3857c9d00480962117f2f286c4f75dd37de56e/.github/workflows/build-common.yml"
+        },
+        "reviewed": {
+          "excerpt": "          -PsmokeTestSuite=${{ matrix.smoke-test-suite }}\n          ${{ inputs.reduced-smoke-tests && '-PreducedSmokeTests=true' || '' }}\n          ${{ inputs.skip-openj9-tests && !inputs.reduced-smoke-tests && matrix.smoke-test-suite != 'websphere' && '-PskipOpenJ9SmokeTests=true' || '' }}",
+          "path": ".github/workflows/build-common.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a2b9c36e976ca0ef8bc0c8d0f5696557c8ca17ef/.github/workflows/build-common.yml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Z67dj",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a2b9c36e976ca0ef8bc0c8d0f5696557c8ca17ef/smoke-tests/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5a3857c9d00480962117f2f286c4f75dd37de56e/smoke-tests/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a2b9c36e976ca0ef8bc0c8d0f5696557c8ca17ef/smoke-tests/src/test/java/io/opentelemetry/smoketest/appserver/AppServer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5a3857c9d00480962117f2f286c4f75dd37de56e/smoke-tests/src/test/java/io/opentelemetry/smoketest/appserver/AppServer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a2b9c36e976ca0ef8bc0c8d0f5696557c8ca17ef/smoke-tests/src/test/java/io/opentelemetry/smoketest/appserver/AppServerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5a3857c9d00480962117f2f286c4f75dd37de56e/smoke-tests/src/test/java/io/opentelemetry/smoketest/appserver/AppServerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a2b9c36e976ca0ef8bc0c8d0f5696557c8ca17ef/.github/workflows/build-common.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5a3857c9d00480962117f2f286c4f75dd37de56e/.github/workflows/build-common.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/1145fd719a44cfb78ce3845ae84ca2782f168510"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    // In reduced app-server mode (PR builds), only run a representative subset of the full matrix.\n    // The full matrix runs on merge to main.\n    assumeTrue(appServer.inReducedMatrix() || !Boolean.getBoolean(\"reducedAppServerTests\"));",
+          "path": "smoke-tests/src/test/java/io/opentelemetry/smoketest/appserver/AppServerTest.java",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5a3857c9d00480962117f2f286c4f75dd37de56e/smoke-tests/src/test/java/io/opentelemetry/smoketest/appserver/AppServerTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    // In reduced mode (PR builds), only run a representative subset of the full matrix.\n    // The full matrix runs on merge to main.\n    assumeTrue(appServer.reduced() || !Boolean.getBoolean(\"reducedSmokeTests\"));",
+          "path": "smoke-tests/src/test/java/io/opentelemetry/smoketest/appserver/AppServerTest.java",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a2b9c36e976ca0ef8bc0c8d0f5696557c8ca17ef/smoke-tests/src/test/java/io/opentelemetry/smoketest/appserver/AppServerTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Z-k_Z",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

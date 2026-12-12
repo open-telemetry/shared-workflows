@@ -1,0 +1,183 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "5e21a621bf3bbcb4c991a96280ac4587e373d81202f83d619298550302e52deb",
+  "input_digest": "1270112791789f5de151610208626b54563e00790751a8070075a94954b17805",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/bc425bb369471b51e2b7bec88f3d6cc5786fbc75/docs/gen-ai/non-normative/tests/cases/tool-definitions-optional-fields.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/bc425bb369471b51e2b7bec88f3d6cc5786fbc75/docs/gen-ai/non-normative/tests/cases/system-instructions-other-part-missing-type-original.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/7f2c428282ee41f986bfa392fce25d3706f078c7/docs/gen-ai/non-normative/tests/cases/tool-definitions-optional-fields.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/7f2c428282ee41f986bfa392fce25d3706f078c7/docs/gen-ai/non-normative/tests/cases/system-instructions-other-part-missing-type-original.yaml"
+      ],
+      "id": "PRRT_kwDOSUeMrM69RstO",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/bc425bb369471b51e2b7bec88f3d6cc5786fbc75/docs/gen-ai/non-normative/models.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/bc425bb369471b51e2b7bec88f3d6cc5786fbc75/reference/scenarios/anthropic/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/7f2c428282ee41f986bfa392fce25d3706f078c7/docs/gen-ai/non-normative/models.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/7f2c428282ee41f986bfa392fce25d3706f078c7/reference/scenarios/anthropic/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/7f2c428282ee41f986bfa392fce25d3706f078c7/docs/gen-ai/non-normative/tests/cases/system-instructions-other-part-missing-type-original.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/7f2c428282ee41f986bfa392fce25d3706f078c7",
+        "https://github.com/open-telemetry/semantic-conventions-genai/compare/bc425bb369471b51e2b7bec88f3d6cc5786fbc75...e7207b498024da2046291a0b2433ce0f75dcebf4"
+      ],
+      "id": "PRRT_kwDOSUeMrM69Rstc",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/47d0c6ec400c9f6f36ad68d2fb0e059ae822f36b/docs/gen-ai/non-normative/models.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/7f2c428282ee41f986bfa392fce25d3706f078c7/docs/gen-ai/non-normative/models.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/47d0c6ec400c9f6f36ad68d2fb0e059ae822f36b/docs/gen-ai/gen-ai-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/7f2c428282ee41f986bfa392fce25d3706f078c7/docs/gen-ai/gen-ai-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/10e86d2605565106b612a5cce642e08fe9cdcd6b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Message parts, tool definitions, and server tool calls and responses that\nsemantic conventions don't document SHOULD be recorded with `type` set to\n`_OTHER` and `type_original` set to the value the provider uses on the wire to\ndiscriminate the part or, when no such value is available, the fully qualified\nname of the object's type. Their other fields have no stability guarantees.",
+          "path": "docs/gen-ai/gen-ai-spans.md",
+          "source": "merged-3",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/7f2c428282ee41f986bfa392fce25d3706f078c7/docs/gen-ai/gen-ai-spans.md"
+        },
+        "reviewed": {
+          "excerpt": "Message parts, tool definitions, and server tool calls and responses that\nsemantic conventions don't document SHOULD be recorded with `type` set to\n`_OTHER` and `type_original` set to the provider's type (for example\n`search_result`). Their other fields have no stability guarantees.",
+          "path": "docs/gen-ai/gen-ai-spans.md",
+          "source": "reviewed-3",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/47d0c6ec400c9f6f36ad68d2fb0e059ae822f36b/docs/gen-ai/gen-ai-spans.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM69vrDy",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/47d0c6ec400c9f6f36ad68d2fb0e059ae822f36b/reference/scenarios/google-genai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/7f2c428282ee41f986bfa392fce25d3706f078c7/reference/scenarios/google-genai/scenario.py"
+      ],
+      "id": "PRRT_kwDOSUeMrM69vrFW",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/47d0c6ec400c9f6f36ad68d2fb0e059ae822f36b/docs/gen-ai/non-normative/models.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/7f2c428282ee41f986bfa392fce25d3706f078c7/docs/gen-ai/non-normative/models.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/10e86d2605565106b612a5cce642e08fe9cdcd6b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    type_original: str = Field(\n        description=\"The value the provider uses on the wire to discriminate the call block, for example `server_tool_use`, or the fully qualified name of the object's type when no such value is available.\",\n    )",
+          "path": "docs/gen-ai/non-normative/models.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/7f2c428282ee41f986bfa392fce25d3706f078c7/docs/gen-ai/non-normative/models.py"
+        },
+        "reviewed": {
+          "excerpt": "    type_original: str = Field(\n        description=\"The provider's type of the call or result block, for example `code_interpreter_call` or `web_search_tool_result`.\",\n    )",
+          "path": "docs/gen-ai/non-normative/models.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/47d0c6ec400c9f6f36ad68d2fb0e059ae822f36b/docs/gen-ai/non-normative/models.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM69vrHi",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/47d0c6ec400c9f6f36ad68d2fb0e059ae822f36b/docs/gen-ai/non-normative/tests/cases/tool-definitions-optional-fields.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/7f2c428282ee41f986bfa392fce25d3706f078c7/docs/gen-ai/non-normative/tests/cases/tool-definitions-optional-fields.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/10e86d2605565106b612a5cce642e08fe9cdcd6b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "document: [\n  { \"type\": \"function\", \"description\": \"no name\" },\n  { \"type\": \"anthropic.web_search\" },\n  { \"name\": \"no type\" }\n]",
+          "path": "docs/gen-ai/non-normative/tests/cases/tool-definitions-optional-fields.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/7f2c428282ee41f986bfa392fce25d3706f078c7/docs/gen-ai/non-normative/tests/cases/tool-definitions-optional-fields.yaml"
+        },
+        "reviewed": {
+          "excerpt": "document: [\n  { \"type\": \"function\", \"description\": \"no name\" },\n  { \"type\": \"_OTHER\", \"type_original\": \"web_search\" },\n  { \"name\": \"no type\" }\n]",
+          "path": "docs/gen-ai/non-normative/tests/cases/tool-definitions-optional-fields.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/47d0c6ec400c9f6f36ad68d2fb0e059ae822f36b/docs/gen-ai/non-normative/tests/cases/tool-definitions-optional-fields.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM69vrKX",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/47d0c6ec400c9f6f36ad68d2fb0e059ae822f36b/docs/gen-ai/gen-ai-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/7f2c428282ee41f986bfa392fce25d3706f078c7/docs/gen-ai/gen-ai-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/53c28003b45651fc33cdb131239ac17a16b2acc5"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Message parts, tool definitions, and server tool calls and responses that\nsemantic conventions don't document SHOULD be recorded with `type` set to\n`_OTHER` and `type_original` set to the value the provider uses on the wire to\ndiscriminate the part or, when no such value is available, the fully qualified\nname of the object's type. Their other fields have no stability guarantees.",
+          "path": "docs/gen-ai/gen-ai-spans.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/7f2c428282ee41f986bfa392fce25d3706f078c7/docs/gen-ai/gen-ai-spans.md"
+        },
+        "reviewed": {
+          "excerpt": "Message parts, tool definitions, and server tool calls and responses that\nsemantic conventions don't document SHOULD be recorded with `type` set to\n`_OTHER` and `type_original` set to the provider's type (for example\n`search_result`). Their other fields have no stability guarantees.",
+          "path": "docs/gen-ai/gen-ai-spans.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/47d0c6ec400c9f6f36ad68d2fb0e059ae822f36b/docs/gen-ai/gen-ai-spans.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM69vrMy",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/10e86d2605565106b612a5cce642e08fe9cdcd6b/reference/scenarios/google-genai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/7f2c428282ee41f986bfa392fce25d3706f078c7/reference/scenarios/google-genai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/10e86d2605565106b612a5cce642e08fe9cdcd6b/docs/gen-ai/gen-ai-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/7f2c428282ee41f986bfa392fce25d3706f078c7/docs/gen-ai/gen-ai-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/e7207b498024da2046291a0b2433ce0f75dcebf4"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        for part in system_instruction.parts:\n            if part.text is not None:\n                system_instructions.append({\"type\": \"text\", \"content\": part.text})\n            else:\n                fields = part.model_dump(exclude_none=True, by_alias=True)\n                type_original = next(iter(fields), None) or f\"{type(part).__module__}.{type(part).__qualname__}\"\n                system_instructions.append({\"type\": \"_OTHER\", \"type_original\": type_original})\n        span.set_attribute(\"gen_ai.system_instructions\", system_instructions)",
+          "path": "reference/scenarios/google-genai/scenario.py",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/7f2c428282ee41f986bfa392fce25d3706f078c7/reference/scenarios/google-genai/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "        for part in system_instruction.parts:\n            if part.text is not None:\n                system_instructions.append({\"type\": \"text\", \"content\": part.text})\n            else:\n                field = next(iter(part.model_dump(exclude_none=True)))\n                system_instructions.append({\"type\": \"_OTHER\", \"type_original\": field})\n        span.set_attribute(\"gen_ai.system_instructions\", system_instructions)",
+          "path": "reference/scenarios/google-genai/scenario.py",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/10e86d2605565106b612a5cce642e08fe9cdcd6b/reference/scenarios/google-genai/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6-7WSG",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

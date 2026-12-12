@@ -1,0 +1,64 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "83d9d53593057aad3bc5a74740c70d124b574c8607d650b6b57bcda5d341b896",
+  "input_digest": "57d25cb396dc0fd325667d66fa0918e77f8104b1170546e49553ffcee0bf13f7",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b5b4d2e4cbd946f8c0f43a350260f9096c5aa5d4/instrumentation/vertx/vertx-sql-client/vertx-sql-client-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/v4_0/VertxJdbcClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1bae8194d90dd261043e51eb02ae2586ac5a394f/instrumentation/vertx/vertx-sql-client/vertx-sql-client-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/v4_0/VertxJdbcClientTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Test\n  void testSimpleSelect() throws Exception {\n    testing\n        .runWithSpan(\"parent\", () -> pool.query(\"select * from test\").execute())\n        .toCompletionStage()\n        .toCompletableFuture()\n        .get(30, SECONDS);\n\n    assertSelect(\"select * from test\");\n  }\n\n  @Test\n  void testExplicitPreparedSelect() throws Exception {\n    String query = \"select * from test where id = ?\";\n    testing\n        .runWithSpan(\n            \"parent\",\n            () ->\n                pool.withConnection(\n                    connection ->\n                        connection\n                            .prepare(query)\n                            .compose(statement -> statement.query().execute(Tuple.of(1)))))\n        .toCompletionStage()\n        .toCompletableFuture()\n        .get(30, SECONDS);\n\n    assertSelect(query);\n  }",
+          "path": "instrumentation/vertx/vertx-sql-client/vertx-sql-client-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/v4_0/VertxJdbcClientTest.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1bae8194d90dd261043e51eb02ae2586ac5a394f/instrumentation/vertx/vertx-sql-client/vertx-sql-client-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/v4_0/VertxJdbcClientTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Test\n  void testSimpleSelect() throws Exception {\n    testing\n        .runWithSpan(\"parent\", () -> pool.query(\"select * from test\").execute())\n        .toCompletionStage()\n        .toCompletableFuture()\n        .get(30, SECONDS);\n\n    testing.waitAndAssertTraces(\n        trace ->\n            trace.hasSpansSatisfyingExactly(",
+          "path": "instrumentation/vertx/vertx-sql-client/vertx-sql-client-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/v4_0/VertxJdbcClientTest.java",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b5b4d2e4cbd946f8c0f43a350260f9096c5aa5d4/instrumentation/vertx/vertx-sql-client/vertx-sql-client-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/v4_0/VertxJdbcClientTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86ZdkUW",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b5b4d2e4cbd946f8c0f43a350260f9096c5aa5d4/instrumentation/vertx/vertx-sql-client/vertx-sql-client-5.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/v5_0/VertxJdbcClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1bae8194d90dd261043e51eb02ae2586ac5a394f/instrumentation/vertx/vertx-sql-client/vertx-sql-client-5.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/v5_0/VertxJdbcClientTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Test\n  void testSimpleSelect() throws Exception {\n    testing\n        .runWithSpan(\"parent\", () -> pool.query(\"select * from test\").execute())\n        .toCompletionStage()\n        .toCompletableFuture()\n        .get(30, SECONDS);\n\n    assertSelect(\"select * from test\");\n  }\n\n  @Test\n  void testExplicitPreparedSelect() throws Exception {\n    String query = \"select * from test where id = ?\";\n    testing\n        .runWithSpan(\n            \"parent\",\n            () ->\n                pool.withConnection(\n                    connection ->\n                        connection\n                            .prepare(query)\n                            .compose(statement -> statement.query().execute(Tuple.of(1)))))\n        .toCompletionStage()\n        .toCompletableFuture()\n        .get(30, SECONDS);\n\n    assertSelect(query);\n  }",
+          "path": "instrumentation/vertx/vertx-sql-client/vertx-sql-client-5.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/v5_0/VertxJdbcClientTest.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1bae8194d90dd261043e51eb02ae2586ac5a394f/instrumentation/vertx/vertx-sql-client/vertx-sql-client-5.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/v5_0/VertxJdbcClientTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Test\n  void testSimpleSelect() throws Exception {\n    testing\n        .runWithSpan(\"parent\", () -> pool.query(\"select * from test\").execute())\n        .toCompletionStage()\n        .toCompletableFuture()\n        .get(30, SECONDS);\n\n    testing.waitAndAssertTraces(\n        trace ->\n            trace.hasSpansSatisfyingExactly(",
+          "path": "instrumentation/vertx/vertx-sql-client/vertx-sql-client-5.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/v5_0/VertxJdbcClientTest.java",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b5b4d2e4cbd946f8c0f43a350260f9096c5aa5d4/instrumentation/vertx/vertx-sql-client/vertx-sql-client-5.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/v5_0/VertxJdbcClientTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86ZdkUZ",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86aAUjD",
+      "kind": null,
+      "status": "other"
+    }
+  ]
+}

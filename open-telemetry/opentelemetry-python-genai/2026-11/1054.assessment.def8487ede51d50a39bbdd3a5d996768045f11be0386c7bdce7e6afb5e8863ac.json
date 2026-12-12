@@ -1,0 +1,168 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "e466115d7953fd563e63d181244b236466a4d149114dfd8542fc7a7a897572a6",
+  "input_digest": "def8487ede51d50a39bbdd3a5d996768045f11be0386c7bdce7e6afb5e8863ac",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/12c8e5d3794f64d36bc4c11a6447048c23db6bc1/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/chat_wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8129d09bdf5685e112587adc8187be22866a9bd4/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/chat_wrappers.py"
+      ],
+      "id": "PRRT_kwDOSbspP860n-tT",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/12c8e5d3794f64d36bc4c11a6447048c23db6bc1/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_completions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/12c8e5d3794f64d36bc4c11a6447048c23db6bc1/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_async_chat_completions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8129d09bdf5685e112587adc8187be22866a9bd4/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_completions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8129d09bdf5685e112587adc8187be22866a9bd4/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_async_chat_completions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/compare/12c8e5d3794f64d36bc4c11a6447048c23db6bc1...651cdccffab05bb2a9099237defc33d98abae76c",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/8129d09bdf5685e112587adc8187be22866a9bd4",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/ab790f536ca047778e61f01a930fdbd5a72ba444"
+      ],
+      "example": null,
+      "id": "PRRT_kwDOSbspP860n-uS",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/12c8e5d3794f64d36bc4c11a6447048c23db6bc1/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/chat_wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8129d09bdf5685e112587adc8187be22866a9bd4/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/chat_wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/ab790f536ca047778e61f01a930fdbd5a72ba444"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    @property\n    def response(self) -> _http_lib.Response:\n        # See ChatStreamWrapper.response.\n        return finalize_on_aclose(\n            self._self_stream.response,\n            self._finalize_success,\n            execution_context=self._execution_context,\n        )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/chat_wrappers.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8129d09bdf5685e112587adc8187be22866a9bd4/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/chat_wrappers.py"
+        },
+        "reviewed": {
+          "excerpt": "    @property\n    def response(self):\n        # See ChatStreamWrapper.response.\n        return finalize_on_aclose(\n            self._self_stream.response,\n            self._finalize_success,\n            execution_context=self._execution_context,\n        )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/chat_wrappers.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/12c8e5d3794f64d36bc4c11a6447048c23db6bc1/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/chat_wrappers.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP860x_6X",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ab790f536ca047778e61f01a930fdbd5a72ba444/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/chat_wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8129d09bdf5685e112587adc8187be22866a9bd4/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/chat_wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/cd83886277cd04099a3c59afd1193407ced44a32"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    def __init__(\n        self, manager: ChatCompletionStreamManager[ResponseFormatT]\n    ) -> None:\n        super().__init__(manager)\n        self._self_stream_wrapper: ChatStreamWrapper | None = None\n\n    def __enter__(self) -> ChatCompletionStream[ResponseFormatT]:",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/chat_wrappers.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8129d09bdf5685e112587adc8187be22866a9bd4/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/chat_wrappers.py"
+        },
+        "reviewed": {
+          "excerpt": "    def __init__(self, manager: object) -> None:\n        super().__init__(manager)\n        self._self_stream_wrapper: ChatStreamWrapper | None = None\n\n    def __enter__(self) -> object:",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/chat_wrappers.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ab790f536ca047778e61f01a930fdbd5a72ba444/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/chat_wrappers.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP860yVym",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ab790f536ca047778e61f01a930fdbd5a72ba444/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_completions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ab790f536ca047778e61f01a930fdbd5a72ba444/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_async_chat_completions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8129d09bdf5685e112587adc8187be22866a9bd4/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_completions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8129d09bdf5685e112587adc8187be22866a9bd4/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_async_chat_completions.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    with vcr.use_cassette(\"test_chat_completion_streaming.yaml\"):\n        with openai_client.chat.completions.stream(\n            model=DEFAULT_MODEL,\n            messages=USER_ONLY_PROMPT,\n            stream_options={\"include_usage\": True},\n        ) as stream:\n            completion = stream.get_final_completion()\n\n    response_stream_result = completion.choices[0].message.content\n    spans = span_exporter.get_finished_spans()\n    assert len(spans) == 1\n    assert_all_attributes(\n        spans[0],\n        DEFAULT_MODEL,\n        latest_experimental_enabled,\n        completion.id,\n        completion.model,\n        completion.usage.prompt_tokens,\n        completion.usage.completion_tokens,\n    )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_completions.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8129d09bdf5685e112587adc8187be22866a9bd4/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_completions.py"
+        },
+        "reviewed": {
+          "excerpt": "    with vcr.use_cassette(\"test_chat_completion_streaming_not_complete.yaml\"):\n        with openai_client.chat.completions.stream(\n            model=DEFAULT_MODEL, messages=USER_ONLY_PROMPT\n        ) as stream:\n            for _ in stream:\n                break\n\n        spans = span_exporter.get_finished_spans()\n        assert len(spans) == 1\n        assert ErrorAttributes.ERROR_TYPE not in spans[0].attributes",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_completions.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ab790f536ca047778e61f01a930fdbd5a72ba444/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_completions.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP860yVyt",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/3041165f9f3dea013374c387e5a6a524ce335c31/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/chat_wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8129d09bdf5685e112587adc8187be22866a9bd4/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/chat_wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/dc5e2a10ebb89729a33fcd24da2a1500dc0c9e3d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        finally:\n            _entered_chat_streams.reset(token)\n        # HTTP hooks can open other streams during entry. This request's\n        # wrapper is created after its response arrives, so it is last.\n        if entered and isinstance(entered[-1], ChatStreamWrapper):\n            self._self_stream_wrapper = entered[-1]\n        return stream",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/chat_wrappers.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8129d09bdf5685e112587adc8187be22866a9bd4/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/chat_wrappers.py"
+        },
+        "reviewed": {
+          "excerpt": "        finally:\n            _entered_chat_streams.reset(token)\n        if entered and isinstance(entered[0], ChatStreamWrapper):\n            self._self_stream_wrapper = entered[0]\n        return stream",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/chat_wrappers.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/3041165f9f3dea013374c387e5a6a524ce335c31/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/chat_wrappers.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP862dhTi",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/69b26b1dd53e1b531daaa7c5327a92bde5f06454/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8129d09bdf5685e112587adc8187be22866a9bd4/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/651cdccffab05bb2a9099237defc33d98abae76c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def chat_completions_stream(\n    wrapped: Callable[..., ChatCompletionStreamManager[Any]],\n    instance: Completions,\n    args: tuple[Any, ...],\n    kwargs: dict[str, Any],\n) -> ChatStreamManagerWrapper[Any]:\n    \"\"\"Wrap the manager returned by `Completions.stream`.\"\"\"\n    return ChatStreamManagerWrapper(wrapped(*args, **kwargs))\n\n\ndef async_chat_completions_stream(\n    wrapped: Callable[..., AsyncChatCompletionStreamManager[Any]],\n    instance: AsyncCompletions,\n    args: tuple[Any, ...],\n    kwargs: dict[str, Any],\n) -> AsyncChatStreamManagerWrapper[Any]:\n    \"\"\"Wrap the manager returned by `AsyncCompletions.stream`.\"\"\"\n    return AsyncChatStreamManagerWrapper(wrapped(*args, **kwargs))",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/patch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8129d09bdf5685e112587adc8187be22866a9bd4/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/patch.py"
+        },
+        "reviewed": {
+          "excerpt": "def chat_completions_stream(wrapped, instance, args, kwargs):\n    \"\"\"Wrap the manager returned by `Completions.stream`.\"\"\"\n    return ChatStreamManagerWrapper(wrapped(*args, **kwargs))\n\n\ndef async_chat_completions_stream(wrapped, instance, args, kwargs):\n    \"\"\"Wrap the manager returned by `AsyncCompletions.stream`.\"\"\"\n    return AsyncChatStreamManagerWrapper(wrapped(*args, **kwargs))",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/patch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/69b26b1dd53e1b531daaa7c5327a92bde5f06454/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/patch.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP8651loR",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

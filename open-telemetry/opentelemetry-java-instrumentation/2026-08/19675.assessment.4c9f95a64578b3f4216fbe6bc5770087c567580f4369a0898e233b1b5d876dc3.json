@@ -1,0 +1,238 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "8adfa1fc26dbb8db3e05d66c36114e49c68dca13e498b61bb2615c401584332b",
+  "input_digest": "4c9f95a64578b3f4216fbe6bc5770087c567580f4369a0898e233b1b5d876dc3",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/73bd6df208b351f6f745cab4c7cb0d2a81cf174f/instrumentation/elasticsearch/elasticsearch-rest-common-5.0/library/src/test/java/io/opentelemetry/instrumentation/elasticsearch/rest/common/v5_0/internal/ElasticsearchDbAttributesGetterTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ff3e300d9a99c96484a5bbb1dec42221f6d939e0/instrumentation/elasticsearch/elasticsearch-rest-common-5.0/library/src/test/java/io/opentelemetry/instrumentation/elasticsearch/rest/common/v5_0/internal/ElasticsearchDbAttributesGetterTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/19d54788f457d3f726cdb91f808fcfb901594dc6"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static ElasticsearchRestRequest searchRequest(HttpEntity httpEntity) {\n    return ElasticsearchRestRequest.create(\n        \"POST\",\n        \"/test-index/_search\",\n        new ElasticsearchEndpointDefinition(\"SEARCH\", new String[] {\"/{index}/_search\"}, true),\n        httpEntity);\n  }",
+          "path": "instrumentation/elasticsearch/elasticsearch-rest-common-5.0/library/src/test/java/io/opentelemetry/instrumentation/elasticsearch/rest/common/v5_0/internal/ElasticsearchDbAttributesGetterTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ff3e300d9a99c96484a5bbb1dec42221f6d939e0/instrumentation/elasticsearch/elasticsearch-rest-common-5.0/library/src/test/java/io/opentelemetry/instrumentation/elasticsearch/rest/common/v5_0/internal/ElasticsearchDbAttributesGetterTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static ElasticsearchRestRequest searchRequest(@Nullable HttpEntity httpEntity) {\n    return ElasticsearchRestRequest.create(\n        \"POST\",\n        \"/test-index/_search\",\n        new ElasticsearchEndpointDefinition(\"SEARCH\", new String[] {\"/{index}/_search\"}, true),\n        httpEntity);\n  }",
+          "path": "instrumentation/elasticsearch/elasticsearch-rest-common-5.0/library/src/test/java/io/opentelemetry/instrumentation/elasticsearch/rest/common/v5_0/internal/ElasticsearchDbAttributesGetterTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/73bd6df208b351f6f745cab4c7cb0d2a81cf174f/instrumentation/elasticsearch/elasticsearch-rest-common-5.0/library/src/test/java/io/opentelemetry/instrumentation/elasticsearch/rest/common/v5_0/internal/ElasticsearchDbAttributesGetterTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Z8qA2",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/73bd6df208b351f6f745cab4c7cb0d2a81cf174f/instrumentation/elasticsearch/elasticsearch-rest-common-5.0/library/src/main/java/io/opentelemetry/instrumentation/elasticsearch/rest/common/v5_0/internal/ElasticsearchDbQuerySanitizer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ff3e300d9a99c96484a5bbb1dec42221f6d939e0/instrumentation/elasticsearch/elasticsearch-rest-common-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/rest/common/v5_0/JacksonElasticsearchQuerySanitizer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/19d54788f457d3f726cdb91f808fcfb901594dc6"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  static final int MAX_NESTING_DEPTH = 200;\n\n  // held in a nested class so that applications that never send an Elasticsearch search query do\n  // not pay for initializing Jackson\n  private static class JsonFactoryHolder {\n    static final JsonFactory jsonFactory =\n        JsonFactory.builder()\n            .streamReadConstraints(\n                StreamReadConstraints.builder().maxNestingDepth(MAX_NESTING_DEPTH).build())\n            .build();",
+          "path": "instrumentation/elasticsearch/elasticsearch-rest-common-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/rest/common/v5_0/JacksonElasticsearchQuerySanitizer.java",
+          "source": "merged-lookup-1-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ff3e300d9a99c96484a5bbb1dec42221f6d939e0/instrumentation/elasticsearch/elasticsearch-rest-common-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/rest/common/v5_0/JacksonElasticsearchQuerySanitizer.java"
+        },
+        "reviewed": {
+          "excerpt": "  private void maskArray(StringBuilder out) {\n    pos++; // consume '['\n    out.append('[');\n    skipWhitespace();\n    if (current() == ']') {\n      pos++;\n      out.append(']');\n      return;\n    }\n    while (true) {\n      skipWhitespace();\n      maskValue(out);\n      skipWhitespace();\n      char c = current();",
+          "path": "instrumentation/elasticsearch/elasticsearch-rest-common-5.0/library/src/main/java/io/opentelemetry/instrumentation/elasticsearch/rest/common/v5_0/internal/ElasticsearchDbQuerySanitizer.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/73bd6df208b351f6f745cab4c7cb0d2a81cf174f/instrumentation/elasticsearch/elasticsearch-rest-common-5.0/library/src/main/java/io/opentelemetry/instrumentation/elasticsearch/rest/common/v5_0/internal/ElasticsearchDbQuerySanitizer.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Z8qAs",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/73bd6df208b351f6f745cab4c7cb0d2a81cf174f/instrumentation/elasticsearch/elasticsearch-rest-common-5.0/library/src/main/java/io/opentelemetry/instrumentation/elasticsearch/rest/common/v5_0/internal/ElasticsearchDbQuerySanitizer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/73bd6df208b351f6f745cab4c7cb0d2a81cf174f/.github/copilot-instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ff3e300d9a99c96484a5bbb1dec42221f6d939e0/instrumentation/elasticsearch/elasticsearch-rest-common-5.0/library/src/main/java/io/opentelemetry/instrumentation/elasticsearch/rest/common/v5_0/internal/ElasticsearchDbQuerySanitizer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ff3e300d9a99c96484a5bbb1dec42221f6d939e0/instrumentation/elasticsearch/elasticsearch-rest-common-5.0/library/src/main/java/io/opentelemetry/instrumentation/elasticsearch/rest/common/v5_0/internal/ElasticsearchDbAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/19d54788f457d3f726cdb91f808fcfb901594dc6"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "instrumentation/elasticsearch/elasticsearch-rest-common-5.0/library/src/main/java/io/opentelemetry/instrumentation/elasticsearch/rest/common/v5_0/internal/ElasticsearchDbQuerySanitizer.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ff3e300d9a99c96484a5bbb1dec42221f6d939e0/instrumentation/elasticsearch/elasticsearch-rest-common-5.0/library/src/main/java/io/opentelemetry/instrumentation/elasticsearch/rest/common/v5_0/internal/ElasticsearchDbQuerySanitizer.java"
+        },
+        "reviewed": {
+          "excerpt": "    } catch (RuntimeException e) {\n      // a body that is not valid JSON must not be captured raw, so drop it instead\n      return null;\n    }",
+          "path": "instrumentation/elasticsearch/elasticsearch-rest-common-5.0/library/src/main/java/io/opentelemetry/instrumentation/elasticsearch/rest/common/v5_0/internal/ElasticsearchDbQuerySanitizer.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/73bd6df208b351f6f745cab4c7cb0d2a81cf174f/instrumentation/elasticsearch/elasticsearch-rest-common-5.0/library/src/main/java/io/opentelemetry/instrumentation/elasticsearch/rest/common/v5_0/internal/ElasticsearchDbQuerySanitizer.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Z8qBG",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/19d54788f457d3f726cdb91f808fcfb901594dc6/instrumentation/elasticsearch/elasticsearch-rest-common-5.0/library/src/main/java/io/opentelemetry/instrumentation/elasticsearch/rest/common/v5_0/internal/ElasticsearchDbQuerySanitizer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/19d54788f457d3f726cdb91f808fcfb901594dc6/instrumentation/elasticsearch/elasticsearch-rest-common-5.0/library/src/main/java/io/opentelemetry/instrumentation/elasticsearch/rest/common/v5_0/internal/ElasticsearchDbAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ff3e300d9a99c96484a5bbb1dec42221f6d939e0/instrumentation/elasticsearch/elasticsearch-rest-common-5.0/library/src/main/java/io/opentelemetry/instrumentation/elasticsearch/rest/common/v5_0/internal/ElasticsearchDbQuerySanitizer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ff3e300d9a99c96484a5bbb1dec42221f6d939e0/instrumentation/elasticsearch/elasticsearch-rest-common-5.0/library/src/main/java/io/opentelemetry/instrumentation/elasticsearch/rest/common/v5_0/internal/ElasticsearchDbAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ff3e300d9a99c96484a5bbb1dec42221f6d939e0/instrumentation/elasticsearch/elasticsearch-rest-common-5.0/library/src/test/java/io/opentelemetry/instrumentation/elasticsearch/rest/common/v5_0/internal/ElasticsearchDbAttributesGetterTest.java"
+      ],
+      "id": "PRRT_kwDODJKVX86Z9vPR",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba546037aad028ba69eff0649b28394c2d83e7c5/instrumentation/elasticsearch/elasticsearch-rest-common-5.0/library/src/main/java/io/opentelemetry/instrumentation/elasticsearch/rest/common/v5_0/internal/ElasticsearchDbAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ff3e300d9a99c96484a5bbb1dec42221f6d939e0/instrumentation/elasticsearch/elasticsearch-rest-common-5.0/library/src/main/java/io/opentelemetry/instrumentation/elasticsearch/rest/common/v5_0/internal/ElasticsearchDbAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/1c1def292ad034b22076f52b8c7d938299fb5e24"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    int queryStart = endpoint.indexOf('?');\n    String path = queryStart == -1 ? endpoint : endpoint.substring(0, queryStart);\n    int pathStart = path.startsWith(\"/\") ? 1 : 0;\n    String[] segments = path.substring(pathStart).split(\"/\", -1);",
+          "path": "instrumentation/elasticsearch/elasticsearch-rest-common-5.0/library/src/main/java/io/opentelemetry/instrumentation/elasticsearch/rest/common/v5_0/internal/ElasticsearchDbAttributesGetter.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ff3e300d9a99c96484a5bbb1dec42221f6d939e0/instrumentation/elasticsearch/elasticsearch-rest-common-5.0/library/src/main/java/io/opentelemetry/instrumentation/elasticsearch/rest/common/v5_0/internal/ElasticsearchDbAttributesGetter.java"
+        },
+        "reviewed": {
+          "excerpt": "    int queryStart = endpoint.indexOf('?');\n    String path = queryStart == -1 ? endpoint : endpoint.substring(0, queryStart);\n    if (!path.startsWith(\"/\")) {\n      return false;\n    }\n\n    String[] segments = path.substring(1).split(\"/\", -1);",
+          "path": "instrumentation/elasticsearch/elasticsearch-rest-common-5.0/library/src/main/java/io/opentelemetry/instrumentation/elasticsearch/rest/common/v5_0/internal/ElasticsearchDbAttributesGetter.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba546037aad028ba69eff0649b28394c2d83e7c5/instrumentation/elasticsearch/elasticsearch-rest-common-5.0/library/src/main/java/io/opentelemetry/instrumentation/elasticsearch/rest/common/v5_0/internal/ElasticsearchDbAttributesGetter.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86cp-vz",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba546037aad028ba69eff0649b28394c2d83e7c5/instrumentation/elasticsearch/elasticsearch-rest-common-5.0/library/src/main/java/io/opentelemetry/instrumentation/elasticsearch/rest/common/v5_0/internal/ElasticsearchDbAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ff3e300d9a99c96484a5bbb1dec42221f6d939e0/instrumentation/elasticsearch/elasticsearch-rest-common-5.0/library/src/main/java/io/opentelemetry/instrumentation/elasticsearch/rest/common/v5_0/internal/ElasticsearchDbAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba546037aad028ba69eff0649b28394c2d83e7c5/instrumentation/elasticsearch/elasticsearch-rest-5.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ff3e300d9a99c96484a5bbb1dec42221f6d939e0/instrumentation/elasticsearch/elasticsearch-rest-5.0/javaagent/build.gradle.kts"
+      ],
+      "id": "PRRT_kwDODJKVX86cp-wB",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2ec2ef59d3e6a060159d1a5fc08e7461c87272b9/instrumentation/elasticsearch/elasticsearch-rest-common-5.0/library/src/main/java/io/opentelemetry/instrumentation/elasticsearch/rest/common/v5_0/internal/ElasticsearchDbAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ff3e300d9a99c96484a5bbb1dec42221f6d939e0/instrumentation/elasticsearch/elasticsearch-rest-common-5.0/library/src/main/java/io/opentelemetry/instrumentation/elasticsearch/rest/common/v5_0/internal/ElasticsearchDbAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2ec2ef59d3e6a060159d1a5fc08e7461c87272b9/instrumentation/elasticsearch/elasticsearch-rest-common-5.0/library/src/test/java/io/opentelemetry/instrumentation/elasticsearch/rest/common/v5_0/internal/ElasticsearchDbAttributesGetterTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ff3e300d9a99c96484a5bbb1dec42221f6d939e0/instrumentation/elasticsearch/elasticsearch-rest-common-5.0/library/src/test/java/io/opentelemetry/instrumentation/elasticsearch/rest/common/v5_0/internal/ElasticsearchDbAttributesGetterTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/f8e866f81b6c3f26dc66f0227f8aedd96be652ad"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if (segments.length == 3) {\n      return segments[2].equals(\"_search\")\n          || ((segments[1].equals(\"_search\") || segments[1].equals(\"_msearch\"))\n              && segments[2].equals(\"template\"))\n          || (segments[0].equals(\"_render\") && segments[1].equals(\"template\"))\n          || (segments[1].equals(\"_eql\") && segments[2].equals(\"search\"));\n    }",
+          "path": "instrumentation/elasticsearch/elasticsearch-rest-common-5.0/library/src/main/java/io/opentelemetry/instrumentation/elasticsearch/rest/common/v5_0/internal/ElasticsearchDbAttributesGetter.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ff3e300d9a99c96484a5bbb1dec42221f6d939e0/instrumentation/elasticsearch/elasticsearch-rest-common-5.0/library/src/main/java/io/opentelemetry/instrumentation/elasticsearch/rest/common/v5_0/internal/ElasticsearchDbAttributesGetter.java"
+        },
+        "reviewed": {
+          "excerpt": "    if (segments.length == 3) {\n      return ((segments[1].equals(\"_search\") || segments[1].equals(\"_msearch\"))\n              && segments[2].equals(\"template\"))\n          || (segments[0].equals(\"_render\") && segments[1].equals(\"template\"))\n          || (segments[1].equals(\"_eql\") && segments[2].equals(\"search\"));\n    }",
+          "path": "instrumentation/elasticsearch/elasticsearch-rest-common-5.0/library/src/main/java/io/opentelemetry/instrumentation/elasticsearch/rest/common/v5_0/internal/ElasticsearchDbAttributesGetter.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2ec2ef59d3e6a060159d1a5fc08e7461c87272b9/instrumentation/elasticsearch/elasticsearch-rest-common-5.0/library/src/main/java/io/opentelemetry/instrumentation/elasticsearch/rest/common/v5_0/internal/ElasticsearchDbAttributesGetter.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86cqNXR",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86c2ED3",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/52383386b8dd706819ef4d1b7e9f5ef56bc5728f/instrumentation/elasticsearch/elasticsearch-rest-7.0/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ff3e300d9a99c96484a5bbb1dec42221f6d939e0/instrumentation/elasticsearch/elasticsearch-rest-7.0/metadata.yaml"
+      ],
+      "id": "PRRT_kwDODJKVX86c2LdF",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5eab622ebab9162e8ed7aebe3fb4c3df3134af53/instrumentation/elasticsearch/elasticsearch-rest-common-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/rest/common/v5_0/ElasticsearchQuerySanitizerInstaller.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ff3e300d9a99c96484a5bbb1dec42221f6d939e0/instrumentation/elasticsearch/elasticsearch-rest-common-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/rest/common/v5_0/ElasticsearchQuerySanitizerInstaller.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/d3d10b9ed55d5eb2dc612f3b78d13546d17152cf"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "@AutoService(BeforeAgentListener.class)\npublic class ElasticsearchQuerySanitizerInstaller implements BeforeAgentListener {\n\n  @Override\n  public void beforeAgent(AutoConfiguredOpenTelemetrySdk autoConfiguredOpenTelemetrySdk) {\n    ElasticsearchQuerySanitizerAccess.internalSetSanitizer(\n        new JacksonElasticsearchQuerySanitizer());\n  }\n}",
+          "path": "instrumentation/elasticsearch/elasticsearch-rest-common-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/rest/common/v5_0/ElasticsearchQuerySanitizerInstaller.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ff3e300d9a99c96484a5bbb1dec42221f6d939e0/instrumentation/elasticsearch/elasticsearch-rest-common-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/rest/common/v5_0/ElasticsearchQuerySanitizerInstaller.java"
+        },
+        "reviewed": {
+          "excerpt": "@AutoService(AgentListener.class)\npublic class ElasticsearchQuerySanitizerInstaller implements AgentListener {\n\n  @Override\n  public void afterAgent(AutoConfiguredOpenTelemetrySdk autoConfiguredOpenTelemetrySdk) {\n    ElasticsearchQuerySanitizerAccess.internalSetSanitizer(\n        new JacksonElasticsearchQuerySanitizer());\n  }\n}",
+          "path": "instrumentation/elasticsearch/elasticsearch-rest-common-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/rest/common/v5_0/ElasticsearchQuerySanitizerInstaller.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5eab622ebab9162e8ed7aebe3fb4c3df3134af53/instrumentation/elasticsearch/elasticsearch-rest-common-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/rest/common/v5_0/ElasticsearchQuerySanitizerInstaller.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86c_QpK",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d3d10b9ed55d5eb2dc612f3b78d13546d17152cf/instrumentation/elasticsearch/elasticsearch-rest-common-5.0/library/src/main/java/io/opentelemetry/instrumentation/elasticsearch/rest/common/v5_0/internal/ElasticsearchDbAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ff3e300d9a99c96484a5bbb1dec42221f6d939e0/instrumentation/elasticsearch/elasticsearch-rest-common-5.0/library/src/main/java/io/opentelemetry/instrumentation/elasticsearch/rest/common/v5_0/internal/ElasticsearchDbAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/ac168fe5fa5b482925d24bc3ff3ff4ce73a7bcdd"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Nullable\n  private static String readBody(HttpEntity httpEntity) {\n    try (BufferedReader reader =\n        new BufferedReader(new InputStreamReader(httpEntity.getContent(), UTF_8))) {\n      return reader.lines().collect(joining());\n    } catch (IOException | UncheckedIOException e) {\n      logger.log(FINE, \"Failed reading HTTP body content.\", e);\n    }\n    return null;\n  }",
+          "path": "instrumentation/elasticsearch/elasticsearch-rest-common-5.0/library/src/main/java/io/opentelemetry/instrumentation/elasticsearch/rest/common/v5_0/internal/ElasticsearchDbAttributesGetter.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ff3e300d9a99c96484a5bbb1dec42221f6d939e0/instrumentation/elasticsearch/elasticsearch-rest-common-5.0/library/src/main/java/io/opentelemetry/instrumentation/elasticsearch/rest/common/v5_0/internal/ElasticsearchDbAttributesGetter.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Nullable\n  private static String readBody(HttpEntity httpEntity) {\n    try (BufferedReader reader =\n        new BufferedReader(new InputStreamReader(httpEntity.getContent(), UTF_8))) {\n      return reader.lines().collect(joining());\n    } catch (IOException e) {\n      logger.log(FINE, \"Failed reading HTTP body content.\", e);\n    }\n    return null;\n  }",
+          "path": "instrumentation/elasticsearch/elasticsearch-rest-common-5.0/library/src/main/java/io/opentelemetry/instrumentation/elasticsearch/rest/common/v5_0/internal/ElasticsearchDbAttributesGetter.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d3d10b9ed55d5eb2dc612f3b78d13546d17152cf/instrumentation/elasticsearch/elasticsearch-rest-common-5.0/library/src/main/java/io/opentelemetry/instrumentation/elasticsearch/rest/common/v5_0/internal/ElasticsearchDbAttributesGetter.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86dPBpf",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

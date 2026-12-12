@@ -1,0 +1,39 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "ad157455a0975e6fca7b60ca591bace27b814b928cabe5c5142704d976d0162f",
+  "input_digest": "020796fa03b6bd960681dd8d23461e45805029369ee23b53c33a1883fde9ce4a",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/808655c477220c3acf38429e1a0270d2676aa619/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_responses.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5b61229bf48398e03cd7f32c0eea0ddda1b1e5b0/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_responses.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/808655c477220c3acf38429e1a0270d2676aa619/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_async_responses.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5b61229bf48398e03cd7f32c0eea0ddda1b1e5b0/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_async_responses.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/808655c477220c3acf38429e1a0270d2676aa619/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_response_extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5b61229bf48398e03cd7f32c0eea0ddda1b1e5b0/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_response_extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/efee625424aa0345f972b194f84161f606afb5de"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    _assert_request_attrs(\n        span,\n        temperature=0.7,\n        top_p=0.9,\n        max_tokens=50,\n        output_type=\"text\",\n    )\n    _assert_conversation_id(span)\n\n\n@pytest.mark.cassette(\"test_responses_stream_until_done[content_mode0]\")\n@pytest.mark.vcr()\ndef test_responses_stream_records_conversation_id(\n    span_exporter, openai_client, instrument_no_content\n):",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_responses.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5b61229bf48398e03cd7f32c0eea0ddda1b1e5b0/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_responses.py"
+        },
+        "reviewed": {
+          "excerpt": "    _assert_request_attrs(\n        span,\n        temperature=0.7,\n        top_p=0.9,\n        max_tokens=50,\n        output_type=\"text\",\n    )\n\n\nCONVERSATION_ID = \"conv_0a1b2c3d4e5f60718293a4b5c6d7e8f9\"\n\nrequires_conversation_param = pytest.mark.skipif(\n    not _has_conversation_param,\n    reason=(\n        \"openai SDK too old to support 'conversation' parameter on \"\n        \"Responses.create\"\n    ),\n)\n\n\n@requires_conversation_param\n@pytest.mark.parametrize(\n    \"conversation\",\n    [CONVERSATION_ID, {\"id\": CONVERSATION_ID}],\n    ids=[\"id\", \"object\"],\n)\n@pytest.mark.cassette(\"test_responses_create_basic[content_mode0]\")\n@pytest.mark.vcr()\ndef test_responses_create_records_conversation_id(\n    span_exporter, openai_client, instrument_no_content, conversation\n):",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_responses.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/808655c477220c3acf38429e1a0270d2676aa619/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_responses.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86feqBq",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

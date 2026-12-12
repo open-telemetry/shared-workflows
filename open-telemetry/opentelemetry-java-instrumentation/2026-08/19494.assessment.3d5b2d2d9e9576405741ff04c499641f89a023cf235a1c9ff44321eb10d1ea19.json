@@ -1,0 +1,73 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "92f296e62ffba51423df5f78da8438c815ca7d29b8f578adc9ffcf9b5f127998",
+  "input_digest": "3d5b2d2d9e9576405741ff04c499641f89a023cf235a1c9ff44321eb10d1ea19",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5136de8958b321834e1b5fb8dfde6e2d136e05f2/instrumentation/grpc-1.6/library/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/GrpcAttributesExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ab5ded40f44c7395b3e826c4c3492199fc28b51d/instrumentation/grpc-1.6/library/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/GrpcAttributesExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5136de8958b321834e1b5fb8dfde6e2d136e05f2/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/config/IncludeExclude.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ab5ded40f44c7395b3e826c4c3492199fc28b51d/instrumentation/grpc-1.6/library/src/test/java/io/opentelemetry/instrumentation/grpc/v1_6/GrpcAttributesExtractorTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if (requestMetadata == null || requestMetadata.isEmpty()) {\n      this.requestMetadata = null;\n      literalRequestAttributeKeys = emptyMap();\n      literalStableRequestAttributeKeys = emptyMap();\n    } else {",
+          "path": "instrumentation/grpc-1.6/library/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/GrpcAttributesExtractor.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ab5ded40f44c7395b3e826c4c3492199fc28b51d/instrumentation/grpc-1.6/library/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/GrpcAttributesExtractor.java"
+        },
+        "reviewed": {
+          "excerpt": "    if (requestMetadata == null) {\n      this.requestMetadata = null;\n      literalRequestAttributeKeys = emptyMap();\n      literalStableRequestAttributeKeys = emptyMap();\n    } else {",
+          "path": "instrumentation/grpc-1.6/library/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/GrpcAttributesExtractor.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5136de8958b321834e1b5fb8dfde6e2d136e05f2/instrumentation/grpc-1.6/library/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/GrpcAttributesExtractor.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86YFzfI",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5136de8958b321834e1b5fb8dfde6e2d136e05f2/instrumentation/grpc-1.6/library/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/internal/GrpcConfig.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ab5ded40f44c7395b3e826c4c3492199fc28b51d/instrumentation/grpc-1.6/library/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/internal/GrpcConfig.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public static GrpcConfig create(OpenTelemetry openTelemetry) {\n    return new GrpcConfig(\n        DeclarativeConfigUtil.getInstrumentationConfig(openTelemetry, \"grpc\"),\n        SemconvStability.v3Preview(openTelemetry));\n  }",
+          "path": "instrumentation/grpc-1.6/library/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/internal/GrpcConfig.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ab5ded40f44c7395b3e826c4c3492199fc28b51d/instrumentation/grpc-1.6/library/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/internal/GrpcConfig.java"
+        },
+        "reviewed": {
+          "excerpt": "  public static GrpcConfig create(OpenTelemetry openTelemetry) {\n    return new GrpcConfig(\n        DeclarativeConfigUtil.getInstrumentationConfig(openTelemetry, \"grpc\"),\n        SemconvStability.v3Preview());\n  }",
+          "path": "instrumentation/grpc-1.6/library/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/internal/GrpcConfig.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5136de8958b321834e1b5fb8dfde6e2d136e05f2/instrumentation/grpc-1.6/library/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/internal/GrpcConfig.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86YFzff",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ce758a830670a4f3d62f14b670cbf5f5c1bf3585/docs/instrumentation-list.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ab5ded40f44c7395b3e826c4c3492199fc28b51d/docs/instrumentation-list.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/ab5ded40f44c7395b3e826c4c3492199fc28b51d"
+      ],
+      "id": "PRRT_kwDODJKVX86YLnkl",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

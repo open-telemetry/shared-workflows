@@ -1,0 +1,100 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "34aae0f627da9776a8148c8384b224d1be01a62e3ed728241075de1c085a3a25",
+  "input_digest": "871a6500468cd31db40b8f7bb478d2a7c749ce72b9842bbde9963e0d05ab4a5c",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/02911d2bfea98729f9a5e88069ae469580f5880e/instrumentation/opentelemetry-instrumentation-google-genai/tests/test_instrumentor.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/11d63b03ff2d431adfd4e3c93fdfd3e918598747/instrumentation/opentelemetry-instrumentation-google-genai/tests/test_instrumentor.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/b0739398316a399063d9ad35c800d90d758b89bb"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    with instrument(\n        GoogleGenAiSdkInstrumentor(),\n        tracer_provider=tracer_provider,\n        logger_provider=logger_provider,\n        meter_provider=meter_provider,\n    ) as inst:\n        assert inst.is_instrumented_by_opentelemetry is True\n\n        # Re-instantiating the singleton instrumentor runs __init__, which must\n        # not wipe saved snapshots (generate_content, interactions, embeddings)\n        # needed for uninstrumentation.\n        reinstantiated = GoogleGenAiSdkInstrumentor()\n        assert reinstantiated.is_instrumented_by_opentelemetry is True\n\n    # After the context manager exits, uninstrument() was called on the\n    # re-instantiated singleton. Verify uninstrumented state.\n    assert reinstantiated.is_instrumented_by_opentelemetry is False\n    assert inst.is_instrumented_by_opentelemetry is False",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/test_instrumentor.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/11d63b03ff2d431adfd4e3c93fdfd3e918598747/instrumentation/opentelemetry-instrumentation-google-genai/tests/test_instrumentor.py"
+        },
+        "reviewed": {
+          "excerpt": "    inst = GoogleGenAiSdkInstrumentor()\n    inst.instrument(\n        tracer_provider=tracer_provider,\n        logger_provider=logger_provider,\n        meter_provider=meter_provider,\n    )\n    assert inst.is_instrumented_by_opentelemetry is True\n\n    # Re-instantiating the singleton instrumentor runs __init__, which must not\n    # wipe saved snapshots needed for uninstrumentation.\n    reinstantiated = GoogleGenAiSdkInstrumentor()\n    assert reinstantiated.is_instrumented_by_opentelemetry is True\n\n    reinstantiated.uninstrument()",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/test_instrumentor.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/02911d2bfea98729f9a5e88069ae469580f5880e/instrumentation/opentelemetry-instrumentation-google-genai/tests/test_instrumentor.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86pmBrt",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/02911d2bfea98729f9a5e88069ae469580f5880e/instrumentation/opentelemetry-instrumentation-google-genai/tests/test_instrumentor.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/11d63b03ff2d431adfd4e3c93fdfd3e918598747/instrumentation/opentelemetry-instrumentation-google-genai/tests/test_instrumentor.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/b0739398316a399063d9ad35c800d90d758b89bb"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    # Confirm all wrapped functions across generate-content, embeddings,\n    # and interactions are restored.\n    for func in wrapped_functions:\n        co_filename = func.__code__.co_filename.replace(\"\\\\\", \"/\")\n        assert (\n            \"opentelemetry/instrumentation/google_genai\" not in co_filename\n        ), (\n            \"Expected opentelemetry/instrumentation/google_genai \"\n            f\"removed from {co_filename} upon uninstrument\"\n        )",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/test_instrumentor.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/11d63b03ff2d431adfd4e3c93fdfd3e918598747/instrumentation/opentelemetry-instrumentation-google-genai/tests/test_instrumentor.py"
+        },
+        "reviewed": {
+          "excerpt": "    # Confirm wrapped functions are restored\n    co_filename = Models.generate_content.__code__.co_filename.replace(\n        \"\\\\\", \"/\"\n    )\n    assert \"opentelemetry/instrumentation/google_genai\" not in co_filename",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/test_instrumentor.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/02911d2bfea98729f9a5e88069ae469580f5880e/instrumentation/opentelemetry-instrumentation-google-genai/tests/test_instrumentor.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86pmCEI",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b0739398316a399063d9ad35c800d90d758b89bb/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/instrumentor.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/11d63b03ff2d431adfd4e3c93fdfd3e918598747/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/instrumentor.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b0739398316a399063d9ad35c800d90d758b89bb/instrumentation/opentelemetry-instrumentation-openai-agents/src/opentelemetry/instrumentation/openai_agents/instrumentor.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/11d63b03ff2d431adfd4e3c93fdfd3e918598747/instrumentation/opentelemetry-instrumentation-openai-agents/src/opentelemetry/instrumentation/openai_agents/instrumentor.py"
+      ],
+      "id": "PRRT_kwDOSbspP86psLJo",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b0739398316a399063d9ad35c800d90d758b89bb/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/instrumentor.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/11d63b03ff2d431adfd4e3c93fdfd3e918598747/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/instrumentor.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/f366f733616f7a5354f5b0b374528552a51b9139"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "class GoogleGenAiSdkInstrumentor(BaseInstrumentor):\n    # BaseInstrumentor is a singleton: __init__ re-runs on the existing\n    # instance, so snapshots live on the class and are never reset here.\n    _generate_content_snapshot: object | None = None\n    _interactions_snapshot: object | None = None\n    _embedding_snapshot: object | None = None\n\n    def __init__(\n        self, generate_content_config_key_allowlist: AllowList | None = None\n    ):\n        super().__init__()",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/instrumentor.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/11d63b03ff2d431adfd4e3c93fdfd3e918598747/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/instrumentor.py"
+        },
+        "reviewed": {
+          "excerpt": "class GoogleGenAiSdkInstrumentor(BaseInstrumentor):\n    def __init__(\n        self, generate_content_config_key_allowlist: AllowList | None = None\n    ):\n        super().__init__()\n        if not hasattr(self, \"_generate_content_snapshot\"):\n            self._generate_content_snapshot = None\n        if not hasattr(self, \"_interactions_snapshot\"):\n            self._interactions_snapshot = None\n        if not hasattr(self, \"_embedding_snapshot\"):\n            self._embedding_snapshot = None",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/instrumentor.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b0739398316a399063d9ad35c800d90d758b89bb/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/instrumentor.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86psOeK",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

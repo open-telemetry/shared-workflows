@@ -1,0 +1,226 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "c82b472d3a6bf2438976c80465eb5fb039f6c4b4d8fda465c3d0d0a5c42a07e4",
+  "input_digest": "8b920185ba59245ed63f5784500329eb57449e306b936a5129525a229af9b16b",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7d9a7610f024f2bdffd763613d6c0cc8a6805547/instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a306dde2ceb760cae2789d7acb0c4ab4dbfbec13/instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraRequest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Deprecated\n  public String getQueryText() {\n    if (getBatchSize() != null) {\n      // Preserve previous public API behavior: BatchStatement query text was not captured.\n      return \"\";\n    }\n    return getQueryTexts().iterator().next();\n  }",
+          "path": "instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraRequest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a306dde2ceb760cae2789d7acb0c4ab4dbfbec13/instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraRequest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Deprecated\n  public String getQueryText() {\n    return getQueryTexts().iterator().next();\n  }",
+          "path": "instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraRequest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7d9a7610f024f2bdffd763613d6c0cc8a6805547/instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraRequest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86I4R5c",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2af0f4bf6093079af197adc263718dbbb8c3435b/instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a306dde2ceb760cae2789d7acb0c4ab4dbfbec13/instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/44cf6f184f530ebec550be81f1ad0c1f103eadf8"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "@AutoValue\npublic abstract class CassandraRequest {\n\n  @Deprecated\n  public static CassandraRequest create(\n      Session session, String queryText, boolean parameterizedQuery) {\n    return create(session, singleton(queryText), parameterizedQuery, null, null);\n  }\n\n  static CassandraRequest create(Session session, String queryText) {\n    return create(session, singleton(queryText), false, null, null);\n  }",
+          "path": "instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraRequest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a306dde2ceb760cae2789d7acb0c4ab4dbfbec13/instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraRequest.java"
+        },
+        "reviewed": {
+          "excerpt": "@AutoValue\npublic abstract class CassandraRequest {\n\n  /**\n   * @deprecated use {@link #create(Session, String)} instead\n   */\n  @Deprecated\n  public static CassandraRequest create(\n      Session session, String queryText, boolean parameterizedQuery) {\n    return create(session, singleton(queryText), parameterizedQuery, null, null);\n  }\n\n  static CassandraRequest create(Session session, String queryText) {\n    return create(session, singleton(queryText), false, null, null);\n  }",
+          "path": "instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraRequest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2af0f4bf6093079af197adc263718dbbb8c3435b/instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraRequest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86I49B4",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/44cf6f184f530ebec550be81f1ad0c1f103eadf8/instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a306dde2ceb760cae2789d7acb0c4ab4dbfbec13/instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/e671217fc6aff5395081dbfcd50d7d588fb36d9a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  static CassandraRequest create(Session session, Statement<?> statement) {\n    if (statement instanceof BatchStatement) {\n      return create(session, (BatchStatement) statement);\n    }\n    return create(session, singleton(getQuery(statement)), hasQueryValues(statement), null, null);\n  }",
+          "path": "instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraRequest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a306dde2ceb760cae2789d7acb0c4ab4dbfbec13/instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraRequest.java"
+        },
+        "reviewed": {
+          "excerpt": "  static CassandraRequest create(Session session, Statement<?> statement) {\n    if (statement instanceof BatchStatement) {\n      return create(session, (BatchStatement) statement);\n    }\n    return create(session, getQuery(statement), statement instanceof BoundStatement);\n  }",
+          "path": "instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraRequest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/44cf6f184f530ebec550be81f1ad0c1f103eadf8/instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/CassandraRequest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86I5FQP",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e671217fc6aff5395081dbfcd50d7d588fb36d9a/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/MultiQuery.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a306dde2ceb760cae2789d7acb0c4ab4dbfbec13/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/MultiQuery.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/bb978faa1266fee52ffae5bfa9e47803a8fab839"
+      ],
+      "id": "PRRT_kwDODJKVX86I5O70",
+      "kind": "improvement",
+      "regressed": true,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bb978faa1266fee52ffae5bfa9e47803a8fab839/instrumentation/cassandra/cassandra-3.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/cassandra/v3_0/CassandraClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a306dde2ceb760cae2789d7acb0c4ab4dbfbec13/instrumentation/cassandra/cassandra-3.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/cassandra/v3_0/CassandraClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/49e75eb6e3efa0e81d90f0e4ab3d0c6fecde85d0"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                        .hasAttributesSatisfyingExactly(\n                            equalTo(NETWORK_TYPE, emitStableDatabaseSemconv() ? null : \"ipv4\"),\n                            equalTo(SERVER_ADDRESS, cassandraHost),",
+          "path": "instrumentation/cassandra/cassandra-3.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/cassandra/v3_0/CassandraClientTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a306dde2ceb760cae2789d7acb0c4ab4dbfbec13/instrumentation/cassandra/cassandra-3.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/cassandra/v3_0/CassandraClientTest.java"
+        },
+        "reviewed": {
+          "excerpt": "                        .hasAttributesSatisfyingExactly(\n                            equalTo(NETWORK_TYPE, \"ipv4\"),\n                            equalTo(SERVER_ADDRESS, cassandraHost),",
+          "path": "instrumentation/cassandra/cassandra-3.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/cassandra/v3_0/CassandraClientTest.java",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bb978faa1266fee52ffae5bfa9e47803a8fab839/instrumentation/cassandra/cassandra-3.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/cassandra/v3_0/CassandraClientTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86I5WTZ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bb978faa1266fee52ffae5bfa9e47803a8fab839/instrumentation/cassandra/cassandra-3.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/cassandra/v3_0/CassandraClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a306dde2ceb760cae2789d7acb0c4ab4dbfbec13/instrumentation/cassandra/cassandra-3.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/cassandra/v3_0/CassandraClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/49e75eb6e3efa0e81d90f0e4ab3d0c6fecde85d0"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                        .hasAttributesSatisfyingExactly(\n                            equalTo(NETWORK_TYPE, emitStableDatabaseSemconv() ? null : \"ipv4\"),\n                            equalTo(SERVER_ADDRESS, cassandraHost),",
+          "path": "instrumentation/cassandra/cassandra-3.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/cassandra/v3_0/CassandraClientTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a306dde2ceb760cae2789d7acb0c4ab4dbfbec13/instrumentation/cassandra/cassandra-3.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/cassandra/v3_0/CassandraClientTest.java"
+        },
+        "reviewed": {
+          "excerpt": "                        .hasAttributesSatisfyingExactly(\n                            equalTo(NETWORK_TYPE, \"ipv4\"),\n                            equalTo(SERVER_ADDRESS, cassandraHost),",
+          "path": "instrumentation/cassandra/cassandra-3.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/cassandra/v3_0/CassandraClientTest.java",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bb978faa1266fee52ffae5bfa9e47803a8fab839/instrumentation/cassandra/cassandra-3.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/cassandra/v3_0/CassandraClientTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86I5WTz",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ef0305ec288f78cc33d184ff9614075491886a3b/instrumentation/cassandra/cassandra-common-4.0/testing/src/main/java/io/opentelemetry/cassandra/common/v4_0/AbstractCassandraTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a306dde2ceb760cae2789d7acb0c4ab4dbfbec13/instrumentation/cassandra/cassandra-common-4.0/testing/src/main/java/io/opentelemetry/cassandra/common/v4_0/AbstractCassandraTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                            .hasAttributesSatisfyingExactly(\n                                satisfies(\n                                    NETWORK_TYPE,\n                                    emitStableDatabaseSemconv()\n                                        ? val -> val.isNull()\n                                        : val -> val.isIn(\"ipv4\", \"ipv6\")),\n                                equalTo(SERVER_ADDRESS, cassandraHost),",
+          "path": "instrumentation/cassandra/cassandra-common-4.0/testing/src/main/java/io/opentelemetry/cassandra/common/v4_0/AbstractCassandraTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a306dde2ceb760cae2789d7acb0c4ab4dbfbec13/instrumentation/cassandra/cassandra-common-4.0/testing/src/main/java/io/opentelemetry/cassandra/common/v4_0/AbstractCassandraTest.java"
+        },
+        "reviewed": {
+          "excerpt": "                            .hasAttributesSatisfyingExactly(\n                                satisfies(NETWORK_TYPE, val -> val.isIn(\"ipv4\", \"ipv6\")),\n                                equalTo(SERVER_ADDRESS, cassandraHost),",
+          "path": "instrumentation/cassandra/cassandra-common-4.0/testing/src/main/java/io/opentelemetry/cassandra/common/v4_0/AbstractCassandraTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ef0305ec288f78cc33d184ff9614075491886a3b/instrumentation/cassandra/cassandra-common-4.0/testing/src/main/java/io/opentelemetry/cassandra/common/v4_0/AbstractCassandraTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86I5wzp",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ef0305ec288f78cc33d184ff9614075491886a3b/instrumentation/cassandra/cassandra-common-4.0/testing/src/main/java/io/opentelemetry/cassandra/common/v4_0/AbstractCassandraTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a306dde2ceb760cae2789d7acb0c4ab4dbfbec13/instrumentation/cassandra/cassandra-common-4.0/testing/src/main/java/io/opentelemetry/cassandra/common/v4_0/AbstractCassandraTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                            .hasAttributesSatisfyingExactly(\n                                satisfies(\n                                    NETWORK_TYPE,\n                                    emitStableDatabaseSemconv()\n                                        ? val -> val.isNull()\n                                        : val -> val.isIn(\"ipv4\", \"ipv6\")),\n                                equalTo(SERVER_ADDRESS, cassandraHost),",
+          "path": "instrumentation/cassandra/cassandra-common-4.0/testing/src/main/java/io/opentelemetry/cassandra/common/v4_0/AbstractCassandraTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a306dde2ceb760cae2789d7acb0c4ab4dbfbec13/instrumentation/cassandra/cassandra-common-4.0/testing/src/main/java/io/opentelemetry/cassandra/common/v4_0/AbstractCassandraTest.java"
+        },
+        "reviewed": {
+          "excerpt": "                            .hasAttributesSatisfyingExactly(\n                                satisfies(NETWORK_TYPE, val -> val.isIn(\"ipv4\", \"ipv6\")),\n                                equalTo(SERVER_ADDRESS, cassandraHost),",
+          "path": "instrumentation/cassandra/cassandra-common-4.0/testing/src/main/java/io/opentelemetry/cassandra/common/v4_0/AbstractCassandraTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ef0305ec288f78cc33d184ff9614075491886a3b/instrumentation/cassandra/cassandra-common-4.0/testing/src/main/java/io/opentelemetry/cassandra/common/v4_0/AbstractCassandraTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86I5w0B",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a4a583b19861e067cae058763061175fcf3f6bf3/instrumentation/cassandra/cassandra-3.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/cassandra/v3_0/CassandraClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a306dde2ceb760cae2789d7acb0c4ab4dbfbec13/instrumentation/cassandra/cassandra-3.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/cassandra/v3_0/CassandraClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/3e74a132e80403a0107e4216ff2cbccee1bd11a6"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    session.execute(\"CREATE TABLE batch_same_test.users ( name text PRIMARY KEY, age int )\");\n    PreparedStatement preparedStatement =\n        session.prepare(\"INSERT INTO batch_same_test.users (name, age) values (?, ?)\");\n    testing.waitForTraces(3);\n    testing.clearData();",
+          "path": "instrumentation/cassandra/cassandra-3.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/cassandra/v3_0/CassandraClientTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a306dde2ceb760cae2789d7acb0c4ab4dbfbec13/instrumentation/cassandra/cassandra-3.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/cassandra/v3_0/CassandraClientTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    session.execute(\"CREATE TABLE batch_same_test.users ( name text PRIMARY KEY, age int )\");\n    PreparedStatement preparedStatement =\n        session.prepare(\"INSERT INTO batch_same_test.users (name, age) values (?, ?)\");\n    testing.clearData();",
+          "path": "instrumentation/cassandra/cassandra-3.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/cassandra/v3_0/CassandraClientTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a4a583b19861e067cae058763061175fcf3f6bf3/instrumentation/cassandra/cassandra-3.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/cassandra/v3_0/CassandraClientTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86JDMyc",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

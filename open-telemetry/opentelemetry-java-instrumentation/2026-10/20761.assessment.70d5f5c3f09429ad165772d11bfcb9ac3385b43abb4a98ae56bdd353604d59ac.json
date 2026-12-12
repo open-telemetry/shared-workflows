@@ -1,0 +1,73 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "8f2304c14f4373e98dcac931dd31ab53ce550db3128e05d46e77306f15777a82",
+  "input_digest": "70d5f5c3f09429ad165772d11bfcb9ac3385b43abb4a98ae56bdd353604d59ac",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9916458be6153191df52f67252c9d85658cf5a8f/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/instrumenter/InstrumenterBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/57fda9976244c91dde1b17156a7de8fe01f028fd/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/instrumenter/InstrumenterBuilder.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "   * <p>The schema URL identifies the semantic conventions followed by the spans, metrics, and logs.\n   * If this method is not called, the telemetry has no schema URL.",
+          "path": "instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/instrumenter/InstrumenterBuilder.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/57fda9976244c91dde1b17156a7de8fe01f028fd/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/instrumenter/InstrumenterBuilder.java"
+        },
+        "reviewed": {
+          "excerpt": "   * <p>The schema URL identifies the semantic conventions followed by the spans, metrics, and logs.\n   * It is not inferred from attribute or span name extractors. If this method is not called, the\n   * telemetry has no schema URL.",
+          "path": "instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/instrumenter/InstrumenterBuilder.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9916458be6153191df52f67252c9d85658cf5a8f/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/instrumenter/InstrumenterBuilder.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86uhPJ9",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fbde88110371fef19a67eeb53bc2fc8a2db552c0/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/builder/internal/HttpInstrumenterSchemaTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/57fda9976244c91dde1b17156a7de8fe01f028fd/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/builder/internal/HttpInstrumenterSchemaTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fbde88110371fef19a67eeb53bc2fc8a2db552c0/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/instrumenter/InstrumenterTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/57fda9976244c91dde1b17156a7de8fe01f028fd/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/instrumenter/InstrumenterTest.java"
+      ],
+      "id": "PRRT_kwDODJKVX86uhX9Q",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/14d292de6185635b6ba1ec5dee32f6ed6ba277c6/docs/contributing/using-instrumenter-api.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/57fda9976244c91dde1b17156a7de8fe01f028fd/docs/contributing/using-instrumenter-api.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/57fda9976244c91dde1b17156a7de8fe01f028fd"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "If semantic conventions define the instrumented operation, explicitly select their schema URL using\n`setSchemaUrl()` on the `InstrumenterBuilder`:\n\n```java\nInstrumenter.<Request, Response>builder(openTelemetry, \"my-instrumentation\", spanNameExtractor)\n    .setSchemaUrl(\"https://opentelemetry.io/schemas/1.41.0\")\n    .addAttributesExtractor(attributesExtractor)\n    .buildInstrumenter();\n```\n\nChoose the version adopted by the operation and its effective mode, not the latest semconv dependency.\nSupporting attributes from other domains do not change that choice. If no semantic convention defines\nthe operation, leave the schema URL unset.",
+          "path": "docs/contributing/using-instrumenter-api.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/57fda9976244c91dde1b17156a7de8fe01f028fd/docs/contributing/using-instrumenter-api.md"
+        },
+        "reviewed": {
+          "excerpt": "If the `Instrumenter` follows semantic conventions defining its spans, metrics, or logs, explicitly\nselect their schema URL using `setSchemaUrl()` on the `InstrumenterBuilder`:\n\n```java\nInstrumenter.<Request, Response>builder(openTelemetry, \"my-instrumentation\", spanNameExtractor)\n    .setSchemaUrl(\"https://opentelemetry.io/schemas/1.41.0\")\n    .addAttributesExtractor(attributesExtractor)\n    .buildInstrumenter();\n```\n\nThe URL applies to the instrumenter's spans, operation metrics, and exception logs. Choose the schema\nfor the conventions defining those signals, not for individual attributes. Supporting attributes from\nother domains do not change that choice. Attribute and span name extractors do not select a schema;",
+          "path": "docs/contributing/using-instrumenter-api.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/14d292de6185635b6ba1ec5dee32f6ed6ba277c6/docs/contributing/using-instrumenter-api.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86uhmGC",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

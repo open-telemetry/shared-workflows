@@ -1,0 +1,66 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "63a05a23cafa45e46b3058c7e96cbb6652c7f8e8e9b1426b14b793e88165ac45",
+  "input_digest": "489da50fb1fd97d6b4955f3bd5ef489fe8732682c61d8cc88a6a960169948f3b",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/dd693026856a0bc27f9ba1bcbe4cbcf5c679f834/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/d94f5ad30911d102107e88acdf2ce65b17dda9dd/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/dd693026856a0bc27f9ba1bcbe4cbcf5c679f834/docs/gen-ai/gen-ai-agent-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/d94f5ad30911d102107e88acdf2ce65b17dda9dd/docs/gen-ai/gen-ai-agent-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/dd693026856a0bc27f9ba1bcbe4cbcf5c679f834/docs/gen-ai/gen-ai-realtime.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/d94f5ad30911d102107e88acdf2ce65b17dda9dd/docs/gen-ai/gen-ai-realtime.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/d94f5ad30911d102107e88acdf2ce65b17dda9dd",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/cc3c85efb8514f1434b1741939e47e154957863d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "unless the field description says otherwise.\n\nSee [Recording content on attributes](/docs/gen-ai/gen-ai-spans.md#recording-content-on-attributes)\nsection for more details.",
+          "path": "docs/gen-ai/gen-ai-agent-spans.md",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/d94f5ad30911d102107e88acdf2ce65b17dda9dd/docs/gen-ai/gen-ai-agent-spans.md"
+        },
+        "reviewed": {
+          "excerpt": "unless the field description says otherwise.\n\nSince this attribute could be large, it's NOT RECOMMENDED to populate\nproperties other than `type` and `name` (such as `description` and\n`parameters`) by default. Instrumentations MAY provide a way to enable\npopulating additional properties.",
+          "path": "docs/gen-ai/gen-ai-agent-spans.md",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/dd693026856a0bc27f9ba1bcbe4cbcf5c679f834/docs/gen-ai/gen-ai-agent-spans.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM67ivaT",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/cc3c85efb8514f1434b1741939e47e154957863d/reference/scenarios/langchain/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/d94f5ad30911d102107e88acdf2ce65b17dda9dd/reference/scenarios/langchain/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/65a7d6e603aec6a2b8bcd6098021328f8ae7625d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            agent_span.set_attribute(\n                \"gen_ai.tool.definitions\",\n                [\n                    {\n                        \"type\": \"function\",\n                        \"name\": get_weather.name,\n                        \"description\": get_weather.description,\n                        \"parameters\": get_weather.tool_call_schema.model_json_schema(),\n                    }\n                ],\n            )",
+          "path": "reference/scenarios/langchain/scenario.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/d94f5ad30911d102107e88acdf2ce65b17dda9dd/reference/scenarios/langchain/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "            agent_span.set_attribute(\n                \"gen_ai.tool.definitions\",\n                [{\"type\": \"function\", \"name\": get_weather.name, \"description\": get_weather.description}],\n            )",
+          "path": "reference/scenarios/langchain/scenario.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/cc3c85efb8514f1434b1741939e47e154957863d/reference/scenarios/langchain/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM67mS9H",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

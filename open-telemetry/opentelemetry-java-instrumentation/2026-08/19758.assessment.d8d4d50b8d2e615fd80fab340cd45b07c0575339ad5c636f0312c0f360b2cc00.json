@@ -1,0 +1,61 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "5688a7fcd6f7066f14936291ca124a80db9f06db7345c8b4cfeaadc76090f579",
+  "input_digest": "d8d4d50b8d2e615fd80fab340cd45b07c0575339ad5c636f0312c0f360b2cc00",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2c8ddafd6e2c84ec9f4bd7fa1451bc82a1ef8077/instrumentation/couchbase/couchbase-common-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/common/v2_0/CouchbaseRequestInfo.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6508c81c3118a3f40e0e8de0e6fabd55a4e8e521/instrumentation/couchbase/couchbase-common-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/common/v2_0/CouchbaseRequestInfo.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/9f4af17574efcf4cb4443d6594a45fbe3a1b2eb4"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private CouchbaseRequestInfo copy() {\n    return new AutoValue_CouchbaseRequestInfo(\n        getBucket(), getSqlQuery(), getSqlQueryWithSummary(), getOperation(), isMethodCall());\n  }",
+          "path": "instrumentation/couchbase/couchbase-common-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/common/v2_0/CouchbaseRequestInfo.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6508c81c3118a3f40e0e8de0e6fabd55a4e8e521/instrumentation/couchbase/couchbase-common-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/common/v2_0/CouchbaseRequestInfo.java"
+        },
+        "reviewed": {
+          "excerpt": "  public CouchbaseRequestInfo copy() {\n    return new AutoValue_CouchbaseRequestInfo(\n        getBucket(), getSqlQuery(), getSqlQueryWithSummary(), getOperation(), isMethodCall());\n  }",
+          "path": "instrumentation/couchbase/couchbase-common-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/common/v2_0/CouchbaseRequestInfo.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2c8ddafd6e2c84ec9f4bd7fa1451bc82a1ef8077/instrumentation/couchbase/couchbase-common-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/common/v2_0/CouchbaseRequestInfo.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86bVtB1",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2c8ddafd6e2c84ec9f4bd7fa1451bc82a1ef8077/instrumentation/rxjava/rxjava-1.0/library/src/main/java/io/opentelemetry/instrumentation/rxjava/v1_0/TracedOnSubscribe.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6508c81c3118a3f40e0e8de0e6fabd55a4e8e521/instrumentation/rxjava/rxjava-1.0/library/src/main/java/io/opentelemetry/instrumentation/rxjava/v1_0/TracedOnSubscribe.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/cd19736646b3995a261a19c3161fba9085e60181"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private final Context parentContext;\n\n  public static <T, REQUEST> TracedOnSubscribe<T, REQUEST> perSubscription(\n      Observable<T> originalObservable,\n      Instrumenter<REQUEST, ?> instrumenter,\n      Supplier<REQUEST> requestFactory) {\n    return new TracedOnSubscribe<>(originalObservable, instrumenter, requestFactory);\n  }\n\n  public TracedOnSubscribe(\n      Observable<T> originalObservable, Instrumenter<REQUEST, ?> instrumenter, REQUEST request) {",
+          "path": "instrumentation/rxjava/rxjava-1.0/library/src/main/java/io/opentelemetry/instrumentation/rxjava/v1_0/TracedOnSubscribe.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6508c81c3118a3f40e0e8de0e6fabd55a4e8e521/instrumentation/rxjava/rxjava-1.0/library/src/main/java/io/opentelemetry/instrumentation/rxjava/v1_0/TracedOnSubscribe.java"
+        },
+        "reviewed": {
+          "excerpt": "  private TracedOnSubscribe(\n      Observable<T> originalObservable,\n      Instrumenter<REQUEST, ?> instrumenter,\n      Supplier<REQUEST> requestFactory) {\n    delegate = OpenTelemetryTracingUtil.extractOnSubscribe(originalObservable);\n    this.instrumenter = instrumenter;\n    this.requestFactory = requestFactory;\n    parentContext = Context.current();\n  }\n\n  public static <T, REQUEST> TracedOnSubscribe<T, REQUEST> perSubscription(\n      Observable<T> originalObservable,\n      Instrumenter<REQUEST, ?> instrumenter,\n      Supplier<REQUEST> requestFactory) {\n    return new TracedOnSubscribe<>(originalObservable, instrumenter, requestFactory);\n  }",
+          "path": "instrumentation/rxjava/rxjava-1.0/library/src/main/java/io/opentelemetry/instrumentation/rxjava/v1_0/TracedOnSubscribe.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2c8ddafd6e2c84ec9f4bd7fa1451bc82a1ef8077/instrumentation/rxjava/rxjava-1.0/library/src/main/java/io/opentelemetry/instrumentation/rxjava/v1_0/TracedOnSubscribe.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86bVtBr",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,227 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "e108abd088aa4420a0bba210c1f1bf7c8652ce1e8f36defc62148514257f2bf0",
+  "input_digest": "fc1a00fb8c8d33f87d447a670813ba2b6c01c0331e721d663eaf512c4c396680",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6fda660553edddad9850f7f9fcd1ed036b286ff8/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvSelectionResolver.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6e1c283c716dfbf8137b57049a4f9cd82aa53496/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvSelectionResolver.java"
+      ],
+      "id": "PRRT_kwDODJKVX86otltz",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/36b123806fdfc8f82a10770179fcbbc7672c7917/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/DbConnectionPoolMetricsTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6e1c283c716dfbf8137b57049a4f9cd82aa53496/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/DbConnectionPoolMetricsTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                                        .hasValue(1)\n                                        .hasAttributesSatisfyingExactly(\n                                            equalTo(DB_CLIENT_CONNECTION_POOL_NAME, \"test-pool\"),\n                                            equalTo(DB_NAMESPACE, \"potatoes\")))),",
+          "path": "instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/DbConnectionPoolMetricsTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6e1c283c716dfbf8137b57049a4f9cd82aa53496/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/DbConnectionPoolMetricsTest.java"
+        },
+        "reviewed": {
+          "excerpt": "                                        .hasValue(1)\n                                        .hasAttributesSatisfying(\n                                            equalTo(DB_CLIENT_CONNECTION_POOL_NAME, \"test-pool\"),\n                                            equalTo(DB_NAMESPACE, \"potatoes\")))),",
+          "path": "instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/DbConnectionPoolMetricsTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/36b123806fdfc8f82a10770179fcbbc7672c7917/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/DbConnectionPoolMetricsTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86o2dB0",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/36b123806fdfc8f82a10770179fcbbc7672c7917/docs/database-semconv-migration.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6e1c283c716dfbf8137b57049a4f9cd82aa53496/docs/database-semconv-migration.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "docs/database-semconv-migration.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6e1c283c716dfbf8137b57049a4f9cd82aa53496/docs/database-semconv-migration.md"
+        },
+        "reviewed": {
+          "excerpt": "# Database semantic convention migration\n\nDatabase instrumentation always emits the existing stable database semantic conventions with schema\nURL `https://opentelemetry.io/schemas/1.44.0`. This applies to both library instrumentation and the\nJava agent, whether or not v3 preview is enabled. There is no legacy or duplicate-emission fallback.",
+          "path": "docs/database-semconv-migration.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/36b123806fdfc8f82a10770179fcbbc7672c7917/docs/database-semconv-migration.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86o2bC9",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/36b123806fdfc8f82a10770179fcbbc7672c7917/declarative-config-bridge/src/test/java/io/opentelemetry/instrumentation/config/bridge/ConfigPropertiesBackedDeclarativeConfigPropertiesTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6e1c283c716dfbf8137b57049a4f9cd82aa53496/declarative-config-bridge/src/test/java/io/opentelemetry/instrumentation/config/bridge/ConfigPropertiesBackedDeclarativeConfigPropertiesTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "class ConfigPropertiesBackedDeclarativeConfigPropertiesTest {\n\n  @Test\n  void testTranslateName_regularName() {",
+          "path": "declarative-config-bridge/src/test/java/io/opentelemetry/instrumentation/config/bridge/ConfigPropertiesBackedDeclarativeConfigPropertiesTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6e1c283c716dfbf8137b57049a4f9cd82aa53496/declarative-config-bridge/src/test/java/io/opentelemetry/instrumentation/config/bridge/ConfigPropertiesBackedDeclarativeConfigPropertiesTest.java"
+        },
+        "reviewed": {
+          "excerpt": "class ConfigPropertiesBackedDeclarativeConfigPropertiesTest {\n\n  @Test\n  void testSemconvOptInPreservesOtherDomainsAlongsideRetiredDatabaseTokens() {\n    DeclarativeConfigProperties general =\n        createConfig(\"otel.semconv-stability.opt-in\", \"database/dup,code/dup,rpc\")\n            .getStructured(\"general\");\n\n    assertThat(general.getString(\"stability_opt_in_list\")).isEqualTo(\"database/dup,code/dup,rpc\");\n    assertThat(general.getStructured(\"semconv_stability\").getScalarList(\"opt_in\", String.class))\n        .containsExactly(\"database/dup\", \"code/dup\", \"rpc\");\n  }\n\n  @Test\n  void testTranslateName_regularName() {",
+          "path": "declarative-config-bridge/src/test/java/io/opentelemetry/instrumentation/config/bridge/ConfigPropertiesBackedDeclarativeConfigPropertiesTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/36b123806fdfc8f82a10770179fcbbc7672c7917/declarative-config-bridge/src/test/java/io/opentelemetry/instrumentation/config/bridge/ConfigPropertiesBackedDeclarativeConfigPropertiesTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86o2bND",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/36b123806fdfc8f82a10770179fcbbc7672c7917/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6e1c283c716dfbf8137b57049a4f9cd82aa53496/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    assertThat(database).isEqualTo(SemconvMode.V1_STABLE);\n  }\n\n  @Test\n  void stableOptInAppliesToPreviewDomainsWhenV3PreviewIsDisabled() {",
+          "path": "instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6e1c283c716dfbf8137b57049a4f9cd82aa53496/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    assertThat(database).isEqualTo(SemconvMode.V1_STABLE);\n    assertThat(code).isEqualTo(SemconvMode.V1_STABLE);\n  }\n\n  @ParameterizedTest\n  @ValueSource(booleans = {true, false})\n  void databaseAlwaysUsesStableOnlySemconv(boolean v3Preview) {\n    for (String flags : asList(\"\", \"database\", \"database/dup\", \"database/dup,code/dup\")) {",
+          "path": "instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/36b123806fdfc8f82a10770179fcbbc7672c7917/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86o2c4o",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0a2bc35c25b0fea52d59d2c0d0714da87ace340c/instrumentation/couchbase/couchbase-common-3.0/javaagent-unit-tests/src/test/java/io/opentelemetry/javaagent/instrumentation/couchbase/common/v3_0/CouchbaseTracerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6e1c283c716dfbf8137b57049a4f9cd82aa53496/instrumentation/couchbase/couchbase-common-3.0/javaagent-unit-tests/src/test/java/io/opentelemetry/javaagent/instrumentation/couchbase/common/v3_0/CouchbaseTracerTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    assertThat(spanData.getKind()).isEqualTo(CLIENT);\n    assertThat(spanData.getStatus().getStatusCode()).isEqualTo(StatusCode.ERROR);\n    assertThat(spanData).hasAttributesSatisfyingExactly(equalTo(DB_SYSTEM_NAME, \"couchbase\"));",
+          "path": "instrumentation/couchbase/couchbase-common-3.0/javaagent-unit-tests/src/test/java/io/opentelemetry/javaagent/instrumentation/couchbase/common/v3_0/CouchbaseTracerTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6e1c283c716dfbf8137b57049a4f9cd82aa53496/instrumentation/couchbase/couchbase-common-3.0/javaagent-unit-tests/src/test/java/io/opentelemetry/javaagent/instrumentation/couchbase/common/v3_0/CouchbaseTracerTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    assertThat(spanData.getKind()).isEqualTo(CLIENT);\n    assertThat(spanData.getStatus().getStatusCode()).isEqualTo(StatusCode.ERROR);\n    assertThat(spanData.getAttributes().asMap()).containsOnly(entry(DB_SYSTEM_NAME, \"couchbase\"));",
+          "path": "instrumentation/couchbase/couchbase-common-3.0/javaagent-unit-tests/src/test/java/io/opentelemetry/javaagent/instrumentation/couchbase/common/v3_0/CouchbaseTracerTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0a2bc35c25b0fea52d59d2c0d0714da87ace340c/instrumentation/couchbase/couchbase-common-3.0/javaagent-unit-tests/src/test/java/io/opentelemetry/javaagent/instrumentation/couchbase/common/v3_0/CouchbaseTracerTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86pJuJT",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86pJwOn",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0a2bc35c25b0fea52d59d2c0d0714da87ace340c/instrumentation/mongo/mongo-3.1/library/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6e1c283c716dfbf8137b57049a4f9cd82aa53496/instrumentation/mongo/mongo-3.1/library/README.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Add a command listener from `MongoTelemetry` to the `MongoClientSettings` builder.\nPass the client's complete seed list to `createCommandListener(seeds)` to derive\n`server.address` and `server.port` from the client configuration.",
+          "path": "instrumentation/mongo/mongo-3.1/library/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6e1c283c716dfbf8137b57049a4f9cd82aa53496/instrumentation/mongo/mongo-3.1/library/README.md"
+        },
+        "reviewed": {
+          "excerpt": "The instrumentation is initialized by passing a command listener from\n`MongoTelemetry` to the `MongoClientSettings` builder. Pass the configured seed\nlist to `createCommandListener`. Telemetry then reports those seeds as\nthe logical server target.",
+          "path": "instrumentation/mongo/mongo-3.1/library/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0a2bc35c25b0fea52d59d2c0d0714da87ace340c/instrumentation/mongo/mongo-3.1/library/README.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86pJzvS",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86pJ1wN",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0a2bc35c25b0fea52d59d2c0d0714da87ace340c/smoke-tests-otel-starter/spring-boot-reactive-common/src/main/java/io/opentelemetry/spring/smoketest/AbstractOtelReactiveSpringStarterSmokeTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6e1c283c716dfbf8137b57049a4f9cd82aa53496/smoke-tests-otel-starter/spring-boot-reactive-common/src/main/java/io/opentelemetry/spring/smoketest/AbstractOtelReactiveSpringStarterSmokeTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                span ->\n                    span.hasKind(SpanKind.CLIENT)\n                        .hasName(springBoot2 ? \"SELECT player\" : \"SELECT PLAYER\")\n                        .hasAttribute(DB_NAMESPACE, \"testdb\")",
+          "path": "smoke-tests-otel-starter/spring-boot-reactive-common/src/main/java/io/opentelemetry/spring/smoketest/AbstractOtelReactiveSpringStarterSmokeTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6e1c283c716dfbf8137b57049a4f9cd82aa53496/smoke-tests-otel-starter/spring-boot-reactive-common/src/main/java/io/opentelemetry/spring/smoketest/AbstractOtelReactiveSpringStarterSmokeTest.java"
+        },
+        "reviewed": {
+          "excerpt": "                span ->\n                    span.hasKind(SpanKind.CLIENT)\n                        .satisfies(\n                            s -> assertThat(s.getName()).isEqualToIgnoringCase(\"SELECT PLAYER\"))\n                        .hasAttribute(DB_NAMESPACE, \"testdb\")",
+          "path": "smoke-tests-otel-starter/spring-boot-reactive-common/src/main/java/io/opentelemetry/spring/smoketest/AbstractOtelReactiveSpringStarterSmokeTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0a2bc35c25b0fea52d59d2c0d0714da87ace340c/smoke-tests-otel-starter/spring-boot-reactive-common/src/main/java/io/opentelemetry/spring/smoketest/AbstractOtelReactiveSpringStarterSmokeTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86pKIOj",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2a85fb779b996f897e8c1ebe44b1c4d227e081ea/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6e1c283c716dfbf8137b57049a4f9cd82aa53496/CHANGELOG.md"
+      ],
+      "id": "PRRT_kwDODJKVX86pPgmr",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2a85fb779b996f897e8c1ebe44b1c4d227e081ea/instrumentation-docs/readme.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6e1c283c716dfbf8137b57049a4f9cd82aa53496/instrumentation-docs/readme.md"
+      ],
+      "id": "PRRT_kwDODJKVX86pPgn2",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

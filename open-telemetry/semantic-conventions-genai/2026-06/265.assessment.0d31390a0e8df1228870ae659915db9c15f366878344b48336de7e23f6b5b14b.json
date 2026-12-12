@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "d2731f5f4b12c8fecfaab5f80dcf54c77ba9708ecc56e9ddfc122bc20f33b029",
+  "input_digest": "0d31390a0e8df1228870ae659915db9c15f366878344b48336de7e23f6b5b14b",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/1770464e4ae45219c7cfb8ad04bbefca0c473ccb/.github/scripts/pull-request-dashboard/github_cli.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/dfe396fd9d2bccd062c864007ca06902ae0b1c95/.github/scripts/pull-request-dashboard/github_cli.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/a7f59a722bb50eb8d49d2bcda9b0fbb0525018a7"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                            reactionGroups {\n                                content\n                                # Keep this cap intentionally low: this users\n                                # connection is nested under reactionGroups for\n                                # each fetched review comment, so raising it can\n                                # multiply the query's possible node count.\n                                users(first: 20) {",
+          "path": ".github/scripts/pull-request-dashboard/github_cli.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/dfe396fd9d2bccd062c864007ca06902ae0b1c95/.github/scripts/pull-request-dashboard/github_cli.py"
+        },
+        "reviewed": {
+          "excerpt": "                            reactionGroups {\n                                content\n                                # Keep this capped at 20: this bulk query can\n                                # request 100 review threads * 100 comments *\n                                # 20 reaction users = 200,000 possible user\n                                # nodes, below GitHub's 500,000 GraphQL ceiling.\n                                users(first: 20) {",
+          "path": ".github/scripts/pull-request-dashboard/github_cli.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/1770464e4ae45219c7cfb8ad04bbefca0c473ccb/.github/scripts/pull-request-dashboard/github_cli.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6H_RNe",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

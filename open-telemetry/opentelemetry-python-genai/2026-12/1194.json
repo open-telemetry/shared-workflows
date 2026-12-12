@@ -1,0 +1,129 @@
+{
+  "head": "a3dc59d07b4ae3f9bd01bc78c6d66279e41efe27",
+  "merge": "cbb780b3fa05947b2e17df2d2b82687a4526e09d",
+  "merged": "2026-12-11T23:24:48Z",
+  "missing_roots": 0,
+  "number": 1194,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new dict-input tests cover only foreground, non-streaming workflows, leaving the background extraction changes without regression coverage. Add public-API cases for background streaming, non-streaming, and WorkflowAgent execution using a dict with string `role` and `content` fields plus a sibling field, and assert the complete captured JSON. Cover the override at `patch.py:1633–1635` too, as required by the [instrumentation test rules](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/.github/instructions/instrumentation.instructions.md#tests).",
+      "created": "2026-12-07T16:15:08Z",
+      "hunk": "@@ -1494,7 +1512,9 @@ def _start_background_workflow_invocation(\n     )\n \n     if capture_content and input_val is not None:\n-        content_str = _extract_input_content(input_val)\n+        content_str = _extract_input_content(\n+            input_val, treat_message_dict=False\n+        )",
+      "id": "PRRT_kwDOSbspP87Aux3x",
+      "opened": "2026-12-07T16:15:08Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py",
+      "replies": [],
+      "reviewed": "f8cb603b5c1076922e9ead535540acb288d2156e",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1194#discussion_r4828259346"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new dictionary regressions exercise only foreground step-based workflows, so removing the background or WorkflowAgent `treat_message_dict=False` arguments would leave them passing. Add public-API tests for background workflows (streaming and non-streaming) and agent-backed workflows using a dictionary with `role`, `content`, and a sibling field; assert the full JSON with capture enabled and no input content with capture disabled, per the [instrumentation test rules](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/.github/instructions/instrumentation.instructions.md). The same coverage gap applies at `patch.py:1633–1635`.",
+      "created": "2026-12-07T18:20:08Z",
+      "hunk": "@@ -1494,7 +1512,9 @@ def _start_background_workflow_invocation(\n     )\n \n     if capture_content and input_val is not None:\n-        content_str = _extract_input_content(input_val)\n+        content_str = _extract_input_content(\n+            input_val, treat_message_dict=False\n+        )",
+      "id": "PRRT_kwDOSbspP87Ay0eK",
+      "opened": "2026-12-07T18:20:08Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py",
+      "replies": [],
+      "reviewed": "2276577aeadac96591ddd5b439c73611f536f3f0",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1194#discussion_r4829998076"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "aabmass"
+      },
+      "body": "Suggestion: could we use Agno's `Message.model_validate` here instead of manually checking `role` and `content` types? That would keep this aligned with how Agno parses dict inputs in `get_run_messages` without duplicating the schema checks.",
+      "created": "2026-12-09T23:15:11Z",
+      "hunk": "@@ -688,9 +688,22 @@ async def traced_method(\n )\n \n \n-def _extract_input_content(input_val: Any) -> str:\n+def _extract_input_content(\n+    input_val: Any,\n+    *,\n+    treat_message_dict: bool = True,\n+) -> str:\n     if input_val is None:\n         return \"\"\n+    if isinstance(input_val, Mapping):",
+      "id": "PRRT_kwDOSbspP87CDcSK",
+      "opened": "2026-12-09T23:15:14Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py",
+      "replies": [
+        {
+          "at": "2026-12-10T16:25:57Z",
+          "body": "good idea.. added",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1194#discussion_r4875603891"
+        },
+        {
+          "at": "2026-12-10T16:53:17Z",
+          "body": "Apparently that exhausts iterators / generators.. unless you call Message.model_validate(strict=True).. so switched to do it that way instead..",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1194#discussion_r4875993361"
+        }
+      ],
+      "reviewed": "73288f9822552a106c299b9d2214936e85353c1a",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1194#discussion_r4865116466"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "aabmass"
+      },
+      "body": "Non-blocking suggestion: since `Sarvam` inherits from `OpenAILike` and the change in `utils.py` is just the provider-name mapping, could we trim this down to a focused provider resolution test? That would cut down on maintenance overhead compared to re-testing full streaming, errors, and early-close flows here.",
+      "created": "2026-12-09T23:15:12Z",
+      "hunk": "@@ -7160,3 +7161,219 @@ async def _run_async() -> None:\n         )\n         == 4\n     )\n+\n+\n+_SARVAM_CHAT_PAYLOAD: dict[str, Any] = {",
+      "id": "PRRT_kwDOSbspP87CDcT8",
+      "opened": "2026-12-09T23:15:14Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_model.py",
+      "replies": [
+        {
+          "at": "2026-12-10T16:26:58Z",
+          "body": "Yeah good idea.. god rid of pretty much all the Savram specific tests",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1194#discussion_r4875618788"
+        }
+      ],
+      "reviewed": "73288f9822552a106c299b9d2214936e85353c1a",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1194#discussion_r4865116647"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "With content capture enabled, `Message.model_validate()` can exhaust iterator-valued content before Agno receives the request: `{\"role\": \"user\", \"content\": (part for part in blocks)}` is materialized by the [list-valued content field](https://github.com/agno-agi/agno/blob/27bccf49050dccacaea3a165b0eebbeb21d23229/libs/agno/agno/models/message.py#L62-L67), leaving Agno empty content. Avoid validating live iterators for telemetry; use non-consuming classification or `IteratorCapture` with extraction after SDK consumption. Add a public-API regression asserting that the model receives all original blocks.",
+      "created": "2026-12-10T16:35:18Z",
+      "hunk": "@@ -688,9 +688,26 @@ async def traced_method(\n )\n \n \n-def _extract_input_content(input_val: Any) -> str:\n+def _extract_input_content(\n+    input_val: Any,\n+    *,\n+    treat_message_dict: bool = True,\n+) -> str:\n     if input_val is None:\n         return \"\"\n+    if isinstance(input_val, Mapping):\n+        typed_mapping = cast(Mapping[str, Any], input_val)\n+        if treat_message_dict:\n+            from agno.models.message import Message\n+\n+            try:\n+                message = Message.model_validate(typed_mapping)",
+      "id": "PRRT_kwDOSbspP87Cb8Lz",
+      "opened": "2026-12-10T16:35:19Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py",
+      "replies": [
+        {
+          "at": "2026-12-10T16:54:34Z",
+          "body": "Fixed in 92ffb73 by passing `strict=True` to `Message.model_validate()` so Pydantic doesn't coerce/consume iterator-valued list fields before Agno sees the input (falling back to non-consuming `format_content()`), and added sync/async regression test `test_dict_input_with_iterator_content_not_consumed` in `tests/test_agent.py`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1194#discussion_r4876011141"
+        }
+      ],
+      "reviewed": "5ac3efb71be99a8d17f65a8142838b02db4e7c33",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1194#discussion_r4875737687"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new foreground Agent/Team/Workflow dictionary regressions only exercise non-streaming calls; the background streaming tests use separate workflow wrappers. Add sync/async foreground `stream=True` cases that drain the stream and assert the complete dictionary payload with capture enabled and its absence with capture disabled, as required by the [streaming coverage guidance](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/.github/instructions/instrumentation.instructions.md). This leaves the changed extraction behavior untested on foreground streaming paths.",
+      "created": "2026-12-10T17:02:33Z",
+      "hunk": "@@ -757,7 +776,12 @@ def _set_invocation_input(\n     if capture_content:\n         input_val = get_argument(\"input\", wrapped, args, kwargs)\n         if input_val is not None:\n-            content_str = _extract_input_content(input_val)\n+            content_str = _extract_input_content(\n+                input_val,\n+                treat_message_dict=not isinstance(\n+                    invocation, WorkflowInvocation\n+                ),",
+      "id": "PRRT_kwDOSbspP87Cc1k1",
+      "opened": "2026-12-10T17:02:34Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py",
+      "replies": [
+        {
+          "at": "2026-12-10T17:22:42Z",
+          "body": "Fixed in a3dc59d0 by parametrizing the foreground Agent/Team/Workflow dict-input tests (both content-capture enabled and disabled, sync and async) over `stream=[False, True]` via a shared `_run_dict_inputs` helper.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1194#discussion_r4876276563"
+        }
+      ],
+      "reviewed": "92ffb7341af0c529bd2ef90bd74289e1d280339a",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1194#discussion_r4876128031"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "2410aa92a32d377c566fb772daa78f8a23210a6b31557e6025dd4915b975102b",
+  "input_digest": "5e5ca8570eaedfb9a578c45b917860dbab15cf1b0d7cbd0335154dbd3aff22c5",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f2acc3433dc18b64a60a21bcdd09bf16408035e0/instrumentation/rocketmq/rocketmq-client-5.0/javaagent/src/test/java/io/opentelemetry/instrumentation/rocketmqclient/v5_0/AbstractRocketMqClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/37a19e0d36638cf24a8fb55f9fc1fa0e6627b591/instrumentation/rocketmq/rocketmq-client-5.0/javaagent/src/test/java/io/opentelemetry/instrumentation/rocketmqclient/v5_0/AbstractRocketMqClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/4ab1efa4adf7ed1baf7c6429b159012816146038"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                                satisfies(MESSAGING_MESSAGE_ID, val -> val.isNotEmpty()),",
+          "path": "instrumentation/rocketmq/rocketmq-client-5.0/javaagent/src/test/java/io/opentelemetry/instrumentation/rocketmqclient/v5_0/AbstractRocketMqClientTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/37a19e0d36638cf24a8fb55f9fc1fa0e6627b591/instrumentation/rocketmq/rocketmq-client-5.0/javaagent/src/test/java/io/opentelemetry/instrumentation/rocketmqclient/v5_0/AbstractRocketMqClientTest.java"
+        },
+        "reviewed": {
+          "excerpt": "                                satisfies(MESSAGING_MESSAGE_ID, value -> value.isNotEmpty()),",
+          "path": "instrumentation/rocketmq/rocketmq-client-5.0/javaagent/src/test/java/io/opentelemetry/instrumentation/rocketmqclient/v5_0/AbstractRocketMqClientTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f2acc3433dc18b64a60a21bcdd09bf16408035e0/instrumentation/rocketmq/rocketmq-client-5.0/javaagent/src/test/java/io/opentelemetry/instrumentation/rocketmqclient/v5_0/AbstractRocketMqClientTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX864QAFB",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

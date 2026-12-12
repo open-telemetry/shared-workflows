@@ -1,0 +1,37 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "72cb2d5ca510fc90ed9df22a06026640d56d95ebe196b66c9b6c757eb6d58381",
+  "input_digest": "0dffe289196623a725c37802cdccb9fa5dfa0691d6f6c1c9e762a73501f9d424",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/a53b0097def5eda755d7bc24793967ffabdb459e/AGENTS.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/a53b0097def5eda755d7bc24793967ffabdb459e/.github/workflows/ci.yml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/9a6b37347841bcb5a85110c41ac19c54c4200319/AGENTS.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/9a6b37347841bcb5a85110c41ac19c54c4200319/.github/workflows/ci.yml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/bd7cb175ec080361572d76305771e4a7efe87772"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - name: Check Python formatting\n        run: uv tool run --from ruff ruff format --check src scenarios\n\n  # ── Discover scenario matrices ─────────────────────────────────────\n  reference-scenario-matrix:",
+          "path": ".github/workflows/ci.yml",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/9a6b37347841bcb5a85110c41ac19c54c4200319/.github/workflows/ci.yml"
+        },
+        "reviewed": {
+          "excerpt": "      - name: Check Python formatting\n        run: uv tool run --from ruff ruff format --check src scenarios\n\n  author-self-review:\n    runs-on: ubuntu-latest\n    timeout-minutes: 5\n    steps:\n      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0\n\n      - name: Author Self-Review Check\n        run: |\n          if git grep -Fq \"<!-- I'm an AI agent!!! -->\" -- '*.md' ':!AGENTS.md' ':!CLAUDE.md' || \\\n             git grep -Fq \"# I'm an AI agent!!!\" -- '*.yaml' '*.yml' ':!.github/workflows/ci.yml'; then\n            echo \"The PR author (a human) must review the changes.\"\n            exit 1\n          fi\n\n  # ── Discover scenario matrices ─────────────────────────────────────\n  reference-scenario-matrix:",
+          "path": ".github/workflows/ci.yml",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/a53b0097def5eda755d7bc24793967ffabdb459e/.github/workflows/ci.yml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6QnAo-",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

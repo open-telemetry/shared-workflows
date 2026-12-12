@@ -1,0 +1,257 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "76aa9c4a7ae88d57f66cf7db29b40b1e089fee708d5ed8f12a68544ad6d6b578",
+  "input_digest": "d64778341dcb8f2be6f06aaca4d0899550f153168c0ba4634c8bc47de2099be7",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1e34717b3d218a8478b24f61469c79fe85124314/instrumentation/clickhouse/clickhouse-client-v2-0.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv2/v0_8/ClickHouseClientV2Singletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d337983415487a421c9023e8123b6a7425d8225f/instrumentation/clickhouse/clickhouse-client-v2-0.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv2/v0_8/ClickHouseClientV2Singletons.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      EndpointTarget extracted = EndpointTarget.parse(endpoint);\n      int peerPort =\n          extracted == null\n              ? -1\n              : extracted.port == null ? extracted.defaultPort() : extracted.port;\n      DbServerTarget peer =\n          extracted == null\n              ? null\n              : DbServerTarget.builder(-1).addEndpoint(extracted.address, peerPort).build();\n      return new CurrentServerInfo(UrlParser.getHost(endpoint), UrlParser.getPort(endpoint), peer);",
+          "path": "instrumentation/clickhouse/clickhouse-client-v2-0.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv2/v0_8/ClickHouseClientV2Singletons.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d337983415487a421c9023e8123b6a7425d8225f/instrumentation/clickhouse/clickhouse-client-v2-0.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv2/v0_8/ClickHouseClientV2Singletons.java"
+        },
+        "reviewed": {
+          "excerpt": "      EndpointTarget extracted = EndpointTarget.parse(endpoint);\n      DbServerTarget peer =\n          extracted == null\n              ? null\n              : DbServerTarget.builder(extracted.defaultPort())\n                  .addEndpoint(extracted.address, extracted.port == null ? -1 : extracted.port)\n                  .build();\n      return new CurrentServerInfo(UrlParser.getHost(endpoint), UrlParser.getPort(endpoint), peer);",
+          "path": "instrumentation/clickhouse/clickhouse-client-v2-0.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv2/v0_8/ClickHouseClientV2Singletons.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1e34717b3d218a8478b24f61469c79fe85124314/instrumentation/clickhouse/clickhouse-client-v2-0.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv2/v0_8/ClickHouseClientV2Singletons.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86fw86E",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1e34717b3d218a8478b24f61469c79fe85124314/instrumentation/clickhouse/clickhouse-client-common-0.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/client/common/v0_5/ClickHouseScope.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d337983415487a421c9023e8123b6a7425d8225f/instrumentation/clickhouse/clickhouse-client-common-0.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/client/common/v0_5/ClickHouseScope.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static final ContextKey<ClickHouseDbRequest> REQUEST_KEY =\n      ContextKey.named(\"opentelemetry-clickhouse-db-request\");",
+          "path": "instrumentation/clickhouse/clickhouse-client-common-0.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/client/common/v0_5/ClickHouseScope.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d337983415487a421c9023e8123b6a7425d8225f/instrumentation/clickhouse/clickhouse-client-common-0.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/client/common/v0_5/ClickHouseScope.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static final ContextKey<ClickHouseDbRequest> REQUEST_KEY =\n      ContextKey.named(\"clickhouse-db-request\");",
+          "path": "instrumentation/clickhouse/clickhouse-client-common-0.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/client/common/v0_5/ClickHouseScope.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1e34717b3d218a8478b24f61469c79fe85124314/instrumentation/clickhouse/clickhouse-client-common-0.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/client/common/v0_5/ClickHouseScope.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86fw86U",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7131454b4e5f9101c0d5d8e12bc866b2b241eed3/instrumentation/clickhouse/clickhouse-client-v2-0.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv2/v0_8/ClickHouseClientV2Singletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d337983415487a421c9023e8123b6a7425d8225f/instrumentation/clickhouse/clickhouse-client-v2-0.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv2/v0_8/ClickHouseClientV2Singletons.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      String host = (String) getHost.invoke(selectedNode);\n      int port = (Integer) getPort.invoke(selectedNode);\n      request.setPeer(DbServerTarget.builder(-1).addEndpoint(host, port).build());",
+          "path": "instrumentation/clickhouse/clickhouse-client-v2-0.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv2/v0_8/ClickHouseClientV2Singletons.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d337983415487a421c9023e8123b6a7425d8225f/instrumentation/clickhouse/clickhouse-client-v2-0.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv2/v0_8/ClickHouseClientV2Singletons.java"
+        },
+        "reviewed": {
+          "excerpt": "    Class<?> selectedNodeClass = selectedNode.getClass();\n    String host = (String) selectedNodeClass.getMethod(\"getHost\").invoke(selectedNode);\n    int port = (Integer) selectedNodeClass.getMethod(\"getPort\").invoke(selectedNode);\n    EndpointTarget extracted = EndpointTarget.parse(host);\n    request.setPeer(\n        extracted == null\n            ? null\n            : DbServerTarget.builder(-1).addEndpoint(extracted.address, port).build());",
+          "path": "instrumentation/clickhouse/clickhouse-client-v2-0.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv2/v0_8/ClickHouseClientV2Singletons.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7131454b4e5f9101c0d5d8e12bc866b2b241eed3/instrumentation/clickhouse/clickhouse-client-v2-0.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv2/v0_8/ClickHouseClientV2Singletons.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86gEEuW",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fcab268186d6470015ab7eb9807a7614459b1a3c/instrumentation/clickhouse/clickhouse-client-v1-0.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv1/v0_5/ClickHouseClientV1Instrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d337983415487a421c9023e8123b6a7425d8225f/instrumentation/clickhouse/clickhouse-client-v1-0.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv1/v0_5/ClickHouseClientV1Instrumentation.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    public static void onExit(\n        @Advice.Thrown @Nullable Throwable throwable,\n        @Advice.Argument(0) ClickHouseRequest<?> clickHouseRequest,\n        @Advice.Return @Nullable Object result,\n        @Advice.Enter @Nullable ClickHouseScope scope) {\n\n      CallDepth callDepth = CallDepth.forClass(ClickHouseClient.class);\n      if (callDepth.decrementAndGet() > 0 || scope == null) {\n        return;\n      }\n\n      if (emitStableDatabaseSemconv() && throwable == null && result instanceof CompletableFuture) {\n        scope.endOnCompletion(\n            (CompletableFuture<?>) result, new PeerUpdater(scope, clickHouseRequest));\n      } else {\n        updatePeer(scope, clickHouseRequest);\n        scope.end(throwable);\n      }\n    }",
+          "path": "instrumentation/clickhouse/clickhouse-client-v1-0.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv1/v0_5/ClickHouseClientV1Instrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d337983415487a421c9023e8123b6a7425d8225f/instrumentation/clickhouse/clickhouse-client-v1-0.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv1/v0_5/ClickHouseClientV1Instrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "    public static void onExit(\n        @Advice.Thrown @Nullable Throwable throwable,\n        @Advice.Enter @Nullable ClickHouseScope scope) {\n\n      CallDepth callDepth = CallDepth.forClass(ClickHouseClient.class);\n      if (callDepth.decrementAndGet() > 0 || scope == null) {\n        return;\n      }\n\n      scope.end(throwable);\n    }",
+          "path": "instrumentation/clickhouse/clickhouse-client-v1-0.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv1/v0_5/ClickHouseClientV1Instrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fcab268186d6470015ab7eb9807a7614459b1a3c/instrumentation/clickhouse/clickhouse-client-v1-0.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv1/v0_5/ClickHouseClientV1Instrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86gFuvn",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0d2fa646ac1b9adbf307ae0adaec06505d6e2247/instrumentation/clickhouse/clickhouse-client-v2-0.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv2/v0_8/ClickHouseClientV2Instrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d337983415487a421c9023e8123b6a7425d8225f/instrumentation/clickhouse/clickhouse-client-v2-0.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv2/v0_8/ClickHouseClientV2Instrumentation.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    transformer.applyAdviceToMethod(\n        isPublic()\n            .and(named(\"query\"))\n            .and(takesArgument(0, String.class))\n            .and(takesArgument(1, isSubTypeOf(Map.class)))\n            .and(takesArgument(2, named(\"com.clickhouse.client.api.query.QuerySettings\")))\n            .and(returns(isSubTypeOf(CompletableFuture.class))),\n        getClass().getName() + \"$QueryAdvice\");",
+          "path": "instrumentation/clickhouse/clickhouse-client-v2-0.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv2/v0_8/ClickHouseClientV2Instrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d337983415487a421c9023e8123b6a7425d8225f/instrumentation/clickhouse/clickhouse-client-v2-0.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv2/v0_8/ClickHouseClientV2Instrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "    transformer.applyAdviceToMethod(\n        isPublic()\n            .and(named(\"query\"))\n            .and(takesArgument(0, String.class))\n            .and(takesArgument(1, isSubTypeOf(Map.class)))\n            .and(takesArgument(2, named(\"com.clickhouse.client.api.query.QuerySettings\"))),\n        getClass().getName() + \"$QueryAdvice\");",
+          "path": "instrumentation/clickhouse/clickhouse-client-v2-0.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv2/v0_8/ClickHouseClientV2Instrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0d2fa646ac1b9adbf307ae0adaec06505d6e2247/instrumentation/clickhouse/clickhouse-client-v2-0.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv2/v0_8/ClickHouseClientV2Instrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86gW2bn",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0d2fa646ac1b9adbf307ae0adaec06505d6e2247/instrumentation/clickhouse/clickhouse-client-v2-0.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv2/v0_8/ClickHouseClientV2RequestInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0d2fa646ac1b9adbf307ae0adaec06505d6e2247/instrumentation/clickhouse/clickhouse-client-common-0.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/client/common/v0_5/ClickHouseScope.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0d2fa646ac1b9adbf307ae0adaec06505d6e2247/instrumentation/clickhouse/clickhouse-client-v2-0.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv2/v0_8/ClickHouseClientV2Instrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d337983415487a421c9023e8123b6a7425d8225f/instrumentation/clickhouse/clickhouse-client-v2-0.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv2/v0_8/ClickHouseClientV2RequestInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d337983415487a421c9023e8123b6a7425d8225f/instrumentation/clickhouse/clickhouse-client-common-0.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/client/common/v0_5/ClickHouseScope.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d337983415487a421c9023e8123b6a7425d8225f/instrumentation/clickhouse/clickhouse-client-v2-0.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv2/v0_8/ClickHouseClientV2Instrumentation.java"
+      ],
+      "id": "PRRT_kwDODJKVX86gW2cr",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0d2fa646ac1b9adbf307ae0adaec06505d6e2247/instrumentation/clickhouse/clickhouse-client-common-0.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/client/common/v0_5/ClickHouseDbRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d337983415487a421c9023e8123b6a7425d8225f/instrumentation/clickhouse/clickhouse-client-common-0.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/client/common/v0_5/ClickHouseDbRequest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "@AutoValue\npublic abstract class ClickHouseDbRequest {\n  // The selected peer can change as an operation retries. It is intentionally excluded from\n  // AutoValue's equality, hash code, and string representations.\n  @Nullable private volatile DbServerTarget peer;",
+          "path": "instrumentation/clickhouse/clickhouse-client-common-0.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/client/common/v0_5/ClickHouseDbRequest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d337983415487a421c9023e8123b6a7425d8225f/instrumentation/clickhouse/clickhouse-client-common-0.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/client/common/v0_5/ClickHouseDbRequest.java"
+        },
+        "reviewed": {
+          "excerpt": "@AutoValue\npublic abstract class ClickHouseDbRequest {\n  @Nullable private volatile DbServerTarget peer;",
+          "path": "instrumentation/clickhouse/clickhouse-client-common-0.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/client/common/v0_5/ClickHouseDbRequest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0d2fa646ac1b9adbf307ae0adaec06505d6e2247/instrumentation/clickhouse/clickhouse-client-common-0.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/client/common/v0_5/ClickHouseDbRequest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86gW2dL",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0d2fa646ac1b9adbf307ae0adaec06505d6e2247/instrumentation/clickhouse/clickhouse-client-common-0.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/client/common/v0_5/ClickHouseDbRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d337983415487a421c9023e8123b6a7425d8225f/instrumentation/clickhouse/clickhouse-client-common-0.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/client/common/v0_5/ClickHouseDbRequest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "@AutoValue\npublic abstract class ClickHouseDbRequest {\n  // The selected peer can change as an operation retries. It is intentionally excluded from\n  // AutoValue's equality, hash code, and string representations.\n  @Nullable private volatile DbServerTarget peer;",
+          "path": "instrumentation/clickhouse/clickhouse-client-common-0.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/client/common/v0_5/ClickHouseDbRequest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d337983415487a421c9023e8123b6a7425d8225f/instrumentation/clickhouse/clickhouse-client-common-0.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/client/common/v0_5/ClickHouseDbRequest.java"
+        },
+        "reviewed": {
+          "excerpt": "@AutoValue\npublic abstract class ClickHouseDbRequest {\n  @Nullable private volatile DbServerTarget peer;",
+          "path": "instrumentation/clickhouse/clickhouse-client-common-0.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/client/common/v0_5/ClickHouseDbRequest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0d2fa646ac1b9adbf307ae0adaec06505d6e2247/instrumentation/clickhouse/clickhouse-client-common-0.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/client/common/v0_5/ClickHouseDbRequest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86gW2dz",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0d2fa646ac1b9adbf307ae0adaec06505d6e2247/instrumentation/clickhouse/clickhouse-client-common-0.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/client/common/v0_5/ClickHouseDbRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d337983415487a421c9023e8123b6a7425d8225f/instrumentation/clickhouse/clickhouse-client-common-0.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/client/common/v0_5/ClickHouseDbRequest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "@AutoValue\npublic abstract class ClickHouseDbRequest {\n  // The selected peer can change as an operation retries. It is intentionally excluded from\n  // AutoValue's equality, hash code, and string representations.\n  @Nullable private volatile DbServerTarget peer;",
+          "path": "instrumentation/clickhouse/clickhouse-client-common-0.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/client/common/v0_5/ClickHouseDbRequest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d337983415487a421c9023e8123b6a7425d8225f/instrumentation/clickhouse/clickhouse-client-common-0.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/client/common/v0_5/ClickHouseDbRequest.java"
+        },
+        "reviewed": {
+          "excerpt": "@AutoValue\npublic abstract class ClickHouseDbRequest {\n  @Nullable private volatile DbServerTarget peer;",
+          "path": "instrumentation/clickhouse/clickhouse-client-common-0.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/client/common/v0_5/ClickHouseDbRequest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0d2fa646ac1b9adbf307ae0adaec06505d6e2247/instrumentation/clickhouse/clickhouse-client-common-0.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/client/common/v0_5/ClickHouseDbRequest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86gW2eR",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0d2fa646ac1b9adbf307ae0adaec06505d6e2247/instrumentation/clickhouse/clickhouse-client-v1-0.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv1/v0_5/ClickHouseClientV1Singletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d337983415487a421c9023e8123b6a7425d8225f/instrumentation/clickhouse/clickhouse-client-v1-0.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv1/v0_5/ClickHouseClientV1Singletons.java"
+      ],
+      "id": "PRRT_kwDODJKVX86gW2e3",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/75ccbf66394a51caddff1c5d5703fc29f8d073c2/instrumentation/clickhouse/clickhouse-client-v2-0.8/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv2/v0_8/ClickHouseClientV2Test.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d337983415487a421c9023e8123b6a7425d8225f/instrumentation/clickhouse/clickhouse-client-v2-0.8/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv2/v0_8/ClickHouseClientV2Test.java"
+      ],
+      "id": "PRRT_kwDODJKVX86g3l1J",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/75ccbf66394a51caddff1c5d5703fc29f8d073c2/instrumentation/clickhouse/clickhouse-client-v2-0.8/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv2/v0_8/ClickHouseClientV2Test.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d337983415487a421c9023e8123b6a7425d8225f/instrumentation/clickhouse/clickhouse-client-v2-0.8/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv2/v0_8/ClickHouseClientV2Test.java"
+      ],
+      "id": "PRRT_kwDODJKVX86hEaey",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

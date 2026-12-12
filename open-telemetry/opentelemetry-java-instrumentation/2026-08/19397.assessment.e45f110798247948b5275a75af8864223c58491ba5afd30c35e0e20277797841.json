@@ -1,0 +1,63 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "aa9224fc9fe9ed7f02bcfff14da1c619c35633c60098d525042f3c4327881aa7",
+  "input_digest": "e45f110798247948b5275a75af8864223c58491ba5afd30c35e0e20277797841",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7273170b58488894fbde92b67b3ab87236553461/instrumentation/micrometer/micrometer-1.5/testing/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/AbstractTimerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f1c263d7ee2234d598a3e921a0465bd6ebf2f49d/instrumentation/micrometer/micrometer-1.5/testing/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/AbstractTimerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f1c263d7ee2234d598a3e921a0465bd6ebf2f49d/instrumentation/micrometer/micrometer-1.5/testing/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/MaxGaugeAssertions.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/6be96fa9d331097bef25d141bd7768c38c8d8f42"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                                        .hasBucketBoundaries(NO_BUCKETS))));\n    assertMaxGauge(\n        testing(),\n        \"testTimer.max\",\n        metric ->\n            metric\n                .hasName(\"testTimer.max\")\n                .hasDescription(\"This is a test timer\")\n                .hasDoubleGaugeSatisfying(\n                    gauge ->\n                        gauge.hasPointsSatisfying(\n                            point ->\n                                point\n                                    .hasValue(42)\n                                    .hasAttributesSatisfyingExactly(\n                                        equalTo(stringKey(\"tag\"), \"value\")))));\n\n    // micrometer gauge histogram is not emitted\n    testing()\n        .waitAndAssertMetrics(\n            INSTRUMENTATION_NAME, \"testTimer.histogram\", AbstractIterableAssert::isEmpty);",
+          "path": "instrumentation/micrometer/micrometer-1.5/testing/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/AbstractTimerTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f1c263d7ee2234d598a3e921a0465bd6ebf2f49d/instrumentation/micrometer/micrometer-1.5/testing/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/AbstractTimerTest.java"
+        },
+        "reviewed": {
+          "excerpt": "                                        .hasBucketBoundaries(NO_BUCKETS))));\n\n    // micrometer gauge histogram is not emitted\n    testing()\n        .waitAndAssertMetrics(\n            INSTRUMENTATION_NAME, \"testTimer.histogram\", AbstractIterableAssert::isEmpty);",
+          "path": "instrumentation/micrometer/micrometer-1.5/testing/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/AbstractTimerTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7273170b58488894fbde92b67b3ab87236553461/instrumentation/micrometer/micrometer-1.5/testing/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/AbstractTimerTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86WWz5d",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7273170b58488894fbde92b67b3ab87236553461/instrumentation/micrometer/micrometer-1.5/testing/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/AbstractDistributionSummaryTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f1c263d7ee2234d598a3e921a0465bd6ebf2f49d/instrumentation/micrometer/micrometer-1.5/testing/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/AbstractDistributionSummaryTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f1c263d7ee2234d598a3e921a0465bd6ebf2f49d/instrumentation/micrometer/micrometer-1.5/testing/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/MaxGaugeAssertions.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/6be96fa9d331097bef25d141bd7768c38c8d8f42"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    assertMaxGauge(\n        testing(),\n        \"testSummary.max\",\n        metric ->\n            metric\n                .hasName(\"testSummary.max\")\n                .hasDescription(\"This is a test distribution summary\")\n                .hasDoubleGaugeSatisfying(\n                    gauge ->\n                        gauge.hasPointsSatisfying(\n                            point ->\n                                point\n                                    .hasValue(4)\n                                    .hasAttributesSatisfyingExactly(\n                                        equalTo(stringKey(\"tag\"), \"value\")))));\n\n    // micrometer gauge histogram is not emitted\n    testing()\n        .waitAndAssertMetrics(\n            INSTRUMENTATION_NAME, \"testSummary.histogram\", AbstractIterableAssert::isEmpty);\n\n    // when\n    Metrics.globalRegistry.remove(summary);",
+          "path": "instrumentation/micrometer/micrometer-1.5/testing/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/AbstractDistributionSummaryTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f1c263d7ee2234d598a3e921a0465bd6ebf2f49d/instrumentation/micrometer/micrometer-1.5/testing/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/AbstractDistributionSummaryTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    // micrometer gauge histogram is not emitted\n    testing()\n        .waitAndAssertMetrics(\n            INSTRUMENTATION_NAME, \"testSummary.histogram\", AbstractIterableAssert::isEmpty);\n\n    // when\n    Metrics.globalRegistry.remove(summary);",
+          "path": "instrumentation/micrometer/micrometer-1.5/testing/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/AbstractDistributionSummaryTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7273170b58488894fbde92b67b3ab87236553461/instrumentation/micrometer/micrometer-1.5/testing/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/AbstractDistributionSummaryTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86WWz52",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

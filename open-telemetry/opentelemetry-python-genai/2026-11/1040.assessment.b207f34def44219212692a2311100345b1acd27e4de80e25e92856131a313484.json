@@ -1,0 +1,127 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "f2006faed23921d7d009fefba89ae486d83d4fe5deb9d9f6ed99cc34c96a4015",
+  "input_digest": "b207f34def44219212692a2311100345b1acd27e4de80e25e92856131a313484",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ff083b673827bc58ee4431c8d0018d4361ba6bd5/instrumentation/opentelemetry-instrumentation-genai-llama-index/src/opentelemetry/instrumentation/genai/llama_index/__init__.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b9921a822f12f6a5f9cb378d6c660f1109183b82/instrumentation/opentelemetry-instrumentation-genai-llama-index/src/opentelemetry/instrumentation/genai/llama_index/__init__.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/f6d2d18cb122700deca38911c0492e25da4869c8"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        try:\n            from llama_index.core import (  # pylint: disable=import-outside-toplevel\n                instrumentation,\n            )\n\n            from opentelemetry.instrumentation.genai.llama_index._handler import (  # pylint: disable=import-outside-toplevel\n                LlamaIndexSpanHandler,\n            )\n\n            span_handler = LlamaIndexSpanHandler(self._handler)\n            dispatcher = cast(\n                _Dispatcher, getattr(instrumentation, \"get_dispatcher\")()\n            )\n            dispatcher.add_span_handler(span_handler)\n        except Exception:  # pylint: disable=broad-exception-caught\n            _logger.exception(\"Failed to attach LlamaIndex span handler\")\n            return\n        self._span_handler = span_handler",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-llama-index/src/opentelemetry/instrumentation/genai/llama_index/__init__.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b9921a822f12f6a5f9cb378d6c660f1109183b82/instrumentation/opentelemetry-instrumentation-genai-llama-index/src/opentelemetry/instrumentation/genai/llama_index/__init__.py"
+        },
+        "reviewed": {
+          "excerpt": "        from llama_index.core import (\n            instrumentation,  # pylint: disable=import-outside-toplevel\n        )\n\n        from opentelemetry.instrumentation.genai.llama_index._handler import (  # pylint: disable=import-outside-toplevel\n            LlamaIndexSpanHandler,\n        )\n\n        span_handler = LlamaIndexSpanHandler(self._handler)\n        dispatcher = cast(\n            _Dispatcher, getattr(instrumentation, \"get_dispatcher\")()\n        )\n        dispatcher.add_span_handler(span_handler)\n        self._span_handler = span_handler",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-llama-index/src/opentelemetry/instrumentation/genai/llama_index/__init__.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ff083b673827bc58ee4431c8d0018d4361ba6bd5/instrumentation/opentelemetry-instrumentation-genai-llama-index/src/opentelemetry/instrumentation/genai/llama_index/__init__.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86z4aW_",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f6d2d18cb122700deca38911c0492e25da4869c8/uv.lock",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b9921a822f12f6a5f9cb378d6c660f1109183b82/uv.lock",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/68287d7c4a607b5ae6538308f44eb8359e90d85a"
+      ],
+      "id": "PRRT_kwDOSbspP860t_YY",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f6d2d18cb122700deca38911c0492e25da4869c8/instrumentation/opentelemetry-instrumentation-genai-llama-index/.changelog/1040.fixed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b9921a822f12f6a5f9cb378d6c660f1109183b82/instrumentation/opentelemetry-instrumentation-genai-llama-index/.changelog/1040.fixed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/5cbe17acc431f90b2b5d0b7e69bd6a4346d1ca29"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Fix startup crash on Python 3.15 when auto-instrumenting llama-index.",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-llama-index/.changelog/1040.fixed",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b9921a822f12f6a5f9cb378d6c660f1109183b82/instrumentation/opentelemetry-instrumentation-genai-llama-index/.changelog/1040.fixed"
+        },
+        "reviewed": {
+          "excerpt": "Fix llama-index related startup crash related to autoinstrumentation on Python 3.15 by registering problem code as a hook to be called when it is actually needed rather than during startup.",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-llama-index/.changelog/1040.fixed",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f6d2d18cb122700deca38911c0492e25da4869c8/instrumentation/opentelemetry-instrumentation-genai-llama-index/.changelog/1040.fixed"
+        }
+      },
+      "id": "PRRT_kwDOSbspP860t_YZ",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f6d2d18cb122700deca38911c0492e25da4869c8/instrumentation/opentelemetry-instrumentation-genai-llama-index/tests/test_instrumentor.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b9921a822f12f6a5f9cb378d6c660f1109183b82/instrumentation/opentelemetry-instrumentation-genai-llama-index/tests/test_instrumentor.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f6d2d18cb122700deca38911c0492e25da4869c8/instrumentation/opentelemetry-instrumentation-genai-llama-index/src/opentelemetry/instrumentation/genai/llama_index/__init__.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b9921a822f12f6a5f9cb378d6c660f1109183b82/instrumentation/opentelemetry-instrumentation-genai-llama-index/src/opentelemetry/instrumentation/genai/llama_index/__init__.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/5cbe17acc431f90b2b5d0b7e69bd6a4346d1ca29"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def test_uninstrument_before_import_does_not_attach() -> None:\n    # The hook stays registered after uninstrument, but must not attach.",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-llama-index/tests/test_instrumentor.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b9921a822f12f6a5f9cb378d6c660f1109183b82/instrumentation/opentelemetry-instrumentation-genai-llama-index/tests/test_instrumentor.py"
+        },
+        "reviewed": {
+          "excerpt": "def test_uninstrument_before_import_does_not_attach() -> None:\n    # uninstrument must remove the registered hook().",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-llama-index/tests/test_instrumentor.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f6d2d18cb122700deca38911c0492e25da4869c8/instrumentation/opentelemetry-instrumentation-genai-llama-index/tests/test_instrumentor.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP860t_Yb",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f6d2d18cb122700deca38911c0492e25da4869c8/instrumentation/opentelemetry-instrumentation-genai-llama-index/tests/test_instrumentor.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b9921a822f12f6a5f9cb378d6c660f1109183b82/instrumentation/opentelemetry-instrumentation-genai-llama-index/tests/test_instrumentor.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/5cbe17acc431f90b2b5d0b7e69bd6a4346d1ca29"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def test_reinstrument_before_import_attaches_once() -> None:\n    # Each instrument() registers another hook; only the first one may attach.",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-llama-index/tests/test_instrumentor.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b9921a822f12f6a5f9cb378d6c660f1109183b82/instrumentation/opentelemetry-instrumentation-genai-llama-index/tests/test_instrumentor.py"
+        },
+        "reviewed": {
+          "excerpt": "def test_reinstrument_before_import_attaches_once() -> None:\n    # Each instrument() registers a hook, so later calls must not register\n    # a duplicate hook.",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-llama-index/tests/test_instrumentor.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f6d2d18cb122700deca38911c0492e25da4869c8/instrumentation/opentelemetry-instrumentation-genai-llama-index/tests/test_instrumentor.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP860t_Ye",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

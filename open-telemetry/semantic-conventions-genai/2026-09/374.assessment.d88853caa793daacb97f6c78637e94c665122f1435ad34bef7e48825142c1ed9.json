@@ -1,0 +1,448 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "c6822a22c1f4d673cb6bde6d82f2329ad6e1da55ddac80a67820a4cf944349b2",
+  "input_digest": "d88853caa793daacb97f6c78637e94c665122f1435ad34bef7e48825142c1ed9",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f98296a544724af9e4aae50d70a6388a02ee1f3d/reference/scenarios/openai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f98296a544724af9e4aae50d70a6388a02ee1f3d/reference/scenarios/openai/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8ffdf568e1b4391a99adb081db16e8102e36918e/reference/scenarios/openai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8ffdf568e1b4391a99adb081db16e8102e36918e/reference/scenarios/openai/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/3270254c03feaed4b14ffd4c5be5a88df6ab26f8"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      \"gen_ai.usage.audio.input_tokens\",\n      \"gen_ai.usage.audio.output_tokens\",\n      \"gen_ai.usage.cache_read.input_tokens\",\n      \"gen_ai.usage.cache_write.input_tokens\",\n      \"gen_ai.usage.input_tokens\",\n      \"gen_ai.usage.output_tokens\",\n      \"gen_ai.usage.reasoning.output_tokens\",\n      \"server.address\",\n      \"server.port\"\n    ]",
+          "path": "reference/scenarios/openai/data.json",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/8ffdf568e1b4391a99adb081db16e8102e36918e/reference/scenarios/openai/data.json"
+        },
+        "reviewed": {
+          "excerpt": "      \"gen_ai.usage.audio.input_tokens\",\n      \"gen_ai.usage.audio.output_tokens\",\n      \"gen_ai.usage.input_tokens\",\n      \"gen_ai.usage.output_tokens\",\n      \"server.address\",\n      \"server.port\"\n    ]",
+          "path": "reference/scenarios/openai/data.json",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/f98296a544724af9e4aae50d70a6388a02ee1f3d/reference/scenarios/openai/data.json"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6QO_l9",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f98296a544724af9e4aae50d70a6388a02ee1f3d/model/gen-ai/usage-attributes.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8ffdf568e1b4391a99adb081db16e8102e36918e/model/gen-ai/usage-attributes.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8ffdf568e1b4391a99adb081db16e8102e36918e/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8ffdf568e1b4391a99adb081db16e8102e36918e/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/3270254c03feaed4b14ffd4c5be5a88df6ab26f8"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "model/gen-ai/usage-attributes.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/8ffdf568e1b4391a99adb081db16e8102e36918e/model/gen-ai/usage-attributes.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  - key: gen_ai.usage.tool.input_tokens\n    type: int\n    brief: The number of input tokens from tool results that are provided back to as input.",
+          "path": "model/gen-ai/usage-attributes.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/f98296a544724af9e4aae50d70a6388a02ee1f3d/model/gen-ai/usage-attributes.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6QO_lz",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f98296a544724af9e4aae50d70a6388a02ee1f3d/reference/scenarios/google-genai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8ffdf568e1b4391a99adb081db16e8102e36918e/reference/scenarios/google-genai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/3270254c03feaed4b14ffd4c5be5a88df6ab26f8"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        usage = {}\n        if hasattr(response, \"usage_metadata\") and response.usage_metadata:\n            usage = _usage_attributes(response.usage_metadata)\n            for attr, value in usage.items():\n                span.set_attribute(attr, value)",
+          "path": "reference/scenarios/google-genai/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/8ffdf568e1b4391a99adb081db16e8102e36918e/reference/scenarios/google-genai/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "        usage = {}\n        if hasattr(response, \"usage_metadata\") and response.usage_metadata:\n            usage = _set_usage(span, response.usage_metadata)",
+          "path": "reference/scenarios/google-genai/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/f98296a544724af9e4aae50d70a6388a02ee1f3d/reference/scenarios/google-genai/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6QO_mE",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f98296a544724af9e4aae50d70a6388a02ee1f3d/reference/scenarios/google-genai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8ffdf568e1b4391a99adb081db16e8102e36918e/reference/scenarios/google-genai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/3270254c03feaed4b14ffd4c5be5a88df6ab26f8"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            usage = {}\n            if hasattr(response, \"usage_metadata\") and response.usage_metadata:\n                usage = _usage_attributes(response.usage_metadata)\n                for attr, value in usage.items():\n                    span.set_attribute(attr, value)",
+          "path": "reference/scenarios/google-genai/scenario.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/8ffdf568e1b4391a99adb081db16e8102e36918e/reference/scenarios/google-genai/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "            usage = {}\n            if hasattr(response, \"usage_metadata\") and response.usage_metadata:\n                usage = _set_usage(span, response.usage_metadata)",
+          "path": "reference/scenarios/google-genai/scenario.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/f98296a544724af9e4aae50d70a6388a02ee1f3d/reference/scenarios/google-genai/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6QO_mI",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f98296a544724af9e4aae50d70a6388a02ee1f3d/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8ffdf568e1b4391a99adb081db16e8102e36918e/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8ffdf568e1b4391a99adb081db16e8102e36918e/docs/gen-ai/anthropic.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - ref: gen_ai.usage.input_tokens\n        note: >\n          Anthropic `input_tokens` excludes cached tokens. Compute:\n          `gen_ai.usage.input_tokens = input_tokens + cache_read_input_tokens + cache_write_input_tokens`",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/8ffdf568e1b4391a99adb081db16e8102e36918e/model/gen-ai/spans.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      - ref: gen_ai.usage.input_tokens\n        note: >\n          Anthropic `input_tokens` excludes cached tokens. Compute:\n          `gen_ai.usage.input_tokens = input_tokens + cache_read_input_tokens + cache_creation_input_tokens`",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/f98296a544724af9e4aae50d70a6388a02ee1f3d/model/gen-ai/spans.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6QO_mO",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_at_or_before_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f98296a544724af9e4aae50d70a6388a02ee1f3d/changelog.d/%2B.enhancement.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8ffdf568e1b4391a99adb081db16e8102e36918e/changelog.d/374.enhancement.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8ffdf568e1b4391a99adb081db16e8102e36918e/changelog.d/%2B.enhancement.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/355966d3e906eae9417b78adfc92268e2a4e1078"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Add `gen_ai.client.inference.usage.*` token counters that let consumers aggregate token spend across operations, broken down by the new `gen_ai.token.modality` attribute and by token category (cached, cache-written, reasoning).",
+          "path": "changelog.d/374.enhancement.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/8ffdf568e1b4391a99adb081db16e8102e36918e/changelog.d/374.enhancement.md"
+        },
+        "reviewed": {
+          "excerpt": "Add inference token usage counters that let consumers aggregate token spend across operations, broken down by the new `gen_ai.token.modality` attribute and by token category (cached, cache-written, tool, reasoning), with matching per-modality and per-category span attributes.",
+          "path": "changelog.d/+.enhancement.md",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/f98296a544724af9e4aae50d70a6388a02ee1f3d/changelog.d/%2B.enhancement.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6QO_mS",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_at_or_before_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f98296a544724af9e4aae50d70a6388a02ee1f3d/changelog.d/%2B.breaking.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8ffdf568e1b4391a99adb081db16e8102e36918e/changelog.d/374.breaking.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8ffdf568e1b4391a99adb081db16e8102e36918e/changelog.d/%2B.breaking.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/355966d3e906eae9417b78adfc92268e2a4e1078"
+      ],
+      "example": null,
+      "id": "PRRT_kwDOSUeMrM6QO_mU",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/3270254c03feaed4b14ffd4c5be5a88df6ab26f8/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8ffdf568e1b4391a99adb081db16e8102e36918e/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/3270254c03feaed4b14ffd4c5be5a88df6ab26f8/model/gen-ai/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8ffdf568e1b4391a99adb081db16e8102e36918e/model/gen-ai/metrics.yaml"
+      ],
+      "id": "PRRT_kwDOSUeMrM6QwFc4",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/3270254c03feaed4b14ffd4c5be5a88df6ab26f8/docs/gen-ai/gen-ai-inference-usage-metrics.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8ffdf568e1b4391a99adb081db16e8102e36918e/docs/gen-ai/gen-ai-token-metrics.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- **Usage** (`gen_ai.client.inference.usage.*` counters) are the primary instruments\n  for measuring token consumption. They track how many tokens were spent over time, spending rate,\n  and serve as a proxy for cost approximation. Each token category is a separate\n  monotonic counter broken down by [`gen_ai.token.modality`](/docs/registry/attributes/gen-ai.md).\n  The `cache_read`,\n  `cache_write`, and `reasoning` counters report subsets of the `input_tokens`\n  and `output_tokens` counters.\n- **Per-operation token distribution** (`gen_ai.client.inference.operation.input_tokens`\n  and `gen_ai.client.inference.operation.output_tokens`) describe how token usage\n  is distributed across individual inference operations. They should not be used\n  for total usage or cost calculations. Use histograms exclusively to monitor\n  usage percentiles (e.g. p95/p99) and detect outliers.",
+          "path": "docs/gen-ai/gen-ai-token-metrics.md",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/8ffdf568e1b4391a99adb081db16e8102e36918e/docs/gen-ai/gen-ai-token-metrics.md"
+        },
+        "reviewed": {
+          "excerpt": "- Per-operation **histograms** (`gen_ai.client.inference.usage.operation.*`)\n  describe the distribution of tokens per inference operation. Input, output,\n  and total are separate instruments so that each can be aggregated without an\n  attribute filter. They carry minimal attributes and are not broken down by\n  modality, cache, or phase.",
+          "path": "docs/gen-ai/gen-ai-inference-usage-metrics.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/3270254c03feaed4b14ffd4c5be5a88df6ab26f8/docs/gen-ai/gen-ai-inference-usage-metrics.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6QwOX1",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/3270254c03feaed4b14ffd4c5be5a88df6ab26f8/docs/gen-ai/gen-ai-inference-usage-metrics.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8ffdf568e1b4391a99adb081db16e8102e36918e/docs/gen-ai/gen-ai-token-metrics.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/b19022ef68f7151dba84d5ff39a1b16600e1b0ba",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/a2045cb083d3d7fe595ef4a06b4c3ca3da6c34c5"
+      ],
+      "id": "PRRT_kwDOSUeMrM6QwQgT",
+      "kind": "bug",
+      "regressed": true,
+      "status": "unaddressed"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM6QwRTl",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM6QwRzJ",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM6QwSJG",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/b19022ef68f7151dba84d5ff39a1b16600e1b0ba/reference/scenarios/anthropic/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8ffdf568e1b4391a99adb081db16e8102e36918e/reference/scenarios/anthropic/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/b62d96a87d488f25332cf78efad289e0fe929afb"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        output_parts = [Text(content=block.text) for block in resp.content if hasattr(block, \"text\")]\n        if output_parts:\n            # opentelemetry-util-genai 1.0b0 still requires finish_reason on\n            # OutputMessage; keep the compatibility value until it is updated.\n            inv.output_messages = [  # -> gen_ai.output.messages\n                OutputMessage(role=\"assistant\", parts=output_parts, finish_reason=resp.stop_reason)\n            ]\n        record_inference_usage(inv)",
+          "path": "reference/scenarios/anthropic/scenario.py",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/8ffdf568e1b4391a99adb081db16e8102e36918e/reference/scenarios/anthropic/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "        output_parts = [Text(content=block.text) for block in resp.content if hasattr(block, \"text\")]\n        if output_parts:\n            inv.output_messages = [  # -> gen_ai.output.messages\n                OutputMessage(role=\"assistant\", parts=output_parts, finish_reason=resp.stop_reason)\n            ]",
+          "path": "reference/scenarios/anthropic/scenario.py",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/b19022ef68f7151dba84d5ff39a1b16600e1b0ba/reference/scenarios/anthropic/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6bkrK7",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/b19022ef68f7151dba84d5ff39a1b16600e1b0ba/reference/src/semconv_genai/semconv_model.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/b19022ef68f7151dba84d5ff39a1b16600e1b0ba/reference/src/semconv_genai/report.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8ffdf568e1b4391a99adb081db16e8102e36918e/reference/src/semconv_genai/semconv_model.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8ffdf568e1b4391a99adb081db16e8102e36918e/reference/src/semconv_genai/report.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/4049c37cce86b2235502a928ad4094f197c7748f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "_METRICS = {\n    \"gen_ai.client.inference.usage.input_tokens\": \"Client Inference Usage Input Tokens\",\n    \"gen_ai.client.inference.usage.output_tokens\": \"Client Inference Usage Output Tokens\",\n    \"gen_ai.client.inference.usage.cache_read.input_tokens\": \"Client Inference Cache Read Input Tokens\",\n    \"gen_ai.client.inference.usage.cache_write.input_tokens\": \"Client Inference Cache Write Input Tokens\",\n    \"gen_ai.client.inference.usage.reasoning.output_tokens\": \"Client Inference Reasoning Output Tokens\",\n    \"gen_ai.client.inference.operation.input_tokens\": \"Client Inference Operation Input Tokens\",\n    \"gen_ai.client.inference.operation.output_tokens\": \"Client Inference Operation Output Tokens\",\n    \"gen_ai.client.operation.duration\": \"Client Operation Duration\",",
+          "path": "reference/src/semconv_genai/semconv_model.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/8ffdf568e1b4391a99adb081db16e8102e36918e/reference/src/semconv_genai/semconv_model.py"
+        },
+        "reviewed": {
+          "excerpt": "_METRICS = {\n    \"gen_ai.client.inference.usage.operation.input_tokens\": \"Client Inference Operation Input Tokens\",\n    \"gen_ai.client.inference.usage.operation.output_tokens\": \"Client Inference Operation Output Tokens\",\n    \"gen_ai.client.operation.duration\": \"Client Operation Duration\",",
+          "path": "reference/src/semconv_genai/semconv_model.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/b19022ef68f7151dba84d5ff39a1b16600e1b0ba/reference/src/semconv_genai/semconv_model.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6bkrLJ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/b19022ef68f7151dba84d5ff39a1b16600e1b0ba/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8ffdf568e1b4391a99adb081db16e8102e36918e/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/8ffdf568e1b4391a99adb081db16e8102e36918e",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8ffdf568e1b4391a99adb081db16e8102e36918e/model/gen-ai/token-metrics.yaml"
+      ],
+      "id": "PRRT_kwDOSUeMrM6bkrLN",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/d860ffd035f939b9f094fde6d31d44e51d358946/docs/gen-ai/gen-ai-inference-usage-metrics.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8ffdf568e1b4391a99adb081db16e8102e36918e/docs/gen-ai/gen-ai-token-metrics.md"
+      ],
+      "id": "PRRT_kwDOSUeMrM6cLle1",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/d860ffd035f939b9f094fde6d31d44e51d358946/docs/gen-ai/gen-ai-inference-usage-metrics.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8ffdf568e1b4391a99adb081db16e8102e36918e/docs/gen-ai/gen-ai-token-metrics.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/1929890ebe6580c4ccca4150cd4c44d3d1f32e7f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "<!-- prettier-ignore-end -->\n<!-- END AUTOGENERATED TEXT -->\n<!-- endweaver -->\n\n[DocumentStatus]: https://opentelemetry.io/docs/specs/otel/document-status\n[ExplicitBucketBoundaries]: https://github.com/open-telemetry/opentelemetry-specification/blob/v1.55.0/specification/metrics/api.md#instrument-advisory-parameters",
+          "path": "docs/gen-ai/gen-ai-token-metrics.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/8ffdf568e1b4391a99adb081db16e8102e36918e/docs/gen-ai/gen-ai-token-metrics.md"
+        },
+        "reviewed": {
+          "excerpt": "<!-- prettier-ignore-end -->\n<!-- END AUTOGENERATED TEXT -->\n<!-- endweaver -->\n\n[DocumentStatus]: https://opentelemetry.io/docs/specs/otel/document-status",
+          "path": "docs/gen-ai/gen-ai-inference-usage-metrics.md",
+          "source": "reviewed-3",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/d860ffd035f939b9f094fde6d31d44e51d358946/docs/gen-ai/gen-ai-inference-usage-metrics.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6cLleb",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/d860ffd035f939b9f094fde6d31d44e51d358946/reference/src/semconv_genai/semconv_model.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8ffdf568e1b4391a99adb081db16e8102e36918e/reference/src/semconv_genai/semconv_model.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/4049c37cce86b2235502a928ad4094f197c7748f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "# `gen_ai.client.operation.duration` and the inference usage instruments are a\n# single-span read, unlike the `invoke_agent` counters below, which need each\n# call attributed to exactly one invocation across the call tree (#336). This list\n# records what the reference scenarios emit, not what instrumentations should emit.\n_METRICS = {",
+          "path": "reference/src/semconv_genai/semconv_model.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/8ffdf568e1b4391a99adb081db16e8102e36918e/reference/src/semconv_genai/semconv_model.py"
+        },
+        "reviewed": {
+          "excerpt": "# `gen_ai.client.operation.duration` and `gen_ai.client.token.usage` are a\n# single-span read, unlike the `invoke_agent` counters below, which need each\n# call attributed to exactly one invocation across the call tree (#336). They\n# are tracked here because agent-framework and anthropic emit them; this list\n# records what the reference scenarios emit, not what instrumentations should emit.\n_METRICS = {",
+          "path": "reference/src/semconv_genai/semconv_model.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/d860ffd035f939b9f094fde6d31d44e51d358946/reference/src/semconv_genai/semconv_model.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6cLlew",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/bf807ccaa8e3f115f09f005d9fc2774fd3705ab6/changelog.d/374.enhancement.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8ffdf568e1b4391a99adb081db16e8102e36918e/changelog.d/374.enhancement.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/767039e7eb2618c9f7111dd0ddc0274776c8f682"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Add `gen_ai.client.inference.usage.*` token counters that let consumers aggregate token spend across operations, broken down by the new `gen_ai.token.modality` attribute and by token category (cached, cache-written, reasoning).",
+          "path": "changelog.d/374.enhancement.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/8ffdf568e1b4391a99adb081db16e8102e36918e/changelog.d/374.enhancement.md"
+        },
+        "reviewed": {
+          "excerpt": "Add inference token usage counters that let consumers aggregate token spend across operations, broken down by the new `gen_ai.token.modality` attribute and by token category (cached, cache-written, reasoning).",
+          "path": "changelog.d/374.enhancement.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/bf807ccaa8e3f115f09f005d9fc2774fd3705ab6/changelog.d/374.enhancement.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6eEke3",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM6eMj_B",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/34d265d09747d75aaafccfbc7ad070f5eb3cd670/docs/gen-ai/non-normative/token-metrics-design.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8ffdf568e1b4391a99adb081db16e8102e36918e/docs/gen-ai/non-normative/token-metrics-design.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/ee5109b46b61add173d22d418ecb8096d3adff34"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "This document explains the design of the token instruments in\n[Semantic conventions for generative AI inference token metrics](/docs/gen-ai/gen-ai-token-metrics.md).\n\n## TL;DR\n\n- **Histograms** (`gen_ai.client.inference.operation.*`) measure per-operation token size distributions. It is invalid to record more than one observation per operation that a histogram represents, so breakdowns like modality cannot go on the histogram without corrupting percentiles.\n- **Counters** (`gen_ai.client.inference.usage.*`) measure cumulative token consumption over time for cost and spend tracking. They safely carry breakdowns like modality where each token bucket increments independently.\n\n## Why is modality on counters instead of histograms? Why two sets of metrics?",
+          "path": "docs/gen-ai/non-normative/token-metrics-design.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/8ffdf568e1b4391a99adb081db16e8102e36918e/docs/gen-ai/non-normative/token-metrics-design.md"
+        },
+        "reviewed": {
+          "excerpt": "This document explains the design of the token instruments in\n[Semantic conventions for generative AI inference token metrics](/docs/gen-ai/gen-ai-token-metrics.md).\n\n## Why is modality on counters instead of histograms? Why two sets of metrics?",
+          "path": "docs/gen-ai/non-normative/token-metrics-design.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/34d265d09747d75aaafccfbc7ad070f5eb3cd670/docs/gen-ai/non-normative/token-metrics-design.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6jFARu",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/ee5109b46b61add173d22d418ecb8096d3adff34/reference/scenarios/openai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8ffdf568e1b4391a99adb081db16e8102e36918e/reference/scenarios/openai/scenario.py"
+      ],
+      "id": "PRRT_kwDOSUeMrM6kiE8T",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "9316c8a3f634e5a66623ed2b67d108ed527c05000af7755e711d936db2e1cfaf",
+  "input_digest": "18b0b151a900b8364ea7574194a0ad3111ae13f13264ca87089a4047b5b01a63",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1ca95892ab0c9a283c4a798fed0df4c279d56237/instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/internal/KafkaProducerTelemetry.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e10a9bbf7d3eec20640bd6ab2fff31a68f19ce1/instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/internal/KafkaProducerTelemetry.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1ca95892ab0c9a283c4a798fed0df4c279d56237/instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/internal/OpenTelemetryProducerInterceptor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e10a9bbf7d3eec20640bd6ab2fff31a68f19ce1/instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/internal/OpenTelemetryProducerInterceptor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1ca95892ab0c9a283c4a798fed0df4c279d56237/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaPropagation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e10a9bbf7d3eec20640bd6ab2fff31a68f19ce1/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaPropagation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/eb17d42877cee7a242262d58119c5ca2c89e3b7c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    Context context = producerInstrumenter.start(parentContext, request);\n    if (producerPropagationEnabled) {\n      record = KafkaPropagation.propagateContext(propagator, context, record);\n    }\n\n    try (Scope ignored = context.makeCurrent()) {\n      return sendFn.apply(record, new ProducerCallback(callback, parentContext, context, request));",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/internal/KafkaProducerTelemetry.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e10a9bbf7d3eec20640bd6ab2fff31a68f19ce1/instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/internal/KafkaProducerTelemetry.java"
+        },
+        "reviewed": {
+          "excerpt": "    Context context = producerInstrumenter.start(parentContext, request);\n    if (producerPropagationEnabled) {\n      try {\n        propagator.inject(context, record.headers(), SETTER);\n      } catch (Throwable t) {\n        // it can happen if headers are read only (when record is sent second time)\n        logger.log(WARNING, \"failed to inject span context. sending record second time?\", t);\n      }\n    }\n\n    try (Scope ignored = context.makeCurrent()) {\n      return sendFn.apply(record, new ProducerCallback(callback, parentContext, context, request));",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/internal/KafkaProducerTelemetry.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1ca95892ab0c9a283c4a798fed0df4c279d56237/instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/internal/KafkaProducerTelemetry.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX855BSky",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX855BT24",
+      "kind": null,
+      "status": "other"
+    }
+  ]
+}

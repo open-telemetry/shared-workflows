@@ -1,0 +1,526 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "4d48b002a8f98d961713c776cc5cb27c114ff317107b246aa6843bd7515b94c2",
+  "input_digest": "43b5f0a52a62e159af1a015dd8e86927af3445bb088624905c1914e926a3eb24",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7ba6b9c6c879a7d44d315cc774ba8d4d65c826b5/instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/BasicDataSourceInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7ba6b9c6c879a7d44d315cc774ba8d4d65c826b5/instrumentation/apache-dbcp-2.0/library/src/main/java/io/opentelemetry/instrumentation/apachedbcp/v2_0/DataSourceMetrics.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67b72e379f38e24ad7373f3550499cfe0922945e/instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/BasicDataSourceInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67b72e379f38e24ad7373f3550499cfe0922945e/instrumentation/apache-dbcp-2.0/library/src/main/java/io/opentelemetry/instrumentation/apachedbcp/v2_0/DataSourceMetrics.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67b72e379f38e24ad7373f3550499cfe0922945e/instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/ApacheDbcpSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/675a416419c77f2133a5baaafeeab9f272256b76"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      ObjectName objectName = OpenTelemetryBasicDataSourceUtil.getRegisteredJmxName(dataSource);\n      String dataSourceName =\n          objectName != null ? getDataSourceName(objectName) : getDataSourceName(dataSource);\n      telemetry().registerMetrics(dataSource, dataSourceName);",
+          "path": "instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/BasicDataSourceInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67b72e379f38e24ad7373f3550499cfe0922945e/instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/BasicDataSourceInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "      String dataSourceName = dataSource.getJmxName();\n      if (dataSourceName == null) {\n        ObjectName objectName = OpenTelemetryBasicDataSourceUtil.getRegisteredJmxName(dataSource);\n        if (objectName != null) {\n          dataSourceName = objectName.getKeyProperty(\"name\");\n          if (dataSourceName == null) {\n            dataSourceName = objectName.toString();\n          }\n        }\n      }\n      if (dataSourceName == null) {\n        dataSourceName = DataSourceMetrics.getDefaultName();\n      }\n      telemetry().registerMetrics(dataSource, dataSourceName);",
+          "path": "instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/BasicDataSourceInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7ba6b9c6c879a7d44d315cc774ba8d4d65c826b5/instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/BasicDataSourceInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86PkJNJ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7ba6b9c6c879a7d44d315cc774ba8d4d65c826b5/instrumentation/apache-dbcp-2.0/library/src/main/java/io/opentelemetry/instrumentation/apachedbcp/v2_0/DataSourceMetrics.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7ba6b9c6c879a7d44d315cc774ba8d4d65c826b5/instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/BasicDataSourceInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67b72e379f38e24ad7373f3550499cfe0922945e/instrumentation/apache-dbcp-2.0/library/src/main/java/io/opentelemetry/instrumentation/apachedbcp/v2_0/DataSourceMetrics.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67b72e379f38e24ad7373f3550499cfe0922945e/instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/ApacheDbcpSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67b72e379f38e24ad7373f3550499cfe0922945e/instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/BasicDataSourceInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/675a416419c77f2133a5baaafeeab9f272256b76"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "final class DataSourceMetrics {\n  private static final String INSTRUMENTATION_NAME = \"io.opentelemetry.apache-dbcp-2.0\";\n\n  // a weak map does not make sense here because each Meter holds a reference to the dataSource\n  // all instrumented/known implementations of BasicDataSourceMXBean do not implement\n  // equals()/hashCode(), so it's safe to keep them in a plain ConcurrentHashMap\n  private static final Map<BasicDataSourceMXBean, BatchCallback> dataSourceMetrics =\n      new ConcurrentHashMap<>();\n\n  static void registerMetrics(",
+          "path": "instrumentation/apache-dbcp-2.0/library/src/main/java/io/opentelemetry/instrumentation/apachedbcp/v2_0/DataSourceMetrics.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67b72e379f38e24ad7373f3550499cfe0922945e/instrumentation/apache-dbcp-2.0/library/src/main/java/io/opentelemetry/instrumentation/apachedbcp/v2_0/DataSourceMetrics.java"
+        },
+        "reviewed": {
+          "excerpt": "/** Utility for Apache DBCP data source metric registration. */\npublic final class DataSourceMetrics {\n  private static final String INSTRUMENTATION_NAME = \"io.opentelemetry.apache-dbcp-2.0\";\n  private static final AtomicInteger idGenerator = new AtomicInteger(1);\n\n  // a weak map does not make sense here because each Meter holds a reference to the dataSource\n  // all instrumented/known implementations of BasicDataSourceMXBean do not implement\n  // equals()/hashCode(), so it's safe to keep them in a plain ConcurrentHashMap\n  private static final Map<BasicDataSourceMXBean, BatchCallback> dataSourceMetrics =\n      new ConcurrentHashMap<>();\n\n  /** Returns a generated default name for an unnamed Apache DBCP data source. */\n  public static String getDefaultName() {\n    return \"dbcp2-\" + idGenerator.getAndIncrement();\n  }\n\n  static void registerMetrics(",
+          "path": "instrumentation/apache-dbcp-2.0/library/src/main/java/io/opentelemetry/instrumentation/apachedbcp/v2_0/DataSourceMetrics.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7ba6b9c6c879a7d44d315cc774ba8d4d65c826b5/instrumentation/apache-dbcp-2.0/library/src/main/java/io/opentelemetry/instrumentation/apachedbcp/v2_0/DataSourceMetrics.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86PkJNi",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b56b691cc3e7804e0612f8abee5cfe9eed64206a/instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/BasicDataSourceInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67b72e379f38e24ad7373f3550499cfe0922945e/instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/BasicDataSourceInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67b72e379f38e24ad7373f3550499cfe0922945e/instrumentation/apache-dbcp-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/ApacheDbcpInstrumentationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67b72e379f38e24ad7373f3550499cfe0922945e/instrumentation/apache-dbcp-2.0/metadata.yaml"
+      ],
+      "id": "PRRT_kwDODJKVX86QIu8u",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b56b691cc3e7804e0612f8abee5cfe9eed64206a/instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/ApacheDbcpSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67b72e379f38e24ad7373f3550499cfe0922945e/instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/ApacheDbcpSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/531c29ffcc2419ff6381c44ee86b09e077c97736"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    return poolName.length() > 0 ? poolName.toString() : \"apache-dbcp2\";\n  }",
+          "path": "instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/ApacheDbcpSingletons.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67b72e379f38e24ad7373f3550499cfe0922945e/instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/ApacheDbcpSingletons.java"
+        },
+        "reviewed": {
+          "excerpt": "  public static String getDefaultName() {\n    return \"dbcp2-\" + idGenerator.getAndIncrement();\n  }",
+          "path": "instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/ApacheDbcpSingletons.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b56b691cc3e7804e0612f8abee5cfe9eed64206a/instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/ApacheDbcpSingletons.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86QIxSy",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fe602219611b8932abbd541db95a61bff7a24836/instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/BasicDataSourceInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67b72e379f38e24ad7373f3550499cfe0922945e/instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/BasicDataSourceInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/8a707eb02853576250c5bbed07092867ff9ca6d1"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public static class StartPoolMaintenanceAdvice {\n    @Advice.OnMethodExit(suppress = Throwable.class, inline = false)\n    public static void onExit(@Advice.This BasicDataSource dataSource) {",
+          "path": "instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/BasicDataSourceInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67b72e379f38e24ad7373f3550499cfe0922945e/instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/BasicDataSourceInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "  public static class StartPoolMaintenanceAdvice {\n    @Advice.OnMethodExit(suppress = Throwable.class)\n    public static void onExit(@Advice.This BasicDataSource dataSource) {",
+          "path": "instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/BasicDataSourceInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fe602219611b8932abbd541db95a61bff7a24836/instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/BasicDataSourceInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Rgqtj",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fe602219611b8932abbd541db95a61bff7a24836/instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/BasicDataSourceInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67b72e379f38e24ad7373f3550499cfe0922945e/instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/BasicDataSourceInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/9be2da11c095bb76118a3565ce5b1547c8bc8bf2"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public static class CloseAdvice {\n    @Advice.OnMethodExit(suppress = Throwable.class, onThrowable = Throwable.class, inline = false)\n    public static void onExit(@Advice.This BasicDataSource dataSource) {\n      telemetry().unregisterMetrics(dataSource);\n    }\n  }",
+          "path": "instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/BasicDataSourceInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67b72e379f38e24ad7373f3550499cfe0922945e/instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/BasicDataSourceInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "  public static class DeregisterAdvice {\n    @Advice.OnMethodExit(suppress = Throwable.class)\n    public static void onExit(@Advice.This BasicDataSource dataSource) {\n      telemetry().unregisterMetrics(dataSource);\n    }\n  }",
+          "path": "instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/BasicDataSourceInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fe602219611b8932abbd541db95a61bff7a24836/instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/BasicDataSourceInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86RgquB",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fe602219611b8932abbd541db95a61bff7a24836/instrumentation/apache-dbcp-2.0/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fe602219611b8932abbd541db95a61bff7a24836/instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/BasicDataSourceInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67b72e379f38e24ad7373f3550499cfe0922945e/instrumentation/apache-dbcp-2.0/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67b72e379f38e24ad7373f3550499cfe0922945e/instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/BasicDataSourceInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/9be2da11c095bb76118a3565ce5b1547c8bc8bf2"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  The auto-instrumentation registers metrics when the connection pool is initialized\n  (`BasicDataSource.startPoolMaintenance()`) or when `BasicDataSource.preRegister(...)` is invoked\n  during MBean registration, whichever comes first, and unregisters them when the `BasicDataSource`\n  is closed. JMX registration is not required. When a JMX `ObjectName` is available, its `name`\n  property is used as the pool name; if the property is absent, the full `ObjectName` is used.\n  Otherwise, the JDBC URL and connection properties are used to derive\n  `server.address[:server.port][/db.namespace]`. If neither server address nor database namespace is\n  available, `apache-dbcp2` is used. A pool registered as an MBean after it has already started\n  switches from the derived name to the `ObjectName`-based name.",
+          "path": "instrumentation/apache-dbcp-2.0/metadata.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67b72e379f38e24ad7373f3550499cfe0922945e/instrumentation/apache-dbcp-2.0/metadata.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  The auto-instrumentation detects the `BasicDataSource` lifecycle when the underlying\n  `DataSource` is created and closed. When a JMX `ObjectName` is successfully registered, its\n  `name` property is used as the pool name; if the property is absent, the full `ObjectName` is\n  used. When no JMX `ObjectName` is registered, the JDBC URL and connection properties are used\n  to derive `server.address[:server.port][/db.namespace]`. If no server address or database\n  namespace is available, `apache-dbcp2` is used.",
+          "path": "instrumentation/apache-dbcp-2.0/metadata.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fe602219611b8932abbd541db95a61bff7a24836/instrumentation/apache-dbcp-2.0/metadata.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86RgquX",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fe602219611b8932abbd541db95a61bff7a24836/instrumentation/apache-dbcp-2.0/javaagent/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fe602219611b8932abbd541db95a61bff7a24836/instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/BasicDataSourceInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67b72e379f38e24ad7373f3550499cfe0922945e/instrumentation/apache-dbcp-2.0/javaagent/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67b72e379f38e24ad7373f3550499cfe0922945e/instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/BasicDataSourceInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/9be2da11c095bb76118a3565ce5b1547c8bc8bf2"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "This auto-instrumentation registers metrics when the connection pool is initialized\n(`BasicDataSource.startPoolMaintenance()`) or when `BasicDataSource.preRegister(...)` is invoked\nduring MBean registration, whichever comes first, and unregisters them when the `BasicDataSource`\nis closed. JMX registration is not required. When a JMX `ObjectName` is available, its `name`",
+          "path": "instrumentation/apache-dbcp-2.0/javaagent/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67b72e379f38e24ad7373f3550499cfe0922945e/instrumentation/apache-dbcp-2.0/javaagent/README.md"
+        },
+        "reviewed": {
+          "excerpt": "This auto-instrumentation detects the `BasicDataSource` lifecycle when the underlying `DataSource`\nis created and closed. JMX registration is not required. When no data source name is available",
+          "path": "instrumentation/apache-dbcp-2.0/javaagent/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fe602219611b8932abbd541db95a61bff7a24836/instrumentation/apache-dbcp-2.0/javaagent/README.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Rgqu_",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fe602219611b8932abbd541db95a61bff7a24836/instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/ApacheDbcpSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67b72e379f38e24ad7373f3550499cfe0922945e/instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/ApacheDbcpSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fe602219611b8932abbd541db95a61bff7a24836/instrumentation/apache-dbcp-2.0/javaagent/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67b72e379f38e24ad7373f3550499cfe0922945e/instrumentation/apache-dbcp-2.0/javaagent/README.md"
+      ],
+      "id": "PRRT_kwDODJKVX86Rgqvy",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fe602219611b8932abbd541db95a61bff7a24836/instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/BasicDataSourceInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fe602219611b8932abbd541db95a61bff7a24836/instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/ApacheDbcpSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67b72e379f38e24ad7373f3550499cfe0922945e/instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/BasicDataSourceInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67b72e379f38e24ad7373f3550499cfe0922945e/instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/ApacheDbcpSingletons.java"
+      ],
+      "id": "PRRT_kwDODJKVX86Rgqwp",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/aec86552b50d4610c5fe7faa8abc2fc18f347928/instrumentation/apache-dbcp-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/ApacheDbcpInstrumentationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67b72e379f38e24ad7373f3550499cfe0922945e/instrumentation/apache-dbcp-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/ApacheDbcpInstrumentationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/73a923285f1054c3d25320b2f4f0421c590144e7"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    dataSource.setJmxName(\"org.apache.commons.dbcp2:type=BasicDataSource,name=configuredPool\");\n\n    ObjectName objectName =\n        new ObjectName(\"org.apache.commons.dbcp2:type=BasicDataSource,name=registeredPool\");\n    MBeanServer mbeanServer = ManagementFactory.getPlatformMBeanServer();\n    objectName = mbeanServer.registerMBean(dataSource, objectName).getObjectName();\n\n    try {\n      dataSource.getConnection().close();\n\n      assertDataSourceMetrics(\"configuredPool\");\n    } finally {\n      dataSource.close();\n      if (mbeanServer.isRegistered(objectName)) {\n        mbeanServer.unregisterMBean(objectName);\n      }",
+          "path": "instrumentation/apache-dbcp-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/ApacheDbcpInstrumentationTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67b72e379f38e24ad7373f3550499cfe0922945e/instrumentation/apache-dbcp-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/ApacheDbcpInstrumentationTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    dataSource.setJmxName(\"org.apache.commons.dbcp2:type=BasicDataSource,name=configuredPool\");\n\n    ObjectName objectName =\n        new ObjectName(\"org.apache.commons.dbcp2:type=BasicDataSource,name=registeredPool\");\n    MBeanServer mbeanServer = ManagementFactory.getPlatformMBeanServer();\n    mbeanServer.registerMBean(dataSource, objectName);\n\n    try {\n      dataSource.getConnection().close();\n\n      assertDataSourceMetrics(\"configuredPool\");\n    } finally {\n      dataSource.close();\n      if (mbeanServer.isRegistered(objectName)) {\n        mbeanServer.unregisterMBean(objectName);\n      }",
+          "path": "instrumentation/apache-dbcp-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/ApacheDbcpInstrumentationTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/aec86552b50d4610c5fe7faa8abc2fc18f347928/instrumentation/apache-dbcp-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/ApacheDbcpInstrumentationTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86SHuKA",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/73a923285f1054c3d25320b2f4f0421c590144e7/instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/BasicDataSourceInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67b72e379f38e24ad7373f3550499cfe0922945e/instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/BasicDataSourceInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67b72e379f38e24ad7373f3550499cfe0922945e/instrumentation/apache-dbcp-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/ApacheDbcpInstrumentationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/a268b7ad44759d1ce857e5b1c14b0706773a3be6"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    typeTransformer.applyAdviceToMethod(\n        isPublic().and(named(\"close\")).and(takesArguments(0)),\n        getClass().getName() + \"$CloseAdvice\");",
+          "path": "instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/BasicDataSourceInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67b72e379f38e24ad7373f3550499cfe0922945e/instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/BasicDataSourceInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "    typeTransformer.applyAdviceToMethod(\n        isPublic().and(namedOneOf(\"close\", \"postDeregister\")).and(takesArguments(0)),\n        getClass().getName() + \"$DeregisterAdvice\");",
+          "path": "instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/BasicDataSourceInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/73a923285f1054c3d25320b2f4f0421c590144e7/instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/BasicDataSourceInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86SS75V",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a268b7ad44759d1ce857e5b1c14b0706773a3be6/instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/BasicDataSourceInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67b72e379f38e24ad7373f3550499cfe0922945e/instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/BasicDataSourceInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a268b7ad44759d1ce857e5b1c14b0706773a3be6/instrumentation/apache-dbcp-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/ApacheDbcpInstrumentationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67b72e379f38e24ad7373f3550499cfe0922945e/instrumentation/apache-dbcp-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/ApacheDbcpInstrumentationTest.java"
+      ],
+      "id": "PRRT_kwDODJKVX86STNmk",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a268b7ad44759d1ce857e5b1c14b0706773a3be6/instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/BasicDataSourceInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67b72e379f38e24ad7373f3550499cfe0922945e/instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/BasicDataSourceInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67b72e379f38e24ad7373f3550499cfe0922945e/instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/ApacheDbcpSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67b72e379f38e24ad7373f3550499cfe0922945e/instrumentation/apache-dbcp-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/ApacheDbcpInstrumentationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/992f82bb2a68e01d127e025967dc549182509c3a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @SuppressWarnings(\"unused\")\n  public static class CloseAdvice {\n    @Advice.OnMethodExit(suppress = Throwable.class, onThrowable = Throwable.class, inline = false)\n    public static void onExit(@Advice.This BasicDataSource dataSource) {\n      telemetry().unregisterMetrics(dataSource);\n    }\n  }\n\n  @SuppressWarnings(\"unused\")\n  public static class PreRegisterAdvice {\n    @Advice.OnMethodExit(suppress = Throwable.class, inline = false)\n    public static void onExit(\n        @Advice.This BasicDataSource dataSource, @Advice.Return ObjectName objectName) {\n      if (objectName == null) {\n        return;\n      }\n\n      String dataSourceName = getDataSourceName(objectName);\n\n      telemetry().unregisterMetrics(dataSource);\n      telemetry().registerMetrics(dataSource, dataSourceName);\n    }\n  }\n}",
+          "path": "instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/BasicDataSourceInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67b72e379f38e24ad7373f3550499cfe0922945e/instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/BasicDataSourceInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "  @SuppressWarnings(\"unused\")\n  public static class CloseAdvice {\n    @Advice.OnMethodExit(suppress = Throwable.class, onThrowable = Throwable.class, inline = false)\n    public static void onExit(@Advice.This BasicDataSource dataSource) {\n      telemetry().unregisterMetrics(dataSource);\n    }\n  }\n}",
+          "path": "instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/BasicDataSourceInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a268b7ad44759d1ce857e5b1c14b0706773a3be6/instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/BasicDataSourceInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86U3u62",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a268b7ad44759d1ce857e5b1c14b0706773a3be6/instrumentation/apache-dbcp-2.0/javaagent/src/main/java/org/apache/commons/dbcp2/OpenTelemetryBasicDataSourceUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67b72e379f38e24ad7373f3550499cfe0922945e/instrumentation/apache-dbcp-2.0/javaagent/src/main/java/org/apache/commons/dbcp2/OpenTelemetryBasicDataSourceUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/992f82bb2a68e01d127e025967dc549182509c3a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "// Helper for accessing non-public BasicDataSource methods from the same package.\npublic class OpenTelemetryBasicDataSourceUtil {",
+          "path": "instrumentation/apache-dbcp-2.0/javaagent/src/main/java/org/apache/commons/dbcp2/OpenTelemetryBasicDataSourceUtil.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67b72e379f38e24ad7373f3550499cfe0922945e/instrumentation/apache-dbcp-2.0/javaagent/src/main/java/org/apache/commons/dbcp2/OpenTelemetryBasicDataSourceUtil.java"
+        },
+        "reviewed": {
+          "excerpt": "// Helper for accessing non-public BasicDataSource methods from the same package.\npublic final class OpenTelemetryBasicDataSourceUtil {",
+          "path": "instrumentation/apache-dbcp-2.0/javaagent/src/main/java/org/apache/commons/dbcp2/OpenTelemetryBasicDataSourceUtil.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a268b7ad44759d1ce857e5b1c14b0706773a3be6/instrumentation/apache-dbcp-2.0/javaagent/src/main/java/org/apache/commons/dbcp2/OpenTelemetryBasicDataSourceUtil.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86U3u7J",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/992f82bb2a68e01d127e025967dc549182509c3a/instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/BasicDataSourceInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67b72e379f38e24ad7373f3550499cfe0922945e/instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/BasicDataSourceInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67b72e379f38e24ad7373f3550499cfe0922945e/instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/ApacheDbcpSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/b7f411e029ec2eb58c2b1d456b86e7a3e5147a73"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      ObjectName objectName = OpenTelemetryBasicDataSourceUtil.getRegisteredJmxName(dataSource);\n      String dataSourceName =\n          objectName != null ? getDataSourceName(objectName) : getDataSourceName(dataSource);\n      telemetry().registerMetrics(dataSource, dataSourceName);",
+          "path": "instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/BasicDataSourceInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67b72e379f38e24ad7373f3550499cfe0922945e/instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/BasicDataSourceInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "      String dataSourceName = null;\n      ObjectName objectName = OpenTelemetryBasicDataSourceUtil.getRegisteredJmxName(dataSource);\n      if (objectName != null) {\n        dataSourceName = objectName.getKeyProperty(\"name\");\n        if (dataSourceName == null) {\n          dataSourceName = objectName.toString();\n        }\n      }\n      if (dataSourceName == null) {\n        dataSourceName = getDataSourceName(dataSource);\n      }\n      telemetry().registerMetrics(dataSource, dataSourceName);",
+          "path": "instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/BasicDataSourceInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/992f82bb2a68e01d127e025967dc549182509c3a/instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/BasicDataSourceInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86VGzq0",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/992f82bb2a68e01d127e025967dc549182509c3a/instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/BasicDataSourceInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/992f82bb2a68e01d127e025967dc549182509c3a/instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/ApacheDbcpSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67b72e379f38e24ad7373f3550499cfe0922945e/instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/BasicDataSourceInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67b72e379f38e24ad7373f3550499cfe0922945e/instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/ApacheDbcpSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/b7f411e029ec2eb58c2b1d456b86e7a3e5147a73"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      String dataSourceName = getDataSourceName(objectName);\n\n      telemetry().unregisterMetrics(dataSource);\n      telemetry().registerMetrics(dataSource, dataSourceName);",
+          "path": "instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/BasicDataSourceInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67b72e379f38e24ad7373f3550499cfe0922945e/instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/BasicDataSourceInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "      String dataSourceName = objectName.getKeyProperty(\"name\");\n      if (dataSourceName == null) {\n        dataSourceName = objectName.toString();\n      }\n\n      telemetry().unregisterMetrics(dataSource);\n      telemetry().registerMetrics(dataSource, dataSourceName);",
+          "path": "instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/BasicDataSourceInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/992f82bb2a68e01d127e025967dc549182509c3a/instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/BasicDataSourceInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86VGzq-",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/992f82bb2a68e01d127e025967dc549182509c3a/instrumentation/apache-dbcp-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/ApacheDbcpInstrumentationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67b72e379f38e24ad7373f3550499cfe0922945e/instrumentation/apache-dbcp-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/ApacheDbcpInstrumentationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/992f82bb2a68e01d127e025967dc549182509c3a/instrumentation/apache-dbcp-2.0/testing/src/main/java/io/opentelemetry/instrumentation/apachedbcp/AbstractApacheDbcpInstrumentationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67b72e379f38e24ad7373f3550499cfe0922945e/instrumentation/apache-dbcp-2.0/testing/src/main/java/io/opentelemetry/instrumentation/apachedbcp/AbstractApacheDbcpInstrumentationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/b7f411e029ec2eb58c2b1d456b86e7a3e5147a73"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private void assertDataSourceName(BasicDataSource dataSource, String dataSourceName)\n      throws Exception {\n    try {\n      dataSource.getConnection().close();\n\n      assertDataSourceMetrics(dataSourceName);\n    } finally {\n      dataSource.close();\n    }\n\n    assertNoMetrics();\n  }",
+          "path": "instrumentation/apache-dbcp-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/ApacheDbcpInstrumentationTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67b72e379f38e24ad7373f3550499cfe0922945e/instrumentation/apache-dbcp-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/ApacheDbcpInstrumentationTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  private void assertDataSourceName(BasicDataSource dataSource, String dataSourceName)\n      throws Exception {\n    try {\n      dataSource.getConnection().close();\n\n      assertDataSourceMetrics(dataSourceName);\n    } finally {\n      dataSource.close();\n      shutdown(dataSource);\n    }\n\n    assertNoMetrics();\n  }",
+          "path": "instrumentation/apache-dbcp-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/ApacheDbcpInstrumentationTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/992f82bb2a68e01d127e025967dc549182509c3a/instrumentation/apache-dbcp-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/ApacheDbcpInstrumentationTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86VGzrC",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/992f82bb2a68e01d127e025967dc549182509c3a/instrumentation/apache-dbcp-2.0/testing/src/main/java/io/opentelemetry/instrumentation/apachedbcp/AbstractApacheDbcpInstrumentationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67b72e379f38e24ad7373f3550499cfe0922945e/instrumentation/apache-dbcp-2.0/testing/src/main/java/io/opentelemetry/instrumentation/apachedbcp/AbstractApacheDbcpInstrumentationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/992f82bb2a68e01d127e025967dc549182509c3a/instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/BasicDataSourceInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67b72e379f38e24ad7373f3550499cfe0922945e/instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/BasicDataSourceInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/b7f411e029ec2eb58c2b1d456b86e7a3e5147a73"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    BasicDataSource dataSource = new BasicDataSource();\n    dataSource.setDriver(driverMock);\n    dataSource.setUrl(\"db:///url\");\n    return dataSource;",
+          "path": "instrumentation/apache-dbcp-2.0/testing/src/main/java/io/opentelemetry/instrumentation/apachedbcp/AbstractApacheDbcpInstrumentationTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67b72e379f38e24ad7373f3550499cfe0922945e/instrumentation/apache-dbcp-2.0/testing/src/main/java/io/opentelemetry/instrumentation/apachedbcp/AbstractApacheDbcpInstrumentationTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    BasicDataSource dataSource = new BasicDataSource();\n    dataSource.setDriver(driverMock);\n    dataSource.setUrl(\"db:///url\");\n    dataSource.postDeregister();\n    return dataSource;",
+          "path": "instrumentation/apache-dbcp-2.0/testing/src/main/java/io/opentelemetry/instrumentation/apachedbcp/AbstractApacheDbcpInstrumentationTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/992f82bb2a68e01d127e025967dc549182509c3a/instrumentation/apache-dbcp-2.0/testing/src/main/java/io/opentelemetry/instrumentation/apachedbcp/AbstractApacheDbcpInstrumentationTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86VGzrJ",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/75fe2cc1abf7c8723fd5b049eb7bc7555879e116/instrumentation/apache-dbcp-2.0/javaagent/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/75fe2cc1abf7c8723fd5b049eb7bc7555879e116/instrumentation/apache-dbcp-2.0/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67b72e379f38e24ad7373f3550499cfe0922945e/instrumentation/apache-dbcp-2.0/javaagent/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67b72e379f38e24ad7373f3550499cfe0922945e/instrumentation/apache-dbcp-2.0/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/4fe0e6da99b4fcd05bb3b0069b1aae2b5101cc19"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "This auto-instrumentation registers metrics when the connection pool is initialized\n(`BasicDataSource.startPoolMaintenance()`) or when `BasicDataSource.preRegister(...)` is invoked\nduring MBean registration, whichever comes first, and unregisters them when the `BasicDataSource`\nis closed. JMX registration is not required. When a JMX `ObjectName` is available, its `name`\nproperty is used as the pool name; if the property is absent, the full `ObjectName` is used.\nOtherwise, the JDBC URL and connection properties are used to derive\n`server.address[:server.port][/db.namespace]`. If neither server address nor database namespace is\navailable, `apache-dbcp2` is used. A pool registered as an MBean after it has already started\nswitches from the derived name to the `ObjectName`-based name.",
+          "path": "instrumentation/apache-dbcp-2.0/javaagent/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67b72e379f38e24ad7373f3550499cfe0922945e/instrumentation/apache-dbcp-2.0/javaagent/README.md"
+        },
+        "reviewed": {
+          "excerpt": "This auto-instrumentation registers metrics after `BasicDataSource` completes\n`startPoolMaintenance()`, when the connection pool has been initialized, and unregisters metrics\nwhen `BasicDataSource` is closed. JMX registration is not required. When a JMX `ObjectName` is\navailable, its `name` property is used as the pool name; if the property is absent, the full\n`ObjectName` is used. Otherwise, the JDBC URL and connection properties are used to derive\n`server.address[:server.port][/db.namespace]`. If neither server address nor database namespace is\navailable, `apache-dbcp2` is used.",
+          "path": "instrumentation/apache-dbcp-2.0/javaagent/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/75fe2cc1abf7c8723fd5b049eb7bc7555879e116/instrumentation/apache-dbcp-2.0/javaagent/README.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Vb2Pi",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4fe0e6da99b4fcd05bb3b0069b1aae2b5101cc19/instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/ApacheDbcpSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67b72e379f38e24ad7373f3550499cfe0922945e/instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/ApacheDbcpSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67b72e379f38e24ad7373f3550499cfe0922945e/instrumentation/apache-dbcp-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/ApacheDbcpInstrumentationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/8fe76be6419d1bbb9029d5bf70bf6d9b0eaaede0"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if (serverAddress != null) {\n      if (serverAddress.indexOf(':') >= 0) {\n        poolName.append('[').append(serverAddress).append(']');\n      } else {\n        poolName.append(serverAddress);\n      }\n      if (serverPort != null) {\n        poolName.append(':').append(serverPort);\n      }\n    }",
+          "path": "instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/ApacheDbcpSingletons.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67b72e379f38e24ad7373f3550499cfe0922945e/instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/ApacheDbcpSingletons.java"
+        },
+        "reviewed": {
+          "excerpt": "    if (serverAddress != null) {\n      poolName.append(serverAddress);\n      if (serverPort != null) {\n        poolName.append(':').append(serverPort);\n      }\n    }",
+          "path": "instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/ApacheDbcpSingletons.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4fe0e6da99b4fcd05bb3b0069b1aae2b5101cc19/instrumentation/apache-dbcp-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/ApacheDbcpSingletons.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86VptiT",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

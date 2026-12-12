@@ -1,0 +1,76 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "7fd632facf2a0825e7fe49d29c0faba022bc4a202d9b65eebb0d14eddfbdca5b",
+  "input_digest": "18d7bdbf48dc0b6770b506fd103eb2661477b48ec5d81f0ff60c1dc041e97b3f",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e23c1b0fd93069eb0d1fb44835a3418f4439619/.github/scripts/gha-free-disk-space.sh",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b1d0138d5301e4afb46f33676d0f3e248337463c/.github/scripts/gha-free-disk-space.sh",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/cf909fdd894b88e6435a9f7bafaebe31b8136c4f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "if docker info >/dev/null 2>&1; then\n  docker system prune -af --volumes\nelse\n  echo \"Docker daemon is unavailable; skipping Docker prune.\" >&2\nfi\ndf -h",
+          "path": ".github/scripts/gha-free-disk-space.sh",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b1d0138d5301e4afb46f33676d0f3e248337463c/.github/scripts/gha-free-disk-space.sh"
+        },
+        "reviewed": {
+          "excerpt": "docker system prune -af --volumes\ndf -h",
+          "path": ".github/scripts/gha-free-disk-space.sh",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e23c1b0fd93069eb0d1fb44835a3418f4439619/.github/scripts/gha-free-disk-space.sh"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86RKR88",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86RKrR3",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86U1vvd",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86aBaQe",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cf909fdd894b88e6435a9f7bafaebe31b8136c4f/.github/scripts/gha-free-disk-space.sh",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b1d0138d5301e4afb46f33676d0f3e248337463c/.github/scripts/gha-free-disk-space.sh",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/ae2c6f5e8c1050baa9fd7046c4984014975e65c4"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "# GitHub-hosted runners can include about 1.9 GB of unused GitHub and Dependabot images. Remove\n# them before Testcontainers starts pulling test images. Each job gets a fresh runner, so this\n# does not clean up Docker data from an earlier workflow run.\n# Docker may not be running yet on Windows. Skip pruning in that case, but fail the job if a\n# running daemon cannot be pruned.",
+          "path": ".github/scripts/gha-free-disk-space.sh",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b1d0138d5301e4afb46f33676d0f3e248337463c/.github/scripts/gha-free-disk-space.sh"
+        },
+        "reviewed": {
+          "excerpt": "# test suites pull many testcontainers images (elasticsearch, kafka connect, etc.) over the\n# course of a single job; prune whatever shipped with the runner image first to make room.\n# The reclaimable amount is runner-image dependent; GitHub-hosted jobs start on a fresh runner, so\n# this cannot reclaim Docker data from a previous workflow run.\n# On Windows, the Docker service can be stopped at this point; skip pruning in that case so the\n# workflow can start the service in the following step. Once the daemon is available, keep prune\n# failures fatal so that real cleanup errors are not hidden.",
+          "path": ".github/scripts/gha-free-disk-space.sh",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cf909fdd894b88e6435a9f7bafaebe31b8136c4f/.github/scripts/gha-free-disk-space.sh"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86eQe3J",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

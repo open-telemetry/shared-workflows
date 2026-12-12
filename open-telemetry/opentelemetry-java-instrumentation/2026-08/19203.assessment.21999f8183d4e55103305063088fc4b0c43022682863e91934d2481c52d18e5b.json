@@ -1,0 +1,392 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "b7f6522e138e4bc6dc52ea03c76d59f197e0c3717f9b18e9180da55a64098c71",
+  "input_digest": "21999f8183d4e55103305063088fc4b0c43022682863e91934d2481c52d18e5b",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "id": "PRRT_kwDODJKVX86Qc2Wh",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3e84a8c0de4a4ba1542e38b8dcf003dd0ae4c5cd/javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/AgentInitializer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc8533e7a6c0b58ccbc0899ae1b4e3610fb20ce7/javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/AgentInitializer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/28668d3bb28197df67be8b35ad777f0f99be5e62"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static boolean shouldSkipJdkTool() {\n    if (isConfigEnabled(\"otel.javaagent.enabled\", \"OTEL_JAVAAGENT_ENABLED\")) {\n      // explicitly enabled, instrument the tool\n      return false;\n    }\n    String command = getJvmCommand();\n    if (!isJdkToolMainClass(command)) {\n      return false;\n    }",
+          "path": "javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/AgentInitializer.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc8533e7a6c0b58ccbc0899ae1b4e3610fb20ce7/javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/AgentInitializer.java"
+        },
+        "reviewed": {
+          "excerpt": "                String enable = System.getProperty(\"otel.javaagent.enable\");\n                if (Boolean.parseBoolean(enable)) {\n                  return false;\n                }\n                String cmd = System.getProperty(\"sun.java.command\");\n                return isJdkToolMainClass(cmd);",
+          "path": "javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/AgentInitializer.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3e84a8c0de4a4ba1542e38b8dcf003dd0ae4c5cd/javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/AgentInitializer.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86QdA_l",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3e84a8c0de4a4ba1542e38b8dcf003dd0ae4c5cd/javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/AgentInitializer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc8533e7a6c0b58ccbc0899ae1b4e3610fb20ce7/javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/AgentInitializer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/28668d3bb28197df67be8b35ad777f0f99be5e62"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    System.err.println(\n        \"JDK tool detected, enable agent debug for details, agent will not be started. \"\n            + \"To override this behavior, set otel.javaagent.enabled=true as an agent argument \"\n            + \"or system property, or OTEL_JAVAAGENT_ENABLED=true as an environment variable\");",
+          "path": "javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/AgentInitializer.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc8533e7a6c0b58ccbc0899ae1b4e3610fb20ce7/javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/AgentInitializer.java"
+        },
+        "reviewed": {
+          "excerpt": "      System.err.println(\n          \"JDK tool detected, agent will not be started. To override this behavior, set the 'otel.javaagent.enable=true' agent argument or system property\");",
+          "path": "javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/AgentInitializer.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3e84a8c0de4a4ba1542e38b8dcf003dd0ae4c5cd/javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/AgentInitializer.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86QdBAF",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3e84a8c0de4a4ba1542e38b8dcf003dd0ae4c5cd/javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/AgentInitializer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc8533e7a6c0b58ccbc0899ae1b4e3610fb20ce7/javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/AgentInitializer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/e728e2dbc6e77957722d8c6a1721bb8cf68f421d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  static boolean isJdkToolMainClass(@Nullable String cmd) {",
+          "path": "javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/AgentInitializer.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc8533e7a6c0b58ccbc0899ae1b4e3610fb20ce7/javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/AgentInitializer.java"
+        },
+        "reviewed": {
+          "excerpt": "  public static boolean isJdkToolMainClass(@Nullable String cmd) {",
+          "path": "javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/AgentInitializer.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3e84a8c0de4a4ba1542e38b8dcf003dd0ae4c5cd/javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/AgentInitializer.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86QdBAe",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3e84a8c0de4a4ba1542e38b8dcf003dd0ae4c5cd/javaagent-bootstrap/src/test/java/io/opentelemetry/javaagent/bootstrap/AgentInitializerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc8533e7a6c0b58ccbc0899ae1b4e3610fb20ce7/javaagent-bootstrap/src/test/java/io/opentelemetry/javaagent/bootstrap/AgentInitializerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/14b9336b7440f1f362732835506b0105bfd8fcf0"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  // This list of values has been compiled by invoking every binary in ${JAVA_HOME}/bin by",
+          "path": "javaagent-bootstrap/src/test/java/io/opentelemetry/javaagent/bootstrap/AgentInitializerTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc8533e7a6c0b58ccbc0899ae1b4e3610fb20ce7/javaagent-bootstrap/src/test/java/io/opentelemetry/javaagent/bootstrap/AgentInitializerTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  // This list of values have been compiled by invoking every binary in ${JAVA_HOME}/bin",
+          "path": "javaagent-bootstrap/src/test/java/io/opentelemetry/javaagent/bootstrap/AgentInitializerTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3e84a8c0de4a4ba1542e38b8dcf003dd0ae4c5cd/javaagent-bootstrap/src/test/java/io/opentelemetry/javaagent/bootstrap/AgentInitializerTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86QdBA8",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3e84a8c0de4a4ba1542e38b8dcf003dd0ae4c5cd/javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/AgentInitializer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc8533e7a6c0b58ccbc0899ae1b4e3610fb20ce7/javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/AgentInitializer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/14b9336b7440f1f362732835506b0105bfd8fcf0"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  /**\n   * Test whether this JVM is running a JDK tool that should not be instrumented. Explicitly\n   * enabling the agent with {@code otel.javaagent.enabled=true} overrides the detection.\n   *\n   * @return true when the agent should not be started\n   */\n  @SuppressWarnings(\"SystemOut\")\n  private static boolean shouldSkipJdkTool() {\n    if (isConfigEnabled(\"otel.javaagent.enabled\", \"OTEL_JAVAAGENT_ENABLED\")) {\n      // explicitly enabled, instrument the tool\n      return false;\n    }",
+          "path": "javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/AgentInitializer.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc8533e7a6c0b58ccbc0899ae1b4e3610fb20ce7/javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/AgentInitializer.java"
+        },
+        "reviewed": {
+          "excerpt": "    // check if running any JDK tool in $JAVA_HOME/bin, as this is common when setting\n    // JAVA_TOOL_OPTIONS or _JAVA_OPTIONS globally, and we don't want to instrument those tools.\n    // opt-in is still possible with an explicit otel.javaagent.enable=true in system properties or\n    // java agent arguments\n    Boolean skipJdkTool =\n        doPrivileged(\n            new PrivilegedAction<Boolean>() {\n              @Override\n              public Boolean run() {\n                String enable = System.getProperty(\"otel.javaagent.enable\");\n                if (Boolean.parseBoolean(enable)) {\n                  return false;\n                }",
+          "path": "javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/AgentInitializer.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3e84a8c0de4a4ba1542e38b8dcf003dd0ae4c5cd/javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/AgentInitializer.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86QdBBY",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/14b9336b7440f1f362732835506b0105bfd8fcf0/javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/AgentInitializer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc8533e7a6c0b58ccbc0899ae1b4e3610fb20ce7/javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/AgentInitializer.java"
+      ],
+      "id": "PRRT_kwDODJKVX86QdT9O",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4decbdf65f2e1d21d67d17b68e79d03b456b1bce/javaagent-bootstrap/src/test/java/io/opentelemetry/javaagent/bootstrap/AgentInitializerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc8533e7a6c0b58ccbc0899ae1b4e3610fb20ce7/javaagent-bootstrap/src/test/java/io/opentelemetry/javaagent/bootstrap/AgentInitializerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/6619ffbd7acfe65bf268a3063a12aa633509cb03"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  // This list of values has been compiled by invoking every binary in ${JAVA_HOME}/bin by\n  // - adding the following code snippet into the agent 'premain' method:\n  //   PrintStream err = System.err;\n  //   err.println(System.getProperty(\"sun.java.command\"));\n  // - setting JAVA_TOOL_OPTIONS to include -javaagent:/path/to/agent.jar\n  // - invoke all binaries in ${JAVA_HOME}/bin and collect the values from standard output\n  @ParameterizedTest",
+          "path": "javaagent-bootstrap/src/test/java/io/opentelemetry/javaagent/bootstrap/AgentInitializerTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc8533e7a6c0b58ccbc0899ae1b4e3610fb20ce7/javaagent-bootstrap/src/test/java/io/opentelemetry/javaagent/bootstrap/AgentInitializerTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  // This list of values has been compiled by invoking every binary in ${JAVA_HOME}/bin\n  @ParameterizedTest",
+          "path": "javaagent-bootstrap/src/test/java/io/opentelemetry/javaagent/bootstrap/AgentInitializerTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4decbdf65f2e1d21d67d17b68e79d03b456b1bce/javaagent-bootstrap/src/test/java/io/opentelemetry/javaagent/bootstrap/AgentInitializerTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Rhx67",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/baf2dbcbd3e4ee2387ab8052986adfe1c7601805/javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/AgentInitializer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc8533e7a6c0b58ccbc0899ae1b4e3610fb20ce7/javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/AgentInitializer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/954987cb43b3c9b3359dd0ef633353d73d8da631"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    System.err.println(\n        \"JDK tool detected, enable agent debug for details, agent will not be started. \"\n            + \"To override this behavior, set otel.javaagent.enabled=true as an agent argument \"\n            + \"or system property, or OTEL_JAVAAGENT_ENABLED=true as an environment variable\");",
+          "path": "javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/AgentInitializer.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc8533e7a6c0b58ccbc0899ae1b4e3610fb20ce7/javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/AgentInitializer.java"
+        },
+        "reviewed": {
+          "excerpt": "      System.err.println(\n          \"JDK tool detected, agent will not be started. To override this behavior, set the 'otel.javaagent.enabled=true' agent argument or system property\");",
+          "path": "javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/AgentInitializer.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/baf2dbcbd3e4ee2387ab8052986adfe1c7601805/javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/AgentInitializer.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86U5Ry3",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/baf2dbcbd3e4ee2387ab8052986adfe1c7601805/javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/AgentInitializer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc8533e7a6c0b58ccbc0899ae1b4e3610fb20ce7/javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/AgentInitializer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/954987cb43b3c9b3359dd0ef633353d73d8da631"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            String value = System.getProperty(propertyName);\n            if (value == null) {\n              value = System.getenv(environmentVariableName);\n            }\n            return Boolean.parseBoolean(value);",
+          "path": "javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/AgentInitializer.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc8533e7a6c0b58ccbc0899ae1b4e3610fb20ce7/javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/AgentInitializer.java"
+        },
+        "reviewed": {
+          "excerpt": "                String enable = System.getProperty(\"otel.javaagent.enabled\");\n                if (Boolean.parseBoolean(enable)) {\n                  return false;\n                }",
+          "path": "javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/AgentInitializer.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/baf2dbcbd3e4ee2387ab8052986adfe1c7601805/javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/AgentInitializer.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86U5Ryr",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/baf2dbcbd3e4ee2387ab8052986adfe1c7601805/javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/AgentInitializer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc8533e7a6c0b58ccbc0899ae1b4e3610fb20ce7/javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/AgentInitializer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/954987cb43b3c9b3359dd0ef633353d73d8da631"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if (fromPremain && shouldSkipJdkTool()) {\n      return;\n    }\n\n    isSecurityManagerSupportEnabled = isSecurityManagerSupportEnabled();",
+          "path": "javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/AgentInitializer.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc8533e7a6c0b58ccbc0899ae1b4e3610fb20ce7/javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/AgentInitializer.java"
+        },
+        "reviewed": {
+          "excerpt": "    if (skipJdkTool) {\n      System.err.println(\n          \"JDK tool detected, agent will not be started. To override this behavior, set the 'otel.javaagent.enabled=true' agent argument or system property\");\n      return;\n    }\n\n    isSecurityManagerSupportEnabled = isSecurityManagerSupportEnabled();",
+          "path": "javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/AgentInitializer.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/baf2dbcbd3e4ee2387ab8052986adfe1c7601805/javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/AgentInitializer.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86U5Ryy",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/954987cb43b3c9b3359dd0ef633353d73d8da631/javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/AgentInitializer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc8533e7a6c0b58ccbc0899ae1b4e3610fb20ce7/javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/AgentInitializer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/2067bfd77d3167408985bd11fdb7b7723c1ac212"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if (fromPremain && shouldSkipJdkTool()) {\n      return;\n    }",
+          "path": "javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/AgentInitializer.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc8533e7a6c0b58ccbc0899ae1b4e3610fb20ce7/javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/AgentInitializer.java"
+        },
+        "reviewed": {
+          "excerpt": "    Boolean skipJdkTool =\n        doPrivileged(\n            new PrivilegedAction<Boolean>() {\n              @Override\n              public Boolean run() {\n                String enable = System.getProperty(\"otel.javaagent.enabled\");\n                if (enable == null) {\n                  enable = System.getenv(\"OTEL_JAVAAGENT_ENABLED\");\n                }\n                if (Boolean.parseBoolean(enable)) {\n                  return false;\n                }\n                String cmd = System.getProperty(\"sun.java.command\");\n                return isJdkToolMainClass(cmd);\n              }\n            });\n    if (fromPremain && skipJdkTool) {",
+          "path": "javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/AgentInitializer.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/954987cb43b3c9b3359dd0ef633353d73d8da631/javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/AgentInitializer.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86VGoMR",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/954987cb43b3c9b3359dd0ef633353d73d8da631/javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/AgentInitializer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc8533e7a6c0b58ccbc0899ae1b4e3610fb20ce7/javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/AgentInitializer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/b164521e96c9ff46a4f3f30b87ddc04dabb4f874"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    int slashIndex = first.indexOf('/');\n    String name = slashIndex == -1 ? first : first.substring(0, slashIndex);\n\n    return name.startsWith(\"java.\")\n        || name.startsWith(\"jdk.\")\n        || name.startsWith(\"sun.\")\n        // com.sun. is also used outside of the jdk (e.g. glassfish), match tools packages only\n        || name.startsWith(\"com.sun.tools.\")\n        || name.startsWith(\"com.sun.corba.se.\")\n        || name.startsWith(\"com.sun.javafx.tools.\")\n        || name.startsWith(\"com.sun.java.util.jar.pack.\");",
+          "path": "javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/AgentInitializer.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc8533e7a6c0b58ccbc0899ae1b4e3610fb20ce7/javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/AgentInitializer.java"
+        },
+        "reviewed": {
+          "excerpt": "    int slashIndex = first.indexOf('/');\n    if (slashIndex < 0) {\n\n      // known exception for glassfish/payara application server\n      if (first.startsWith(\"com.sun.enterprise.glassfish.\")) {\n        return false;\n      }\n\n      return first.startsWith(\"com.sun.\") || first.startsWith(\"sun.\") || first.startsWith(\"jdk.\");\n    } else {\n      String moduleName = first.substring(0, slashIndex);\n      return moduleName.startsWith(\"jdk.\") || moduleName.startsWith(\"java.\");\n    }",
+          "path": "javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/AgentInitializer.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/954987cb43b3c9b3359dd0ef633353d73d8da631/javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/AgentInitializer.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86VGoMT",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/954987cb43b3c9b3359dd0ef633353d73d8da631/javaagent-bootstrap/src/test/java/io/opentelemetry/javaagent/bootstrap/AgentInitializerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc8533e7a6c0b58ccbc0899ae1b4e3610fb20ce7/javaagent-bootstrap/src/test/java/io/opentelemetry/javaagent/bootstrap/AgentInitializerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/b164521e96c9ff46a4f3f30b87ddc04dabb4f874"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        \"jdk.jartool/sun.security.tools.jarsigner.Main\",\n        \"jdk.jcmd/sun.tools.jcmd.JCmd --version\",\n        \"jdk.jcmd/sun.tools.jps.Jps --version\",\n        // JDK 11+\n        \"java.base/com.sun.java.util.jar.pack.Driver\",\n        \"java.base/sun.security.tools.keytool.Main\",\n        \"java.rmi/sun.rmi.registry.RegistryImpl\",\n        \"java.rmi/sun.rmi.server.Activation\",\n        \"jdk.aot/jdk.tools.jaotc.Main\",\n        \"jdk.hotspot.agent/sun.jvm.hotspot.SALauncher\",\n        \"jdk.javadoc/jdk.javadoc.internal.tool.Main\",",
+          "path": "javaagent-bootstrap/src/test/java/io/opentelemetry/javaagent/bootstrap/AgentInitializerTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc8533e7a6c0b58ccbc0899ae1b4e3610fb20ce7/javaagent-bootstrap/src/test/java/io/opentelemetry/javaagent/bootstrap/AgentInitializerTest.java"
+        },
+        "reviewed": {
+          "excerpt": "        \"jdk.jartool/sun.security.tools.jarsigner.Main\",\n        \"jdk.jcmd/sun.tools.jcmd.JCmd --version\",\n        \"jdk.jcmd/sun.tools.jps.Jps --version\",\n        // JDK 11+\n        \"java.base/com.sun.java.util.jar.pack.Driver\",\n        \"java.base/sun.security.tools.keytool.Main\",\n        \"java.rmi/sun.rmi.registry.RegistryImpl\",\n        \"java.rmi/sun.rmi.server.Activation\",\n        \"jdk.aot/jdk.tools.jaotc.Main\",\n        \"jdk.hotspot.agent/sun.jvm.hotspot.SALauncher\",\n        \"jdk.jartool/sun.security.tools.jarsigner.Main\",\n        \"jdk.javadoc/jdk.javadoc.internal.tool.Main\",",
+          "path": "javaagent-bootstrap/src/test/java/io/opentelemetry/javaagent/bootstrap/AgentInitializerTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/954987cb43b3c9b3359dd0ef633353d73d8da631/javaagent-bootstrap/src/test/java/io/opentelemetry/javaagent/bootstrap/AgentInitializerTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86VGoMb",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86VKhc9",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX86VGoMR",
+      "status": "duplicate"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86VKhcX",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX86QdT9O",
+      "status": "duplicate"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86VKhcv",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX86QdT9O",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a4bcbe75124c6a226122d12cc57cfd4fb3946335/javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/AgentInitializer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc8533e7a6c0b58ccbc0899ae1b4e3610fb20ce7/javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/AgentInitializer.java"
+      ],
+      "id": "PRRT_kwDODJKVX86VdBGI",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7ce2df2fe025a89327c92d5ffc479d38a16d875f/javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/AgentInitializer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc8533e7a6c0b58ccbc0899ae1b4e3610fb20ce7/javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/AgentInitializer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/e272d20db7a64d9f6453a57274add6133d9e33a6"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Nullable\n  private static String getJvmCommand() {\n    // this call deliberately uses anonymous class instead of lambda because using lambdas too\n    // early on early jdk8 (see isEarlyOracle18 method) causes jvm to crash. See CrashEarlyJdk8Test.\n    return doPrivileged(\n        new PrivilegedAction<String>() {\n          @Override\n          public String run() {\n            return System.getProperty(\"sun.java.command\");\n          }\n        });\n  }",
+          "path": "javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/AgentInitializer.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc8533e7a6c0b58ccbc0899ae1b4e3610fb20ce7/javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/AgentInitializer.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Nullable\n  private static String getJvmCommand() {\n    String cmd =\n        doPrivileged(\n            new PrivilegedAction<String>() {\n              @Override\n              public String run() {\n                String enable = System.getProperty(\"otel.javaagent.enabled\");\n                if (enable == null) {\n                  enable = System.getenv(\"OTEL_JAVAAGENT_ENABLED\");\n                }\n                if (Boolean.parseBoolean(enable)) {\n                  // using empty string as method should not return null\n                  return \"\";\n                }\n                return System.getProperty(\"sun.java.command\");\n              }\n            });\n    return cmd.isEmpty() ? null : cmd;\n  }",
+          "path": "javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/AgentInitializer.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7ce2df2fe025a89327c92d5ffc479d38a16d875f/javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/AgentInitializer.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86VjujW",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

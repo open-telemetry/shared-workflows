@@ -1,0 +1,61 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "91d6a2b0cbec705f707bfb00990dbf6274718e6e81d277b3735822ec62a10274",
+  "input_digest": "cb4d231f54881bdc6baa6d9dece0457b3e34051b2b21b0094f224ad987804243",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4c57af90b9d374d018d17024c00a525c9136025f/scenarios/gen-ai/python/groq/scenarios/multimodal.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/9c99008c9f9c48aed1be731c02d0190c56b69d29/scenarios/gen-ai/python/groq/scenarios/multimodal.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/59dcf252c942eaec674bf6e50986a0e47d16c856"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Groq().chat.completions.create(\n    model=\"meta-llama/llama-4-scout-17b-16e-instruct\",",
+          "path": "scenarios/gen-ai/python/groq/scenarios/multimodal.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/9c99008c9f9c48aed1be731c02d0190c56b69d29/scenarios/gen-ai/python/groq/scenarios/multimodal.py"
+        },
+        "reviewed": {
+          "excerpt": "Groq().chat.completions.create(\n    model=\"llama-4-scout-17b-16e-instruct\",",
+          "path": "scenarios/gen-ai/python/groq/scenarios/multimodal.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4c57af90b9d374d018d17024c00a525c9136025f/scenarios/gen-ai/python/groq/scenarios/multimodal.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6dWHm3",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4c57af90b9d374d018d17024c00a525c9136025f/scenarios/gen-ai/python/groq/scenarios/structured_output.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/9c99008c9f9c48aed1be731c02d0190c56b69d29/scenarios/gen-ai/python/groq/scenarios/structured_output.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/59dcf252c942eaec674bf6e50986a0e47d16c856"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Groq().chat.completions.create(\n    model=\"openai/gpt-oss-20b\",\n    messages=[\n        {\"role\": \"system\", \"content\": \"You are a helpful assistant.\"},\n        {\"role\": \"user\", \"content\": \"What is the weather in Seattle?\"},\n    ],\n    response_format={\n        \"type\": \"json_schema\",\n        \"json_schema\": {\"name\": \"forecast\", \"strict\": True, \"schema\": SCHEMA},\n    },\n    max_tokens=100,\n    temperature=0.5,\n)",
+          "path": "scenarios/gen-ai/python/groq/scenarios/structured_output.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/9c99008c9f9c48aed1be731c02d0190c56b69d29/scenarios/gen-ai/python/groq/scenarios/structured_output.py"
+        },
+        "reviewed": {
+          "excerpt": "Groq().chat.completions.create(\n    model=\"llama-3.3-70b-versatile\",\n    messages=[\n        {\"role\": \"system\", \"content\": \"You are a helpful assistant.\"},\n        {\"role\": \"user\", \"content\": \"What is the weather in Seattle?\"},\n    ],\n    response_format={\n        \"type\": \"json_schema\",\n        \"json_schema\": {\"name\": \"forecast\", \"strict\": True, \"schema\": SCHEMA},\n    },\n    max_tokens=100,\n    temperature=0.5,\n)",
+          "path": "scenarios/gen-ai/python/groq/scenarios/structured_output.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4c57af90b9d374d018d17024c00a525c9136025f/scenarios/gen-ai/python/groq/scenarios/structured_output.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6dWHmu",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

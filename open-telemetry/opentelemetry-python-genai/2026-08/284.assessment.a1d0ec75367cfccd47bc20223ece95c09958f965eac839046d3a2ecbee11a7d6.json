@@ -1,0 +1,157 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "b030ed6216ec742086f3f22f10ac04353d183b56c45746710e4e0462ac5e506b",
+  "input_digest": "a1d0ec75367cfccd47bc20223ece95c09958f965eac839046d3a2ecbee11a7d6",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4c6cd92847ddb9f5ff52ac4d185d3df75a397a0d/util/opentelemetry-util-genai/src/opentelemetry/util/genai/types.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1cf6a81244609a37aac261652cce635851baee4b/util/opentelemetry-util-genai/src/opentelemetry/util/genai/types.py"
+      ],
+      "id": "PRRT_kwDOSbspP86R9FW2",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4c6cd92847ddb9f5ff52ac4d185d3df75a397a0d/util/opentelemetry-util-genai/src/opentelemetry/util/genai/types.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1cf6a81244609a37aac261652cce635851baee4b/util/opentelemetry-util-genai/src/opentelemetry/util/genai/types.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/ac138918e41b664555cc675a074b2fcb5ee4bc80"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    id: str | None = None\n    content: str | None = None\n    type: Literal[\"compaction\"] = \"compaction\"",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/types.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1cf6a81244609a37aac261652cce635851baee4b/util/opentelemetry-util-genai/src/opentelemetry/util/genai/types.py"
+        },
+        "reviewed": {
+          "excerpt": "    id: str | None\n    content: str | None\n    type: Literal[\"compaction\"] = \"compaction\"",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/types.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4c6cd92847ddb9f5ff52ac4d185d3df75a397a0d/util/opentelemetry-util-genai/src/opentelemetry/util/genai/types.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86R9FW4",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4c6cd92847ddb9f5ff52ac4d185d3df75a397a0d/util/opentelemetry-util-genai/.changelog/%2Bmessage-schema-parity.changed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4c6cd92847ddb9f5ff52ac4d185d3df75a397a0d/.github/workflows/changelog.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1cf6a81244609a37aac261652cce635851baee4b/util/opentelemetry-util-genai/.changelog/284.changed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1cf6a81244609a37aac261652cce635851baee4b/.github/workflows/changelog.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/ac138918e41b664555cc675a074b2fcb5ee4bc80"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Align some dataclasses with the GenAI semconv schemas: `GenericPart.type` is now a required free-form string carrying the provider's own type name instead of the fixed literal `generic`, `Modality` gains `document`, and `FinishReason` gains `compaction`.",
+          "path": "util/opentelemetry-util-genai/.changelog/284.changed",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1cf6a81244609a37aac261652cce635851baee4b/util/opentelemetry-util-genai/.changelog/284.changed"
+        },
+        "reviewed": {
+          "excerpt": "Align message dataclasses with the GenAI semconv schemas: add `name` to `InputMessage`/`OutputMessage`, add `Compaction`, `SystemInstructionPart`, `MemoryRecord`, and `RetrievalDocument`, extend `Modality` with `document`, and update `FinishReason` to the schema enum (`tool_calls` becomes `tool_call`, adds `compaction`). Message and tool-definition serialization now omits `None`-valued fields to match the semconv JSON schemas.",
+          "path": "util/opentelemetry-util-genai/.changelog/+message-schema-parity.changed",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4c6cd92847ddb9f5ff52ac4d185d3df75a397a0d/util/opentelemetry-util-genai/.changelog/%2Bmessage-schema-parity.changed"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86R9FW9",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ac138918e41b664555cc675a074b2fcb5ee4bc80/util/opentelemetry-util-genai/src/opentelemetry/util/genai/types.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1cf6a81244609a37aac261652cce635851baee4b/util/opentelemetry-util-genai/src/opentelemetry/util/genai/types.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/1444724f8b6767c207338ec0e401b4085b621621"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    This model is specified as part of semconv in `GenAI messages Python models - UriPart\n    <https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/non-normative/models.py>`__.",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/types.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1cf6a81244609a37aac261652cce635851baee4b/util/opentelemetry-util-genai/src/opentelemetry/util/genai/types.py"
+        },
+        "reviewed": {
+          "excerpt": "    This model is specified as part of semconv in `GenAI messages Python models - UriPart\n    <https://github.com/open-telemetry/semantic-conventions/blob/main/docs/gen-ai/non-normative/models.ipynb>`__.",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/types.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ac138918e41b664555cc675a074b2fcb5ee4bc80/util/opentelemetry-util-genai/src/opentelemetry/util/genai/types.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86SX61P",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ac138918e41b664555cc675a074b2fcb5ee4bc80/util/opentelemetry-util-genai/src/opentelemetry/util/genai/types.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1cf6a81244609a37aac261652cce635851baee4b/util/opentelemetry-util-genai/src/opentelemetry/util/genai/types.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/17c2c8561cb30e3dee9593f373cb29266f1d602f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    finish_reason: str | FinishReason\n\n\n# Callback an instrumentor may supply to derive the error.type attribute from a\n# provider exception.\n# Returns None to fall back to the exception's fully qualified type name.\nErrorTypeResolver: TypeAlias = Callable[[BaseException], \"str | None\"]\n\n\n@dataclass\nclass Error:",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/types.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1cf6a81244609a37aac261652cce635851baee4b/util/opentelemetry-util-genai/src/opentelemetry/util/genai/types.py"
+        },
+        "reviewed": {
+          "excerpt": "    finish_reason: str | FinishReason\n    name: str | None = None\n\n\n@dataclass()\nclass MemoryRecord:\n    \"\"\"Represents a single memory record exposed to or produced by the model.\n\n    This model is specified as part of semconv in `GenAI messages Python models - MemoryRecord\n    <https://github.com/open-telemetry/semantic-conventions/blob/main/docs/gen-ai/non-normative/models.ipynb>`__.\n    \"\"\"\n\n    content: Any\n    id: str | None = None\n    metadata: dict[str, Any] | None = None\n    score: float | None = None\n\n\n@dataclass()\nclass RetrievalDocument:\n    \"\"\"Represents a document returned by a retrieval operation.\n\n    This model is specified as part of semconv in `GenAI messages Python models - RetrievalDocument\n    <https://github.com/open-telemetry/semantic-conventions/blob/main/docs/gen-ai/non-normative/models.ipynb>`__.\n    \"\"\"\n\n    id: str\n    score: float",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/types.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ac138918e41b664555cc675a074b2fcb5ee4bc80/util/opentelemetry-util-genai/src/opentelemetry/util/genai/types.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86SYBdX",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/17c2c8561cb30e3dee9593f373cb29266f1d602f/.github/instructions/instrumentation.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1cf6a81244609a37aac261652cce635851baee4b/.github/instructions/instrumentation.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/d8f4258005602953aaf0928ecd62fdf4f74da868"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- Flag `Any`, a dict, `TypedDict`, or other ad-hoc value built for an attribute that semconv models in\n  [`models.py`](https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/non-normative/models.py)\n  (messages, tool definitions, system instructions, retrieval documents, …). These must be built\n  from the matching `opentelemetry.util.genai.types` dataclass.",
+          "path": ".github/instructions/instrumentation.instructions.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1cf6a81244609a37aac261652cce635851baee4b/.github/instructions/instrumentation.instructions.md"
+        },
+        "reviewed": {
+          "excerpt": "- Flag a dict, `TypedDict`, or other ad-hoc value built for an attribute that semconv models in\n  [`models.py`](https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/non-normative/models.py)\n  (messages, tool definitions, system instructions, retrieval documents, …). These must be built\n  from the matching `opentelemetry.util.genai.types` dataclass.",
+          "path": ".github/instructions/instrumentation.instructions.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/17c2c8561cb30e3dee9593f373cb29266f1d602f/.github/instructions/instrumentation.instructions.md"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86VqyRT",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSbspP86Vrl3w",
+      "kind": null,
+      "status": "other"
+    }
+  ]
+}

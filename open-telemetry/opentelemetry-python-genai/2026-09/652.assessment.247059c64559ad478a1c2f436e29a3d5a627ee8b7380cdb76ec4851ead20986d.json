@@ -1,0 +1,46 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "b4f7dc0bcd4d8215419b300caa85da09015bf740821281e27d736b653ecf9b4b",
+  "input_digest": "247059c64559ad478a1c2f436e29a3d5a627ee8b7380cdb76ec4851ead20986d",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5408a5264c2dad0e554bce56d96681ad1297ad8a/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5408a5264c2dad0e554bce56d96681ad1297ad8a/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/messages_extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b537fa85c0fc9b204acc92530396a2046ba8c803/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/patch.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        _materialize_tools(kwargs)\n        invocation = _create_invocation(\n            handler, instance, args, kwargs, capture_content\n        )\n        try:\n            # ``Any``: through ``with_raw_response`` / ``with_streaming_response``\n            # this returns a response object that ``create``'s annotations do\n            # not describe, so the checks below cannot be narrowed away.\n            result: Any = wrapped(*args, **kwargs)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/patch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b537fa85c0fc9b204acc92530396a2046ba8c803/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/patch.py"
+        },
+        "reviewed": {
+          "excerpt": "        invocation = _create_invocation(\n            handler, instance, args, kwargs, capture_content\n        )\n        try:\n            # ``Any``: through ``with_raw_response`` / ``with_streaming_response``\n            # this returns a response object that ``create``'s annotations do\n            # not describe, so the checks below cannot be narrowed away.\n            result: Any = wrapped(*args, **kwargs)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/patch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5408a5264c2dad0e554bce56d96681ad1297ad8a/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/patch.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86gJF8S",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5408a5264c2dad0e554bce56d96681ad1297ad8a/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b537fa85c0fc9b204acc92530396a2046ba8c803/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/patch.py"
+      ],
+      "id": "PRRT_kwDOSbspP86gYzB9",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

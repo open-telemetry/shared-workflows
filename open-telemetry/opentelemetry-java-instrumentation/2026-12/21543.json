@@ -1,0 +1,94 @@
+{
+  "head": "2bba9d37b337f42f67ec91556cdbc960db4ce849",
+  "merge": "b4322e82dc5f769dee1b7f6372e631fbea6f2315",
+  "merged": "2026-12-03T18:45:36Z",
+  "missing_roots": 0,
+  "number": 21543,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Narrow this PR to moving existing Spring Boot 2 and 3 declarative smoke tests into their default suites. Update open-telemetry/opentelemetry-java-instrumentation's existing `trask-declarative-smoke-test-suites` head directly; do not create a follow-up PR as a workaround. Keep the branch GitHub assigns if it creates a follow-up anyway. Do not rename or replace any cloud-assigned branch.\n\nRemove only the new Boot 4 declarative smoke coverage from this PR: `smoke-tests-otel-starter/spring-boot-4/src/test/java/io/opentelemetry/spring/smoketest/RestClientSpringStarterSmokeTest.java` and `smoke-tests-otel-starter/spring-boot-4/src/test/resources/application-declarative.yaml`. This coverage will be added in a separate layer by the coordinator. Keep the Boot 2 test move and debug system-property fixture, the Boot 3 declarative RestClient move and removal of the old `spring-boot-3.2` project, the shared declarative profile and related documentation, and every flat Boot 4 test from the base. Leave the base branch and other PRs untouched. The diff against the current base should no longer touch Boot 4 files. Run the relevant focused smoke tests when feasible; do not wait for hosted CI.",
+      "created": "2026-11-27T22:47:50Z",
+      "hunk": "@@ -0,0 +1,52 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+\n+package io.opentelemetry.spring.smoketest;\n+\n+import static io.opentelemetry.semconv.HttpAttributes.HTTP_ROUTE;\n+import static io.opentelemetry.semconv.ServiceAttributes.SERVICE_NAME;\n+import static org.assertj.core.api.Assertions.assertThat;\n+\n+import io.opentelemetry.api.trace.SpanKind;\n+import org.junit.jupiter.api.Test;\n+import org.springframework.beans.factory.annotation.Autowired;\n+import org.springframework.boot.test.context.SpringBootTest;\n+import org.springframework.boot.test.web.server.LocalServerPort;\n+import org.springframework.test.context.ActiveProfiles;\n+import org.springframework.web.client.RestClient;\n+\n+@SpringBootTest(\n+    classes = {OtelSpringStarterSmokeTestApplication.class, SpringSmokeOtelConfiguration.class},\n+    webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)\n+@ActiveProfiles(\"declarative\")\n+class RestClientSpringStarterSmokeTest extends AbstractSpringStarterSmokeTest {",
+      "id": "PRRT_kwDODJKVX8689H9t",
+      "opened": "2026-11-27T22:47:50Z",
+      "path": "smoke-tests-otel-starter/spring-boot-4/src/test/java/io/opentelemetry/spring/smoketest/RestClientSpringStarterSmokeTest.java",
+      "replies": [
+        {
+          "at": "2026-11-27T22:56:21Z",
+          "body": "Done in 32bfa5b8. Focused Boot 2, 3, and flat Boot 4 smoke tests passed; the Boot 4 diff against the base is empty.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21543#discussion_r4724242301"
+        }
+      ],
+      "reviewed": "85903ad1aa9cbf73649870068497d70654132d0e",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21543#discussion_r4724199732"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The PR description claims declarative RestClient coverage for Boot 4, but this fixture and `application-declarative.yaml` exist only in `spring-boot-3`. Boot 4 has no equivalent fixture or dependency on these tests, so its default and native suites do not exercise the claimed declarative path. Add a Boot 4 profile-based fixture and resource that verify YAML took effect, or narrow the description if Boot 4 is out of scope.",
+      "created": "2026-11-27T23:03:30Z",
+      "hunk": "@@ -6,25 +6,24 @@\n package io.opentelemetry.spring.smoketest;\n \n import static io.opentelemetry.semconv.HttpAttributes.HTTP_ROUTE;\n+import static io.opentelemetry.semconv.ServiceAttributes.SERVICE_NAME;\n import static org.assertj.core.api.Assertions.assertThat;\n \n import io.opentelemetry.api.trace.SpanKind;\n import org.junit.jupiter.api.Test;\n import org.springframework.beans.factory.annotation.Autowired;\n import org.springframework.boot.test.context.SpringBootTest;\n import org.springframework.boot.test.web.server.LocalServerPort;\n+import org.springframework.test.context.ActiveProfiles;\n import org.springframework.web.client.RestClient;\n \n @SpringBootTest(\n-    classes = {\n-      OtelSpringStarterSmokeTestApplication.class,\n-      AbstractOtelSpringStarterSmokeTest.TestConfiguration.class,\n-      SpringSmokeOtelConfiguration.class\n-    },\n+    classes = {OtelSpringStarterSmokeTestApplication.class, SpringSmokeOtelConfiguration.class},\n     webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)\n-class OtelSpringStarterSmokeTest extends AbstractSpringStarterSmokeTest {\n+@ActiveProfiles(\"declarative\")",
+      "id": "PRRT_kwDODJKVX8689SXL",
+      "opened": "2026-11-27T23:03:30Z",
+      "path": "smoke-tests-otel-starter/spring-boot-3/src/test/java/io/opentelemetry/spring/smoketest/RestClientSpringStarterSmokeTest.java",
+      "replies": [
+        {
+          "at": "2026-11-27T23:04:59Z",
+          "body": "The title and description now limit this PR to Boot 2 and 3. The Boot 4 declarative fixture and YAML belong in the separate top PR, so there’s no test change needed here.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21543#discussion_r4724278054"
+        }
+      ],
+      "reviewed": "32bfa5b84d4f7c5dcbb96978fdd262c2d1a98341",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21543#discussion_r4724271027"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Narrow this existing PR, #21543, to moving the Spring Boot 2 declarative starter smoke tests into the normal Boot 2 suite and keeping the shared declarative profile setup. Update this existing PR directly in open-telemetry/opentelemetry-java-instrumentation on its verified head branch trask-declarative-smoke-test-suites, still targeting trask-smoke-dependency-pins. Do not create a duplicate PR, update another PR, or change stack membership. Keep the branch assigned by GitHub Copilot cloud agent, including any platform-assigned follow-up branch; do not rename it or create a replacement branch.\n\nThe lower PR #21541 now retains only the Boot 4 client cleanup and restores the baseline and latest-dependency matrices. Synchronize this PR with that parent branch, whose verified tip at dispatch is bef793aa76403d745e85c656ddde54741e8621df. If a merge is necessary, merge the parent into this PR's head, never the reverse, and preserve the existing middle head on the first-parent chain. Resolve any conflicts by retaining the parent's dependency versions, resolver, and scheduling together with this PR's Boot 2 profile/test move. Do not force-push or change the parent branch.\n\nKeep the Boot 2 smoke tests in src/test, using @ActiveProfiles(\"declarative\") for the YAML context and the separate startup fixture for the debug system property. Keep the existing behavior and assertions, and replace the new Boot 2 @LocalServerPort import/use with @Value(\"${local.server.port}\"); the moved annotation package isn't present on the Boot 2.6.15 baseline. Keep the shared !declarative flat-config gate in spring-boot-common for the next stack layer. Update the Spring Boot starter testing instruction narrowly to reflect the profile-based Boot 2 smoke cases and the existing separate fixtures; don't claim all smoke modules now use the same layout or change the autoconfigure test suites.\n\nRestore the entire existing spring-boot-3.2 project, settings include, its springBoot32 catalog and native AOT setup, and its original declarative RestClient test. Do not add a RestClient case to the Boot 3.1 suite: Spring Framework 6.1 added that API and the 3.1 baseline lacks it. Preserve all baseline/latest Boot and Gateway dependency selection, native wiring, and CI scheduling from the parent. Drop the root build.gradle.kts comment rewrite tied to removing the Boot 3.2 project. Leave Boot 3, Boot 3.2 and Boot 4 test code untouched relative to this PR's current parent. The final diff should contain only the Boot 2 declarative suite move, shared profile gating and its relevant contributor guidance.\n\nRun focused formatting and Boot 2 smoke tests in both dependency modes where feasible. Report any validation blockers without waiting for hosted CI. Do not edit the PR title/body; the coordinator will keep metadata aligned with the verified diff.",
+      "created": "2026-12-02T03:40:48Z",
+      "hunk": "@@ -22,36 +22,31 @@\n import org.assertj.core.api.AbstractCharSequenceAssert;\n import org.junit.jupiter.api.Test;\n import org.springframework.beans.factory.annotation.Autowired;\n-import org.springframework.beans.factory.annotation.Value;\n import org.springframework.boot.autoconfigure.EnableAutoConfiguration;\n import org.springframework.boot.autoconfigure.data.mongo.MongoDataAutoConfiguration;\n import org.springframework.boot.autoconfigure.mongo.MongoAutoConfiguration;\n import org.springframework.boot.test.context.SpringBootTest;\n import org.springframework.boot.test.system.CapturedOutput;\n+import org.springframework.boot.test.web.server.LocalServerPort;\n import org.springframework.boot.web.client.RestTemplateBuilder;\n+import org.springframework.test.context.ActiveProfiles;\n import org.springframework.web.client.RestTemplate;\n \n @SpringBootTest(\n-    classes = {\n-      OtelSpringStarterSmokeTestApplication.class,\n-      AbstractOtelSpringStarterSmokeTest.TestConfiguration.class,\n-      SpringSmokeOtelConfiguration.class\n-    },\n+    classes = {OtelSpringStarterSmokeTestApplication.class, SpringSmokeOtelConfiguration.class},\n     webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)\n @EnableAutoConfiguration(exclude = {MongoAutoConfiguration.class, MongoDataAutoConfiguration.class})\n-class OtelSpringStarterSmokeTest extends AbstractSpringStarterSmokeTest {\n+@ActiveProfiles(\"declarative\")\n+class DeclarativeConfigSpringStarterSmokeTest extends AbstractSpringStarterSmokeTest {\n \n   @Autowired private RestTemplateBuilder restTemplateBuilder;\n   @Autowired private ConfigProvider configProvider;\n \n-  // can't use @LocalServerPort annotation since it moved packages between Spring Boot 2 and 3\n-  @Value(\"${local.server.port}\")\n-  private int port;\n+  @LocalServerPort private int port;",
+      "id": "PRRT_kwDODJKVX86-aoO2",
+      "opened": "2026-12-02T03:40:47Z",
+      "path": "smoke-tests-otel-starter/spring-boot-2/src/test/java/io/opentelemetry/spring/smoketest/DeclarativeConfigSpringStarterSmokeTest.java",
+      "replies": [
+        {
+          "at": "2026-12-02T03:53:06Z",
+          "body": "Addressed in `ae1d8d7`: merged the verified parent into this PR, restored its dependency matrices and Boot 3.2 project, and narrowed the diff to the Boot 2 declarative suite move, shared profile gate, and related guidance. The moved test now uses `@Value(\"${local.server.port}\")`. Focused Boot 2 tests and Spotless passed with baseline and latest dependencies.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21543#discussion_r4764492061"
+        }
+      ],
+      "reviewed": "a43f6477f4e1323d820f5f914611ce7e3c0aba5f",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21543#discussion_r4764410033"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Finish the scoped update to existing #21543 on open-telemetry/opentelemetry-java-instrumentation branch trask-declarative-smoke-test-suites. Keep the existing PR, its base branch trask-smoke-dependency-pins, and stack membership. Do not update another PR, create a duplicate PR, or merge the PR itself. Keep any branch GitHub Copilot cloud agent assigns, including any platform-assigned follow-up branch; do not rename it or create a replacement branch.\n\nBring in the verified parent tip e8577db2441cc75f4093cc10778c21a2783d80dc, which adds only the separately reviewed Boot 4 RestTemplateBuilder autoconfiguration test. If a merge is necessary, merge the parent into this PR's head and verify ae1d8d76479c2401330080c361f5ca105134c9c9 remains on the first-parent chain. Do not force-push. Preserve both layers' intended content. The parent's change must be inherited, not repeated in this PR's diff.\n\nIn .github/instructions/spring-boot-starter.instructions.md, scope the new @ActiveProfiles(\"declarative\") guidance to smoke projects that exercise flat and declarative config in the same suite. Keep the separately versioned Boot 3.2 RestClient fixture, which uses its own declarative application.yaml without a profile, and keep declarative autoconfigure tests in their existing testDeclarativeConfig source set. Retain the shared profile gating that Boot 4 uses in the next layer. Leave the actual Boot 2 code/test move and dependency matrices unchanged.\n\nDo not add an empty processor list to the Boot 2 debug system-property fixture. It explicitly selects the unchanged YAML; the pinned SDK 1.68.0 declarative TracerProviderFactory only adds modeled processors and has no implicit console exporter. The debug flag remains the source of the console processor. Keep this follow-up limited to branch sync and the instruction clarification; do not wait for hosted CI.",
+      "created": "2026-12-02T04:10:28Z",
+      "hunk": "@@ -23,10 +23,11 @@ and `OpenTelemetryAutoConfiguration`.\n \n ## Declarative mode\n \n-- Both starter test layers use a separate `testDeclarativeConfig` source set with its own\n-  `resources/application.yaml` containing `otel.file_format: \"1.0\"`. Mode selection follows\n-  `EarlyConfig.isDeclarativeConfig`, not an in-test flag.\n-\n-- Cover mode-specific wiring that needs both modes in the normal and declarative source sets\n-  rather than parameterizing one class over a mode selected during initialization.\n-  This does not require duplicate behavior matrices for equivalent flat/YAML settings.\n+- Run flat and declarative starter smoke tests in the default `test` source set. Use\n+  `@ActiveProfiles(\"declarative\")` to load `application-declarative.yaml` and deactivate the",
+      "id": "PRRT_kwDODJKVX86-bG_b",
+      "opened": "2026-12-02T04:10:27Z",
+      "path": ".github/instructions/spring-boot-starter.instructions.md",
+      "replies": [
+        {
+          "at": "2026-12-02T04:17:01Z",
+          "body": "Merged the verified parent in `b2ec43e4` and clarified the guidance in `c3d962d4`. Verified the first-parent history and scoped diff; no tests were rerun for the documentation-only follow-up.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21543#discussion_r4764670727"
+        }
+      ],
+      "reviewed": "ae1d8d76479c2401330080c361f5ca105134c9c9",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21543#discussion_r4764615086"
+    }
+  ]
+}

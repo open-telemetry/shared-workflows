@@ -1,0 +1,229 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "e6e742bc84c942a5de7158eea3600dd231c5087cc0c35d2316a3ca7ff0ff387d",
+  "input_digest": "c15adf33833895c20ca25b1de9589dd096182d3b3e17ee551b007b3c977fd768",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3901e5e716c627db31d9bb97ac2d4c7a57117e2b/tools/gen-ai/mock-server/src/genai_mock_server/bedrock.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7cd6b07da887f5d46122b1f82bbfcf5a8fe6e29d/tools/gen-ai/mock-server/src/genai_mock_server/bedrock.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/de30ee958074014670a12c2c542e3366a08fce3a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "@bp.route(\"/model/<path:model_id>/invoke\", methods=[\"POST\"])\ndef bedrock_invoke(model_id):\n    \"\"\"Handle Bedrock InvokeModel.\"\"\"\n    resp, input_tokens, output_tokens = _invoke_body(model_id)\n    headers = {\n        \"x-amzn-bedrock-input-token-count\": str(input_tokens),\n        \"x-amzn-bedrock-content-type\": \"application/json\",\n    }\n    if output_tokens is not None:\n        headers[\"x-amzn-bedrock-output-token-count\"] = str(output_tokens)\n    return Response(json.dumps(resp), mimetype=\"application/json\", headers=headers)",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/bedrock.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7cd6b07da887f5d46122b1f82bbfcf5a8fe6e29d/tools/gen-ai/mock-server/src/genai_mock_server/bedrock.py"
+        },
+        "reviewed": {
+          "excerpt": "@bp.route(\"/model/<path:model_id>/invoke\", methods=[\"POST\"])\ndef bedrock_invoke(model_id):\n    \"\"\"Handle Bedrock InvokeModel.\"\"\"\n    if \"embed\" in model_id:\n        resp = {\n            \"embedding\": [0.001] * 256,\n            \"inputTextTokenCount\": 8,\n        }\n        return Response(json.dumps(resp), mimetype=\"application/json\")\n\n    resp = {\n        \"inputTextTokenCount\": 5,\n        \"results\": [\n            {\n                \"tokenCount\": 10,\n                \"outputText\": \"This is a response from the mock server.\",\n                \"completionReason\": \"FINISH\",\n            }\n        ],\n    }\n    headers = {\n        \"x-amzn-bedrock-input-token-count\": \"5\",\n        \"x-amzn-bedrock-output-token-count\": \"10\",\n    }\n    return Response(json.dumps(resp), mimetype=\"application/json\", headers=headers)",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/bedrock.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3901e5e716c627db31d9bb97ac2d4c7a57117e2b/tools/gen-ai/mock-server/src/genai_mock_server/bedrock.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6fX20g",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3901e5e716c627db31d9bb97ac2d4c7a57117e2b/tools/gen-ai/mock-server/src/genai_mock_server/bedrock.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7cd6b07da887f5d46122b1f82bbfcf5a8fe6e29d/tools/gen-ai/mock-server/src/genai_mock_server/bedrock.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/de30ee958074014670a12c2c542e3366a08fce3a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "@bp.route(\"/model/<path:model_id>/invoke-with-response-stream\", methods=[\"POST\"])\ndef bedrock_invoke_stream(model_id):\n    \"\"\"Handle Bedrock InvokeModelWithResponseStream.\"\"\"\n    return Response(\n        _stream_invoke(model_id),\n        mimetype=\"application/vnd.amazon.eventstream\",\n        headers={\"x-amzn-bedrock-content-type\": \"application/json\"},\n    )",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/bedrock.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7cd6b07da887f5d46122b1f82bbfcf5a8fe6e29d/tools/gen-ai/mock-server/src/genai_mock_server/bedrock.py"
+        },
+        "reviewed": {
+          "excerpt": "@bp.route(\"/model/<path:model_id>/invoke-with-response-stream\", methods=[\"POST\"])\ndef bedrock_invoke_stream(model_id):\n    \"\"\"Handle Bedrock InvokeModelWithResponseStream.\"\"\"\n    return Response(\n        _stream_invoke(), mimetype=\"application/vnd.amazon.eventstream\"\n    )",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/bedrock.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3901e5e716c627db31d9bb97ac2d4c7a57117e2b/tools/gen-ai/mock-server/src/genai_mock_server/bedrock.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6fX21H",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3901e5e716c627db31d9bb97ac2d4c7a57117e2b/tools/gen-ai/mock-server/tests/test_mock_server.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7cd6b07da887f5d46122b1f82bbfcf5a8fe6e29d/tools/gen-ai/mock-server/tests/test_mock_server.py"
+      ],
+      "id": "PRRT_kwDOTuzK5c6fX217",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3901e5e716c627db31d9bb97ac2d4c7a57117e2b/tools/gen-ai/mock-server/tests/test_mock_server.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7cd6b07da887f5d46122b1f82bbfcf5a8fe6e29d/tools/gen-ai/mock-server/tests/test_mock_server.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/de30ee958074014670a12c2c542e3366a08fce3a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    (\n        \"bedrock-invoke-embeddings\",\n        \"post\",\n        \"/model/amazon.titan-embed-text-v1/invoke\",\n        {\"inputText\": \"hi\"},\n    ),\n    (\n        \"bedrock-invoke-stream\",\n        \"post\",\n        \"/model/amazon.titan-text-express-v1/invoke-with-response-stream\",\n        {\"inputText\": \"hi\"},\n    ),\n    (\n        \"cohere\",\n        \"post\",\n        \"/v2/chat\",",
+          "path": "tools/gen-ai/mock-server/tests/test_mock_server.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7cd6b07da887f5d46122b1f82bbfcf5a8fe6e29d/tools/gen-ai/mock-server/tests/test_mock_server.py"
+        },
+        "reviewed": {
+          "excerpt": "    (\n        \"bedrock-invoke-embeddings\",\n        \"post\",\n        \"/model/amazon.titan-embed-text-v1/invoke\",\n        {\"inputText\": \"hi\"},\n    ),\n    (\n        \"cohere\",\n        \"post\",\n        \"/v2/chat\",",
+          "path": "tools/gen-ai/mock-server/tests/test_mock_server.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3901e5e716c627db31d9bb97ac2d4c7a57117e2b/tools/gen-ai/mock-server/tests/test_mock_server.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6fX21p",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/de30ee958074014670a12c2c542e3366a08fce3a/tools/gen-ai/mock-server/src/genai_mock_server/openai.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7cd6b07da887f5d46122b1f82bbfcf5a8fe6e29d/tools/gen-ai/mock-server/src/genai_mock_server/openai.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7cd6b07da887f5d46122b1f82bbfcf5a8fe6e29d/tools/gen-ai/mock-server/src/genai_mock_server/_common.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def should_call_tool(body):\n    \"\"\"Whether to answer this request with a call to its first offered tool.\n\n    True while the current turn holds no result for that tool. Scoping to the\n    turn rather than the whole history is what lets a conversation call the\n    same tool again after the user asks a second question.\n    \"\"\"\n    tool, tool_name = offered_tool(body)\n    if not tool or not tool_name:\n        return False\n    turn = current_turn(body.get(\"messages\", []))\n    if not any(message.get(\"role\") == \"tool\" for message in turn):\n        return True\n    called_names, _ = called_tool_info(turn)\n    # A result with no call to attribute it to: answer rather than loop.\n    return bool(called_names) and tool_name not in called_names",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/_common.py",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7cd6b07da887f5d46122b1f82bbfcf5a8fe6e29d/tools/gen-ai/mock-server/src/genai_mock_server/_common.py"
+        },
+        "reviewed": {
+          "excerpt": "def _should_call_tool(body):\n    if not body.get(\"tools\"):\n        return False\n    messages = body.get(\"messages\", [])\n    tool, tool_name = _get_offered_tool(body)\n    if not tool or not tool_name:\n        return False\n    called_names, call_ids = _get_called_tool_info(messages)\n    has_tool_result = any(m.get(\"role\") == \"tool\" for m in messages)\n\n    if not has_tool_result:\n        return True\n\n    if called_names:\n        return tool_name not in called_names\n\n    return False",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/openai.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/de30ee958074014670a12c2c542e3366a08fce3a/tools/gen-ai/mock-server/src/genai_mock_server/openai.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6fbGz2",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/de30ee958074014670a12c2c542e3366a08fce3a/tools/gen-ai/mock-server/src/genai_mock_server/anthropic.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7cd6b07da887f5d46122b1f82bbfcf5a8fe6e29d/tools/gen-ai/mock-server/src/genai_mock_server/anthropic.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/f41bf986603755aa90ffe1bda678d45c31cbed0f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    messages = body.get(\"messages\", [])\n    tool = (body.get(\"tools\") or [{}])[0]\n    tool_name = tool.get(\"name\")\n    if body.get(\"tools\") and _should_call_tool(messages, tool_name):\n        _, call_ids = _called_tool_info(messages)\n        resp = copy.deepcopy(MESSAGE_TOOL_USE_RESPONSE)\n        resp[\"model\"] = body.get(\"model\", resp[\"model\"])\n        resp[\"content\"][0][\"id\"] = f\"toolu_mock_{len(set(call_ids)) + 1:03d}\"\n        resp[\"content\"][0][\"name\"] = tool_name\n        resp[\"content\"][0][\"input\"] = mock_tool_arguments(tool)\n        return resp",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/anthropic.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7cd6b07da887f5d46122b1f82bbfcf5a8fe6e29d/tools/gen-ai/mock-server/src/genai_mock_server/anthropic.py"
+        },
+        "reviewed": {
+          "excerpt": "    if body.get(\"tools\"):\n        tools = body.get(\"tools\")\n        first_tool = tools[0] if tools else {}\n        tool_name = first_tool.get(\"name\")\n        called_names, call_ids = _get_anthropic_tool_info(body)\n        has_tool_result = _has_tool_result(body)\n        should_call = False\n        if tool_name and tool_name not in called_names:\n            should_call = True\n        elif not has_tool_result:\n            should_call = True",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/anthropic.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/de30ee958074014670a12c2c542e3366a08fce3a/tools/gen-ai/mock-server/src/genai_mock_server/anthropic.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6fbGzM",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/de30ee958074014670a12c2c542e3366a08fce3a/tools/gen-ai/mock-server/src/genai_mock_server/bedrock.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7cd6b07da887f5d46122b1f82bbfcf5a8fe6e29d/tools/gen-ai/mock-server/src/genai_mock_server/bedrock.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7cd6b07da887f5d46122b1f82bbfcf5a8fe6e29d/tools/gen-ai/mock-server/tests/test_mock_server.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/f41bf986603755aa90ffe1bda678d45c31cbed0f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    return [\n        {\n            \"outputText\": \"This is \",\n            \"index\": 0,\n            \"totalOutputTextTokenCount\": None,\n            \"completionReason\": None,\n            \"inputTextTokenCount\": 5,\n        },\n        {\n            \"outputText\": \"a test\",\n            \"index\": 0,\n            \"totalOutputTextTokenCount\": 10,\n            \"completionReason\": \"FINISH\",\n            \"inputTextTokenCount\": 5,",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/bedrock.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7cd6b07da887f5d46122b1f82bbfcf5a8fe6e29d/tools/gen-ai/mock-server/src/genai_mock_server/bedrock.py"
+        },
+        "reviewed": {
+          "excerpt": "    chunks = [\n        {\"inputTextTokenCount\": 5, \"outputText\": \"This is \", \"tokenCount\": 5},\n        {\n            \"inputTextTokenCount\": 5,\n            \"outputText\": \"a test\",\n            \"tokenCount\": 5,\n            \"completionReason\": \"FINISH\",",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/bedrock.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/de30ee958074014670a12c2c542e3366a08fce3a/tools/gen-ai/mock-server/src/genai_mock_server/bedrock.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6fbGzk",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/18f71b3c7f61b57a9481babdefe4551918aed76d/tools/gen-ai/mock-server/src/genai_mock_server/openai.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7cd6b07da887f5d46122b1f82bbfcf5a8fe6e29d/tools/gen-ai/mock-server/src/genai_mock_server/openai.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7cd6b07da887f5d46122b1f82bbfcf5a8fe6e29d/tools/gen-ai/mock-server/src/genai_mock_server/openai.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    # Scoped to the current turn: a completed call must not stop the same tool\n    # from being called again after the user asks a second question.\n    called, _ = _responses_called_tool_info(_responses_current_turn(request_input))\n    _, call_ids = _responses_called_tool_info(request_input)\n    if body.get(\"tools\") and \"agent_reference\" not in body and not (offered & called):\n        return _responses_tool_call_response(body, call_index=len(set(call_ids)) + 1)",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/openai.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7cd6b07da887f5d46122b1f82bbfcf5a8fe6e29d/tools/gen-ai/mock-server/src/genai_mock_server/openai.py"
+        },
+        "reviewed": {
+          "excerpt": "    called = {\n        item.get(\"name\")\n        for item in request_input\n        if item.get(\"type\") == \"function_call\"\n    }\n    if (\n        body.get(\"tools\")\n        and \"agent_reference\" not in body\n        and not (offered & called)\n    ):\n        call_index = len(called) + 1\n        return _responses_tool_call_response(body, call_index=call_index)",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/openai.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/18f71b3c7f61b57a9481babdefe4551918aed76d/tools/gen-ai/mock-server/src/genai_mock_server/openai.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6nRPA4",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/18f71b3c7f61b57a9481babdefe4551918aed76d/tools/gen-ai/mock-server/src/genai_mock_server/openai.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7cd6b07da887f5d46122b1f82bbfcf5a8fe6e29d/tools/gen-ai/mock-server/src/genai_mock_server/openai.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7cd6b07da887f5d46122b1f82bbfcf5a8fe6e29d/tools/gen-ai/mock-server/src/genai_mock_server/_common.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def called_tool_info(messages):\n    \"\"\"Tool names called, and every tool call id seen, in OpenAI chat shape.\"\"\"\n    called_names = set()\n    call_ids = []\n    for message in messages:\n        for call in message.get(\"tool_calls\") or []:\n            call_id = call.get(\"id\")\n            if call_id:\n                call_ids.append(call_id)\n            name = (call.get(\"function\") or {}).get(\"name\")\n            if name:\n                called_names.add(name)\n        if message.get(\"role\") == \"tool\":\n            call_id = message.get(\"tool_call_id\")\n            if call_id:\n                call_ids.append(call_id)\n    return called_names, call_ids",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/_common.py",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7cd6b07da887f5d46122b1f82bbfcf5a8fe6e29d/tools/gen-ai/mock-server/src/genai_mock_server/_common.py"
+        },
+        "reviewed": {
+          "excerpt": "def _get_called_tool_info(messages):\n    called_names = set()\n    call_ids = []\n    for m in messages:\n        if m.get(\"role\") == \"assistant\":\n            for tc in m.get(\"tool_calls\", []):\n                call_id = tc.get(\"id\")\n                if call_id:\n                    call_ids.append(call_id)\n                name = tc.get(\"function\", {}).get(\"name\")\n                if name:\n                    called_names.add(name)\n        elif m.get(\"role\") == \"tool\":\n            call_id = m.get(\"tool_call_id\")\n            if call_id:\n                call_ids.append(call_id)\n    return called_names, call_ids",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/openai.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/18f71b3c7f61b57a9481babdefe4551918aed76d/tools/gen-ai/mock-server/src/genai_mock_server/openai.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6nRPAU",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

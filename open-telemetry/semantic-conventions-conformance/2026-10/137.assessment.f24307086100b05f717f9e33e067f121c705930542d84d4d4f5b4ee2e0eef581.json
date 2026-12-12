@@ -1,0 +1,387 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "9d9358a9696d5e13d87cf7ec2e6c9a1c2c22d15b07ce01dd8ee41d4e7913938e",
+  "input_digest": "f24307086100b05f717f9e33e067f121c705930542d84d4d4f5b4ee2e0eef581",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d3fea09a3572e5853c576b755f41d737c16dc811/tools/database/runner/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3e3ee8ca604219c592d8cc3c1788f19b71d94b6e/tools/database/runner/README.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "`runner_config` must contain only `backend`, set to `postgresql`, `mariadb`, or\n`redis`. Each session starts one pinned container and removes it when the\nsession closes. PostgreSQL and MariaDB apply packaged SQL schemas that create\nthe same logical objects but no rows. Redis needs no initialization beyond its\nreadiness check. Scenarios own any data their operations need.",
+          "path": "tools/database/runner/README.md",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3e3ee8ca604219c592d8cc3c1788f19b71d94b6e/tools/database/runner/README.md"
+        },
+        "reviewed": {
+          "excerpt": "The supported values are `postgresql` and `mariadb`. Each session starts one\npinned container, applies that backend's packaged SQL schema, and removes the\ncontainer when the session closes. The schemas create the same logical objects\nbut no rows; scenarios own any data their operations need.",
+          "path": "tools/database/runner/README.md",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d3fea09a3572e5853c576b755f41d737c16dc811/tools/database/runner/README.md"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6dcKHr",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/500d027f25717aac873b0425c0a8c7e28f2467da/tools/database/runner/src/database_conformance/_container.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/500d027f25717aac873b0425c0a8c7e28f2467da/tools/database/runner/tests/test_database_backends.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3e3ee8ca604219c592d8cc3c1788f19b71d94b6e/tools/database/runner/src/database_conformance/_container.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3e3ee8ca604219c592d8cc3c1788f19b71d94b6e/tools/database/runner/tests/test_database_backends.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/0aa2796049fa6f82f210f7b1aa513c46393332c8"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        raise DatabaseBackendError(\n            f\"Could not initialize {self._spec.name}; the client exited with \"\n            f\"{result.exit_code}\\n{output}\\n\"\n            f\"--- {self._spec.name} logs ---\\n{logs}\"\n        )",
+          "path": "tools/database/runner/src/database_conformance/_container.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3e3ee8ca604219c592d8cc3c1788f19b71d94b6e/tools/database/runner/src/database_conformance/_container.py"
+        },
+        "reviewed": {
+          "excerpt": "        raise DatabaseBackendError(\n            f\"Could not apply the {self._spec.name} schema; the client exited \"\n            f\"with {result.exit_code}\\n{output}\\n\"\n            f\"--- {self._spec.name} logs ---\\n{logs}\"\n        )",
+          "path": "tools/database/runner/src/database_conformance/_container.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/500d027f25717aac873b0425c0a8c7e28f2467da/tools/database/runner/src/database_conformance/_container.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6dlbsA",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a37a155d8b5a9e1d3e8994cf059696cd2ee46623/scenarios/database/java/gradle/libs.versions.toml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3e3ee8ca604219c592d8cc3c1788f19b71d94b6e/scenarios/database/java/gradle/libs.versions.toml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/272e2c5bc771da8e87d52011304d8b18c5c6b7ce"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "scala = \"2.13.17\"",
+          "path": "scenarios/database/java/gradle/libs.versions.toml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3e3ee8ca604219c592d8cc3c1788f19b71d94b6e/scenarios/database/java/gradle/libs.versions.toml"
+        },
+        "reviewed": {
+          "excerpt": "scala = \"2.13.16\"",
+          "path": "scenarios/database/java/gradle/libs.versions.toml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a37a155d8b5a9e1d3e8994cf059696cd2ee46623/scenarios/database/java/gradle/libs.versions.toml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6tFPWi",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a37a155d8b5a9e1d3e8994cf059696cd2ee46623/tools/database/runner/src/database_conformance/_redis.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3e3ee8ca604219c592d8cc3c1788f19b71d94b6e/tools/database/runner/src/database_conformance/_redis.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3e3ee8ca604219c592d8cc3c1788f19b71d94b6e/tools/database/runner/src/database_conformance/_container.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/4876af0a03a2a1fe2bce2364b289e8700115edf8"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    schema_copy=None,\n    initialize_command=None,",
+          "path": "tools/database/runner/src/database_conformance/_redis.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3e3ee8ca604219c592d8cc3c1788f19b71d94b6e/tools/database/runner/src/database_conformance/_redis.py"
+        },
+        "reviewed": {
+          "excerpt": "    schema_copy=None,\n    initialize_command=(\n        \"redis-cli\",\n        \"-h\",\n        \"127.0.0.1\",\n        \"-p\",\n        str(REDIS_PORT),\n        \"SET\",\n        \"conformance:bootstrap\",\n        \"ready\",\n    ),",
+          "path": "tools/database/runner/src/database_conformance/_redis.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a37a155d8b5a9e1d3e8994cf059696cd2ee46623/tools/database/runner/src/database_conformance/_redis.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6tFPWl",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a37a155d8b5a9e1d3e8994cf059696cd2ee46623/tools/database/runner/src/database_conformance/_redis.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3e3ee8ca604219c592d8cc3c1788f19b71d94b6e/tools/database/runner/src/database_conformance/_redis.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/961e0e8f29f454b69daf09a3309ffdd2b2f64da2"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    ready_command=(\n        \"redis-cli\",\n        \"-e\",\n        \"-h\",\n        \"127.0.0.1\",\n        \"-p\",\n        str(REDIS_PORT),\n        \"PING\",\n    ),",
+          "path": "tools/database/runner/src/database_conformance/_redis.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3e3ee8ca604219c592d8cc3c1788f19b71d94b6e/tools/database/runner/src/database_conformance/_redis.py"
+        },
+        "reviewed": {
+          "excerpt": "    ready_command=(\n        \"redis-cli\",\n        \"-h\",\n        \"127.0.0.1\",\n        \"-p\",\n        str(REDIS_PORT),\n        \"PING\",\n    ),",
+          "path": "tools/database/runner/src/database_conformance/_redis.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a37a155d8b5a9e1d3e8994cf059696cd2ee46623/tools/database/runner/src/database_conformance/_redis.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6tFPWm",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a37a155d8b5a9e1d3e8994cf059696cd2ee46623/tools/database/runner/src/database_conformance/_redis.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a37a155d8b5a9e1d3e8994cf059696cd2ee46623/tools/database/runner/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3e3ee8ca604219c592d8cc3c1788f19b71d94b6e/tools/database/runner/src/database_conformance/_redis.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3e3ee8ca604219c592d8cc3c1788f19b71d94b6e/tools/database/runner/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3e3ee8ca604219c592d8cc3c1788f19b71d94b6e/tools/database/runner/tests/test_redis_clients.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/62aad36f6ec38c67ae03511c056b3f3e6348229d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Connection fields rather than a language-specific URL let Java, Python,\nJavaScript, .NET, and future database scenarios construct their native client\nconfiguration from the same backend. SQL packages select their backend's contract\nfrom the shared [`contracts/`](../sql-test-client/contracts) directory using\n`scenario_contract`. The generic conformance runner injects only the selected\ncontract entry's `action` into the scenario process.\n\nRedis scenarios use `DATABASE_NAME` as the logical database index and\nauthenticate with `DATABASE_USER` and `DATABASE_PASSWORD` only when the password\nis non-empty. The Redis backend supplies database zero, user `default`, and an\nempty password, so its scenarios run without authentication.",
+          "path": "tools/database/runner/README.md",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3e3ee8ca604219c592d8cc3c1788f19b71d94b6e/tools/database/runner/README.md"
+        },
+        "reviewed": {
+          "excerpt": "Connection fields rather than a language-specific URL let Java, Python,\nJavaScript, .NET, and future database scenarios construct their native client\nconfiguration from the same backend.",
+          "path": "tools/database/runner/README.md",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a37a155d8b5a9e1d3e8994cf059696cd2ee46623/tools/database/runner/README.md"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6tFPWq",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a37a155d8b5a9e1d3e8994cf059696cd2ee46623/scenarios/database/java/shared/redis/rediscala/opentelemetry-javaagent/src/main/scala/RediscalaJavaagentScenario.scala",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3e3ee8ca604219c592d8cc3c1788f19b71d94b6e/scenarios/database/java/shared/redis/rediscala/opentelemetry-javaagent/src/main/scala/RediscalaJavaagentScenario.scala",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/0400217f16802ec599bae465f9d67cfb98bd2e11"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    val host = ScenarioEnvironment.require(\"DATABASE_HOST\")\n    val port = ScenarioEnvironment.require(\"DATABASE_PORT\").toInt\n    val database = ScenarioEnvironment.require(\"DATABASE_NAME\").toInt\n    require(\n      database >= 0,\n      \"DATABASE_NAME must be a non-negative Redis database index\"\n    )\n    val user = ScenarioEnvironment.require(\"DATABASE_USER\")\n    val password = ScenarioEnvironment.requirePresent(\"DATABASE_PASSWORD\")\n    implicit val system: ActorSystem = ActorSystem(\"redis-conformance\")\n    try {\n      val redis = RedisClient(\n        host,\n        port,\n        username = Option.when(password.nonEmpty)(user),\n        password = Option.when(password.nonEmpty)(password),\n        db = Option.when(database != 0)(database)\n      )\n      try {",
+          "path": "scenarios/database/java/shared/redis/rediscala/opentelemetry-javaagent/src/main/scala/RediscalaJavaagentScenario.scala",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3e3ee8ca604219c592d8cc3c1788f19b71d94b6e/scenarios/database/java/shared/redis/rediscala/opentelemetry-javaagent/src/main/scala/RediscalaJavaagentScenario.scala"
+        },
+        "reviewed": {
+          "excerpt": "    implicit val system: ActorSystem = ActorSystem(\"redis-conformance\")\n    val redis = RedisClient(\n      ScenarioEnvironment.require(\"DATABASE_HOST\"),\n      ScenarioEnvironment.require(\"DATABASE_PORT\").toInt,\n    )\n    try {",
+          "path": "scenarios/database/java/shared/redis/rediscala/opentelemetry-javaagent/src/main/scala/RediscalaJavaagentScenario.scala",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a37a155d8b5a9e1d3e8994cf059696cd2ee46623/scenarios/database/java/shared/redis/rediscala/opentelemetry-javaagent/src/main/scala/RediscalaJavaagentScenario.scala"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6tFPWs",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a37a155d8b5a9e1d3e8994cf059696cd2ee46623/tools/database/runner/tests/test_database_backends.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3e3ee8ca604219c592d8cc3c1788f19b71d94b6e/tools/database/runner/tests/test_database_backends.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/a39cc85ef4d43be9e68be1e09ead73954ea8cb2e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    with backend_type() as database:\n        assert database.variables == expected_variables\n\n    assert container.started\n    assert container.stopped\n    assert container.env == expected_environment\n    assert container.ports == {f\"{port}/tcp\": (\"127.0.0.1\", 0)}\n    assert [path for _, path in container.transfers] == expected_schema_paths\n    for schema, _ in container.transfers:\n        assert b\"CREATE\" in schema\n        assert b\"INSERT INTO\" not in schema\n    assert container.exec_config == expected_initialization\n    assert container.wait_strategy is not None",
+          "path": "tools/database/runner/tests/test_database_backends.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3e3ee8ca604219c592d8cc3c1788f19b71d94b6e/tools/database/runner/tests/test_database_backends.py"
+        },
+        "reviewed": {
+          "excerpt": "    with backend_type() as database:\n        assert database.variables == {\n            \"DATABASE_HOST\": \"127.0.0.1\",\n            \"DATABASE_PORT\": \"32768\",\n            \"DATABASE_NAME\": \"0\" if backend_type is Redis else \"conformance\",\n            \"DATABASE_USER\": \"default\" if backend_type is Redis else \"conformance\",\n            \"DATABASE_PASSWORD\": \"\" if backend_type is Redis else \"conformance\",\n        }\n\n    assert container.started\n    assert container.stopped\n    assert container.env == expected_environment\n    assert container.ports == {f\"{port}/tcp\": (\"127.0.0.1\", 0)}\n    if backend_type is Redis:\n        assert container.transfers == []\n        assert container.exec_config is not None\n        assert container.exec_config.command[-3:] == [\n            \"SET\",\n            \"conformance:bootstrap\",\n            \"ready\",\n        ]",
+          "path": "tools/database/runner/tests/test_database_backends.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a37a155d8b5a9e1d3e8994cf059696cd2ee46623/tools/database/runner/tests/test_database_backends.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6tFPW5",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a37a155d8b5a9e1d3e8994cf059696cd2ee46623/scenarios/database/java/shared/redis/rediscala/opentelemetry-javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3e3ee8ca604219c592d8cc3c1788f19b71d94b6e/scenarios/database/java/shared/redis/rediscala/opentelemetry-javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/76474e28d0d55874b2026744244358091f91c87e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "plugins {\n    id(\"otel-conformance.scenario-launcher\")\n    scala\n}\n\ndependencies {\n    implementation(libs.rediscala)\n    implementation(libs.scala.library)\n    implementation(project(\":scenario-support\"))\n    add(\"javaAgent\", libs.opentelemetry.javaagent)\n}\n\nspotless {\n    scala {\n        scalafmt()\n        licenseHeader(\n            \"\"\"\n            /*\n             * Copyright The OpenTelemetry Authors\n             * SPDX-License-Identifier: Apache-2.0\n             */\n            \"\"\".trimIndent(),\n            \"(package|import|class|object|trait)\",\n        )\n        target(\"src/**/*.scala\")\n    }\n}",
+          "path": "scenarios/database/java/shared/redis/rediscala/opentelemetry-javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3e3ee8ca604219c592d8cc3c1788f19b71d94b6e/scenarios/database/java/shared/redis/rediscala/opentelemetry-javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "plugins {\n    id(\"otel-conformance.scenario-launcher\")\n    scala\n}\n\ndependencies {\n    implementation(libs.rediscala)\n    implementation(libs.scala.library)\n    implementation(project(\":scenario-support\"))\n    add(\"javaAgent\", libs.opentelemetry.javaagent)\n}",
+          "path": "scenarios/database/java/shared/redis/rediscala/opentelemetry-javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a37a155d8b5a9e1d3e8994cf059696cd2ee46623/scenarios/database/java/shared/redis/rediscala/opentelemetry-javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6tFPWw",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a39cc85ef4d43be9e68be1e09ead73954ea8cb2e/tools/database/runner/tests/test_redis_clients.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3e3ee8ca604219c592d8cc3c1788f19b71d94b6e/tools/database/runner/tests/test_redis_clients.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/3b2a2b80ad5a8e0149775cab5214de1f873df390"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        result = subprocess.run(\n            java_command(\n                _JAVA_ROOT,\n                project,\n                main_class,\n                agent=False,\n                arguments=[\"set_get\"],\n            ),\n            env=env,",
+          "path": "tools/database/runner/tests/test_redis_clients.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3e3ee8ca604219c592d8cc3c1788f19b71d94b6e/tools/database/runner/tests/test_redis_clients.py"
+        },
+        "reviewed": {
+          "excerpt": "        env[\"JAVA_HOME\"] = str(Path(java).parent.parent)\n        result = subprocess.run(\n            [\n                java,\n                \"-cp\",\n                str(runtime / \"lib\" / \"*\"),\n                \"io.opentelemetry.conformance.scenario.ScenarioLauncher\",\n                main_class,\n                \"set_get\",\n            ],\n            env=env,",
+          "path": "tools/database/runner/tests/test_redis_clients.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a39cc85ef4d43be9e68be1e09ead73954ea8cb2e/tools/database/runner/tests/test_redis_clients.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6tudxy",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a39cc85ef4d43be9e68be1e09ead73954ea8cb2e/scenarios/database/java/shared/redis/jedis/opentelemetry-javaagent/src/main/java/JedisJavaagentScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3e3ee8ca604219c592d8cc3c1788f19b71d94b6e/scenarios/database/java/shared/redis/jedis/opentelemetry-javaagent/src/main/java/JedisJavaagentScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/fa996c8b512ae936f6b83e39b9d94f35a952a8ee"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    // Skip HELLO and CLIENT SETINFO to keep startup spans out of the contract.\n    DefaultJedisClientConfig.Builder config =\n        DefaultJedisClientConfig.builder()\n            .database(database)\n            .autoNegotiateProtocol(false)\n            .clientSetInfoConfig(ClientSetInfoConfig.DISABLED);",
+          "path": "scenarios/database/java/shared/redis/jedis/opentelemetry-javaagent/src/main/java/JedisJavaagentScenario.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3e3ee8ca604219c592d8cc3c1788f19b71d94b6e/scenarios/database/java/shared/redis/jedis/opentelemetry-javaagent/src/main/java/JedisJavaagentScenario.java"
+        },
+        "reviewed": {
+          "excerpt": "    DefaultJedisClientConfig.Builder config =\n        DefaultJedisClientConfig.builder()\n            .database(database)\n            .autoNegotiateProtocol(false)\n            .clientSetInfoConfig(ClientSetInfoConfig.DISABLED);",
+          "path": "scenarios/database/java/shared/redis/jedis/opentelemetry-javaagent/src/main/java/JedisJavaagentScenario.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a39cc85ef4d43be9e68be1e09ead73954ea8cb2e/scenarios/database/java/shared/redis/jedis/opentelemetry-javaagent/src/main/java/JedisJavaagentScenario.java"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6tudx5",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a39cc85ef4d43be9e68be1e09ead73954ea8cb2e/scenarios/database/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3e3ee8ca604219c592d8cc3c1788f19b71d94b6e/scenarios/database/README.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Redis contracts live under [`contracts`](contracts) and keep named scenarios\nbecause the Redis launchers select workloads by name rather than consume SQL\n`action` objects. Each client's contract records its telemetry for these common\noperations, including connection-startup commands. Lettuce's explicit pipelining\nand Rediscala's implicit pipelining emit one span per queued command; Jedis and\nRedisson expose a pipeline batch span. Rediscala also has a separate\n`transaction` scenario that records a `MULTI` batch.",
+          "path": "scenarios/database/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3e3ee8ca604219c592d8cc3c1788f19b71d94b6e/scenarios/database/README.md"
+        },
+        "reviewed": {
+          "excerpt": "Contracts record client-specific telemetry for these common operations,\nincluding connection-startup commands. Lettuce's explicit pipelining and\nRediscala's implicit pipelining emit one span per queued command; Jedis and\nRedisson expose a pipeline batch span. Rediscala also has a separate\n`transaction` scenario that records a `MULTI` batch.",
+          "path": "scenarios/database/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a39cc85ef4d43be9e68be1e09ead73954ea8cb2e/scenarios/database/README.md"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6tudx8",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/189f2683deb52708f95a29cf6680cf16a17b95e4/scenarios/database/contracts/redis-jedis.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3e3ee8ca604219c592d8cc3c1788f19b71d94b6e/scenarios/database/contracts/redis-jedis.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/189f2683deb52708f95a29cf6680cf16a17b95e4/scenarios/database/contracts/redis-lettuce.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3e3ee8ca604219c592d8cc3c1788f19b71d94b6e/scenarios/database/contracts/redis-lettuce.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/189f2683deb52708f95a29cf6680cf16a17b95e4/scenarios/database/contracts/redis-rediscala.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3e3ee8ca604219c592d8cc3c1788f19b71d94b6e/scenarios/database/contracts/redis-rediscala.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/189f2683deb52708f95a29cf6680cf16a17b95e4/scenarios/database/contracts/redis-redisson.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3e3ee8ca604219c592d8cc3c1788f19b71d94b6e/scenarios/database/contracts/redis-redisson.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/1568d53d6e6300ac16a777912bd4bf8790ae181c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            db.query.text: GET conformance:value\n            server.address: 127.0.0.1\n            server.port: {present: true}\n    metrics:\n      - db.client.operation.duration\n    events: []",
+          "path": "scenarios/database/contracts/redis-jedis.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3e3ee8ca604219c592d8cc3c1788f19b71d94b6e/scenarios/database/contracts/redis-jedis.yaml"
+        },
+        "reviewed": {
+          "excerpt": "            db.query.text: GET conformance:value\n            server.address: 127.0.0.1\n            server.port: {present: true}\n    metrics:\n      - db.client.operation.duration\n      - queueSize\n    events: []",
+          "path": "scenarios/database/contracts/redis-jedis.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/189f2683deb52708f95a29cf6680cf16a17b95e4/scenarios/database/contracts/redis-jedis.yaml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6var7r",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/189f2683deb52708f95a29cf6680cf16a17b95e4/scenarios/database/contracts/redis-lettuce.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3e3ee8ca604219c592d8cc3c1788f19b71d94b6e/scenarios/database/contracts/redis-lettuce.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/189f2683deb52708f95a29cf6680cf16a17b95e4/scenarios/database/contracts/redis-jedis.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3e3ee8ca604219c592d8cc3c1788f19b71d94b6e/scenarios/database/contracts/redis-jedis.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/189f2683deb52708f95a29cf6680cf16a17b95e4/scenarios/database/contracts/redis-rediscala.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3e3ee8ca604219c592d8cc3c1788f19b71d94b6e/scenarios/database/contracts/redis-rediscala.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/189f2683deb52708f95a29cf6680cf16a17b95e4/scenarios/database/contracts/redis-redisson.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3e3ee8ca604219c592d8cc3c1788f19b71d94b6e/scenarios/database/contracts/redis-redisson.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/0d03ba8b01240345ef16e29dde9046918814f56b"
+      ],
+      "id": "PRRT_kwDOTuzK5c6vaz6X",
+      "kind": "bug",
+      "regressed": true,
+      "status": "unaddressed"
+    },
+    {
+      "id": "PRRT_kwDOTuzK5c6v8alt",
+      "kind": null,
+      "original": "PRRT_kwDOTuzK5c6var7r",
+      "status": "duplicate"
+    },
+    {
+      "id": "PRRT_kwDOTuzK5c6v8lGe",
+      "kind": null,
+      "original": "PRRT_kwDOTuzK5c6vaz6X",
+      "status": "duplicate"
+    }
+  ]
+}

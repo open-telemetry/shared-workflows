@@ -1,0 +1,61 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "7e84fb8a14773a1f4b12f66e906e04e25b8d4dd51fea9c764cfa8c4a7adf1a46",
+  "input_digest": "808c8824c89dc01557d948e2092154f6e75862cfd4a0b2981b55e31471d31c73",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e875eff1609ab0a4cf584e7c7859e3696db6d2e4/instrumentation/reactor/reactor-3.1/library/src/main/java/io/opentelemetry/instrumentation/reactor/v3_1/TracingSubscriber.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9acce60151499e6bba964dad89749dc44af98b61/instrumentation/reactor/reactor-3.1/library/src/main/java/io/opentelemetry/instrumentation/reactor/v3_1/TracingSubscriber.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/24e0b80fbd84c9ded567ae895f661e06b0d877cb"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Nullable\n  private Scope openScope() {\n    return openScope(hasContextToPropagate ? traceContext : null);\n  }",
+          "path": "instrumentation/reactor/reactor-3.1/library/src/main/java/io/opentelemetry/instrumentation/reactor/v3_1/TracingSubscriber.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9acce60151499e6bba964dad89749dc44af98b61/instrumentation/reactor/reactor-3.1/library/src/main/java/io/opentelemetry/instrumentation/reactor/v3_1/TracingSubscriber.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Nullable\n  private Scope openScope() {\n    if (!hasContextToPropagate) {\n      return null;\n    }\n    Span currentSpan = Span.current();\n    if (!hasExplicitSpan && currentSpan.getSpanContext().isValid()) {\n      return openScope(traceContext.with(currentSpan));\n    }\n    return openScope(traceContext);\n  }",
+          "path": "instrumentation/reactor/reactor-3.1/library/src/main/java/io/opentelemetry/instrumentation/reactor/v3_1/TracingSubscriber.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e875eff1609ab0a4cf584e7c7859e3696db6d2e4/instrumentation/reactor/reactor-3.1/library/src/main/java/io/opentelemetry/instrumentation/reactor/v3_1/TracingSubscriber.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86mCUc0",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/24e0b80fbd84c9ded567ae895f661e06b0d877cb/instrumentation/reactor/reactor-3.1/library/src/main/java/io/opentelemetry/instrumentation/reactor/v3_1/TracingSubscriber.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9acce60151499e6bba964dad89749dc44af98b61/instrumentation/reactor/reactor-3.1/library/src/main/java/io/opentelemetry/instrumentation/reactor/v3_1/TracingSubscriber.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/8e1f28b3234e535aa06cbc9b6620f0230d816324"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if (!hasContextToPropagate\n        && (fluxRetrySubscriberClass == subscriber.getClass()\n            || fluxRetryWhenSubscriberClass == subscriber.getClass())) {\n      // clear context for retry to avoid having retried operations run with currently active\n      // context as parent context\n      scopeSupplier = () -> openScope(io.opentelemetry.context.Context.root());\n    } else {\n      scopeSupplier = () -> openScope();\n    }",
+          "path": "instrumentation/reactor/reactor-3.1/library/src/main/java/io/opentelemetry/instrumentation/reactor/v3_1/TracingSubscriber.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9acce60151499e6bba964dad89749dc44af98b61/instrumentation/reactor/reactor-3.1/library/src/main/java/io/opentelemetry/instrumentation/reactor/v3_1/TracingSubscriber.java"
+        },
+        "reviewed": {
+          "excerpt": "    if (!hasContextToPropagate\n        && (fluxRetrySubscriberClass == subscriber.getClass()\n            || fluxRetryWhenSubscriberClass == subscriber.getClass())) {\n      // clear context for retry to avoid having retried operations run with currently active\n      // context as parent context\n      scopeSupplier =\n          () ->\n              openScope(\n                  hasContextToPropagate ? traceContext : io.opentelemetry.context.Context.root());\n    } else {\n      scopeSupplier = () -> openScope();\n    }",
+          "path": "instrumentation/reactor/reactor-3.1/library/src/main/java/io/opentelemetry/instrumentation/reactor/v3_1/TracingSubscriber.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/24e0b80fbd84c9ded567ae895f661e06b0d877cb/instrumentation/reactor/reactor-3.1/library/src/main/java/io/opentelemetry/instrumentation/reactor/v3_1/TracingSubscriber.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86mFwOt",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "5a6477d0a4a3e41db057c519c6e38ae4d22549f2b90150643cedb8d1ee23d9a1",
+  "input_digest": "8099a05ebd745f7a3094ccf5e828f21b163626044411aa7bb4b77d729e1c440a",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c15f431d69cb4f3e9dd148ab78c4f415cdee818b/instrumentation/grizzly-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/grizzly/v2_3/GrizzlyHttpResponseMutator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c2d057e8d1352b09645fc3f249815017c034c435/instrumentation/grizzly-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/grizzly/v2_3/GrizzlyHttpResponseMutator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/9597b014b1bde51702595c1ae364e9fc8fb52ca4"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "public enum GrizzlyHttpResponseMutator implements HttpServerResponseMutator<HttpResponsePacket> {\n  INSTANCE;",
+          "path": "instrumentation/grizzly-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/grizzly/v2_3/GrizzlyHttpResponseMutator.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c2d057e8d1352b09645fc3f249815017c034c435/instrumentation/grizzly-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/grizzly/v2_3/GrizzlyHttpResponseMutator.java"
+        },
+        "reviewed": {
+          "excerpt": "public class GrizzlyHttpResponseMutator implements HttpServerResponseMutator<HttpResponsePacket> {\n\n  public static final GrizzlyHttpResponseMutator INSTANCE = new GrizzlyHttpResponseMutator();\n\n  private GrizzlyHttpResponseMutator() {}",
+          "path": "instrumentation/grizzly-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/grizzly/v2_3/GrizzlyHttpResponseMutator.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c15f431d69cb4f3e9dd148ab78c4f415cdee818b/instrumentation/grizzly-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/grizzly/v2_3/GrizzlyHttpResponseMutator.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX859v0gB",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

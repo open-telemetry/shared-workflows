@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "c1eb76d727619e1a994ca2140f36321977f989921f82103d6e049a3caa8a6080",
+  "input_digest": "74af3d1ad96637fd641926523205b81395feb84b626899f2e916792fd6b2e9cd",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1dd578920998053c547302232698025f6baa0950/.github/scripts/test_release_config.py",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4393eda01a1e346a2d3b0b85b5a831a1dba92260/.github/scripts/test_release_config.py",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/e3f219d263de5a4cf1007809f8e4404d30f82c36"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    def test_ci_maintenance_branches(self):\n        for filename in (\n            \"build.yml\", \"codeql.yml\", \"gradle-wrapper-validation.yml\", \"zizmor.yml\",\n        ):\n            with self.subTest(filename=filename):\n                text = (ROOT / \".github/workflows\" / filename).read_text(encoding=\"utf-8\")\n                self.assertIn(\"      - maintenance/v*.x\\n\", text)\n                self.assertNotIn(\"      - 2.x\\n\", text)\n\n    def test_renovate_follow_up_hooks_remain_branch_local(self):",
+          "path": ".github/scripts/test_release_config.py",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4393eda01a1e346a2d3b0b85b5a831a1dba92260/.github/scripts/test_release_config.py"
+        },
+        "reviewed": {
+          "excerpt": "    def test_ci_and_renovate_maintenance_branches(self):\n        for filename in (\n            \"build.yml\", \"codeql.yml\", \"gradle-wrapper-validation.yml\", \"zizmor.yml\",\n        ):\n            with self.subTest(filename=filename):\n                text = (ROOT / \".github/workflows\" / filename).read_text(encoding=\"utf-8\")\n                self.assertIn(\"      - maintenance/v*.x\\n\", text)\n                self.assertNotIn(\"      - 2.x\\n\", text)\n        renovate = (ROOT / \".github/renovate.json5\").read_text(encoding=\"utf-8\")\n        self.assertIn(\"'maintenance/v2.x'\", renovate)\n        self.assertNotIn(\"'maintenance/v3.x'\", renovate)\n\n    def test_renovate_follow_up_hooks_remain_branch_local(self):",
+          "path": ".github/scripts/test_release_config.py",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1dd578920998053c547302232698025f6baa0950/.github/scripts/test_release_config.py"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87BW_CV",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "06ca37bde561ad7d15e599e954ab10101fd016d74aad9af50b810e2364226785",
+  "input_digest": "c493b11323ab8e73ebf8ec7baf4df19a5f1727b340906049c70582b938b7bc14",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/99318f24164b941842422ea0490098b515579c31/instrumentation/jedis/jedis-3.0/javaagent/src/jedis36Test/java/io/opentelemetry/javaagent/instrumentation/jedis/v3_0/Jedis36ClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e7913c8f40b050473f4f52c8b0d1d04f8b78b658/instrumentation/jedis/jedis-3.0/javaagent/src/jedis36Test/java/io/opentelemetry/javaagent/instrumentation/jedis/v3_0/Jedis36ClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/99318f24164b941842422ea0490098b515579c31/instrumentation/jedis/jedis-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/jedis/v2_0/JedisAggregateTargetTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e7913c8f40b050473f4f52c8b0d1d04f8b78b658/instrumentation/jedis/jedis-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/jedis/v2_0/JedisAggregateTargetTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/9e3885579a323b40183b4101f092b2f92c831689",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/e7913c8f40b050473f4f52c8b0d1d04f8b78b658"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    testing.waitAndAssertTraces(trace ->\n        trace.hasSpansSatisfyingExactly(span ->\n            span.hasAttributesSatisfying(\n                equalTo(SERVER_ADDRESS, \"localhost\"), equalTo(SERVER_PORT, port))));",
+          "path": "instrumentation/jedis/jedis-3.0/javaagent/src/jedis36Test/java/io/opentelemetry/javaagent/instrumentation/jedis/v3_0/Jedis36ClientTest.java",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e7913c8f40b050473f4f52c8b0d1d04f8b78b658/instrumentation/jedis/jedis-3.0/javaagent/src/jedis36Test/java/io/opentelemetry/javaagent/instrumentation/jedis/v3_0/Jedis36ClientTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    testing.waitForTraces(1);\n    assertThat(testing.spans())\n        .singleElement()\n        .satisfies(span ->\n            assertThat(span)\n                .hasAttributesSatisfying(\n                    equalTo(SERVER_ADDRESS, \"localhost\"), equalTo(SERVER_PORT, (long) port)));",
+          "path": "instrumentation/jedis/jedis-3.0/javaagent/src/jedis36Test/java/io/opentelemetry/javaagent/instrumentation/jedis/v3_0/Jedis36ClientTest.java",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/99318f24164b941842422ea0490098b515579c31/instrumentation/jedis/jedis-3.0/javaagent/src/jedis36Test/java/io/opentelemetry/javaagent/instrumentation/jedis/v3_0/Jedis36ClientTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX869xU-y",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX869xWxd",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX869xU-y",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/99318f24164b941842422ea0490098b515579c31/instrumentation/cassandra/cassandra-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/cassandra/v4_0/CassandraTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e7913c8f40b050473f4f52c8b0d1d04f8b78b658/instrumentation/cassandra/cassandra-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/cassandra/v4_0/CassandraTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/2bb3553732f229c3fc6c47ba3920e607eb69fe46"
+      ],
+      "id": "PRRT_kwDODJKVX869xpq_",
+      "kind": "improvement",
+      "regressed": true,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/497c80a149c15761e6c45d7ed5e649d67d9b8a52/instrumentation/cassandra/cassandra-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/cassandra/v4_0/CassandraTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e7913c8f40b050473f4f52c8b0d1d04f8b78b658/instrumentation/cassandra/cassandra-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/cassandra/v4_0/CassandraTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/b78192f3b8c7993436b677b2ef5e418eab01eea4"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    session.execute(PEER_QUERY);\n    testing.waitAndAssertTraces(trace ->\n        trace.hasSpansSatisfyingExactly(span ->\n            span.hasAttributesSatisfying(\n                equalTo(NETWORK_PEER_ADDRESS, cassandraIp),\n                equalTo(NETWORK_PEER_PORT, cassandraPort),\n                equalTo(NETWORK_TYPE, null))));",
+          "path": "instrumentation/cassandra/cassandra-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/cassandra/v4_0/CassandraTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e7913c8f40b050473f4f52c8b0d1d04f8b78b658/instrumentation/cassandra/cassandra-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/cassandra/v4_0/CassandraTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    session.execute(PEER_QUERY);\n    testing.waitForTraces(1);\n\n    assertThat(testing.spans())\n        .singleElement()\n        .satisfies(span ->\n            assertThat(span)\n                .hasAttributesSatisfying(\n                    equalTo(NETWORK_PEER_ADDRESS, cassandraIp),\n                    equalTo(NETWORK_PEER_PORT, cassandraPort),\n                    equalTo(NETWORK_TYPE, null)));",
+          "path": "instrumentation/cassandra/cassandra-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/cassandra/v4_0/CassandraTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/497c80a149c15761e6c45d7ed5e649d67d9b8a52/instrumentation/cassandra/cassandra-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/cassandra/v4_0/CassandraTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX869ykg6",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

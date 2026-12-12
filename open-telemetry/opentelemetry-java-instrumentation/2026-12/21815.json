@@ -1,0 +1,61 @@
+{
+  "head": "97181e5a75902d501f1dccbac58a1189d1ad53f7",
+  "merge": "0465437a236069f5c4e6e16413c65c4b5185bcd9",
+  "merged": "2026-12-02T17:06:19Z",
+  "missing_roots": 0,
+  "number": 21815,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "```suggestion\n```",
+      "created": "2026-12-02T05:10:03Z",
+      "hunk": "@@ -278,14 +278,16 @@\n - JMX `jvm.gc.duration` metrics always include `jvm.gc.cause`. Remove\n   `otel.instrumentation.runtime-telemetry.capture-gc-cause`; GC cause is no longer configurable.\n \n-- Remove the deprecated runtime telemetry configuration properties and their declarative forms:\n+- Remove the deprecated runtime telemetry configuration properties and their declarative forms.\n+  If you relied on the Java 17 flags to enable runtime telemetry, also set\n+  `otel.instrumentation.runtime-telemetry.enabled=true`.",
+      "id": "PRRT_kwDODJKVX86-cEgp",
+      "opened": "2026-12-02T05:10:35Z",
+      "path": "CHANGELOG.md",
+      "replies": [],
+      "reviewed": "cc95d182ee0d01813b533f32ea41fd4dbeb6cfd7",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21815#discussion_r4765028287"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "```suggestion\n  move its header names to `otel.instrumentation.common.messaging.headers.included`.\n```",
+      "created": "2026-12-02T05:10:31Z",
+      "hunk": "@@ -362,13 +364,14 @@\n   `otel.instrumentation.grpc.server.request-headers.included`.\n \n - Captured messaging header attribute keys now preserve dashes unconditionally; for example,\n-  `messaging.header.Test_Message_Id` is now `messaging.header.Test-Message-Id`. Replace\n-  `otel.instrumentation.messaging.experimental.headers.included=Test-Message-*` with\n-  `otel.instrumentation.common.messaging.headers.included=Test-Message-*`.\n-  The deprecated `otel.instrumentation.messaging.experimental.headers.included`,\n-  `otel.instrumentation.messaging.experimental.headers.excluded`, and\n-  `otel.instrumentation.messaging.experimental.capture-headers` settings are no longer supported;\n+  `messaging.header.Test_Message_Id` is now `messaging.header.Test-Message-Id`.\n+  The deprecated `otel.instrumentation.messaging.experimental.headers.included` and\n+  `otel.instrumentation.messaging.experimental.headers.excluded` settings are no longer supported;\n   use `otel.instrumentation.common.messaging.headers.included` / `.excluded` instead.\n+  To replace the removed `otel.instrumentation.messaging.experimental.capture-headers` allowlist,\n+  move its header names to `otel.instrumentation.common.messaging.headers.included`. To preserve\n+  what was captured, omit entries containing `*` or `?`: the old setting ignored them, but the new\n+  setting treats them as wildcards.",
+      "id": "PRRT_kwDODJKVX86-cFPH",
+      "opened": "2026-12-02T05:10:35Z",
+      "path": "CHANGELOG.md",
+      "replies": [],
+      "reviewed": "cc95d182ee0d01813b533f32ea41fd4dbeb6cfd7",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21815#discussion_r4765032667"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This migration instruction omits the wildcard behavior change mentioned in the PR description. The legacy allowlist ignored entries containing `*` or `?`, whereas the replacement interprets them as globs (see `MessagingConfigTest.stableSelectorUsesCaseSensitiveGlobsAndExclusionPrecedence`). Copying such entries can therefore start capturing previously uncaptured headers. Specify that only literal names should be moved unchanged and that wildcard entries require an explicit capture decision.",
+      "created": "2026-12-02T05:15:09Z",
+      "hunk": "@@ -362,13 +362,12 @@\n   `otel.instrumentation.grpc.server.request-headers.included`.\n \n - Captured messaging header attribute keys now preserve dashes unconditionally; for example,\n-  `messaging.header.Test_Message_Id` is now `messaging.header.Test-Message-Id`. Replace\n-  `otel.instrumentation.messaging.experimental.headers.included=Test-Message-*` with\n-  `otel.instrumentation.common.messaging.headers.included=Test-Message-*`.\n-  The deprecated `otel.instrumentation.messaging.experimental.headers.included`,\n-  `otel.instrumentation.messaging.experimental.headers.excluded`, and\n-  `otel.instrumentation.messaging.experimental.capture-headers` settings are no longer supported;\n+  `messaging.header.Test_Message_Id` is now `messaging.header.Test-Message-Id`.\n+  The deprecated `otel.instrumentation.messaging.experimental.headers.included` and\n+  `otel.instrumentation.messaging.experimental.headers.excluded` settings are no longer supported;\n   use `otel.instrumentation.common.messaging.headers.included` / `.excluded` instead.\n+  To replace the removed `otel.instrumentation.messaging.experimental.capture-headers` allowlist,\n+  move its header names to `otel.instrumentation.common.messaging.headers.included`.",
+      "id": "PRRT_kwDODJKVX86-cKRa",
+      "opened": "2026-12-02T05:15:10Z",
+      "path": "CHANGELOG.md",
+      "replies": [
+        {
+          "at": "2026-12-02T05:25:59Z",
+          "body": "this is rare, updated pr desc instead",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21815#discussion_r4765140862"
+        }
+      ],
+      "reviewed": "7345e624977d8510043618eb2f65fc665345c6ea",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21815#discussion_r4765065909"
+    }
+  ]
+}

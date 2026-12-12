@@ -1,0 +1,36 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "72e684497a3aca894914e8003d49cf08c3c922230709024d7c69b0f7d784f7f1",
+  "input_digest": "3f40c9a275c7c649ada8ff2e073a8854285f2ee6e0f592a3a3f4820f8dd940b2",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f95c5d62eb05df3dec8796ca4966d484ee9217d3/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/60c5e5b50607f9c9516ae02e8b04409a031a1db0/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f95c5d62eb05df3dec8796ca4966d484ee9217d3/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/60c5e5b50607f9c9516ae02e8b04409a031a1db0/model/gen-ai/registry.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - ref: gen_ai.provider.name\n        # TODO: Not adding to common attributes because of https://github.com/open-telemetry/weaver/issues/479\n        requirement_level: required\n        sampling_relevant: true\n      - ref: gen_ai.operation.name\n        sampling_relevant: true",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/60c5e5b50607f9c9516ae02e8b04409a031a1db0/model/gen-ai/spans.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      - ref: gen_ai.provider.name\n        # TODO: Not adding to common attributes because of https://github.com/open-telemetry/weaver/issues/479\n        requirement_level: required\n        sampling_relevant: true\n        note: |\n          The inference provider that handles the request.\n\n          The attribute SHOULD be set based on the instrumentation's best\n          knowledge and may differ from the actual model provider.\n\n          Multiple providers, including Azure OpenAI, Gemini, and AI hosting platforms\n          are accessible using the OpenAI REST API and corresponding client libraries,\n          but may proxy or host models from different providers.",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/f95c5d62eb05df3dec8796ca4966d484ee9217d3/model/gen-ai/spans.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6Fi-UM",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

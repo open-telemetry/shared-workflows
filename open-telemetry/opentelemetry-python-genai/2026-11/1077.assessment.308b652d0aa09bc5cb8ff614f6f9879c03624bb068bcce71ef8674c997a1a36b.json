@@ -1,0 +1,108 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "f10126ba14e69ded7cc6c63a44712ebf76836a6bae31312bfaedb1e761e3157c",
+  "input_digest": "308b652d0aa09bc5cb8ff614f6f9879c03624bb068bcce71ef8674c997a1a36b",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e29234d3545f27e9cf09a72d59b3dbe06173595a/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e29234d3545f27e9cf09a72d59b3dbe06173595a/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/63716f7d43c1090d06f3ba175c4a2eab71f7b3ab/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/63716f7d43c1090d06f3ba175c4a2eab71f7b3ab/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py"
+      ],
+      "id": "PRRT_kwDOSbspP862Jgzx",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/3542cda604bdea5ec1b754e9da60c481b28a0f05/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/63716f7d43c1090d06f3ba175c4a2eab71f7b3ab/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/59bdc3e83b57e2db04433473f56105b51f1837b0"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    # Top K\n    invocation.top_k = _safe_int(\n        _first_not_none(\n            body.get(\"top_k\"),\n            body.get(\"topK\"),\n            body.get(\"k\"),\n            inf_config.get(\"top_k\") if inf_config else None,\n            inf_config.get(\"topK\") if inf_config else None,\n        )\n    )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/63716f7d43c1090d06f3ba175c4a2eab71f7b3ab/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py"
+        },
+        "reviewed": {
+          "excerpt": "    # Top K\n    invocation.top_k = _safe_int(\n        _first_not_none(\n            body.get(\"top_k\"),\n            body.get(\"topK\"),\n            body.get(\"k\"),\n            inf_config.get(\"top_k\") if inf_config else None,\n        )\n    )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/3542cda604bdea5ec1b754e9da60c481b28a0f05/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP862PPQw",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/3542cda604bdea5ec1b754e9da60c481b28a0f05/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/63716f7d43c1090d06f3ba175c4a2eab71f7b3ab/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py"
+      ],
+      "id": "PRRT_kwDOSbspP862PRQu",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/3542cda604bdea5ec1b754e9da60c481b28a0f05/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/63716f7d43c1090d06f3ba175c4a2eab71f7b3ab/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py"
+      ],
+      "id": "PRRT_kwDOSbspP862PTRd",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9e036e4d541ad780db0e4d58e535ef73c2b98912/instrumentation/opentelemetry-instrumentation-genai-bedrock/.changelog/1077.fixed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/63716f7d43c1090d06f3ba175c4a2eab71f7b3ab/instrumentation/opentelemetry-instrumentation-genai-bedrock/.changelog/1077.fixed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/5ea52cc7f90330ba5256a5e936ab27919d3911ff"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Capture Nova top-p, top-k, max tokens and stop sequences in Bedrock InvokeModel request telemetry.",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/.changelog/1077.fixed",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/63716f7d43c1090d06f3ba175c4a2eab71f7b3ab/instrumentation/opentelemetry-instrumentation-genai-bedrock/.changelog/1077.fixed"
+        },
+        "reviewed": {
+          "excerpt": "Capture Nova top-p and stop sequences in Bedrock InvokeModel request telemetry.",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/.changelog/1077.fixed",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9e036e4d541ad780db0e4d58e535ef73c2b98912/instrumentation/opentelemetry-instrumentation-genai-bedrock/.changelog/1077.fixed"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86312mW",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5ea52cc7f90330ba5256a5e936ab27919d3911ff/instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_invoke_model.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/63716f7d43c1090d06f3ba175c4a2eab71f7b3ab/instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_invoke_model.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/63716f7d43c1090d06f3ba175c4a2eab71f7b3ab"
+      ],
+      "id": "PRRT_kwDOSbspP865b5bU",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

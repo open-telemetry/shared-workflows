@@ -1,0 +1,87 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "67b655dcde80c7b4e84880875f35bc481422d52ce4a17c9de1c7a6f2a6b43d80",
+  "input_digest": "fcd9a83c4c81dba96b2fb93e5ecbe1752b43e9236240af26a2ecb3a8c5477531",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/299be3fba8cb1a98470c1a762e96d7c112df8b13/instrumentation/spring/spring-boot-autoconfigure/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f09e466ac18d354c0f45addc1b96b0f3b8c78b06/instrumentation/spring/spring-boot-autoconfigure/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/225c6e98a822956ddb84638bb7581980c2e764f2"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  val stableSemconvSuites = testing.suites.withType(JvmTestSuite::class)\n    .matching { it.name == \"test\" || it.name == \"testSpring2\" || it.name == \"testSpring4\" }",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/build.gradle.kts",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f09e466ac18d354c0f45addc1b96b0f3b8c78b06/instrumentation/spring/spring-boot-autoconfigure/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "  val stableSemconvSuites = testing.suites.withType(JvmTestSuite::class)\n    .matching { it.name == \"test\" || it.name.startsWith(\"testSpring\") }",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/build.gradle.kts",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/299be3fba8cb1a98470c1a762e96d7c112df8b13/instrumentation/spring/spring-boot-autoconfigure/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86bSy-F",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/299be3fba8cb1a98470c1a762e96d7c112df8b13/instrumentation/logback/logback-appender-1.0/library/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f09e466ac18d354c0f45addc1b96b0f3b8c78b06/instrumentation/logback/logback-appender-1.0/library/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/225c6e98a822956ddb84638bb7581980c2e764f2"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "tasks {\n\n  val testSuites = testing.suites.withType(JvmTestSuite::class)\n    .matching { it.name == \"test\" || it.name == \"slf4j2ApiTest\" }\n\n  val stableSemconvSuites = testSuites.map { suite ->\n    register<Test>(\"${suite.name}StableSemconv\") {\n      testClassesDirs = suite.sources.output.classesDirs\n      classpath = suite.sources.runtimeClasspath\n\n      jvmArgs(\"-Dotel.semconv-stability.opt-in=code\")\n    }\n  }\n\n  val bothSemconvSuites = testSuites.map { suite ->\n    register<Test>(\"${suite.name}BothSemconv\") {",
+          "path": "instrumentation/logback/logback-appender-1.0/library/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f09e466ac18d354c0f45addc1b96b0f3b8c78b06/instrumentation/logback/logback-appender-1.0/library/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "tasks {\n\n  val testSuites = testing.suites.withType(JvmTestSuite::class)\n\n  val stableSemconvSuites = testSuites.map { suite ->\n    register<Test>(\"${suite.name}StableSemconv\") {\n      testClassesDirs = suite.sources.output.classesDirs\n      classpath = suite.sources.runtimeClasspath\n\n      jvmArgs(\"-Dotel.semconv-stability.opt-in=code\")\n    }\n  }\n\n  val bothSemconvSuites = testSuites.map { suite ->\n    register<Test>(\"${suite.name}BothSemconv\") {",
+          "path": "instrumentation/logback/logback-appender-1.0/library/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/299be3fba8cb1a98470c1a762e96d7c112df8b13/instrumentation/logback/logback-appender-1.0/library/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86bSy-h",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/299be3fba8cb1a98470c1a762e96d7c112df8b13/instrumentation/apache-dubbo-2.7/library-autoconfigure/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f09e466ac18d354c0f45addc1b96b0f3b8c78b06/instrumentation/apache-dubbo-2.7/library-autoconfigure/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/225c6e98a822956ddb84638bb7581980c2e764f2"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "tasks {\n  val testSuites = testing.suites.withType(JvmTestSuite::class)\n    .matching { it.name == \"test\" }\n\n  val stableSemconvSuites = testSuites.map { suite ->\n    register<Test>(\"${suite.name}StableSemconv\") {",
+          "path": "instrumentation/apache-dubbo-2.7/library-autoconfigure/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f09e466ac18d354c0f45addc1b96b0f3b8c78b06/instrumentation/apache-dubbo-2.7/library-autoconfigure/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "tasks {\n  val testSuites = testing.suites.withType(JvmTestSuite::class)\n\n  val stableSemconvSuites = testSuites.map { suite ->\n    register<Test>(\"${suite.name}StableSemconv\") {",
+          "path": "instrumentation/apache-dubbo-2.7/library-autoconfigure/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/299be3fba8cb1a98470c1a762e96d7c112df8b13/instrumentation/apache-dubbo-2.7/library-autoconfigure/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86bSy-x",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

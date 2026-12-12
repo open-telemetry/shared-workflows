@@ -1,0 +1,344 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "fc577af5974d0fbf2b6bc53fae1d61b3d69c5d20fcb90366ae0dadc885f24379",
+  "input_digest": "146a41f88861c7003dc76264c240088482dd0124ac331726e915490c0f79f26b",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ad6177c14db6c0e4dfd6750c735b2daecf0d7b38/instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_async_messages.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a3207070ae4abc38dffb109ce83fd5a2a917e089/instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_async_messages.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a3207070ae4abc38dffb109ce83fd5a2a917e089/instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/cassettes/test_async_messages_create_captures_multimodal_content.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    with vcr.use_cassette(\n        \"test_async_messages_create_captures_multimodal_content.yaml\"\n    ):\n        await async_anthropic_client.messages.create(\n            model=\"claude-sonnet-4-20250514\",\n            max_tokens=100,\n            messages=[multimodal_input_message()],\n        )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_async_messages.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a3207070ae4abc38dffb109ce83fd5a2a917e089/instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_async_messages.py"
+        },
+        "reviewed": {
+          "excerpt": "    with vcr.use_cassette(\"test_async_messages_create_captures_content.yaml\"):\n        await async_anthropic_client.messages.create(\n            model=\"claude-sonnet-4-20250514\",\n            max_tokens=100,\n            messages=[_multimodal_input_message()],\n        )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_async_messages.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ad6177c14db6c0e4dfd6750c735b2daecf0d7b38/instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_async_messages.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86g2DBA",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ad6177c14db6c0e4dfd6750c735b2daecf0d7b38/instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_sync_messages.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ad6177c14db6c0e4dfd6750c735b2daecf0d7b38/instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_async_messages.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a3207070ae4abc38dffb109ce83fd5a2a917e089/instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_sync_messages.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a3207070ae4abc38dffb109ce83fd5a2a917e089/instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_async_messages.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        await async_anthropic_client.messages.create(\n            model=\"claude-sonnet-4-20250514\",\n            max_tokens=100,\n            messages=[multimodal_input_message()],\n        )\n\n    spans = span_exporter.get_finished_spans()\n    assert len(spans) == 1\n    assert_multimodal_input(spans[0])",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_async_messages.py",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a3207070ae4abc38dffb109ce83fd5a2a917e089/instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_async_messages.py"
+        },
+        "reviewed": {
+          "excerpt": "        await async_anthropic_client.messages.create(\n            model=\"claude-sonnet-4-20250514\",\n            max_tokens=100,\n            messages=[_multimodal_input_message()],\n        )\n\n    spans = span_exporter.get_finished_spans()\n    assert len(spans) == 1\n    _assert_multimodal_input(spans[0])",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_async_messages.py",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ad6177c14db6c0e4dfd6750c735b2daecf0d7b38/instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_async_messages.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86g2DB8",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ad6177c14db6c0e4dfd6750c735b2daecf0d7b38/instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_sync_messages.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a3207070ae4abc38dffb109ce83fd5a2a917e089/instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_sync_messages.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a3207070ae4abc38dffb109ce83fd5a2a917e089/instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/cassettes/test_sync_messages_create_captures_multimodal_content.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    with vcr.use_cassette(\n        \"test_sync_messages_create_captures_multimodal_content.yaml\"\n    ):\n        anthropic_client.messages.create(\n            model=\"claude-sonnet-4-20250514\",\n            max_tokens=100,\n            messages=[multimodal_input_message()],\n        )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_sync_messages.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a3207070ae4abc38dffb109ce83fd5a2a917e089/instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_sync_messages.py"
+        },
+        "reviewed": {
+          "excerpt": "    with vcr.use_cassette(\"test_sync_messages_create_captures_content.yaml\"):\n        anthropic_client.messages.create(\n            model=\"claude-sonnet-4-20250514\",\n            max_tokens=100,\n            messages=[_multimodal_input_message()],\n        )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_sync_messages.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ad6177c14db6c0e4dfd6750c735b2daecf0d7b38/instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_sync_messages.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86g2DBS",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ad6177c14db6c0e4dfd6750c735b2daecf0d7b38/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a3207070ae4abc38dffb109ce83fd5a2a917e089/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/utils.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if source_type == \"url\":\n        url = source_dict.get(\"url\")\n        if isinstance(url, str) and url:\n            media_type = source_dict.get(\"media_type\")\n            return [\n                UriPart(\n                    mime_type=media_type\n                    if isinstance(media_type, str)\n                    else None,\n                    modality=\"document\",\n                    uri=url,\n                )\n            ]\n        return []",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/utils.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a3207070ae4abc38dffb109ce83fd5a2a917e089/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/utils.py"
+        },
+        "reviewed": {
+          "excerpt": "    if source_type == \"url\":\n        url = source_dict.get(\"url\")\n        if isinstance(url, str) and url:\n            return [\n                UriPart(\n                    mime_type=\"application/pdf\",\n                    modality=\"document\",\n                    uri=url,\n                )\n            ]\n        return []",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/utils.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ad6177c14db6c0e4dfd6750c735b2daecf0d7b38/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/utils.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86g2DBk",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ad6177c14db6c0e4dfd6750c735b2daecf0d7b38/instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/cassettes/test_chat_anthropic_multimodal_image_llm_call.yaml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a3207070ae4abc38dffb109ce83fd5a2a917e089/instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/cassettes/test_chat_anthropic_multimodal_image_llm_call.yaml"
+      ],
+      "id": "PRRT_kwDOSbspP86g2DBz",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5ba834affb03bca41e5408d2fba51011224d6044/instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_sync_messages.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5ba834affb03bca41e5408d2fba51011224d6044/instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/cassettes/test_sync_messages_create_streaming_captures_multimodal_content.yaml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a3207070ae4abc38dffb109ce83fd5a2a917e089/instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_sync_messages.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a3207070ae4abc38dffb109ce83fd5a2a917e089/instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/cassettes/test_sync_messages_create_streaming_captures_multimodal_content.yaml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/a3207070ae4abc38dffb109ce83fd5a2a917e089"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                    {\"type\": \"text\", \"text\": \"Nested text\"},\n                    {\"type\": \"image\", \"source\": {\"type\": \"url\", \"url\": \"https://example.com/nested.png\"}}\n                  ]\n                }\n              }\n            ]\n          }\n        ],\n        \"model\": \"claude-sonnet-4-20250514\",\n        \"stream\": true\n      }",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/cassettes/test_sync_messages_create_streaming_captures_multimodal_content.yaml",
+          "source": "merged-3",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a3207070ae4abc38dffb109ce83fd5a2a917e089/instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/cassettes/test_sync_messages_create_streaming_captures_multimodal_content.yaml"
+        },
+        "reviewed": {
+          "excerpt": null,
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/cassettes/test_sync_messages_create_streaming_captures_multimodal_content.yaml",
+          "source": "reviewed-3",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5ba834affb03bca41e5408d2fba51011224d6044/instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/cassettes/test_sync_messages_create_streaming_captures_multimodal_content.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86hOP-T",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5ba834affb03bca41e5408d2fba51011224d6044/instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/cassettes/test_async_messages_create_streaming_captures_multimodal_content.yaml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a3207070ae4abc38dffb109ce83fd5a2a917e089/instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/cassettes/test_async_messages_create_streaming_captures_multimodal_content.yaml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/a3207070ae4abc38dffb109ce83fd5a2a917e089"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                    {\"type\": \"text\", \"text\": \"Nested text\"},\n                    {\"type\": \"image\", \"source\": {\"type\": \"url\", \"url\": \"https://example.com/nested.png\"}}\n                  ]\n                }\n              }\n            ]\n          }\n        ],\n        \"model\": \"claude-sonnet-4-20250514\",\n        \"stream\": true\n      }",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/cassettes/test_async_messages_create_streaming_captures_multimodal_content.yaml",
+          "source": "merged-3",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a3207070ae4abc38dffb109ce83fd5a2a917e089/instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/cassettes/test_async_messages_create_streaming_captures_multimodal_content.yaml"
+        },
+        "reviewed": {
+          "excerpt": null,
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/cassettes/test_async_messages_create_streaming_captures_multimodal_content.yaml",
+          "source": "reviewed-3",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5ba834affb03bca41e5408d2fba51011224d6044/instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/cassettes/test_async_messages_create_streaming_captures_multimodal_content.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86hOP90",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5ba834affb03bca41e5408d2fba51011224d6044/instrumentation/opentelemetry-instrumentation-genai-anthropic/.changelog/589.added",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a3207070ae4abc38dffb109ce83fd5a2a917e089/instrumentation/opentelemetry-instrumentation-genai-anthropic/.changelog/589.added"
+      ],
+      "id": "PRRT_kwDOSbspP86hOP-_",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5ba834affb03bca41e5408d2fba51011224d6044/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a3207070ae4abc38dffb109ce83fd5a2a917e089/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/utils.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if source_type == \"content\":\n        content = source_dict.get(\"content\")\n        if isinstance(content, str):\n            return [TextPart(content=content)]\n        if isinstance(content, Iterator):\n            return [GenericPart(type=\"blob\")]",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/utils.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a3207070ae4abc38dffb109ce83fd5a2a917e089/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/utils.py"
+        },
+        "reviewed": {
+          "excerpt": "    if source_type == \"content\":\n        content = source_dict.get(\"content\")\n        if isinstance(content, str):\n            return [TextPart(content=content)]\n        if isinstance(content, Iterator):\n            return []",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/utils.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5ba834affb03bca41e5408d2fba51011224d6044/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/utils.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86hOP-n",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5ba834affb03bca41e5408d2fba51011224d6044/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a3207070ae4abc38dffb109ce83fd5a2a917e089/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/utils.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def _extract_base64_blob(source: object, modality: str) -> MessagePart | None:\n    \"\"\"Convert an Anthropic base64 source to a GenAI message part.\n\n    String data becomes a ``BlobPart``; file-backed data is represented as a\n    ``GenericPart`` without being read.\n    \"\"\"",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/utils.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a3207070ae4abc38dffb109ce83fd5a2a917e089/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/utils.py"
+        },
+        "reviewed": {
+          "excerpt": "def _extract_base64_blob(source: object, modality: str) -> MessagePart | None:\n    \"\"\"Extract a BlobPart from a base64-encoded source dict.\"\"\"",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/utils.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5ba834affb03bca41e5408d2fba51011224d6044/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/utils.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86hOP_i",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSbspP86hP3Tt",
+      "kind": null,
+      "original": "PRRT_kwDOSbspP86hOP-n",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8499a68c66de002efba9b41f8185a46554dbebb8/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a3207070ae4abc38dffb109ce83fd5a2a917e089/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/utils.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if not isinstance(data, str):\n        if isinstance(data, PathLike) or callable(getattr(data, \"read\", None)):\n            return GenericPart(type=\"blob\")\n        return None",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/utils.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a3207070ae4abc38dffb109ce83fd5a2a917e089/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/utils.py"
+        },
+        "reviewed": {
+          "excerpt": "    if not isinstance(data, str):\n        if isinstance(data, PathLike) or callable(getattr(data, \"read\", None)):\n            return GenericPart(type=modality)\n        return None",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/utils.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8499a68c66de002efba9b41f8185a46554dbebb8/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/utils.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86hp_q1",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSbspP86hp_rJ",
+      "kind": null,
+      "original": "PRRT_kwDOSbspP86g2DBk",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8499a68c66de002efba9b41f8185a46554dbebb8/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a3207070ae4abc38dffb109ce83fd5a2a917e089/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/utils.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def _convert_document_block(block: Mapping[str, object]) -> list[MessagePart]:\n    return _extract_document_source(block.get(\"source\"))",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/utils.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a3207070ae4abc38dffb109ce83fd5a2a917e089/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/utils.py"
+        },
+        "reviewed": {
+          "excerpt": "def _convert_document_block(block: Mapping[str, Any]) -> MessagePart | None:\n    parts = _extract_document_source(block.get(\"source\"))\n    metadata = {\n        key: block[key]\n        for key in (\"title\", \"context\", \"citations\")\n        if block.get(key) is not None\n    }\n    source = block.get(\"source\")\n    source_mapping = (\n        cast(Mapping[str, object], source)\n        if isinstance(source, Mapping)\n        else None\n    )\n    is_nested = (\n        source_mapping is not None and source_mapping.get(\"type\") == \"content\"\n    )\n    if metadata or (is_nested and parts):\n        return GenericPart(type=\"document\")\n    return parts[0] if parts else None",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/utils.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8499a68c66de002efba9b41f8185a46554dbebb8/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/utils.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86hp_rP",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSbspP86hp_rW",
+      "kind": null,
+      "original": "PRRT_kwDOSbspP86g2DB8",
+      "status": "duplicate"
+    },
+    {
+      "id": "PRRT_kwDOSbspP86hp_rd",
+      "kind": null,
+      "original": "PRRT_kwDOSbspP86hOP-_",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f88a9df53cf7f58abad0f15783ca186853425f9d/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a3207070ae4abc38dffb109ce83fd5a2a917e089/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/utils.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    for item in content:\n        if isinstance(item, Mapping):\n            item_mapping = cast(Mapping[str, object], item)\n            if item_mapping.get(\"type\") == \"document\":\n                parts.extend(_convert_document_block(item_mapping))\n                continue",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/utils.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a3207070ae4abc38dffb109ce83fd5a2a917e089/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/utils.py"
+        },
+        "reviewed": {
+          "excerpt": "    for item in content:\n        if hasattr(item, \"get\"):\n            item_mapping = cast(Mapping[str, object], item)\n            if item_mapping.get(\"type\") == \"document\":\n                parts.extend(_convert_document_block(item_mapping))\n                continue",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/utils.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f88a9df53cf7f58abad0f15783ca186853425f9d/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/utils.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86iwwL8",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSbspP86iwwLx",
+      "kind": null,
+      "original": "PRRT_kwDOSbspP86g2DBk",
+      "status": "duplicate"
+    }
+  ]
+}

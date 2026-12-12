@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "938d9fcb037f9e6e2fb9f13395c37097a5129b9cf973f784a505ac372a2f0df7",
+  "input_digest": "1a7b6a2dadaa05cabc514fd4618a4f6da470cb709f3276c9a15c81ec0b4c28bf",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b8111942dd1447c36992cfc702a5f8c8b0417e3d/docs/contributing/writing-instrumentation-module.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9889118c1c6f194c57d13b94361b2e9646dcbc8f/docs/contributing/writing-instrumentation-module.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9889118c1c6f194c57d13b94361b2e9646dcbc8f/javaagent-extension-api/src/main/java/io/opentelemetry/javaagent/extension/instrumentation/InstrumentationModule.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- advice classes have access to agent code so communicating between advice and agent does not need an api in boot loader\n- advice classes code does not require to be compatible with instrumented class, for example we can call a static interface method in advice when instrumented class is compiled for Java 7 or older.\n\n### Shared classes and common classloader",
+          "path": "docs/contributing/writing-instrumentation-module.md",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9889118c1c6f194c57d13b94361b2e9646dcbc8f/docs/contributing/writing-instrumentation-module.md"
+        },
+        "reviewed": {
+          "excerpt": "- \"inlined only\": only compatible with \"inlined\", `isIndyModule` returns `false`.\n- \"indy compatible\": compatible with both \"indy\" and \"inlined\", do not override `isIndyModule`, advices are modified with `AdviceTransformer` to be made \"indy native\" or \"inlined\" at runtime.\n- \"indy native\": only compatible with \"indy\" `isIndyModule` returns `true`.\n\nThe first step of the migration is to move all the \"inlined only\" to the \"indy compatible\" category\nby refactoring them with the limitations described below.\n\nOnce everything is \"indy compatible\", we can evaluate changing the default value of `otel.javaagent.experimental.indy`\nto `true` and make it non-experimental.\n\n### Shared classes and common classloader",
+          "path": "docs/contributing/writing-instrumentation-module.md",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b8111942dd1447c36992cfc702a5f8c8b0417e3d/docs/contributing/writing-instrumentation-module.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86O7gyO",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

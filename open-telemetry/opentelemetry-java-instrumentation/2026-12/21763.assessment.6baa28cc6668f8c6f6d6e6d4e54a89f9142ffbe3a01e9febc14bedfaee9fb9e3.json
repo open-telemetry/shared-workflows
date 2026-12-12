@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "d9466924069bd25b2d31bb5b411efd67f99e3f9c3503436c8ccacbcaebe732e9",
+  "input_digest": "6baa28cc6668f8c6f6d6e6d4e54a89f9142ffbe3a01e9febc14bedfaee9fb9e3",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fedaba02004caa5cc43671d151c66aec05fe179d/instrumentation/redisson/redisson-common-3.0/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/redisson/AbstractRedissonClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a52da06023160d1f21b7652a6739bac3eaa15922/instrumentation/redisson/redisson-common-3.0/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/redisson/AbstractRedissonClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/151f7ec7fbc06c588e66a258987b305924a03f3f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    // Startup connection cleanup can export QUIT spans after the client has been created.\n    await()\n        .untilAsserted(() ->\n            TracesAssert.assertThat(testing.spans())\n                .filteredOn(trace -> trace.get(0).getName().equals(\"configured-target\"))\n                .hasTracesSatisfyingExactly(trace ->\n                    trace.hasSpansSatisfyingExactly(\n                        span -> span.hasName(\"configured-target\").hasKind(INTERNAL).hasNoParent(),\n                        span ->\n                            span.hasName(expectedSpanName)\n                                .hasKind(CLIENT)\n                                .hasParent(trace.getSpan(0))",
+          "path": "instrumentation/redisson/redisson-common-3.0/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/redisson/AbstractRedissonClientTest.java",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a52da06023160d1f21b7652a6739bac3eaa15922/instrumentation/redisson/redisson-common-3.0/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/redisson/AbstractRedissonClientTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    // Startup connection cleanup can export QUIT spans after the client has been created.\n    await()\n        .untilAsserted(() ->\n            assertThat(testing.spans())\n                .filteredOn(span -> span.getTraceId().equals(parent.getTraceId()))\n                .satisfiesExactlyInAnyOrder(\n                    span ->\n                        assertThat(span)\n                            .hasName(\"configured-target\")\n                            .hasKind(INTERNAL)\n                            .hasNoParent(),\n                    span ->\n                        assertThat(span)\n                            .hasName(expectedSpanName)\n                            .hasKind(CLIENT)\n                            .hasParentSpanId(parent.getSpanId())",
+          "path": "instrumentation/redisson/redisson-common-3.0/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/redisson/AbstractRedissonClientTest.java",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fedaba02004caa5cc43671d151c66aec05fe179d/instrumentation/redisson/redisson-common-3.0/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/redisson/AbstractRedissonClientTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86-4kqd",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "6ddbabebc6f1b9380e4f2956387dfa3d9ace1b75a71cd88ed93e1374676b0fe3",
+  "input_digest": "6771983e16ba4abed54c908fe23c4dab463ff0ac384e91d352b62f62f683d1eb",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4ee79817c3cffb9d0b9f95d536dd6c0ac2ebbfb2/.github/renovate.json5",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/57173b311b4cd7a46570ebe1c6d29a5bf17443d3/.github/renovate.json5",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/9dc1a76c558dfa4278c1022c9caef742c80ebb2b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  \"extends\": [\n    \"config:recommended\",\n    \"helpers:pinGitHubActionDigestsToSemver\",\n    \"github>grafana/flint#v0.21.0\",\n  ],",
+          "path": ".github/renovate.json5",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/57173b311b4cd7a46570ebe1c6d29a5bf17443d3/.github/renovate.json5"
+        },
+        "reviewed": {
+          "excerpt": "  \"extends\": [\n    \"config:recommended\",\n    \"helpers:pinGitHubActionDigestsToSemver\"\n    \"github>grafana/flint#v0.21.0\",\n  ],",
+          "path": ".github/renovate.json5",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/4ee79817c3cffb9d0b9f95d536dd6c0ac2ebbfb2/.github/renovate.json5"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6BnZ7b",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4ee79817c3cffb9d0b9f95d536dd6c0ac2ebbfb2/.github/config/lychee.toml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/57173b311b4cd7a46570ebe1c6d29a5bf17443d3/.github/config/lychee.toml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/02a54c79a2d062cda81542e3d9cd40a4e75efb34"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "exclude = [\n  # Existing generated API-reference links are currently blocked or 404 for automated checks.\n  '^https://platform\\.openai\\.com/docs/api-reference/',\n  # Provider homepages that reject automated link-check requests.\n  '^https://openai\\.com/$',\n  '^https://www\\.deepseek\\.com/$',\n  '^https://www\\.perplexity\\.ai/$',\n  # Tool homepages that are unreliable under automated link-check requests.\n  '^https://www\\.gnu\\.org/software/make/$',\n  # The README points at the current GenAI schema version before it is published.\n  '^https://opentelemetry\\.io/schemas/gen-ai/',\n]",
+          "path": ".github/config/lychee.toml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/57173b311b4cd7a46570ebe1c6d29a5bf17443d3/.github/config/lychee.toml"
+        },
+        "reviewed": {
+          "excerpt": "exclude = [\n\t# Existing generated API-reference links are currently blocked or 404 for automated checks.\n\t'^https://platform\\.openai\\.com/docs/api-reference/',\n\t# Provider homepages that reject automated link-check requests.\n\t'^https://openai\\.com/$',\n\t'^https://www\\.deepseek\\.com/$',\n\t'^https://www\\.perplexity\\.ai/$',\n\t# Tool homepages that are unreliable under automated link-check requests.\n\t'^https://www\\.gnu\\.org/software/make/$',\n\t# The README points at the current GenAI schema version before it is published.\n\t'^https://opentelemetry\\.io/schemas/gen-ai/',\n]",
+          "path": ".github/config/lychee.toml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/4ee79817c3cffb9d0b9f95d536dd6c0ac2ebbfb2/.github/config/lychee.toml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6BnZ7t",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/02a54c79a2d062cda81542e3d9cd40a4e75efb34/.github/workflows/ci.yml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/57173b311b4cd7a46570ebe1c6d29a5bf17443d3/.github/workflows/ci.yml"
+      ],
+      "id": "PRRT_kwDOSUeMrM6Bnjvj",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/02a54c79a2d062cda81542e3d9cd40a4e75efb34/.github/workflows/ci.yml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/57173b311b4cd7a46570ebe1c6d29a5bf17443d3/.github/workflows/ci.yml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/c54d09530bf0fc18c081dd484a2c6d3f48aa93de"
+      ],
+      "id": "PRRT_kwDOSUeMrM6BnjwK",
+      "kind": "bug",
+      "regressed": true,
+      "status": "unaddressed"
+    }
+  ]
+}

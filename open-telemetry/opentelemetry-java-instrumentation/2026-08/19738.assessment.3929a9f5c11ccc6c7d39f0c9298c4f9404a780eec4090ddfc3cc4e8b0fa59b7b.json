@@ -1,0 +1,34 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "bdc67e8108e67f15f787e8d75381190468bef455b79b8ab4f9003c7ec8c00d63",
+  "input_digest": "3929a9f5c11ccc6c7d39f0c9298c4f9404a780eec4090ddfc3cc4e8b0fa59b7b",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b7d333b2abf737e7397a902da347529e51cae8eb/instrumentation/reactor/reactor-kafka-1.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bc6fb28e07747ee5a63af3996b274dc08de24f53/instrumentation/reactor/reactor-kafka-1.0/javaagent/build.gradle.kts"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  val experimentalSuites = testing.suites.withType(JvmTestSuite::class)\n    .map { suite ->\n      register<Test>(\"${suite.name}Experimental\") {\n        val sourceTask = named<Test>(suite.name).get()\n        setJvmArgs(sourceTask.jvmArgs)\n        setSystemProperties(sourceTask.systemProperties)\n\n        testClassesDirs = suite.sources.output.classesDirs\n        classpath = suite.sources.runtimeClasspath\n\n        val experimentalConfig = \"otel.instrumentation.kafka.experimental-span-attributes=true\"\n        jvmArgs(\"-D$experimentalConfig\")\n        systemProperty(\n          \"metadataConfig\",\n          listOfNotNull(sourceTask.systemProperties[\"metadataConfig\"], experimentalConfig).joinToString(\",\"),\n        )\n        isEnabled = sourceTask.enabled\n      }\n    }",
+          "path": "instrumentation/reactor/reactor-kafka-1.0/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bc6fb28e07747ee5a63af3996b274dc08de24f53/instrumentation/reactor/reactor-kafka-1.0/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "  val experimentalSuites = testing.suites.withType(JvmTestSuite::class)\n    .map { suite ->\n      register<Test>(\"${suite.name}Experimental\") {\n        testClassesDirs = suite.sources.output.classesDirs\n        classpath = suite.sources.runtimeClasspath\n\n        jvmArgs(\"-Dotel.instrumentation.kafka.experimental-span-attributes=true\")\n        systemProperty(\"metadataConfig\", \"otel.instrumentation.kafka.experimental-span-attributes=true\")\n        systemProperty(\n          \"hasConsumerGroup\",\n          if (suite.name == \"test\") otelProps.testLatestDeps else true,\n        )\n        isEnabled = project.tasks.named(suite.name).get().enabled\n      }\n    }",
+          "path": "instrumentation/reactor/reactor-kafka-1.0/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b7d333b2abf737e7397a902da347529e51cae8eb/instrumentation/reactor/reactor-kafka-1.0/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86b3Y34",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

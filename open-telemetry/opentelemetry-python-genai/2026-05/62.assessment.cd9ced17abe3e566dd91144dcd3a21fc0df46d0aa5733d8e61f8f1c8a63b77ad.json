@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "34cbeba14ecf61c0bba88318111b97655345511a9e69cc8afd9c023d27a14869",
+  "input_digest": "cd9ced17abe3e566dd91144dcd3a21fc0df46d0aa5733d8e61f8f1c8a63b77ad",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e3d364ae6751bb050e4ce585222fa29a83b7e8b8/instrumentation/opentelemetry-instrumentation-openai-v2/README.rst",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/66083934e390898029ae3cf47506f110db6c9af9/instrumentation/opentelemetry-instrumentation-openai-v2/README.rst",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/076389e1f3a3e4b7e71906d7a3900805fdd6a814"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "   * - `Perplexity <https://docs.perplexity.ai/api-reference/>`_\n     - ``perplexity``",
+          "path": "instrumentation/opentelemetry-instrumentation-openai-v2/README.rst",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/66083934e390898029ae3cf47506f110db6c9af9/instrumentation/opentelemetry-instrumentation-openai-v2/README.rst"
+        },
+        "reviewed": {
+          "excerpt": "   * - `Perplexity <https://docs.perplexity.ai/api-reference/chat-completions>`_\n     - ``perplexity``",
+          "path": "instrumentation/opentelemetry-instrumentation-openai-v2/README.rst",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e3d364ae6751bb050e4ce585222fa29a83b7e8b8/instrumentation/opentelemetry-instrumentation-openai-v2/README.rst"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86D8AIZ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

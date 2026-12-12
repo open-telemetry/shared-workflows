@@ -1,0 +1,223 @@
+{
+  "head": "bcbbce081fe8ac08d38159bfddeaaa2d50f5c4f9",
+  "merge": "51a8b7f27d8b3bbbce5b2e711dd5c916be9e7b4f",
+  "merged": "2026-12-08T17:54:16Z",
+  "missing_roots": 0,
+  "number": 21876,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Rename the package-private `ResponsesResult` class to `OpenAiResponse` in `instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/`, renaming the file and updating every reference (instrumenter and getter type parameters, `ResponseStreamListener`, `InstrumentedResponseService`, `InstrumentedResponseServiceAsync`, `InstrumentedOpenAiClient`, `InstrumentedOpenAiClientAsync`, `OpenAITelemetry`, `OpenAITelemetryBuilder`, `ResponsesAttributesGetter`, `ResponsesSpanStatusExtractor`, and tests).\n\nReason: wrappers used as an instrumenter's response type in this repo are named `<Library>Response`, for example `SpringAiResponse`, `LettuceResponse`, `InfluxDbResponse`, and `CassandraResponse`. No class uses a `...Result` suffix for this role.\n\nAcceptance: no remaining `ResponsesResult` identifier anywhere in the repository; behavior, telemetry, and tests are otherwise unchanged.\n\nKeep working on this PR's existing head branch `copilot/instrumentationopenaifix-responses-error-type` in `open-telemetry/opentelemetry-java-instrumentation`. Do not rename that branch, create a replacement branch, or open a separate PR. Do not change the PR title or description. Make no other behavior or API changes, and run the module's relevant tests and `spotlessApply` before finishing.",
+      "created": "2026-12-04T22:25:28Z",
+      "hunk": "@@ -0,0 +1,19 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+\n+package io.opentelemetry.instrumentation.openai.v1_1;\n+\n+import com.openai.models.responses.Response;\n+import javax.annotation.Nullable;\n+\n+final class ResponsesResult {",
+      "id": "PRRT_kwDODJKVX86_8EbH",
+      "opened": "2026-12-04T22:25:28Z",
+      "path": "instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/ResponsesResult.java",
+      "replies": [
+        {
+          "at": "2026-12-04T22:34:24Z",
+          "body": "Renamed the wrapper and its references in b260cd18. Spotless and the library and javaagent test suites passed.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21876#discussion_r4806792330"
+        }
+      ],
+      "reviewed": "d9c910b4e2866c4a7e6995ab9547d73ef419a44c",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21876#discussion_r4806717351"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Please update this PR directly so `OpenAiResponse` classifies the error type when it is created, instead of `ResponsesAttributesGetter.getErrorType` doing it later. Commit to this PR's existing head branch `copilot/instrumentationopenaifix-responses-error-type` in open-telemetry/opentelemetry-java-instrumentation. Do not rename the branch, create a replacement branch, or open a follow-up PR. Do not edit the PR title or description.\n\nRequested changes, all in `instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/` and its tests:\n\n1. `OpenAiResponse`: keep exactly two fields, both `private final`: `@Nullable Response response` and `@Nullable String errorType`. Drop the `streamErrorCode` field. Make the constructor private. Add static factories `create(@Nullable Response response)`, which delegates to `create(response, null)`, and `create(@Nullable Response response, @Nullable String streamErrorCode)`. Add package-private accessors `response()` and `errorType()`, both `@Nullable`.\n\n2. `create(response, streamErrorCode)` computes `errorType` with the same order and values as the current `getErrorType`: if the response status is `failed`, use the response's error code from `_error()._code()._value()` (falling back to `_OTHER`, the existing `ResponsesAttributesGetter.OTHER`). Otherwise use `streamErrorCode`. Move or share the status helper as needed. Do not add any other state.\n\n3. `ResponsesAttributesGetter.getErrorType` becomes: if `error != null`, return `OpenAiErrorType.getErrorType(error)`; if `result == null`, return null; otherwise return `result.errorType()`. Replace direct field reads such as `result.response` and the `response(result)` helper with the `response()` accessor, keeping null-safety for a null result.\n\n4. Replace every `new OpenAiResponse(...)` call: `InstrumentedResponseService` and `InstrumentedResponseServiceAsync` use `OpenAiResponse.create(response)`, `ResponseStreamListener.endSpan` uses `OpenAiResponse.create(response, errorEventCode)`, and `ResponsesAttributesGetterTest` uses the factories.\n\nAcceptance criteria: emitted telemetry (span `error.type`, metric `error.type`, span status) is unchanged. The class stays package-private. No `new OpenAiResponse(` remains outside the class and no `streamErrorCode` field remains. Run `./gradlew :instrumentation:openai:openai-java-1.1:library:spotlessApply :instrumentation:openai:openai-java-1.1:library:check` and make sure it passes.",
+      "created": "2026-12-04T22:58:13Z",
+      "hunk": "@@ -0,0 +1,19 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+\n+package io.opentelemetry.instrumentation.openai.v1_1;\n+\n+import com.openai.models.responses.Response;\n+import javax.annotation.Nullable;\n+\n+final class OpenAiResponse {",
+      "id": "PRRT_kwDODJKVX86_8sUs",
+      "opened": "2026-12-04T22:58:13Z",
+      "path": "instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/OpenAiResponse.java",
+      "replies": [
+        {
+          "at": "2026-12-04T23:06:04Z",
+          "body": "Implemented in c4af1cb2. The requested `spotlessApply` and library `check` passed. CodeQL skipped Java analysis because its database was too large.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21876#discussion_r4807054161"
+        }
+      ],
+      "reviewed": "b260cd1894106a1d3992611349fa22c712831fcb",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21876#discussion_r4806989350"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "in several places\n```suggestion\n      ResponseCreateRequest request, @Nullable OpenAiResponse response) {\n```",
+      "created": "2026-12-05T02:39:10Z",
+      "hunk": "@@ -113,7 +121,8 @@ public Double getRequestTopP(ResponseCreateRequest request) {\n \n   @Override\n   public List<String> getResponseFinishReasons(\n-      ResponseCreateRequest request, @Nullable Response response) {\n+      ResponseCreateRequest request, @Nullable OpenAiResponse result) {",
+      "id": "PRRT_kwDODJKVX87AASCt",
+      "opened": "2026-12-05T02:39:10Z",
+      "path": "instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/ResponsesAttributesGetter.java",
+      "replies": [],
+      "reviewed": "c4af1cb2a25738ee9db5a625a2888343e6a5f0e1",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21876#discussion_r4808556405"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "why not response.errorType?",
+      "created": "2026-12-05T02:41:36Z",
+      "hunk": "@@ -5,27 +5,27 @@\n \n package io.opentelemetry.instrumentation.openai.v1_1;\n \n-import com.openai.models.responses.Response;\n import io.opentelemetry.api.trace.StatusCode;\n import io.opentelemetry.instrumentation.api.instrumenter.SpanStatusBuilder;\n import io.opentelemetry.instrumentation.api.instrumenter.SpanStatusExtractor;\n import javax.annotation.Nullable;\n \n-/**\n- * Marks the span as failed when the API returns a response whose status is {@code failed}, which\n- * the SDK delivers as a normal result (or as a {@code response.failed} stream event) rather than\n- * throwing.\n- */\n final class ResponsesSpanStatusExtractor\n-    implements SpanStatusExtractor<ResponseCreateRequest, Response> {\n+    implements SpanStatusExtractor<ResponseCreateRequest, OpenAiResponse> {\n+\n+  private final ResponsesAttributesGetter getter;\n+\n+  ResponsesSpanStatusExtractor(ResponsesAttributesGetter getter) {\n+    this.getter = getter;\n+  }\n \n   @Override\n   public void extract(\n       SpanStatusBuilder spanStatusBuilder,\n       ResponseCreateRequest request,\n-      @Nullable Response response,\n+      @Nullable OpenAiResponse response,\n       @Nullable Throwable error) {\n-    if (error == null && response != null && ResponsesAttributesGetter.isFailed(response)) {\n+    if (getter.getErrorType(request, response, error) != null) {",
+      "id": "PRRT_kwDODJKVX87AATsb",
+      "opened": "2026-12-05T02:41:36Z",
+      "path": "instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/ResponsesSpanStatusExtractor.java",
+      "replies": [],
+      "reviewed": "c4af1cb2a25738ee9db5a625a2888343e6a5f0e1",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21876#discussion_r4808567880"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "what's repo convention, getResponse() vs response() here",
+      "created": "2026-12-05T02:42:07Z",
+      "hunk": "@@ -0,0 +1,52 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+\n+package io.opentelemetry.instrumentation.openai.v1_1;\n+\n+import com.openai.models.responses.Response;\n+import javax.annotation.Nullable;\n+\n+final class OpenAiResponse {\n+  @Nullable private final Response response;\n+  @Nullable private final String errorType;\n+\n+  static OpenAiResponse create(@Nullable Response response) {\n+    return create(response, null);\n+  }\n+\n+  static OpenAiResponse create(@Nullable Response response, @Nullable String streamErrorCode) {\n+    String errorType = streamErrorCode;\n+    if (response != null && \"failed\".equals(status(response))) {\n+      errorType =\n+          response\n+              ._error()\n+              .asKnown()\n+              .flatMap(responseError -> responseError._code().asKnown())\n+              .flatMap(code -> code._value().asKnown())\n+              .orElse(ResponsesAttributesGetter.OTHER);\n+    }\n+    return new OpenAiResponse(response, errorType);\n+  }\n+\n+  private OpenAiResponse(@Nullable Response response, @Nullable String errorType) {\n+    this.response = response;\n+    this.errorType = errorType;\n+  }\n+\n+  @Nullable\n+  Response response() {",
+      "id": "PRRT_kwDODJKVX87AAUBx",
+      "opened": "2026-12-05T02:42:07Z",
+      "path": "instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/OpenAiResponse.java",
+      "replies": [],
+      "reviewed": "c4af1cb2a25738ee9db5a625a2888343e6a5f0e1",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21876#discussion_r4808570273"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Address the three open review comments as a behavior-preserving cleanup in `instrumentation/openai/openai-java-1.1/library`:\n\n1. In `ResponsesAttributesGetter`, rename `OpenAiResponse` parameters named `result` to `response` throughout, including the usage helper. Use `sdkResponse` for unwrapped OpenAI SDK `Response` locals where needed. Preserve the null handling for both the wrapper and the wrapped response.\n2. In `ResponsesSpanStatusExtractor`, check the nullable wrapper's cached error type directly (`response != null && response.getErrorType() != null`) rather than calling `ResponsesAttributesGetter.getErrorType`. Use the existing default span status extractor for thrown exceptions, including when no response is present. Remove the getter field and constructor dependency, and update `OpenAITelemetryBuilder`. Leave `ResponsesAttributesGetter.getErrorType` responsible for exception precedence and the emitted span and metric `error.type` values. Preserve failed-response and stream-error precedence, `_OTHER` fallbacks, and exception-event behavior.\n3. Rename the package-private `OpenAiResponse.response()` and `errorType()` accessors to `getResponse()` and `getErrorType()` to match `ResponseCreateRequest.getRequest()` in the same package. Keep them package-private and nullable, and update all callers and tests.\n\nRun `./gradlew :instrumentation:openai:openai-java-1.1:library:spotlessApply :instrumentation:openai:openai-java-1.1:library:check`. Keep the changes scoped to this cleanup and leave the review threads alone.\n\nUpdate this PR directly on its existing head, `copilot/instrumentationopenaifix-responses-error-type` in `open-telemetry/opentelemetry-java-instrumentation`. Keep the branch assigned by GitHub Copilot cloud agent. Do not rename it, create a replacement branch, or open a follow-up PR as a workaround. If GitHub itself assigns a follow-up branch, keep that assigned branch.",
+      "created": "2026-12-05T03:28:08Z",
+      "hunk": "@@ -5,27 +5,27 @@\n \n package io.opentelemetry.instrumentation.openai.v1_1;\n \n-import com.openai.models.responses.Response;\n import io.opentelemetry.api.trace.StatusCode;\n import io.opentelemetry.instrumentation.api.instrumenter.SpanStatusBuilder;\n import io.opentelemetry.instrumentation.api.instrumenter.SpanStatusExtractor;\n import javax.annotation.Nullable;\n \n-/**\n- * Marks the span as failed when the API returns a response whose status is {@code failed}, which\n- * the SDK delivers as a normal result (or as a {@code response.failed} stream event) rather than\n- * throwing.\n- */\n final class ResponsesSpanStatusExtractor\n-    implements SpanStatusExtractor<ResponseCreateRequest, Response> {\n+    implements SpanStatusExtractor<ResponseCreateRequest, OpenAiResponse> {\n+\n+  private final ResponsesAttributesGetter getter;\n+\n+  ResponsesSpanStatusExtractor(ResponsesAttributesGetter getter) {\n+    this.getter = getter;\n+  }\n \n   @Override\n   public void extract(\n       SpanStatusBuilder spanStatusBuilder,\n       ResponseCreateRequest request,\n-      @Nullable Response response,\n+      @Nullable OpenAiResponse response,\n       @Nullable Throwable error) {\n-    if (error == null && response != null && ResponsesAttributesGetter.isFailed(response)) {\n+    if (getter.getErrorType(request, response, error) != null) {",
+      "id": "PRRT_kwDODJKVX87AAy8h",
+      "opened": "2026-12-05T03:28:08Z",
+      "path": "instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/ResponsesSpanStatusExtractor.java",
+      "replies": [
+        {
+          "at": "2026-12-05T03:34:47Z",
+          "body": "Addressed in 52ceb3e2. The requested `spotlessApply` and library `check` passed.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21876#discussion_r4808804937"
+        }
+      ],
+      "reviewed": "c4af1cb2a25738ee9db5a625a2888343e6a5f0e1",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21876#discussion_r4808777099"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Finding:** `status()` throws `OpenAIInvalidDataException` when a response has a non-string `status` (for example `\"status\":42`). Because `OpenAiResponse.create()` now calls it before `instrumenter.end()`, that exception skips span cleanup and the span is never ended.\n\n**Why:**\n\n- Response validation is off by default in openai-java 1.1.0 ([ClientOptions](https://github.com/openai/openai-java/blob/v1.1.0/openai-java-core/src/main/kotlin/com/openai/core/ClientOptions.kt#L84)), so malformed values reach the instrumentation.\n- When the `String` read fails, `JsonField` falls back to a raw `JsonValue` ([Values.kt](https://github.com/openai/openai-java/blob/v1.1.0/openai-java-core/src/main/kotlin/com/openai/core/Values.kt#L256-L258)). The `ResponseStatus` object is still built, so `_status().asKnown()` is present. `ResponseStatus.asString()` then throws ([ResponseStatus.kt](https://github.com/openai/openai-java/blob/v1.1.0/openai-java-core/src/main/kotlin/com/openai/models/responses/ResponseStatus.kt#L108-L109)).\n- Before this PR, `status()` was only called from extractors inside `Instrumenter.doEnd`, and that method's `finally` ends the span anyway ([Instrumenter.java](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/52ceb3e2afbe0437a608e78e6f28b53c0ca5eee3/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/instrumenter/Instrumenter.java#L272-L288)).\n- Now `create()` runs before `end()` in `InstrumentedResponseService` and `InstrumentedResponseServiceAsync`. In [ResponseStreamListener](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/52ceb3e2afbe0437a608e78e6f28b53c0ca5eee3/instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/ResponseStreamListener.java#L59-L62) it also runs after `hasEnded` is set, so a later `close()` cannot end the span either.\n- The suggestion reads the raw value without throwing and returns the same result for well-formed statuses.\n\n```suggestion\n    return response._status().asKnown().flatMap(s -> s._value().asString()).orElse(null);\n```",
+      "created": "2026-12-05T04:27:12Z",
+      "hunk": "@@ -0,0 +1,52 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+\n+package io.opentelemetry.instrumentation.openai.v1_1;\n+\n+import com.openai.models.responses.Response;\n+import javax.annotation.Nullable;\n+\n+final class OpenAiResponse {\n+  @Nullable private final Response response;\n+  @Nullable private final String errorType;\n+\n+  static OpenAiResponse create(@Nullable Response response) {\n+    return create(response, null);\n+  }\n+\n+  static OpenAiResponse create(@Nullable Response response, @Nullable String streamErrorCode) {\n+    String errorType = streamErrorCode;\n+    if (response != null && \"failed\".equals(status(response))) {\n+      errorType =\n+          response\n+              ._error()\n+              .asKnown()\n+              .flatMap(responseError -> responseError._code().asKnown())\n+              .flatMap(code -> code._value().asKnown())\n+              .orElse(ResponsesAttributesGetter.OTHER);\n+    }\n+    return new OpenAiResponse(response, errorType);\n+  }\n+\n+  private OpenAiResponse(@Nullable Response response, @Nullable String errorType) {\n+    this.response = response;\n+    this.errorType = errorType;\n+  }\n+\n+  @Nullable\n+  Response getResponse() {\n+    return response;\n+  }\n+\n+  @Nullable\n+  String getErrorType() {\n+    return errorType;\n+  }\n+\n+  @Nullable\n+  static String status(Response response) {\n+    return response._status().asKnown().map(s -> s.asString()).orElse(null);",
+      "id": "PRRT_kwDODJKVX87ABZ6X",
+      "opened": "2026-12-05T04:27:12Z",
+      "path": "instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/OpenAiResponse.java",
+      "replies": [
+        {
+          "at": "2026-12-05T17:27:14Z",
+          "body": "Fixed in 69b6499e. The status helper reads the raw string value without throwing. Regression tests cover malformed-status response wrapping and span completion for synchronous, asynchronous, and streaming calls.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21876#discussion_r4812269798"
+        }
+      ],
+      "reviewed": "52ceb3e2afbe0437a608e78e6f28b53c0ca5eee3",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21876#discussion_r4809039436"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Simplification:** Use a Mockito mock and `verify` instead of the `AtomicReference` and the hand-written `SpanStatusBuilder`. The repo's [DefaultSpanStatusExtractorTest](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/52ceb3e2afbe0437a608e78e6f28b53c0ca5eee3/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/instrumenter/DefaultSpanStatusExtractorTest.java) already uses this pattern.\n\n**Why:** Mockito is already on the test classpath through `otel.java-conventions`. The extractor calls `setStatus(StatusCode.ERROR)` through the default extractor, so the verification checks the same behavior. You will need static imports for `org.mockito.Mockito.mock` and `org.mockito.Mockito.verify`, and you can remove the `AtomicReference` import.\n\n```suggestion\n  void exceptionWithoutResponseSetsErrorStatus() {\n    SpanStatusBuilder statusBuilder = mock(SpanStatusBuilder.class);\n\n    new ResponsesSpanStatusExtractor()\n        .extract(statusBuilder, REQUEST, null, new IllegalStateException());\n    verify(statusBuilder).setStatus(StatusCode.ERROR);\n  }\n```",
+      "created": "2026-12-05T04:27:13Z",
+      "hunk": "@@ -85,7 +88,94 @@ void toleratesMissingFields() throws JsonProcessingException {\n     assertThat(getter.getUsageReasoningOutputTokens(REQUEST, response)).isNull();\n   }\n \n-  private static Response parse(String json) throws JsonProcessingException {\n-    return ObjectMappers.jsonMapper().readValue(json, Response.class);\n+  @Test\n+  void toleratesMissingResponses() {\n+    for (OpenAiResponse response : new OpenAiResponse[] {null, OpenAiResponse.create(null)}) {\n+      assertThat(getter.getResponseId(REQUEST, response)).isNull();\n+      assertThat(getter.getResponseModel(REQUEST, response)).isNull();\n+      assertThat(getter.getResponseFinishReasons(REQUEST, response)).isEmpty();\n+      assertThat(getter.getUsageInputTokens(REQUEST, response)).isNull();\n+      assertThat(getter.getUsageCacheReadInputTokens(REQUEST, response)).isNull();\n+      assertThat(getter.getUsageOutputTokens(REQUEST, response)).isNull();\n+      assertThat(getter.getUsageReasoningOutputTokens(REQUEST, response)).isNull();\n+    }\n+  }\n+\n+  @Test\n+  void exceptionWithoutResponseSetsErrorStatus() {\n+    AtomicReference<StatusCode> status = new AtomicReference<>();\n+    SpanStatusBuilder statusBuilder =\n+        new SpanStatusBuilder() {\n+          @Override\n+          public SpanStatusBuilder setStatus(StatusCode statusCode, String description) {\n+            status.set(statusCode);\n+            return this;\n+          }\n+        };\n+\n+    new ResponsesSpanStatusExtractor()\n+        .extract(statusBuilder, REQUEST, null, new IllegalStateException());\n+    assertThat(status.get()).isEqualTo(StatusCode.ERROR);\n+  }",
+      "id": "PRRT_kwDODJKVX87ABZ6o",
+      "opened": "2026-12-05T04:27:12Z",
+      "path": "instrumentation/openai/openai-java-1.1/library/src/test/java/io/opentelemetry/instrumentation/openai/v1_1/ResponsesAttributesGetterTest.java",
+      "replies": [
+        {
+          "at": "2026-12-05T17:27:14Z",
+          "body": "Updated in 69b6499e to use a Mockito mock and verify(statusBuilder).setStatus(StatusCode.ERROR). Removed the AtomicReference and hand-written builder.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21876#discussion_r4812269789"
+        }
+      ],
+      "reviewed": "52ceb3e2afbe0437a608e78e6f28b53c0ca5eee3",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21876#discussion_r4809039466"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Address both items in https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21876#pullrequestreview-6200470029, scoped to instrumentation/openai/openai-java-1.1/library and its tests.\n\n1. Fix OpenAiResponse.status(Response) so a malformed non-string SDK response status, such as JSON \"status\":42 with the SDK's default validation disabled, cannot throw before instrumenter.end() and leave a span unended. Verify the supported SDK behavior. The review suggests response._status().asKnown().flatMap(s -> s._value().asString()).orElse(null), which reads the raw status without throwing. Preserve existing results for well-formed and missing statuses, error-code and stream-error precedence, exception handling, and telemetry. Add focused regression coverage that fails with the current implementation and verifies malformed status does not prevent response wrapping and span completion on affected paths. Do not introduce broad exception catches or unrelated defensive behavior.\n\n2. Simplify ResponsesAttributesGetterTest.exceptionWithoutResponseSetsErrorStatus using mock(SpanStatusBuilder.class) and verify(statusBuilder).setStatus(StatusCode.ERROR), with Mockito static imports. Remove the AtomicReference and hand-written builder and unused imports. Preserve the null-response exception assertion.\n\nRead CONTRIBUTING.md, .github/copilot-instructions.md, and applicable topic instructions before editing. Run the narrow library spotlessApply task before relevant behavior validation, including ./gradlew :instrumentation:openai:openai-java-1.1:library:spotlessApply :instrumentation:openai:openai-java-1.1:library:check. Keep changes limited to these review items and directly necessary regression coverage. Leave existing review threads alone.\n\nUpdate this PR directly on its verified existing head branch copilot/instrumentationopenaifix-responses-error-type in open-telemetry/opentelemetry-java-instrumentation. Keep the branch assigned by GitHub Copilot cloud agent. Do not rename it, create a replacement branch, or open a separate follow-up PR as a workaround. If GitHub itself assigns a follow-up branch, keep that assigned branch.",
+      "created": "2026-12-05T04:34:53Z",
+      "hunk": "@@ -0,0 +1,52 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+\n+package io.opentelemetry.instrumentation.openai.v1_1;\n+\n+import com.openai.models.responses.Response;\n+import javax.annotation.Nullable;\n+\n+final class OpenAiResponse {\n+  @Nullable private final Response response;\n+  @Nullable private final String errorType;\n+\n+  static OpenAiResponse create(@Nullable Response response) {\n+    return create(response, null);\n+  }\n+\n+  static OpenAiResponse create(@Nullable Response response, @Nullable String streamErrorCode) {\n+    String errorType = streamErrorCode;\n+    if (response != null && \"failed\".equals(status(response))) {\n+      errorType =\n+          response\n+              ._error()\n+              .asKnown()\n+              .flatMap(responseError -> responseError._code().asKnown())\n+              .flatMap(code -> code._value().asKnown())\n+              .orElse(ResponsesAttributesGetter.OTHER);\n+    }\n+    return new OpenAiResponse(response, errorType);\n+  }\n+\n+  private OpenAiResponse(@Nullable Response response, @Nullable String errorType) {\n+    this.response = response;\n+    this.errorType = errorType;\n+  }\n+\n+  @Nullable\n+  Response getResponse() {\n+    return response;\n+  }\n+\n+  @Nullable\n+  String getErrorType() {\n+    return errorType;\n+  }\n+\n+  @Nullable\n+  static String status(Response response) {\n+    return response._status().asKnown().map(s -> s.asString()).orElse(null);",
+      "id": "PRRT_kwDODJKVX87ABeu0",
+      "opened": "2026-12-05T04:34:53Z",
+      "path": "instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/OpenAiResponse.java",
+      "replies": [
+        {
+          "at": "2026-12-05T04:44:43Z",
+          "body": "Fixed in 69b6499e. The requested Spotless and library checks passed; CodeQL skipped Java analysis because its database was too large.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21876#discussion_r4809122418"
+        }
+      ],
+      "reviewed": "52ceb3e2afbe0437a608e78e6f28b53c0ca5eee3",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21876#discussion_r4809071766"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Fix the latest-dependency CI compilation failure in instrumentation/openai/openai-java-1.1/library/src/test/java/io/opentelemetry/instrumentation/openai/v1_1/ResponsesTest.java. The deterministic CI bundle for job 145555914664, build / test-latest-deps / testLatestDeps3, reports three ambiguous overload errors at lines 63, 69, and 97 on head 69b6499e73b2441a4a4cde9f8f190d4417b3a19a. Newer OpenAI SDK versions add StructuredResponseCreateParams overloads alongside ResponseCreateParams for ResponseServiceAsync.create, ResponseService.create, and ResponseService.createStreaming. The new Mockito stubs use any() for both arguments and therefore do not select an overload.\n\nUse any(ResponseCreateParams.class) for the first argument in all three affected stubs, retaining the second matcher and all existing malformed-status assertions. Keep this a minimal test-only compatibility fix; do not alter production behavior, weaken regression coverage, pin dependencies, or fix unrelated configuration-cache warnings.\n\nRead CONTRIBUTING.md and applicable repository instructions. Run the library spotlessApply task before validation. Validate the affected ResponsesTest with both the pinned SDK and testLatestDeps=true, using the repository's supported Gradle invocation, and confirm compileTestJava no longer has ambiguous overloads. Report the actual commands and results.\n\nUpdate PR 21876 directly on its existing head copilot/instrumentationopenaifix-responses-error-type in open-telemetry/opentelemetry-java-instrumentation. Keep the branch assigned by GitHub Copilot cloud agent. Do not rename it, create a replacement branch, or open a separate follow-up PR as a workaround. If GitHub itself assigns a follow-up branch, keep that assigned branch. Leave existing review threads alone.",
+      "created": "2026-12-05T17:31:40Z",
+      "hunk": "@@ -31,6 +50,63 @@ static void setup() {\n         OpenAITelemetry.builder(testing.getOpenTelemetry()).setCaptureMessageContent(true).build();\n   }\n \n+  @ParameterizedTest\n+  @ValueSource(booleans = {false, true})\n+  void malformedStatusCompletesResponse(boolean async) throws JsonProcessingException {\n+    Response response = ObjectMappers.jsonMapper().readValue(\"{\\\"status\\\":42}\", Response.class);\n+    ResponseCreateParams params =\n+        ResponseCreateParams.builder().input(\"hello\").model(\"test\").build();\n+    if (async) {\n+      OpenAIClientAsync client = mock(OpenAIClientAsync.class);\n+      ResponseServiceAsync service = mock(ResponseServiceAsync.class);\n+      when(client.responses()).thenReturn(service);\n+      when(service.create(any(), any())).thenReturn(CompletableFuture.completedFuture(response));",
+      "id": "PRRT_kwDODJKVX87AJH1s",
+      "opened": "2026-12-05T17:31:40Z",
+      "path": "instrumentation/openai/openai-java-1.1/library/src/test/java/io/opentelemetry/instrumentation/openai/v1_1/ResponsesTest.java",
+      "replies": [
+        {
+          "at": "2026-12-05T17:41:23Z",
+          "body": "Fixed in 44c35af5. The three stubs now use `any(ResponseCreateParams.class)`; latest-SDK `compileTestJava` succeeds.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21876#discussion_r4812363926"
+        }
+      ],
+      "reviewed": "69b6499e73b2441a4a4cde9f8f190d4417b3a19a",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21876#discussion_r4812301127"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Fix `ResponsesTest.malformedStatusCompletesStream` on this PR. In the latest-dependencies CI job https://github.com/open-telemetry/opentelemetry-java-instrumentation/actions/runs/47549272183/job/145772793809?pr=21876, `ResponseCompletedEvent.builder().response(response).build()` throws `IllegalStateException: sequenceNumber is required, but was not set` before the test reaches instrumentation.\n\nMake this a test-fixture-only fix. Deserialize a `response.completed` event with the OpenAI SDK JSON mapper, including `\"sequence_number\": 0` and `\"response\": {\"status\": 42}`. The pinned OpenAI Java 1.1.0 builder has no `sequenceNumber(...)` setter, but its JSON model accepts the field as an additional property. Keep the malformed status, event forwarding assertion, and span-completion assertions. Run the focused `ResponsesTest.malformedStatusCompletesStream` test with both pinned and latest dependencies if feasible and report any blockers.\n\nUpdate this existing PR directly on `open-telemetry/opentelemetry-java-instrumentation:copilot/instrumentationopenaifix-responses-error-type`. Do not rename the branch, create a replacement branch, or open a follow-up PR. If GitHub assigns a follow-up branch, keep that platform-assigned branch.",
+      "created": "2026-12-05T19:15:43Z",
+      "hunk": "@@ -31,6 +50,64 @@ static void setup() {\n         OpenAITelemetry.builder(testing.getOpenTelemetry()).setCaptureMessageContent(true).build();\n   }\n \n+  @ParameterizedTest\n+  @ValueSource(booleans = {false, true})\n+  void malformedStatusCompletesResponse(boolean async) throws JsonProcessingException {\n+    Response response = ObjectMappers.jsonMapper().readValue(\"{\\\"status\\\":42}\", Response.class);\n+    ResponseCreateParams params =\n+        ResponseCreateParams.builder().input(\"hello\").model(\"test\").build();\n+    if (async) {\n+      OpenAIClientAsync client = mock(OpenAIClientAsync.class);\n+      ResponseServiceAsync service = mock(ResponseServiceAsync.class);\n+      when(client.responses()).thenReturn(service);\n+      when(service.create(any(ResponseCreateParams.class), any()))\n+          .thenReturn(CompletableFuture.completedFuture(response));\n+      assertThat(telemetry.instrument(client).responses().create(params).join()).isSameAs(response);\n+    } else {\n+      OpenAIClient client = mock(OpenAIClient.class);\n+      ResponseService service = mock(ResponseService.class);\n+      when(client.responses()).thenReturn(service);\n+      when(service.create(any(ResponseCreateParams.class), any())).thenReturn(response);\n+      assertThat(telemetry.instrument(client).responses().create(params)).isSameAs(response);\n+    }\n+\n+    testing.waitAndAssertTraces(trace ->\n+        trace.hasSpansSatisfyingExactly(\n+            span -> span.hasName(\"chat test\").hasStatus(StatusData.unset()).hasException(null)));\n+  }\n+\n+  @Test\n+  void malformedStatusCompletesStream() throws JsonProcessingException {\n+    Response response = ObjectMappers.jsonMapper().readValue(\"{\\\"status\\\":42}\", Response.class);\n+    ResponseStreamEvent event =\n+        ResponseStreamEvent.ofCompleted(\n+            ResponseCompletedEvent.builder().response(response).build());",
+      "id": "PRRT_kwDODJKVX87AKekf",
+      "opened": "2026-12-05T19:15:43Z",
+      "path": "instrumentation/openai/openai-java-1.1/library/src/test/java/io/opentelemetry/instrumentation/openai/v1_1/ResponsesTest.java",
+      "replies": [
+        {
+          "at": "2026-12-05T19:23:06Z",
+          "body": "Fixed in bcbbce08. Both focused runs passed:\n\n- `./gradlew :instrumentation:openai:openai-java-1.1:library:spotlessApply`\n- `./gradlew :instrumentation:openai:openai-java-1.1:library:test --tests 'io.opentelemetry.instrumentation.openai.v1_1.ResponsesTest.malformedStatusCompletesStream'`\n- `./gradlew :instrumentation:openai:openai-java-1.1:library:test -PtestLatestDeps=true --tests 'io.opentelemetry.instrumentation.openai.v1_1.ResponsesTest.malformedStatusCompletesStream'`\n\nThe deterministic CI download was blocked by missing `gh` authentication; I verified the failure using the Actions job log instead.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21876#discussion_r4812905543"
+        }
+      ],
+      "reviewed": "44c35af5010802d225fe10a7053010540c0aa00d",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21876#discussion_r4812876947"
+    }
+  ]
+}

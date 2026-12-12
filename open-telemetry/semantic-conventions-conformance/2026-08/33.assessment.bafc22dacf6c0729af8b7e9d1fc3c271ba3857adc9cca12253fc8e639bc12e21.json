@@ -1,0 +1,336 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "552eb56752ac330c17944cad19d2b99c5aa745079c678df33bf41d44ba7a1923",
+  "input_digest": "bafc22dacf6c0729af8b7e9d1fc3c271ba3857adc9cca12253fc8e639bc12e21",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "id": "PRRT_kwDOTuzK5c6ZKluU",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDOTuzK5c6ZKmHr",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/357710bb147b75b2527f5e4bc33b4f83a65790fd/scenarios/gen-ai/python/botocore/opentelemetry-botocore/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3f834678ed705542fe626e59d7eacd7c175206b4/scenarios/gen-ai/python/botocore/opentelemetry-botocore/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/357710bb147b75b2527f5e4bc33b4f83a65790fd/scenarios/gen-ai/python/bedrock/opentelemetry-botocore/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3f834678ed705542fe626e59d7eacd7c175206b4/scenarios/gen-ai/python/bedrock/opentelemetry-botocore/conformance.yaml"
+      ],
+      "example": null,
+      "id": "PRRT_kwDOTuzK5c6ZKm5v",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/357710bb147b75b2527f5e4bc33b4f83a65790fd/tools/gen-ai/mock-server/src/genai_mock_server/_common.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3f834678ed705542fe626e59d7eacd7c175206b4/tools/gen-ai/mock-server/src/genai_mock_server/_common.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/e5581c554f90e5cb0cda2d8bac6a8dd6e52e6150"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if schema.get(\"allOf\"):\n        # An intersection: every branch applies at once, on top of whatever the\n        # schema declares alongside them. Nothing here forces a type.\n        merged = {k: v for k, v in schema.items() if k != \"allOf\"}\n        properties = dict(merged.get(\"properties\") or {})\n        for alternative in schema[\"allOf\"]:\n            resolved = _resolve(alternative, root)\n            properties.update(resolved.get(\"properties\") or {})\n            for keyword, value in resolved.items():\n                if keyword not in (\"properties\", \"$ref\"):\n                    merged.setdefault(keyword, value)\n        if properties:\n            merged[\"properties\"] = properties\n        schema = merged",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/_common.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3f834678ed705542fe626e59d7eacd7c175206b4/tools/gen-ai/mock-server/src/genai_mock_server/_common.py"
+        },
+        "reviewed": {
+          "excerpt": "    if schema.get(\"allOf\"):\n        # allOf means every branch applies at once, so they are merged rather\n        # than picked between.\n        merged = {\"type\": \"object\", \"properties\": {}}\n        for alternative in schema[\"allOf\"]:\n            resolved = _resolve(alternative, root)\n            merged[\"properties\"].update(resolved.get(\"properties\") or {})\n            for keyword, value in resolved.items():\n                if keyword not in (\"properties\", \"$ref\"):\n                    merged.setdefault(keyword, value)\n        schema = merged",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/_common.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/357710bb147b75b2527f5e4bc33b4f83a65790fd/tools/gen-ai/mock-server/src/genai_mock_server/_common.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6ZKo7C",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/357710bb147b75b2527f5e4bc33b4f83a65790fd/scenarios/gen-ai/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/357710bb147b75b2527f5e4bc33b4f83a65790fd/scenarios/gen-ai/python/anthropic/opentelemetry-langchain-anthropic/scenarios/multimodal.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3f834678ed705542fe626e59d7eacd7c175206b4/scenarios/gen-ai/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3f834678ed705542fe626e59d7eacd7c175206b4/scenarios/gen-ai/python/anthropic/opentelemetry-langchain-anthropic/scenarios/multimodal.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/e5581c554f90e5cb0cda2d8bac6a8dd6e52e6150"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Every request carries one system instruction and one user turn.\n\n`inference` and `streaming` additionally carry every sampling option the\nconventions have an attribute for and the API accepts: `max_tokens`,\n`temperature`, `top_p`, `top_k`, `stop_sequences`, `seed`,\n`frequency_penalty` and `presence_penalty`. Anthropic has no seed and OpenAI\nno top-k, so those requests omit them. The other classes carry `max_tokens`\nand `temperature` only, because what they are there to exercise is the\nexchange, and the sampling attributes are already covered.",
+          "path": "scenarios/gen-ai/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3f834678ed705542fe626e59d7eacd7c175206b4/scenarios/gen-ai/README.md"
+        },
+        "reviewed": {
+          "excerpt": "Every inference-shaped request carries:\n\n- one system instruction and one user turn;\n- `max_tokens`, `temperature`, `top_p`, `top_k`, `stop_sequences`, `seed`,\n  `frequency_penalty` and `presence_penalty`, wherever the API has that\n  parameter. Anthropic has no seed and OpenAI no top-k, so those requests omit\n  them.",
+          "path": "scenarios/gen-ai/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/357710bb147b75b2527f5e4bc33b4f83a65790fd/scenarios/gen-ai/README.md"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6ZKo7b",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/357710bb147b75b2527f5e4bc33b4f83a65790fd/tools/gen-ai/mock-server/src/genai_mock_server/openai.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3f834678ed705542fe626e59d7eacd7c175206b4/tools/gen-ai/mock-server/src/genai_mock_server/openai.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/e5581c554f90e5cb0cda2d8bac6a8dd6e52e6150"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        resp = copy.deepcopy(CHAT_REFUSAL_RESPONSE)\n        resp[\"model\"] = body.get(\"model\", resp[\"model\"])\n        resp[\"service_tier\"] = _served_service_tier(body)\n        return resp",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/openai.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3f834678ed705542fe626e59d7eacd7c175206b4/tools/gen-ai/mock-server/src/genai_mock_server/openai.py"
+        },
+        "reviewed": {
+          "excerpt": "        resp = copy.deepcopy(CHAT_REFUSAL_RESPONSE)\n        resp[\"model\"] = body.get(\"model\", resp[\"model\"])\n        return resp",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/openai.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/357710bb147b75b2527f5e4bc33b4f83a65790fd/tools/gen-ai/mock-server/src/genai_mock_server/openai.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6ZKo7r",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/29f04784f462579f49e6057c76b2c757830fba97/scenarios/gen-ai/python/google-genai/scenarios/structured_output.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3f834678ed705542fe626e59d7eacd7c175206b4/scenarios/gen-ai/python/google-genai/scenarios/structured_output.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/29f04784f462579f49e6057c76b2c757830fba97/tools/gen-ai/mock-server/src/genai_mock_server/google.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3f834678ed705542fe626e59d7eacd7c175206b4/tools/gen-ai/mock-server/src/genai_mock_server/google.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/e5581c554f90e5cb0cda2d8bac6a8dd6e52e6150"
+      ],
+      "id": "PRRT_kwDOTuzK5c6ZKtBX",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/29f04784f462579f49e6057c76b2c757830fba97/tools/gen-ai/mock-server/src/genai_mock_server/google_genai.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3f834678ed705542fe626e59d7eacd7c175206b4/tools/gen-ai/mock-server/src/genai_mock_server/google_genai.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/454f14c769604cb3350a5f3968e966a74d0b6d6a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if \":batchEmbedContents\" in model_action:\n        return _batch_embedding_response(body)\n    if \":embedContent\" in model_action:\n        return EMBEDDING_RESPONSE",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/google_genai.py",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3f834678ed705542fe626e59d7eacd7c175206b4/tools/gen-ai/mock-server/src/genai_mock_server/google_genai.py"
+        },
+        "reviewed": {
+          "excerpt": "    if \":batchEmbedContents\" in model_action:\n        return BATCH_EMBEDDING_RESPONSE\n    if \":embedContent\" in model_action:\n        return EMBEDDING_RESPONSE",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/google_genai.py",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/29f04784f462579f49e6057c76b2c757830fba97/tools/gen-ai/mock-server/src/genai_mock_server/google_genai.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6ZKtBh",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/450ce961f097f0567fee411d92e9456e1ef6753b/.github/workflows/runner.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3f834678ed705542fe626e59d7eacd7c175206b4/.github/workflows/runner.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/cca5bd0340863f92bdc7bb57bbf05a7ed50a4c7e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  scenarios:\n    name: Scenarios\n    runs-on: ubuntu-latest\n    timeout-minutes: 45",
+          "path": ".github/workflows/runner.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3f834678ed705542fe626e59d7eacd7c175206b4/.github/workflows/runner.yml"
+        },
+        "reviewed": {
+          "excerpt": "  scenarios:\n    name: Scenarios\n    runs-on: ubuntu-latest\n    # Eight SDK stacks and a weaver run per scenario: slow, but far short of\n    # the 6 hour default a hang would burn.\n    timeout-minutes: 45",
+          "path": ".github/workflows/runner.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/450ce961f097f0567fee411d92e9456e1ef6753b/.github/workflows/runner.yml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6ZURO2",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/450ce961f097f0567fee411d92e9456e1ef6753b/.github/workflows/runner.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3f834678ed705542fe626e59d7eacd7c175206b4/.github/workflows/runner.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/4b4f393d9758ca320542d5ba65ef5aaaaf81f6f6"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  scenarios:\n    name: Scenarios\n    runs-on: ubuntu-latest\n    timeout-minutes: 45",
+          "path": ".github/workflows/runner.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3f834678ed705542fe626e59d7eacd7c175206b4/.github/workflows/runner.yml"
+        },
+        "reviewed": {
+          "excerpt": "  # The heavy gate: installs every scenario's dependencies, runs the programs,\n  # and checks the committed data.json files still match what they emit.\n  scenarios:\n    name: Scenarios\n    runs-on: ubuntu-latest\n    # Eight SDK stacks and a weaver run per scenario: slow, but far short of\n    # the 6 hour default a hang would burn.\n    timeout-minutes: 45",
+          "path": ".github/workflows/runner.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/450ce961f097f0567fee411d92e9456e1ef6753b/.github/workflows/runner.yml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6ZURed",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/450ce961f097f0567fee411d92e9456e1ef6753b/.github/renovate.json5",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3f834678ed705542fe626e59d7eacd7c175206b4/.github/renovate.json5",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/cca5bd0340863f92bdc7bb57bbf05a7ed50a4c7e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    {\n      \"groupName\": \"all patch versions\",\n      \"matchUpdateTypes\": [\"patch\"],\n      \"schedule\": [\"before 8am every weekday\"]\n    },\n    {\n      \"matchUpdateTypes\": [\"minor\", \"major\"],\n      \"schedule\": [\"before 8am on Monday\"]\n    },\n    {\n      // group all GitHub Actions updates into a single weekly PR",
+          "path": ".github/renovate.json5",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3f834678ed705542fe626e59d7eacd7c175206b4/.github/renovate.json5"
+        },
+        "reviewed": {
+          "excerpt": "    {\n      \"groupName\": \"all patch versions\",\n      \"matchUpdateTypes\": [\"patch\"],\n      \"schedule\": [\"before 8am every weekday\"]\n    },\n    {\n      \"matchUpdateTypes\": [\"minor\", \"major\"],\n      \"schedule\": [\"before 8am on Monday\"]\n    },\n    {\n      \"groupName\": \"{{packageFileDir}}\",\n      \"matchFileNames\": [\"scenarios/**/pyproject.toml\"],\n      \"schedule\": [\"before 8am on Monday\"]\n    },\n    {\n      // group all GitHub Actions updates into a single weekly PR",
+          "path": ".github/renovate.json5",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/450ce961f097f0567fee411d92e9456e1ef6753b/.github/renovate.json5"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6ZUToX",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/450ce961f097f0567fee411d92e9456e1ef6753b/scenarios/gen-ai/python/anthropic/opentelemetry-langchain-anthropic/scenarios/tool_calling.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3f834678ed705542fe626e59d7eacd7c175206b4/scenarios/gen-ai/python/anthropic/opentelemetry-langchain-anthropic/scenarios/tool_calling.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/450ce961f097f0567fee411d92e9456e1ef6753b/scenarios/gen-ai/python/anthropic/scenarios/automatic_tool_calling.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3f834678ed705542fe626e59d7eacd7c175206b4/scenarios/gen-ai/python/anthropic/scenarios/automatic_tool_calling.py"
+      ],
+      "id": "PRRT_kwDOTuzK5c6ZUXl1",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/450ce961f097f0567fee411d92e9456e1ef6753b/scenarios/gen-ai/python/langchain/opentelemetry-langchain/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3f834678ed705542fe626e59d7eacd7c175206b4/scenarios/gen-ai/python/langchain/opentelemetry-langchain/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/450ce961f097f0567fee411d92e9456e1ef6753b/scenarios/gen-ai/python/langchain/opentelemetry-langchain/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3f834678ed705542fe626e59d7eacd7c175206b4/scenarios/gen-ai/python/langchain/opentelemetry-langchain/conformance.yaml"
+      ],
+      "id": "PRRT_kwDOTuzK5c6ZUhDa",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/450ce961f097f0567fee411d92e9456e1ef6753b/scenarios/gen-ai/python/langchain/opentelemetry-langchain/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3f834678ed705542fe626e59d7eacd7c175206b4/scenarios/gen-ai/python/langchain/opentelemetry-langchain/data.json"
+      ],
+      "id": "PRRT_kwDOTuzK5c6ZUjGm",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "id": "PRRT_kwDOTuzK5c6ZUoXY",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/450ce961f097f0567fee411d92e9456e1ef6753b/scenarios/gen-ai/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3f834678ed705542fe626e59d7eacd7c175206b4/scenarios/gen-ai/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/cca5bd0340863f92bdc7bb57bbf05a7ed50a4c7e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Every directory turns content capture on with\n`OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT`, so one run covers\ncontent on spans and the `gen_ai.client.inference.operation.details` event.",
+          "path": "scenarios/gen-ai/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3f834678ed705542fe626e59d7eacd7c175206b4/scenarios/gen-ai/README.md"
+        },
+        "reviewed": {
+          "excerpt": "Every directory sets `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT` to\n`SPAN_AND_EVENT`, so one run covers content on spans and the\n`gen_ai.client.inference.operation.details` event.\n`opentelemetry-botocore` reads that variable as a boolean rather than as a\nmode, so its directory sets `true`; there is no other way to turn content on\nthere.",
+          "path": "scenarios/gen-ai/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/450ce961f097f0567fee411d92e9456e1ef6753b/scenarios/gen-ai/README.md"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6ZUqTt",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/cca5bd0340863f92bdc7bb57bbf05a7ed50a4c7e/scenarios/gen-ai/python/langchain/opentelemetry-langchain/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3f834678ed705542fe626e59d7eacd7c175206b4/scenarios/gen-ai/python/langchain/opentelemetry-langchain/data.json"
+      ],
+      "id": "PRRT_kwDOTuzK5c6ZU9Kw",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f5b3c04ddadca44f23af50b1a9f78aaa86d2e24c/scenarios/gen-ai/python/bedrock/scenarios/inference.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3f834678ed705542fe626e59d7eacd7c175206b4/scenarios/gen-ai/python/bedrock/scenarios/inference.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/82a660c1af4db9a63402bcabf70a4053dce9836f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Shared by every implementation under ``bedrock/``, which is what makes their\nresults comparable. Nothing here turns instrumentation on, and nothing here",
+          "path": "scenarios/gen-ai/python/bedrock/scenarios/inference.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3f834678ed705542fe626e59d7eacd7c175206b4/scenarios/gen-ai/python/bedrock/scenarios/inference.py"
+        },
+        "reviewed": {
+          "excerpt": "Shared by every implementation under ``botocore/``, which is what makes their\nresults comparable. Nothing here turns instrumentation on, and nothing here",
+          "path": "scenarios/gen-ai/python/bedrock/scenarios/inference.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f5b3c04ddadca44f23af50b1a9f78aaa86d2e24c/scenarios/gen-ai/python/bedrock/scenarios/inference.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6ZWIKl",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

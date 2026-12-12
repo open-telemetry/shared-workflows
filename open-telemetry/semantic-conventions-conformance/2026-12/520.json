@@ -1,0 +1,46 @@
+{
+  "head": "b7a1d5f6539e2c22329405da2ba753eeffac8ded",
+  "merge": "fb3e1a0cb2003376afe0326704fdaa93f9c5e009",
+  "merged": "2026-12-06T04:38:02Z",
+  "missing_roots": 0,
+  "number": 520,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new registration and cleanup contract has no regression coverage: `test/tracing.test.js` returns no cleanup callback, and the new browser test only checks exported spans. Add focused tracing tests verifying that custom registration receives the provider and cleanup runs exactly once after export/flush on success and when the workload or export fails. Without these assertions, removing this `finally` block would go undetected.",
+      "created": "2026-12-02T20:27:31Z",
+      "hunk": "@@ -69,21 +69,31 @@ function trackingExporter(exporter, expected) {\n   };\n }\n \n-/** Runs a browser workload after registering its tracing instrumentation. */\n-async function runWithTracing({ instrumentations, expectedSpans, workload }) {\n+/** A custom register(provider) can return cleanup to run after export. */\n+async function runWithTracing({\n+  instrumentations,\n+  register = (tracerProvider) =>\n+    registerInstrumentations({ tracerProvider, instrumentations }),\n+  expectedSpans,\n+  workload,\n+}) {\n   const exporter = trackingExporter(\n     new OTLPTraceExporter({ url: exportUrl(\"traces\") }),\n     expectedSpans,\n   );\n   const provider = new TracerProvider({\n     spanProcessors: [new SimpleSpanProcessor({ exporter })],\n   });\n-  registerInstrumentations({ tracerProvider: provider, instrumentations });\n-  const answered = await workload();\n-  await exporter.waitForExpectedSpans();\n-  await provider.forceFlush();\n-  exporter.assertExpectedSpans();\n-  return answered;\n+  const unregister = register(provider);\n+  try {\n+    const answered = await workload();\n+    await exporter.waitForExpectedSpans();\n+    await provider.forceFlush();\n+    exporter.assertExpectedSpans();\n+    return answered;\n+  } finally {\n+    unregister?.();",
+      "id": "PRRT_kwDOTuzK5c6-0ax9",
+      "opened": "2026-12-02T20:27:31Z",
+      "path": "tools/js/browser-runner/tracing.js",
+      "replies": [],
+      "reviewed": "dc7316d247c3138b5754972d8ea9733702928fcf",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/520#discussion_r4775555548"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "Can we [pass the provider directly to `enable()`](https://github.com/open-telemetry/opentelemetry-browser/blob/browser-api-v0.3.0/packages/api/src/instrumentation/types.ts)? Then we can remove `trace.setGlobalTracerProvider()`, `trace.disable()`, and the `trace` import.\n\n```suggestion\n      instrumentation.enable({ tracerProvider: provider });\n```",
+      "created": "2026-12-05T21:35:06Z",
+      "hunk": "@@ -0,0 +1,33 @@\n+// Copyright The OpenTelemetry Authors\n+// SPDX-License-Identifier: Apache-2.0\n+\n+\"use strict\";\n+\n+const { trace } = require(\"@opentelemetry/api\");\n+const {\n+  FetchInstrumentation,\n+} = require(\"@opentelemetry/browser-instrumentation/experimental/fetch\");\n+const {\n+  BRIDGE_PATH,\n+  exposeScenario,\n+} = require(\"@otel-conformance/browser-runner/page\");\n+const { runWithTracing } = require(\"@otel-conformance/browser-runner/tracing\");\n+const { drive } = require(\"@otel-conformance/fetch-scenarios\");\n+\n+exposeScenario(({ exchanges }) =>\n+  runWithTracing({\n+    register(provider) {\n+      trace.setGlobalTracerProvider(provider);\n+      const instrumentation = new FetchInstrumentation({\n+        ignoreUrls: [new RegExp(`${BRIDGE_PATH}/`)],\n+      });\n+      instrumentation.enable();",
+      "id": "PRRT_kwDOTuzK5c7AL0sR",
+      "opened": "2026-12-05T21:38:04Z",
+      "path": "scenarios/http/js/fetch/opentelemetry-browser-instrumentation/browser.js",
+      "replies": [
+        {
+          "at": "2026-12-06T01:56:22Z",
+          "body": "I just didn't remove the `@opentelemetry/api` from the package.json because it's a peer dependency of the `@opentelemetry/browser-instrumentation` and `@opentelemetry/browser-api` packages. Otherwise I've gone ahead and applied your change in the browser.js.\n",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/520#discussion_r4814548802"
+        }
+      ],
+      "reviewed": "eba3465482b68404dd297c9790e8106f11e97524",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/520#discussion_r4813451481"
+    }
+  ]
+}

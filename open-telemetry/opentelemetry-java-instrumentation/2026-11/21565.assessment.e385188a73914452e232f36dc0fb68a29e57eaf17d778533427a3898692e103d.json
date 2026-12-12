@@ -1,0 +1,65 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "e22f720c4b60add8105837cf5ca2f799e6eaa49c622090b4a6e508ba78f43e52",
+  "input_digest": "e385188a73914452e232f36dc0fb68a29e57eaf17d778533427a3898692e103d",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/170c8fd5948ab97207affcdbbd8ab38086d5a18e/instrumentation-docs/src/test/java/io/opentelemetry/instrumentation/docs/auditors/SupportedLibrariesAuditorTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3e735298ef41bbf8fa3c54a28a00c6fede030b2/instrumentation-docs/src/test/java/io/opentelemetry/instrumentation/docs/auditors/SupportedLibrariesAuditorTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/170c8fd5948ab97207affcdbbd8ab38086d5a18e/instrumentation-docs/src/test/java/io/opentelemetry/instrumentation/docs/auditors/SuppressionListAuditorTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3e735298ef41bbf8fa3c54a28a00c6fede030b2/instrumentation-docs/src/test/java/io/opentelemetry/instrumentation/docs/auditors/SuppressionListAuditorTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/170c8fd5948ab97207affcdbbd8ab38086d5a18e/instrumentation-docs/src/main/java/io/opentelemetry/instrumentation/docs/utils/FileManager.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3e735298ef41bbf8fa3c54a28a00c6fede030b2/instrumentation-docs/src/main/java/io/opentelemetry/instrumentation/docs/utils/FileManager.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/1ea0488f50c5a0e237a1fc987da951526f25b954"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @ParameterizedTest\n  @ValueSource(strings = {\"\\n\", \"\\r\\n\", \"\\r\"})\n  void testPerformAuditWithMissingItems(String separator) throws IOException, InterruptedException {\n    String local =\n        String.join(\n            separator,\n            \"## Libraries / Frameworks\",\n            \"| Library/Framework | Version |\",\n            \"| --- | --- |\",\n            \"| [Beta](https://example.com/beta) | 1 |\",\n            \"| Alpha | 1 |\",\n            \"## Application Servers\",\n            \"| Local Server | 1 |\");\n    String remote =\n        String.join(\n            separator,\n            \"## Libraries and Frameworks\",\n            \"| Library/Framework | Version |\",\n            \"| --- | --- |\",\n            \"| Alpha | 1 |\",\n            \"## Application Servers\",\n            \"| [Beta](https://example.com/beta) | 1 |\");",
+          "path": "instrumentation-docs/src/test/java/io/opentelemetry/instrumentation/docs/auditors/SupportedLibrariesAuditorTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3e735298ef41bbf8fa3c54a28a00c6fede030b2/instrumentation-docs/src/test/java/io/opentelemetry/instrumentation/docs/auditors/SupportedLibrariesAuditorTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @ParameterizedTest\n  @ValueSource(strings = {\"\\n\", \"\\r\\n\", \"\\r\"})\n  void parsesLineEndingsAndStopsAtNextSection(String separator)\n      throws IOException, InterruptedException {\n    String local =\n        String.join(\n            separator,\n            \"## Libraries / Frameworks\",\n            \"| Library/Framework | Version |\",\n            \"| Alpha | 1 |\",\n            \"| Beta | 1 |\",\n            \"## Application Servers\",\n            \"| Local Server | 1 |\");\n    String remote =\n        String.join(\n            separator,\n            \"## Libraries and Frameworks\",\n            \"| Alpha | 1 |\",\n            \"## Application Servers\",\n            \"| Beta | 1 |\");",
+          "path": "instrumentation-docs/src/test/java/io/opentelemetry/instrumentation/docs/auditors/SupportedLibrariesAuditorTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/170c8fd5948ab97207affcdbbd8ab38086d5a18e/instrumentation-docs/src/test/java/io/opentelemetry/instrumentation/docs/auditors/SupportedLibrariesAuditorTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX868_McW",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/124cce301d88bcaf8d1509fa752d10e6fb3e7928/instrumentation-docs/src/main/java/io/opentelemetry/instrumentation/docs/utils/DeclarativeConfigYamlGenerator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3e735298ef41bbf8fa3c54a28a00c6fede030b2/instrumentation-docs/src/main/java/io/opentelemetry/instrumentation/docs/utils/DeclarativeConfigYamlGenerator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/78cda250bd31d4ba1aa98517b85cd68a8973f7e5"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "import java.util.TreeMap;\nimport java.util.TreeSet;\nimport java.util.regex.Pattern;",
+          "path": "instrumentation-docs/src/main/java/io/opentelemetry/instrumentation/docs/utils/DeclarativeConfigYamlGenerator.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3e735298ef41bbf8fa3c54a28a00c6fede030b2/instrumentation-docs/src/main/java/io/opentelemetry/instrumentation/docs/utils/DeclarativeConfigYamlGenerator.java"
+        },
+        "reviewed": {
+          "excerpt": "import java.util.TreeMap;\nimport java.util.regex.Pattern;\nimport java.util.TreeSet;",
+          "path": "instrumentation-docs/src/main/java/io/opentelemetry/instrumentation/docs/utils/DeclarativeConfigYamlGenerator.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/124cce301d88bcaf8d1509fa752d10e6fb3e7928/instrumentation-docs/src/main/java/io/opentelemetry/instrumentation/docs/utils/DeclarativeConfigYamlGenerator.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX869co2C",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

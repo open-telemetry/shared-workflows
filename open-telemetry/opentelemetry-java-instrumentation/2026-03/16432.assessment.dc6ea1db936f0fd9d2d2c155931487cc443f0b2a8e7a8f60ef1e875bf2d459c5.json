@@ -1,0 +1,167 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "3e9171e63b86de56a57506d0d397f2f5eeb0bd2d93b5965b5aa7fed82a936df9",
+  "input_digest": "dc6ea1db936f0fd9d2d2c155931487cc443f0b2a8e7a8f60ef1e875bf2d459c5",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e8682d6632897b3bb96cb00a23ae0fa04b5e902b/.github/scripts/instrumentations.sh",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0a9b8d571429d0117992eb1c47f605170068d381/.github/scripts/instrumentations.sh",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e8682d6632897b3bb96cb00a23ae0fa04b5e902b/instrumentation/micrometer/micrometer-1.5/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0a9b8d571429d0117992eb1c47f605170068d381/instrumentation/micrometer/micrometer-1.5/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/22bdce01cc75e3ec429885bc66ca2b7ed5c98a6b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  \"lettuce:lettuce-5.1:javaagent:test\"\n  \"mongo:mongo-3.1:javaagent:test\"",
+          "path": ".github/scripts/instrumentations.sh",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0a9b8d571429d0117992eb1c47f605170068d381/.github/scripts/instrumentations.sh"
+        },
+        "reviewed": {
+          "excerpt": "  \"lettuce:lettuce-5.1:javaagent:test\"\n  \"micrometer:micrometer-1.5:javaagent:test\"\n  \"micrometer:micrometer-1.5:javaagent:testPrometheusMode\"\n  \"micrometer:micrometer-1.5:javaagent:testBaseTimeUnit\"\n  \"micrometer:micrometer-1.5:javaagent:testHistogramGauges\"\n  \"mongo:mongo-3.1:javaagent:test\"",
+          "path": ".github/scripts/instrumentations.sh",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e8682d6632897b3bb96cb00a23ae0fa04b5e902b/.github/scripts/instrumentations.sh"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85zjvYk",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e8682d6632897b3bb96cb00a23ae0fa04b5e902b/instrumentation/liberty/liberty-dispatcher-20.0/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0a9b8d571429d0117992eb1c47f605170068d381/instrumentation/liberty/liberty-dispatcher-20.0/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/22bdce01cc75e3ec429885bc66ca2b7ed5c98a6b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "description: >\n  This instrumentation enables HTTP server spans and metrics for the IBM WebSphere Liberty HTTP\n  dispatcher layer.",
+          "path": "instrumentation/liberty/liberty-dispatcher-20.0/metadata.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0a9b8d571429d0117992eb1c47f605170068d381/instrumentation/liberty/liberty-dispatcher-20.0/metadata.yaml"
+        },
+        "reviewed": {
+          "excerpt": "description: >\n  This instrumentation enables HTTP server spans for the IBM WebSphere Liberty HTTP dispatcher\n  layer, handling responses when no application is matched.",
+          "path": "instrumentation/liberty/liberty-dispatcher-20.0/metadata.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e8682d6632897b3bb96cb00a23ae0fa04b5e902b/instrumentation/liberty/liberty-dispatcher-20.0/metadata.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85zj4AD",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e8682d6632897b3bb96cb00a23ae0fa04b5e902b/instrumentation/liberty/liberty-dispatcher-20.0/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0a9b8d571429d0117992eb1c47f605170068d381/instrumentation/liberty/liberty-dispatcher-20.0/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/22bdce01cc75e3ec429885bc66ca2b7ed5c98a6b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "library_link: https://openliberty.io/\nsemantic_conventions:\n  - HTTP_SERVER_SPANS\n  - HTTP_SERVER_METRICS\nconfigurations:",
+          "path": "instrumentation/liberty/liberty-dispatcher-20.0/metadata.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0a9b8d571429d0117992eb1c47f605170068d381/instrumentation/liberty/liberty-dispatcher-20.0/metadata.yaml"
+        },
+        "reviewed": {
+          "excerpt": "library_link: https://openliberty.io/\nsemantic_conventions:\n  - HTTP_SERVER_SPANS\nclassification: internal",
+          "path": "instrumentation/liberty/liberty-dispatcher-20.0/metadata.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e8682d6632897b3bb96cb00a23ae0fa04b5e902b/instrumentation/liberty/liberty-dispatcher-20.0/metadata.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85zj5fe",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e8682d6632897b3bb96cb00a23ae0fa04b5e902b/instrumentation/liberty/liberty-dispatcher-20.0/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0a9b8d571429d0117992eb1c47f605170068d381/instrumentation/liberty/liberty-dispatcher-20.0/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/22bdce01cc75e3ec429885bc66ca2b7ed5c98a6b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "semantic_conventions:\n  - HTTP_SERVER_SPANS\n  - HTTP_SERVER_METRICS\nconfigurations:\n  - name: otel.instrumentation.http.known-methods\n    description: >\n      Configures the instrumentation to recognize an alternative set of HTTP request methods. All\n      other methods will be treated as `_OTHER`.\n    type: list\n    default: \"CONNECT,DELETE,GET,HEAD,OPTIONS,PATCH,POST,PUT,TRACE\"\n  - name: otel.instrumentation.http.server.capture-request-headers\n    description: List of HTTP request headers to capture in HTTP server telemetry.\n    type: list\n    default: \"\"\n  - name: otel.instrumentation.http.server.capture-response-headers\n    description: List of HTTP response headers to capture in HTTP server telemetry.\n    type: list\n    default: \"\"\n  - name: otel.instrumentation.http.server.emit-experimental-telemetry",
+          "path": "instrumentation/liberty/liberty-dispatcher-20.0/metadata.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0a9b8d571429d0117992eb1c47f605170068d381/instrumentation/liberty/liberty-dispatcher-20.0/metadata.yaml"
+        },
+        "reviewed": {
+          "excerpt": "semantic_conventions:\n  - HTTP_SERVER_SPANS\nclassification: internal",
+          "path": "instrumentation/liberty/liberty-dispatcher-20.0/metadata.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e8682d6632897b3bb96cb00a23ae0fa04b5e902b/instrumentation/liberty/liberty-dispatcher-20.0/metadata.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85zj9qa",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e8682d6632897b3bb96cb00a23ae0fa04b5e902b/instrumentation/liberty/liberty-20.0/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0a9b8d571429d0117992eb1c47f605170068d381/instrumentation/liberty/liberty-20.0/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/22bdce01cc75e3ec429885bc66ca2b7ed5c98a6b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "semantic_conventions:\n  - HTTP_SERVER_SPANS\n  - HTTP_SERVER_METRICS\nconfigurations:\n  - name: otel.instrumentation.http.known-methods\n    description: >\n      Configures the instrumentation to recognize an alternative set of HTTP request methods. All\n      other methods will be treated as `_OTHER`.\n    type: list\n    default: \"CONNECT,DELETE,GET,HEAD,OPTIONS,PATCH,POST,PUT,TRACE\"\n  - name: otel.instrumentation.http.server.capture-request-headers\n    description: List of HTTP request headers to capture in HTTP server telemetry.\n    type: list\n    default: \"\"\n  - name: otel.instrumentation.http.server.capture-response-headers\n    description: List of HTTP response headers to capture in HTTP server telemetry.\n    type: list\n    default: \"\"",
+          "path": "instrumentation/liberty/liberty-20.0/metadata.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0a9b8d571429d0117992eb1c47f605170068d381/instrumentation/liberty/liberty-20.0/metadata.yaml"
+        },
+        "reviewed": {
+          "excerpt": "semantic_conventions:\n  - HTTP_SERVER_SPANS\n  - HTTP_SERVER_METRICS",
+          "path": "instrumentation/liberty/liberty-20.0/metadata.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e8682d6632897b3bb96cb00a23ae0fa04b5e902b/instrumentation/liberty/liberty-20.0/metadata.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85zkD-7",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/22bdce01cc75e3ec429885bc66ca2b7ed5c98a6b/instrumentation/micrometer/micrometer-1.5/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0a9b8d571429d0117992eb1c47f605170068d381/instrumentation/micrometer/micrometer-1.5/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/55299381926d5fdb50dd1749fa6ad75b8f3b16c4"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  - name: otel.instrumentation.micrometer.prometheus-mode.enabled\n    description: >\n      Simulates the behavior of Micrometer's PrometheusMeterRegistry. The instruments will be\n      renamed to match Micrometer instrument naming, and the base time unit will be set to seconds.",
+          "path": "instrumentation/micrometer/micrometer-1.5/metadata.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0a9b8d571429d0117992eb1c47f605170068d381/instrumentation/micrometer/micrometer-1.5/metadata.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  - name: otel.instrumentation.micrometer.prometheus-mode.enabled\n    description: >\n      Enables Prometheus mode to match Micrometer PrometheusMeterRegistry naming conventions.",
+          "path": "instrumentation/micrometer/micrometer-1.5/metadata.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/22bdce01cc75e3ec429885bc66ca2b7ed5c98a6b/instrumentation/micrometer/micrometer-1.5/metadata.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85z0zMD",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

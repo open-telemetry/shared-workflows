@@ -1,0 +1,36 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "5986521517e2c277bfcfa10ff674de4374f02dcd306b47b6124f6c99ce44bf00",
+  "input_digest": "0fbecd5e8be583c9aa1f24a7b509a63253c29193e4f0298c6f3b587bcd431976",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/11eadbce6a3a1f8011e790f88db673768473186d/reference/scenarios/openai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/11eadbce6a3a1f8011e790f88db673768473186d/reference/scenarios/openai/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/11eadbce6a3a1f8011e790f88db673768473186d/.github/workflows/ci.yml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/58daeb9da6d24757c51b51ec044aecfb3c0e2844/reference/scenarios/openai/data.json"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    \"gen_ai.fetch_response.client\": [\n      \"error.type\",\n      \"gen_ai.operation.name\",\n      \"gen_ai.output.messages\",\n      \"gen_ai.provider.name\",\n      \"gen_ai.request.stream_cursor\",\n      \"gen_ai.response.finish_reasons\",\n      \"gen_ai.response.id\",\n      \"gen_ai.response.model\",\n      \"gen_ai.response.status\",\n      \"gen_ai.system_instructions\",\n      \"server.address\",\n      \"server.port\"\n    ]\n  },\n  \"events\": {\n    \"gen_ai.client.embeddings.exception\": [\n      \"exception.message\",\n      \"exception.stacktrace\",\n      \"exception.type\"\n    ],\n    \"gen_ai.client.fetch_response.exception\": [\n      \"exception.message\",\n      \"exception.stacktrace\",\n      \"exception.type\"\n    ],\n    \"gen_ai.client.inference.exception\": [",
+          "path": "reference/scenarios/openai/data.json",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/58daeb9da6d24757c51b51ec044aecfb3c0e2844/reference/scenarios/openai/data.json"
+        },
+        "reviewed": {
+          "excerpt": "    \"gen_ai.fetch_response.client\": [\n      \"gen_ai.operation.name\",\n      \"gen_ai.output.messages\",\n      \"gen_ai.provider.name\",\n      \"gen_ai.request.stream_cursor\",\n      \"gen_ai.response.finish_reasons\",\n      \"gen_ai.response.id\",\n      \"gen_ai.response.model\",\n      \"gen_ai.response.status\",\n      \"gen_ai.system_instructions\",\n      \"server.address\",\n      \"server.port\"\n    ]\n  },\n  \"events\": {\n    \"gen_ai.client.embeddings.exception\": [\n      \"exception.message\",\n      \"exception.stacktrace\",\n      \"exception.type\"\n    ],\n    \"gen_ai.client.inference.exception\": [",
+          "path": "reference/scenarios/openai/data.json",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/11eadbce6a3a1f8011e790f88db673768473186d/reference/scenarios/openai/data.json"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6ygg7B",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

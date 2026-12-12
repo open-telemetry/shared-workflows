@@ -1,0 +1,150 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "d97834407ca106651b37778c478a76bce3f0e0dba62e3cefe715cf2ea5048869",
+  "input_digest": "282fe68ef3f392fd3beff0f4859da727ff0f95a6cc8cad30988aeeb846f24dd0",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/27390f119b719abcec083091f8d665aba2426cf1/instrumentation/lettuce/lettuce-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/lettuce/v4_0/LettuceReactiveCommandsInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c5fcc9e444e6ed791ad8137bc8bc52ed9e867329/instrumentation/lettuce/lettuce-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/lettuce/v4_0/LettuceReactiveCommandDispatcherInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/27390f119b719abcec083091f8d665aba2426cf1/instrumentation/lettuce/lettuce-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/lettuce/v4_0/LettuceInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c5fcc9e444e6ed791ad8137bc8bc52ed9e867329/instrumentation/lettuce/lettuce-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/lettuce/v4_0/LettuceInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/1f6c9b6c7aadf5bf51efe71d6ce777a949256547"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "class LettuceReactiveCommandDispatcherInstrumentation implements TypeInstrumentation {\n\n  @Override\n  public ElementMatcher<TypeDescription> typeMatcher() {\n    return named(\"com.lambdaworks.redis.ReactiveCommandDispatcher\");\n  }",
+          "path": "instrumentation/lettuce/lettuce-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/lettuce/v4_0/LettuceReactiveCommandDispatcherInstrumentation.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c5fcc9e444e6ed791ad8137bc8bc52ed9e867329/instrumentation/lettuce/lettuce-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/lettuce/v4_0/LettuceReactiveCommandDispatcherInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "class LettuceReactiveCommandsInstrumentation implements TypeInstrumentation {\n\n  @Override\n  public ElementMatcher<TypeDescription> typeMatcher() {\n    return named(\"com.lambdaworks.redis.ReactiveCommandDispatcher\");\n  }",
+          "path": "instrumentation/lettuce/lettuce-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/lettuce/v4_0/LettuceReactiveCommandsInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/27390f119b719abcec083091f8d665aba2426cf1/instrumentation/lettuce/lettuce-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/lettuce/v4_0/LettuceReactiveCommandsInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86MDsca",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/27390f119b719abcec083091f8d665aba2426cf1/instrumentation/lettuce/lettuce-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/lettuce/v4_0/LettuceReactiveCommandInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c5fcc9e444e6ed791ad8137bc8bc52ed9e867329/instrumentation/lettuce/lettuce-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/lettuce/v4_0/LettuceObservableCommandInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c5fcc9e444e6ed791ad8137bc8bc52ed9e867329/instrumentation/lettuce/lettuce-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/lettuce/v4_0/LettuceInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/8b7b25d9d5a76e14b90da40378f2031a18d0c3ee"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "class LettuceObservableCommandInstrumentation implements TypeInstrumentation {\n\n  @Override\n  public ElementMatcher<TypeDescription> typeMatcher() {\n    return named(\"com.lambdaworks.redis.ReactiveCommandDispatcher$ObservableCommand\");\n  }",
+          "path": "instrumentation/lettuce/lettuce-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/lettuce/v4_0/LettuceObservableCommandInstrumentation.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c5fcc9e444e6ed791ad8137bc8bc52ed9e867329/instrumentation/lettuce/lettuce-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/lettuce/v4_0/LettuceObservableCommandInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "class LettuceReactiveCommandInstrumentation implements TypeInstrumentation {\n\n  @Override\n  public ElementMatcher<TypeDescription> typeMatcher() {\n    return named(\"com.lambdaworks.redis.ReactiveCommandDispatcher$ObservableCommand\");\n  }",
+          "path": "instrumentation/lettuce/lettuce-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/lettuce/v4_0/LettuceReactiveCommandInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/27390f119b719abcec083091f8d665aba2426cf1/instrumentation/lettuce/lettuce-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/lettuce/v4_0/LettuceReactiveCommandInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86MDsns",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e9b4aa1b3272ed310b7ebc6ac4663a8f94b53a3d/instrumentation/lettuce/lettuce-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/lettuce/v4_0/ReactiveCommandDispatcherInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c5fcc9e444e6ed791ad8137bc8bc52ed9e867329/instrumentation/lettuce/lettuce-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/lettuce/v4_0/LettuceReactiveCommandDispatcherInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/1f6c9b6c7aadf5bf51efe71d6ce777a949256547"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      Context context = instrumenter().start(parentContext, otelCommand);\n      // remember the context that called dispatch, it is used in\n      // LettuceObservableCommandInstrumentation\n      context = context.with(COMMAND_CONTEXT_KEY, parentContext);",
+          "path": "instrumentation/lettuce/lettuce-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/lettuce/v4_0/LettuceReactiveCommandDispatcherInstrumentation.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c5fcc9e444e6ed791ad8137bc8bc52ed9e867329/instrumentation/lettuce/lettuce-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/lettuce/v4_0/LettuceReactiveCommandDispatcherInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "      Context context = instrumenter().start(parentContext, otelCommand);\n      // remember the context that called dispatch, it is used in\n      // LettuceReactiveCommandInstrumentation\n      context = context.with(COMMAND_CONTEXT_KEY, parentContext);",
+          "path": "instrumentation/lettuce/lettuce-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/lettuce/v4_0/ReactiveCommandDispatcherInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e9b4aa1b3272ed310b7ebc6ac4663a8f94b53a3d/instrumentation/lettuce/lettuce-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/lettuce/v4_0/ReactiveCommandDispatcherInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86MGEhh",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86MGEhu",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX86MDsca",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1f6c9b6c7aadf5bf51efe71d6ce777a949256547/instrumentation/lettuce/lettuce-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/lettuce/v4_0/LettuceReactiveClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c5fcc9e444e6ed791ad8137bc8bc52ed9e867329/instrumentation/lettuce/lettuce-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/lettuce/v4_0/LettuceReactiveClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1f6c9b6c7aadf5bf51efe71d6ce777a949256547/instrumentation/lettuce/lettuce-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/lettuce/v4_0/LettuceObservableCommandInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c5fcc9e444e6ed791ad8137bc8bc52ed9e867329/instrumentation/lettuce/lettuce-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/lettuce/v4_0/LettuceObservableCommandInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/bc8f75bb18fa28c8a5ad1a3f2e2e0173d6d8dd03"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    await().untilAsserted(() -> assertThat(future).isCompletedWithValue(\"1\"));\n    testing.waitAndAssertTraces(\n        trace ->\n            trace.hasSpansSatisfyingExactly(\n                span -> span.hasName(\"test-parent\").hasTotalAttributeCount(0),\n                span ->\n                    span.hasName(\"SET\")\n                        .hasKind(SpanKind.CLIENT)\n                        .hasParent(trace.getSpan(0))\n                        .hasAttributesSatisfyingExactly(commandAttributes(\"SET\")),\n                span ->\n                    span.hasName(\"GET\")\n                        .hasKind(SpanKind.CLIENT)",
+          "path": "instrumentation/lettuce/lettuce-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/lettuce/v4_0/LettuceReactiveClientTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c5fcc9e444e6ed791ad8137bc8bc52ed9e867329/instrumentation/lettuce/lettuce-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/lettuce/v4_0/LettuceReactiveClientTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    testing.waitAndAssertTraces(\n        trace ->\n            trace.hasSpansSatisfyingExactly(\n                span -> span.hasName(\"test-parent\").hasTotalAttributeCount(0),\n                span ->\n                    span.hasName(\"SET\")\n                        .hasKind(SpanKind.CLIENT)\n                        .hasParent(trace.getSpan(0))\n                        .hasAttributesSatisfyingExactly(commandAttributes(\"SET\")),\n                span ->\n                    span.hasName(\"GET\")\n                        .hasKind(SpanKind.CLIENT)\n                        .hasParent(trace.getSpan(0))\n                        .hasAttributesSatisfyingExactly(commandAttributes(\"GET\"))));\n    assertThat(future).isCompletedWithValue(\"1\");",
+          "path": "instrumentation/lettuce/lettuce-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/lettuce/v4_0/LettuceReactiveClientTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1f6c9b6c7aadf5bf51efe71d6ce777a949256547/instrumentation/lettuce/lettuce-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/lettuce/v4_0/LettuceReactiveClientTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86MGd1f",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1f6c9b6c7aadf5bf51efe71d6ce777a949256547/instrumentation/lettuce/lettuce-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/lettuce/v4_0/LettuceReactiveClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c5fcc9e444e6ed791ad8137bc8bc52ed9e867329/instrumentation/lettuce/lettuce-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/lettuce/v4_0/LettuceReactiveClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/bc8f75bb18fa28c8a5ad1a3f2e2e0173d6d8dd03"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    await().untilAsserted(() -> assertThat(future).isCompletedWithValue(\"1\"));\n    testing.waitAndAssertTraces(\n        trace ->\n            trace.hasSpansSatisfyingExactly(\n                span -> span.hasName(\"test-parent\").hasTotalAttributeCount(0),\n                span ->\n                    span.hasName(\"SET\")\n                        .hasKind(SpanKind.CLIENT)\n                        .hasParent(trace.getSpan(0))\n                        .hasAttributesSatisfyingExactly(commandAttributes(\"SET\")),\n                span ->\n                    span.hasName(\"GET\")\n                        .hasKind(SpanKind.CLIENT)",
+          "path": "instrumentation/lettuce/lettuce-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/lettuce/v4_0/LettuceReactiveClientTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c5fcc9e444e6ed791ad8137bc8bc52ed9e867329/instrumentation/lettuce/lettuce-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/lettuce/v4_0/LettuceReactiveClientTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    testing.waitAndAssertTraces(\n        trace ->\n            trace.hasSpansSatisfyingExactly(\n                span -> span.hasName(\"test-parent\").hasTotalAttributeCount(0),\n                span ->\n                    span.hasName(\"SET\")\n                        .hasKind(SpanKind.CLIENT)\n                        .hasParent(trace.getSpan(0))\n                        .hasAttributesSatisfyingExactly(commandAttributes(\"SET\")),\n                span ->\n                    span.hasName(\"GET\")\n                        .hasKind(SpanKind.CLIENT)\n                        .hasParent(trace.getSpan(0))\n                        .hasAttributesSatisfyingExactly(commandAttributes(\"GET\"))));\n    assertThat(future).isCompletedWithValue(\"1\");",
+          "path": "instrumentation/lettuce/lettuce-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/lettuce/v4_0/LettuceReactiveClientTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1f6c9b6c7aadf5bf51efe71d6ce777a949256547/instrumentation/lettuce/lettuce-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/lettuce/v4_0/LettuceReactiveClientTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86MGd1z",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

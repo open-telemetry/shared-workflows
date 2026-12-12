@@ -1,0 +1,502 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "0a7249f1be438512fd2668e580465528e27e43feab3c8fd3ff42eeb72a236940",
+  "input_digest": "38213bf91ac8e902574f924686d7817beb07e7e5147e989e79cdca21687ecc05",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f6578c532e2635ccd4738b4001ff1c1b6ed94f17/docs/gen-ai/gen-ai-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/24a1bd1e729ac4f99f9a3bd1fa98e87b2dbcfe2c/docs/gen-ai/gen-ai-spans.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- [`gen_ai.retrieval.query.text`](/docs/registry/attributes/gen-ai.md#gen-ai-retrieval-query-text)\n- [`gen_ai.prompt.variable.*`](/docs/registry/attributes/gen-ai.md#gen-ai-prompt-variable)\n- [`gen_ai.memory.query.text`](/docs/registry/attributes/gen-ai.md#gen-ai-memory-query-text)\n- [`gen_ai.memory.records`](/docs/registry/attributes/gen-ai.md#gen-ai-memory-records)\n\nAttributes providing schemas rather than user/model payload content (such as [`gen_ai.tool.definitions`](/docs/registry/attributes/gen-ai.md#gen-ai-tool-definitions)) are not governed by this configuration.",
+          "path": "docs/gen-ai/gen-ai-spans.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/24a1bd1e729ac4f99f9a3bd1fa98e87b2dbcfe2c/docs/gen-ai/gen-ai-spans.md"
+        },
+        "reviewed": {
+          "excerpt": "Capturing model instructions, prompts, completions, and memory records is gated by an explicit user opt-in.\nInstrumentations that support capturing content MUST provide a configuration option to control\nwhether content is captured and which telemetry signals receive it.",
+          "path": "docs/gen-ai/gen-ai-spans.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/f6578c532e2635ccd4738b4001ff1c1b6ed94f17/docs/gen-ai/gen-ai-spans.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6mHshz",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f6578c532e2635ccd4738b4001ff1c1b6ed94f17/reference/scenarios/aws-bedrock-agentcore/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/24a1bd1e729ac4f99f9a3bd1fa98e87b2dbcfe2c/reference/scenarios/aws-bedrock-agentcore/scenario.py"
+      ],
+      "id": "PRRT_kwDOSUeMrM6mHsiY",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f6578c532e2635ccd4738b4001ff1c1b6ed94f17/reference/scenarios/aws-bedrock-agentcore/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/24a1bd1e729ac4f99f9a3bd1fa98e87b2dbcfe2c/reference/scenarios/aws-bedrock-agentcore/scenario.py"
+      ],
+      "id": "PRRT_kwDOSUeMrM6mHsit",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f6578c532e2635ccd4738b4001ff1c1b6ed94f17/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/24a1bd1e729ac4f99f9a3bd1fa98e87b2dbcfe2c/model/gen-ai/registry.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    note: |\n      Instrumentations SHOULD NOT capture this attribute by default. Capture SHOULD be gated\n      by an explicit user opt-in via [content capture configuration](/docs/gen-ai/gen-ai-spans.md#content-capture-configuration).",
+          "path": "model/gen-ai/registry.yaml",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/24a1bd1e729ac4f99f9a3bd1fa98e87b2dbcfe2c/model/gen-ai/registry.yaml"
+        },
+        "reviewed": {
+          "excerpt": "    note: |\n      Instrumentations SHOULD NOT capture this attribute by default. Capture SHOULD be gated\n      by an explicit user opt-in via [content capture configuration](/docs/gen-ai/gen-ai-spans.md#content-capture-configuration),\n      for example `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT`.",
+          "path": "model/gen-ai/registry.yaml",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/f6578c532e2635ccd4738b4001ff1c1b6ed94f17/model/gen-ai/registry.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6nTgZj",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f6578c532e2635ccd4738b4001ff1c1b6ed94f17/docs/gen-ai/gen-ai-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/24a1bd1e729ac4f99f9a3bd1fa98e87b2dbcfe2c/docs/gen-ai/gen-ai-spans.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "##### Content upload configuration\n\nInstrumentations that support content uploading via completion hooks SHOULD support the following\nstandard configuration options:",
+          "path": "docs/gen-ai/gen-ai-spans.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/24a1bd1e729ac4f99f9a3bd1fa98e87b2dbcfe2c/docs/gen-ai/gen-ai-spans.md"
+        },
+        "reviewed": {
+          "excerpt": "##### Content upload configuration\n\nInstrumentations that support content uploading or completion hooks SHOULD support the following\nstandard configuration options:",
+          "path": "docs/gen-ai/gen-ai-spans.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/f6578c532e2635ccd4738b4001ff1c1b6ed94f17/docs/gen-ai/gen-ai-spans.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6nTjCG",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f6578c532e2635ccd4738b4001ff1c1b6ed94f17/docs/gen-ai/gen-ai-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/24a1bd1e729ac4f99f9a3bd1fa98e87b2dbcfe2c/docs/gen-ai/gen-ai-spans.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- **Content hook**: Specifies the qualified method or component name to be called when an operation completes.\n  - Environment variable: `OTEL_INSTRUMENTATION_GENAI_CONTENT_HOOK` (e.g. `upload`).",
+          "path": "docs/gen-ai/gen-ai-spans.md",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/24a1bd1e729ac4f99f9a3bd1fa98e87b2dbcfe2c/docs/gen-ai/gen-ai-spans.md"
+        },
+        "reviewed": {
+          "excerpt": "- **Completion hook**: Specifies the in-process completion hook to load and enable.\n  - Environment variable: `OTEL_INSTRUMENTATION_GENAI_COMPLETION_HOOK` (e.g. `upload`).",
+          "path": "docs/gen-ai/gen-ai-spans.md",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/f6578c532e2635ccd4738b4001ff1c1b6ed94f17/docs/gen-ai/gen-ai-spans.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6nTnkM",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f6578c532e2635ccd4738b4001ff1c1b6ed94f17/docs/gen-ai/gen-ai-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/24a1bd1e729ac4f99f9a3bd1fa98e87b2dbcfe2c/docs/gen-ai/gen-ai-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/24a1bd1e729ac4f99f9a3bd1fa98e87b2dbcfe2c"
+      ],
+      "id": "PRRT_kwDOSUeMrM6nTotd",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f6578c532e2635ccd4738b4001ff1c1b6ed94f17/docs/gen-ai/gen-ai-events.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/24a1bd1e729ac4f99f9a3bd1fa98e87b2dbcfe2c/docs/gen-ai/gen-ai-events.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/24a1bd1e729ac4f99f9a3bd1fa98e87b2dbcfe2c/docs/gen-ai/gen-ai-spans.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Capturing message content on events is controlled by [content capture configuration](gen-ai-spans.md#content-capture-configuration) (e.g. `OTEL_INSTRUMENTATION_GENAI_CAPTURE_CONTENT=EVENT_ONLY` or `SPAN_AND_EVENT`).",
+          "path": "docs/gen-ai/gen-ai-events.md",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/24a1bd1e729ac4f99f9a3bd1fa98e87b2dbcfe2c/docs/gen-ai/gen-ai-events.md"
+        },
+        "reviewed": {
+          "excerpt": "Capturing message content on events is controlled by [content capture configuration](gen-ai-spans.md#content-capture-configuration) (e.g. `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=EVENT_ONLY` or `SPAN_AND_EVENT`).",
+          "path": "docs/gen-ai/gen-ai-events.md",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/f6578c532e2635ccd4738b4001ff1c1b6ed94f17/docs/gen-ai/gen-ai-events.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6nTxq5",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM6r9ClJ",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/472f5f80a0019686ce107ccdc193f19f3a3981a9/docs/gen-ai/gen-ai-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/24a1bd1e729ac4f99f9a3bd1fa98e87b2dbcfe2c/docs/gen-ai/gen-ai-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/24a1bd1e729ac4f99f9a3bd1fa98e87b2dbcfe2c/reference/scenarios/aws-bedrock-agentcore/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/44d3e062bba9b1219baa1fa01790d76630fc14dd"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "If this configuration is provided via an environment variable, the environment variable MUST be\nnamed `OTEL_INSTRUMENTATION_GENAI_CAPTURE_CONTENT`.",
+          "path": "docs/gen-ai/gen-ai-spans.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/24a1bd1e729ac4f99f9a3bd1fa98e87b2dbcfe2c/docs/gen-ai/gen-ai-spans.md"
+        },
+        "reviewed": {
+          "excerpt": "If this configuration is provided via an environment variable, the environment variable MUST be\nnamed `OTEL_INSTRUMENTATION_GENAI_CAPTURE_CONTENT`. For backward compatibility with existing implementations,\ninstrumentations MAY also accept `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT` as an alias.\nIf both are set, `OTEL_INSTRUMENTATION_GENAI_CAPTURE_CONTENT` MUST take precedence.",
+          "path": "docs/gen-ai/gen-ai-spans.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/472f5f80a0019686ce107ccdc193f19f3a3981a9/docs/gen-ai/gen-ai-spans.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6tEQcD",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/472f5f80a0019686ce107ccdc193f19f3a3981a9/docs/gen-ai/gen-ai-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/24a1bd1e729ac4f99f9a3bd1fa98e87b2dbcfe2c/docs/gen-ai/gen-ai-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/44d3e062bba9b1219baa1fa01790d76630fc14dd"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Environment variable value SHOULD be parsed case-insensitively.",
+          "path": "docs/gen-ai/gen-ai-spans.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/24a1bd1e729ac4f99f9a3bd1fa98e87b2dbcfe2c/docs/gen-ai/gen-ai-spans.md"
+        },
+        "reviewed": {
+          "excerpt": "Configuration values SHOULD be parsed case-insensitively.",
+          "path": "docs/gen-ai/gen-ai-spans.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/472f5f80a0019686ce107ccdc193f19f3a3981a9/docs/gen-ai/gen-ai-spans.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6tEQvv",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/472f5f80a0019686ce107ccdc193f19f3a3981a9/docs/gen-ai/gen-ai-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/24a1bd1e729ac4f99f9a3bd1fa98e87b2dbcfe2c/docs/gen-ai/gen-ai-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/44d3e062bba9b1219baa1fa01790d76630fc14dd"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "If an unrecognized or invalid value is provided, instrumentations SHOULD default to `NO_CONTENT`.",
+          "path": "docs/gen-ai/gen-ai-spans.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/24a1bd1e729ac4f99f9a3bd1fa98e87b2dbcfe2c/docs/gen-ai/gen-ai-spans.md"
+        },
+        "reviewed": {
+          "excerpt": "If an unrecognized or invalid value is provided (including legacy boolean values such as `true` or `false`),\ninstrumentations MUST fail closed by defaulting to `NO_CONTENT` and SHOULD log a warning. Boolean values\nare not accepted.",
+          "path": "docs/gen-ai/gen-ai-spans.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/472f5f80a0019686ce107ccdc193f19f3a3981a9/docs/gen-ai/gen-ai-spans.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6tESK6",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/472f5f80a0019686ce107ccdc193f19f3a3981a9/docs/gen-ai/gen-ai-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/24a1bd1e729ac4f99f9a3bd1fa98e87b2dbcfe2c/docs/gen-ai/gen-ai-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/44d3e062bba9b1219baa1fa01790d76630fc14dd"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "If an unrecognized or invalid value is provided, instrumentations SHOULD default to `NO_CONTENT`.\n\n#### Uploading content to external storage",
+          "path": "docs/gen-ai/gen-ai-spans.md",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/24a1bd1e729ac4f99f9a3bd1fa98e87b2dbcfe2c/docs/gen-ai/gen-ai-spans.md"
+        },
+        "reviewed": {
+          "excerpt": "If an unrecognized or invalid value is provided (including legacy boolean values such as `true` or `false`),\ninstrumentations MUST fail closed by defaulting to `NO_CONTENT` and SHOULD log a warning. Boolean values\nare not accepted.\n\nWhen an instrumentation supports only a single content sink or a subset of signals:\n\n- If an instrumentation does not support emitting events and `EVENT_ONLY` is configured, it MUST NOT\n  record content on spans (failing closed rather than recording sensitive data to a signal the operator excluded).\n- If an instrumentation does not support capturing content on spans and `SPAN_ONLY` is configured, it MUST NOT\n  record content on events.\n- If `SPAN_AND_EVENT` is configured, the instrumentation records content to all signals it supports.\n\n#### Uploading content to external storage",
+          "path": "docs/gen-ai/gen-ai-spans.md",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/472f5f80a0019686ce107ccdc193f19f3a3981a9/docs/gen-ai/gen-ai-spans.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6tESsr",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/472f5f80a0019686ce107ccdc193f19f3a3981a9/docs/gen-ai/gen-ai-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/24a1bd1e729ac4f99f9a3bd1fa98e87b2dbcfe2c/docs/gen-ai/gen-ai-spans.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Attributes providing schemas rather than user/model payload content (such as [`gen_ai.tool.definitions`](/docs/registry/attributes/gen-ai.md#gen-ai-tool-definitions)) are not governed by this configuration.\n\nA content attribute MUST NOT be reported on a signal unless that signal's conventions\nreference the attribute or explicitly permit copying it from another signal.",
+          "path": "docs/gen-ai/gen-ai-spans.md",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/24a1bd1e729ac4f99f9a3bd1fa98e87b2dbcfe2c/docs/gen-ai/gen-ai-spans.md"
+        },
+        "reviewed": {
+          "excerpt": "Attributes providing schemas or operational metadata rather than user/model payload content (such as `gen_ai.tool.definitions` or `gen_ai.memory.record.count`) are not governed by this configuration.\n\nIf this configuration is provided via an environment variable, the environment variable MUST be\nnamed `OTEL_INSTRUMENTATION_GENAI_CAPTURE_CONTENT`. For backward compatibility with existing implementations,\ninstrumentations MAY also accept `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT` as an alias.",
+          "path": "docs/gen-ai/gen-ai-spans.md",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/472f5f80a0019686ce107ccdc193f19f3a3981a9/docs/gen-ai/gen-ai-spans.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6tEVQd",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/472f5f80a0019686ce107ccdc193f19f3a3981a9/docs/gen-ai/gen-ai-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/24a1bd1e729ac4f99f9a3bd1fa98e87b2dbcfe2c/docs/gen-ai/gen-ai-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/44d3e062bba9b1219baa1fa01790d76630fc14dd"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- [`gen_ai.input.messages`](/docs/registry/attributes/gen-ai.md#gen-ai-input-messages)\n- [`gen_ai.output.messages`](/docs/registry/attributes/gen-ai.md#gen-ai-output-messages)\n- [`gen_ai.system_instructions`](/docs/registry/attributes/gen-ai.md#gen-ai-system-instructions)",
+          "path": "docs/gen-ai/gen-ai-spans.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/24a1bd1e729ac4f99f9a3bd1fa98e87b2dbcfe2c/docs/gen-ai/gen-ai-spans.md"
+        },
+        "reviewed": {
+          "excerpt": "- `gen_ai.input.messages`\n- `gen_ai.output.messages`\n- `gen_ai.system_instructions`",
+          "path": "docs/gen-ai/gen-ai-spans.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/472f5f80a0019686ce107ccdc193f19f3a3981a9/docs/gen-ai/gen-ai-spans.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6tEV5g",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM6tEWX_",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/472f5f80a0019686ce107ccdc193f19f3a3981a9/docs/gen-ai/gen-ai-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/24a1bd1e729ac4f99f9a3bd1fa98e87b2dbcfe2c/docs/gen-ai/gen-ai-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/44d3e062bba9b1219baa1fa01790d76630fc14dd"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- **Content hook**: Specifies the qualified method or component name to be called when an operation completes.\n  - Environment variable: `OTEL_INSTRUMENTATION_GENAI_CONTENT_HOOK` (e.g. `upload`).\n- **Upload base path**: Specifies the destination path or URI for uploaded prompt and response content.\n  It MAY be a local filesystem directory (e.g. `/var/log/genai/prompts`) or a cloud storage URI\n  (e.g. `s3://my-bucket/prompts`, `gs://my-bucket/prompts`, `az://my-container/prompts`).\n  - Environment variable: `OTEL_INSTRUMENTATION_GENAI_UPLOAD_BASE_PATH`\n- **Upload format**: Specifies the data serialization format for uploaded content. Supported values MUST include",
+          "path": "docs/gen-ai/gen-ai-spans.md",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/24a1bd1e729ac4f99f9a3bd1fa98e87b2dbcfe2c/docs/gen-ai/gen-ai-spans.md"
+        },
+        "reviewed": {
+          "excerpt": "- **Completion hook**: Specifies the qualified method or component name to be called when an operation completes.\n  - Environment variable: `OTEL_INSTRUMENTATION_GENAI_COMPLETION_HOOK` (e.g. `upload`).\n  - Declarative configuration: `completion_hook` under `.instrumentation/development.general.gen_ai.upload`\n- **Upload base path**: Specifies the destination path or URI for uploaded prompt and response content.\n  It MAY be a local filesystem directory (e.g. `/var/log/genai/prompts`) or a cloud storage URI\n  (e.g. `s3://my-bucket/prompts`, `gs://my-bucket/prompts`, `az://my-container/prompts`).\n  - Environment variable: `OTEL_INSTRUMENTATION_GENAI_UPLOAD_BASE_PATH`\n  - Declarative configuration: `base_path` under `.instrumentation/development.general.gen_ai.upload`\n- **Upload format**: Specifies the data serialization format for uploaded content. Supported values MUST include",
+          "path": "docs/gen-ai/gen-ai-spans.md",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/472f5f80a0019686ce107ccdc193f19f3a3981a9/docs/gen-ai/gen-ai-spans.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6tEXlx",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/472f5f80a0019686ce107ccdc193f19f3a3981a9/docs/gen-ai/gen-ai-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/24a1bd1e729ac4f99f9a3bd1fa98e87b2dbcfe2c/docs/gen-ai/gen-ai-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/5dd5fb89083131dc29e9ca63556cb07a2a71b35d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- **Content hook**: Specifies the qualified method or component name to be called when an operation completes.\n  - Environment variable: `OTEL_INSTRUMENTATION_GENAI_CONTENT_HOOK` (e.g. `upload`).",
+          "path": "docs/gen-ai/gen-ai-spans.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/24a1bd1e729ac4f99f9a3bd1fa98e87b2dbcfe2c/docs/gen-ai/gen-ai-spans.md"
+        },
+        "reviewed": {
+          "excerpt": "- **Completion hook**: Specifies the qualified method or component name to be called when an operation completes.\n  - Environment variable: `OTEL_INSTRUMENTATION_GENAI_COMPLETION_HOOK` (e.g. `upload`).",
+          "path": "docs/gen-ai/gen-ai-spans.md",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/472f5f80a0019686ce107ccdc193f19f3a3981a9/docs/gen-ai/gen-ai-spans.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6tEYAe",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/61256d352e2492ddaa5329b28eba86db23a00261/docs/gen-ai/gen-ai-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/24a1bd1e729ac4f99f9a3bd1fa98e87b2dbcfe2c/docs/gen-ai/gen-ai-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/9812176d7818eabebe02e3be10f7ea4357162e6d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Attributes providing schemas rather than user/model payload content (such as [`gen_ai.tool.definitions`](/docs/registry/attributes/gen-ai.md#gen-ai-tool-definitions)) are not governed by this configuration.",
+          "path": "docs/gen-ai/gen-ai-spans.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/24a1bd1e729ac4f99f9a3bd1fa98e87b2dbcfe2c/docs/gen-ai/gen-ai-spans.md"
+        },
+        "reviewed": {
+          "excerpt": "Attributes providing schemas or operational metadata rather than user/model payload content (such as [`gen_ai.tool.definitions`](/docs/registry/attributes/gen-ai.md#gen-ai-tool-definitions) or [`gen_ai.memory.record.count`](/docs/registry/attributes/gen-ai.md#gen-ai-memory-record-count)) are not governed by this configuration.",
+          "path": "docs/gen-ai/gen-ai-spans.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/61256d352e2492ddaa5329b28eba86db23a00261/docs/gen-ai/gen-ai-spans.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6u4I0q",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/9812176d7818eabebe02e3be10f7ea4357162e6d/changelog.d/543.enhancement.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/24a1bd1e729ac4f99f9a3bd1fa98e87b2dbcfe2c/changelog.d/543.enhancement.md"
+      ],
+      "id": "PRRT_kwDOSUeMrM6u6aMg",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/5dd5fb89083131dc29e9ca63556cb07a2a71b35d/docs/gen-ai/gen-ai-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/24a1bd1e729ac4f99f9a3bd1fa98e87b2dbcfe2c/docs/gen-ai/gen-ai-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/e31353aed446318e9e03981c38180982900630fe"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- [`gen_ai.tool.call.result`](/docs/registry/attributes/gen-ai.md#gen-ai-tool-call-result)\n- [`gen_ai.retrieval.query.text`](/docs/registry/attributes/gen-ai.md#gen-ai-retrieval-query-text)\n- [`gen_ai.prompt.variable.*`](/docs/registry/attributes/gen-ai.md#gen-ai-prompt-variable)\n- [`gen_ai.memory.query.text`](/docs/registry/attributes/gen-ai.md#gen-ai-memory-query-text)\n- [`gen_ai.memory.records`](/docs/registry/attributes/gen-ai.md#gen-ai-memory-records)",
+          "path": "docs/gen-ai/gen-ai-spans.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/24a1bd1e729ac4f99f9a3bd1fa98e87b2dbcfe2c/docs/gen-ai/gen-ai-spans.md"
+        },
+        "reviewed": {
+          "excerpt": "- [`gen_ai.tool.call.result`](/docs/registry/attributes/gen-ai.md#gen-ai-tool-call-result)\n- [`gen_ai.memory.query.text`](/docs/registry/attributes/gen-ai.md#gen-ai-memory-query-text)\n- [`gen_ai.memory.records`](/docs/registry/attributes/gen-ai.md#gen-ai-memory-records)",
+          "path": "docs/gen-ai/gen-ai-spans.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/5dd5fb89083131dc29e9ca63556cb07a2a71b35d/docs/gen-ai/gen-ai-spans.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6u9He0",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/5dd5fb89083131dc29e9ca63556cb07a2a71b35d/docs/gen-ai/gen-ai-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/24a1bd1e729ac4f99f9a3bd1fa98e87b2dbcfe2c/docs/gen-ai/gen-ai-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/e31353aed446318e9e03981c38180982900630fe"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "A content attribute MUST NOT be reported on a signal unless that signal's conventions\nreference the attribute or explicitly permit copying it from another signal.\nFor example, [GenAI client operation exception events](gen-ai-exceptions.md#generative-ai-client-operation-exception)\nMAY include attributes captured on the corresponding span when configured to do so.\nIn either case, the content capture configuration MUST enable content on the destination signal.",
+          "path": "docs/gen-ai/gen-ai-spans.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/24a1bd1e729ac4f99f9a3bd1fa98e87b2dbcfe2c/docs/gen-ai/gen-ai-spans.md"
+        },
+        "reviewed": {
+          "excerpt": "Instrumentations SHOULD report content attributes only on the signals (spans and events) that explicitly reference them. If a content attribute is not referenced on a signal, it MUST NOT be reported regardless of content configuration.",
+          "path": "docs/gen-ai/gen-ai-spans.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/5dd5fb89083131dc29e9ca63556cb07a2a71b35d/docs/gen-ai/gen-ai-spans.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6u9He7",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/5dd5fb89083131dc29e9ca63556cb07a2a71b35d/docs/gen-ai/gen-ai-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/24a1bd1e729ac4f99f9a3bd1fa98e87b2dbcfe2c/docs/gen-ai/gen-ai-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/e31353aed446318e9e03981c38180982900630fe"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Capturing model instructions, prompts, completions, retrieval queries, prompt template variables, and memory records is gated by an explicit user opt-in.",
+          "path": "docs/gen-ai/gen-ai-spans.md",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/24a1bd1e729ac4f99f9a3bd1fa98e87b2dbcfe2c/docs/gen-ai/gen-ai-spans.md"
+        },
+        "reviewed": {
+          "excerpt": "Capturing model instructions, prompts, completions, and memory records is gated by an explicit user opt-in.",
+          "path": "docs/gen-ai/gen-ai-spans.md",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/5dd5fb89083131dc29e9ca63556cb07a2a71b35d/docs/gen-ai/gen-ai-spans.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6u9Heh",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

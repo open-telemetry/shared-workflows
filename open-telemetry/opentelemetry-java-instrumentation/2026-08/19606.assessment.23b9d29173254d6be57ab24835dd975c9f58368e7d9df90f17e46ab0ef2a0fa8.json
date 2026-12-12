@@ -1,0 +1,51 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "c3b7e746399394f0e9be421ef051da624109b03e99e8f569c13dbb4f29a5eb50",
+  "input_digest": "23b9d29173254d6be57ab24835dd975c9f58368e7d9df90f17e46ab0ef2a0fa8",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9035c9777cea5bd122eb6832a095e8a5d269cbcd/instrumentation/netty/netty-4.1/library/src/main/java/io/opentelemetry/instrumentation/netty/v4_1/NettyClientTelemetryBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d3fc54a12d475e8baf48985f898977ec3052a0e9/instrumentation/netty/netty-4.1/library/src/main/java/io/opentelemetry/instrumentation/netty/v4_1/NettyClientTelemetryBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9035c9777cea5bd122eb6832a095e8a5d269cbcd/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/builder/internal/DefaultHttpClientInstrumenterBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d3fc54a12d475e8baf48985f898977ec3052a0e9/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/builder/internal/DefaultHttpClientInstrumenterBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9035c9777cea5bd122eb6832a095e8a5d269cbcd/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/semconv/http/HttpClientAttributesExtractorBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d3fc54a12d475e8baf48985f898977ec3052a0e9/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/semconv/http/HttpClientAttributesExtractorBuilder.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public HttpClientAttributesExtractorBuilder<REQUEST, RESPONSE> setCapturedRequestHeaders(\n      Collection<String> requestHeaders) {\n    this.capturedRequestHeaders = CapturedHttpHeaders.createExact(\"request\", requestHeaders);\n    return this;\n  }",
+          "path": "instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/semconv/http/HttpClientAttributesExtractorBuilder.java",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d3fc54a12d475e8baf48985f898977ec3052a0e9/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/semconv/http/HttpClientAttributesExtractorBuilder.java"
+        },
+        "reviewed": {
+          "excerpt": "  public HttpClientAttributesExtractorBuilder<REQUEST, RESPONSE> setCapturedRequestHeaders(\n      Collection<String> requestHeaders) {\n    return setRequestHeaders(IncludeExclude.builder().setIncluded(requestHeaders).build());\n  }",
+          "path": "instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/semconv/http/HttpClientAttributesExtractorBuilder.java",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9035c9777cea5bd122eb6832a095e8a5d269cbcd/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/semconv/http/HttpClientAttributesExtractorBuilder.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Zd92g",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/985cd12a5f83c5a33e6fed41d6d5028cb7f5add4/instrumentation/netty/netty-4.1/library/src/test/java/io/opentelemetry/instrumentation/netty/v4_1/Netty41ClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d3fc54a12d475e8baf48985f898977ec3052a0e9/instrumentation/netty/netty-4.1/library/src/test/java/io/opentelemetry/instrumentation/netty/v4_1/Netty41ClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/985cd12a5f83c5a33e6fed41d6d5028cb7f5add4/instrumentation/netty/netty-4.1/library/src/test/java/io/opentelemetry/instrumentation/netty/v4_1/Netty41ServerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d3fc54a12d475e8baf48985f898977ec3052a0e9/instrumentation/netty/netty-4.1/library/src/test/java/io/opentelemetry/instrumentation/netty/v4_1/Netty41ServerTest.java"
+      ],
+      "id": "PRRT_kwDODJKVX86aFwT0",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

@@ -1,0 +1,345 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "582c68258b5561afc238ace35acf825fd28ebaee1b1d7aa6fbdd781474c6b779",
+  "input_digest": "440781753e683df7c3ab79ec84d6e9c08479f7d5df5e9cbb874fb20df96261a6",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/61b8cfbdc61cf06c7b2e91389f701f44b0a979f4/.github/workflows/_release-build.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/61b8cfbdc61cf06c7b2e91389f701f44b0a979f4/.github/workflows/release-all.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/61b8cfbdc61cf06c7b2e91389f701f44b0a979f4/.github/workflows/release-package.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b4b39c4d032a86a9a102950ffde6a5c262347781/.github/workflows/_release-build.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b4b39c4d032a86a9a102950ffde6a5c262347781/.github/workflows/release-all.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b4b39c4d032a86a9a102950ffde6a5c262347781/.github/workflows/release-package.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/d3d8218b9e8c77b8eb67ba3d6c972f056c2d4323"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "jobs:\n  build:\n    permissions:\n      contents: read\n      id-token: write\n      attestations: write\n    uses: $/.github/workflows/_release-build.yml\n    with:\n      package: ${{ inputs.package }}",
+          "path": ".github/workflows/release-package.yml",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b4b39c4d032a86a9a102950ffde6a5c262347781/.github/workflows/release-package.yml"
+        },
+        "reviewed": {
+          "excerpt": "jobs:\n  build:\n    uses: $/.github/workflows/_release-build.yml\n    with:\n      package: ${{ inputs.package }}",
+          "path": ".github/workflows/release-package.yml",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/61b8cfbdc61cf06c7b2e91389f701f44b0a979f4/.github/workflows/release-package.yml"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86vot0h",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/61b8cfbdc61cf06c7b2e91389f701f44b0a979f4/.github/workflows/_release-build.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b4b39c4d032a86a9a102950ffde6a5c262347781/.github/workflows/_release-build.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/d3d8218b9e8c77b8eb67ba3d6c972f056c2d4323"
+      ],
+      "id": "PRRT_kwDOSbspP86vot13",
+      "kind": "bug",
+      "regressed": true,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/61b8cfbdc61cf06c7b2e91389f701f44b0a979f4/.github/workflows/_release-build.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/61b8cfbdc61cf06c7b2e91389f701f44b0a979f4/.github/workflows/release-package.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/61b8cfbdc61cf06c7b2e91389f701f44b0a979f4/.github/workflows/_release-finalize.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b4b39c4d032a86a9a102950ffde6a5c262347781/.github/workflows/_release-build.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b4b39c4d032a86a9a102950ffde6a5c262347781/.github/workflows/release-package.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b4b39c4d032a86a9a102950ffde6a5c262347781/.github/workflows/_release-finalize.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/d3d8218b9e8c77b8eb67ba3d6c972f056c2d4323"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      on_main:\n        required: false\n        type: boolean\n        default: false\n    outputs:\n      built_sha:\n        description: \"Verified commit SHA used for the build\"\n        value: ${{ jobs.build.outputs.built_sha }}\n\npermissions:\n  contents: read",
+          "path": ".github/workflows/_release-build.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b4b39c4d032a86a9a102950ffde6a5c262347781/.github/workflows/_release-build.yml"
+        },
+        "reviewed": {
+          "excerpt": "      on_main:\n        required: false\n        type: boolean\n        default: false\n\npermissions:\n  contents: read",
+          "path": ".github/workflows/_release-build.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/61b8cfbdc61cf06c7b2e91389f701f44b0a979f4/.github/workflows/_release-build.yml"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86vot1P",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/61b8cfbdc61cf06c7b2e91389f701f44b0a979f4/scripts/build_a_package.sh",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b4b39c4d032a86a9a102950ffde6a5c262347781/scripts/build_a_package.sh",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/d3d8218b9e8c77b8eb67ba3d6c972f056c2d4323"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "set -ev\n\n# Exclude packages uploaded within the last 3 days across all uv invocations,\n# ensuring build backend dependencies (e.g. hatchling) also inherit the cutoff.\nexport UV_EXCLUDE_NEWER=3d\n\nif [ $PACKAGE_NAME ]; then\n  pkg_name=${PACKAGE_NAME}\n  pkg_version=${VERSION}\nelif [ $GITHUB_REF ]; then\n  pkg_name_and_version=${GITHUB_REF#refs/tags/*}\n  pkg_name=${pkg_name_and_version%==*}\n  pkg_version=${pkg_name_and_version#opentelemetry-*==}\nelse\n  echo 'Failed to run script, missing workflow env variable GITHUB_REF or PACKAGE_NAME and VERSION.'\n  exit 1\nfi\n\n\n# Validate version against PEP 440 conventions: https://packaging.pypa.io/en/latest/version.html\nuv run --no-project --with packaging python -c \"from packaging.version import Version; Version('${pkg_version}')\"",
+          "path": "scripts/build_a_package.sh",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b4b39c4d032a86a9a102950ffde6a5c262347781/scripts/build_a_package.sh"
+        },
+        "reviewed": {
+          "excerpt": "set -ev\n\nif [ $PACKAGE_NAME ]; then\n  pkg_name=${PACKAGE_NAME}\n  pkg_version=${VERSION}\nelif [ $GITHUB_REF ]; then\n  pkg_name_and_version=${GITHUB_REF#refs/tags/*}\n  pkg_name=${pkg_name_and_version%==*}\n  pkg_version=${pkg_name_and_version#opentelemetry-*==}\nelse\n  echo 'Failed to run script, missing workflow env variable GITHUB_REF or PACKAGE_NAME and VERSION.'\n  exit 1\nfi\n\n\n# Validate version against PEP 440 conventions: https://packaging.pypa.io/en/latest/version.html\nuv run --no-project --exclude-newer 3d --with packaging python -c \"from packaging.version import Version; Version('${pkg_version}')\"",
+          "path": "scripts/build_a_package.sh",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/61b8cfbdc61cf06c7b2e91389f701f44b0a979f4/scripts/build_a_package.sh"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86vot2Z",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d3d8218b9e8c77b8eb67ba3d6c972f056c2d4323/.github/workflows/_release-build.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b4b39c4d032a86a9a102950ffde6a5c262347781/.github/workflows/_release-build.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/1720da5335ddbfc695a7162b7485be866c935195"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "permissions:\n  contents: read\n\njobs:\n  build:\n    runs-on: ubuntu-slim\n    outputs:\n      built_sha: ${{ steps.build_commit.outputs.sha }}",
+          "path": ".github/workflows/_release-build.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b4b39c4d032a86a9a102950ffde6a5c262347781/.github/workflows/_release-build.yml"
+        },
+        "reviewed": {
+          "excerpt": "permissions:\n  contents: read\n\njobs:\n  build:\n    permissions:\n      contents: read\n      id-token: write\n      attestations: write\n    runs-on: ubuntu-slim\n    outputs:\n      built_sha: ${{ steps.verify_commit.outputs.sha }}",
+          "path": ".github/workflows/_release-build.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d3d8218b9e8c77b8eb67ba3d6c972f056c2d4323/.github/workflows/_release-build.yml"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86vxDPO",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d3d8218b9e8c77b8eb67ba3d6c972f056c2d4323/.github/workflows/_release-build.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b4b39c4d032a86a9a102950ffde6a5c262347781/.github/workflows/_release-build.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/1720da5335ddbfc695a7162b7485be866c935195"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "          ref: ${{ inputs.ref != '' && inputs.ref || github.sha }}\n          persist-credentials: false\n\n      - name: Record build commit SHA\n        id: build_commit\n        run: |\n          built_sha=$(git rev-parse HEAD)\n          echo \"sha=${built_sha}\" >> \"$GITHUB_OUTPUT\"",
+          "path": ".github/workflows/_release-build.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b4b39c4d032a86a9a102950ffde6a5c262347781/.github/workflows/_release-build.yml"
+        },
+        "reviewed": {
+          "excerpt": "          ref: ${{ inputs.ref != '' && inputs.ref || github.sha }}\n          persist-credentials: false\n\n      - name: Verify commit belongs to a merged pull request\n        id: verify_commit\n        env:\n          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}\n        run: |\n          built_sha=$(git rev-parse HEAD)\n          echo \"sha=${built_sha}\" >> \"$GITHUB_OUTPUT\"\n          if [[ \"${built_sha}\" != \"${GITHUB_SHA}\" ]]; then\n            echo \"Error! Resolved commit ${built_sha} differs from attested source SHA ${GITHUB_SHA}.\"\n            exit 1\n          fi",
+          "path": ".github/workflows/_release-build.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d3d8218b9e8c77b8eb67ba3d6c972f056c2d4323/.github/workflows/_release-build.yml"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86vxDPR",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d3d8218b9e8c77b8eb67ba3d6c972f056c2d4323/.github/workflows/_release-build.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b4b39c4d032a86a9a102950ffde6a5c262347781/.github/workflows/_release-build.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/1720da5335ddbfc695a7162b7485be866c935195"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - name: Record build commit SHA\n        id: build_commit\n        run: |\n          built_sha=$(git rev-parse HEAD)\n          echo \"sha=${built_sha}\" >> \"$GITHUB_OUTPUT\"",
+          "path": ".github/workflows/_release-build.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b4b39c4d032a86a9a102950ffde6a5c262347781/.github/workflows/_release-build.yml"
+        },
+        "reviewed": {
+          "excerpt": "      - name: Verify commit belongs to a merged pull request\n        id: verify_commit\n        env:\n          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}\n        run: |\n          built_sha=$(git rev-parse HEAD)\n          echo \"sha=${built_sha}\" >> \"$GITHUB_OUTPUT\"\n          if [[ \"${built_sha}\" != \"${GITHUB_SHA}\" ]]; then\n            echo \"Error! Resolved commit ${built_sha} differs from attested source SHA ${GITHUB_SHA}.\"\n            exit 1\n          fi\n          merged_prs=$(gh api \"repos/${GITHUB_REPOSITORY}/commits/${built_sha}/pulls\" \\\n            --jq '[.[] | select(.merged_at != null)] | length')\n          if [[ \"${merged_prs}\" -lt 1 ]]; then\n            echo \"Error! Commit ${built_sha} is not associated with any merged pull request.\"\n            exit 1\n          fi",
+          "path": ".github/workflows/_release-build.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d3d8218b9e8c77b8eb67ba3d6c972f056c2d4323/.github/workflows/_release-build.yml"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86vxDPV",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d3d8218b9e8c77b8eb67ba3d6c972f056c2d4323/.github/actions/bump-package/action.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b4b39c4d032a86a9a102950ffde6a5c262347781/.github/actions/bump-package/action.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d3d8218b9e8c77b8eb67ba3d6c972f056c2d4323/.github/workflows/prepare-backport-patch.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b4b39c4d032a86a9a102950ffde6a5c262347781/.github/workflows/prepare-backport-patch.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/1720da5335ddbfc695a7162b7485be866c935195"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        git commit -a -m \"$title\"\n        gh auth setup-git\n        git push origin HEAD:\"$branch\"\n        GH_TOKEN=\"${PR_TOKEN}\" gh pr create --title \"$title\" \\",
+          "path": ".github/actions/bump-package/action.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b4b39c4d032a86a9a102950ffde6a5c262347781/.github/actions/bump-package/action.yml"
+        },
+        "reviewed": {
+          "excerpt": "        git commit -a -m \"$title\"\n        git push \"https://x-access-token:${PUSH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git\" HEAD:\"$branch\"\n        gh pr create --title \"$title\" \\",
+          "path": ".github/actions/bump-package/action.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d3d8218b9e8c77b8eb67ba3d6c972f056c2d4323/.github/actions/bump-package/action.yml"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86vxDPa",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d3d8218b9e8c77b8eb67ba3d6c972f056c2d4323/.github/workflows/_release-build.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b4b39c4d032a86a9a102950ffde6a5c262347781/.github/workflows/_release-build.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/1720da5335ddbfc695a7162b7485be866c935195"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - name: Attest build provenance\n        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2\n        with:\n          subject-path: \"dist/*\"",
+          "path": ".github/workflows/_release-build.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b4b39c4d032a86a9a102950ffde6a5c262347781/.github/workflows/_release-build.yml"
+        },
+        "reviewed": {
+          "excerpt": "      - name: Attest build provenance\n        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2\n        with:\n          subject-path: \"dist/*\"",
+          "path": ".github/workflows/_release-build.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d3d8218b9e8c77b8eb67ba3d6c972f056c2d4323/.github/workflows/_release-build.yml"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86vxDPj",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d3d8218b9e8c77b8eb67ba3d6c972f056c2d4323/scripts/build_a_package.sh",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b4b39c4d032a86a9a102950ffde6a5c262347781/scripts/build_a_package.sh",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/1720da5335ddbfc695a7162b7485be866c935195"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        if name.endswith(\".pth\") or basename in {\"sitecustomize.py\", \"usercustomize.py\"}:\n            sys.exit(f\"Error! Forbidden startup hook file in wheel: {name}\")\n        if not (name.startswith(\"opentelemetry/\") or name.startswith(expected_dist_info)):\n            sys.exit(\n                f\"Error! Unexpected top-level path in wheel: {name} \"\n                f\"(expected 'opentelemetry/' or '{expected_dist_info}')\"\n            )",
+          "path": "scripts/build_a_package.sh",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b4b39c4d032a86a9a102950ffde6a5c262347781/scripts/build_a_package.sh"
+        },
+        "reviewed": {
+          "excerpt": "        if name.endswith(\".pth\") or basename in {\"sitecustomize.py\", \"usercustomize.py\"}:\n            sys.exit(f\"Error! Forbidden startup hook file in wheel: {name}\")\n        if f\"{pkg_name_norm}-{pkg_version}.data/\" in name or \".data/\" in name.split(\"/\")[0]:\n            sys.exit(f\"Error! Unexpected .data/ directory entry in wheel: {name}\")\n        if not (name.startswith(\"opentelemetry/\") or name.startswith(expected_dist_info)):\n            sys.exit(\n                f\"Error! Unexpected top-level path in wheel: {name} \"\n                f\"(expected 'opentelemetry/' or '{expected_dist_info}')\"\n            )",
+          "path": "scripts/build_a_package.sh",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d3d8218b9e8c77b8eb67ba3d6c972f056c2d4323/scripts/build_a_package.sh"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86vxDP0",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d3d8218b9e8c77b8eb67ba3d6c972f056c2d4323/.github/workflows/release-all.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b4b39c4d032a86a9a102950ffde6a5c262347781/.github/workflows/release-all.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d3d8218b9e8c77b8eb67ba3d6c972f056c2d4323/.github/workflows/release-package.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b4b39c4d032a86a9a102950ffde6a5c262347781/.github/workflows/release-package.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/1720da5335ddbfc695a7162b7485be866c935195"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - name: Publish to PyPI\n        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # release/v1\n        with:\n          packages-dir: dist/\n          skip-existing: true",
+          "path": ".github/workflows/release-all.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b4b39c4d032a86a9a102950ffde6a5c262347781/.github/workflows/release-all.yml"
+        },
+        "reviewed": {
+          "excerpt": "      - name: Publish to PyPI\n        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # release/v1\n        with:\n          packages-dir: dist/\n          skip-existing: true\n          attestations: true",
+          "path": ".github/workflows/release-all.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d3d8218b9e8c77b8eb67ba3d6c972f056c2d4323/.github/workflows/release-all.yml"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86vxDPt",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/437869fbd2b776f1e8db6703243da21c01da5215/.github/workflows/release-all.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b4b39c4d032a86a9a102950ffde6a5c262347781/.github/workflows/release-all.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/4f5e1bbf26497ca00283f95dd2f876fe0911e152"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "          git commit -a -m \"$message\"\n          gh auth setup-git\n          git push origin HEAD:\"$branch\"\n          GH_TOKEN=\"${PR_TOKEN}\" gh pr create --title \"$message\" \\\n                       --body \"$body\" \\\n                       --head \"$branch\" \\\n                       --base main \\\n                       --label \"Skip Changelog\"",
+          "path": ".github/workflows/release-all.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b4b39c4d032a86a9a102950ffde6a5c262347781/.github/workflows/release-all.yml"
+        },
+        "reviewed": {
+          "excerpt": "          git commit -a -m \"$message\"\n          git push \"https://x-access-token:${PUSH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git\" HEAD:\"$branch\"\n          gh pr create --title \"$message\" \\\n                       --body \"$body\" \\\n                       --head \"$branch\" \\\n                       --base main \\\n                       --label \"Skip Changelog\"",
+          "path": ".github/workflows/release-all.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/437869fbd2b776f1e8db6703243da21c01da5215/.github/workflows/release-all.yml"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86w_h-a",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/437869fbd2b776f1e8db6703243da21c01da5215/scripts/build_a_package.sh",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b4b39c4d032a86a9a102950ffde6a5c262347781/scripts/build_a_package.sh",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/4f5e1bbf26497ca00283f95dd2f876fe0911e152"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "# Validate version against PEP 440 conventions: https://packaging.pypa.io/en/latest/version.html\nuv run --no-project --with packaging python -c \"from packaging.version import Version; Version('${pkg_version}')\"",
+          "path": "scripts/build_a_package.sh",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b4b39c4d032a86a9a102950ffde6a5c262347781/scripts/build_a_package.sh"
+        },
+        "reviewed": {
+          "excerpt": "# Validate version against PEP 440 conventions: https://packaging.pypa.io/en/latest/version.html\nuv run --no-project --exclude-newer 3d --with packaging python -c \"from packaging.version import Version; Version('${pkg_version}')\"",
+          "path": "scripts/build_a_package.sh",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/437869fbd2b776f1e8db6703243da21c01da5215/scripts/build_a_package.sh"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86w_h-j",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

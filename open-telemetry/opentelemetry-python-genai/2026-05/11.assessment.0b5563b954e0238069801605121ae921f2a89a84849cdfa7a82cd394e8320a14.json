@@ -1,0 +1,33 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "570deee61eb98b60229a2dddc9f5162944857d5da60c92c2049622064e263662",
+  "input_digest": "0b5563b954e0238069801605121ae921f2a89a84849cdfa7a82cd394e8320a14",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7b754b5a841fb6dd54d6d4fd33f0d0ed19a26ad3/.github/instructions/instrumentation.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f1eb55895200f628b3d49f7dc830821049f93e01/.github/instructions/instrumentation.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7b754b5a841fb6dd54d6d4fd33f0d0ed19a26ad3/.github/instructions/instrumentation-genai.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f1eb55895200f628b3d49f7dc830821049f93e01/.github/instructions/instrumentation-genai.instructions.md"
+      ],
+      "id": "PRRT_kwDOSbspP86B3kUG",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7b754b5a841fb6dd54d6d4fd33f0d0ed19a26ad3/util/opentelemetry-test-util-genai/src/opentelemetry/test_util_genai/vcr.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f1eb55895200f628b3d49f7dc830821049f93e01/util/opentelemetry-test-util-genai/src/opentelemetry/test_util_genai/vcr.py"
+      ],
+      "id": "PRRT_kwDOSbspP86B3nYO",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

@@ -1,0 +1,118 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "e7fd38f5215dafa50360916de5ecd1dd0e8a47ef596425e4d1bb61008e3d4f47",
+  "input_digest": "6557340507e359c5ce7bc569b3c85834f4c813e91f3624c9319e96e012a3b739",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f852dca09a8526e7e93440cb08f25240a17ca6bf/instrumentation/spring/spring-boot-actuator-autoconfigure-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/boot/actuator/autoconfigure/v2_0/CompositeMeterRegistryInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d0305d9d91dfc220e1b8a1110463eff4b8db1b49/instrumentation/spring/spring-boot-actuator-autoconfigure-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/boot/actuator/autoconfigure/v2_0/CompositeMeterRegistryInstrumentation.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    @AssignReturned.ToReturned\n    @Advice.OnMethodExit(suppress = Throwable.class, inline = false)\n    public static Set<MeterRegistry> onExit(@Advice.Return Set<MeterRegistry> registries) {\n      return MicrometerSingletons.sortOtelMeterRegistryLast(registries);\n    }",
+          "path": "instrumentation/spring/spring-boot-actuator-autoconfigure-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/boot/actuator/autoconfigure/v2_0/CompositeMeterRegistryInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d0305d9d91dfc220e1b8a1110463eff4b8db1b49/instrumentation/spring/spring-boot-actuator-autoconfigure-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/boot/actuator/autoconfigure/v2_0/CompositeMeterRegistryInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "    @Advice.OnMethodExit(onThrowable = Throwable.class, suppress = Throwable.class)\n    public static void onExit(\n        @Advice.This CompositeMeterRegistry compositeMeterRegistry,\n        @Advice.Argument(0) MeterRegistry meterRegistry,\n        @Advice.Enter boolean locked,\n        @Advice.Thrown Throwable throwable) {\n      if (locked) {\n        MicrometerSingletons.endMeterRegistryChange(\n            compositeMeterRegistry, meterRegistry, throwable == null, true);\n      }\n    }",
+          "path": "instrumentation/spring/spring-boot-actuator-autoconfigure-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/boot/actuator/autoconfigure/v2_0/CompositeMeterRegistryInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f852dca09a8526e7e93440cb08f25240a17ca6bf/instrumentation/spring/spring-boot-actuator-autoconfigure-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/boot/actuator/autoconfigure/v2_0/CompositeMeterRegistryInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Ys07-",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f852dca09a8526e7e93440cb08f25240a17ca6bf/instrumentation/micrometer/micrometer-1.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/micrometer/v1_5/MicrometerSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d0305d9d91dfc220e1b8a1110463eff4b8db1b49/instrumentation/micrometer/micrometer-1.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/micrometer/v1_5/MicrometerSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d0305d9d91dfc220e1b8a1110463eff4b8db1b49/instrumentation/micrometer/micrometer-1.5/library/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/OpenTelemetryMeterRegistryBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d0305d9d91dfc220e1b8a1110463eff4b8db1b49/instrumentation/micrometer/micrometer-1.5/library/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/internal/Internal.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      @Override\n      public Iterator<MeterRegistry> iterator() {\n        List<MeterRegistry> sorted = new ArrayList<>(registries);\n        // sort otel registry last since it doesn't support reading metric values\n        // and the actuator endpoint reads metrics from the first registry\n        sorted.sort(comparingInt(registry -> registry == meterRegistry ? 1 : 0));\n        return unmodifiableList(sorted).iterator();\n      }",
+          "path": "instrumentation/micrometer/micrometer-1.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/micrometer/v1_5/MicrometerSingletons.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d0305d9d91dfc220e1b8a1110463eff4b8db1b49/instrumentation/micrometer/micrometer-1.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/micrometer/v1_5/MicrometerSingletons.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static void updateMetersHiddenFromSearch() {\n    // The registry is JVM-global while Spring's registry topology is per application context.\n    // Keep meters visible if any active context has no readable sibling; hiding them there would\n    // make the metrics unavailable entirely.\n    boolean metersHiddenFromSearch = !registryContexts.isEmpty();\n    for (RegistryContext context : registryContexts.values()) {\n      if (!context.hasReadableSibling()) {\n        metersHiddenFromSearch = false;\n        break;\n      }\n    }\n    Internal.setMetersHiddenFromSearch(meterRegistry, metersHiddenFromSearch);\n  }",
+          "path": "instrumentation/micrometer/micrometer-1.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/micrometer/v1_5/MicrometerSingletons.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f852dca09a8526e7e93440cb08f25240a17ca6bf/instrumentation/micrometer/micrometer-1.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/micrometer/v1_5/MicrometerSingletons.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Ys07f",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f852dca09a8526e7e93440cb08f25240a17ca6bf/instrumentation/spring/spring-boot-actuator-autoconfigure-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/boot/actuator/autoconfigure/v2_0/OpenTelemetryMeterRegistryAutoConfiguration.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d0305d9d91dfc220e1b8a1110463eff4b8db1b49/instrumentation/spring/spring-boot-actuator-autoconfigure-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/boot/actuator/autoconfigure/v2_0/OpenTelemetryMeterRegistryAutoConfiguration.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d0305d9d91dfc220e1b8a1110463eff4b8db1b49/instrumentation/spring/spring-boot-actuator-autoconfigure-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/boot/actuator/autoconfigure/v2_0/CompositeMeterRegistryInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d0305d9d91dfc220e1b8a1110463eff4b8db1b49/instrumentation/spring/spring-boot-actuator-autoconfigure-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/boot/actuator/autoconfigure/v2_0/SpringBootActuatorInstrumentationModule.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Bean\n  public MeterRegistry otelMeterRegistry() {\n    return MicrometerSingletons.meterRegistry();\n  }\n}",
+          "path": "instrumentation/spring/spring-boot-actuator-autoconfigure-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/boot/actuator/autoconfigure/v2_0/OpenTelemetryMeterRegistryAutoConfiguration.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d0305d9d91dfc220e1b8a1110463eff4b8db1b49/instrumentation/spring/spring-boot-actuator-autoconfigure-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/boot/actuator/autoconfigure/v2_0/OpenTelemetryMeterRegistryAutoConfiguration.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Bean\n  public MeterRegistry otelMeterRegistry() {\n    return MicrometerSingletons.meterRegistry();\n  }\n\n  @Bean\n  static MeterRegistryVisibility configureMeterRegistryVisibility() {\n    return new MeterRegistryVisibility();\n  }\n\n  static class MeterRegistryVisibility\n      implements BeanFactoryPostProcessor, SmartInitializingSingleton, DisposableBean {\n\n    @Nullable private ConfigurableListableBeanFactory beanFactory;\n\n    @Override\n    public void postProcessBeanFactory(ConfigurableListableBeanFactory beanFactory) {\n      this.beanFactory = beanFactory;\n      MicrometerSingletons.registerMeterRegistryContext(this, emptyList());\n    }",
+          "path": "instrumentation/spring/spring-boot-actuator-autoconfigure-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/boot/actuator/autoconfigure/v2_0/OpenTelemetryMeterRegistryAutoConfiguration.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f852dca09a8526e7e93440cb08f25240a17ca6bf/instrumentation/spring/spring-boot-actuator-autoconfigure-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/boot/actuator/autoconfigure/v2_0/OpenTelemetryMeterRegistryAutoConfiguration.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Ys08N",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/828fb19e282fcc4aa35f1a472782a0c27351c607/instrumentation/micrometer/micrometer-1.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/micrometer/v1_5/MicrometerSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d0305d9d91dfc220e1b8a1110463eff4b8db1b49/instrumentation/micrometer/micrometer-1.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/micrometer/v1_5/MicrometerSingletons.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    return new AbstractSet<MeterRegistry>() {\n      @Override\n      public Iterator<MeterRegistry> iterator() {\n        List<MeterRegistry> sorted = new ArrayList<>(registries);\n        // sort otel registry last since it doesn't support reading metric values\n        // and the actuator endpoint reads metrics from the first registry\n        sorted.sort(comparingInt(registry -> registry == meterRegistry ? 1 : 0));\n        return unmodifiableList(sorted).iterator();\n      }\n\n      @Override\n      public int size() {\n        return registries.size();\n      }\n\n      @Override\n      public boolean contains(Object object) {\n        return registries.contains(object);\n      }",
+          "path": "instrumentation/micrometer/micrometer-1.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/micrometer/v1_5/MicrometerSingletons.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d0305d9d91dfc220e1b8a1110463eff4b8db1b49/instrumentation/micrometer/micrometer-1.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/micrometer/v1_5/MicrometerSingletons.java"
+        },
+        "reviewed": {
+          "excerpt": "  public static Set<MeterRegistry> sortOtelMeterRegistryLast(Set<MeterRegistry> registries) {\n    if (registries.size() < 2 || !registries.contains(meterRegistry)) {\n      return registries;\n    }\n    Set<MeterRegistry> sorted = new LinkedHashSet<>();\n    for (MeterRegistry registry : registries) {\n      if (registry != meterRegistry) {\n        sorted.add(registry);\n      }\n    }\n    sorted.add(meterRegistry);\n    return Collections.unmodifiableSet(sorted);\n  }",
+          "path": "instrumentation/micrometer/micrometer-1.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/micrometer/v1_5/MicrometerSingletons.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/828fb19e282fcc4aa35f1a472782a0c27351c607/instrumentation/micrometer/micrometer-1.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/micrometer/v1_5/MicrometerSingletons.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86YwhC9",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86Y7701",
+      "kind": null,
+      "status": "other"
+    }
+  ]
+}

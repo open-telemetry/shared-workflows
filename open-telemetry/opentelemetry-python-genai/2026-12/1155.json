@@ -1,0 +1,52 @@
+{
+  "head": "65cc15043e409fd298e38d1ace4bc1a9fbd74e5e",
+  "merge": "3ad65b75ce39c1659c49dbd00df0764547dc05e1",
+  "merged": "2026-12-09T20:30:05Z",
+  "missing_roots": 0,
+  "number": 1155,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Please cover the provider-attribute fallback through an instrumented real Agno client and assert that the exported `gen_ai.provider.name` equals `moonshot_ai`. This assertion calls the resolver on the hand-built `_SyncModel`, contrary to the [test guidelines](../../AGENTS.md#tests). The updated conformance scenario exercises the separate `MoonShot` class-name mapping, so it does not replace public-API coverage of this fallback.",
+      "created": "2026-12-01T15:36:38Z",
+      "hunk": "@@ -1009,6 +1009,10 @@ def test_resolve_model_provider() -> None:\n     assert (\n         resolve_model_provider(_SyncModel(id=\"m\", provider=\"groq\")) == \"groq\"\n     )\n+    assert (\n+        resolve_model_provider(_SyncModel(id=\"m\", provider=\"MoonShot\"))\n+        == \"moonshot_ai\"\n+    )",
+      "id": "PRRT_kwDOSbspP86-Ivc1",
+      "opened": "2026-12-01T15:36:38Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_model.py",
+      "replies": [
+        {
+          "at": "2026-12-01T20:28:53Z",
+          "body": "Done in 92bbb20: replaced the resolver assertion with a public-API test that drives an instrumented `OpenAILike(provider=\"MoonShot\")` client and asserts the exported `gen_ai.provider.name` is `moonshot_ai`. It fails on `main` with `moonshot`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1155#discussion_r4760521540"
+        }
+      ],
+      "reviewed": "a28065d58097452917668e48ad855b857bb24b4e",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1155#discussion_r4756619862"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "rads-1996"
+      },
+      "body": "Could we add `moonshot/kimi-k2.5` to the existing LiteLLM routing test and assert that the exported span has `gen_ai.provider.name = moonshot_ai`? The conformance test covers the native `MoonShot` client, but not the LiteLLM route.",
+      "created": "2026-12-01T18:19:07Z",
+      "hunk": "@@ -505,7 +505,8 @@ def extract_session_id(\n     \"llama_cpp\": \"llama_cpp\",\n     \"lmstudio\": \"lmstudio\",\n     \"minimax\": \"minimax\",\n-    \"moonshot\": \"moonshot\",\n+    # The semantic conventions register Moonshot AI as \"moonshot_ai\".\n+    \"moonshot\": \"moonshot_ai\",",
+      "id": "PRRT_kwDOSbspP86-N15V",
+      "opened": "2026-12-01T18:19:08Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py",
+      "replies": [
+        {
+          "at": "2026-12-01T20:05:24Z",
+          "body": "Added in a98afa8: `moonshot/kimi-k2.5` in the LiteLLM routing test, asserting `moonshot_ai`. It fails on `main` with `moonshot`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1155#discussion_r4760216927"
+        }
+      ],
+      "reviewed": "32eab24eaa9b2004e6f71f314c847a116bef768c",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1155#discussion_r4758824609"
+    }
+  ]
+}

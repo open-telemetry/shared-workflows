@@ -1,0 +1,34 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "622d84e16dd8f1a0871646948e599117b2f61e39ca7bf473f0405f92ec144452",
+  "input_digest": "5fe2bcd6ce1a8e218dae5c5bc246351c5e879e1081c2df4303487ef79e191ad0",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/fca48cebf2e968a889c5ec6dea3bada6575e5b17/reference/src/semconv_genai/conformance.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/814aa0a659e7e5a1b9d40bd58894ba5926ff3c0c/reference/src/semconv_genai/conformance.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    output.parent.mkdir(parents=True, exist_ok=True)\n    logger.info(\"Resolving %s into %s\", MODEL_ROOT, output)\n    command = [\n        _uv(),\n        \"run\",\n        \"--project\",\n        str(runner_project()),\n        \"python\",\n        \"-c\",\n        \"import pathlib, sys; from opentelemetry.conformance import resolve_coverage_model; resolve_coverage_model(pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]))\",\n        str(MODEL_ROOT),\n        str(output),\n    ]\n    subprocess.run(command, cwd=SEMCONV_ROOT, env=_environment(), check=True)\n    return output",
+          "path": "reference/src/semconv_genai/conformance.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/814aa0a659e7e5a1b9d40bd58894ba5926ff3c0c/reference/src/semconv_genai/conformance.py"
+        },
+        "reviewed": {
+          "excerpt": "    runner_src = str(checkout() / \"tools\" / \"runner\" / \"src\")\n    if runner_src not in sys.path:\n        sys.path.insert(0, runner_src)\n    from opentelemetry.conformance import resolve_coverage_model\n\n    logger.info(\"Resolving %s into %s\", MODEL_ROOT, output)\n    resolve_coverage_model(MODEL_ROOT, output)\n    return output",
+          "path": "reference/src/semconv_genai/conformance.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/fca48cebf2e968a889c5ec6dea3bada6575e5b17/reference/src/semconv_genai/conformance.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6b7ve7",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

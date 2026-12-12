@@ -1,0 +1,200 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "23bb26149d479064c9b7777a6c100439fe01c3e96daf828c0b088dbeb041809b",
+  "input_digest": "44abf72fcf6afc2410d3a3ad16e7402331362b58fd0c055ae29fab49f7dd3126",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ad8eb165e6e44708fbc20e7943b2082f1e236be8/scenarios/http/go/echo/obi/server/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4f60c4c4d84341e4869c6b70d624dc98be6dae32/scenarios/http/go/echo/obi/server/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ad8eb165e6e44708fbc20e7943b2082f1e236be8/scenarios/http/go/go-restful/obi/server/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4f60c4c4d84341e4869c6b70d624dc98be6dae32/scenarios/http/go/go-restful/obi/server/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/afe75a421fda31dd66d7542f63bc6ee9c39213a1"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    {\n      \"id\": \"recommended_attribute_not_present\",\n      \"message\": \"Span 'GET' is missing recommended attribute 'network.protocol.version'\",\n      \"signal_type\": \"span\",\n      \"signal_name\": \"GET\",\n      \"context\": {\n        \"attribute_key\": \"network.protocol.version\",\n        \"kind\": \"server\"\n      }\n    },\n    {\n      \"id\": \"recommended_attribute_not_present\",\n      \"message\": \"Span 'POST' is missing recommended attribute 'network.protocol.version'\",\n      \"signal_type\": \"span\",\n      \"signal_name\": \"POST\",\n      \"context\": {\n        \"attribute_key\": \"network.protocol.version\",\n        \"kind\": \"server\"\n      }\n    }\n  ]\n}",
+          "path": "scenarios/http/go/echo/obi/server/data.json",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4f60c4c4d84341e4869c6b70d624dc98be6dae32/scenarios/http/go/echo/obi/server/data.json"
+        },
+        "reviewed": {
+          "excerpt": "      \"signal_name\": \"GET /status/*\",\n      \"context\": {\n        \"attribute_key\": \"network.protocol.version\",\n        \"kind\": \"server\"\n      }\n    },\n    {\n      \"id\": \"recommended_attribute_not_present\",\n      \"message\": \"Span 'GET /users/*' is missing recommended attribute 'network.protocol.version'\",\n      \"signal_type\": \"span\",\n      \"signal_name\": \"GET /users/*\",\n      \"context\": {\n        \"attribute_key\": \"network.protocol.version\",\n        \"kind\": \"server\"\n      }\n    },\n    {\n      \"id\": \"recommended_attribute_not_present\",\n      \"message\": \"Span 'POST /items' is missing recommended attribute 'network.protocol.version'\",\n      \"signal_type\": \"span\",\n      \"signal_name\": \"POST /items\",\n      \"context\": {\n        \"attribute_key\": \"network.protocol.version\",\n        \"kind\": \"server\"\n      }\n    }\n  ]\n}",
+          "path": "scenarios/http/go/echo/obi/server/data.json",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ad8eb165e6e44708fbc20e7943b2082f1e236be8/scenarios/http/go/echo/obi/server/data.json"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c64Nbr_",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ad8eb165e6e44708fbc20e7943b2082f1e236be8/tools/obi/src/otel_conformance_obi/obi.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ad8eb165e6e44708fbc20e7943b2082f1e236be8/scenarios/http/go/net-http/obi/client/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4f60c4c4d84341e4869c6b70d624dc98be6dae32/tools/obi/src/otel_conformance_obi/obi.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4f60c4c4d84341e4869c6b70d624dc98be6dae32/scenarios/http/go/net-http/obi/client/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/afe75a421fda31dd66d7542f63bc6ee9c39213a1"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      \"server.port\",\n      \"url.full\",\n      \"url.scheme\"\n    ]",
+          "path": "scenarios/http/go/net-http/obi/client/data.json",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4f60c4c4d84341e4869c6b70d624dc98be6dae32/scenarios/http/go/net-http/obi/client/data.json"
+        },
+        "reviewed": {
+          "excerpt": "      \"server.port\",\n      \"url.full\",\n      \"url.scheme\",\n      \"url.template\"\n    ]",
+          "path": "scenarios/http/go/net-http/obi/client/data.json",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ad8eb165e6e44708fbc20e7943b2082f1e236be8/scenarios/http/go/net-http/obi/client/data.json"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c64Nbsh",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/afe75a421fda31dd66d7542f63bc6ee9c39213a1/scenarios/http/java/tomcat/obi/server/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4f60c4c4d84341e4869c6b70d624dc98be6dae32/scenarios/http/java/tomcat/obi/server/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/afe75a421fda31dd66d7542f63bc6ee9c39213a1/scenarios/http/java/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4f60c4c4d84341e4869c6b70d624dc98be6dae32/scenarios/http/java/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/6e143f58049750fd66eec8d3606a62eb5af93e9f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "# See tools/obi/README.md#configuration for OBI's route settings.",
+          "path": "scenarios/http/java/tomcat/obi/server/conformance.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4f60c4c4d84341e4869c6b70d624dc98be6dae32/scenarios/http/java/tomcat/obi/server/conformance.yaml"
+        },
+        "reviewed": {
+          "excerpt": "# OBI cannot discover this server's route templates. The shared OBI\n# configuration leaves unknown routes unset, so `http.route` is omitted\n# and the server span name is just the HTTP method.",
+          "path": "scenarios/http/java/tomcat/obi/server/conformance.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/afe75a421fda31dd66d7542f63bc6ee9c39213a1/scenarios/http/java/tomcat/obi/server/conformance.yaml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c64Tmd0",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/afe75a421fda31dd66d7542f63bc6ee9c39213a1/scenarios/http/go/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4f60c4c4d84341e4869c6b70d624dc98be6dae32/scenarios/http/go/README.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "With the [shared OBI configuration](../../../tools/obi/README.md#configuration),\nthe `net/http` client spans omit `url.template` and use method-only names\n(`GET` and `POST`).",
+          "path": "scenarios/http/go/README.md",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4f60c4c4d84341e4869c6b70d624dc98be6dae32/scenarios/http/go/README.md"
+        },
+        "reviewed": {
+          "excerpt": "The shared OBI configuration sets `unmatched: unset` for incoming and outgoing\nroutes to conform with HTTP semantic conventions.",
+          "path": "scenarios/http/go/README.md",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/afe75a421fda31dd66d7542f63bc6ee9c39213a1/scenarios/http/go/README.md"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c64Tmd8",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/afe75a421fda31dd66d7542f63bc6ee9c39213a1/tools/obi/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4f60c4c4d84341e4869c6b70d624dc98be6dae32/tools/obi/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/6e143f58049750fd66eec8d3606a62eb5af93e9f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "The shared OBI configuration sets `unmatched: unset` for incoming and outgoing\nroutes and keeps framework route discovery enabled. When OBI doesn't know the\nroute, server spans omit `http.route`, client spans omit `url.template`, and the\nspan name is just the HTTP method. The pinned OBI release still emits\n`http.route` on server metrics even when it doesn't know the route.",
+          "path": "tools/obi/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4f60c4c4d84341e4869c6b70d624dc98be6dae32/tools/obi/README.md"
+        },
+        "reviewed": {
+          "excerpt": "The shared OBI configuration sets `unmatched: unset` for incoming and outgoing\nroutes to conform with HTTP semantic conventions.",
+          "path": "tools/obi/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/afe75a421fda31dd66d7542f63bc6ee9c39213a1/tools/obi/README.md"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c64Tmdk",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/afe75a421fda31dd66d7542f63bc6ee9c39213a1/scenarios/http/go/echo/obi/server/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4f60c4c4d84341e4869c6b70d624dc98be6dae32/scenarios/http/go/echo/obi/server/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/afe75a421fda31dd66d7542f63bc6ee9c39213a1/tools/obi/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4f60c4c4d84341e4869c6b70d624dc98be6dae32/tools/obi/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/afe75a421fda31dd66d7542f63bc6ee9c39213a1/scenarios/http/go/echo/obi/server/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4f60c4c4d84341e4869c6b70d624dc98be6dae32/scenarios/http/go/echo/obi/server/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/6e143f58049750fd66eec8d3606a62eb5af93e9f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "# See tools/obi/README.md#configuration for OBI's route settings.",
+          "path": "scenarios/http/go/echo/obi/server/conformance.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4f60c4c4d84341e4869c6b70d624dc98be6dae32/scenarios/http/go/echo/obi/server/conformance.yaml"
+        },
+        "reviewed": {
+          "excerpt": "# OBI cannot discover this server's route templates. The shared OBI\n# configuration leaves unknown routes unset, so `http.route` is omitted\n# and the server span name is just the HTTP method.",
+          "path": "scenarios/http/go/echo/obi/server/conformance.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/afe75a421fda31dd66d7542f63bc6ee9c39213a1/scenarios/http/go/echo/obi/server/conformance.yaml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c64Tmdu",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/afe75a421fda31dd66d7542f63bc6ee9c39213a1/tools/obi/tests/test_obi.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4f60c4c4d84341e4869c6b70d624dc98be6dae32/tools/obi/tests/test_obi.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/6e143f58049750fd66eec8d3606a62eb5af93e9f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    @pytest.mark.parametrize(\"direction\", [\"incoming\", \"outgoing\"])\n    def test_unknown_http_routes_are_unset(self, direction: str) -> None:\n        routes = rendered()[\"extensions\"][\"obi\"][\"capture\"][\"instrumentation\"][\n            \"http\"\n        ][\"routes\"]\n\n        assert routes[direction][\"unmatched\"] == \"unset\"\n\n    def test_java_route_discovery_has_no_delay(self) -> None:\n        routes = rendered()[\"extensions\"][\"obi\"][\"capture\"][\"instrumentation\"][\n            \"http\"\n        ][\"routes\"]\n\n        assert routes[\"discovery\"][\"java\"][\"delay\"] == \"0s\"\n\n    def test_a_missing_endpoint_says_so(self) -> None:",
+          "path": "tools/obi/tests/test_obi.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4f60c4c4d84341e4869c6b70d624dc98be6dae32/tools/obi/tests/test_obi.py"
+        },
+        "reviewed": {
+          "excerpt": "    @pytest.mark.parametrize(\"direction\", [\"incoming\", \"outgoing\"])\n    def test_unknown_http_routes_are_unset(self, direction: str) -> None:\n        routes = rendered()[\"extensions\"][\"obi\"][\"capture\"][\"instrumentation\"][\n            \"http\"\n        ][\"routes\"]\n\n        assert routes[direction][\"unmatched\"] == \"unset\"\n\n    def test_a_missing_endpoint_says_so(self) -> None:",
+          "path": "tools/obi/tests/test_obi.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/afe75a421fda31dd66d7542f63bc6ee9c39213a1/tools/obi/tests/test_obi.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c64TmeC",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

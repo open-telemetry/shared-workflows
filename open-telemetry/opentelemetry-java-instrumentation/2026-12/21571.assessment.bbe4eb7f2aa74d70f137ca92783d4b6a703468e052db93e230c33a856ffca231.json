@@ -1,0 +1,86 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "d5f3a6643115de590d55753e73f12ca525f9fe4eb534fba4103c1ab9f498dfd8",
+  "input_digest": "bbe4eb7f2aa74d70f137ca92783d4b6a703468e052db93e230c33a856ffca231",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3fc85f807806fc1a81bfd093c066f4878fa9f1c3/benchmark-overhead/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/618dd689ac2030dfeaf7f640daa14359ff7637fd/benchmark-overhead/build.gradle.kts"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "tasks {\n  test {\n    useJUnitPlatform()\n    exclude(\"**/AotStartupBenchmark.class\")\n    exclude(\"**/AgentStartupBenchmark.class\")\n    val agentDir = providers.gradleProperty(\"loadBenchmarkAgentDir\")\n    if (agentDir.isPresent) {\n      systemProperty(\"load.benchmark.agentDir\", agentDir.get())\n      outputs.upToDateWhen { false }\n      outputs.cacheIf { false }\n    }\n  }\n}",
+          "path": "benchmark-overhead/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/618dd689ac2030dfeaf7f640daa14359ff7637fd/benchmark-overhead/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "tasks {\n  test {\n    useJUnitPlatform()\n    exclude(\"**/AotStartupBenchmark.class\")\n    exclude(\"**/AgentStartupBenchmark.class\")\n  }\n}\n\ntasks.register<Test>(\"agentLoadBenchmark\") {\n  description = \"Measures Petclinic load with no agent, the latest release, and the dispatched revision.\"\n  group = \"verification\"\n  dependsOn(tasks.testClasses)\n  testClassesDirs = sourceSets.test.get().output.classesDirs\n  classpath = sourceSets.test.get().runtimeClasspath\n  useJUnitPlatform()\n  include(\"**/OverheadTests.class\")\n  outputs.upToDateWhen { false }\n  outputs.cacheIf { false }\n  systemProperty(\"load.benchmark.agentDir\", providers.gradleProperty(\"loadBenchmarkAgentDir\").get())\n}",
+          "path": "benchmark-overhead/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3fc85f807806fc1a81bfd093c066f4878fa9f1c3/benchmark-overhead/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX869ADUZ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a133bbd046fd57fd32a540a63ad8f9d2db2fc3a5/.github/workflows/overhead-benchmark-daily.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/618dd689ac2030dfeaf7f640daa14359ff7637fd/.github/workflows/overhead-benchmark-daily.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a133bbd046fd57fd32a540a63ad8f9d2db2fc3a5/benchmark-overhead/src/test/java/io/opentelemetry/OverheadTests.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/618dd689ac2030dfeaf7f640daa14359ff7637fd/benchmark-overhead/src/test/java/io/opentelemetry/OverheadTests.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  build-load-benchmark:\n    if: github.event_name == 'workflow_dispatch' && inputs.benchmark == 'Petclinic on bare metal' && github.repository == 'open-telemetry/opentelemetry-java-instrumentation'\n    runs-on: ubuntu-latest\n    timeout-minutes: 60",
+          "path": ".github/workflows/overhead-benchmark-daily.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/618dd689ac2030dfeaf7f640daa14359ff7637fd/.github/workflows/overhead-benchmark-daily.yml"
+        },
+        "reviewed": {
+          "excerpt": "  build-load-benchmark:\n    if: github.event_name == 'workflow_dispatch' && github.repository == 'open-telemetry/opentelemetry-java-instrumentation'\n    runs-on: ubuntu-latest\n    timeout-minutes: 60",
+          "path": ".github/workflows/overhead-benchmark-daily.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a133bbd046fd57fd32a540a63ad8f9d2db2fc3a5/.github/workflows/overhead-benchmark-daily.yml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86-bM4o",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/105c7c32ae97d950d39c012449b910b73fcad9be/benchmark-overhead/src/test/java/io/opentelemetry/results/PrintStreamPersister.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/618dd689ac2030dfeaf7f640daa14359ff7637fd/benchmark-overhead/src/test/java/io/opentelemetry/results/PrintStreamPersister.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    display(results, \"Avg. JVM user CPU ratio\", res -> String.valueOf(res.averageJvmUserCpu));\n    display(results, \"Max. JVM user CPU ratio\", res -> String.valueOf(res.maxJvmUserCpu));\n    display(results, \"Avg. host CPU ratio\", res -> String.valueOf(res.averageMachineCpuTotal));",
+          "path": "benchmark-overhead/src/test/java/io/opentelemetry/results/PrintStreamPersister.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/618dd689ac2030dfeaf7f640daa14359ff7637fd/benchmark-overhead/src/test/java/io/opentelemetry/results/PrintStreamPersister.java"
+        },
+        "reviewed": {
+          "excerpt": "    display(results, \"Avg. JVM user ratio\", res -> String.valueOf(res.averageJvmUserCpu));\n    display(results, \"Max. JVM user ratio\", res -> String.valueOf(res.maxJvmUserCpu));\n    display(results, \"Avg. host CPU ratio\", res -> String.valueOf(res.averageMachineCpuTotal));",
+          "path": "benchmark-overhead/src/test/java/io/opentelemetry/results/PrintStreamPersister.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/105c7c32ae97d950d39c012449b910b73fcad9be/benchmark-overhead/src/test/java/io/opentelemetry/results/PrintStreamPersister.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86-bn57",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

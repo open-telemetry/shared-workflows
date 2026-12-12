@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "95711852db08499c82aaacbe0a7acaa9219133da17a1dc08d59a16dc57bbb08e",
+  "input_digest": "04d5371a8d0fef5c1f625e2fe63cbe1ceb7f077d5b9dc6defdc3df33921ba3ca",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/bde672112e53ff188b3997ec7245dd4dcc55fce0/.github/workflows/ci.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/59fd76c0af33a7120bcd1f6d30ab2454cfdb293c/.github/workflows/ci.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/6a278343d4a8ea882a8d370f999d5e97f93fbd2f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  pull_request:\n  merge_group:\n    types: [checks_requested]\n\npermissions:",
+          "path": ".github/workflows/ci.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/59fd76c0af33a7120bcd1f6d30ab2454cfdb293c/.github/workflows/ci.yml"
+        },
+        "reviewed": {
+          "excerpt": "  pull_request:\n  merge_group:\n\npermissions:",
+          "path": ".github/workflows/ci.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/bde672112e53ff188b3997ec7245dd4dcc55fce0/.github/workflows/ci.yml"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86EOYtA",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

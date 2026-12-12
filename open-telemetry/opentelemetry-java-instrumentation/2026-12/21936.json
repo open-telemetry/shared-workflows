@@ -1,0 +1,85 @@
+{
+  "head": "0e47c729e52197a6f56eaacf41880a9171734382",
+  "merge": "89cd5165f78ba4e0ba6712d7570b528e8692ac8f",
+  "merged": "2026-12-12T09:16:37Z",
+  "missing_roots": 0,
+  "number": 21936,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "chatgpt-codex-connector"
+      },
+      "body": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Cancel dependent stages after the HTTP future completes**\n\nIf the HTTP response has completed while a `thenCompose(...)` or queued `thenApplyAsync(...)` stage is still pending, this early return prevents cancellation of that stage. `newIncompleteFuture()` gives every dependent wrapper the original HTTP future, whose `cancel()` returns `false` because the request is finished; the dependent itself is still cancellable. This affects the chains returned by both `OpenTelemetryHttpClient.traceAsync` and `SendAsyncAdvice.AsyncAdviceScope.end`. A helper-level probe using real HTTP futures on JDK 11, 17, and 25 confirmed that a queued callback suppressed by cancellation before this change now runs, while an incomplete composed stage remains pending. Cancel this wrapper under the captured context independently of whether cancelling the original future succeeds.\n\nUseful? React with 👍 / 👎.\n\n<!-- codex-code-review-finding:v1 -->",
+      "created": "2026-12-10T14:21:56Z",
+      "hunk": "@@ -37,13 +39,16 @@ public static <T> CompletableFuture<T> wrap(CompletableFuture<T> future, Context\n \n   @Override\n   public <U> CompletableFuture<U> newIncompleteFuture() {\n-    return new CompletableFutureWrapper<>(future);\n+    return new CompletableFutureWrapper<>(future, context);\n   }\n \n   @Override\n   public boolean cancel(boolean mayInterruptIfRunning) {\n-    boolean result = super.cancel(mayInterruptIfRunning);\n-    future.cancel(mayInterruptIfRunning);\n-    return result;\n+    if (!future.cancel(mayInterruptIfRunning)) {\n+      return false;",
+      "id": "PRRT_kwDODJKVX87CXa__",
+      "opened": "2026-12-10T14:21:55Z",
+      "path": "instrumentation/java-http-client/library/src/main/java/io/opentelemetry/instrumentation/javahttpclient/internal/CompletableFutureWrapper.java",
+      "replies": [],
+      "reviewed": "79ccff230ab2c69d94b8ee0dd6ffe27db87ee6c8",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21936#discussion_r4873771359"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "`newIncompleteFuture()` gives every dependent stage the original HTTP future, so this guard rejects cancellation of a pending dependent stage once the HTTP response has completed. For example, cancelling a queued `thenApplyAsync(..., executor)` stage now returns `false` and allows its action to run, whereas local cancellation previously prevented it. Distinguish dependent-stage cancellation from the original request's cancellation result, and add a regression test with a completed request and a pending dependent stage.",
+      "created": "2026-12-10T14:22:09Z",
+      "hunk": "@@ -37,13 +39,16 @@ public static <T> CompletableFuture<T> wrap(CompletableFuture<T> future, Context\n \n   @Override\n   public <U> CompletableFuture<U> newIncompleteFuture() {\n-    return new CompletableFutureWrapper<>(future);\n+    return new CompletableFutureWrapper<>(future, context);\n   }\n \n   @Override\n   public boolean cancel(boolean mayInterruptIfRunning) {\n-    boolean result = super.cancel(mayInterruptIfRunning);\n-    future.cancel(mayInterruptIfRunning);\n-    return result;\n+    if (!future.cancel(mayInterruptIfRunning)) {\n+      return false;",
+      "id": "PRRT_kwDODJKVX87CXbfP",
+      "opened": "2026-12-10T14:22:09Z",
+      "path": "instrumentation/java-http-client/library/src/main/java/io/opentelemetry/instrumentation/javahttpclient/internal/CompletableFutureWrapper.java",
+      "replies": [],
+      "reviewed": "79ccff230ab2c69d94b8ee0dd6ffe27db87ee6c8",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21936#discussion_r4873774710"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Cancelling the delegate first can synchronously complete the dependent `whenComplete` stage returned by both instrumented `sendAsync` paths before `super.cancel()` runs. With synchronous cancellation, `cancel(false)` then returns `true` although `isCancelled()` is `false` and `get()` throws `ExecutionException` instead of `CancellationException`. Coordinate cancellation with completion forwarding so the requested stage becomes cancelled, while preserving the captured context and ensuring `ResponseConsumer` still ends the HTTP span.",
+      "created": "2026-12-10T16:33:45Z",
+      "hunk": "@@ -37,13 +39,14 @@ public static <T> CompletableFuture<T> wrap(CompletableFuture<T> future, Context\n \n   @Override\n   public <U> CompletableFuture<U> newIncompleteFuture() {\n-    return new CompletableFutureWrapper<>(future);\n+    return new CompletableFutureWrapper<>(future, context);\n   }\n \n   @Override\n   public boolean cancel(boolean mayInterruptIfRunning) {\n-    boolean result = super.cancel(mayInterruptIfRunning);\n-    future.cancel(mayInterruptIfRunning);\n-    return result;\n+    boolean cancelled = future.cancel(mayInterruptIfRunning);\n+    try (Scope ignored = context.makeCurrent()) {\n+      return super.cancel(mayInterruptIfRunning) || cancelled;",
+      "id": "PRRT_kwDODJKVX87Cb498",
+      "opened": "2026-12-10T16:33:46Z",
+      "path": "instrumentation/java-http-client/library/src/main/java/io/opentelemetry/instrumentation/javahttpclient/internal/CompletableFutureWrapper.java",
+      "replies": [],
+      "reviewed": "697e577ddceddf42c308f90319431555134b8319",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21936#discussion_r4875716140"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Please add a regression test for this cancellation scope. The existing `cancelRequest()` observes a callback upstream of the cancelled stage, whose context is supplied by `wrap()`, so it does not verify this new behavior. Cancel a pending derived stage after the HTTP response completes, from an unrelated context, and assert that a downstream callback inherits the original caller context and that the cancelling thread’s context is restored.",
+      "created": "2026-12-10T16:33:46Z",
+      "hunk": "@@ -37,13 +39,14 @@ public static <T> CompletableFuture<T> wrap(CompletableFuture<T> future, Context\n \n   @Override\n   public <U> CompletableFuture<U> newIncompleteFuture() {\n-    return new CompletableFutureWrapper<>(future);\n+    return new CompletableFutureWrapper<>(future, context);\n   }\n \n   @Override\n   public boolean cancel(boolean mayInterruptIfRunning) {\n-    boolean result = super.cancel(mayInterruptIfRunning);\n-    future.cancel(mayInterruptIfRunning);\n-    return result;\n+    boolean cancelled = future.cancel(mayInterruptIfRunning);\n+    try (Scope ignored = context.makeCurrent()) {\n+      return super.cancel(mayInterruptIfRunning) || cancelled;",
+      "id": "PRRT_kwDODJKVX87Cb4-5",
+      "opened": "2026-12-10T16:33:46Z",
+      "path": "instrumentation/java-http-client/library/src/main/java/io/opentelemetry/instrumentation/javahttpclient/internal/CompletableFutureWrapper.java",
+      "replies": [],
+      "reviewed": "697e577ddceddf42c308f90319431555134b8319",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21936#discussion_r4875716230"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "chatgpt-codex-connector"
+      },
+      "body": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Preserve false when cancelling an already-completed dependent**\n\nWhen an `applyToEither` stage is created with both inputs pending and its alternative completes first, that wrapper has successfully completed while the HTTP future can still be pending. Cancelling it now obtains `cancelled == true` from the HTTP future, so this expression returns `true` even though `super.cancel()` returns `false`, `isCancelled()` remains false, and `get()` still returns the successful result. This violates `CompletableFuture.cancel()`'s contract that `true` means this task is now cancelled, causing callers using the boolean to distinguish cancellation from completed results to take the wrong path. Base the return value on the wrapper's cancellation state rather than OR-ing in the original request's result.\n\nUseful? React with 👍 / 👎.\n\n<!-- codex-code-review-finding:v1 -->",
+      "created": "2026-12-10T16:36:36Z",
+      "hunk": "@@ -37,13 +39,14 @@ public static <T> CompletableFuture<T> wrap(CompletableFuture<T> future, Context\n \n   @Override\n   public <U> CompletableFuture<U> newIncompleteFuture() {\n-    return new CompletableFutureWrapper<>(future);\n+    return new CompletableFutureWrapper<>(future, context);\n   }\n \n   @Override\n   public boolean cancel(boolean mayInterruptIfRunning) {\n-    boolean result = super.cancel(mayInterruptIfRunning);\n-    future.cancel(mayInterruptIfRunning);\n-    return result;\n+    boolean cancelled = future.cancel(mayInterruptIfRunning);\n+    try (Scope ignored = context.makeCurrent()) {\n+      return super.cancel(mayInterruptIfRunning) || cancelled;",
+      "id": "PRRT_kwDODJKVX87Cb-0D",
+      "opened": "2026-12-10T16:36:36Z",
+      "path": "instrumentation/java-http-client/library/src/main/java/io/opentelemetry/instrumentation/javahttpclient/internal/CompletableFutureWrapper.java",
+      "replies": [],
+      "reviewed": "697e577ddceddf42c308f90319431555134b8319",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21936#discussion_r4875755962"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "9a3ffba239e646af8c49030a5f853aea254a41ea8d245c9bdb09528dbfc22470",
+  "input_digest": "36058e4e4253355d5cdcb1c37de0c8e8d97669b06b9082a33f38ac08cf3f6e02",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/94705e0acea63b55aac4ba119e32d0520e68b8b9/instrumentation/pulsar/pulsar-2.8/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/pulsar/v2_8/PulsarClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3791351cde2c4c865c776ef255a3041fec98a008/instrumentation/pulsar/pulsar-2.8/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/pulsar/v2_8/PulsarClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/b7f66c5166c569b9ff888d8912f77e7e391c122f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    MessageListener<String> wrapped1 = conf.getMessageListener();\n    conf.setMessageListener(wrapped1);\n    MessageListener<String> wrapped2 = conf.getMessageListener();",
+          "path": "instrumentation/pulsar/pulsar-2.8/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/pulsar/v2_8/PulsarClientTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3791351cde2c4c865c776ef255a3041fec98a008/instrumentation/pulsar/pulsar-2.8/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/pulsar/v2_8/PulsarClientTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    MessageListener<String> wrapped1 = conf.getMessageListener();\n    MessageListener<String> wrapped2 = conf.getMessageListener();",
+          "path": "instrumentation/pulsar/pulsar-2.8/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/pulsar/v2_8/PulsarClientTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/94705e0acea63b55aac4ba119e32d0520e68b8b9/instrumentation/pulsar/pulsar-2.8/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/pulsar/v2_8/PulsarClientTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86aTuN2",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

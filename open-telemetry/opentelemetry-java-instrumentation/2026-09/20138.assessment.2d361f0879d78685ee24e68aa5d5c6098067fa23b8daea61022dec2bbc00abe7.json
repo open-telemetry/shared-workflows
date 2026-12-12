@@ -1,0 +1,195 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "b8618b336b69a78b3049737d3860e4dd43c068fb97afca20be82eba49faa8985",
+  "input_digest": "2d361f0879d78685ee24e68aa5d5c6098067fa23b8daea61022dec2bbc00abe7",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a1f029b81a271a689a0cce9b8dd387dc27b51453/instrumentation/spring/spring-rabbit-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/rabbit/v1_0/LegacyBlockingQueueConsumerInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a1f029b81a271a689a0cce9b8dd387dc27b51453/instrumentation/spring/spring-rabbit-1.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4921d166db23d72afbff660b2d58a7f29c72bbff/instrumentation/spring/spring-rabbit-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/rabbit/v1_0/LegacyBlockingQueueConsumerInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4921d166db23d72afbff660b2d58a7f29c72bbff/instrumentation/spring/spring-rabbit-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/rabbit/v1_0/AbstractMessageListenerContainerInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4921d166db23d72afbff660b2d58a7f29c72bbff/instrumentation/spring/spring-rabbit-1.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4921d166db23d72afbff660b2d58a7f29c72bbff/instrumentation/spring/spring-rabbit-1.0/javaagent/src/version11Test/java/io/opentelemetry/javaagent/instrumentation/spring/rabbit/v1_0/SpringRabbit11SimpleMessageListenerContainerTest.java"
+      ],
+      "id": "PRRT_kwDODJKVX86h7P58",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/59d9bbbaf07e327ba18fd44bc40e5690c46a3dcb/.github/agents/knowledge/javaagent-thread-local-state.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4921d166db23d72afbff660b2d58a7f29c72bbff/.github/agents/knowledge/javaagent-thread-local-state.md"
+      ],
+      "id": "PRRT_kwDODJKVX86jNFrd",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/59d9bbbaf07e327ba18fd44bc40e5690c46a3dcb/instrumentation/pulsar/pulsar-2.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pulsar/v2_8/telemetry/PulsarSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4921d166db23d72afbff660b2d58a7f29c72bbff/instrumentation/pulsar/pulsar-2.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pulsar/v2_8/telemetry/PulsarSingletons.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    Context processParentContext = emitStableMessagingSemconv() ? parent : receiveContext;\n    VirtualFieldStore.markReceiveTelemetryRecorded(message);\n    // injected context is used in MessageListenerInstrumentation and also in the spring-pulsar\n    // instrumentation\n    VirtualFieldStore.inject(message, processParentContext);\n    return processParentContext;",
+          "path": "instrumentation/pulsar/pulsar-2.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pulsar/v2_8/telemetry/PulsarSingletons.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4921d166db23d72afbff660b2d58a7f29c72bbff/instrumentation/pulsar/pulsar-2.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pulsar/v2_8/telemetry/PulsarSingletons.java"
+        },
+        "reviewed": {
+          "excerpt": "    Context processParentContext = emitStableMessagingSemconv() ? parent : receiveContext;\n    // injected context is used in MessageListenerInstrumentation and also in the spring-pulsar\n    // instrumentation\n    VirtualFieldStore.setReceiveState(\n        message, processParentContext, emitStableMessagingSemconv() && throwable == null);\n    return processParentContext;",
+          "path": "instrumentation/pulsar/pulsar-2.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pulsar/v2_8/telemetry/PulsarSingletons.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/59d9bbbaf07e327ba18fd44bc40e5690c46a3dcb/instrumentation/pulsar/pulsar-2.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pulsar/v2_8/telemetry/PulsarSingletons.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86jNFr_",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6855e53b32f8234571f5a5c19d31212aa56d097/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/ignore/AdditionalLibraryIgnoredTypesConfigurer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4921d166db23d72afbff660b2d58a7f29c72bbff/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/ignore/AdditionalLibraryIgnoredTypesConfigurer.java"
+      ],
+      "id": "PRRT_kwDODJKVX86lhBTV",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6855e53b32f8234571f5a5c19d31212aa56d097/instrumentation/spring/spring-rabbit-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/rabbit/v1_0/AbstractMessageListenerContainerInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4921d166db23d72afbff660b2d58a7f29c72bbff/instrumentation/spring/spring-rabbit-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/rabbit/v1_0/AbstractMessageListenerContainerInstrumentation.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        Context context;\n        // Span-start callbacks should not observe an ambient RabbitMQ process context.\n        // The Spring process span still uses the captured parentContext.\n        try (Scope ignored = Context.root().makeCurrent()) {\n          context = instrumenter().start(parentContext, request);\n        }",
+          "path": "instrumentation/spring/spring-rabbit-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/rabbit/v1_0/AbstractMessageListenerContainerInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4921d166db23d72afbff660b2d58a7f29c72bbff/instrumentation/spring/spring-rabbit-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/rabbit/v1_0/AbstractMessageListenerContainerInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "        Context context;\n        try (Scope ignored = Context.root().makeCurrent()) {\n          context = instrumenter().start(parentContext, request);\n        }",
+          "path": "instrumentation/spring/spring-rabbit-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/rabbit/v1_0/AbstractMessageListenerContainerInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6855e53b32f8234571f5a5c19d31212aa56d097/instrumentation/spring/spring-rabbit-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/rabbit/v1_0/AbstractMessageListenerContainerInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86lhZFT",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6855e53b32f8234571f5a5c19d31212aa56d097/instrumentation/spring/spring-rabbit-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/rabbit/v1_0/AbstractMessageListenerContainerInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4921d166db23d72afbff660b2d58a7f29c72bbff/instrumentation/spring/spring-rabbit-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/rabbit/v1_0/AbstractMessageListenerContainerInstrumentation.java"
+      ],
+      "id": "PRRT_kwDODJKVX86lhiHv",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6855e53b32f8234571f5a5c19d31212aa56d097/instrumentation/spring/spring-rabbit-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/rabbit/v1_0/AbstractMessageListenerContainerInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4921d166db23d72afbff660b2d58a7f29c72bbff/instrumentation/spring/spring-rabbit-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/rabbit/v1_0/AbstractMessageListenerContainerInstrumentation.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      public void end(@Nullable Throwable throwable) {\n        scope.close();\n        request.restoreProcessingContext(context);\n        instrumenter()\n            .end(context, request, null, SpringRabbitErrorHolder.getOrDefault(context, throwable));\n      }",
+          "path": "instrumentation/spring/spring-rabbit-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/rabbit/v1_0/AbstractMessageListenerContainerInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4921d166db23d72afbff660b2d58a7f29c72bbff/instrumentation/spring/spring-rabbit-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/rabbit/v1_0/AbstractMessageListenerContainerInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "      public void end(@Nullable Throwable throwable) {\n        try {\n          scope.close();\n        } finally {\n          request.restoreProcessingContext(context);\n        }\n        instrumenter().end(context, request, null, throwable);\n      }",
+          "path": "instrumentation/spring/spring-rabbit-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/rabbit/v1_0/AbstractMessageListenerContainerInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6855e53b32f8234571f5a5c19d31212aa56d097/instrumentation/spring/spring-rabbit-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/rabbit/v1_0/AbstractMessageListenerContainerInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86lhqzP",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6855e53b32f8234571f5a5c19d31212aa56d097/instrumentation/spring/spring-rabbit-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/rabbit/v1_0/SpringRabbitRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4921d166db23d72afbff660b2d58a7f29c72bbff/instrumentation/spring/spring-rabbit-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/rabbit/v1_0/SpringRabbitRequest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  void installProcessingContext(Context context) {\n    ProcessingContextInstallation installation = null;\n    for (Message message : messages) {\n      installation =\n          new ProcessingContextInstallation(message, PROCESSING_CONTEXT.get(message), installation);\n      PROCESSING_CONTEXT.set(message, context);\n    }\n    processingContextInstallation = installation;\n  }",
+          "path": "instrumentation/spring/spring-rabbit-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/rabbit/v1_0/SpringRabbitRequest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4921d166db23d72afbff660b2d58a7f29c72bbff/instrumentation/spring/spring-rabbit-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/rabbit/v1_0/SpringRabbitRequest.java"
+        },
+        "reviewed": {
+          "excerpt": "  void installProcessingContext(Context context) {\n    ProcessingContextInstallation installation = null;\n    try {\n      for (Message message : messages) {\n        installation =\n            new ProcessingContextInstallation(\n                message, PROCESSING_CONTEXT.get(message), installation);\n        PROCESSING_CONTEXT.set(message, context);\n      }\n      processingContextInstallation = installation;\n    } catch (RuntimeException | Error e) {\n      restoreProcessingContext(context, installation);\n      throw e;\n    }\n  }",
+          "path": "instrumentation/spring/spring-rabbit-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/rabbit/v1_0/SpringRabbitRequest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6855e53b32f8234571f5a5c19d31212aa56d097/instrumentation/spring/spring-rabbit-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/rabbit/v1_0/SpringRabbitRequest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86lhzYm",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6855e53b32f8234571f5a5c19d31212aa56d097/instrumentation/spring/spring-rabbit-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/rabbit/v1_0/SpringRabbitSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4921d166db23d72afbff660b2d58a7f29c72bbff/instrumentation/spring/spring-rabbit-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/rabbit/v1_0/SpringRabbitSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6855e53b32f8234571f5a5c19d31212aa56d097/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/instrumenter/SpanLinksBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4921d166db23d72afbff660b2d58a7f29c72bbff/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/instrumenter/SpanLinksBuilder.java"
+      ],
+      "id": "PRRT_kwDODJKVX86lh7Yt",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6855e53b32f8234571f5a5c19d31212aa56d097/instrumentation/spring/spring-rabbit-1.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4921d166db23d72afbff660b2d58a7f29c72bbff/instrumentation/spring/spring-rabbit-1.0/javaagent/build.gradle.kts"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    register<JvmTestSuite>(\"unitTests\") {\n      dependencies {\n        implementation(project())\n        implementation(project(\":javaagent-extension-api\"))\n        implementation(\"org.springframework.amqp:spring-rabbit:${baseVersion(\"2.1.7.RELEASE\").orLatest()}\")\n      }\n    }",
+          "path": "instrumentation/spring/spring-rabbit-1.0/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4921d166db23d72afbff660b2d58a7f29c72bbff/instrumentation/spring/spring-rabbit-1.0/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "    register<JvmTestSuite>(\"unitTests\") {\n      dependencies {\n        implementation(project())\n        implementation(project(\":javaagent-extension-api\"))\n        implementation(\"org.springframework.amqp:spring-rabbit:2.1.7.RELEASE\")\n      }\n    }",
+          "path": "instrumentation/spring/spring-rabbit-1.0/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6855e53b32f8234571f5a5c19d31212aa56d097/instrumentation/spring/spring-rabbit-1.0/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86liAif",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "head": "17c0ffa7dc2e1ae1913942500443590fb0d3d350",
+  "merge": "d40f73d35960036350b22038bdd75d5a696b2a2e",
+  "merged": "2026-12-10T02:03:51Z",
+  "missing_roots": 0,
+  "number": 1091,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new collection guard lacks sync/async streaming coverage for `NO_CONTENT` with a completion hook; existing hook tests exercise only non-streaming calls. Add regression cases asserting the exact streamed text, reasoning, and tool arguments delivered to the hook while input/output message attributes remain absent from the span. This protects the hook behavior documented in the README and follows the [instrumentation test requirements](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests).",
+      "created": "2026-11-13T15:01:30Z",
+      "hunk": "@@ -29,36 +33,36 @@ class _ChatStreamMixin:\n     _self_content: list[str]\n     _self_thinking: list[str]\n     _self_tool_calls: list[MessagePart]\n-    _self_final_chunk: Any\n+    _self_has_tool_calls: bool\n \n     def _init_buffers(self, capture_content: bool) -> None:\n         self._self_capture_content = capture_content\n         self._self_content = []\n         self._self_thinking = []\n         self._self_tool_calls = []\n-        self._self_final_chunk = None\n-\n-    def _process_chunk(self, chunk: Any) -> None:\n-        message = get(chunk, \"message\")\n-        if content := get(message, \"content\"):\n-            self._self_content.append(str(content))\n-        if thinking := get(message, \"thinking\"):\n-            self._self_thinking.append(str(thinking))\n-        self._self_tool_calls.extend(\n-            tool_call_requests(get(message, \"tool_calls\"))\n-        )\n+        self._self_has_tool_calls = False\n+\n+    def _process_chunk(self, chunk: ChatResponse) -> None:\n+        message = chunk.message\n+        self._self_has_tool_calls |= bool(message.tool_calls)\n+        if self._self_capture_content:",
+      "id": "PRRT_kwDOSbspP863JZgw",
+      "opened": "2026-11-13T15:01:31Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-ollama/src/opentelemetry/instrumentation/genai/ollama/stream.py",
+      "replies": [
+        {
+          "at": "2026-12-08T16:43:19Z",
+          "body": "Added sync and async `NO_CONTENT` streaming coverage with a completion hook in `c4529df5d2` (`test_chat_stream_collects_content_only_when_requested`), verifying exact streamed text, reasoning, and tool call parts delivered to `on_completion` while span message attributes remain absent.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1091#discussion_r4844238338"
+        }
+      ],
+      "reviewed": "f9924ee761d6f39f14b07756b06f8bf2cf1e6e7f",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1091#discussion_r4564879025"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "rads-1996"
+      },
+      "body": "Applying final metadata here adds `gen_ai.response.model` only to the last chunk’s timing sample, splitting one stream’s measurements across two metric series. Could we preserve the previous finalization timing while retaining only non-content metadata?",
+      "created": "2026-11-16T20:35:19Z",
+      "hunk": "@@ -29,36 +33,36 @@ class _ChatStreamMixin:\n     _self_content: list[str]\n     _self_thinking: list[str]\n     _self_tool_calls: list[MessagePart]\n-    _self_final_chunk: Any\n+    _self_has_tool_calls: bool\n \n     def _init_buffers(self, capture_content: bool) -> None:\n         self._self_capture_content = capture_content\n         self._self_content = []\n         self._self_thinking = []\n         self._self_tool_calls = []\n-        self._self_final_chunk = None\n-\n-    def _process_chunk(self, chunk: Any) -> None:\n-        message = get(chunk, \"message\")\n-        if content := get(message, \"content\"):\n-            self._self_content.append(str(content))\n-        if thinking := get(message, \"thinking\"):\n-            self._self_thinking.append(str(thinking))\n-        self._self_tool_calls.extend(\n-            tool_call_requests(get(message, \"tool_calls\"))\n-        )\n+        self._self_has_tool_calls = False\n+\n+    def _process_chunk(self, chunk: ChatResponse) -> None:\n+        message = chunk.message\n+        self._self_has_tool_calls |= bool(message.tool_calls)\n+        if self._self_capture_content:\n+            if content := message.content:\n+                self._self_content.append(content)\n+            if thinking := message.get(\"thinking\"):\n+                self._self_thinking.append(str(thinking))\n+            self._self_tool_calls.extend(\n+                tool_call_requests(message.tool_calls)\n+            )\n         # Only the last chunk carries the done reason and token counts.\n-        if get(chunk, \"done\"):\n-            self._self_final_chunk = chunk\n+        if chunk.done:",
+      "id": "PRRT_kwDOSbspP864Hyr-",
+      "opened": "2026-11-16T20:35:20Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-ollama/src/opentelemetry/instrumentation/genai/ollama/stream.py",
+      "replies": [
+        {
+          "at": "2026-12-08T16:43:19Z",
+          "body": "Updated in `d6c4b648ef`: `_process_chunk` now holds only the non-content final chunk metadata (`model`, `done_reason`, `prompt_eval_count`, `eval_count`) in `_self_final_metadata` and applies it in `_record_response()` when the stream finishes. Added `test_chat_stream_chunk_timings_share_one_series` to verify `time_to_first_chunk` and `time_per_output_chunk` share a single attribute set.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1091#discussion_r4844238340"
+        }
+      ],
+      "reviewed": "c4529df5d262c981de5e35772770e3f2f3c9a43a",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1091#discussion_r4591197286"
+    }
+  ]
+}

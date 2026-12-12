@@ -1,0 +1,152 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "a8dfbfb995802f2a53d36ae9aa29710d8564f948ee1c3d588a6a1e0aca10514e",
+  "input_digest": "59c4c06b5f1924d334c1e95d6649f7b859530109985e76f394ea6fe112f499b1",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cfac17d771c23458b3318dc47daf1ea61ee72f19/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/KafkaFetchRecordsInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cfac17d771c23458b3318dc47daf1ea61ee72f19/instrumentation/camel-2.20/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5c82a72c2a801c503d67dfc2467fb9bfc9a1ba52/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/KafkaFetchRecordsInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5c82a72c2a801c503d67dfc2467fb9bfc9a1ba52/instrumentation/camel-2.20/javaagent/build.gradle.kts"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public void transform(TypeTransformer transformer) {\n    transformer.applyAdviceToMethod(\n        namedOneOf(\"doRun\", \"run\"), getClass().getName() + \"$MarkConsumerAdvice\");\n  }\n\n  @SuppressWarnings(\"unused\")\n  public static class MarkConsumerAdvice {\n\n    @Advice.OnMethodEnter(suppress = Throwable.class, inline = false)\n    public static void onEnter(\n        @Advice.FieldValue(\"consumer\") @Nullable KafkaConsumer<?, ?> consumer) {\n      if (emitStableMessagingSemconv() && consumer != null) {\n        CamelKafkaProcessingOwnership.markConsumer(consumer);\n      }\n    }\n  }",
+          "path": "instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/KafkaFetchRecordsInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5c82a72c2a801c503d67dfc2467fb9bfc9a1ba52/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/KafkaFetchRecordsInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "  public void transform(TypeTransformer transformer) {\n    transformer.applyAdviceToMethod(named(\"doRun\"), getClass().getName() + \"$DoRunAdvice\");\n  }\n\n  @SuppressWarnings(\"unused\")\n  public static class DoRunAdvice {\n\n    @Advice.OnMethodEnter(suppress = Throwable.class, inline = false)\n    public static void onEnter(@Advice.FieldValue(\"consumer\") KafkaConsumer<?, ?> consumer) {\n      if (emitStableMessagingSemconv()) {\n        CamelKafkaBatchState.markConsumer(consumer);\n      }\n    }\n  }",
+          "path": "instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/KafkaFetchRecordsInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cfac17d771c23458b3318dc47daf1ea61ee72f19/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/KafkaFetchRecordsInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86h8iju",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0195913425c11fdd49cf29e6ea14859918131f59/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/CamelSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5c82a72c2a801c503d67dfc2467fb9bfc9a1ba52/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/CamelSingletons.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if (operationType == PROCESS && emitStableMessagingSemconv()) {\n      builder.addOperationMetrics(MessagingProcessMetrics.get());\n      builder.addContextCustomizer(\n          (context, request, startAttributes) ->\n              messageTelemetry().contains(request.getExchange().getIn(), RECEIVE, CONSUMED_MESSAGES)\n                  ? add(context, RECEIVE, CONSUMED_MESSAGES)\n                  : context);\n      builder.addOperationMetrics(MessagingConsumerMetrics.getConsumedMessages());",
+          "path": "instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/CamelSingletons.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5c82a72c2a801c503d67dfc2467fb9bfc9a1ba52/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/CamelSingletons.java"
+        },
+        "reviewed": {
+          "excerpt": "    if (operationType == PROCESS && emitStableMessagingSemconv()) {\n      builder.addOperationMetrics(MessagingProcessMetrics.get());\n      builder.addOperationMetrics(MessagingConsumerMetrics.getConsumedMessages());",
+          "path": "instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/CamelSingletons.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0195913425c11fdd49cf29e6ea14859918131f59/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/CamelSingletons.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86leBjl",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d62902f3101930de81366d627ce013d71c5c847b/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/SqsConsumerInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d62902f3101930de81366d627ce013d71c5c847b/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsProcessTracing.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d62902f3101930de81366d627ce013d71c5c847b/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/TracingList.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5c82a72c2a801c503d67dfc2467fb9bfc9a1ba52/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/SqsConsumerInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5c82a72c2a801c503d67dfc2467fb9bfc9a1ba52/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsProcessTracing.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5c82a72c2a801c503d67dfc2467fb9bfc9a1ba52/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/TracingList.java"
+      ],
+      "id": "PRRT_kwDODJKVX86lefaz",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d66ec8733845755480f60a164c92bec84f87679d/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/ApacheCamelAwsSqsInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5c82a72c2a801c503d67dfc2467fb9bfc9a1ba52/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/ApacheCamelAwsSqsInstrumentationModule.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public ElementMatcher.Junction<ClassLoader> classLoaderMatcher() {\n    return hasClassesNamed(\n        \"org.apache.camel.component.aws.sqs.SqsConsumer\",\n        \"com.amazonaws.services.sqs.model.Message\");\n  }",
+          "path": "instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/ApacheCamelAwsSqsInstrumentationModule.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5c82a72c2a801c503d67dfc2467fb9bfc9a1ba52/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/ApacheCamelAwsSqsInstrumentationModule.java"
+        },
+        "reviewed": {
+          "excerpt": "  public ElementMatcher.Junction<ClassLoader> classLoaderMatcher() {\n    return hasClassesNamed(\"org.apache.camel.component.aws.sqs.SqsConsumer\")\n        .and(hasClassesNamed(\"com.amazonaws.services.sqs.model.Message\"));\n  }",
+          "path": "instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/ApacheCamelAwsSqsInstrumentationModule.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d66ec8733845755480f60a164c92bec84f87679d/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/ApacheCamelAwsSqsInstrumentationModule.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86nLfhI",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d66ec8733845755480f60a164c92bec84f87679d/instrumentation/camel-2.20/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/SqsCamelOwnershipInstrumentationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5c82a72c2a801c503d67dfc2467fb9bfc9a1ba52/instrumentation/camel-2.20/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/SqsCamelOwnershipInstrumentationTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                .build();\n    cleanup.deferCleanup(client::shutdown);\n\n    DefaultCamelContext camelContext = new DefaultCamelContext();\n    SqsComponent component = new SqsComponent();",
+          "path": "instrumentation/camel-2.20/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/SqsCamelOwnershipInstrumentationTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5c82a72c2a801c503d67dfc2467fb9bfc9a1ba52/instrumentation/camel-2.20/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/SqsCamelOwnershipInstrumentationTest.java"
+        },
+        "reviewed": {
+          "excerpt": "                .build();\n    try {\n      DefaultCamelContext camelContext = new DefaultCamelContext();\n      SqsComponent component = new SqsComponent();",
+          "path": "instrumentation/camel-2.20/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/SqsCamelOwnershipInstrumentationTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d66ec8733845755480f60a164c92bec84f87679d/instrumentation/camel-2.20/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/SqsCamelOwnershipInstrumentationTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86nLo1K",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d66ec8733845755480f60a164c92bec84f87679d/instrumentation/camel-2.20/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/KafkaCamelPollInstrumentationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5c82a72c2a801c503d67dfc2467fb9bfc9a1ba52/instrumentation/camel-2.20/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/KafkaCamelPollInstrumentationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5c82a72c2a801c503d67dfc2467fb9bfc9a1ba52/instrumentation/camel-2.20/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/KafkaCamelTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "instrumentation/camel-2.20/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/KafkaCamelPollInstrumentationTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5c82a72c2a801c503d67dfc2467fb9bfc9a1ba52/instrumentation/camel-2.20/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/KafkaCamelPollInstrumentationTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    Class<?> kafkaOwnership =\n        Class.forName(\n            \"io.opentelemetry.javaagent.instrumentation.kafkaclients.v0_11\"\n                + \".KafkaProcessingOwnershipUtil\",\n            true,\n            classLoader);\n    Method rawBatchEligibility =\n        kafkaOwnership.getMethod(\n            \"rawProcessingEligibility\", ConsumerRecords.class, BooleanSupplier.class);\n    BooleanSupplier batchEligibility =\n        (BooleanSupplier) rawBatchEligibility.invoke(null, records, (BooleanSupplier) () -> true);",
+          "path": "instrumentation/camel-2.20/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/KafkaCamelPollInstrumentationTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d66ec8733845755480f60a164c92bec84f87679d/instrumentation/camel-2.20/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/KafkaCamelPollInstrumentationTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86nLww_",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

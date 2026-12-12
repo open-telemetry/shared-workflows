@@ -1,0 +1,155 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "3624987e566c4e72009cd93f9774dd8ec6305b722c08b799bbf809c42cd67c8f",
+  "input_digest": "fe8e2b99937aea9bdcb1608a8f0b4cbbe65102fa924c65a449dc2f59756b6ea3",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/83b1c23b6f62b36b9cf230ca5e1f978e09b099a8/docs/gen-ai/non-normative/models.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/83b1c23b6f62b36b9cf230ca5e1f978e09b099a8/docs/gen-ai/non-normative/tests/cases/input-messages-generic-part.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/83b1c23b6f62b36b9cf230ca5e1f978e09b099a8/docs/gen-ai/non-normative/tests/cases/input-messages-parts-missing-required.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/390a4667ed098276b834522d3575184ff8e49f48/docs/gen-ai/non-normative/models.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/390a4667ed098276b834522d3575184ff8e49f48/docs/gen-ai/non-normative/tests/cases/input-messages-generic-part.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    type: str = Field(\n        description=(\n            \"The type of the content captured in this part. \"\n            \"When recording a provider-specific part, it is RECOMMENDED to prefix \"\n            \"the value with `gen_ai.provider.name` (for example `anthropic.search_result`) \"\n            \"to avoid name collisions with current or future part types defined by semantic conventions.\"\n        ),\n        json_schema_extra=_not_known_types(KnownMessagePart),\n    )\n\n    model_config = ConfigDict(extra=\"allow\")",
+          "path": "docs/gen-ai/non-normative/models.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/390a4667ed098276b834522d3575184ff8e49f48/docs/gen-ai/non-normative/models.py"
+        },
+        "reviewed": {
+          "excerpt": "    type: Literal[\"generic\"] = Field(\n        description=\"The type of the content captured in this part.\"\n    )\n    generic_type: Optional[str] = Field(\n        default=None,\n        description=\"The kind of content in this part when no other part type fits, for example the provider's own content block type.\",\n    )\n\n    model_config = ConfigDict(extra=\"allow\")",
+          "path": "docs/gen-ai/non-normative/models.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/83b1c23b6f62b36b9cf230ca5e1f978e09b099a8/docs/gen-ai/non-normative/models.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6qMzKc",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/440014145585f5b1858f48245de555f8dc3da808/docs/gen-ai/non-normative/models.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/390a4667ed098276b834522d3575184ff8e49f48/docs/gen-ai/non-normative/models.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/440014145585f5b1858f48245de555f8dc3da808/docs/gen-ai/non-normative/tests/cases/input-messages-generic-part.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/390a4667ed098276b834522d3575184ff8e49f48/docs/gen-ai/non-normative/tests/cases/input-messages-generic-part.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      {\n        \"type\": \"anthropic.search_result\",\n        \"source\": \"https://example.com/docs/otel\",",
+          "path": "docs/gen-ai/non-normative/tests/cases/input-messages-generic-part.yaml",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/390a4667ed098276b834522d3575184ff8e49f48/docs/gen-ai/non-normative/tests/cases/input-messages-generic-part.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      {\n        \"type\": \"generic\",\n        \"generic_type\": \"search_result\",\n        \"source\": \"https://example.com/docs/otel\",",
+          "path": "docs/gen-ai/non-normative/tests/cases/input-messages-generic-part.yaml",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/440014145585f5b1858f48245de555f8dc3da808/docs/gen-ai/non-normative/tests/cases/input-messages-generic-part.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6qpQcd",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/1d980728684562b683fe80481ac2c140ad60a56c/docs/gen-ai/non-normative/examples-llm-calls.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/390a4667ed098276b834522d3575184ff8e49f48/docs/gen-ai/non-normative/examples-llm-calls.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "## Content without a matching part type\n\nThis example is an Anthropic Messages API call with a `search_result` content\nblock recorded with `type` prefixed by `gen_ai.provider.name`\n(`\"anthropic.search_result\"`):",
+          "path": "docs/gen-ai/non-normative/examples-llm-calls.md",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/390a4667ed098276b834522d3575184ff8e49f48/docs/gen-ai/non-normative/examples-llm-calls.md"
+        },
+        "reviewed": {
+          "excerpt": "## Content without a matching part type\n\nWhen the instrumented API sends or returns content that none of the defined part\ntypes fit, record the part keeping the provider's fields. To avoid name\ncollisions with current or future part types defined by semantic conventions, it\nis RECOMMENDED to prefix `type` with the corresponding `gen_ai.provider.name`,\nfor example `anthropic.search_result`.\n\nConsumers SHOULD expect parts with `type` values they don't recognize, including\nprovider-specific parts and part types added in newer versions of semantic\nconventions.\n\nThis example is an Anthropic Messages API call with a `search_result` content\nblock:",
+          "path": "docs/gen-ai/non-normative/examples-llm-calls.md",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/1d980728684562b683fe80481ac2c140ad60a56c/docs/gen-ai/non-normative/examples-llm-calls.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6uCfp9",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/1d980728684562b683fe80481ac2c140ad60a56c/reference/scenarios/anthropic/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/390a4667ed098276b834522d3575184ff8e49f48/reference/scenarios/anthropic/scenario.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        inv.max_tokens = request_max_tokens  # -> gen_ai.request.max_tokens\n        # util-genai has no type for provider-specific parts, so pass a plain dict.\n        inv.input_messages = [  # -> gen_ai.input.messages",
+          "path": "reference/scenarios/anthropic/scenario.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/390a4667ed098276b834522d3575184ff8e49f48/reference/scenarios/anthropic/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "        inv.max_tokens = request_max_tokens  # -> gen_ai.request.max_tokens\n        # util-genai's GenericPart fixes `type` to `\"generic\"`, so the part is a\n        # plain dict; `dataclasses.asdict` passes it through to the span and the event.\n        inv.input_messages = [  # -> gen_ai.input.messages",
+          "path": "reference/scenarios/anthropic/scenario.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/1d980728684562b683fe80481ac2c140ad60a56c/reference/scenarios/anthropic/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6uCfqB",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/1d980728684562b683fe80481ac2c140ad60a56c/docs/gen-ai/non-normative/tests/cases/tool-definitions-wrong-field-types.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/390a4667ed098276b834522d3575184ff8e49f48/docs/gen-ai/non-normative/tests/cases/tool-definitions-wrong-field-types.yaml"
+      ],
+      "id": "PRRT_kwDOSUeMrM6uCfqW",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM6uO-Vl",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/03e1f926594abd9b9e8d69d13840427397046e43/docs/gen-ai/non-normative/models.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/390a4667ed098276b834522d3575184ff8e49f48/docs/gen-ai/non-normative/models.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    type: str = Field(\n        description=GenericPart.model_fields[\"type\"].description,\n        json_schema_extra=_not_known_types(TextPart),\n    )\n\n\nSystemInstructionPart = Union[\n    TextPart,\n    GenericSystemInstructionPart,  # Catch-all for any other type\n    # Add other message part types here as needed\n]",
+          "path": "docs/gen-ai/non-normative/models.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/390a4667ed098276b834522d3575184ff8e49f48/docs/gen-ai/non-normative/models.py"
+        },
+        "reviewed": {
+          "excerpt": "        json_schema_extra=_not_known_types(KnownMessagePart),\n    )\n\n    model_config = ConfigDict(extra=\"allow\")\n\n\n# This Union without discriminator will generate anyOf in JSON schema\nMessagePart = Union[\n    KnownMessagePart,\n    GenericPart,  # Catch-all for any other type\n]\n\n# System instructions are modeled as their own list of parts, independent of\n# the input/output message parts. TextPart is the only member today;\n# add other system instruction part types once there is an existing\n# provider with non-text system instructions.\nSystemInstructionPart = Union[\n    TextPart,\n    GenericPart,  # Catch-all for any other type\n    # Add other message part types here as needed\n]",
+          "path": "docs/gen-ai/non-normative/models.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/03e1f926594abd9b9e8d69d13840427397046e43/docs/gen-ai/non-normative/models.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6u4RzT",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

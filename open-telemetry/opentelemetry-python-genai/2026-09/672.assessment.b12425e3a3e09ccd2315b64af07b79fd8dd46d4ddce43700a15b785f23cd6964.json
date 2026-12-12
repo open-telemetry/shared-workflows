@@ -1,0 +1,120 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "e9b4f181737718fc70a8571556ca12496a5045a6dbc1f6bb905cd23d58d36a0b",
+  "input_digest": "b12425e3a3e09ccd2315b64af07b79fd8dd46d4ddce43700a15b785f23cd6964",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7306c1d4c3696f2c57b4b6590b720919a562645a/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ebbb23f031e7ff9d590436b19f4d772c9366fe78/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/10c51a9befc9690e788c44c400499d6fd23d0831"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        try:\n            self._self_message = accumulate_event(**kwargs)\n        except BaseException as exc:\n            _accumulation_disabled = True\n            if not isinstance(exc, Exception):\n                raise\n            _logger.warning(\n                \"Failed to accumulate streaming content; this Anthropic SDK \"\n                \"version is not supported. Future content accumulation is \"\n                \"suppressed; please upgrade opentelemetry-instrumentation-genai-anthropic \"\n                \"or report an issue.\",\n                exc_info=True,\n            )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/wrappers.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ebbb23f031e7ff9d590436b19f4d772c9366fe78/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/wrappers.py"
+        },
+        "reviewed": {
+          "excerpt": "        try:\n            self._self_message = accumulate_event(**kwargs)\n        except BaseException:\n            _accumulation_disabled = True\n            _logger.warning(\n                \"Failed to accumulate streaming content; this Anthropic SDK \"\n                \"version is not supported. Future content accumulation is \"\n                \"suppressed; please upgrade opentelemetry-instrumentation-genai-anthropic \"\n                \"or report an issue.\",\n                exc_info=True,\n            )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/wrappers.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7306c1d4c3696f2c57b4b6590b720919a562645a/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/wrappers.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86hM5gd",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7306c1d4c3696f2c57b4b6590b720919a562645a/instrumentation/opentelemetry-instrumentation-genai-anthropic/.changelog/672.fixed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7306c1d4c3696f2c57b4b6590b720919a562645a/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ebbb23f031e7ff9d590436b19f4d772c9366fe78/instrumentation/opentelemetry-instrumentation-genai-anthropic/.changelog/672.fixed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ebbb23f031e7ff9d590436b19f4d772c9366fe78/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/wrappers.py"
+      ],
+      "id": "PRRT_kwDOSbspP86hM5hD",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7306c1d4c3696f2c57b4b6590b720919a562645a/instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_async_wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ebbb23f031e7ff9d590436b19f4d772c9366fe78/instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_async_wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7306c1d4c3696f2c57b4b6590b720919a562645a/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ebbb23f031e7ff9d590436b19f4d772c9366fe78/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/wrappers.py"
+      ],
+      "id": "PRRT_kwDOSbspP86hM5h5",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7306c1d4c3696f2c57b4b6590b720919a562645a/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ebbb23f031e7ff9d590436b19f4d772c9366fe78/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/wrappers.py"
+      ],
+      "id": "PRRT_kwDOSbspP86hM5hb",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7306c1d4c3696f2c57b4b6590b720919a562645a/instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_async_wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ebbb23f031e7ff9d590436b19f4d772c9366fe78/instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_async_wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/10c51a9befc9690e788c44c400499d6fd23d0831"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    def mock_accumulate(**kwargs):\n        calls.append(kwargs)\n        raise TypeError(\"Unexpected argument in new SDK version\")",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_async_wrappers.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ebbb23f031e7ff9d590436b19f4d772c9366fe78/instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_async_wrappers.py"
+        },
+        "reviewed": {
+          "excerpt": "    def mock_accumulate(**kwargs):\n        calls.append(kwargs)\n        raise BaseException(\"Unexpected failure\")",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_async_wrappers.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7306c1d4c3696f2c57b4b6590b720919a562645a/instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_async_wrappers.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86hM5ii",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7306c1d4c3696f2c57b4b6590b720919a562645a/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ebbb23f031e7ff9d590436b19f4d772c9366fe78/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/wrappers.py"
+      ],
+      "id": "PRRT_kwDOSbspP86hPG6o",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7306c1d4c3696f2c57b4b6590b720919a562645a/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ebbb23f031e7ff9d590436b19f4d772c9366fe78/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/wrappers.py"
+      ],
+      "id": "PRRT_kwDOSbspP86hPIgm",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

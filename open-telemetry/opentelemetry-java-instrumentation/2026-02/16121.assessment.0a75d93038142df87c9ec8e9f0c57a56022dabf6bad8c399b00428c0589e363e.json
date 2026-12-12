@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "d7a5f178800dd4bdc63ab8efd44225de0eb9308b1e64bd047d3e9925800101c7",
+  "input_digest": "0a75d93038142df87c9ec8e9f0c57a56022dabf6bad8c399b00428c0589e363e",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/957636e2599e019063af35465f7c597db038db62/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/rpc/RpcAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/79bec32eb728cb49d90dfe3e816208e617da2497/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/rpc/RpcAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/b56518f34de28fce2aef200532d99ecb78c0759a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Nullable\n  default String getErrorType(\n      REQUEST request, @Nullable RESPONSE response, @Nullable Throwable error) {\n    return null;\n  }\n}",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/rpc/RpcAttributesGetter.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/79bec32eb728cb49d90dfe3e816208e617da2497/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/rpc/RpcAttributesGetter.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Nullable\n  default String getErrorType(\n      REQUEST request, @Nullable RESPONSE response, @Nullable Throwable error) {\n    return null;\n  }\n\n  /**\n   * Returns whether the RPC method is recognized as a predefined method by the RPC framework or\n   * library.\n   *\n   * <p>Some RPC frameworks or libraries provide a fixed set of recognized methods for client stubs\n   * and server implementations. Instrumentations for such frameworks MUST return {@code true} only\n   * when the method is recognized by the framework or library.",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/rpc/RpcAttributesGetter.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/957636e2599e019063af35465f7c597db038db62/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/rpc/RpcAttributesGetter.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85tkXFQ",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

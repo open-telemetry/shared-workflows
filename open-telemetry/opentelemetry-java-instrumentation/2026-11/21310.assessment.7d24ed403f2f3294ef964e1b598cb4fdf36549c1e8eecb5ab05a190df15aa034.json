@@ -1,0 +1,43 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "e1b5b4665cb92c5cc2f5c218c42438d88730b3ac24b1241c5bb2b77161024d78",
+  "input_digest": "7d24ed403f2f3294ef964e1b598cb4fdf36549c1e8eecb5ab05a190df15aa034",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/89d4d3b705bad2504ee31c1a758d899b0d42572e/instrumentation/kafka/kafka-clients/kafka-clients-0.11/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/89d4d3b705bad2504ee31c1a758d899b0d42572e/.github/scripts/instrumentations.sh",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2e53d628892cd117d5fb9e2257eb509316137754/instrumentation/kafka/kafka-clients/kafka-clients-0.11/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2e53d628892cd117d5fb9e2257eb509316137754/.github/scripts/instrumentations.sh",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/8c30bef027f24e149197b85c9987fa6014886730"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  \"kafka:kafka-clients:kafka-clients-0.11:javaagent:test\"\n  \"kafka:kafka-clients:kafka-clients-0.11:javaagent:testExperimental\"\n  \"kafka:kafka-clients:kafka-clients-0.11:javaagent:testMetrics\"\n  \"kafka:kafka-clients:kafka-clients-0.11:javaagent:testReceiveTelemetry\"",
+          "path": ".github/scripts/instrumentations.sh",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2e53d628892cd117d5fb9e2257eb509316137754/.github/scripts/instrumentations.sh"
+        },
+        "reviewed": {
+          "excerpt": "  \"kafka:kafka-clients:kafka-clients-0.11:javaagent:test\"\n  \"kafka:kafka-clients:kafka-clients-0.11:javaagent:testExperimental\"\n  \"kafka:kafka-clients:kafka-clients-0.11:javaagent:testReceiveTelemetry\"",
+          "path": ".github/scripts/instrumentations.sh",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/89d4d3b705bad2504ee31c1a758d899b0d42572e/.github/scripts/instrumentations.sh"
+        }
+      },
+      "id": "PRRT_kwDODJKVX8637xs0",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86370b-",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX8637xs0",
+      "status": "duplicate"
+    }
+  ]
+}

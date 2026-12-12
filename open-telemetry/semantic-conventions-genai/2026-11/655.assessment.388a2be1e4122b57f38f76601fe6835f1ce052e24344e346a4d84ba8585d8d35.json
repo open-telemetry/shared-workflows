@@ -1,0 +1,459 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "c12a407904ac710edfe2704c6f2a2d5b160f7cc48e225138ec6ed37fe4e4aa8c",
+  "input_digest": "388a2be1e4122b57f38f76601fe6835f1ce052e24344e346a4d84ba8585d8d35",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/11162fd3e49aad89e23cb2af7d99ba178562e6ed/reference/scenarios/openai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/191fc4e326af702a9a8f66de2926de4f2df08717/reference/scenarios/openai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/acc2d958cb0645c7527243a73b71e6e458c716ec"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "_CLIENT_DURATION_BUCKETS = [0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30, 60]\n\n_time_to_first_chunk = _reference_meter.create_histogram(\n    \"gen_ai.client.inference.time_to_first_chunk\",\n    unit=\"s\",\n    description=\"Time to receive the first output chunk of a streaming inference operation.\",\n    explicit_bucket_boundaries_advisory=_CLIENT_DURATION_BUCKETS,\n)",
+          "path": "reference/scenarios/openai/scenario.py",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/191fc4e326af702a9a8f66de2926de4f2df08717/reference/scenarios/openai/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "_time_to_first_chunk = _reference_meter.create_histogram(\n    \"gen_ai.client.inference.time_to_first_chunk\",\n    unit=\"s\",\n    description=\"Time to receive the first output chunk of a streaming inference operation.\",\n)",
+          "path": "reference/scenarios/openai/scenario.py",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/11162fd3e49aad89e23cb2af7d99ba178562e6ed/reference/scenarios/openai/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM64mCyT",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM64s1eW",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/7b45e907dc09414977e5f007b80bbd068f5e07ae/changelog.d/655.breaking.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/191fc4e326af702a9a8f66de2926de4f2df08717/changelog.d/655.breaking.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/7b45e907dc09414977e5f007b80bbd068f5e07ae/docs/gen-ai/client-invoke-agent.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/191fc4e326af702a9a8f66de2926de4f2df08717/docs/gen-ai/client-invoke-agent.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/7b45e907dc09414977e5f007b80bbd068f5e07ae/docs/gen-ai/retrieval.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/191fc4e326af702a9a8f66de2926de4f2df08717/docs/gen-ai/retrieval.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/258b6d2bdeb3aed53edf93c49ecb54ebb09765ae"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "### Metric: `gen_ai.retrieval.duration`\n\nThis metric SHOULD be specified with [ExplicitBucketBoundaries] of [0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30, 60].",
+          "path": "docs/gen-ai/retrieval.md",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/191fc4e326af702a9a8f66de2926de4f2df08717/docs/gen-ai/retrieval.md"
+        },
+        "reviewed": {
+          "excerpt": "### Metric: `gen_ai.retrieval.duration`\n\nThis metric SHOULD be specified with [ExplicitBucketBoundaries] of [0.01, 0.02, 0.04, 0.08, 0.16, 0.32, 0.64, 1.28, 2.56, 5.12, 10.24, 20.48, 40.96, 81.92].",
+          "path": "docs/gen-ai/retrieval.md",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/7b45e907dc09414977e5f007b80bbd068f5e07ae/docs/gen-ai/retrieval.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM67EUuO",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e76f579a9e998d96070a00849eed765ab3f5489e/docs/gen-ai/client-inference.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e76f579a9e998d96070a00849eed765ab3f5489e/reference/scenarios/openai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/191fc4e326af702a9a8f66de2926de4f2df08717/docs/gen-ai/client-inference.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/191fc4e326af702a9a8f66de2926de4f2df08717/reference/scenarios/openai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/191fc4e326af702a9a8f66de2926de4f2df08717",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/e95c21e4f56365da9ab7bc3236400e16f79d26a7"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "_CLIENT_DURATION_BUCKETS = [0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30, 60]\n\n_time_to_first_chunk = _reference_meter.create_histogram(\n    \"gen_ai.client.inference.time_to_first_chunk\",\n    unit=\"s\",\n    description=\"Time to receive the first output chunk of a streaming inference operation.\",\n    explicit_bucket_boundaries_advisory=_CLIENT_DURATION_BUCKETS,\n)\n_time_per_output_chunk = _reference_meter.create_histogram(\n    \"gen_ai.client.inference.time_per_output_chunk\",\n    unit=\"s\",\n    description=\"Time between successive output chunks of a streaming inference operation.\",\n    explicit_bucket_boundaries_advisory=_CLIENT_DURATION_BUCKETS,\n)\n\n_embeddings_duration = _reference_meter.create_histogram(",
+          "path": "reference/scenarios/openai/scenario.py",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/191fc4e326af702a9a8f66de2926de4f2df08717/reference/scenarios/openai/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "_time_to_first_chunk = _reference_meter.create_histogram(\n    \"gen_ai.client.inference.time_to_first_chunk\",\n    unit=\"s\",\n    description=\"Time to receive the first output chunk of a streaming inference operation.\",\n    explicit_bucket_boundaries_advisory=[\n        0.01,\n        0.025,\n        0.05,\n        0.1,\n        0.25,\n        0.5,\n        1,\n        2.5,\n        5,\n        10,\n        30,\n        60,\n    ],\n)\n\n_embeddings_duration = _reference_meter.create_histogram(",
+          "path": "reference/scenarios/openai/scenario.py",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/e76f579a9e998d96070a00849eed765ab3f5489e/reference/scenarios/openai/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM67Gy8t",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e76f579a9e998d96070a00849eed765ab3f5489e/reference/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e76f579a9e998d96070a00849eed765ab3f5489e/reference/scenarios/transformers/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/191fc4e326af702a9a8f66de2926de4f2df08717/reference/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/191fc4e326af702a9a8f66de2926de4f2df08717/reference/scenarios/transformers/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/191fc4e326af702a9a8f66de2926de4f2df08717/reference/scenarios/transformers/scenario.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "_reference_meter = reference_meter()\n_request_duration = _reference_meter.create_histogram(\n    \"gen_ai.server.request.duration\",\n    unit=\"s\",\n    description=\"Duration of a model server request.\",\n    explicit_bucket_boundaries_advisory=[0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30, 60],\n)",
+          "path": "reference/scenarios/transformers/scenario.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/191fc4e326af702a9a8f66de2926de4f2df08717/reference/scenarios/transformers/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": null,
+          "path": "reference/scenarios/transformers/scenario.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/e76f579a9e998d96070a00849eed765ab3f5489e/reference/scenarios/transformers/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM67Gy9Z",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e76f579a9e998d96070a00849eed765ab3f5489e/docs/gen-ai/gen-ai-metrics.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/191fc4e326af702a9a8f66de2926de4f2df08717/docs/gen-ai/gen-ai-metrics.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e76f579a9e998d96070a00849eed765ab3f5489e/reference/reports/gen-ai-server-time-to-first-token-metric.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/191fc4e326af702a9a8f66de2926de4f2df08717/reference/reports/gen-ai-server-time-to-first-token-metric.md"
+      ],
+      "id": "PRRT_kwDOSUeMrM67Gy-Z",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e76f579a9e998d96070a00849eed765ab3f5489e/docs/gen-ai/gen-ai-metrics.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e76f579a9e998d96070a00849eed765ab3f5489e/reference/scenarios/transformers/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/191fc4e326af702a9a8f66de2926de4f2df08717/docs/gen-ai/gen-ai-metrics.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/191fc4e326af702a9a8f66de2926de4f2df08717/reference/scenarios/transformers/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/191fc4e326af702a9a8f66de2926de4f2df08717/reference/scenarios/transformers/scenario.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "_time_per_output_token = _reference_meter.create_histogram(\n    \"gen_ai.server.time_per_output_token\",\n    unit=\"s\",\n    description=\"Time per output token generated after the first token.\",\n    explicit_bucket_boundaries_advisory=[0.001, 0.0025, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1],\n)",
+          "path": "reference/scenarios/transformers/scenario.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/191fc4e326af702a9a8f66de2926de4f2df08717/reference/scenarios/transformers/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": null,
+          "path": "reference/scenarios/transformers/scenario.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/e76f579a9e998d96070a00849eed765ab3f5489e/reference/scenarios/transformers/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM67Gy94",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e76f579a9e998d96070a00849eed765ab3f5489e/reference/scenarios/mcp/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/191fc4e326af702a9a8f66de2926de4f2df08717/reference/scenarios/mcp/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/e95c21e4f56365da9ab7bc3236400e16f79d26a7"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "_MCP_DURATION_BUCKETS = [0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30, 60, 120, 300]\n\n_client_operation_duration = _reference_meter.create_histogram(\n    \"mcp.client.operation.duration\",\n    unit=\"s\",\n    description=(\n        \"The duration of the MCP request or notification as observed on the sender \"\n        \"from the time it was sent until the response or ack is received.\"\n    ),\n    explicit_bucket_boundaries_advisory=_MCP_DURATION_BUCKETS,\n)\n_server_operation_duration = _reference_meter.create_histogram(\n    \"mcp.server.operation.duration\",\n    unit=\"s\",\n    description=(\n        \"MCP request or notification duration as observed on the receiver \"\n        \"from the time it was received until the result or ack is sent.\"\n    ),\n    explicit_bucket_boundaries_advisory=_MCP_DURATION_BUCKETS,\n)",
+          "path": "reference/scenarios/mcp/scenario.py",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/191fc4e326af702a9a8f66de2926de4f2df08717/reference/scenarios/mcp/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "_MCP_DURATION_BUCKETS = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 30, 60, 120, 300]\n\n_client_operation_duration = _reference_meter.create_histogram(\n    \"mcp.client.operation.duration\",\n    unit=\"s\",\n    description=(\n        \"The duration of the MCP request or notification as observed on the sender \"\n        \"from the time it was sent until the response or ack is received.\"\n    ),\n    explicit_bucket_boundaries_advisory=_MCP_DURATION_BUCKETS,\n)\n_server_operation_duration = _reference_meter.create_histogram(\n    \"mcp.server.operation.duration\",\n    unit=\"s\",\n    description=(\n        \"MCP request or notification duration as observed on the receiver \"\n        \"from the time it was received until the result or ack is sent.\"\n    ),\n    explicit_bucket_boundaries_advisory=_MCP_DURATION_BUCKETS,\n)",
+          "path": "reference/scenarios/mcp/scenario.py",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/e76f579a9e998d96070a00849eed765ab3f5489e/reference/scenarios/mcp/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM67Gy_E",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e76f579a9e998d96070a00849eed765ab3f5489e/reference/scenarios/mcp/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e76f579a9e998d96070a00849eed765ab3f5489e/reference/scenarios/mcp/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/191fc4e326af702a9a8f66de2926de4f2df08717/reference/scenarios/mcp/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/191fc4e326af702a9a8f66de2926de4f2df08717/reference/scenarios/mcp/data.json"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      \"server.address\",\n      \"server.port\"\n    ],\n    \"mcp.client.session.duration\": [\n      \"mcp.protocol.version\",\n      \"network.protocol.name\",\n      \"server.address\",\n      \"server.port\"\n    ],\n    \"mcp.server.operation.duration\": [",
+          "path": "reference/scenarios/mcp/data.json",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/191fc4e326af702a9a8f66de2926de4f2df08717/reference/scenarios/mcp/data.json"
+        },
+        "reviewed": {
+          "excerpt": "      \"server.address\",\n      \"server.port\"\n    ],\n    \"mcp.server.operation.duration\": [",
+          "path": "reference/scenarios/mcp/data.json",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/e76f579a9e998d96070a00849eed765ab3f5489e/reference/scenarios/mcp/data.json"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM67Gy_m",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e76f579a9e998d96070a00849eed765ab3f5489e/reference/scenarios/mcp/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/191fc4e326af702a9a8f66de2926de4f2df08717/reference/scenarios/mcp/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/191fc4e326af702a9a8f66de2926de4f2df08717/reference/scenarios/mcp/scenario.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        \"from the time it was received until the result or ack is sent.\"\n    ),\n    explicit_bucket_boundaries_advisory=_MCP_DURATION_BUCKETS,\n)\n_client_session_duration = _reference_meter.create_histogram(\n    \"mcp.client.session.duration\",\n    unit=\"s\",\n    description=\"The duration of the MCP session as observed on the MCP client.\",\n    explicit_bucket_boundaries_advisory=_MCP_DURATION_BUCKETS,\n)\n_server_session_duration = _reference_meter.create_histogram(\n    \"mcp.server.session.duration\",\n    unit=\"s\",\n    description=\"The duration of the MCP session as observed on the MCP server.\",\n    explicit_bucket_boundaries_advisory=_MCP_DURATION_BUCKETS,\n)\n\n\nasync def _serve_reference_connection(server, dispatcher, *, connection: Connection, **kwargs: Any) -> None:\n    \"\"\"Measure a stateful Streamable HTTP session around the SDK connection loop.\"\"\"",
+          "path": "reference/scenarios/mcp/scenario.py",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/191fc4e326af702a9a8f66de2926de4f2df08717/reference/scenarios/mcp/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "        \"from the time it was received until the result or ack is sent.\"\n    ),\n    explicit_bucket_boundaries_advisory=_MCP_DURATION_BUCKETS,\n)\n\n\nclass ReferenceMCPServerMiddleware(ServerMiddleware[Any]):\n    \"\"\"MCP server middleware that emits `mcp.server` spans and `mcp.server.operation.duration`.\"\"\"",
+          "path": "reference/scenarios/mcp/scenario.py",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/e76f579a9e998d96070a00849eed765ab3f5489e/reference/scenarios/mcp/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM67GzAG",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e95c21e4f56365da9ab7bc3236400e16f79d26a7/reference/scenarios/google-adk/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/191fc4e326af702a9a8f66de2926de4f2df08717/reference/scenarios/google-adk/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/191fc4e326af702a9a8f66de2926de4f2df08717/reference/scenarios/google-adk/scenario.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "_reference_tracer = reference_tracer()\n_reference_meter = reference_meter()\n\n_tool_execution_duration = _reference_meter.create_histogram(\n    \"gen_ai.execute_tool.duration\",\n    unit=\"s\",\n    description=\"Duration of tool executions.\",\n    explicit_bucket_boundaries_advisory=[0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30, 60],\n)\n_invoke_duration = _reference_meter.create_histogram(\n    \"gen_ai.invoke_agent.duration\",\n    unit=\"s\",",
+          "path": "reference/scenarios/google-adk/scenario.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/191fc4e326af702a9a8f66de2926de4f2df08717/reference/scenarios/google-adk/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "_reference_tracer = reference_tracer()\n_reference_meter = reference_meter()\n\n_invoke_duration = _reference_meter.create_histogram(\n    \"gen_ai.invoke_agent.duration\",\n    unit=\"s\",",
+          "path": "reference/scenarios/google-adk/scenario.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/e95c21e4f56365da9ab7bc3236400e16f79d26a7/reference/scenarios/google-adk/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM67i2jb",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e95c21e4f56365da9ab7bc3236400e16f79d26a7/reference/scenarios/adk_a2a/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/191fc4e326af702a9a8f66de2926de4f2df08717/reference/scenarios/adk_a2a/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e95c21e4f56365da9ab7bc3236400e16f79d26a7/reference/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/191fc4e326af702a9a8f66de2926de4f2df08717/reference/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/d730973d789e101731b6ca44c520fd76583b7f17"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    # ADK uses this metric for inference that belongs to the underlying Gemini client.\n    tp, lp, mp = setup_otel(\n        resource=resource,\n        metric_views=(View(instrument_name=\"gen_ai.client.operation.duration\", aggregation=DropAggregation()),),\n    )\n\n    # Serve the real ADK agent over A2A and invoke it",
+          "path": "reference/scenarios/adk_a2a/scenario.py",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/191fc4e326af702a9a8f66de2926de4f2df08717/reference/scenarios/adk_a2a/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "    tp, lp, mp = setup_otel(resource=resource)\n\n    # Serve the real ADK agent over A2A and invoke it",
+          "path": "reference/scenarios/adk_a2a/scenario.py",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/e95c21e4f56365da9ab7bc3236400e16f79d26a7/reference/scenarios/adk_a2a/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM67i2kS",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f8d0af8243a1ece46716a5d84dd73867c6e184c5/reference/scenarios/transformers/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/191fc4e326af702a9a8f66de2926de4f2df08717/reference/scenarios/transformers/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/e19d66d3e670658586cc367c5173263fe2ff2daa"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        error_type: str | None = None\n        try:\n            await super().__call__(scope, receive, send_body)\n        except (asyncio.CancelledError, Exception) as error:\n            error_type = type(error).__qualname__\n            raise\n        else:\n            if not response_finished:\n                error_type = \"client_disconnected\"\n            elif not self.timing.completed:\n                error_type = \"generation_failed\"\n        finally:\n            duration = perf_counter() - self.started_at\n            duration_attributes = attributes if error_type is None else attributes | {\"error.type\": error_type}\n            _request_duration.record(duration, duration_attributes)",
+          "path": "reference/scenarios/transformers/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/191fc4e326af702a9a8f66de2926de4f2df08717/reference/scenarios/transformers/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "        async def record_stream_duration() -> AsyncIterator[str | bytes | memoryview]:\n            async for chunk in chunks:\n                yield chunk\n            duration = perf_counter() - started_at\n            if not timing.completed:\n                _request_duration.record(duration, attributes | {\"error.type\": \"generation_failed\"})\n                return\n            _request_duration.record(duration, attributes)",
+          "path": "reference/scenarios/transformers/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/f8d0af8243a1ece46716a5d84dd73867c6e184c5/reference/scenarios/transformers/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM67kXH1",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f8d0af8243a1ece46716a5d84dd73867c6e184c5/reference/scenarios/openai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/191fc4e326af702a9a8f66de2926de4f2df08717/reference/scenarios/openai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/4bff7c786a8b1c4b3e1c9dba0f8d84122e9cfa8c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            for delta in output_deltas:\n                advance(0.3)\n                yield f\"data: {json.dumps(chunk(delta))}\\n\\n\".encode()\n                advance(0.1)\n                yield f\"data: {json.dumps(chunk({}))}\\n\\n\".encode()",
+          "path": "reference/scenarios/openai/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/191fc4e326af702a9a8f66de2926de4f2df08717/reference/scenarios/openai/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "            for index, delta in enumerate(output_deltas):\n                advance(0.3)\n                yield f\"data: {json.dumps(chunk(delta))}\\n\\n\".encode()\n                if index + 1 < len(output_deltas):\n                    advance(0.1)\n                    yield f\"data: {json.dumps(chunk({}))}\\n\\n\".encode()",
+          "path": "reference/scenarios/openai/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/f8d0af8243a1ece46716a5d84dd73867c6e184c5/reference/scenarios/openai/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM67kXIf",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/64e81c1893ff2c33f596c65093aa6c883d69dc4c/reference/scenarios/transformers/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/191fc4e326af702a9a8f66de2926de4f2df08717/reference/scenarios/transformers/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/64e81c1893ff2c33f596c65093aa6c883d69dc4c/reference/scenarios/transformers/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/191fc4e326af702a9a8f66de2926de4f2df08717/reference/scenarios/transformers/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/b1e2a198c054b5197a3246be3eee7349acac7459"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        model_id, model, processor = super()._resolve_model(body)\n        timing = _token_timing.get()\n        if timing is not None:\n            timing.response_model = model_id\n        return model_id, model, processor\n\n    async def handle_request(self, body: dict, request_id: str) -> StreamingResponse | JSONResponse:\n        started_at = perf_counter()\n        timing = TokenTiming()\n        attributes: dict[str, str | int] = {\n            \"gen_ai.operation.name\": \"text_completion\",\n            \"gen_ai.provider.name\": \"transformers\",\n        }\n        endpoint = _server_endpoint.get()\n        if endpoint is not None:\n            address, port = endpoint\n            attributes[\"server.address\"] = address\n            if port is not None:\n                attributes[\"server.port\"] = port",
+          "path": "reference/scenarios/transformers/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/191fc4e326af702a9a8f66de2926de4f2df08717/reference/scenarios/transformers/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "class ReferenceCompletionHandler(CompletionHandler):\n    async def handle_request(self, body: dict, request_id: str) -> StreamingResponse | JSONResponse:\n        started_at = perf_counter()\n        timing = TokenTiming()\n        attributes = {\"gen_ai.operation.name\": \"text_completion\", \"gen_ai.provider.name\": \"transformers\"}\n        error_type: str | None = None\n        context = _token_timing.set(timing)\n        try:\n            response = await super().handle_request(body, request_id)",
+          "path": "reference/scenarios/transformers/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/64e81c1893ff2c33f596c65093aa6c883d69dc4c/reference/scenarios/transformers/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM67lrYk",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/b1e2a198c054b5197a3246be3eee7349acac7459/reference/scenarios/adk_a2a/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/191fc4e326af702a9a8f66de2926de4f2df08717/reference/scenarios/adk_a2a/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/d730973d789e101731b6ca44c520fd76583b7f17"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    # ADK uses this metric for inference that belongs to the underlying Gemini client.\n    tp, lp, mp = setup_otel(\n        resource=resource,\n        metric_views=(View(instrument_name=\"gen_ai.client.operation.duration\", aggregation=DropAggregation()),),\n    )",
+          "path": "reference/scenarios/adk_a2a/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/191fc4e326af702a9a8f66de2926de4f2df08717/reference/scenarios/adk_a2a/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "    tp, lp, mp = setup_otel(resource=resource)\n    operation_duration = reference_meter().create_histogram(\n        \"gen_ai.client.operation.duration\",\n        unit=\"s\",\n        description=\"GenAI operation duration.\",\n        explicit_bucket_boundaries_advisory=[0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30, 60],\n    )",
+          "path": "reference/scenarios/adk_a2a/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/b1e2a198c054b5197a3246be3eee7349acac7459/reference/scenarios/adk_a2a/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM67mzud",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/b1e2a198c054b5197a3246be3eee7349acac7459/reference/scenarios/transformers/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/191fc4e326af702a9a8f66de2926de4f2df08717/reference/scenarios/transformers/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/e3e3f248434a3d688dd7129b805a82c112b132f6"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            \"gen_ai.provider.name\": \"transformers\",\n        }\n        endpoint = _server_endpoint.get()\n        if endpoint is not None:\n            address, port = endpoint\n            attributes[\"server.address\"] = address\n            if port is not None:\n                attributes[\"server.port\"] = port\n        request_model = body.get(\"model\")\n        if isinstance(request_model, str):\n            attributes[\"gen_ai.request.model\"] = request_model\n\n        context = _token_timing.set(timing)\n        try:\n            response = await super().handle_request(body, request_id)\n        except (asyncio.CancelledError, Exception) as error:\n            if body.get(\"stream\"):\n                error_attributes = attributes | {\"error.type\": type(error).__qualname__}\n                _request_duration.record(perf_counter() - started_at, error_attributes)\n            raise",
+          "path": "reference/scenarios/transformers/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/191fc4e326af702a9a8f66de2926de4f2df08717/reference/scenarios/transformers/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "            \"gen_ai.provider.name\": \"transformers\",\n        }\n        error_type: str | None = None\n        context = _token_timing.set(timing)\n        try:\n            response = await super().handle_request(body, request_id)\n        except (asyncio.CancelledError, Exception) as error:\n            error_type = type(error).__qualname__\n            raise\n        finally:\n            _token_timing.reset(context)\n            request_model = body.get(\"model\")\n            if isinstance(request_model, str):\n                attributes[\"gen_ai.request.model\"] = request_model\n            if error_type is not None and body.get(\"stream\"):\n                _request_duration.record(perf_counter() - started_at, attributes | {\"error.type\": error_type})",
+          "path": "reference/scenarios/transformers/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/b1e2a198c054b5197a3246be3eee7349acac7459/reference/scenarios/transformers/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM67mzug",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/b1e2a198c054b5197a3246be3eee7349acac7459/reference/scenarios/transformers/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/191fc4e326af702a9a8f66de2926de4f2df08717/reference/scenarios/transformers/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/46c9e232faa351143ac454a75995caf516238bfb"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        request_model = body.get(\"model\")\n        if isinstance(request_model, str):\n            attributes[\"gen_ai.request.model\"] = request_model\n\n        context = _token_timing.set(timing)\n        try:\n            response = await super().handle_request(body, request_id)\n        except (asyncio.CancelledError, Exception) as error:\n            if body.get(\"stream\"):\n                error_attributes = attributes | {\"error.type\": type(error).__qualname__}\n                _request_duration.record(perf_counter() - started_at, error_attributes)\n            raise\n        finally:\n            _token_timing.reset(context)",
+          "path": "reference/scenarios/transformers/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/191fc4e326af702a9a8f66de2926de4f2df08717/reference/scenarios/transformers/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "        error_type: str | None = None\n        context = _token_timing.set(timing)\n        try:\n            response = await super().handle_request(body, request_id)\n        except (asyncio.CancelledError, Exception) as error:\n            error_type = type(error).__qualname__\n            raise\n        finally:\n            _token_timing.reset(context)\n            request_model = body.get(\"model\")\n            if isinstance(request_model, str):\n                attributes[\"gen_ai.request.model\"] = request_model\n            if error_type is not None and body.get(\"stream\"):\n                _request_duration.record(perf_counter() - started_at, attributes | {\"error.type\": error_type})",
+          "path": "reference/scenarios/transformers/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/b1e2a198c054b5197a3246be3eee7349acac7459/reference/scenarios/transformers/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM67mzuk",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "ac59dd50c010accb3f86747163e167cced32395e774d9b1d02feffca89d9b551",
+  "input_digest": "68257fcc4b01f294d072eded25fb80da4c939df54d70dff1d431bdf983668bfa",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4086a66c2d14a05ee71eed0a7975f80ba29adab9/.github/agents/knowledge/testing-semconv-stability.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1850366613b785bfab93d8448ca68fcf8e8c787a/.github/agents/knowledge/testing-semconv-stability.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/4a55ae7a95c5ba447512d48f7b0212fc1fa061d9"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "`maybeStable()` returns one key, so use it for database tests that run only the default\nand stable modes. Do not add a `database/dup` test task. It does **not** apply where the\nmapping isn't 1:1 or where tests run in `/dup` mode.\n\n### Inline mode-dependent expectations\n\nWhen no established semconv utility applies, keep each mode-dependent expectation at the\nassertion site. Gate the expected value with the matching `emitOld*()` or `emitStable*()`\naccessor and use `null` to expect the attribute to be absent:\n\n```java\nequalTo(\n    RPC_GRPC_STATUS_CODE,\n    emitOldRpcSemconv() ? (long) Status.Code.OK.value() : null)\nequalTo(\n    RPC_RESPONSE_STATUS_CODE,\n    emitStableRpcSemconv() ? Status.Code.OK.name() : null)\n```\n\nThis paired form also covers `/dup` mode because both accessors return true. Do not hide\nthese expectations in separate conditional attribute blocks or helper-built lists.",
+          "path": ".github/agents/knowledge/testing-semconv-stability.md",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1850366613b785bfab93d8448ca68fcf8e8c787a/.github/agents/knowledge/testing-semconv-stability.md"
+        },
+        "reviewed": {
+          "excerpt": "`maybeStable()` does **not** cover `/dup` mode (it returns one key, not both), and does\n**not** apply where the mapping isn't 1:1 — for example `DB_RESPONSE_STATUS_CODE` →\n`ERROR_TYPE`. Use `emitOld*()` / `emitStable*()` `if` blocks for those.\n\n### `if` blocks (not `if/else`) when structure differs\n\nWhen the _set_ of asserted attributes differs between modes — not just values — use\nseparate top-level `if` blocks rather than `if/else`. For domains that support `/dup` mode\n(currently RPC), this is required so both branches run; for other domains it's a habit\nthat keeps the assertion `/dup`-safe if the domain ever adopts it:\n\n```java\nif (emitStableCodeSemconv()) {\n  assertThat(attributes).containsEntry(CODE_FUNCTION_NAME, \"MyClass.myMethod\");\n}\nif (emitOldCodeSemconv()) {\n  assertThat(attributes).containsEntry(CODE_NAMESPACE, \"MyClass\");\n}\n```",
+          "path": ".github/agents/knowledge/testing-semconv-stability.md",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4086a66c2d14a05ee71eed0a7975f80ba29adab9/.github/agents/knowledge/testing-semconv-stability.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86fyko4",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4086a66c2d14a05ee71eed0a7975f80ba29adab9/.github/agents/knowledge/testing-general-patterns.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1850366613b785bfab93d8448ca68fcf8e8c787a/.github/agents/knowledge/testing-general-patterns.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4086a66c2d14a05ee71eed0a7975f80ba29adab9/.github/instructions/java-tests.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1850366613b785bfab93d8448ca68fcf8e8c787a/.github/instructions/java-tests.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/1850366613b785bfab93d8448ca68fcf8e8c787a",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/1c3c24c4de40e4c42855408ad2ad503d92b8c2b8"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  // Good: pass each assertion directly and keep its mode check visible.\n  span.hasAttributesSatisfyingExactly(\n      equalTo(DB_USER, emitOldDatabaseSemconv() ? USER_DB : null),\n      equalTo(ERROR_TYPE, emitStableDatabaseSemconv() ? \"42601\" : null));",
+          "path": ".github/instructions/java-tests.instructions.md",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1850366613b785bfab93d8448ca68fcf8e8c787a/.github/instructions/java-tests.instructions.md"
+        },
+        "reviewed": {
+          "excerpt": "  // Good: each mode-dependent expectation remains visible at the assertion.\n  assertNodeListTarget(\n      span,\n      equalTo(DB_SYSTEM, emitStableDatabaseSemconv() ? null : ELASTICSEARCH),\n      equalTo(DB_SYSTEM_NAME, emitStableDatabaseSemconv() ? ELASTICSEARCH : null));",
+          "path": ".github/instructions/java-tests.instructions.md",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4086a66c2d14a05ee71eed0a7975f80ba29adab9/.github/instructions/java-tests.instructions.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86fykpR",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4086a66c2d14a05ee71eed0a7975f80ba29adab9/.github/instructions/java-tests.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1850366613b785bfab93d8448ca68fcf8e8c787a/.github/instructions/java-tests.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/1c3c24c4de40e4c42855408ad2ad503d92b8c2b8"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  // Good: pass each assertion directly and keep its mode check visible.\n  span.hasAttributesSatisfyingExactly(\n      equalTo(DB_USER, emitOldDatabaseSemconv() ? USER_DB : null),\n      equalTo(ERROR_TYPE, emitStableDatabaseSemconv() ? \"42601\" : null));",
+          "path": ".github/instructions/java-tests.instructions.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1850366613b785bfab93d8448ca68fcf8e8c787a/.github/instructions/java-tests.instructions.md"
+        },
+        "reviewed": {
+          "excerpt": "  // Good: each mode-dependent expectation remains visible at the assertion.\n  assertNodeListTarget(\n      span,\n      equalTo(DB_SYSTEM, emitStableDatabaseSemconv() ? null : ELASTICSEARCH),\n      equalTo(DB_SYSTEM_NAME, emitStableDatabaseSemconv() ? ELASTICSEARCH : null));",
+          "path": ".github/instructions/java-tests.instructions.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4086a66c2d14a05ee71eed0a7975f80ba29adab9/.github/instructions/java-tests.instructions.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86fykpg",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "6012e8dcc8f0561a4cacf494f04804c5068ebd60527f68ff2ef13c533a6c5957",
+  "input_digest": "55cab732d90f52294b62ecbe64bf58dd2d18d222e1ebf0f153dd98639c81fcf0",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/947a0962f367e7088cdd439e26ec9a696432e583/instrumentation-docs/src/test/java/io/opentelemetry/instrumentation/docs/utils/YamlHelperTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dca884a2a93679c5d6f8975d5a1de92cfd181c2b/instrumentation-docs/src/test/java/io/opentelemetry/instrumentation/docs/utils/YamlHelperTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/b9dae50f3dfd34b8c8aae6d76df000a9e6ec708a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    StringWriter stringWriter = new StringWriter();\n    try (BufferedWriter writer = new BufferedWriter(stringWriter)) {\n      YamlHelper.generateInstrumentationYaml(modules, writer);\n    }\n    return stringWriter.toString();",
+          "path": "instrumentation-docs/src/test/java/io/opentelemetry/instrumentation/docs/utils/YamlHelperTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dca884a2a93679c5d6f8975d5a1de92cfd181c2b/instrumentation-docs/src/test/java/io/opentelemetry/instrumentation/docs/utils/YamlHelperTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    StringWriter stringWriter = new StringWriter();\n    try (BufferedWriter writer = new BufferedWriter(stringWriter)) {\n\n        YamlHelper.generateInstrumentationYaml(modules, writer);\n        writer.flush();",
+          "path": "instrumentation-docs/src/test/java/io/opentelemetry/instrumentation/docs/utils/YamlHelperTest.java",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/947a0962f367e7088cdd439e26ec9a696432e583/instrumentation-docs/src/test/java/io/opentelemetry/instrumentation/docs/utils/YamlHelperTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Hnkt0",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

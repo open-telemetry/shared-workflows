@@ -1,0 +1,94 @@
+{
+  "head": "1cf56dfe792e82457f00d9eeec3de68c1c5e4444",
+  "merge": "047dd6f4808a2dcb64d6e677c21571dc53983b6c",
+  "merged": "2026-12-09T19:26:17Z",
+  "missing_roots": 0,
+  "number": 802,
+  "repo": "open-telemetry/semantic-conventions-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The replacement middleware drops `gen_ai.request.model`, although every agent's SDK client is configured with `model=\"gpt-4o-mini\"`. This remains a recommended agent-span attribute in `model/gen-ai/spans.yaml:864-866`, and omitting a capturable attribute conflicts with `.github/instructions/evaluate-reference.instructions.md:47`. Record the effective model from SDK options or client state, respecting per-run overrides, then regenerate the capture and reports.",
+      "created": "2026-12-05T22:12:51Z",
+      "hunk": "@@ -26,23 +48,157 @@\n }\n \n \n-async def run_agent_tool_call():\n-    \"\"\"Scenario: Agent Framework agent execution with native telemetry.\"\"\"\n-    from agent_framework import Agent, tool\n-    from agent_framework.observability import enable_sensitive_telemetry\n-    from agent_framework.openai import OpenAIChatClient\n-\n-    print(\"  [agent_run] agent with tool calling (native telemetry)\")\n-\n-    enable_sensitive_telemetry(force=True)\n+def message_parts(contents):\n+    parts = []\n+    for content in contents:\n+        if content.type == \"text\":\n+            parts.append({\"type\": \"text\", \"content\": content.text})\n+        elif content.type == \"function_call\":\n+            arguments = content.arguments\n+            parts.append(\n+                {\n+                    \"type\": \"tool_call\",\n+                    \"id\": content.call_id,\n+                    \"name\": content.name,\n+                    \"arguments\": json.loads(arguments) if isinstance(arguments, str) else arguments,\n+                }\n+            )\n+        elif content.type == \"function_result\":\n+            parts.append({\"type\": \"tool_call_response\", \"id\": content.call_id, \"response\": content.result})\n+    return parts\n+\n+\n+@agent_middleware\n+async def trace_agent_run(context: AgentContext, call_next):\n+    agent = context.agent\n+    attributes = {\n+        \"gen_ai.operation.name\": \"invoke_agent\",\n+        \"gen_ai.agent.name\": agent.name,\n+    }\n+    if agent.description:\n+        attributes[\"gen_ai.agent.description\"] = agent.description\n+    if is_root_invocation():\n+        attributes[\"gen_ai.agent.invocation.root\"] = True\n+    if context.messages:\n+        attributes[\"gen_ai.input.messages\"] = json.dumps(\n+            [{\"role\": message.role, \"parts\": message_parts(message.contents)} for message in context.messages]\n+        )\n+    options = agent.default_options | (context.options or {})\n+    for option, attribute in (",
+      "id": "PRRT_kwDOSUeMrM7AMOxc",
+      "opened": "2026-12-05T22:12:51Z",
+      "path": "reference/scenarios/agent-framework/scenario.py",
+      "replies": [
+        {
+          "at": "2026-12-07T05:07:51Z",
+          "body": "Fixed in 10c93d63. The agent spans now record the effective model from the run options, agent defaults, or SDK client, in that order. Conformance checks it on all seven agent spans, and I regenerated the snapshot and coverage report.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/802#discussion_r4821119501"
+        }
+      ],
+      "reviewed": "bd4fbddeb333cf946d6a2ff37fe2a493b9718013",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/802#discussion_r4813626432"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new workflow span omits `gen_ai.input.messages` and `gen_ai.output.messages`, although the prompt passed to `workflow.run` and the content returned through `result.get_outputs()` are available here. The child agent spans do not demonstrate these fields at the workflow boundary. Record the workflow input and returned content before ending this span, as required by `.github/instructions/evaluate-reference.instructions.md:47` for capturable attributes.",
+      "created": "2026-12-07T05:12:38Z",
+      "hunk": "@@ -188,29 +321,24 @@ async def run_agent_workflow():\n         .build()\n     )\n \n-    result = await workflow.run(\"Create a slogan for a compact electric van.\")\n+    attributes = {\n+        \"gen_ai.operation.name\": \"invoke_workflow\",\n+        \"gen_ai.agent.name\": workflow.name,\n+        \"gen_ai.agent.description\": workflow.description,\n+        \"gen_ai.agent.invocation.root\": True,\n+    }\n+    with (\n+        TRACER.start_as_current_span(f\"invoke_workflow {workflow.name}\", attributes=attributes),\n+        invocation_scope(),\n+    ):\n+        result = await workflow.run(\"Create a slogan for a compact electric van.\")",
+      "id": "PRRT_kwDOSUeMrM7AeA2E",
+      "opened": "2026-12-07T05:12:38Z",
+      "path": "reference/scenarios/agent-framework/scenario.py",
+      "replies": [
+        {
+          "at": "2026-12-07T05:33:53Z",
+          "body": "Added this in 5c336098. The workflow span records the SDK message passed to `Workflow.run` and the messages returned by the selected reviewer, without copying the child agents’ history. Strict conformance checks both attributes on the workflow span. The regenerated snapshot and reports are unchanged because they already cover both attributes at the shared span-type level.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/802#discussion_r4821275901"
+        }
+      ],
+      "reviewed": "10c93d63a15c409108b8b6f12a48a016ffeffeac",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/802#discussion_r4821146701"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "DylanRussell"
+      },
+      "body": "`trace_agent_run` and `instrument_tool` serialize `gen_ai.input.messages` (line 83), `gen_ai.system_instructions` (line 106), `gen_ai.tool.definitions` (line 108), `gen_ai.output.messages` (line 130), `gen_ai.tool.call.arguments` (line 162), and `gen_ai.tool.call.result` (line 189) with `json.dumps(...)`.\n\nPer `docs/gen-ai/gen-ai-spans.md#recording-content-on-attributes` (and `model/gen-ai/registry.yaml` for tool call arguments/results), these attributes MUST be recorded as structured `AnyValue`s rather than JSON strings. `opentelemetry-api==1.45.2` supports structured `AnyValue`s here (and `run_agent_workflow` on lines 330/344 already passes lists/dicts directly without `json.dumps`). Could we pass the structured values directly here as well?",
+      "created": "2026-12-07T21:21:45Z",
+      "hunk": "@@ -26,23 +48,163 @@\n }\n \n \n-async def run_agent_tool_call():\n-    \"\"\"Scenario: Agent Framework agent execution with native telemetry.\"\"\"\n-    from agent_framework import Agent, tool\n-    from agent_framework.observability import enable_sensitive_telemetry\n-    from agent_framework.openai import OpenAIChatClient\n-\n-    print(\"  [agent_run] agent with tool calling (native telemetry)\")\n-\n-    enable_sensitive_telemetry(force=True)\n+def message_parts(contents):\n+    parts = []\n+    for content in contents:\n+        if content.type == \"text\":\n+            parts.append({\"type\": \"text\", \"content\": content.text})\n+        elif content.type == \"function_call\":\n+            arguments = content.arguments\n+            parts.append(\n+                {\n+                    \"type\": \"tool_call\",\n+                    \"id\": content.call_id,\n+                    \"name\": content.name,\n+                    \"arguments\": json.loads(arguments) if isinstance(arguments, str) else arguments,\n+                }\n+            )\n+        elif content.type == \"function_result\":\n+            parts.append({\"type\": \"tool_call_response\", \"id\": content.call_id, \"response\": content.result})\n+    return parts\n+\n+\n+@agent_middleware\n+async def trace_agent_run(context: AgentContext, call_next):\n+    agent = context.agent\n+    attributes = {\n+        \"gen_ai.operation.name\": \"invoke_agent\",\n+        \"gen_ai.agent.name\": agent.name,\n+    }\n+    if agent.description:\n+        attributes[\"gen_ai.agent.description\"] = agent.description\n+    if is_root_invocation():\n+        attributes[\"gen_ai.agent.invocation.root\"] = True\n+    if context.messages:\n+        attributes[\"gen_ai.input.messages\"] = json.dumps(",
+      "id": "PRRT_kwDOSUeMrM7A33B5",
+      "opened": "2026-12-07T21:21:45Z",
+      "path": "reference/scenarios/agent-framework/scenario.py",
+      "replies": [
+        {
+          "at": "2026-12-08T06:12:03Z",
+          "body": "def1464cd391947889827cef51574287c1fe83c9",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/802#discussion_r4836686631"
+        }
+      ],
+      "reviewed": "5c33609891a65df7ed229248612b63c025134ba8",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/802#discussion_r4832215791"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "DylanRussell"
+      },
+      "body": "Two things on this `gen_ai.tool.call.result` block:\n\n1. None of the tools in this scenario return a JSON dict (`conformance.yaml` asserts `gen_ai.tool.call.result: {present: false}` on all four tools), so this branch is currently dead code and drops `agent-framework` from `gen_ai.tool.call.result` in `reference/reports/execute-tool-span.md`.\n2. Even if a tool did return a JSON dict, line 189 decodes it and immediately re-serializes it with `json.dumps(decoded)` instead of setting the `dict` object directly.\n\nCould we either remove this unused branch (if plain-text tools intentionally omit `gen_ai.tool.call.result`), or have a tool (e.g., `get_weather`) return a structured dict and set `decoded` directly as an `AnyValue` object?",
+      "created": "2026-12-07T21:21:45Z",
+      "hunk": "@@ -26,23 +48,163 @@\n }\n \n \n-async def run_agent_tool_call():\n-    \"\"\"Scenario: Agent Framework agent execution with native telemetry.\"\"\"\n-    from agent_framework import Agent, tool\n-    from agent_framework.observability import enable_sensitive_telemetry\n-    from agent_framework.openai import OpenAIChatClient\n-\n-    print(\"  [agent_run] agent with tool calling (native telemetry)\")\n-\n-    enable_sensitive_telemetry(force=True)\n+def message_parts(contents):\n+    parts = []\n+    for content in contents:\n+        if content.type == \"text\":\n+            parts.append({\"type\": \"text\", \"content\": content.text})\n+        elif content.type == \"function_call\":\n+            arguments = content.arguments\n+            parts.append(\n+                {\n+                    \"type\": \"tool_call\",\n+                    \"id\": content.call_id,\n+                    \"name\": content.name,\n+                    \"arguments\": json.loads(arguments) if isinstance(arguments, str) else arguments,\n+                }\n+            )\n+        elif content.type == \"function_result\":\n+            parts.append({\"type\": \"tool_call_response\", \"id\": content.call_id, \"response\": content.result})\n+    return parts\n+\n+\n+@agent_middleware\n+async def trace_agent_run(context: AgentContext, call_next):\n+    agent = context.agent\n+    attributes = {\n+        \"gen_ai.operation.name\": \"invoke_agent\",\n+        \"gen_ai.agent.name\": agent.name,\n+    }\n+    if agent.description:\n+        attributes[\"gen_ai.agent.description\"] = agent.description\n+    if is_root_invocation():\n+        attributes[\"gen_ai.agent.invocation.root\"] = True\n+    if context.messages:\n+        attributes[\"gen_ai.input.messages\"] = json.dumps(\n+            [{\"role\": message.role, \"parts\": message_parts(message.contents)} for message in context.messages]\n+        )\n+    run_options = context.options or {}\n+    options = agent.default_options | run_options\n+    model = run_options.get(\"model\")\n+    if model is None:\n+        model = agent.default_options.get(\"model\")\n+    if request_model := model or agent.client.model:\n+        attributes[\"gen_ai.request.model\"] = request_model\n+    for option, attribute in (\n+        (\"frequency_penalty\", \"gen_ai.request.frequency_penalty\"),\n+        (\"max_tokens\", \"gen_ai.request.max_tokens\"),\n+        (\"presence_penalty\", \"gen_ai.request.presence_penalty\"),\n+        (\"seed\", \"gen_ai.request.seed\"),\n+        (\"stop\", \"gen_ai.request.stop_sequences\"),\n+        (\"temperature\", \"gen_ai.request.temperature\"),\n+        (\"top_p\", \"gen_ai.request.top_p\"),\n+    ):\n+        value = options.get(option)\n+        if value is not None:\n+            attributes[attribute] = value\n+    if instructions := options.get(\"instructions\"):\n+        attributes[\"gen_ai.system_instructions\"] = json.dumps([{\"type\": \"text\", \"content\": instructions}])\n+    if tools := context.tools or options.get(\"tools\"):\n+        attributes[\"gen_ai.tool.definitions\"] = json.dumps(\n+            [\n+                {\n+                    \"type\": \"function\",\n+                    \"name\": function.name,\n+                    \"description\": function.description,\n+                    \"parameters\": function.parameters(),\n+                }\n+                for function in tools\n+            ]\n+        )\n \n+    with TRACER.start_as_current_span(f\"invoke_agent {agent.name}\", attributes=attributes) as span, invocation_scope():\n+        token = AGENT_NAME.set(agent.name)\n+        try:\n+            await call_next()\n+        finally:\n+            AGENT_NAME.reset(token)\n+        result = context.result\n+        if result.messages:\n+            span.set_attribute(\n+                \"gen_ai.output.messages\",\n+                json.dumps(\n+                    [{\"role\": message.role, \"parts\": message_parts(message.contents)} for message in result.messages]\n+                ),\n+            )\n+        if result.finish_reason:\n+            span.set_attribute(\"gen_ai.response.finish_reasons\", [result.finish_reason])\n+        usage = result.usage_details or {}\n+        for key, attribute in (\n+            (\"input_token_count\", \"gen_ai.usage.input_tokens\"),\n+            (\"output_token_count\", \"gen_ai.usage.output_tokens\"),\n+        ):\n+            if usage.get(key) is not None:\n+                span.set_attribute(attribute, usage[key])\n+\n+\n+def instrument_tool(function, *, find_skill=None):\n+    invoke = function.invoke\n+\n+    @wraps(invoke)\n+    async def invoke_with_span(*, arguments=None, tool_call_id=None, **kwargs):\n+        attributes = {\n+            \"gen_ai.operation.name\": \"execute_tool\",\n+            \"gen_ai.tool.name\": function.name,\n+            \"gen_ai.tool.type\": \"function\",\n+            \"gen_ai.tool.description\": function.description,\n+        }\n+        if tool_call_id is not None:\n+            attributes[\"gen_ai.tool.call.id\"] = tool_call_id\n+        if agent_name := AGENT_NAME.get():\n+            attributes[\"gen_ai.agent.name\"] = agent_name\n+        parameters = arguments.model_dump(mode=\"json\") if isinstance(arguments, BaseModel) else arguments\n+        if parameters is not None:\n+            attributes[\"gen_ai.tool.call.arguments\"] = json.dumps(parameters)\n+        span_name = f\"execute_tool {function.name}\"\n+        if find_skill is not None and parameters is not None:\n+            skill_name = parameters.get(\"skill_name\")\n+            resource_name = parameters.get(\"resource_name\") or parameters.get(\"script_name\")\n+            if skill_name:\n+                attributes[\"gen_ai.skill.name\"] = skill_name\n+                skill = find_skill(skill_name)\n+                if skill is not None:\n+                    attributes[\"gen_ai.skill.description\"] = skill.frontmatter.description\n+                    attributes[\"gen_ai.skill.source.uri\"] = pathlib.Path(skill.path).as_uri()\n+            if resource_name:\n+                attributes[\"gen_ai.skill.resource.name\"] = resource_name\n+                span_name = \" \".join(part for part in (span_name, skill_name, resource_name) if part)\n+            elif function.name == SkillsProvider.LOAD_SKILL_TOOL_NAME and skill_name:\n+                span_name += f\" {skill_name}\"\n+\n+        with TRACER.start_as_current_span(span_name, attributes=attributes) as span:\n+            result = await invoke(arguments=arguments, tool_call_id=tool_call_id, **kwargs)\n+            if len(result) == 1 and result[0].type == \"text\" and (text := result[0].text):\n+                # The SDK serializes structured tool results into a text item.\n+                try:\n+                    decoded = json.loads(text)\n+                except json.JSONDecodeError:\n+                    pass\n+                else:\n+                    if isinstance(decoded, dict):\n+                        span.set_attribute(\"gen_ai.tool.call.result\", json.dumps(decoded))\n+            return result",
+      "id": "PRRT_kwDOSUeMrM7A33CI",
+      "opened": "2026-12-07T21:21:45Z",
+      "path": "reference/scenarios/agent-framework/scenario.py",
+      "replies": [
+        {
+          "at": "2026-12-08T06:12:04Z",
+          "body": "3f3f5d4a04b2582f2fe54a21693911391319389e",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/802#discussion_r4836686828"
+        }
+      ],
+      "reviewed": "5c33609891a65df7ed229248612b63c025134ba8",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/802#discussion_r4832215806"
+    }
+  ]
+}

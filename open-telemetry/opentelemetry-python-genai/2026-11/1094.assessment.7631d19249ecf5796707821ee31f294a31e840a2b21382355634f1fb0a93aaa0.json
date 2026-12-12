@@ -1,0 +1,45 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "5e07e86ef836b044ec6f3b43f0ff772a9893e19b1221fd8b2849161181f3b025",
+  "input_digest": "7631d19249ecf5796707821ee31f294a31e840a2b21382355634f1fb0a93aaa0",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6311add44994266c218edde0d38f38bd6fd55f62/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/833408c0316f333ffc3e720cf494deb459d9ae97/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_invocation.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        token = (\n            attach(self.context)\n            if self._needs_activation and not self._finished\n            else None\n        )\n        try:\n            yield\n        # Stream wrappers read inside this block: end of iteration and\n        # generator close are not failures.\n        except (StopIteration, StopAsyncIteration, GeneratorExit):\n            raise\n        except BaseException as error:\n            self.fail(error)\n            raise\n        finally:\n            if token is not None:\n                detach(token)",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_invocation.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/833408c0316f333ffc3e720cf494deb459d9ae97/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_invocation.py"
+        },
+        "reviewed": {
+          "excerpt": "        if self._finished:\n            yield\n            return\n        token = attach(self.context)\n        try:\n            yield\n        # Stream wrappers read inside this block: end of iteration and\n        # generator close are not failures.\n        except (StopIteration, StopAsyncIteration, GeneratorExit):\n            raise\n        except BaseException as error:\n            self.fail(error)\n            raise\n        finally:\n            detach(token)",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_invocation.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6311add44994266c218edde0d38f38bd6fd55f62/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_invocation.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP863ZJQI",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6fecbf608d73c2d5efc2916d10cef6d3e83c07c7/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/833408c0316f333ffc3e720cf494deb459d9ae97/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_invocation.py"
+      ],
+      "id": "PRRT_kwDOSbspP864QfA7",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

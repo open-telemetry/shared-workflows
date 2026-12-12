@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "4a85c10a859e62567a21c3755d95fb874ec550c1610dd16ef7eda78b9eba0fc5",
+  "input_digest": "551701e73e67043514d793a6e88c51b577071f137d873d17b76c0071ebc80634",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2565bf6d7fe87b8dbc759fb681c214c7962a123f/instrumentation/elasticsearch/elasticsearch-transport-6.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7435b31efa16333815f126009bde049dd0ec395b/instrumentation/elasticsearch/elasticsearch-transport-6.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/988e22ed90cd3b0a7ab97d6a033afcdf5b5afc09"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  latestDepTestLibrary(\"org.elasticsearch.client:transport:6.4.+\") // see test suite below\n  latestDepTestLibrary(\"org.elasticsearch.plugin:transport-netty4-client:6.4.+\") // see test suite below",
+          "path": "instrumentation/elasticsearch/elasticsearch-transport-6.0/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7435b31efa16333815f126009bde049dd0ec395b/instrumentation/elasticsearch/elasticsearch-transport-6.0/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "  latestDepTestLibrary(\"org.elasticsearch.client:transport:6.4.+\")\n  latestDepTestLibrary(\"org.elasticsearch.plugin:transport-netty4-client:6.4.+\")",
+          "path": "instrumentation/elasticsearch/elasticsearch-transport-6.0/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2565bf6d7fe87b8dbc759fb681c214c7962a123f/instrumentation/elasticsearch/elasticsearch-transport-6.0/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86-zOuq",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

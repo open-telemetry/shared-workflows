@@ -1,0 +1,765 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "1cb7c1d0282648a1046b9789353e54ef5bb44ce32e0169d8ea991fbdb4288df7",
+  "input_digest": "ac6307ecb9ec330078c329a72febf9bb89af1fcf816f63ed2aa53b3b65ce33d4",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1f3471448d9f52ef970ceebb072effb8b1154aa4/tools/database/runner/tests/test_sql_contract.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/tools/database/runner/tests/test_sql_contract.py"
+      ],
+      "id": "PRRT_kwDOTuzK5c6d9RAN",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c22a25fb3418b8a73cda315c59ddf17a1383ea70/scenarios/database/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/scenarios/database/README.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "| Action kind | JDBC path |\n| --- | --- |\n| `query` | `Statement.executeQuery` |\n| `prepared_query` | `PreparedStatement.executeQuery` |",
+          "path": "scenarios/database/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/scenarios/database/README.md"
+        },
+        "reviewed": {
+          "excerpt": "| Scenario | JDBC path |\n| --- | --- |\n| `statement` | `Statement.executeQuery` |\n| `prepared_statement` | `PreparedStatement.executeQuery` |",
+          "path": "scenarios/database/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c22a25fb3418b8a73cda315c59ddf17a1383ea70/scenarios/database/README.md"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6d-ju2",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a87348b9bc1946d2ab89afa28289b8de6d83dd6a/scenarios/database/java/shared/jdbc/scenarios/src/main/java/io/opentelemetry/conformance/database/jdbc/JdbcScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/scenarios/database/java/shared/jdbc/scenarios/src/main/java/io/opentelemetry/conformance/database/jdbc/JdbcScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/scenarios/database/java/shared/jdbc/scenarios/src/test/java/io/opentelemetry/conformance/database/jdbc/JdbcScenarioTest.java"
+      ],
+      "id": "PRRT_kwDOTuzK5c6eLedk",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a87348b9bc1946d2ab89afa28289b8de6d83dd6a/scenarios/database/java/shared/jdbc/scenarios/src/main/java/io/opentelemetry/conformance/database/jdbc/JdbcScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/scenarios/database/java/shared/jdbc/scenarios/src/main/java/io/opentelemetry/conformance/database/jdbc/JdbcScenario.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static void batch(Connection connection, Batch operation) throws SQLException {\n    try (Statement statement = connection.createStatement()) {\n      for (String sql : operation.statements()) {\n        statement.addBatch(sql);\n      }\n      int[] updates = statement.executeBatch();\n      if (updates.length != operation.statements().size()\n          || Arrays.stream(updates).anyMatch(count -> count == Statement.EXECUTE_FAILED)) {\n        throw new IllegalStateException(\n            \"expected \"\n                + operation.statements().size()\n                + \" successful batch operations, got \"\n                + Arrays.toString(updates));\n      }\n    }\n  }",
+          "path": "scenarios/database/java/shared/jdbc/scenarios/src/main/java/io/opentelemetry/conformance/database/jdbc/JdbcScenario.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/scenarios/database/java/shared/jdbc/scenarios/src/main/java/io/opentelemetry/conformance/database/jdbc/JdbcScenario.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static void batch(Connection connection, Batch operation) throws SQLException {\n    try (Statement statement = connection.createStatement()) {\n      for (String sql : operation.statements()) {\n        statement.addBatch(sql);\n      }\n      statement.executeBatch();\n    }\n  }",
+          "path": "scenarios/database/java/shared/jdbc/scenarios/src/main/java/io/opentelemetry/conformance/database/jdbc/JdbcScenario.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a87348b9bc1946d2ab89afa28289b8de6d83dd6a/scenarios/database/java/shared/jdbc/scenarios/src/main/java/io/opentelemetry/conformance/database/jdbc/JdbcScenario.java"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6eLeeN",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a87348b9bc1946d2ab89afa28289b8de6d83dd6a/scenarios/database/java/shared/jdbc/scenarios/src/main/java/io/opentelemetry/conformance/database/jdbc/JdbcScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/scenarios/database/java/shared/jdbc/scenarios/src/main/java/io/opentelemetry/conformance/database/jdbc/JdbcScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/scenarios/database/java/shared/jdbc/scenarios/src/test/java/io/opentelemetry/conformance/database/jdbc/JdbcScenarioTest.java"
+      ],
+      "id": "PRRT_kwDOTuzK5c6eLeer",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a87348b9bc1946d2ab89afa28289b8de6d83dd6a/tools/database/sql-test-client/java/src/main/java/io/opentelemetry/conformance/database/sql/SqlContract.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/tools/database/sql-test-client/java/src/main/java/io/opentelemetry/conformance/database/sql/SqlContract.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    for (int index = 0; index < entries.size(); index++) {\n      JsonNode entry = entries.get(index);\n      String label = \"prepared query parameter[\" + index + \"]\";\n      if (!entry.isObject()) {\n        throw new IllegalArgumentException(label + \" must be a JSON object\");\n      }\n      requireOnlyFields(entry, label, \"type\", \"value\");\n      String type = readText(entry.get(\"type\"), label + \" type\");\n      if (!\"integer\".equals(type)) {\n        throw new IllegalArgumentException(label + \" has unsupported parameter type: \" + type);\n      }\n      JsonNode value = entry.get(\"value\");\n      if (value == null || !value.isInt()) {\n        throw new IllegalArgumentException(label + \" must have an integer value\");\n      }\n      parameters.add(new Parameter(value.intValue()));\n    }",
+          "path": "tools/database/sql-test-client/java/src/main/java/io/opentelemetry/conformance/database/sql/SqlContract.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/tools/database/sql-test-client/java/src/main/java/io/opentelemetry/conformance/database/sql/SqlContract.java"
+        },
+        "reviewed": {
+          "excerpt": "  private record ParameterEntry(String name, String type, JsonNode value) {\n    Parameter parameter() {\n      if (!\"integer\".equals(type)) {\n        throw new IllegalArgumentException(name + \" has unsupported parameter type: \" + type);\n      }\n      if (value == null || !value.isInt()) {\n        throw new IllegalArgumentException(name + \" must declare an integer value\");\n      }\n      return new Parameter(name, value.intValue());\n    }\n  }",
+          "path": "tools/database/sql-test-client/java/src/main/java/io/opentelemetry/conformance/database/sql/SqlContract.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a87348b9bc1946d2ab89afa28289b8de6d83dd6a/tools/database/sql-test-client/java/src/main/java/io/opentelemetry/conformance/database/sql/SqlContract.java"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6eLefF",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f246e0414ba4ea3567a2ce652c45bfbba8fe8ee5/scenarios/database/java/shared/jdbc/scenarios/src/main/java/io/opentelemetry/conformance/database/jdbc/JdbcScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/scenarios/database/java/shared/jdbc/scenarios/src/main/java/io/opentelemetry/conformance/database/jdbc/JdbcScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/scenarios/database/java/shared/jdbc/scenarios/src/test/java/io/opentelemetry/conformance/database/jdbc/JdbcScenarioTest.java"
+      ],
+      "id": "PRRT_kwDOTuzK5c6eNN-Y",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f246e0414ba4ea3567a2ce652c45bfbba8fe8ee5/tools/database/sql-test-client/java/src/test/java/io/opentelemetry/conformance/database/sql/SqlContractTest.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f246e0414ba4ea3567a2ce652c45bfbba8fe8ee5/tools/database/sql-test-client/java/src/main/java/io/opentelemetry/conformance/database/sql/SqlContract.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/tools/database/sql-test-client/java/src/test/java/io/opentelemetry/conformance/database/sql/SqlContractTest.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/tools/database/sql-test-client/java/src/main/java/io/opentelemetry/conformance/database/sql/SqlContract.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Test\n  void parsesEveryOperationKind() {\n    Query query =\n        assertInstanceOf(\n            Query.class, SqlContract.parseAction(\"{\\\"kind\\\":\\\"query\\\",\\\"sql\\\":\\\"SELECT 1\\\"}\"));\n    assertEquals(\"SELECT 1\", query.sql());",
+          "path": "tools/database/sql-test-client/java/src/test/java/io/opentelemetry/conformance/database/sql/SqlContractTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/tools/database/sql-test-client/java/src/test/java/io/opentelemetry/conformance/database/sql/SqlContractTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Test\n  void loadsEveryBackendContract() throws IOException {\n    List<String> backends;\n    try (Stream<Path> contracts = Files.list(Path.of(\"../contracts\"))) {\n      backends =\n          contracts\n              .map(path -> path.getFileName().toString())\n              .filter(name -> name.endsWith(\".yaml\"))\n              .map(name -> name.substring(0, name.length() - \".yaml\".length()))\n              .sorted()\n              .toList();\n    }",
+          "path": "tools/database/sql-test-client/java/src/test/java/io/opentelemetry/conformance/database/sql/SqlContractTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f246e0414ba4ea3567a2ce652c45bfbba8fe8ee5/tools/database/sql-test-client/java/src/test/java/io/opentelemetry/conformance/database/sql/SqlContractTest.java"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6eNN-z",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f246e0414ba4ea3567a2ce652c45bfbba8fe8ee5/scenarios/database/java/shared/jdbc/scenarios/src/main/java/io/opentelemetry/conformance/database/jdbc/JdbcScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/scenarios/database/java/shared/jdbc/scenarios/src/main/java/io/opentelemetry/conformance/database/jdbc/JdbcScenario.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public static void run() throws SQLException {\n    Operation operation = SqlContract.selectedScenario();\n    try (Connection connection =\n        DriverManager.getConnection(\n            ScenarioEnvironment.require(\"JDBC_URL\"),\n            ScenarioEnvironment.require(\"JDBC_USER\"),\n            ScenarioEnvironment.require(\"JDBC_PASSWORD\"))) {\n      run(connection, operation);\n    }\n  }\n\n  static void run(Connection connection, Operation operation) throws SQLException {\n    switch (operation) {\n      case Query query -> statement(connection, query);\n      case PreparedQuery query -> preparedStatement(connection, query);\n      case Batch batch -> batch(connection, batch);\n      case StoredProcedure procedure -> storedProcedure(connection, procedure);\n    }\n  }",
+          "path": "scenarios/database/java/shared/jdbc/scenarios/src/main/java/io/opentelemetry/conformance/database/jdbc/JdbcScenario.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/scenarios/database/java/shared/jdbc/scenarios/src/main/java/io/opentelemetry/conformance/database/jdbc/JdbcScenario.java"
+        },
+        "reviewed": {
+          "excerpt": "  public static void run() throws SQLException {\n    Operation workload =\n        SqlContract.selectedScenario(ScenarioEnvironment.require(\"DATABASE_BACKEND\"));\n    try (Connection connection =\n        DriverManager.getConnection(\n            ScenarioEnvironment.require(\"JDBC_URL\"),\n            ScenarioEnvironment.require(\"JDBC_USER\"),\n            ScenarioEnvironment.require(\"JDBC_PASSWORD\"))) {\n      switch (workload) {\n        case Query query -> statement(connection, query);\n        case PreparedQuery query -> preparedStatement(connection, query);\n        case Batch batch -> batch(connection, batch);\n        case StoredProcedure procedure -> storedProcedure(connection, procedure);\n      }\n    }\n  }",
+          "path": "scenarios/database/java/shared/jdbc/scenarios/src/main/java/io/opentelemetry/conformance/database/jdbc/JdbcScenario.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f246e0414ba4ea3567a2ce652c45bfbba8fe8ee5/scenarios/database/java/shared/jdbc/scenarios/src/main/java/io/opentelemetry/conformance/database/jdbc/JdbcScenario.java"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6eNN_D",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f1d7c0c2bc931b732d272aa105e9aa4a88bf6be1/scenarios/database/java/shared/jdbc/scenarios/src/main/java/io/opentelemetry/conformance/database/jdbc/JdbcScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/scenarios/database/java/shared/jdbc/scenarios/src/main/java/io/opentelemetry/conformance/database/jdbc/JdbcScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f1d7c0c2bc931b732d272aa105e9aa4a88bf6be1/scenarios/database/java/shared/jdbc/scenarios/build.gradle.kts",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/scenarios/database/java/shared/jdbc/scenarios/build.gradle.kts"
+      ],
+      "id": "PRRT_kwDOTuzK5c6eNsqV",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f1d7c0c2bc931b732d272aa105e9aa4a88bf6be1/tools/database/sql-test-client/java/src/test/java/io/opentelemetry/conformance/database/sql/SqlContractTest.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/tools/database/sql-test-client/java/src/test/java/io/opentelemetry/conformance/database/sql/SqlContractTest.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/tools/database/sql-test-client/java/src/main/java/io/opentelemetry/conformance/database/sql/SqlContract.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f1d7c0c2bc931b732d272aa105e9aa4a88bf6be1/tools/database/sql-test-client/java/build.gradle.kts",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/tools/database/sql-test-client/java/build.gradle.kts"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Test\n  void parsesEveryOperationKind() {\n    Query query =\n        assertInstanceOf(\n            Query.class, SqlContract.parseAction(\"{\\\"kind\\\":\\\"query\\\",\\\"sql\\\":\\\"SELECT 1\\\"}\"));\n    assertEquals(\"SELECT 1\", query.sql());",
+          "path": "tools/database/sql-test-client/java/src/test/java/io/opentelemetry/conformance/database/sql/SqlContractTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/tools/database/sql-test-client/java/src/test/java/io/opentelemetry/conformance/database/sql/SqlContractTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Test\n  void loadsEveryBackendContract() throws IOException {\n    List<String> backends;\n    InputStream stream = SqlContract.class.getResourceAsStream(\"/otel-sql-contracts/index.txt\");\n    assertNotNull(stream);\n    try (stream;\n        BufferedReader reader =\n            new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8))) {\n      backends = reader.lines().toList();\n    }",
+          "path": "tools/database/sql-test-client/java/src/test/java/io/opentelemetry/conformance/database/sql/SqlContractTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f1d7c0c2bc931b732d272aa105e9aa4a88bf6be1/tools/database/sql-test-client/java/src/test/java/io/opentelemetry/conformance/database/sql/SqlContractTest.java"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6eNsrk",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7b4250c7e5787acd9925deb376e18e76241a48c1/tools/database/runner/tests/test_sql_contract.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/tools/database/runner/tests/test_sql_contract.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        spec = load_spec(path.parent)\n        loaded_scenarios = sorted(\n            spec.scenarios.values(), key=lambda scenario: scenario.index\n        )\n        assert [\n            scenario.index for scenario in loaded_scenarios\n        ] == list(range(len(scenarios))), path\n        assert [\n            scenario.description for scenario in loaded_scenarios\n        ] == [scenario[\"description\"] for scenario in scenarios], path",
+          "path": "tools/database/runner/tests/test_sql_contract.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/tools/database/runner/tests/test_sql_contract.py"
+        },
+        "reviewed": {
+          "excerpt": "            spec = load_spec(path.parent)\n            assert [\n                scenario.index for scenario in spec.scenarios.values()\n            ] == list(range(len(scenarios))), path\n            assert [\n                scenario.description for scenario in spec.scenarios.values()\n            ] == [scenario[\"description\"] for scenario in scenarios], path",
+          "path": "tools/database/runner/tests/test_sql_contract.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7b4250c7e5787acd9925deb376e18e76241a48c1/tools/database/runner/tests/test_sql_contract.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6eQDZK",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7b4250c7e5787acd9925deb376e18e76241a48c1/tools/database/sql-test-client/java/src/main/java/io/opentelemetry/conformance/database/sql/SqlContract.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/tools/database/sql-test-client/java/src/main/java/io/opentelemetry/conformance/database/sql/SqlContract.java"
+      ],
+      "id": "PRRT_kwDOTuzK5c6eQDa5",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7b4250c7e5787acd9925deb376e18e76241a48c1/tools/database/sql-test-client/java/src/main/java/io/opentelemetry/conformance/database/sql/SqlContract.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/tools/database/sql-test-client/java/src/main/java/io/opentelemetry/conformance/database/sql/SqlContract.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public static Operation selectedScenario() {\n    return parseAction(ScenarioEnvironment.require(SCENARIO_ACTION_VARIABLE));\n  }\n\n  // Takes the raw value so tests can drive parsing without modifying the process environment.\n  static Operation parseAction(String rawAction) {\n    JsonNode action;\n    try {\n      action = MAPPER.readTree(rawAction);\n    } catch (JsonProcessingException error) {\n      throw new IllegalArgumentException(\n          SCENARIO_ACTION_VARIABLE + \" contains invalid JSON: \" + error.getOriginalMessage(),\n          error);\n    }\n    if (!action.isObject()) {\n      throw new IllegalArgumentException(SCENARIO_ACTION_VARIABLE + \" must contain a JSON object\");\n    }",
+          "path": "tools/database/sql-test-client/java/src/main/java/io/opentelemetry/conformance/database/sql/SqlContract.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/tools/database/sql-test-client/java/src/main/java/io/opentelemetry/conformance/database/sql/SqlContract.java"
+        },
+        "reviewed": {
+          "excerpt": "  public static Operation selectedScenario(String backend) {\n    return selectedScenario(backend, System.getenv(SCENARIO_INDEX_VARIABLE));\n  }\n\n  // Takes the raw value so a test can drive the parsing without an environment variable.\n  static Operation selectedScenario(String backend, String rawIndex) {\n    if (rawIndex == null || !SCENARIO_INDEX.matcher(rawIndex).matches()) {\n      throw new IllegalStateException(\n          SCENARIO_INDEX_VARIABLE + \" must be a zero-based decimal index, got \" + rawIndex);\n    }",
+          "path": "tools/database/sql-test-client/java/src/main/java/io/opentelemetry/conformance/database/sql/SqlContract.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7b4250c7e5787acd9925deb376e18e76241a48c1/tools/database/sql-test-client/java/src/main/java/io/opentelemetry/conformance/database/sql/SqlContract.java"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6eQDaN",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/35a9cb05167b25d42b9c997289054db0ab86c70b/scenarios/database/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/scenarios/database/README.md"
+      ],
+      "id": "PRRT_kwDOTuzK5c6eQrt2",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/35a9cb05167b25d42b9c997289054db0ab86c70b/tools/database/sql-test-client/java/src/main/java/io/opentelemetry/conformance/database/sql/SqlContract.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/tools/database/sql-test-client/java/src/main/java/io/opentelemetry/conformance/database/sql/SqlContract.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": " * <p>Parsing is strict. Unknown fields, duplicate fields, mismatched types, and fields belonging to\n * a different operation kind are rejected.\n */\npublic final class SqlContract {\n\n  /** The environment variable carrying the selected scenario's action as JSON. */\n  public static final String SCENARIO_ACTION_VARIABLE = \"OTEL_CONFORMANCE_SCENARIO_ACTION\";\n\n  // Include malformed and unterminated placeholders so validation cannot skip them.\n  private static final Pattern PARAMETER_MARKER = Pattern.compile(\"\\\\$\\\\{[^}]*(?:}|\\\\z)\");\n  private static final ObjectMapper MAPPER =\n      new ObjectMapper()\n          .enable(JsonParser.Feature.STRICT_DUPLICATE_DETECTION)\n          .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS);",
+          "path": "tools/database/sql-test-client/java/src/main/java/io/opentelemetry/conformance/database/sql/SqlContract.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/tools/database/sql-test-client/java/src/main/java/io/opentelemetry/conformance/database/sql/SqlContract.java"
+        },
+        "reviewed": {
+          "excerpt": "public final class SqlContract {\n\n  /** The environment variable carrying the scenario's zero-based contract position. */\n  public static final String SCENARIO_INDEX_VARIABLE = \"OTEL_CONFORMANCE_SCENARIO_INDEX\";\n\n  private static final String RESOURCE_DIRECTORY = \"/otel-sql-contracts/\";\n  private static final Pattern BACKEND_NAME = Pattern.compile(\"[a-z][a-z0-9_]*\");\n  private static final Pattern PARAMETER_MARKER = Pattern.compile(\"\\\\$\\\\{([A-Za-z][A-Za-z0-9_]*)}\");\n  private static final Pattern SCENARIO_INDEX = Pattern.compile(\"0|[1-9][0-9]*\");\n  private static final ObjectMapper MAPPER = new ObjectMapper(new YAMLFactory());",
+          "path": "tools/database/sql-test-client/java/src/main/java/io/opentelemetry/conformance/database/sql/SqlContract.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/35a9cb05167b25d42b9c997289054db0ab86c70b/tools/database/sql-test-client/java/src/main/java/io/opentelemetry/conformance/database/sql/SqlContract.java"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6eQru_",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/35a9cb05167b25d42b9c997289054db0ab86c70b/tools/database/sql-test-client/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/tools/database/sql-test-client/README.md"
+      ],
+      "id": "PRRT_kwDOTuzK5c6eQrum",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/35a9cb05167b25d42b9c997289054db0ab86c70b/tools/database/sql-test-client/java/src/main/java/io/opentelemetry/conformance/database/sql/SqlContract.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/35a9cb05167b25d42b9c997289054db0ab86c70b/tools/database/sql-test-client/java/src/test/java/io/opentelemetry/conformance/database/sql/SqlContractTest.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/tools/database/sql-test-client/java/src/main/java/io/opentelemetry/conformance/database/sql/SqlContract.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/tools/database/sql-test-client/java/src/test/java/io/opentelemetry/conformance/database/sql/SqlContractTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Test\n  void rejectsAnUnknownOperationKind() {\n    assertEquals(\n        \"unknown SQL operation kind: invalid\",\n        assertThrows(\n                IllegalArgumentException.class,\n                () -> SqlContract.parseAction(\"{\\\"kind\\\":\\\"invalid\\\"}\"))\n            .getMessage());\n  }",
+          "path": "tools/database/sql-test-client/java/src/test/java/io/opentelemetry/conformance/database/sql/SqlContractTest.java",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/tools/database/sql-test-client/java/src/test/java/io/opentelemetry/conformance/database/sql/SqlContractTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Test\n  void rejectsIndexesOutsideTheContract() {\n    assertThrows(\n        IllegalArgumentException.class, () -> SqlContract.workload(\"postgresql\").scenario(-1));\n    assertThrows(\n        IllegalArgumentException.class, () -> SqlContract.workload(\"postgresql\").scenario(4));\n    assertThrows(IllegalStateException.class, () -> SqlContract.workload(\"no_such_backend\"));\n  }",
+          "path": "tools/database/sql-test-client/java/src/test/java/io/opentelemetry/conformance/database/sql/SqlContractTest.java",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/35a9cb05167b25d42b9c997289054db0ab86c70b/tools/database/sql-test-client/java/src/test/java/io/opentelemetry/conformance/database/sql/SqlContractTest.java"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6eQrvQ",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/35a9cb05167b25d42b9c997289054db0ab86c70b/tools/database/sql-test-client/java/src/main/java/io/opentelemetry/conformance/database/sql/SqlContract.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/tools/database/sql-test-client/java/src/main/java/io/opentelemetry/conformance/database/sql/SqlContract.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "/**\n * Translates the runner-selected SQL action into client-independent operation types.\n *\n * <p>The conformance runner reads a backend's combined YAML contract, selects one scenario, and\n * injects only its action as JSON. Client adapters translate the resulting operation into their\n * native APIs.\n *\n * <p>Parsing is strict. Unknown fields, duplicate fields, mismatched types, and fields belonging to\n * a different operation kind are rejected.\n */",
+          "path": "tools/database/sql-test-client/java/src/main/java/io/opentelemetry/conformance/database/sql/SqlContract.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/tools/database/sql-test-client/java/src/main/java/io/opentelemetry/conformance/database/sql/SqlContract.java"
+        },
+        "reviewed": {
+          "excerpt": "/**\n * The SQL database workload shared by every language.\n *\n * <p>The build copies each file under {@code tools/database/sql-test-client/contracts} onto the\n * classpath. A backend contract owns its ordered SQL actions and adjacent telemetry expectations.\n * Client adapters only translate the actions into their native APIs.\n */",
+          "path": "tools/database/sql-test-client/java/src/main/java/io/opentelemetry/conformance/database/sql/SqlContract.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/35a9cb05167b25d42b9c997289054db0ab86c70b/tools/database/sql-test-client/java/src/main/java/io/opentelemetry/conformance/database/sql/SqlContract.java"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6eQrv8",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/35a9cb05167b25d42b9c997289054db0ab86c70b/tools/database/sql-test-client/java/src/main/java/io/opentelemetry/conformance/database/sql/SqlContract.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/35a9cb05167b25d42b9c997289054db0ab86c70b/tools/database/sql-test-client/java/src/test/java/io/opentelemetry/conformance/database/sql/SqlContractTest.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/tools/database/sql-test-client/java/src/main/java/io/opentelemetry/conformance/database/sql/SqlContract.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/17aa968f0aae06a83d406c94ee6362ba47f3d3eb"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    String kind = readText(action.get(\"kind\"), \"SQL action kind\");\n    return switch (kind) {\n      case \"query\" -> query(action);\n      case \"prepared_query\" -> preparedQuery(action);\n      case \"batch\" -> batch(action);\n      case \"stored_procedure\" -> storedProcedure(action);\n      default -> throw new IllegalArgumentException(\"unknown SQL operation kind: \" + kind);\n    };",
+          "path": "tools/database/sql-test-client/java/src/main/java/io/opentelemetry/conformance/database/sql/SqlContract.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/tools/database/sql-test-client/java/src/main/java/io/opentelemetry/conformance/database/sql/SqlContract.java"
+        },
+        "reviewed": {
+          "excerpt": "        default ->\n            throw new IllegalArgumentException(\n                \"unknown SQL operation kind for \" + scenario + \": \" + kind);\n      };",
+          "path": "tools/database/sql-test-client/java/src/main/java/io/opentelemetry/conformance/database/sql/SqlContract.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/35a9cb05167b25d42b9c997289054db0ab86c70b/tools/database/sql-test-client/java/src/main/java/io/opentelemetry/conformance/database/sql/SqlContract.java"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6eQrvj",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/35a9cb05167b25d42b9c997289054db0ab86c70b/tools/database/sql-test-client/java/src/main/java/io/opentelemetry/conformance/database/sql/SqlContract.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/tools/database/sql-test-client/java/src/main/java/io/opentelemetry/conformance/database/sql/SqlContract.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  /** The operation selected by the conformance runner. */\n  public static Operation selectedScenario() {\n    return parseAction(ScenarioEnvironment.require(SCENARIO_ACTION_VARIABLE));\n  }\n\n  // Takes the raw value so tests can drive parsing without modifying the process environment.\n  static Operation parseAction(String rawAction) {\n    JsonNode action;\n    try {\n      action = MAPPER.readTree(rawAction);\n    } catch (JsonProcessingException error) {\n      throw new IllegalArgumentException(\n          SCENARIO_ACTION_VARIABLE + \" contains invalid JSON: \" + error.getOriginalMessage(),\n          error);\n    }",
+          "path": "tools/database/sql-test-client/java/src/main/java/io/opentelemetry/conformance/database/sql/SqlContract.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/tools/database/sql-test-client/java/src/main/java/io/opentelemetry/conformance/database/sql/SqlContract.java"
+        },
+        "reviewed": {
+          "excerpt": "  /** The workload described by one SQL database backend's contract. */\n  public static Workload workload(String backend) {\n    Objects.requireNonNull(backend, \"backend\");\n    if (!BACKEND_NAME.matcher(backend).matches()) {\n      throw new IllegalArgumentException(\"invalid SQL database backend: \" + backend);\n    }\n    return load(backend);\n  }",
+          "path": "tools/database/sql-test-client/java/src/main/java/io/opentelemetry/conformance/database/sql/SqlContract.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/35a9cb05167b25d42b9c997289054db0ab86c70b/tools/database/sql-test-client/java/src/main/java/io/opentelemetry/conformance/database/sql/SqlContract.java"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6eQrwM",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/35a9cb05167b25d42b9c997289054db0ab86c70b/tools/database/sql-test-client/java/src/main/java/io/opentelemetry/conformance/database/sql/SqlContract.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/tools/database/sql-test-client/java/src/main/java/io/opentelemetry/conformance/database/sql/SqlContract.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  /** The operation selected by the conformance runner. */\n  public static Operation selectedScenario() {\n    return parseAction(ScenarioEnvironment.require(SCENARIO_ACTION_VARIABLE));\n  }\n\n  // Takes the raw value so tests can drive parsing without modifying the process environment.\n  static Operation parseAction(String rawAction) {\n    JsonNode action;\n    try {\n      action = MAPPER.readTree(rawAction);",
+          "path": "tools/database/sql-test-client/java/src/main/java/io/opentelemetry/conformance/database/sql/SqlContract.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/tools/database/sql-test-client/java/src/main/java/io/opentelemetry/conformance/database/sql/SqlContract.java"
+        },
+        "reviewed": {
+          "excerpt": "  /** The workload described by one SQL database backend's contract. */\n  public static Workload workload(String backend) {\n    Objects.requireNonNull(backend, \"backend\");\n    if (!BACKEND_NAME.matcher(backend).matches()) {\n      throw new IllegalArgumentException(\"invalid SQL database backend: \" + backend);\n    }\n    return load(backend);\n  }\n\n  /** The one scenario the runner selected from {@code backend}'s contract. */\n  public static Operation selectedScenario(String backend) {\n    return selectedScenario(backend, System.getenv(SCENARIO_INDEX_VARIABLE));\n  }",
+          "path": "tools/database/sql-test-client/java/src/main/java/io/opentelemetry/conformance/database/sql/SqlContract.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/35a9cb05167b25d42b9c997289054db0ab86c70b/tools/database/sql-test-client/java/src/main/java/io/opentelemetry/conformance/database/sql/SqlContract.java"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6eQrwf",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d7c6f52580b0eade8f4d3cf92b3daa8c410335da/tools/database/sql-test-client/java/gradle/wrapper/gradle-wrapper.properties",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d7c6f52580b0eade8f4d3cf92b3daa8c410335da/tools/database/sql-test-client/java/gradlew",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/tools/database/sql-test-client/java/gradle/wrapper/gradle-wrapper.properties",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/tools/database/sql-test-client/java/gradle/wrapper/gradle-wrapper.jar",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/tools/database/sql-test-client/java/gradlew",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/tools/database/sql-test-client/java/build.gradle.kts",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/b2af645d88e8709d57dd3b4d306683898a95f457"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "tools/database/sql-test-client/java/gradle/wrapper/gradle-wrapper.properties",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/tools/database/sql-test-client/java/gradle/wrapper/gradle-wrapper.properties"
+        },
+        "reviewed": {
+          "excerpt": "distributionBase=GRADLE_USER_HOME\ndistributionPath=wrapper/dists\ndistributionUrl=https\\://services.gradle.org/distributions/gradle-9.7.1-bin.zip",
+          "path": "tools/database/sql-test-client/java/gradle/wrapper/gradle-wrapper.properties",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d7c6f52580b0eade8f4d3cf92b3daa8c410335da/tools/database/sql-test-client/java/gradle/wrapper/gradle-wrapper.properties"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6nWi_T",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d7c6f52580b0eade8f4d3cf92b3daa8c410335da/tools/http/test-client/java/gradle/wrapper/gradle-wrapper.properties",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d7c6f52580b0eade8f4d3cf92b3daa8c410335da/tools/http/test-client/java/gradlew",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/tools/http/test-client/java/gradle/wrapper/gradle-wrapper.properties",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/tools/http/test-client/java/gradle/wrapper/gradle-wrapper.jar",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/tools/http/test-client/java/gradlew",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/b2af645d88e8709d57dd3b4d306683898a95f457"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "tools/http/test-client/java/gradle/wrapper/gradle-wrapper.properties",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/tools/http/test-client/java/gradle/wrapper/gradle-wrapper.properties"
+        },
+        "reviewed": {
+          "excerpt": "distributionBase=GRADLE_USER_HOME\ndistributionPath=wrapper/dists\ndistributionUrl=https\\://services.gradle.org/distributions/gradle-9.7.1-bin.zip\nnetworkTimeout=10000\nretries=0\nretryBackOffMs=500\nvalidateDistributionUrl=true\nzipStoreBase=GRADLE_USER_HOME\nzipStorePath=wrapper/dists",
+          "path": "tools/http/test-client/java/gradle/wrapper/gradle-wrapper.properties",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d7c6f52580b0eade8f4d3cf92b3daa8c410335da/tools/http/test-client/java/gradle/wrapper/gradle-wrapper.properties"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6nWi_3",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fce177d68f4ef734c7c1254a4f231cf9ed4bda25/scenarios/database/java/shared/jdbc/scenarios/src/main/java/io/opentelemetry/conformance/database/jdbc/JdbcScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/scenarios/database/java/shared/jdbc/scenarios/src/main/java/io/opentelemetry/conformance/database/jdbc/JdbcScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/acdab1b629cf425b78a1ae894a6e5a4d86be2d25"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static void statement(Connection connection, Query operation) throws SQLException {\n    try (Statement statement = connection.createStatement();\n        ResultSet result = statement.executeQuery(operation.sql())) {\n      consume(result);\n    }\n  }",
+          "path": "scenarios/database/java/shared/jdbc/scenarios/src/main/java/io/opentelemetry/conformance/database/jdbc/JdbcScenario.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/scenarios/database/java/shared/jdbc/scenarios/src/main/java/io/opentelemetry/conformance/database/jdbc/JdbcScenario.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static void statement(Connection connection, Query operation) throws SQLException {\n    try (Statement statement = connection.createStatement();\n        ResultSet result = statement.executeQuery(operation.sql())) {\n      if (!result.next() || !result.getBoolean(1) || result.next()) {\n        throw new IllegalStateException(\"direct query returned an unexpected result\");\n      }\n    }\n  }",
+          "path": "scenarios/database/java/shared/jdbc/scenarios/src/main/java/io/opentelemetry/conformance/database/jdbc/JdbcScenario.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fce177d68f4ef734c7c1254a4f231cf9ed4bda25/scenarios/database/java/shared/jdbc/scenarios/src/main/java/io/opentelemetry/conformance/database/jdbc/JdbcScenario.java"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6tE-dT",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fce177d68f4ef734c7c1254a4f231cf9ed4bda25/tools/database/sql-test-client/contracts/postgresql.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fce177d68f4ef734c7c1254a4f231cf9ed4bda25/tools/database/sql-test-client/contracts/mariadb.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/tools/database/sql-test-client/contracts/postgresql.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/tools/database/sql-test-client/contracts/mariadb.yaml"
+      ],
+      "id": "PRRT_kwDOTuzK5c6tE-fI",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fce177d68f4ef734c7c1254a4f231cf9ed4bda25/scenarios/database/java/shared/jdbc/scenarios/src/main/java/io/opentelemetry/conformance/database/jdbc/JdbcScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fce177d68f4ef734c7c1254a4f231cf9ed4bda25/tools/database/sql-test-client/contracts/mariadb.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/scenarios/database/java/shared/jdbc/scenarios/src/main/java/io/opentelemetry/conformance/database/jdbc/JdbcScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/tools/database/sql-test-client/contracts/mariadb.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/c0acaff0596947f8969a964bee5bcc466f1295bf"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static void storedProcedure(Connection connection, StoredProcedure operation)\n      throws SQLException {\n    try (CallableStatement statement = connection.prepareCall(operation.sql())) {",
+          "path": "scenarios/database/java/shared/jdbc/scenarios/src/main/java/io/opentelemetry/conformance/database/jdbc/JdbcScenario.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/scenarios/database/java/shared/jdbc/scenarios/src/main/java/io/opentelemetry/conformance/database/jdbc/JdbcScenario.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static void storedProcedure(Connection connection, StoredProcedure operation)\n      throws SQLException {\n    try (CallableStatement statement =\n        connection.prepareCall(\"CALL \" + operation.procedure() + \"()\")) {",
+          "path": "scenarios/database/java/shared/jdbc/scenarios/src/main/java/io/opentelemetry/conformance/database/jdbc/JdbcScenario.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fce177d68f4ef734c7c1254a4f231cf9ed4bda25/scenarios/database/java/shared/jdbc/scenarios/src/main/java/io/opentelemetry/conformance/database/jdbc/JdbcScenario.java"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6tE-gT",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fce177d68f4ef734c7c1254a4f231cf9ed4bda25/tools/database/sql-test-client/java/src/main/java/io/opentelemetry/conformance/database/sql/SqlContract.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/tools/database/sql-test-client/java/src/main/java/io/opentelemetry/conformance/database/sql/SqlContract.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/fc6bf154b3ab641830da856e3cbfd22827c3096a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      Matcher matcher = PARAMETER_MARKER.matcher(sql);\n      int markerCount = 0;\n      while (matcher.find()) {\n        String expected = \"${\" + ++markerCount + \"}\";\n        if (!matcher.group().equals(expected)) {\n          throw new IllegalArgumentException(\n              \"prepared query SQL placeholders must appear once in ascending order: expected \"\n                  + expected\n                  + \", got \"\n                  + matcher.group());\n        }\n      }\n      if (markerCount != parameters.size()) {\n        throw new IllegalArgumentException(\n            \"prepared query declares \"\n                + parameters.size()\n                + \" parameter(s), but SQL contains \"\n                + markerCount\n                + \" placeholder(s)\");\n      }",
+          "path": "tools/database/sql-test-client/java/src/main/java/io/opentelemetry/conformance/database/sql/SqlContract.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/tools/database/sql-test-client/java/src/main/java/io/opentelemetry/conformance/database/sql/SqlContract.java"
+        },
+        "reviewed": {
+          "excerpt": "      List<String> markers = new ArrayList<>();\n      Matcher matcher = PARAMETER_MARKER.matcher(sql);\n      while (matcher.find()) {\n        markers.add(matcher.group(1));\n      }\n      List<String> parameterNames = parameters.stream().map(Parameter::name).toList();\n      if (!markers.equals(parameterNames)) {\n        throw new IllegalArgumentException(\n            \"prepared query SQL markers must match its parameters in order: expected \"\n                + parameterNames\n                + \", got \"\n                + markers);\n      }",
+          "path": "tools/database/sql-test-client/java/src/main/java/io/opentelemetry/conformance/database/sql/SqlContract.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fce177d68f4ef734c7c1254a4f231cf9ed4bda25/tools/database/sql-test-client/java/src/main/java/io/opentelemetry/conformance/database/sql/SqlContract.java"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6tE-hO",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fce177d68f4ef734c7c1254a4f231cf9ed4bda25/tools/runner/src/opentelemetry/conformance/_spec.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/tools/runner/src/opentelemetry/conformance/_spec.py"
+      ],
+      "id": "PRRT_kwDOTuzK5c6tE-iY",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fce177d68f4ef734c7c1254a4f231cf9ed4bda25/tools/database/sql-test-client/java/gradle/wrapper/gradle-wrapper.properties",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/tools/database/sql-test-client/java/gradle/wrapper/gradle-wrapper.properties",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fce177d68f4ef734c7c1254a4f231cf9ed4bda25/tools/database/sql-test-client/java/gradlew",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/tools/database/sql-test-client/java/gradlew",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/tools/database/sql-test-client/java/gradle/wrapper/gradle-wrapper.jar",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fce177d68f4ef734c7c1254a4f231cf9ed4bda25/tools/http/test-client/java/gradle/wrapper/gradle-wrapper.properties",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/tools/http/test-client/java/gradle/wrapper/gradle-wrapper.properties",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fce177d68f4ef734c7c1254a4f231cf9ed4bda25/tools/http/test-client/java/gradlew",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/tools/http/test-client/java/gradlew",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/df2ed70114a1ab016adbba26e33a371059341171"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "tools/database/sql-test-client/java/gradle/wrapper/gradle-wrapper.properties",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/tools/database/sql-test-client/java/gradle/wrapper/gradle-wrapper.properties"
+        },
+        "reviewed": {
+          "excerpt": "distributionUrl=https\\://services.gradle.org/distributions/gradle-9.7.1-bin.zip",
+          "path": "tools/database/sql-test-client/java/gradle/wrapper/gradle-wrapper.properties",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fce177d68f4ef734c7c1254a4f231cf9ed4bda25/tools/database/sql-test-client/java/gradle/wrapper/gradle-wrapper.properties"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6tE-jk",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fce177d68f4ef734c7c1254a4f231cf9ed4bda25/tools/database/runner/src/database_conformance/__init__.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/tools/database/runner/src/database_conformance/__init__.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fce177d68f4ef734c7c1254a4f231cf9ed4bda25/tools/database/runner/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/tools/database/runner/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/12c51e1afc8ca202ec31e915757dd459519de8c1"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    spec = spec or load_spec(Path(directory))\n    with _BACKENDS[_backend_name(spec)]() as backend:\n        resolved = dict(variables or {})\n        resolved.update(backend.variables)\n        session_context = DOMAIN.session(",
+          "path": "tools/database/runner/src/database_conformance/__init__.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/tools/database/runner/src/database_conformance/__init__.py"
+        },
+        "reviewed": {
+          "excerpt": "    spec = spec or load_spec(Path(directory))\n    backend_name = _backend_name(spec)\n    with _BACKENDS[backend_name]() as backend:\n        resolved = dict(variables or {})\n        resolved.update(backend.variables)\n        resolved[\"DATABASE_BACKEND\"] = backend_name\n        session_context = DOMAIN.session(",
+          "path": "tools/database/runner/src/database_conformance/__init__.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fce177d68f4ef734c7c1254a4f231cf9ed4bda25/tools/database/runner/src/database_conformance/__init__.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6tE-kR",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fce177d68f4ef734c7c1254a4f231cf9ed4bda25/tools/database/runner/tests/test_sql_contract.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/tools/database/runner/tests/test_sql_contract.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/2819b991fb8e6830a1d129ada1e36830734a8817"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def test_every_jdbc_package_uses_its_backend_contract() -> None:\n    contracts = {\n        path.stem: (path, document) for path, document in _contracts()\n    }\n    for path, package in _jdbc_packages():\n        backend = package[\"runner_config\"][\"backend\"]\n        contract_path, document = contracts[backend]\n        scenarios = document[\"scenarios\"]\n        assert isinstance(scenarios, list)\n\n        scenario_contract = path.parent / package[\"scenario_contract\"]\n        assert scenario_contract.resolve() == contract_path.resolve(), path\n        assert \"scenarios\" not in package, path",
+          "path": "tools/database/runner/tests/test_sql_contract.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/tools/database/runner/tests/test_sql_contract.py"
+        },
+        "reviewed": {
+          "excerpt": "def test_sql_scenarios_are_wired_by_every_matching_jdbc_package() -> None:\n    for contract_path, document in _contracts():\n        backend = document[\"backend\"]\n        scenarios = document[\"scenarios\"]\n        assert isinstance(backend, str)\n        assert isinstance(scenarios, list)\n\n        packages: list[tuple[Path, dict[str, object]]] = []\n        for path, package in _jdbc_packages():\n            runner_config = package.get(\"runner_config\", {})\n            if runner_config.get(\"backend\") == backend:\n                packages.append((path, package))\n\n        assert packages",
+          "path": "tools/database/runner/tests/test_sql_contract.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fce177d68f4ef734c7c1254a4f231cf9ed4bda25/tools/database/runner/tests/test_sql_contract.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6tE-lq",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fce177d68f4ef734c7c1254a4f231cf9ed4bda25/tools/database/sql-test-client/java/src/main/java/io/opentelemetry/conformance/database/sql/SqlContract.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/tools/database/sql-test-client/java/src/main/java/io/opentelemetry/conformance/database/sql/SqlContract.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fce177d68f4ef734c7c1254a4f231cf9ed4bda25/tools/database/sql-test-client/java/build.gradle.kts",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/tools/database/sql-test-client/java/build.gradle.kts",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/31cb017bc4b2b48c82950077d8584b398fdcb8d4"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  /** The operation selected by the conformance runner. */\n  public static Operation selectedScenario() {\n    return parseAction(ScenarioEnvironment.require(SCENARIO_ACTION_VARIABLE));\n  }\n\n  // Takes the raw value so tests can drive parsing without modifying the process environment.\n  static Operation parseAction(String rawAction) {\n    JsonNode action;",
+          "path": "tools/database/sql-test-client/java/src/main/java/io/opentelemetry/conformance/database/sql/SqlContract.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/tools/database/sql-test-client/java/src/main/java/io/opentelemetry/conformance/database/sql/SqlContract.java"
+        },
+        "reviewed": {
+          "excerpt": "  /** The operation selected by the conformance runner. */\n  public static Operation selectedScenario() {\n    return parseAction(System.getenv(SCENARIO_ACTION_VARIABLE));\n  }\n\n  // Takes the raw value so tests can drive parsing without modifying the process environment.\n  static Operation parseAction(String rawAction) {\n    if (rawAction == null) {\n      throw new IllegalStateException(SCENARIO_ACTION_VARIABLE + \" is not set\");\n    }\n    if (rawAction.isBlank()) {\n      throw new IllegalStateException(SCENARIO_ACTION_VARIABLE + \" must not be blank\");\n    }\n\n    JsonNode action;",
+          "path": "tools/database/sql-test-client/java/src/main/java/io/opentelemetry/conformance/database/sql/SqlContract.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fce177d68f4ef734c7c1254a4f231cf9ed4bda25/tools/database/sql-test-client/java/src/main/java/io/opentelemetry/conformance/database/sql/SqlContract.java"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6tE-nB",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fce177d68f4ef734c7c1254a4f231cf9ed4bda25/tools/database/sql-test-client/java/src/main/java/io/opentelemetry/conformance/database/sql/SqlContract.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/tools/database/sql-test-client/java/src/main/java/io/opentelemetry/conformance/database/sql/SqlContract.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/00bbe436290ec4ac4ffd1b961798e887b639d5ee"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static String readText(JsonNode value, String label) {\n    if (value == null || !value.isTextual()) {\n      throw new IllegalArgumentException(label + \" must be a string\");\n    }\n    return value.textValue();\n  }\n\n  private static String requireText(String value, String field) {\n    if (value == null || value.isBlank()) {\n      throw new IllegalArgumentException(field + \" must not be blank\");\n    }\n    return value;\n  }",
+          "path": "tools/database/sql-test-client/java/src/main/java/io/opentelemetry/conformance/database/sql/SqlContract.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17aa968f0aae06a83d406c94ee6362ba47f3d3eb/tools/database/sql-test-client/java/src/main/java/io/opentelemetry/conformance/database/sql/SqlContract.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static String requiredText(JsonNode value, String label) {\n    if (value == null || !value.isTextual() || value.textValue().isBlank()) {\n      throw new IllegalArgumentException(label + \" must be a non-blank string\");\n    }\n    return value.textValue();\n  }\n\n  private static String requireText(String value, String field) {\n    if (value == null || value.isBlank()) {\n      throw new IllegalArgumentException(field + \" must not be blank\");\n    }\n    return value;\n  }",
+          "path": "tools/database/sql-test-client/java/src/main/java/io/opentelemetry/conformance/database/sql/SqlContract.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fce177d68f4ef734c7c1254a4f231cf9ed4bda25/tools/database/sql-test-client/java/src/main/java/io/opentelemetry/conformance/database/sql/SqlContract.java"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6tE-oE",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

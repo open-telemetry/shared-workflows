@@ -1,0 +1,235 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "cffde46a31a322a0d4f968e0044d5bef79e8d8f863f750182fb5f3189542b1f7",
+  "input_digest": "81aa2c99bf1174c36fd1cd11669b8621c2410b1a682df5e9ce1da4bd441a4f13",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0a442f86a61c8f19f8618e01dc0ac5ac385219f9/instrumentation/opentelemetry-instrumentation-genai-langchain/README.rst",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/43337da8888aaeff130d9783151284bf75d10415/instrumentation/opentelemetry-instrumentation-genai-langchain/README.rst",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0a442f86a61c8f19f8618e01dc0ac5ac385219f9/util/opentelemetry-util-genai/README.rst",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/43337da8888aaeff130d9783151284bf75d10415/util/opentelemetry-util-genai/README.rst"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Message content capture can be configured through the environment or programmatically.\nBy default, message content will not be captured.\nSet the environment variable ``OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT`` to one of:\n\n- ``NO_CONTENT``: Do not capture message content (default).\n- ``SPAN_ONLY``: Capture message content in spans only.\n- ``EVENT_ONLY``: Capture message content in events only.\n- ``SPAN_AND_EVENT``: Capture message content in both spans and events.\n\nAlternatively, content capture can be configured programmatically by passing a\n``ContentCapturingMode`` as ``content_capturing_mode`` to ``TelemetryHandler``.\nThe supplied mode takes precedence over the environment variable. Omit it or\npass ``None`` to use the environment setting (default: ``NO_CONTENT``):",
+          "path": "util/opentelemetry-util-genai/README.rst",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/43337da8888aaeff130d9783151284bf75d10415/util/opentelemetry-util-genai/README.rst"
+        },
+        "reviewed": {
+          "excerpt": "This package relies on environment variables to configure capturing of message content.\nBy default, message content will not be captured.\nSet the environment variable ``OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT`` to one of:\n\n- ``NO_CONTENT``: Do not capture message content (default).\n- ``SPAN_ONLY``: Capture message content in spans only.\n- ``EVENT_ONLY``: Capture message content in events only.\n- ``SPAN_AND_EVENT``: Capture message content in both spans and events.",
+          "path": "util/opentelemetry-util-genai/README.rst",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0a442f86a61c8f19f8618e01dc0ac5ac385219f9/util/opentelemetry-util-genai/README.rst"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86pmAes",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0a442f86a61c8f19f8618e01dc0ac5ac385219f9/util/opentelemetry-util-genai/tests/test_handler_completion_hook.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/43337da8888aaeff130d9783151284bf75d10415/util/opentelemetry-util-genai/tests/test_handler_completion_hook.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/43337da8888aaeff130d9783151284bf75d10415/util/opentelemetry-util-genai/tests/test_utils_events.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/43337da8888aaeff130d9783151284bf75d10415/util/opentelemetry-util-genai/tests/test_utils_events.py"
+      ],
+      "id": "PRRT_kwDOSbspP86pmA2N",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "id": "PRRT_kwDOSbspP86q8h0w",
+      "kind": null,
+      "original": "PRRT_kwDOSbspP86pmAes",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0a442f86a61c8f19f8618e01dc0ac5ac385219f9/util/opentelemetry-util-genai/.changelog/840.added",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/43337da8888aaeff130d9783151284bf75d10415/util/opentelemetry-util-genai/.changelog/840.added"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Add support for configuring content capture modes programmatically in `TelemetryHandler`",
+          "path": "util/opentelemetry-util-genai/.changelog/840.added",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/43337da8888aaeff130d9783151284bf75d10415/util/opentelemetry-util-genai/.changelog/840.added"
+        },
+        "reviewed": {
+          "excerpt": null,
+          "path": "util/opentelemetry-util-genai/.changelog/840.added",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0a442f86a61c8f19f8618e01dc0ac5ac385219f9/util/opentelemetry-util-genai/.changelog/840.added"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86q8h1W",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/723568d61ef61ae18c7e8c3f9d32f873032bf8b8/util/opentelemetry-util-genai/src/opentelemetry/util/genai/handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/43337da8888aaeff130d9783151284bf75d10415/util/opentelemetry-util-genai/src/opentelemetry/util/genai/handler.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        self._content_capturing_mode = (\n            get_content_capturing_mode()\n            if content_capturing_mode is None\n            else content_capturing_mode\n        )",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/handler.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/43337da8888aaeff130d9783151284bf75d10415/util/opentelemetry-util-genai/src/opentelemetry/util/genai/handler.py"
+        },
+        "reviewed": {
+          "excerpt": "        if content_capturing_mode is None:\n            content_capturing_mode = get_content_capturing_mode()\n        elif isinstance(content_capturing_mode, str):\n            mode_name = content_capturing_mode.strip()\n            if not mode_name:\n                content_capturing_mode = ContentCapturingMode.NO_CONTENT\n            else:\n                try:\n                    content_capturing_mode = ContentCapturingMode[\n                        mode_name.upper()\n                    ]",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/handler.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/723568d61ef61ae18c7e8c3f9d32f873032bf8b8/util/opentelemetry-util-genai/src/opentelemetry/util/genai/handler.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP865pttP",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d42621e4c59d10e3c9ea6c1a9bc9b3e3ac599a6a/util/opentelemetry-util-genai/src/opentelemetry/util/genai/handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/43337da8888aaeff130d9783151284bf75d10415/util/opentelemetry-util-genai/src/opentelemetry/util/genai/handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d42621e4c59d10e3c9ea6c1a9bc9b3e3ac599a6a/util/opentelemetry-util-genai/.changelog/840.fixed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/43337da8888aaeff130d9783151284bf75d10415/util/opentelemetry-util-genai/.changelog/840.fixed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/43337da8888aaeff130d9783151284bf75d10415"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        instrumentation_scope_version: str | None = None,\n        content_capturing_mode: ContentCapturingMode | None = None,\n    ):",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/handler.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/43337da8888aaeff130d9783151284bf75d10415/util/opentelemetry-util-genai/src/opentelemetry/util/genai/handler.py"
+        },
+        "reviewed": {
+          "excerpt": "        instrumentation_scope_version: str | None = None,\n        content_capturing_mode: ContentCapturingMode | str | None = None,\n    ):",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/handler.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d42621e4c59d10e3c9ea6c1a9bc9b3e3ac599a6a/util/opentelemetry-util-genai/src/opentelemetry/util/genai/handler.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP8651anh",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d42621e4c59d10e3c9ea6c1a9bc9b3e3ac599a6a/util/opentelemetry-util-genai/src/opentelemetry/util/genai/handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/43337da8888aaeff130d9783151284bf75d10415/util/opentelemetry-util-genai/src/opentelemetry/util/genai/handler.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        self._content_capturing_mode = (\n            get_content_capturing_mode()\n            if content_capturing_mode is None\n            else content_capturing_mode\n        )",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/handler.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/43337da8888aaeff130d9783151284bf75d10415/util/opentelemetry-util-genai/src/opentelemetry/util/genai/handler.py"
+        },
+        "reviewed": {
+          "excerpt": "        if content_capturing_mode is None:\n            content_capturing_mode = get_content_capturing_mode()\n        elif isinstance(content_capturing_mode, str):\n            mode_name = content_capturing_mode.strip()\n            if not mode_name:\n                content_capturing_mode = ContentCapturingMode.NO_CONTENT\n            else:\n                try:\n                    content_capturing_mode = ContentCapturingMode[\n                        mode_name.upper()\n                    ]",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/handler.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d42621e4c59d10e3c9ea6c1a9bc9b3e3ac599a6a/util/opentelemetry-util-genai/src/opentelemetry/util/genai/handler.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP8651ank",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d42621e4c59d10e3c9ea6c1a9bc9b3e3ac599a6a/util/opentelemetry-util-genai/.changelog/840.fixed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/43337da8888aaeff130d9783151284bf75d10415/util/opentelemetry-util-genai/.changelog/840.fixed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/43337da8888aaeff130d9783151284bf75d10415/util/opentelemetry-util-genai/.changelog/840.added"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "util/opentelemetry-util-genai/.changelog/840.fixed",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/43337da8888aaeff130d9783151284bf75d10415/util/opentelemetry-util-genai/.changelog/840.fixed"
+        },
+        "reviewed": {
+          "excerpt": "Parse programmatic content capture mode strings case-insensitively and warn on invalid values.",
+          "path": "util/opentelemetry-util-genai/.changelog/840.fixed",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d42621e4c59d10e3c9ea6c1a9bc9b3e3ac599a6a/util/opentelemetry-util-genai/.changelog/840.fixed"
+        }
+      },
+      "id": "PRRT_kwDOSbspP8651ann",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d42621e4c59d10e3c9ea6c1a9bc9b3e3ac599a6a/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/tests/requirements.oldest.txt",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/43337da8888aaeff130d9783151284bf75d10415/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/tests/requirements.oldest.txt"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "# There is currently nothing to pin: claude-agent-sdk has no test-only dependency that isn't already\n# provided by a declared bound or by the shared test fixtures.\n\n-e util/opentelemetry-util-genai",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/tests/requirements.oldest.txt",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/43337da8888aaeff130d9783151284bf75d10415/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/tests/requirements.oldest.txt"
+        },
+        "reviewed": {
+          "excerpt": "# There is currently nothing to pin: claude-agent-sdk has no test-only dependency that isn't already\n# provided by a declared bound or by the shared test fixtures.\n\n# Drop this once opentelemetry-util-genai 1.4b0 is published.\n-e util/opentelemetry-util-genai",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/tests/requirements.oldest.txt",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d42621e4c59d10e3c9ea6c1a9bc9b3e3ac599a6a/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/tests/requirements.oldest.txt"
+        }
+      },
+      "id": "PRRT_kwDOSbspP8651gcL",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/44291060673992dc0d9db1af5950797ad2e7c237/util/opentelemetry-util-genai/src/opentelemetry/util/genai/handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/43337da8888aaeff130d9783151284bf75d10415/util/opentelemetry-util-genai/src/opentelemetry/util/genai/handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/f6899d6f60fbc7f1d14532817fb72d972446a766"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "from __future__ import annotations\n\nfrom opentelemetry._logs import (\n    LoggerProvider,\n    get_logger,\n)",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/handler.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/43337da8888aaeff130d9783151284bf75d10415/util/opentelemetry-util-genai/src/opentelemetry/util/genai/handler.py"
+        },
+        "reviewed": {
+          "excerpt": "from __future__ import annotations\n\nimport logging\n\nfrom opentelemetry._logs import (\n    LoggerProvider,\n    get_logger,\n)",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/handler.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/44291060673992dc0d9db1af5950797ad2e7c237/util/opentelemetry-util-genai/src/opentelemetry/util/genai/handler.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP866EGe1",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "88b31aa1e9c77602dbd1f81d31834c454ac16ea123d0089d6a5592bad1849f5d",
+  "input_digest": "239b60674399c4eb288c04ecd09165bb5505f6f1484f09cdd6d774ff43e4ceff",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/5d28f59a4561a02e74a9f7fb22554531b8336127/reference/CONTRIBUTING.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/d20782960263c37feb7fb6be29672b0a8d8f3a47/reference/CONTRIBUTING.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/e6f2c583804588cf50a2ec307c97bf4f7b60b09b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Disable or suppress the library's native instrumentation, even if its telemetry\nfollows the conventions. Record reference telemetry at real library call\nboundaries using arguments, results, exceptions, or library state.\n\nTo test whether a library's native instrumentation follows the conventions,\nuse the [conformance repository](https://github.com/open-telemetry/semantic-conventions-conformance).\n\nScenarios can use OpenTelemetry helpers such as `opentelemetry-util-genai`.",
+          "path": "reference/CONTRIBUTING.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/d20782960263c37feb7fb6be29672b0a8d8f3a47/reference/CONTRIBUTING.md"
+        },
+        "reviewed": {
+          "excerpt": "Disable or suppress the library's native instrumentation, even if its telemetry\nfollows the conventions. Record reference telemetry at real library call\nboundaries using arguments, results, exceptions, or library state.\n\nScenarios can use OpenTelemetry helpers such as `opentelemetry-util-genai`.",
+          "path": "reference/CONTRIBUTING.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/5d28f59a4561a02e74a9f7fb22554531b8336127/reference/CONTRIBUTING.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM7AMUJQ",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

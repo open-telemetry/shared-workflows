@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "5414db443d04002875751beb76e52de98cb8bdec57b06cea5f10580d68175c7a",
+  "input_digest": "5caa5a8b674aaecbd8c89de131dd3467a9c6ad6b440b392308c6354048934e57",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dda401597253fd8bf31081dbe86a38d007ece475/instrumentation/opensearch/opensearch-java-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opensearch/v3_0/OpenSearchBodyExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/510b35175e75e11a5c6c1334e1ec76186bbab26b/instrumentation/opensearch/opensearch-java-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opensearch/v3_0/OpenSearchBodyExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/34bb53207e4775cc8533e9c39b07118a518a2c7f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      if (item instanceof NdJsonpSerializable && item != value) {\n        itemResult = serializeNdJson(mapper, (NdJsonpSerializable) item, sanitize, remaining);\n      } else {\n        itemResult = serialize(mapper, item, sanitize, remaining);\n      }\n\n      String itemStr = itemResult.value;\n      if (itemStr != null && !itemStr.isEmpty()) {\n        if (!first) {\n          appendPrefix(result, QUERY_SEPARATOR, maxLength);\n        }\n        if (result.length() < maxLength) {\n          appendPrefix(result, itemStr, maxLength);\n        }\n        first = false;\n      }\n      if (itemResult.limitReached) {\n        limitReached = true;\n        break;\n      }\n    }\n\n    return new SerializationResult(result.length() == 0 ? null : result.toString(), limitReached);",
+          "path": "instrumentation/opensearch/opensearch-java-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opensearch/v3_0/OpenSearchBodyExtractor.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/510b35175e75e11a5c6c1334e1ec76186bbab26b/instrumentation/opensearch/opensearch-java-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opensearch/v3_0/OpenSearchBodyExtractor.java"
+        },
+        "reviewed": {
+          "excerpt": "      if (item instanceof NdJsonpSerializable && item != value) {\n        itemStr = serializeNdJson(mapper, (NdJsonpSerializable) item, sanitize, remaining);\n      } else {\n        itemStr = serialize(mapper, item, sanitize, remaining);\n      }\n\n      if (itemStr != null && !itemStr.isEmpty()) {\n        if (!first) {\n          appendPrefix(result, QUERY_SEPARATOR, maxLength);\n        }\n        if (result.length() < maxLength) {\n          appendPrefix(result, itemStr, maxLength);\n        }\n        first = false;\n      }\n    }\n\n    return result.length() == 0 ? null : result.toString();",
+          "path": "instrumentation/opensearch/opensearch-java-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opensearch/v3_0/OpenSearchBodyExtractor.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dda401597253fd8bf31081dbe86a38d007ece475/instrumentation/opensearch/opensearch-java-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opensearch/v3_0/OpenSearchBodyExtractor.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86hzozg",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

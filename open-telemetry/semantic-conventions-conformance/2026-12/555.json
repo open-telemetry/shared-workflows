@@ -1,0 +1,40 @@
+{
+  "head": "db3c59241e023e91ec90255a1077b431a8369028",
+  "merge": "cf75f60afc7d9dbcceb2474512e3231e797ce807",
+  "merged": "2026-12-09T02:13:35Z",
+  "missing_roots": 0,
+  "number": 555,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "This generalizes the browser event logger provider rule. [Evidence in open-telemetry/semantic-conventions-conformance#554](https://github.com/open-telemetry/semantic-conventions-conformance/pull/554#discussion_r4833611135).",
+      "created": "2026-12-08T00:37:57Z",
+      "hunk": "@@ -5,3 +5,5 @@ applyTo: \"scenarios/**\"\n # Conformance scenarios\n \n - Shared workloads exercise the library without selecting instrumentation or initializing OpenTelemetry. Any explicit setup belongs to the implementation-specific launcher or agent so the same workload can run unchanged under another implementation.\n+\n+- Keep telemetry configuration local to the components under test when possible. If the integration requires global configuration, or the scenario is testing global setup itself, run it in a dedicated process or page so unrelated code doesn't share that configuration.",
+      "id": "PRRT_kwDOTuzK5c7A8Yc1",
+      "opened": "2026-12-08T05:27:29Z",
+      "path": ".github/instructions/conformance-scenarios.instructions.md",
+      "replies": [],
+      "reviewed": "db3c59241e023e91ec90255a1077b431a8369028",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/555#discussion_r4834205439"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "This generalizes the SDK compatibility hold rule. [Evidence in open-telemetry/semantic-conventions-conformance#554](https://github.com/open-telemetry/semantic-conventions-conformance/pull/554#discussion_r4833610942).",
+      "created": "2026-12-08T00:37:57Z",
+      "hunk": "@@ -0,0 +1,7 @@\n+---\n+applyTo: \"**\"\n+---\n+\n+# Dependency upgrades\n+\n+- When an upgrade removes the reason for a temporary Renovate hold, remove the hold in the same PR. If it still protects other dependencies, narrow it to those.",
+      "id": "PRRT_kwDOTuzK5c7A8Yc8",
+      "opened": "2026-12-08T05:27:29Z",
+      "path": ".github/instructions/dependency-upgrades.instructions.md",
+      "replies": [],
+      "reviewed": "db3c59241e023e91ec90255a1077b431a8369028",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/555#discussion_r4834205452"
+    }
+  ]
+}

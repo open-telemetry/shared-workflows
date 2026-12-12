@@ -1,0 +1,83 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "cf3bd74285771759aab26a869f55f3955d5b0f82380ecfb5947768ac7cb0feda",
+  "input_digest": "c87112a1c985a5e85795cae83e9686fdb485a639121fcd20ec955b530aed646b",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/ca373bbc51206635668cccbf31d8717ac028cba6/docs/gen-ai/non-normative/examples-llm-calls.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/c4e27eb95151f0128576b8467c3f689e85151463/docs/gen-ai/non-normative/examples-llm-calls.md"
+      ],
+      "id": "PRRT_kwDOSUeMrM6BLaq7",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/cbac855c320ec036baa0007ca86d975ead529741/reference/scenarios/openai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/c4e27eb95151f0128576b8467c3f689e85151463/reference/scenarios/openai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/5b6905ceba1e60318b8b1d8a567896437cfd426e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    user_content = [\n        {\"type\": \"text\", \"text\": instruction},\n        {\"type\": \"file\", \"file\": {\"file_data\": data_uri, \"filename\": filename}},\n    ]\n    messages = [{\"role\": \"user\", \"content\": user_content}]\n\n    # Canonical OTel parts: TextPart + BlobPart(modality=\"document\"). Each\n    # field on the BlobPart traces back to the SDK arg above:\n    #   - mime_type: parsed from the data-URI prefix\n    #   - content:   the base64 portion of the data-URI\n    #   - modality:  derived classification of mime_type \"application/pdf\"\n    input_parts = [\n        {\"type\": \"text\", \"content\": instruction},\n        {\n            \"type\": \"blob\",\n            \"modality\": \"document\",\n            \"mime_type\": mime_type,\n            \"content\": pdf_b64,\n        },",
+          "path": "reference/scenarios/openai/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/c4e27eb95151f0128576b8467c3f689e85151463/reference/scenarios/openai/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "    user_content = [\n        {\"type\": \"text\", \"text\": instruction},\n        {\"type\": \"file\", \"file\": {\"file_id\": \"file-mock-kyc\"}},\n    ]\n    messages = [{\"role\": \"user\", \"content\": user_content}]\n\n    # Canonical OTel parts representation: a TextPart followed by a UriPart\n    # with modality=\"document\". The URI points at the same artifact the\n    # `file` content block references (in production this is typically an\n    # S3 / MinIO / GCS object URI captured by an offload-on-capture step).\n    input_parts = [\n        {\"type\": \"text\", \"content\": instruction},\n        {\n            \"type\": \"uri\",\n            \"modality\": \"document\",\n            \"mime_type\": document_mime_type,\n            \"uri\": document_uri,\n        },",
+          "path": "reference/scenarios/openai/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/cbac855c320ec036baa0007ca86d975ead529741/reference/scenarios/openai/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6BSAhP",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/66f53f61a0f075409f7355e1f4c635d74cfa1e24/reference/scenarios/openai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/c4e27eb95151f0128576b8467c3f689e85151463/reference/scenarios/openai/scenario.py"
+      ],
+      "id": "PRRT_kwDOSUeMrM6BSLdb",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/66f53f61a0f075409f7355e1f4c635d74cfa1e24/reference/scenarios/anthropic/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/c4e27eb95151f0128576b8467c3f689e85151463/reference/scenarios/anthropic/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/1f15c727f951e2b734dc9a8dee3253861e7e5978"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    `document` content block that exposes the mime type and source bytes\n    directly on the SDK call boundary -- so every emitted BlobPart field\n    traces back to the SDK arg without any Files-API roundtrip:\n\n      {\"type\": \"document\",\n       \"source\": {\"type\": \"base64\", \"media_type\": \"application/pdf\", \"data\": \"...\"}}",
+          "path": "reference/scenarios/anthropic/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/c4e27eb95151f0128576b8467c3f689e85151463/reference/scenarios/anthropic/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "    `document` content block that exposes the mime type, source bytes, and\n    filename directly on the SDK call boundary -- so every emitted BlobPart\n    field traces back to the SDK arg without any Files-API roundtrip:\n\n      {\"type\": \"document\",\n       \"source\": {\"type\": \"base64\", \"media_type\": \"application/pdf\", \"data\": \"...\"}}",
+          "path": "reference/scenarios/anthropic/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/66f53f61a0f075409f7355e1f4c635d74cfa1e24/reference/scenarios/anthropic/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6BSLdt",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

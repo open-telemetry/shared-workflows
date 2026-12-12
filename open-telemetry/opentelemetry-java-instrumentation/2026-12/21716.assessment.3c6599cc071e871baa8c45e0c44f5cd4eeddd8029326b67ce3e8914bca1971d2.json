@@ -1,0 +1,76 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "9225258ffbaf5000a4235b0fae364bb03d8295242833badf05cf2ca1261e6a7c",
+  "input_digest": "3c6599cc071e871baa8c45e0c44f5cd4eeddd8029326b67ce3e8914bca1971d2",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2a711467141ff909a47f6673bc9bcd8530184774/instrumentation/graphql-java/graphql-java-20.0/library/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/93a84d970d2ef3adde09eef3b2432ed358203f1b/instrumentation/graphql-java/graphql-java-20.0/library/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2a711467141ff909a47f6673bc9bcd8530184774/instrumentation/graphql-java/graphql-java-20.0/library/src/test/java/io/opentelemetry/instrumentation/graphql/v20_0/GraphqlTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/93a84d970d2ef3adde09eef3b2432ed358203f1b/instrumentation/graphql-java/graphql-java-20.0/library/src/test/java/io/opentelemetry/instrumentation/graphql/v20_0/GraphqlTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/9b74cacca389f00f73be0d5fed266c9c6a7059d0"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Override\n  protected void configure(GraphQL.Builder builder) {\n    GraphQLTelemetryBuilder telemetryBuilder =\n        GraphQLTelemetry.builder(testing.getOpenTelemetry())\n            .setOperationNameInSpanNameEnabled(operationNameInSpanNameEnabled());\n    if (dataFetcherInstrumentationEnabled()) {\n      telemetryBuilder.setDataFetcherInstrumentationEnabled(true);\n    }\n    builder.instrumentation(telemetryBuilder.build().createInstrumentation());\n  }",
+          "path": "instrumentation/graphql-java/graphql-java-20.0/library/src/test/java/io/opentelemetry/instrumentation/graphql/v20_0/GraphqlTest.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/93a84d970d2ef3adde09eef3b2432ed358203f1b/instrumentation/graphql-java/graphql-java-20.0/library/src/test/java/io/opentelemetry/instrumentation/graphql/v20_0/GraphqlTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Override\n  protected void configure(GraphQL.Builder builder) {\n    GraphQLTelemetry telemetry =\n        GraphQLTelemetry.builder(testing.getOpenTelemetry())\n            .setDataFetcherInstrumentationEnabled(true)\n            .setOperationNameInSpanNameEnabled(operationNameInSpanNameEnabled())\n            .build();\n    builder.instrumentation(telemetry.createInstrumentation());\n  }",
+          "path": "instrumentation/graphql-java/graphql-java-20.0/library/src/test/java/io/opentelemetry/instrumentation/graphql/v20_0/GraphqlTest.java",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2a711467141ff909a47f6673bc9bcd8530184774/instrumentation/graphql-java/graphql-java-20.0/library/src/test/java/io/opentelemetry/instrumentation/graphql/v20_0/GraphqlTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX8691WkJ",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9b74cacca389f00f73be0d5fed266c9c6a7059d0/instrumentation/graphql-java/graphql-java-20.0/library/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/93a84d970d2ef3adde09eef3b2432ed358203f1b/instrumentation/graphql-java/graphql-java-20.0/library/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9b74cacca389f00f73be0d5fed266c9c6a7059d0/instrumentation/graphql-java/graphql-java-20.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/93a84d970d2ef3adde09eef3b2432ed358203f1b/instrumentation/graphql-java/graphql-java-20.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/1e1a6adae7c41d33d7ad38075b6dffa4b5f291f9"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    register(\"ExceptionLogs\") {\n      jvmArgs(\n        \"-Dotel.semconv.exception.signal.preview=logs\",\n      )\n      systemProperty(\n        \"metadataConfig\",\n        \"otel.semconv.exception.signal.preview=logs\",\n      )\n      filter {\n        includeTestsMatching(\"*.GraphqlTest.parseError\")\n        includeTestsMatching(\"*.GraphqlTest.validationError\")\n        includeTestsMatching(\"*.GraphqlTest.dataFetcherException\")\n        includeTestsMatching(\"*.GraphqlTest.dataFetcherError\")\n      }\n    }",
+          "path": "instrumentation/graphql-java/graphql-java-20.0/library/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/93a84d970d2ef3adde09eef3b2432ed358203f1b/instrumentation/graphql-java/graphql-java-20.0/library/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "    register(\"ExceptionLogs\") {\n      systemProperty(\"test.dataFetcherInstrumentationEnabled\", \"true\")\n      jvmArgs(\n        \"-Dotel.semconv.exception.signal.preview=logs\",\n      )\n      systemProperty(\n        \"metadataConfig\",\n        \"GraphQLTelemetryBuilder.setDataFetcherInstrumentationEnabled(true),otel.semconv.exception.signal.preview=logs\",\n      )\n      filter {\n        includeTestsMatching(\"*.GraphqlTest.parseError\")\n        includeTestsMatching(\"*.GraphqlTest.validationError\")\n        includeTestsMatching(\"*.GraphqlTest.dataFetcherException\")\n        includeTestsMatching(\"*.GraphqlTest.dataFetcherError\")\n      }\n    }",
+          "path": "instrumentation/graphql-java/graphql-java-20.0/library/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9b74cacca389f00f73be0d5fed266c9c6a7059d0/instrumentation/graphql-java/graphql-java-20.0/library/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX8692Wfm",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1e1a6adae7c41d33d7ad38075b6dffa4b5f291f9/instrumentation/graphql-java/graphql-java-20.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/93a84d970d2ef3adde09eef3b2432ed358203f1b/instrumentation/graphql-java/graphql-java-20.0/javaagent/build.gradle.kts"
+      ],
+      "id": "PRRT_kwDODJKVX8698yqo",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

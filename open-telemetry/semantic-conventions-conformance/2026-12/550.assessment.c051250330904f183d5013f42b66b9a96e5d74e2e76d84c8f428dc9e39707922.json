@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "6e29c675d47d187a3d8cdd252866ceefd432d431fb6166a1ccfe0a922afe17f6",
+  "input_digest": "c051250330904f183d5013f42b66b9a96e5d74e2e76d84c8f428dc9e39707922",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1e8acb6bbe3f9e97c3d8ddf92e0a1be490ca1097/.github/instructions/readme.instructions.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7f3ceb70d57b4aa573dd4bfe4eb53dd39233ef48/.github/instructions/readme.instructions.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/1e51b5b642e44d6b2bed5b0072772736b00db53f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- A backend or shared workload that several scenarios use, such as a database backend, may have its own README. Put details that apply only to it there, not in a shared parent README.\n\n- Do not restate recorded coverage or findings from `data.json` in READMEs.",
+          "path": ".github/instructions/readme.instructions.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7f3ceb70d57b4aa573dd4bfe4eb53dd39233ef48/.github/instructions/readme.instructions.md"
+        },
+        "reviewed": {
+          "excerpt": "- A backend or shared workload that several scenarios use, such as a database backend, may have its own README. Put details that apply only to it there, not in a shared parent README.\n\n- A parent README links to a more specific README only when its readers need that detail for a task the parent README covers.\n\n- Do not restate recorded coverage or findings from `data.json` in READMEs.",
+          "path": ".github/instructions/readme.instructions.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1e8acb6bbe3f9e97c3d8ddf92e0a1be490ca1097/.github/instructions/readme.instructions.md"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7AvkYB",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

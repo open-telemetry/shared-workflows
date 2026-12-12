@@ -1,0 +1,75 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "ab6190399eff47c390be2add46d266008f68ab0ff03aa44ac0fd758ced402e28",
+  "input_digest": "66e08949ba63145e5cde72494ab45330c4ec0de26ab2127976b962bc0a0eb0a7",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1360e8300fa4db7eb2d369018ba095bbfdc1ac52/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ed1e993f1a6e003c08da6682f869f2f97ae03296/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/7d8f56ad4c99ee9d7df87c6960feb403a0b4fd46"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- Remove deprecated `setCapturedRequestHeaders` and `setCapturedResponseHeaders` methods from\n  HTTP library telemetry builders. Use `setRequestHeaders` and `setResponseHeaders`\n  with `IncludeExclude` selectors instead. Selector patterns interpret `*` and `?` as wildcards\n  rather than literal header-name characters.",
+          "path": "CHANGELOG.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ed1e993f1a6e003c08da6682f869f2f97ae03296/CHANGELOG.md"
+        },
+        "reviewed": {
+          "excerpt": "- Remove deprecated `setCapturedRequestHeaders` and `setCapturedResponseHeaders` methods from\n  non-Ktor HTTP library telemetry builders. Use `setRequestHeaders` and `setResponseHeaders`\n  with `IncludeExclude` selectors instead. Selector patterns interpret `*` and `?` as wildcards\n  rather than literal header-name characters.",
+          "path": "CHANGELOG.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1360e8300fa4db7eb2d369018ba095bbfdc1ac52/CHANGELOG.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86otOrY",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86otPDB",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d2f50119e494cbc12fd1788d943d5805ed409694/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ed1e993f1a6e003c08da6682f869f2f97ae03296/CHANGELOG.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- Remove deprecated `setCapturedRequestHeaders` and `setCapturedResponseHeaders` methods from\n  Ktor 1.0 configuration, and the `capturedRequestHeaders` and `capturedResponseHeaders`\n  overloads from Ktor 2.0/3.0 builders. Use `requestHeaders` and `responseHeaders` with\n  `IncludeExclude` selectors instead. Selector patterns interpret `*` and `?` as wildcards\n  rather than literal header-name characters.",
+          "path": "CHANGELOG.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ed1e993f1a6e003c08da6682f869f2f97ae03296/CHANGELOG.md"
+        },
+        "reviewed": {
+          "excerpt": "- Remove deprecated `setCapturedRequestHeaders` and `setCapturedResponseHeaders` methods from\n  HTTP library telemetry builders. Use `setRequestHeaders` and `setResponseHeaders`\n  with `IncludeExclude` selectors instead. Selector patterns interpret `*` and `?` as wildcards\n  rather than literal header-name characters.",
+          "path": "CHANGELOG.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d2f50119e494cbc12fd1788d943d5805ed409694/CHANGELOG.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86oz7Va",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86o8jXJ",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86o8jkK",
+      "kind": null,
+      "status": "other"
+    }
+  ]
+}

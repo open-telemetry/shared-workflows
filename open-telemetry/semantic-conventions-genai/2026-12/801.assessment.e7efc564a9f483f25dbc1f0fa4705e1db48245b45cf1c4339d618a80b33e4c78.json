@@ -1,0 +1,103 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "55beef753ed3e2539fd301fe5f5642d0dbe2801018bf26b7fb725e2121aae710",
+  "input_digest": "e7efc564a9f483f25dbc1f0fa4705e1db48245b45cf1c4339d618a80b33e4c78",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/70ee21b1f551b7fa9ad645b6ca37bd249f73eb39/reference/scenarios/adk_a2a/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/398396e1b3244aeb1792a29eb64fef25b5339acb/reference/scenarios/adk_a2a/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/398396e1b3244aeb1792a29eb64fef25b5339acb/reference/scenarios/adk_a2a/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/398396e1b3244aeb1792a29eb64fef25b5339acb/reference/scenarios/adk_a2a/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/4ce216c7e33bedb3e655a4938371ef322f5a5ae2"
+      ],
+      "id": "PRRT_kwDOSUeMrM7AMOVW",
+      "kind": "bug",
+      "regressed": true,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/70ee21b1f551b7fa9ad645b6ca37bd249f73eb39/reference/scenarios/adk_a2a/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/398396e1b3244aeb1792a29eb64fef25b5339acb/reference/scenarios/adk_a2a/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/70ee21b1f551b7fa9ad645b6ca37bd249f73eb39/reference/scenarios/adk_a2a/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/398396e1b3244aeb1792a29eb64fef25b5339acb/reference/scenarios/adk_a2a/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/fc9dc596bbd283f6513e35b1643f0944d03b0412"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            duration_attributes: dict[str, str | bool] = dict(call_metric_attributes)\n            if is_root_invocation():\n                duration_attributes[\"gen_ai.agent.invocation.root\"] = True\n            configured_model = self.model\n            if configured_model:\n                duration_attributes[\"gen_ai.request.model\"] = (\n                    configured_model if isinstance(configured_model, str) else configured_model.model\n                )\n            span_attributes = {\n                **duration_attributes,\n                \"gen_ai.agent.description\": self.description,\n                \"gen_ai.conversation.id\": parent_context.session.id,\n            }",
+          "path": "reference/scenarios/adk_a2a/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/398396e1b3244aeb1792a29eb64fef25b5339acb/reference/scenarios/adk_a2a/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "            attributes: dict[str, str | bool] = {\n                \"gen_ai.operation.name\": \"invoke_agent\",\n                \"gen_ai.agent.name\": self.name,\n                \"gen_ai.agent.description\": self.description,\n                \"gen_ai.conversation.id\": parent_context.session.id,\n            }\n            if is_root_invocation():\n                attributes[\"gen_ai.agent.invocation.root\"] = True\n            with (\n                tracer.start_as_current_span(f\"invoke_agent {self.name}\", attributes=attributes) as span,\n                invocation_scope(),\n            ):",
+          "path": "reference/scenarios/adk_a2a/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/70ee21b1f551b7fa9ad645b6ca37bd249f73eb39/reference/scenarios/adk_a2a/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM7AMOVo",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/fc9dc596bbd283f6513e35b1643f0944d03b0412/reference/scenarios/adk_a2a/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/398396e1b3244aeb1792a29eb64fef25b5339acb/reference/scenarios/adk_a2a/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/ec01c0b9ef1881b3c265f53b23c9d3826cf25af0"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            duration_attributes: dict[str, str | bool] = dict(call_metric_attributes)\n            if is_root_invocation():\n                duration_attributes[\"gen_ai.agent.invocation.root\"] = True\n            configured_model = self.model\n            if configured_model:\n                duration_attributes[\"gen_ai.request.model\"] = (\n                    configured_model if isinstance(configured_model, str) else configured_model.model\n                )\n            span_attributes = {\n                **duration_attributes,\n                \"gen_ai.agent.description\": self.description,\n                \"gen_ai.conversation.id\": parent_context.session.id,\n            }",
+          "path": "reference/scenarios/adk_a2a/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/398396e1b3244aeb1792a29eb64fef25b5339acb/reference/scenarios/adk_a2a/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "            duration_attributes: dict[str, str | bool] = dict(call_metric_attributes)\n            if is_root_invocation():\n                duration_attributes[\"gen_ai.agent.invocation.root\"] = True\n            span_attributes = {\n                **duration_attributes,\n                \"gen_ai.agent.description\": self.description,\n                \"gen_ai.conversation.id\": parent_context.session.id,\n            }\n            configured_model = self.model\n            if configured_model:\n                span_attributes[\"gen_ai.request.model\"] = (\n                    configured_model if isinstance(configured_model, str) else configured_model.model\n                )",
+          "path": "reference/scenarios/adk_a2a/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/fc9dc596bbd283f6513e35b1643f0944d03b0412/reference/scenarios/adk_a2a/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM7Ad_t1",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/ec01c0b9ef1881b3c265f53b23c9d3826cf25af0/reference/scenarios/adk_a2a/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/398396e1b3244aeb1792a29eb64fef25b5339acb/reference/scenarios/adk_a2a/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/eeeb34a9bf55461f660e0425d4b2fa3a63e44817"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            invoke_duration.record((end_time - start_time) / 1e9, duration_attributes)\n            inference_calls.record(calls.inference, call_metric_attributes)\n\n    os.environ.setdefault(\"GOOGLE_API_KEY\", \"mock-key\")\n    agent = ReferenceAgent(\n        name=\"travel_assistant\",\n        model=Gemini(model=\"gemini-2.0-flash\", base_url=MOCK_BASE_URL),\n        instruction=\"You are a helpful travel planning assistant.\",\n        description=\"Top-level travel planning A2A agent service.\",\n        before_model_callback=count_inference_call,\n    )",
+          "path": "reference/scenarios/adk_a2a/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/398396e1b3244aeb1792a29eb64fef25b5339acb/reference/scenarios/adk_a2a/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "            invoke_duration.record((end_time - start_time) / 1e9, duration_attributes)\n            inference_calls.record(calls.inference, call_metric_attributes)\n            tool_calls.record(calls.tools, call_metric_attributes)\n\n    os.environ.setdefault(\"GOOGLE_API_KEY\", \"mock-key\")\n    agent = ReferenceAgent(\n        name=\"travel_assistant\",\n        model=Gemini(model=\"gemini-2.0-flash\", base_url=MOCK_BASE_URL),\n        instruction=\"You are a helpful travel planning assistant.\",\n        description=\"Top-level travel planning A2A agent service.\",\n        before_model_callback=count_inference_call,\n        before_tool_callback=count_tool_call,\n    )",
+          "path": "reference/scenarios/adk_a2a/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/ec01c0b9ef1881b3c265f53b23c9d3826cf25af0/reference/scenarios/adk_a2a/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM7A329Q",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

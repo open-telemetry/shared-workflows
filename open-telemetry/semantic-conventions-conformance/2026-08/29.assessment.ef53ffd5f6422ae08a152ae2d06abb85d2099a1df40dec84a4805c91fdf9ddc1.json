@@ -1,0 +1,162 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "f7cd01aa4292938b7b3d98edbf3399db1704e31ba808188a933e83e3d4e9245a",
+  "input_digest": "ef53ffd5f6422ae08a152ae2d06abb85d2099a1df40dec84a4805c91fdf9ddc1",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/75f074b25d7c7b5c63dad0f8f9fc21d550d615e5/tools/runner/src/opentelemetry/conformance/weaver-defaults.toml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/424f614e9d568b7713d195294099f985c574d7f7/tools/runner/src/opentelemetry/conformance/weaver-defaults.toml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "[[live-check.finding_filters]]\nsignal_type = \"resource\"\nexclude_samples = [\n  \"service.name\",\n  \"service.instance.id\",\n  \"telemetry.sdk.language\",\n  \"telemetry.sdk.name\",\n  \"telemetry.sdk.version\",\n  \"telemetry.auto.version\",\n]",
+          "path": "tools/runner/src/opentelemetry/conformance/weaver-defaults.toml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/424f614e9d568b7713d195294099f985c574d7f7/tools/runner/src/opentelemetry/conformance/weaver-defaults.toml"
+        },
+        "reviewed": {
+          "excerpt": "[[live-check.finding_filters]]\nsignal_type = \"resource\"\nexclude_samples = [\n  \"service.name\",\n  \"service.instance.id\",\n  \"telemetry.sdk.language\",\n  \"telemetry.sdk.name\",\n  \"telemetry.sdk.version\",\n  \"telemetry.auto.version\",\n]\n\n# Java SDK 1.64 autoconfigure has no property to disable only its legacy\n# self-telemetry; disabling metric export would also hide application metrics.\n# Keep the pre-semconv metric out of every domain's findings here instead.\n[[live-check.finding_filters]]\nsignal_type = \"metric\"\nexclude = [\"missing_metric\"]\nsample_names = [\"queueSize\"]\n\n[[live-check.finding_filters]]\nsignal_type = \"metric\"\nexclude = [\"missing_attribute\"]\nsample_names = [\"processorType\"]",
+          "path": "tools/runner/src/opentelemetry/conformance/weaver-defaults.toml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/75f074b25d7c7b5c63dad0f8f9fc21d550d615e5/tools/runner/src/opentelemetry/conformance/weaver-defaults.toml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6YFp--",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/62f649bd573b4e89abb009d290ec0f1c1be94b29/tools/http/test-client/python/src/otel_http_test_client/__init__.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/62f649bd573b4e89abb009d290ec0f1c1be94b29/tools/http/test-client/contract.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/424f614e9d568b7713d195294099f985c574d7f7/tools/http/test-client/python/src/otel_http_test_client/__init__.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/424f614e9d568b7713d195294099f985c574d7f7/tools/http/test-client/contract.json"
+      ],
+      "id": "PRRT_kwDOTuzK5c6ZhfwA",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/817ba871967222c400110dfa4eb50d3dc9771e64/tools/http/test-client/python/src/otel_http_test_client/__main__.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/424f614e9d568b7713d195294099f985c574d7f7/tools/http/test-client/python/src/otel_http_test_client/__main__.py"
+      ],
+      "id": "PRRT_kwDOTuzK5c6Zj1x2",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/70f16dc24e1e844a6c891bf4de8cc73135ac9abb/scenarios/http/java/armeria/opentelemetry-javaagent/client/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/424f614e9d568b7713d195294099f985c574d7f7/scenarios/http/java/armeria/opentelemetry-javaagent/client/conformance.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "env:\n  # Keep Java runtime metrics out of this HTTP-only conformance report.\n  OTEL_INSTRUMENTATION_RUNTIME_TELEMETRY_ENABLED: \"false\"",
+          "path": "scenarios/http/java/armeria/opentelemetry-javaagent/client/conformance.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/424f614e9d568b7713d195294099f985c574d7f7/scenarios/http/java/armeria/opentelemetry-javaagent/client/conformance.yaml"
+        },
+        "reviewed": {
+          "excerpt": "env:\n  OTEL_INSTRUMENTATION_RUNTIME_TELEMETRY_ENABLED: \"false\"",
+          "path": "scenarios/http/java/armeria/opentelemetry-javaagent/client/conformance.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/70f16dc24e1e844a6c891bf4de8cc73135ac9abb/scenarios/http/java/armeria/opentelemetry-javaagent/client/conformance.yaml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6ZmX7g",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/70f16dc24e1e844a6c891bf4de8cc73135ac9abb/scenarios/http/java/armeria/opentelemetry-javaagent/client/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/424f614e9d568b7713d195294099f985c574d7f7/scenarios/http/java/armeria/opentelemetry-javaagent/client/data.json"
+      ],
+      "id": "PRRT_kwDOTuzK5c6ZoVAK",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/70f16dc24e1e844a6c891bf4de8cc73135ac9abb/scenarios/http/java/armeria/opentelemetry-javaagent/server/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/424f614e9d568b7713d195294099f985c574d7f7/scenarios/http/java/armeria/opentelemetry-javaagent/server/conformance.yaml"
+      ],
+      "id": "PRRT_kwDOTuzK5c6ZoV2S",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "id": "PRRT_kwDOTuzK5c6Zom5s",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/70f16dc24e1e844a6c891bf4de8cc73135ac9abb/tools/http/test-client/contract.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/424f614e9d568b7713d195294099f985c574d7f7/tools/http/test-client/contract.json"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  \"requests\": [\n    {\n      \"description\": \"Sent once, before the sequence below, to learn the server is up. Not part of the measured sequence: a client scenario never sends it.\",\n      \"method\": \"GET\",\n      \"path\": \"/health\",\n      \"readiness\": true,\n      \"status\": 200,\n      \"responseBody\": \"{\\\"ok\\\": true}\"\n    },",
+          "path": "tools/http/test-client/contract.json",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/424f614e9d568b7713d195294099f985c574d7f7/tools/http/test-client/contract.json"
+        },
+        "reviewed": {
+          "excerpt": "  \"requests\": [\n    {\n      \"method\": \"GET\",\n      \"path\": \"/health\",\n      \"readiness\": true,\n      \"status\": 200,\n      \"responseBody\": \"{\\\"ok\\\": true}\",\n      \"why\": \"Sent once, before the sequence below, to learn the server is up. Not part of the measured sequence: a client scenario never sends it.\"\n    },",
+          "path": "tools/http/test-client/contract.json",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/70f16dc24e1e844a6c891bf4de8cc73135ac9abb/tools/http/test-client/contract.json"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6ZonjR",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/70f16dc24e1e844a6c891bf4de8cc73135ac9abb/tools/http/test-client/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/424f614e9d568b7713d195294099f985c574d7f7/tools/http/test-client/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/70f16dc24e1e844a6c891bf4de8cc73135ac9abb/tools/http/test-client/contract.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/424f614e9d568b7713d195294099f985c574d7f7/tools/http/test-client/contract.json"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "The document and each request carry a `description`. The top-level description\nexplains the contract, and each request's description says what it is in the\ncontract for and therefore what dropping it would stop measuring.",
+          "path": "tools/http/test-client/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/424f614e9d568b7713d195294099f985c574d7f7/tools/http/test-client/README.md"
+        },
+        "reviewed": {
+          "excerpt": "Each entry also carries a `why`: what it is in the contract for, and therefore\nwhat dropping it would stop measuring.",
+          "path": "tools/http/test-client/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/70f16dc24e1e844a6c891bf4de8cc73135ac9abb/tools/http/test-client/README.md"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6ZoofT",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

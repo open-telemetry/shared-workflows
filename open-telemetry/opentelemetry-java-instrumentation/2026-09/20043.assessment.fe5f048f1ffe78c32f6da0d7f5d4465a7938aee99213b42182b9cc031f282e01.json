@@ -1,0 +1,61 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "b78c16cdb5b570279c41bb4a9769e474577008b9622d53e2f8ae5ff41760e4e0",
+  "input_digest": "fe5f048f1ffe78c32f6da0d7f5d4465a7938aee99213b42182b9cc031f282e01",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/23bb301ff6993e504a538fb0ca4ed1685c5b803e/.github/agents/knowledge/general-rules.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2acaa614fe3b20d61bc0a5c5b3bababab3587875/.github/agents/knowledge/general-rules.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/ceb74cba47bb9e9db5400fb03af03d2aebdb5d54"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "| Performance  | Precompile production Java regular-expression literals that may be evaluated repeatedly in reusable `static final Pattern` fields                                                                                                                                                                                                                                                                             | Repeated production Java regex literals passed to `String.replaceAll`, `String.matches`, or similar APIs; `String.split` outside the JDK fast path              | —                                  |",
+          "path": ".github/agents/knowledge/general-rules.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2acaa614fe3b20d61bc0a5c5b3bababab3587875/.github/agents/knowledge/general-rules.md"
+        },
+        "reviewed": {
+          "excerpt": "| Performance  | Precompile reusable regular expressions when compilation repeats on a runtime hot path; do not flag inline regex use on a bounded cold path                                                                                                                                                                                                                                                                   | Regex use in per-request, per-message, or per-operation code and in startup, initialization, or registration code                                               | —                                  |",
+          "path": ".github/agents/knowledge/general-rules.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/23bb301ff6993e504a538fb0ca4ed1685c5b803e/.github/agents/knowledge/general-rules.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86gZhW5",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5c2c6c244cb2ea118ab52f969ef1406c91911d5c/.github/agents/knowledge/general-rules.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2acaa614fe3b20d61bc0a5c5b3bababab3587875/.github/agents/knowledge/general-rules.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/27ebdfb90ce6d047f5d9f9597eaf2d136150b765"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "only then. That fast path covers a one-character literal that is not a surrogate, a backslash, or\none of `.$|()[{^?*+`, and a backslash followed by one character that is neither a surrogate nor\nan ASCII letter or digit. Calls such as `value.split(\",\")` and `version.split(\"\\\\.\")` already\nrun an `indexOf` loop with no `Pattern`, so precompiling them makes the code slower.",
+          "path": ".github/agents/knowledge/general-rules.md",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2acaa614fe3b20d61bc0a5c5b3bababab3587875/.github/agents/knowledge/general-rules.md"
+        },
+        "reviewed": {
+          "excerpt": "only then. That fast path covers a one-character literal that is neither a surrogate nor one of\n`.$|()[{^?*+\\`, and a backslash followed by one character that is neither a surrogate nor an\nASCII letter or digit. Calls such as `value.split(\",\")` and `version.split(\"\\\\.\")` already run\nan `indexOf` loop with no `Pattern`, so precompiling them makes the code slower.",
+          "path": ".github/agents/knowledge/general-rules.md",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5c2c6c244cb2ea118ab52f969ef1406c91911d5c/.github/agents/knowledge/general-rules.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86gdkVV",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

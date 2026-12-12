@@ -1,0 +1,76 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "de16b9dbd39e91283663e5fb06049ac4e25c491345bd56b29ada086d3a704445",
+  "input_digest": "935eabbb4be5fd2e00f5016412c60412463d9cd06be1f0e1e17759e7c1ec5d13",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3d63d40640dbaaa32fee9670afe82d33d7f050a9/instrumentation/opensearch/opensearch-java-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opensearch/v3_0/OpenSearchConfiguredHost.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/185456df48354460c2c5a727c6534347a835228e/instrumentation/opensearch/opensearch-java-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opensearch/v3_0/OpenSearchConfiguredHost.java"
+      ],
+      "id": "PRRT_kwDODJKVX86dTdxw",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f61058c5f218a6961e2f57ef928d958d247ff773/instrumentation/opensearch/opensearch-java-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opensearch/v3_0/OpenSearchConfiguredHost.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/185456df48354460c2c5a727c6534347a835228e/instrumentation/opensearch/opensearch-java-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opensearch/v3_0/OpenSearchConfiguredHost.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static int parsePort(String value, int portStart) {\n    if (portStart == NO_PORT) {\n      return NO_PORT;\n    }\n    if (portStart == value.length() - 1) {\n      return INVALID;\n    }\n    for (int i = portStart + 1; i < value.length(); i++) {\n      char c = value.charAt(i);\n      if (c < '0' || c > '9') {\n        return INVALID;\n      }\n    }\n    try {\n      return Integer.parseInt(value.substring(portStart + 1));\n    } catch (NumberFormatException ignored) {\n      return INVALID;\n    }\n  }",
+          "path": "instrumentation/opensearch/opensearch-java-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opensearch/v3_0/OpenSearchConfiguredHost.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/185456df48354460c2c5a727c6534347a835228e/instrumentation/opensearch/opensearch-java-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opensearch/v3_0/OpenSearchConfiguredHost.java"
+        },
+        "reviewed": {
+          "excerpt": "    int port = -1;\n    int portStart = rest.lastIndexOf(':');\n    if (portStart >= 0 && rest.indexOf(']', portStart) < 0) {\n      try {\n        port = Integer.parseInt(rest.substring(portStart + 1));\n        rest = rest.substring(0, portStart);\n      } catch (NumberFormatException ignored) {\n        // not a port, keep the authority as it is\n      }\n    }",
+          "path": "instrumentation/opensearch/opensearch-java-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opensearch/v3_0/OpenSearchConfiguredHost.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f61058c5f218a6961e2f57ef928d958d247ff773/instrumentation/opensearch/opensearch-java-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opensearch/v3_0/OpenSearchConfiguredHost.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86ddpwP",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bcdbb03b60010db27e89d972affa7ccaedfd84e3/instrumentation/opensearch/opensearch-java-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opensearch/v3_0/OpenSearchConfiguredHost.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/185456df48354460c2c5a727c6534347a835228e/instrumentation/opensearch/opensearch-java-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opensearch/v3_0/OpenSearchConfiguredHost.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/185456df48354460c2c5a727c6534347a835228e/instrumentation/opensearch/opensearch-java-3.0/javaagent-unit-tests/src/test/java/io/opentelemetry/javaagent/instrumentation/opensearch/v3_0/OpenSearchConfiguredHostTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    String rest = host;\n    String scheme = defaultScheme;\n    int schemeEnd = rest.indexOf(\"://\");\n    if (hasValidScheme(rest, schemeEnd)) {\n      scheme = rest.substring(0, schemeEnd);\n      rest = rest.substring(schemeEnd + 3);\n    }\n\n    rest = stripEndpointSuffix(rest);",
+          "path": "instrumentation/opensearch/opensearch-java-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opensearch/v3_0/OpenSearchConfiguredHost.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/185456df48354460c2c5a727c6534347a835228e/instrumentation/opensearch/opensearch-java-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opensearch/v3_0/OpenSearchConfiguredHost.java"
+        },
+        "reviewed": {
+          "excerpt": "    String rest = host;\n    int schemeEnd = rest.indexOf(\"://\");\n    if (schemeEnd >= 0) {\n      rest = rest.substring(schemeEnd + 3);\n    }",
+          "path": "instrumentation/opensearch/opensearch-java-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opensearch/v3_0/OpenSearchConfiguredHost.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bcdbb03b60010db27e89d972affa7ccaedfd84e3/instrumentation/opensearch/opensearch-java-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opensearch/v3_0/OpenSearchConfiguredHost.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86ddxaX",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86golxK",
+      "kind": null,
+      "status": "other"
+    }
+  ]
+}

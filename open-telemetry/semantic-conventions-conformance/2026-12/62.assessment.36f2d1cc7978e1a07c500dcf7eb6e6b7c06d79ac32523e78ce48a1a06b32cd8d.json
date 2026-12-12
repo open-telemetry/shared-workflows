@@ -1,0 +1,629 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "a233f44c9c34e8779c5cd76859133d37b53ecf7383939bdd8aa409bf025b8b0d",
+  "input_digest": "36f2d1cc7978e1a07c500dcf7eb6e6b7c06d79ac32523e78ce48a1a06b32cd8d",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/af496c3177644de7f604db5d8807ff5a8cc76dab/.github/workflows/runner.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/026d382a85f979d12be80714dde3a95d098746c3/.github/workflows/runner.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/026d382a85f979d12be80714dde3a95d098746c3/.github/workflows/runner-checks.yml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - name: Build Rust\n        working-directory: scenarios/http/rust\n        run: |\n          cargo fmt --check\n          cargo clippy --workspace --all-targets --locked -- -D warnings\n          cargo test --workspace --locked",
+          "path": ".github/workflows/runner-checks.yml",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/026d382a85f979d12be80714dde3a95d098746c3/.github/workflows/runner-checks.yml"
+        },
+        "reviewed": {
+          "excerpt": "      - name: Build Rust\n        working-directory: scenarios/http/rust\n        run: |\n          cargo fmt --check\n          cargo clippy -- -D warnings\n          cargo test",
+          "path": ".github/workflows/runner.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/af496c3177644de7f604db5d8807ff5a8cc76dab/.github/workflows/runner.yml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6Z7Wj0",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/af496c3177644de7f604db5d8807ff5a8cc76dab/tools/rust/tests/test_rust_scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/026d382a85f979d12be80714dde3a95d098746c3/tools/rust/tests/test_rust_scenario.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "\"\"\"Tests for locating, building, and launching Rust scenarios.\"\"\"",
+          "path": "tools/rust/tests/test_rust_scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/026d382a85f979d12be80714dde3a95d098746c3/tools/rust/tests/test_rust_scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "\"\"\"The Rust toolchain a scenario directory no longer has to restate.\"\"\"",
+          "path": "tools/rust/tests/test_rust_scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/af496c3177644de7f604db5d8807ff5a8cc76dab/tools/rust/tests/test_rust_scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6Z7WkM",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4510797f983013e1daf01ad08b58b46f8e99855f/scenarios/http/rust/actix-web/opentelemetry-actix-web/server/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/026d382a85f979d12be80714dde3a95d098746c3/scenarios/http/rust/actix-web/opentelemetry-actix-web/server/data.json"
+      ],
+      "id": "PRRT_kwDOTuzK5c6aK2P9",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/aefc21a99448a649d9f9217eb0330f33db9e7a39/tools/rust/src/otel_conformance_rust/__init__.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/026d382a85f979d12be80714dde3a95d098746c3/tools/rust/src/otel_conformance_rust/__init__.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    arguments = parser.parse_args(words)\n    try:\n        manifest = package_manifest()\n        if arguments.command == RUN:\n            command = run_command(manifest, scenario_arguments)\n            try:\n                return _call(command)\n            except FileNotFoundError:\n                return _fail(parser, BINARY_MISSING)\n        try:\n            return build(manifest)\n        except FileNotFoundError:\n            return _fail(parser, CARGO_MISSING)\n    except LayoutError as error:\n        return _fail(parser, str(error))\n\n\ndef _fail(parser: argparse.ArgumentParser, message: str) -> int:\n    print(f\"{parser.prog}: error: {message}\", file=sys.stderr)\n    return 1",
+          "path": "tools/rust/src/otel_conformance_rust/__init__.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/026d382a85f979d12be80714dde3a95d098746c3/tools/rust/src/otel_conformance_rust/__init__.py"
+        },
+        "reviewed": {
+          "excerpt": "    arguments = parser.parse_args(words)\n    manifest = package_manifest()\n    workspace_root(manifest.parent)\n    command = (\n        run_command(target_directory(manifest), manifest, scenario_arguments)\n        if arguments.command == RUN\n        else build_command(manifest)\n    )\n    return subprocess.call(command)  # noqa: S603",
+          "path": "tools/rust/src/otel_conformance_rust/__init__.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/aefc21a99448a649d9f9217eb0330f33db9e7a39/tools/rust/src/otel_conformance_rust/__init__.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6dd6HS",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/aefc21a99448a649d9f9217eb0330f33db9e7a39/tools/http/test-client/rust/src/lib.rs",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/026d382a85f979d12be80714dde3a95d098746c3/tools/http/test-client/rust/src/lib.rs"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "pub fn exchanges() -> Result<&'static [Exchange], ContractError> {\n    EXCHANGES\n        .get_or_init(|| {\n            let document: Document =\n                serde_yaml::from_str(CONTRACT).map_err(|error| error.to_string())?;\n            if document.scenarios.is_empty() {\n                return Err(\"contract describes no requests\".to_owned());\n            }\n            let mut exchanges = Vec::with_capacity(document.scenarios.len() + 1);\n            exchanges.push(document.readiness.into_exchange(true));\n            exchanges.extend(\n                document\n                    .scenarios\n                    .into_iter()\n                    .map(|entry| entry.into_exchange(false)),\n            );\n            Ok(exchanges)\n        })\n        .as_deref()\n        .map_err(|message| ContractError::new(format!(\"invalid contract.yaml: {message}\")))\n}",
+          "path": "tools/http/test-client/rust/src/lib.rs",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/026d382a85f979d12be80714dde3a95d098746c3/tools/http/test-client/rust/src/lib.rs"
+        },
+        "reviewed": {
+          "excerpt": "pub fn exchanges() -> Result<&'static [Exchange], ContractError> {\n    EXCHANGES\n        .get_or_init(|| {\n            let document: Document =\n                serde_json::from_str(CONTRACT).map_err(|error| error.to_string())?;\n            if document.requests.is_empty() {\n                return Err(\"contract describes no requests\".to_owned());\n            }\n            Ok(document.requests)\n        })\n        .as_deref()\n        .map_err(|message| ContractError::new(format!(\"could not parse contract.json: {message}\")))\n}",
+          "path": "tools/http/test-client/rust/src/lib.rs",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/aefc21a99448a649d9f9217eb0330f33db9e7a39/tools/http/test-client/rust/src/lib.rs"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6dd6Hg",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ab92f1f4dedde4b3e730cd2195dc3ef1d08724b8/tools/rust/src/otel_conformance_rust/__init__.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/026d382a85f979d12be80714dde3a95d098746c3/tools/rust/src/otel_conformance_rust/__init__.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    arguments = parser.parse_args(words)\n    try:\n        manifest = package_manifest()\n        if arguments.command == RUN:\n            command = run_command(manifest, scenario_arguments)\n            try:\n                return _call(command)\n            except FileNotFoundError:\n                return _fail(parser, BINARY_MISSING)\n        try:\n            return build(manifest)\n        except FileNotFoundError:\n            return _fail(parser, CARGO_MISSING)\n    except LayoutError as error:\n        return _fail(parser, str(error))\n\n\ndef _fail(parser: argparse.ArgumentParser, message: str) -> int:\n    print(f\"{parser.prog}: error: {message}\", file=sys.stderr)\n    return 1",
+          "path": "tools/rust/src/otel_conformance_rust/__init__.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/026d382a85f979d12be80714dde3a95d098746c3/tools/rust/src/otel_conformance_rust/__init__.py"
+        },
+        "reviewed": {
+          "excerpt": "    arguments = parser.parse_args(words)\n    try:\n        manifest = package_manifest()\n        workspace_root(manifest.parent)\n        command = (\n            run_command(\n                target_directory(manifest), manifest, scenario_arguments\n            )\n            if arguments.command == RUN\n            else build_command(manifest)\n        )\n        return subprocess.call(command)  # noqa: S603\n    except LayoutError as error:\n        print(f\"{parser.prog}: error: {error}\", file=sys.stderr)\n    except FileNotFoundError as error:\n        missing = error.filename or \"required executable\"\n        print(f\"{parser.prog}: error: {missing} was not found\", file=sys.stderr)\n    return 1",
+          "path": "tools/rust/src/otel_conformance_rust/__init__.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ab92f1f4dedde4b3e730cd2195dc3ef1d08724b8/tools/rust/src/otel_conformance_rust/__init__.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6dd9Dm",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7829fdf20be9d303559fedf894ea015eab4c9547/tools/rust/src/otel_conformance_rust/__init__.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/026d382a85f979d12be80714dde3a95d098746c3/tools/rust/src/otel_conformance_rust/__init__.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/026d382a85f979d12be80714dde3a95d098746c3/tools/rust/scenario/Cargo.toml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    try:\n        manifest = package_manifest()\n        if arguments.command == RUN:\n            command = run_command(manifest, scenario_arguments)\n            try:\n                return _call(command)\n            except FileNotFoundError:\n                return _fail(parser, BINARY_MISSING)\n        try:\n            return build(manifest)\n        except FileNotFoundError:\n            return _fail(parser, CARGO_MISSING)",
+          "path": "tools/rust/src/otel_conformance_rust/__init__.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/026d382a85f979d12be80714dde3a95d098746c3/tools/rust/src/otel_conformance_rust/__init__.py"
+        },
+        "reviewed": {
+          "excerpt": "    try:\n        manifest = package_manifest()\n        workspace_root(manifest.parent)\n        command = (\n            run_command(\n                target_directory(manifest), manifest, scenario_arguments\n            )\n            if arguments.command == RUN\n            else build_command(manifest)\n        )\n        return subprocess.call(command)  # noqa: S603",
+          "path": "tools/rust/src/otel_conformance_rust/__init__.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7829fdf20be9d303559fedf894ea015eab4c9547/tools/rust/src/otel_conformance_rust/__init__.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6deFW6",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/07bab90d1b92c6c3be47ad5a5773d5ed07a82b18/scenarios/http/rust/actix-web/opentelemetry-actix-web/server/src/main.rs",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/026d382a85f979d12be80714dde3a95d098746c3/scenarios/http/rust/actix-web/opentelemetry-actix-web/server/src/main.rs"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "#[actix_web::main]\nasync fn main() -> Result<(), BoxError> {\n    let sdk = ScenarioSdk::initialize()?;\n    let result = run().await;\n    let shutdown = actix_web::rt::task::spawn_blocking(move || sdk.shutdown()).await?;\n    shutdown?;\n    result\n}",
+          "path": "scenarios/http/rust/actix-web/opentelemetry-actix-web/server/src/main.rs",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/026d382a85f979d12be80714dde3a95d098746c3/scenarios/http/rust/actix-web/opentelemetry-actix-web/server/src/main.rs"
+        },
+        "reviewed": {
+          "excerpt": "#[actix_web::main]\nasync fn main() -> Result<(), BoxError> {\n    let sdk = ScenarioSdk::initialize()?;\n    let result = run().await;\n    let shutdown = actix_web::rt::task::spawn_blocking(move || sdk.shutdown()).await?;\n    result?;\n    shutdown?;\n    Ok(())\n}",
+          "path": "scenarios/http/rust/actix-web/opentelemetry-actix-web/server/src/main.rs",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/07bab90d1b92c6c3be47ad5a5773d5ed07a82b18/scenarios/http/rust/actix-web/opentelemetry-actix-web/server/src/main.rs"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6dl7Bu",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/07bab90d1b92c6c3be47ad5a5773d5ed07a82b18/scenarios/http/rust/awc/opentelemetry-actix-web/client/src/main.rs",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/026d382a85f979d12be80714dde3a95d098746c3/scenarios/http/rust/awc/opentelemetry-actix-web/client/src/main.rs"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "#[actix_web::main]\nasync fn main() -> Result<(), BoxError> {\n    let sdk = ScenarioSdk::initialize()?;\n    let result = run().await;\n    let shutdown = actix_web::rt::task::spawn_blocking(move || sdk.shutdown()).await?;\n    shutdown?;\n    result\n}",
+          "path": "scenarios/http/rust/awc/opentelemetry-actix-web/client/src/main.rs",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/026d382a85f979d12be80714dde3a95d098746c3/scenarios/http/rust/awc/opentelemetry-actix-web/client/src/main.rs"
+        },
+        "reviewed": {
+          "excerpt": "#[actix_web::main]\nasync fn main() -> Result<(), BoxError> {\n    let sdk = ScenarioSdk::initialize()?;\n    let result = run().await;\n    let shutdown = actix_web::rt::task::spawn_blocking(move || sdk.shutdown()).await?;\n    result?;\n    shutdown?;\n    Ok(())\n}",
+          "path": "scenarios/http/rust/awc/opentelemetry-actix-web/client/src/main.rs",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/07bab90d1b92c6c3be47ad5a5773d5ed07a82b18/scenarios/http/rust/awc/opentelemetry-actix-web/client/src/main.rs"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6dl7CC",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/cfdf0eda6d831192bbeb37bf0dcadcf5ce532dab/tools/rust/src/otel_conformance_rust/__init__.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/026d382a85f979d12be80714dde3a95d098746c3/tools/rust/src/otel_conformance_rust/__init__.py"
+      ],
+      "id": "PRRT_kwDOTuzK5c6dmWId",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/9ecc5d361d1c21194cebe86cd7dc6bbc4c7b96a4/scenarios/http/rust/awc/opentelemetry-actix-web/client/src/main.rs",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/026d382a85f979d12be80714dde3a95d098746c3/scenarios/http/rust/awc/opentelemetry-actix-web/client/src/main.rs"
+      ],
+      "id": "PRRT_kwDOTuzK5c6dmkH8",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1c9e30a120a8fe98f4b26b4d7b75d1a64e95c3d6/.github/workflows/runner.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/026d382a85f979d12be80714dde3a95d098746c3/.github/workflows/runner-checks.yml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - name: Build Rust\n        working-directory: scenarios/http/rust\n        run: |\n          cargo fmt --check\n          cargo clippy --workspace --all-targets --locked -- -D warnings\n          cargo test --workspace --locked",
+          "path": ".github/workflows/runner-checks.yml",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/026d382a85f979d12be80714dde3a95d098746c3/.github/workflows/runner-checks.yml"
+        },
+        "reviewed": {
+          "excerpt": "      - name: Build Rust\n        working-directory: scenarios/http/rust\n        run: |\n          cargo fmt --check\n          cargo clippy --workspace --locked -- -D warnings\n          cargo test --workspace --locked",
+          "path": ".github/workflows/runner.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1c9e30a120a8fe98f4b26b4d7b75d1a64e95c3d6/.github/workflows/runner.yml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6dikK-",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1c9e30a120a8fe98f4b26b4d7b75d1a64e95c3d6/tools/rust/src/otel_conformance_rust/__init__.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/026d382a85f979d12be80714dde3a95d098746c3/tools/rust/src/otel_conformance_rust/__init__.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    target_values = package.get(\"targets\")\n    if not isinstance(target_values, list):\n        raise LayoutError(f\"cargo metadata for {manifest} has no targets\")\n    binaries: list[str] = []\n    for value in cast(list[object], target_values):\n        if not isinstance(value, dict):\n            continue\n        cargo_target = cast(dict[str, object], value)\n        name = cargo_target.get(\"name\")\n        kinds = cargo_target.get(\"kind\")\n        if (\n            isinstance(name, str)\n            and isinstance(kinds, list)\n            and \"bin\" in kinds\n        ):\n            binaries.append(name)\n\n    default_run = package.get(\"default_run\")\n    if isinstance(default_run, str):\n        if default_run not in binaries:\n            raise LayoutError(\n                f\"cargo metadata for {manifest} has an invalid default-run \"\n                f\"target {default_run!r}\"\n            )\n        binary_name = default_run\n    elif len(binaries) == 1:\n        binary_name = binaries[0]\n    elif not binaries:\n        raise LayoutError(f\"{manifest} has no binary target\")\n    else:\n        raise LayoutError(\n            f\"{manifest} has multiple binary targets and no default-run\"\n        )\n\n    return CargoPackage(\n        manifest=resolved_manifest,\n        binary_name=binary_name,\n    )",
+          "path": "tools/rust/src/otel_conformance_rust/__init__.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/026d382a85f979d12be80714dde3a95d098746c3/tools/rust/src/otel_conformance_rust/__init__.py"
+        },
+        "reviewed": {
+          "excerpt": "    target = metadata.get(\"target_directory\")\n    if not isinstance(target, str):\n        raise LayoutError(\n            f\"cargo metadata for {manifest} has no target_directory\"\n        )\n    return Path(target)\n\n\ndef binary(target: Path, manifest: Path) -> Path:\n    \"\"\"Return the absolute release binary path for ``manifest``.\"\"\"\n    suffix = \".exe\" if os.name == \"nt\" else \"\"\n    return (target / PROFILE / f\"{package_name(manifest)}{suffix}\").resolve()",
+          "path": "tools/rust/src/otel_conformance_rust/__init__.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1c9e30a120a8fe98f4b26b4d7b75d1a64e95c3d6/tools/rust/src/otel_conformance_rust/__init__.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6dikK9",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1c9e30a120a8fe98f4b26b4d7b75d1a64e95c3d6/.github/workflows/runner.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/026d382a85f979d12be80714dde3a95d098746c3/.github/workflows/runner.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/026d382a85f979d12be80714dde3a95d098746c3/.github/workflows/runner-checks.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/026d382a85f979d12be80714dde3a95d098746c3/.github/workflows/runner-scenarios.yml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - name: Set up Rust\n        uses: actions-rust-lang/setup-rust-toolchain@166cdcfd11aee3cb47222f9ddb555ce30ddb9659 # v1.17.0\n        with:\n          rust-src-dir: scenarios/http/rust",
+          "path": ".github/workflows/runner-checks.yml",
+          "source": "merged-lookup-0-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/026d382a85f979d12be80714dde3a95d098746c3/.github/workflows/runner-checks.yml"
+        },
+        "reviewed": {
+          "excerpt": "      - name: Set up Rust\n        uses: actions-rust-lang/setup-rust-toolchain@166cdcfd11aee3cb47222f9ddb555ce30ddb9659 # v1.17.0\n        with:\n          toolchain: 1.88.0",
+          "path": ".github/workflows/runner.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1c9e30a120a8fe98f4b26b4d7b75d1a64e95c3d6/.github/workflows/runner.yml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6dikK_",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOTuzK5c6h5BkM",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/2e4ee77dc8147f52d83bf099154047d7bd09b539/.github/workflows/runner.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/026d382a85f979d12be80714dde3a95d098746c3/.github/workflows/runner.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/026d382a85f979d12be80714dde3a95d098746c3/.github/workflows/runner-scenarios.yml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - name: Set up Rust\n        if: matrix.language == 'rust'\n        uses: actions-rust-lang/setup-rust-toolchain@166cdcfd11aee3cb47222f9ddb555ce30ddb9659 # v1.17.0\n        with:\n          rust-src-dir: ${{ matrix.scenario_roots }}",
+          "path": ".github/workflows/runner-scenarios.yml",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/026d382a85f979d12be80714dde3a95d098746c3/.github/workflows/runner-scenarios.yml"
+        },
+        "reviewed": {
+          "excerpt": "      - name: Set up Rust\n        if: matrix.language == 'rust'\n        uses: actions-rust-lang/setup-rust-toolchain@166cdcfd11aee3cb47222f9ddb555ce30ddb9659 # v1.17.0\n        with:\n          rust-src-dir: ${{ env.SCENARIO_ROOT }}",
+          "path": ".github/workflows/runner.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/2e4ee77dc8147f52d83bf099154047d7bd09b539/.github/workflows/runner.yml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c61Ce42",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/2e4ee77dc8147f52d83bf099154047d7bd09b539/scenarios/http/rust/actix-web/opentelemetry-actix-web/server/src/main.rs",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/026d382a85f979d12be80714dde3a95d098746c3/scenarios/http/rust/actix-web/opentelemetry-actix-web/server/src/main.rs"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    let (sender, eof) = oneshot::channel();\n    // Stdin can stay open after the server stops; the runtime must not join this thread.\n    let _stdin = std::thread::Builder::new()\n        .name(\"scenario-stdin\".to_owned())\n        .spawn(move || {\n            let _ = sender.send(otel_conformance_scenario::wait_for_eof());\n        })?;\n    serve(server, eof).await\n}\n\nasync fn serve(server: Server, eof: oneshot::Receiver<io::Result<()>>) -> Result<(), BoxError> {\n    let handle = server.handle();\n    let mut server_task = actix_web::rt::spawn(server);\n\n    tokio::select! {\n        result = &mut server_task => {\n            result??;\n            Err(io::Error::other(\"Actix server stopped before stdin closed\").into())\n        }\n        result = eof => {\n            handle.stop(true).await;\n            server_task.await??;\n            result??;\n            Ok(())\n        }\n    }\n}",
+          "path": "scenarios/http/rust/actix-web/opentelemetry-actix-web/server/src/main.rs",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/026d382a85f979d12be80714dde3a95d098746c3/scenarios/http/rust/actix-web/opentelemetry-actix-web/server/src/main.rs"
+        },
+        "reviewed": {
+          "excerpt": "    let handle = server.handle();\n    let server_task = actix_web::rt::spawn(server);\n\n    let eof = actix_web::rt::task::spawn_blocking(otel_conformance_scenario::wait_for_eof).await;\n    handle.stop(true).await;\n    server_task.await??;\n    eof??;\n    Ok(())\n}",
+          "path": "scenarios/http/rust/actix-web/opentelemetry-actix-web/server/src/main.rs",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/2e4ee77dc8147f52d83bf099154047d7bd09b539/scenarios/http/rust/actix-web/opentelemetry-actix-web/server/src/main.rs"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c61Ce46",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/2e4ee77dc8147f52d83bf099154047d7bd09b539/tools/http/test-client/rust/src/lib.rs",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/026d382a85f979d12be80714dde3a95d098746c3/tools/http/test-client/rust/src/lib.rs"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    let base_url = base_url.trim_end_matches('/');\n    if base_url.trim().is_empty() {\n        return Err(ContractError::new(\"base URL must not be blank\"));\n    }\n    let exchange = scenario_request()?;\n    let response = send(exchange.clone(), format!(\"{base_url}{}\", exchange.path))\n        .await\n        .map_err(|error| {\n            ContractError::new(format!(\"{} {}: {error}\", exchange.method, exchange.path))\n        })?;\n    println!(\n        \"{} {} -> {} {}\",\n        exchange.method,\n        exchange.path,\n        response.status,\n        abbreviate(&response.body)\n    );\n    verify(exchange, &response)\n}",
+          "path": "tools/http/test-client/rust/src/lib.rs",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/026d382a85f979d12be80714dde3a95d098746c3/tools/http/test-client/rust/src/lib.rs"
+        },
+        "reviewed": {
+          "excerpt": "    if base_url.trim().is_empty() {\n        return Err(ContractError::new(\"base URL must not be blank\"));\n    }\n    let exchange = scenario_request()?;\n    let response = send(exchange.clone(), format!(\"{base_url}{}\", exchange.path))\n        .await\n        .map_err(|error| {\n            ContractError::new(format!(\"{} {}: {error}\", exchange.method, exchange.path))\n        })?;\n    println!(\n        \"{} {} -> {} {}\",\n        exchange.method,\n        exchange.path,\n        response.status,\n        abbreviate(&response.body)\n    );\n    Ok(())\n}",
+          "path": "tools/http/test-client/rust/src/lib.rs",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/2e4ee77dc8147f52d83bf099154047d7bd09b539/tools/http/test-client/rust/src/lib.rs"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c61Ce49",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/2e4ee77dc8147f52d83bf099154047d7bd09b539/tools/http/test-client/rust/src/lib.rs",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/026d382a85f979d12be80714dde3a95d098746c3/tools/http/test-client/rust/src/lib.rs"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    println!(\n        \"{} {} -> {} {}\",\n        exchange.method,\n        exchange.path,\n        response.status,\n        abbreviate(&response.body)\n    );\n    verify(exchange, &response)\n}",
+          "path": "tools/http/test-client/rust/src/lib.rs",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/026d382a85f979d12be80714dde3a95d098746c3/tools/http/test-client/rust/src/lib.rs"
+        },
+        "reviewed": {
+          "excerpt": "    println!(\n        \"{} {} -> {} {}\",\n        exchange.method,\n        exchange.path,\n        response.status,\n        abbreviate(&response.body)\n    );\n    Ok(())\n}",
+          "path": "tools/http/test-client/rust/src/lib.rs",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/2e4ee77dc8147f52d83bf099154047d7bd09b539/tools/http/test-client/rust/src/lib.rs"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c61Ce4v",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/2e4ee77dc8147f52d83bf099154047d7bd09b539/tools/rust/src/otel_conformance_rust/__init__.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/026d382a85f979d12be80714dde3a95d098746c3/tools/rust/src/otel_conformance_rust/__init__.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    try:\n        manifest = package_manifest()\n        if arguments.command == RUN:\n            command = run_command(manifest, scenario_arguments)\n            try:\n                return _call(command)\n            except FileNotFoundError:\n                return _fail(parser, BINARY_MISSING)\n        try:\n            return build(manifest)\n        except FileNotFoundError:\n            return _fail(parser, CARGO_MISSING)\n    except LayoutError as error:\n        return _fail(parser, str(error))",
+          "path": "tools/rust/src/otel_conformance_rust/__init__.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/026d382a85f979d12be80714dde3a95d098746c3/tools/rust/src/otel_conformance_rust/__init__.py"
+        },
+        "reviewed": {
+          "excerpt": "    try:\n        manifest = package_manifest()\n        # Each call names the program it could not start, because a\n        # `FileNotFoundError` says which one only on some platforms: Windows\n        # raises it out of `CreateProcess`, which leaves `filename` unset.\n        try:\n            package = cargo_package(manifest)\n        except FileNotFoundError:\n            return _fail(parser, CARGO_MISSING)\n        if arguments.command == RUN:\n            command = run_command(package, scenario_arguments)\n            absent = BINARY_MISSING\n        else:\n            command = build_command(package)\n            absent = CARGO_MISSING\n        try:\n            return subprocess.call(command)  # noqa: S603\n        except FileNotFoundError:\n            return _fail(parser, absent)\n    except LayoutError as error:\n        return _fail(parser, str(error))",
+          "path": "tools/rust/src/otel_conformance_rust/__init__.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/2e4ee77dc8147f52d83bf099154047d7bd09b539/tools/rust/src/otel_conformance_rust/__init__.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c61Ce5A",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/2e4ee77dc8147f52d83bf099154047d7bd09b539/tools/runner/src/opentelemetry/conformance/_session.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/026d382a85f979d12be80714dde3a95d098746c3/tools/runner/src/opentelemetry/conformance/_session.py"
+      ],
+      "id": "PRRT_kwDOTuzK5c61Ce5H",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/2e4ee77dc8147f52d83bf099154047d7bd09b539/tools/rust/scenario-sdk/src/lib.rs",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/026d382a85f979d12be80714dde3a95d098746c3/tools/rust/scenario-sdk/src/lib.rs"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        let metric_reader = PeriodicReader::builder(metric_exporter).build();",
+          "path": "tools/rust/scenario-sdk/src/lib.rs",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/026d382a85f979d12be80714dde3a95d098746c3/tools/rust/scenario-sdk/src/lib.rs"
+        },
+        "reviewed": {
+          "excerpt": "        let metric_reader = PeriodicReader::builder(metric_exporter)\n            .with_interval(metric_export_interval()?)\n            .build();",
+          "path": "tools/rust/scenario-sdk/src/lib.rs",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/2e4ee77dc8147f52d83bf099154047d7bd09b539/tools/rust/scenario-sdk/src/lib.rs"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c61Ce5O",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/2e4ee77dc8147f52d83bf099154047d7bd09b539/tools/rust/src/otel_conformance_rust/__init__.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/026d382a85f979d12be80714dde3a95d098746c3/tools/rust/src/otel_conformance_rust/__init__.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    words = list(sys.argv[1:] if argv is None else argv)\n    scenario_arguments: list[str] = []\n    if words and words[0] == RUN:\n        words, scenario_arguments = words[:1], words[1:]\n    arguments = parser.parse_args(words)",
+          "path": "tools/rust/src/otel_conformance_rust/__init__.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/026d382a85f979d12be80714dde3a95d098746c3/tools/rust/src/otel_conformance_rust/__init__.py"
+        },
+        "reviewed": {
+          "excerpt": "    words = list(sys.argv[1:] if argv is None else argv)\n    arguments, scenario_arguments = parser.parse_known_args(words)\n    if arguments.command != RUN and scenario_arguments:\n        parser.error(\n            f\"unrecognized arguments: {' '.join(scenario_arguments)}\"\n        )",
+          "path": "tools/rust/src/otel_conformance_rust/__init__.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/2e4ee77dc8147f52d83bf099154047d7bd09b539/tools/rust/src/otel_conformance_rust/__init__.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c61Ce5S",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/2e4ee77dc8147f52d83bf099154047d7bd09b539/tools/http/test-client/rust/src/lib.rs",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/026d382a85f979d12be80714dde3a95d098746c3/tools/http/test-client/rust/src/lib.rs"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if let Some(exchange) = requests()?.nth(parsed) {\n        return Ok(exchange);\n    }\n    let count = requests()?.count();\n    Err(ContractError::new(format!(\n        \"{SCENARIO_INDEX_VARIABLE}={index} selects no contract entry; expected 0..{}\",\n        count.saturating_sub(1)\n    )))\n}",
+          "path": "tools/http/test-client/rust/src/lib.rs",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/026d382a85f979d12be80714dde3a95d098746c3/tools/http/test-client/rust/src/lib.rs"
+        },
+        "reviewed": {
+          "excerpt": "    let count = requests()?.count();\n    requests()?.nth(parsed).ok_or_else(|| {\n        ContractError::new(format!(\n            \"{SCENARIO_INDEX_VARIABLE}={index} selects no contract entry; expected 0..{}\",\n            count.saturating_sub(1)\n        ))\n    })\n}",
+          "path": "tools/http/test-client/rust/src/lib.rs",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/2e4ee77dc8147f52d83bf099154047d7bd09b539/tools/http/test-client/rust/src/lib.rs"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c61Ce5X",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/950342dcb82521ee323f11c7bd4c104712f43f92/tools/rust/src/otel_conformance_rust/__init__.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/026d382a85f979d12be80714dde3a95d098746c3/tools/rust/src/otel_conformance_rust/__init__.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def build(manifest: Path) -> int:\n    \"\"\"Build the scenario and record its executable for future runs.\"\"\"\n    package = cargo_package(manifest)\n    result = subprocess.run(\n        build_command(package),\n        check=False,\n        stdin=0,\n        stdout=subprocess.PIPE,\n        stderr=2,\n        creationflags=CREATION_FLAGS,\n    )\n    messages = _cargo_messages(result.stdout)\n    if result.returncode:\n        return result.returncode\n\n    executable = _built_executable(package, messages)\n    record = manifest.parent / BUILD_RECORD",
+          "path": "tools/rust/src/otel_conformance_rust/__init__.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/026d382a85f979d12be80714dde3a95d098746c3/tools/rust/src/otel_conformance_rust/__init__.py"
+        },
+        "reviewed": {
+          "excerpt": "def build(manifest: Path) -> int:\n    \"\"\"Build the scenario and record its executable for future runs.\"\"\"\n    package = cargo_package(manifest)\n    status = _call(build_command(package))\n    if status != 0:\n        return status\n\n    executable = binary(package)\n    if not executable.is_file():\n        raise LayoutError(\n            f\"Cargo did not produce a scenario binary at {executable}\"\n        )\n    record = manifest.parent / BUILD_RECORD",
+          "path": "tools/rust/src/otel_conformance_rust/__init__.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/950342dcb82521ee323f11c7bd4c104712f43f92/tools/rust/src/otel_conformance_rust/__init__.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7AKZzt",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/950342dcb82521ee323f11c7bd4c104712f43f92/tools/http/test-client/rust/src/lib.rs",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/026d382a85f979d12be80714dde3a95d098746c3/tools/http/test-client/rust/src/lib.rs"
+      ],
+      "id": "PRRT_kwDOTuzK5c7AKZzv",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "id": "PRRT_kwDOTuzK5c7DA60I",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/eefab822b97ce12f9692ba702cc90cb6bdf051b8/tools/rust/scenario/src/lib.rs",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/026d382a85f979d12be80714dde3a95d098746c3/tools/rust/scenario/src/lib.rs"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "pub fn require_env(name: &str) -> Result<String, EnvironmentError> {",
+          "path": "tools/rust/scenario/src/lib.rs",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/026d382a85f979d12be80714dde3a95d098746c3/tools/rust/scenario/src/lib.rs"
+        },
+        "reviewed": {
+          "excerpt": "pub fn require(name: &str) -> Result<String, EnvironmentError> {",
+          "path": "tools/rust/scenario/src/lib.rs",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/eefab822b97ce12f9692ba702cc90cb6bdf051b8/tools/rust/scenario/src/lib.rs"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7DDC0l",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c533d7aaa8eed6e57fc533a82ea265ff9829bce5/tools/rust/src/otel_conformance_rust/__init__.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/026d382a85f979d12be80714dde3a95d098746c3/tools/rust/src/otel_conformance_rust/__init__.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        check=False,\n        capture_output=True,\n        encoding=\"utf-8\",\n        creationflags=CREATION_FLAGS,\n    )",
+          "path": "tools/rust/src/otel_conformance_rust/__init__.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/026d382a85f979d12be80714dde3a95d098746c3/tools/rust/src/otel_conformance_rust/__init__.py"
+        },
+        "reviewed": {
+          "excerpt": "        check=False,\n        capture_output=True,\n        text=True,\n        creationflags=CREATION_FLAGS,\n    )",
+          "path": "tools/rust/src/otel_conformance_rust/__init__.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c533d7aaa8eed6e57fc533a82ea265ff9829bce5/tools/rust/src/otel_conformance_rust/__init__.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7DGbLB",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

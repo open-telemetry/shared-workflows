@@ -1,0 +1,40 @@
+{
+  "head": "a09535252fdcbd93deae97cb70f5243828f0974b",
+  "merge": "e008a2688c388f88aaad83eab0c25140a3472610",
+  "merged": "2026-12-04T21:57:30Z",
+  "missing_roots": 0,
+  "number": 1175,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The public Logs imports require OpenTelemetry 1.46, but the LangChain examples' requirements files still accept SDK/exporter 1.45.3, so an existing environment satisfying them can fail on import. Raise the SDK/exporter floors to 1.46.0 in the `manual`, `agent`, `tools`, and `workflow` requirements files; the agent file covers both entry points. Updating the manual uv project and lock does not update these pip installation paths.",
+      "created": "2026-12-04T18:25:54Z",
+      "hunk": "@@ -4,8 +4,8 @@\n from langchain_core.messages import HumanMessage, SystemMessage\n from langchain_openai import ChatOpenAI\n \n-from opentelemetry import _logs, metrics, trace\n-from opentelemetry.exporter.otlp.proto.grpc._log_exporter import (\n+from opentelemetry import logs, metrics, trace\n+from opentelemetry.exporter.otlp.proto.grpc.log_exporter import (",
+      "id": "PRRT_kwDOSbspP86_2Atn",
+      "opened": "2026-12-04T18:25:55Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/examples/manual/main.py",
+      "replies": [],
+      "reviewed": "e403709171a69a14645393e6015d076cda533962",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1175#discussion_r4804065366"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The adjacent requirements file leaves the OpenTelemetry API, SDK, and exporter unversioned, so it can retain an existing 1.45 installation that lacks these public Logs modules. Require at least 1.46.0 for those dependencies to prevent startup import errors. The same requirements fix covers `examples/manual/custom_hook.py:17–18` in this package.",
+      "created": "2026-12-04T18:25:55Z",
+      "hunk": "@@ -13,8 +13,8 @@\n \n from portkey_ai import Portkey\n \n-from opentelemetry import _logs, metrics, trace\n-from opentelemetry.exporter.otlp.proto.grpc._log_exporter import (\n+from opentelemetry import logs, metrics, trace\n+from opentelemetry.exporter.otlp.proto.grpc.log_exporter import (",
+      "id": "PRRT_kwDOSbspP86_2Auz",
+      "opened": "2026-12-04T18:25:55Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-portkey/examples/manual/main.py",
+      "replies": [],
+      "reviewed": "e403709171a69a14645393e6015d076cda533962",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1175#discussion_r4804065516"
+    }
+  ]
+}

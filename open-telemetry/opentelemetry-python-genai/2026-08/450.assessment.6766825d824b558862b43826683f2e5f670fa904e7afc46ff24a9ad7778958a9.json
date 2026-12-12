@@ -1,0 +1,132 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "903560352d28b5e9f67c29a3fd5f4fd7f4febdade216d20b38435cd062fedbea",
+  "input_digest": "6766825d824b558862b43826683f2e5f670fa904e7afc46ff24a9ad7778958a9",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1404133c9b0d0a753c59b83f1a808ccc09e1984a/util/opentelemetry-util-genai/src/opentelemetry/util/genai/types.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0adc60b636ef2e55f2a2ade68ba430865c352ced/util/opentelemetry-util-genai/src/opentelemetry/util/genai/types.py"
+      ],
+      "id": "PRRT_kwDOSbspP86bQily",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6e0b3e65bcf820deec18d8be1caa098ff678fe7d/util/opentelemetry-util-genai/src/opentelemetry/util/genai/types.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0adc60b636ef2e55f2a2ade68ba430865c352ced/util/opentelemetry-util-genai/src/opentelemetry/util/genai/types.py"
+      ],
+      "id": "PRRT_kwDOSbspP86bTrCW",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/32f99cf3b2d82bdf057a3d3d94270b2883b78b91/util/opentelemetry-util-genai/src/opentelemetry/util/genai/types.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0adc60b636ef2e55f2a2ade68ba430865c352ced/util/opentelemetry-util-genai/src/opentelemetry/util/genai/types.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Text = TextPart\n\"\"\"\n.. deprecated:: 1.2b0\n    Alias of :class:`TextPart`, kept for backwards compatibility.\n\"\"\"",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/types.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0adc60b636ef2e55f2a2ade68ba430865c352ced/util/opentelemetry-util-genai/src/opentelemetry/util/genai/types.py"
+        },
+        "reviewed": {
+          "excerpt": "@dataclass()\nclass Text(TextPart):\n    \"\"\"Represents text content sent to or received from the model\n\n    .. deprecated:: 1.2b0\n        Use ``TextPart`` instead.\n    \"\"\"",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/types.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/32f99cf3b2d82bdf057a3d3d94270b2883b78b91/util/opentelemetry-util-genai/src/opentelemetry/util/genai/types.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86bZ7C-",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/32f99cf3b2d82bdf057a3d3d94270b2883b78b91/util/opentelemetry-util-genai/tests/test_utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0adc60b636ef2e55f2a2ade68ba430865c352ced/util/opentelemetry-util-genai/tests/test_utils.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "class TestDeprecatedMessagePartNames(unittest.TestCase):\n    def test_deprecated_names_are_aliases(self):\n        self.assertIs(Text, TextPart)\n        self.assertIs(Reasoning, ReasoningPart)\n        self.assertIs(Blob, BlobPart)\n        self.assertIs(File, FilePart)\n        self.assertIs(Uri, UriPart)\n\n    def test_parts_compare_equal_across_names(self):\n        self.assertEqual(Text(content=\"hello\"), TextPart(content=\"hello\"))\n        self.assertIsInstance(TextPart(content=\"hello\"), Text)",
+          "path": "util/opentelemetry-util-genai/tests/test_utils.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0adc60b636ef2e55f2a2ade68ba430865c352ced/util/opentelemetry-util-genai/tests/test_utils.py"
+        },
+        "reviewed": {
+          "excerpt": "class TestDeprecatedMessagePartNames(unittest.TestCase):\n    def test_names_subclass_part_classes(self):\n        self.assertTrue(issubclass(Text, TextPart))\n        self.assertTrue(issubclass(Reasoning, ReasoningPart))\n        self.assertTrue(issubclass(Blob, BlobPart))\n        self.assertTrue(issubclass(File, FilePart))\n        self.assertTrue(issubclass(Uri, UriPart))\n\n    def test_deprecated_name_builds_message_part(self):\n        message = InputMessage(role=\"user\", parts=[Text(content=\"hello\")])\n\n        self.assertIsInstance(message.parts[0], TextPart)\n        self.assertEqual(message.parts[0].type, \"text\")",
+          "path": "util/opentelemetry-util-genai/tests/test_utils.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/32f99cf3b2d82bdf057a3d3d94270b2883b78b91/util/opentelemetry-util-genai/tests/test_utils.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86bZ7C_",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/32f99cf3b2d82bdf057a3d3d94270b2883b78b91/util/opentelemetry-util-genai/tests/test_toolcall.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0adc60b636ef2e55f2a2ade68ba430865c352ced/util/opentelemetry-util-genai/tests/test_toolcall.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def test_deprecated_tool_call_names_are_aliases():\n    \"\"\"The pre-*Part tool call names are aliases of their replacements.\"\"\"\n    assert ToolCallRequest is ToolCallRequestPart\n    assert ToolCallResponse is ToolCallResponsePart\n    assert ServerToolCall is ServerToolCallPart\n    assert ServerToolCallResponse is ServerToolCallResponsePart",
+          "path": "util/opentelemetry-util-genai/tests/test_toolcall.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0adc60b636ef2e55f2a2ade68ba430865c352ced/util/opentelemetry-util-genai/tests/test_toolcall.py"
+        },
+        "reviewed": {
+          "excerpt": "def test_deprecated_tool_call_names_subclass_part_classes():\n    \"\"\"The pre-*Part tool call names subclass their replacements.\"\"\"\n    assert issubclass(ToolCallRequest, ToolCallRequestPart)\n    assert issubclass(ToolCallResponse, ToolCallResponsePart)\n    assert issubclass(ServerToolCall, ServerToolCallPart)\n    assert issubclass(ServerToolCallResponse, ServerToolCallResponsePart)",
+          "path": "util/opentelemetry-util-genai/tests/test_toolcall.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/32f99cf3b2d82bdf057a3d3d94270b2883b78b91/util/opentelemetry-util-genai/tests/test_toolcall.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86bZ7DC",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ed0a38520f5b5bb02ab7dd6c5b284b0c4a643303/util/opentelemetry-util-genai/.changelog/450.deprecated",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0adc60b636ef2e55f2a2ade68ba430865c352ced/util/opentelemetry-util-genai/.changelog/450.deprecated",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/4e92d1a2c29be8f6c1ad9ecc14d7290cabdbdc03"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Deprecate the message part classes `Text`, `Reasoning`, `Blob`, `File`, `Uri`, `ToolCallRequest`, `ToolCallResponse`, `ServerToolCall` and `ServerToolCallResponse`; they remain available as aliases of their *Part replacements.",
+          "path": "util/opentelemetry-util-genai/.changelog/450.deprecated",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0adc60b636ef2e55f2a2ade68ba430865c352ced/util/opentelemetry-util-genai/.changelog/450.deprecated"
+        },
+        "reviewed": {
+          "excerpt": "Deprecate the message part classes `Text`, `Reasoning`, `Blob`, `File`, `Uri`, `ToolCallRequest`, `ToolCallResponse`, `ServerToolCall` and `ServerToolCallResponse`; they remain available as deprecated subclasses of their *Part replacements.",
+          "path": "util/opentelemetry-util-genai/.changelog/450.deprecated",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ed0a38520f5b5bb02ab7dd6c5b284b0c4a643303/util/opentelemetry-util-genai/.changelog/450.deprecated"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86b7qA_",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,177 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "bea01d469e5ec5283752b192345ca836b6c0f67fa96d8c18cc29f5179e2d14c6",
+  "input_digest": "f2d761f3e7512ced0be454601ce355b33fde70371153c021703b2a4d401d1173",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0aaa3966bbdafef14a6eff3d1a8d541cc093868b/docs/instrumentation/util.rst",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b4d96d3f8d20d3d2e1aa038cc1f69bc030bd247a/docs/instrumentation/util.rst"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": ".. automodule:: opentelemetry.util.genai.types\n    :members:\n    :undoc-members:\n    :no-show-inheritance:",
+          "path": "docs/instrumentation/util.rst",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b4d96d3f8d20d3d2e1aa038cc1f69bc030bd247a/docs/instrumentation/util.rst"
+        },
+        "reviewed": {
+          "excerpt": ".. automodule:: opentelemetry.util.genai.types\n    :members:\n    :private-members: _AnyValueMapping\n    :undoc-members:\n    :show-inheritance:",
+          "path": "docs/instrumentation/util.rst",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0aaa3966bbdafef14a6eff3d1a8d541cc093868b/docs/instrumentation/util.rst"
+        }
+      },
+      "id": "PRRT_kwDOSbspP867jfHO",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/63e2ce2ae400cb2dac06a861cc11681545e14bd2/util/opentelemetry-util-genai/src/opentelemetry/util/genai/types.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b4d96d3f8d20d3d2e1aa038cc1f69bc030bd247a/util/opentelemetry-util-genai/src/opentelemetry/util/genai/types.py"
+      ],
+      "id": "PRRT_kwDOSbspP867oxq5",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/63e2ce2ae400cb2dac06a861cc11681545e14bd2/util/opentelemetry-util-genai/src/opentelemetry/util/genai/types.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b4d96d3f8d20d3d2e1aa038cc1f69bc030bd247a/util/opentelemetry-util-genai/src/opentelemetry/util/genai/types.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    def __getitem__(self, key: str) -> AnyValue:\n        if key not in self._present_fields():\n            raise KeyError(key)\n        value = getattr(self, key)\n        if key not in self._SANITIZE:\n            return value\n\n        from opentelemetry.util.genai.utils import (  # pylint: disable=import-outside-toplevel\n            object_to_any_value,\n        )\n\n        return object_to_any_value(value)",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/types.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b4d96d3f8d20d3d2e1aa038cc1f69bc030bd247a/util/opentelemetry-util-genai/src/opentelemetry/util/genai/types.py"
+        },
+        "reviewed": {
+          "excerpt": "    def __getitem__(self, key: str) -> AnyValue:\n        if key not in self._present_fields():\n            raise KeyError(key)\n        value = getattr(self, key)\n        message_parts: list[MessagePart] | None = None\n        if key == \"parts\" and isinstance(self, (InputMessage, OutputMessage)):\n            if any(isinstance(part, GenericPart) for part in self.parts):\n                message_parts = self.parts\n        if key not in self._SANITIZE and message_parts is None:\n            return value",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/types.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/63e2ce2ae400cb2dac06a861cc11681545e14bd2/util/opentelemetry-util-genai/src/opentelemetry/util/genai/types.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP867oxrG",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/63e2ce2ae400cb2dac06a861cc11681545e14bd2/util/opentelemetry-util-genai/.changelog/1133.fixed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b4d96d3f8d20d3d2e1aa038cc1f69bc030bd247a/util/opentelemetry-util-genai/.changelog/1133.fixed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b4d96d3f8d20d3d2e1aa038cc1f69bc030bd247a/util/opentelemetry-util-genai/.changelog/1133.changed"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "GenAI content models now implement ``Mapping`` and are recorded on spans and events without an extra conversion pass",
+          "path": "util/opentelemetry-util-genai/.changelog/1133.changed",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b4d96d3f8d20d3d2e1aa038cc1f69bc030bd247a/util/opentelemetry-util-genai/.changelog/1133.changed"
+        },
+        "reviewed": {
+          "excerpt": "Make typed GenAI content models implement ``Mapping`` for direct structured content recording.",
+          "path": "util/opentelemetry-util-genai/.changelog/1133.fixed",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/63e2ce2ae400cb2dac06a861cc11681545e14bd2/util/opentelemetry-util-genai/.changelog/1133.fixed"
+        }
+      },
+      "id": "PRRT_kwDOSbspP867oxrJ",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/63e2ce2ae400cb2dac06a861cc11681545e14bd2/util/opentelemetry-util-genai/tests/test_utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b4d96d3f8d20d3d2e1aa038cc1f69bc030bd247a/util/opentelemetry-util-genai/tests/test_utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/63e2ce2ae400cb2dac06a861cc11681545e14bd2/util/opentelemetry-util-genai/tests/test_utils_events.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b4d96d3f8d20d3d2e1aa038cc1f69bc030bd247a/util/opentelemetry-util-genai/tests/test_utils_events.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/63e2ce2ae400cb2dac06a861cc11681545e14bd2/util/opentelemetry-util-genai/tests/test_handler_retrieval.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b4d96d3f8d20d3d2e1aa038cc1f69bc030bd247a/util/opentelemetry-util-genai/tests/test_handler_retrieval.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                if failed:\n                    invocation.fail(ValueError(\"retrieval failed\"))\n                else:\n                    invocation.stop()\n\n                span = self._get_finished_spans()[0]\n                documents = span.attributes[GenAI.GEN_AI_RETRIEVAL_DOCUMENTS]\n                self.assertEqual(\n                    documents,\n                    (\n                        {\"id\": \"doc-1\", \"score\": 0.95},\n                        {\"id\": \"doc-2\", \"score\": 0.0},\n                        {\"id\": \"doc-3\"},\n                        {\"score\": 0.5},\n                        {},\n                    ),\n                )",
+          "path": "util/opentelemetry-util-genai/tests/test_handler_retrieval.py",
+          "source": "merged-3",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b4d96d3f8d20d3d2e1aa038cc1f69bc030bd247a/util/opentelemetry-util-genai/tests/test_handler_retrieval.py"
+        },
+        "reviewed": {
+          "excerpt": "                    patch.object(\n                        invocation.span,\n                        \"set_attributes\",\n                        wraps=invocation.span.set_attributes,\n                    ) as record,\n                ):\n                    if failed:\n                        invocation.fail(ValueError(\"retrieval failed\"))\n                    else:\n                        invocation.stop()\n                convert.assert_not_called()\n                recorded_docs = record.call_args.args[0][\n                    GenAI.GEN_AI_RETRIEVAL_DOCUMENTS\n                ]\n                self.assertEqual(len(recorded_docs), len(docs))\n                for recorded, original in zip(\n                    recorded_docs, docs, strict=True\n                ):\n                    self.assertIs(recorded, original)",
+          "path": "util/opentelemetry-util-genai/tests/test_handler_retrieval.py",
+          "source": "reviewed-3",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/63e2ce2ae400cb2dac06a861cc11681545e14bd2/util/opentelemetry-util-genai/tests/test_handler_retrieval.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP867o9vf",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1e058687f6b94097c0a12b8c64d21fd4b6925003/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_retrieval_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b4d96d3f8d20d3d2e1aa038cc1f69bc030bd247a/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_retrieval_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/138db64fe3fe7a9c666842e19c37f8f8fd308946"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            for document in self._data.retrieval_documents:\n                if isinstance(document, RetrievalDocument):\n                    if (\n                        document.score is not None\n                        and object_to_any_value(document.score) is None\n                    ):\n                        documents.append(\n                            {\n                                key: document[key]\n                                for key in document\n                                if key != \"score\"\n                            }\n                        )\n                    else:\n                        documents.append(document)\n                else:\n                    converted = object_to_any_value(document)",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_retrieval_invocation.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b4d96d3f8d20d3d2e1aa038cc1f69bc030bd247a/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_retrieval_invocation.py"
+        },
+        "reviewed": {
+          "excerpt": "            for document in self._data.retrieval_documents:\n                if isinstance(document, RetrievalDocument):\n                    documents.append(document)\n                else:\n                    converted = object_to_any_value(document)",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_retrieval_invocation.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1e058687f6b94097c0a12b8c64d21fd4b6925003/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_retrieval_invocation.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP868BCi-",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/441465d66bea696881dd3bcd79b5819e295410de/util/opentelemetry-util-genai/src/opentelemetry/util/genai/types.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b4d96d3f8d20d3d2e1aa038cc1f69bc030bd247a/util/opentelemetry-util-genai/src/opentelemetry/util/genai/types.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/d51a086a39d548ba4c17c3754d0d084e3b8cdd25"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    def __getitem__(self, key: str) -> AnyValue:\n        if key not in self._present_fields():\n            raise KeyError(key)\n        value = getattr(self, key)\n        if key not in self._SANITIZE:\n            return value",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/types.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b4d96d3f8d20d3d2e1aa038cc1f69bc030bd247a/util/opentelemetry-util-genai/src/opentelemetry/util/genai/types.py"
+        },
+        "reviewed": {
+          "excerpt": "    def __getitem__(self, key: str) -> AnyValue:\n        if key not in self.__dataclass_fields__:\n            raise KeyError(key)\n        value = getattr(self, key)\n        if value is None and key not in self._KEEP_NONE:\n            raise KeyError(key)\n        if key not in self._SANITIZE:\n            return value",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/types.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/441465d66bea696881dd3bcd79b5819e295410de/util/opentelemetry-util-genai/src/opentelemetry/util/genai/types.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP868CRt-",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

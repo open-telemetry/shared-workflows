@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "2ed11880cd109c3f53f4bcf23c1de700580b5d8fbf07ba263065b7698d2cf813",
+  "input_digest": "df2eee0a11ef1ff946b74735ae8b8b2a672fc3975287fd99724fd5e7ea854361",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dd175484470df1e228e90c78e95f235b88929700/smoke-tests-otel-starter/spring-boot-common/src/main/java/io/opentelemetry/spring/smoketest/AbstractOtelSpringStarterSmokeTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/787e9fcd83ed3a66e179b4a886e52792b2d145b3/smoke-tests-otel-starter/spring-boot-common/src/main/java/io/opentelemetry/spring/smoketest/AbstractOtelSpringStarterSmokeTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/14ef9258f867d362796f7bf5b59b88965eb4ddab"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    // JFR based metrics\n    // Note: jvm.network.io is intentionally omitted because it is flaky across all JDK versions.\n    for (String metric :\n        asList(\n            \"jvm.cpu.count\",\n            \"jvm.buffer.count\",\n            \"jvm.class.count\",\n            \"jvm.cpu.context_switch\",\n            \"jvm.cpu.longlock\",\n            \"jvm.system.cpu.utilization\",\n            \"jvm.gc.duration\",\n            \"jvm.memory.init\",\n            \"jvm.memory.used\",\n            \"jvm.memory.allocation\",\n            \"jvm.thread.count\")) {\n      // cpu longlock is missing on jdk 25\n      if (javaVersion >= 25 && \"jvm.cpu.longlock\".equals(metric)) {\n        continue;\n      }\n      testing.waitAndAssertMetrics(",
+          "path": "smoke-tests-otel-starter/spring-boot-common/src/main/java/io/opentelemetry/spring/smoketest/AbstractOtelSpringStarterSmokeTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/787e9fcd83ed3a66e179b4a886e52792b2d145b3/smoke-tests-otel-starter/spring-boot-common/src/main/java/io/opentelemetry/spring/smoketest/AbstractOtelSpringStarterSmokeTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    // JFR based metrics\n    for (String metric :\n        asList(\n            \"jvm.cpu.count\",\n            \"jvm.buffer.count\",\n            \"jvm.class.count\",\n            \"jvm.cpu.context_switch\",\n            \"jvm.cpu.longlock\",\n            \"jvm.system.cpu.utilization\",\n            \"jvm.gc.duration\",\n            \"jvm.memory.init\",\n            \"jvm.memory.used\",\n            \"jvm.memory.allocation\",\n            \"jvm.network.io\",\n            \"jvm.thread.count\")) {\n      // cpu longlock is missing on jdk 25\n      if (javaVersion >= 25 && \"jvm.cpu.longlock\".equals(metric)) {\n        continue;\n      }\n      // jvm.network.io is flaky on all JDK versions\n      if (\"jvm.network.io\".equals(metric)) {\n        continue;\n      }\n      testing.waitAndAssertMetrics(",
+          "path": "smoke-tests-otel-starter/spring-boot-common/src/main/java/io/opentelemetry/spring/smoketest/AbstractOtelSpringStarterSmokeTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dd175484470df1e228e90c78e95f235b88929700/smoke-tests-otel-starter/spring-boot-common/src/main/java/io/opentelemetry/spring/smoketest/AbstractOtelSpringStarterSmokeTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85-69JW",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

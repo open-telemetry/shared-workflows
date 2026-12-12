@@ -1,0 +1,257 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "59d56b0cd475cc088ddd73344466e19c9234b1a628cf6ab2f8d2d365b7694b0a",
+  "input_digest": "4b552b844845fff4778366c5bf81170de0755b825ab0cfd0992d9f35862a1dad",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/930175c2592deba03af92acfc69b5d7745ec6732/instrumentation/grpc-1.6/testing/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/AbstractGrpcTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/408818c584ec11275bf06cefa38b05373a1ff3a8/instrumentation/grpc-1.6/testing/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/AbstractGrpcTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                            .hasParent(trace.getSpan(0))\n                            .hasStatus(StatusData.error())\n                            .hasAttributesSatisfyingExactly(\n                                equalTo(RPC_SYSTEM_NAME, \"grpc\"),\n                                equalTo(RPC_METHOD, \"_OTHER\"),\n                                equalTo(RPC_METHOD_ORIGINAL, \"example.Greeter/SayHello\"),\n                                equalTo(ERROR_TYPE, \"UNIMPLEMENTED\"),\n                                equalTo(stringKey(\"rpc.status_code\"), \"UNIMPLEMENTED\"))));",
+          "path": "instrumentation/grpc-1.6/testing/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/AbstractGrpcTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/408818c584ec11275bf06cefa38b05373a1ff3a8/instrumentation/grpc-1.6/testing/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/AbstractGrpcTest.java"
+        },
+        "reviewed": {
+          "excerpt": "                            .hasParent(trace.getSpan(0))\n                            .hasStatus(StatusData.error())\n                            .hasAttributesSatisfyingExactly(\n                                equalTo(RPC_SYSTEM, \"grpc\"),\n                                equalTo(\n                                    RPC_GRPC_STATUS_CODE,\n                                    (long) Status.Code.UNIMPLEMENTED.value()))));",
+          "path": "instrumentation/grpc-1.6/testing/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/AbstractGrpcTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/930175c2592deba03af92acfc69b5d7745ec6732/instrumentation/grpc-1.6/testing/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/AbstractGrpcTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85vaxvr",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/577c28868573118a063fa4199a97be724870e4b5/instrumentation/grpc-1.6/library/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/GrpcAttributesExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/408818c584ec11275bf06cefa38b05373a1ff3a8/instrumentation/grpc-1.6/library/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/GrpcAttributesExtractor.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Override\n  public void onStart(AttributesBuilder attributes, Context parentContext, GrpcRequest request) {\n    // Request attributes captured on request end.\n  }",
+          "path": "instrumentation/grpc-1.6/library/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/GrpcAttributesExtractor.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/408818c584ec11275bf06cefa38b05373a1ff3a8/instrumentation/grpc-1.6/library/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/GrpcAttributesExtractor.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Override\n  public void onStart(AttributesBuilder attributes, Context parentContext, GrpcRequest request) {\n    // Attributes captured on request end.\n  }",
+          "path": "instrumentation/grpc-1.6/library/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/GrpcAttributesExtractor.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/577c28868573118a063fa4199a97be724870e4b5/instrumentation/grpc-1.6/library/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/GrpcAttributesExtractor.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85w1u6m",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c240d6a9c674b7dc2d8a507160ea25dc9138b2e1/instrumentation/grpc-1.6/library/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/TracingServerStreamTracer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/408818c584ec11275bf06cefa38b05373a1ff3a8/instrumentation/grpc-1.6/library/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/TracingServerStreamTracer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/4e1ee7b720ab05a8b3df7f68e2b792228317f09f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Override\n  public void streamClosed(Status status) {\n    // A ServerCall starts only for a method that is registered on the server, and gRPC closes a\n    // stream whose method it could not find with a specific UNIMPLEMENTED status. Requiring both\n    // keeps other failures that occur before the ServerCall is created from being reported here.\n    if (!isUnknownMethod(status) || handledOrSpanStarted.get()) {\n      return;\n    }\n    GrpcRequest request = new GrpcRequest(UNKNOWN_METHOD_NAME, fullMethodName, headers);",
+          "path": "instrumentation/grpc-1.6/library/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/TracingServerStreamTracer.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/408818c584ec11275bf06cefa38b05373a1ff3a8/instrumentation/grpc-1.6/library/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/TracingServerStreamTracer.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Override\n  public void streamClosed(Status status) {\n    if (interceptorHandled || !emitStableRpcSemconv()) {\n      return;\n    }\n    // Interceptor did not fire — this is an unregistered method\n    GrpcRequest request = new GrpcRequest(UNKNOWN_METHOD_SPAN_NAME, fullMethodName, headers);",
+          "path": "instrumentation/grpc-1.6/library/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/TracingServerStreamTracer.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c240d6a9c674b7dc2d8a507160ea25dc9138b2e1/instrumentation/grpc-1.6/library/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/TracingServerStreamTracer.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86BRWWv",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c240d6a9c674b7dc2d8a507160ea25dc9138b2e1/instrumentation/grpc-1.6/library/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/internal/Internal.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/408818c584ec11275bf06cefa38b05373a1ff3a8/instrumentation/grpc-1.6/library/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/internal/Internal.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/408818c584ec11275bf06cefa38b05373a1ff3a8/instrumentation/grpc-1.6/library/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/GrpcTelemetry.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/87b4e734f13ff0cc04717795ce06aa2c0dd64f8f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public ServerInterceptor createServerInterceptor() {\n    return new TracingServerInterceptor(\n        serverInstrumenter, captureExperimentalSpanAttributes, emitMessageEvents);\n  }",
+          "path": "instrumentation/grpc-1.6/library/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/GrpcTelemetry.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/408818c584ec11275bf06cefa38b05373a1ff3a8/instrumentation/grpc-1.6/library/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/GrpcTelemetry.java"
+        },
+        "reviewed": {
+          "excerpt": "  public static ServerInterceptor createServerInterceptor(GrpcTelemetry telemetry) {\n    return serverInterceptorFactory.apply(telemetry);\n  }",
+          "path": "instrumentation/grpc-1.6/library/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/internal/Internal.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c240d6a9c674b7dc2d8a507160ea25dc9138b2e1/instrumentation/grpc-1.6/library/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/internal/Internal.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86BRWXT",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c240d6a9c674b7dc2d8a507160ea25dc9138b2e1/instrumentation/armeria/armeria-grpc-1.14/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/armeria/grpc/v1_14/ArmeriaGrpcTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/408818c584ec11275bf06cefa38b05373a1ff3a8/instrumentation/armeria/armeria-grpc-1.14/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/armeria/grpc/v1_14/ArmeriaGrpcTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/8846d666aa09be9468245c4bb5a9a8e3d2568b97"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    assertThatThrownBy(() -> client.sayHello(request))\n        .isInstanceOfSatisfying(\n            StatusRuntimeException.class,\n            e -> assertThat(e.getStatus().getCode()).isEqualTo(Status.Code.UNIMPLEMENTED));\n\n    // Armeria rejects unknown service paths before invoking the gRPC interceptors.",
+          "path": "instrumentation/armeria/armeria-grpc-1.14/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/armeria/grpc/v1_14/ArmeriaGrpcTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/408818c584ec11275bf06cefa38b05373a1ff3a8/instrumentation/armeria/armeria-grpc-1.14/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/armeria/grpc/v1_14/ArmeriaGrpcTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    assertThatThrownBy(() -> client.sayHello(request)).isInstanceOf(StatusRuntimeException.class);\n\n    // Armeria uses exact-route binding for gRPC services, so calling an unregistered service\n    // results in an HTTP-level response rather than gRPC UNIMPLEMENTED. The armeria HTTP\n    // instrumentation captures this as an HTTP server span.",
+          "path": "instrumentation/armeria/armeria-grpc-1.14/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/armeria/grpc/v1_14/ArmeriaGrpcTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c240d6a9c674b7dc2d8a507160ea25dc9138b2e1/instrumentation/armeria/armeria-grpc-1.14/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/armeria/grpc/v1_14/ArmeriaGrpcTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86BRWXk",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8846d666aa09be9468245c4bb5a9a8e3d2568b97/instrumentation/grpc-1.6/library/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/GrpcRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8846d666aa09be9468245c4bb5a9a8e3d2568b97/instrumentation/grpc-1.6/library/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/TracingServerStreamTracer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/408818c584ec11275bf06cefa38b05373a1ff3a8/instrumentation/grpc-1.6/library/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/GrpcRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/408818c584ec11275bf06cefa38b05373a1ff3a8/instrumentation/grpc-1.6/library/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/TracingServerStreamTracer.java"
+      ],
+      "id": "PRRT_kwDODJKVX86BRi8u",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8846d666aa09be9468245c4bb5a9a8e3d2568b97/instrumentation/grpc-1.6/library/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/TracingServerStreamTracer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/408818c584ec11275bf06cefa38b05373a1ff3a8/instrumentation/grpc-1.6/library/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/TracingServerStreamTracer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/408818c584ec11275bf06cefa38b05373a1ff3a8/instrumentation/grpc-1.6/library/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/GrpcRequestGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/be53a9ae45d942e8fa9ab4cb13a6024c356cffcb"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    Context extracted =\n        propagators\n            .getTextMapPropagator()\n            .extract(parentContext, request, GrpcRequestGetter.INSTANCE);",
+          "path": "instrumentation/grpc-1.6/library/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/TracingServerStreamTracer.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/408818c584ec11275bf06cefa38b05373a1ff3a8/instrumentation/grpc-1.6/library/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/TracingServerStreamTracer.java"
+        },
+        "reviewed": {
+          "excerpt": "    Context extracted =\n        propagators.getTextMapPropagator().extract(parentContext, request, new GrpcRequestGetter());",
+          "path": "instrumentation/grpc-1.6/library/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/TracingServerStreamTracer.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8846d666aa09be9468245c4bb5a9a8e3d2568b97/instrumentation/grpc-1.6/library/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/TracingServerStreamTracer.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86BRi9E",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8846d666aa09be9468245c4bb5a9a8e3d2568b97/instrumentation/armeria/armeria-grpc-1.14/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/408818c584ec11275bf06cefa38b05373a1ff3a8/instrumentation/armeria/armeria-grpc-1.14/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/8cd6aef38eaa5fd7fc1b060c5e1534af1b5af0f7"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    add(\"testCompileProtoPath\", platform(project(\":dependencyManagement\")))\n  }\n}\n\nif (otelProps.denyUnsafe) {\n  tasks.withType<Test>().configureEach {\n    enabled = false\n  }\n}",
+          "path": "instrumentation/armeria/armeria-grpc-1.14/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/408818c584ec11275bf06cefa38b05373a1ff3a8/instrumentation/armeria/armeria-grpc-1.14/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "    add(\"testCompileProtoPath\", platform(project(\":dependencyManagement\")))\n  }\n}\n\ntasks {\n  withType<Test>().configureEach {\n    systemProperty(\"collectMetadata\", otelProps.collectMetadata)\n    // The armeria HTTP instrumentation creates an HTTP server span, and then the gRPC\n    // interceptor creates a second server span from the same incoming context, which triggers the\n    // context leak debugger.\n    jvmArgs(\"-Dotel.javaagent.experimental.thread-propagation-debugger.enabled=false\")\n  }",
+          "path": "instrumentation/armeria/armeria-grpc-1.14/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8846d666aa09be9468245c4bb5a9a8e3d2568b97/instrumentation/armeria/armeria-grpc-1.14/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86BRi9a",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4e1ee7b720ab05a8b3df7f68e2b792228317f09f/instrumentation/armeria/armeria-grpc-1.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/armeria/grpc/v1_14/ArmeriaGrpcSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/408818c584ec11275bf06cefa38b05373a1ff3a8/instrumentation/armeria/armeria-grpc-1.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/armeria/grpc/v1_14/ArmeriaGrpcSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/408818c584ec11275bf06cefa38b05373a1ff3a8/instrumentation/armeria/armeria-grpc-1.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/armeria/grpc/v1_14/ArmeriaGrpcServiceBuilderInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/72316b28703d02f8e9452103963e9282985342f1"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "instrumentation/armeria/armeria-grpc-1.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/armeria/grpc/v1_14/ArmeriaGrpcSingletons.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/408818c584ec11275bf06cefa38b05373a1ff3a8/instrumentation/armeria/armeria-grpc-1.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/armeria/grpc/v1_14/ArmeriaGrpcSingletons.java"
+        },
+        "reviewed": {
+          "excerpt": "public final class ArmeriaGrpcSingletons {",
+          "path": "instrumentation/armeria/armeria-grpc-1.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/armeria/grpc/v1_14/ArmeriaGrpcSingletons.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4e1ee7b720ab05a8b3df7f68e2b792228317f09f/instrumentation/armeria/armeria-grpc-1.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/armeria/grpc/v1_14/ArmeriaGrpcSingletons.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86bdLAl",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4e1ee7b720ab05a8b3df7f68e2b792228317f09f/instrumentation/armeria/armeria-grpc-1.14/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/armeria/grpc/v1_14/ArmeriaGrpcTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/408818c584ec11275bf06cefa38b05373a1ff3a8/instrumentation/armeria/armeria-grpc-1.14/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/armeria/grpc/v1_14/ArmeriaGrpcTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/f2c0d45ae325a39282cac4734ecafa1f8e0adfa4"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                                    .hasName(\"message\")\n                                    .hasAttributesSatisfyingExactly(\n                                        equalTo(MESSAGE_TYPE, \"RECEIVED\"),\n                                        equalTo(MESSAGE_ID, 1L))),\n                span ->\n                    span.hasName(\"example.Greeter/SayHello\")\n                        .hasKind(SpanKind.SERVER)",
+          "path": "instrumentation/armeria/armeria-grpc-1.14/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/armeria/grpc/v1_14/ArmeriaGrpcTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/408818c584ec11275bf06cefa38b05373a1ff3a8/instrumentation/armeria/armeria-grpc-1.14/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/armeria/grpc/v1_14/ArmeriaGrpcTest.java"
+        },
+        "reviewed": {
+          "excerpt": "                            equalTo(CLIENT_ADDRESS, \"127.0.0.1\"),\n                            equalTo(NETWORK_PEER_ADDRESS, \"127.0.0.1\"),\n                            satisfies(NETWORK_PEER_PORT, port -> port.isInstanceOf(Long.class)),\n                            equalTo(NETWORK_PROTOCOL_VERSION, \"2\"),\n                            satisfies(USER_AGENT_ORIGINAL, val -> val.startsWith(\"armeria/\"))),\n                span ->\n                    span.hasName(\"example.Greeter/SayHello\")\n                        .hasKind(SpanKind.SERVER)",
+          "path": "instrumentation/armeria/armeria-grpc-1.14/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/armeria/grpc/v1_14/ArmeriaGrpcTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4e1ee7b720ab05a8b3df7f68e2b792228317f09f/instrumentation/armeria/armeria-grpc-1.14/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/armeria/grpc/v1_14/ArmeriaGrpcTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86bdLAx",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

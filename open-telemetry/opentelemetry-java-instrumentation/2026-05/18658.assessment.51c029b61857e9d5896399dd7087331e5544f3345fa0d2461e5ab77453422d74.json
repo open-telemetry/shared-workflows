@@ -1,0 +1,197 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "f581f205a9843656b0fc5efd1a29a80b79baf68dc3b1d7b5b2407fa4fb62d7a1",
+  "input_digest": "51c029b61857e9d5896399dd7087331e5544f3345fa0d2461e5ab77453422d74",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a39e811163c9e23febcae2b57cd15793d0920f14/.github/workflows/module-cleanup.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/80d48c825227e454d75100bc544f572f10d1059b/.github/workflows/module-cleanup.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/8d39139a2307cc711b9df1b119571c22503deaa1"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "          export REVIEW_PROGRESS=\"$(printf '%s\\n' \"$processed\" | grep -v '^$' | sort -u)\"\n          python .github/scripts/module-cleanup/build-cleanup-matrix.py",
+          "path": ".github/workflows/module-cleanup.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/80d48c825227e454d75100bc544f572f10d1059b/.github/workflows/module-cleanup.md"
+        },
+        "reviewed": {
+          "excerpt": "          inflight=$(gh pr list --repo \"$GITHUB_REPOSITORY\" \\\n                       --label \"module cleanup\" --state open \\\n                       --json body --jq '.[].body' \\\n                     | awk '/^## Modules in this batch/{f=1; next} /^---/{f=0} f' \\\n                     | sed -n 's/^- `\\([^`]*\\)`$/\\1/p' || true)\n          export REVIEW_PROGRESS=\"$(printf '%s\\n%s\\n' \"$processed\" \"$inflight\" \\\n                                    | grep -v '^$' | sort -u)\"\n          python .github/scripts/module-cleanup/build-cleanup-matrix.py",
+          "path": ".github/workflows/module-cleanup.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a39e811163c9e23febcae2b57cd15793d0920f14/.github/workflows/module-cleanup.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86A2b_-",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a39e811163c9e23febcae2b57cd15793d0920f14/.github/workflows/module-cleanup.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/80d48c825227e454d75100bc544f572f10d1059b/.github/workflows/module-cleanup.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/compare/a39e811163c9e23febcae2b57cd15793d0920f14...db072a4666736b09faad0958c492b49920d10e91",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/80d48c825227e454d75100bc544f572f10d1059b",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/9cc25d3791e89bfc380f66d685d3f918a9fd5074"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "          export REVIEW_PROGRESS=\"$(printf '%s\\n' \"$processed\" | grep -v '^$' | sort -u)\"\n          python .github/scripts/module-cleanup/build-cleanup-matrix.py",
+          "path": ".github/workflows/module-cleanup.md",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/80d48c825227e454d75100bc544f572f10d1059b/.github/workflows/module-cleanup.md"
+        },
+        "reviewed": {
+          "excerpt": "          inflight=$(gh pr list --repo \"$GITHUB_REPOSITORY\" \\\n                       --label \"module cleanup\" --state open \\\n                       --json body --jq '.[].body' \\\n                     | awk '/^## Modules in this batch/{f=1; next} /^---/{f=0} f' \\\n                     | sed -n 's/^- `\\([^`]*\\)`$/\\1/p' || true)\n          export REVIEW_PROGRESS=\"$(printf '%s\\n%s\\n' \"$processed\" \"$inflight\" \\\n                                    | grep -v '^$' | sort -u)\"\n          python .github/scripts/module-cleanup/build-cleanup-matrix.py",
+          "path": ".github/workflows/module-cleanup.md",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a39e811163c9e23febcae2b57cd15793d0920f14/.github/workflows/module-cleanup.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86A2cAN",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8d39139a2307cc711b9df1b119571c22503deaa1/.github/scripts/module-cleanup/finalize.sh",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/80d48c825227e454d75100bc544f572f10d1059b/.github/scripts/module-cleanup/finalize.sh",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/80d48c825227e454d75100bc544f572f10d1059b/.github/workflows/module-cleanup.md"
+      ],
+      "id": "PRRT_kwDODJKVX86A2klC",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8d39139a2307cc711b9df1b119571c22503deaa1/.github/workflows/module-cleanup.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/80d48c825227e454d75100bc544f572f10d1059b/.github/workflows/module-cleanup.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/d872f62812f3382e3ea9d388b5daa54450a0e5bb"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "          export REVIEW_PROGRESS=\"$(printf '%s\\n' \"$processed\" | grep -v '^$' | sort -u)\"\n          python .github/scripts/module-cleanup/build-cleanup-matrix.py",
+          "path": ".github/workflows/module-cleanup.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/80d48c825227e454d75100bc544f572f10d1059b/.github/workflows/module-cleanup.md"
+        },
+        "reviewed": {
+          "excerpt": "          inflight=$(gh pr list --repo \"$GITHUB_REPOSITORY\" \\\n                       --label \"module cleanup\" --state open \\\n                       --json body --jq '.[].body | split(\"\\n\")[]' \\\n                     | sed -n 's/^<!-- module-cleanup-module: \\(.*\\) -->$/\\1/p' || true)\n          export REVIEW_PROGRESS=\"$(printf '%s\\n%s\\n' \"$processed\" \"$inflight\" \\\n                                    | grep -v '^$' | sort -u)\"\n          python .github/scripts/module-cleanup/build-cleanup-matrix.py",
+          "path": ".github/workflows/module-cleanup.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8d39139a2307cc711b9df1b119571c22503deaa1/.github/workflows/module-cleanup.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86A2klI",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8d39139a2307cc711b9df1b119571c22503deaa1/.github/workflows/module-cleanup.lock.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/80d48c825227e454d75100bc544f572f10d1059b/.github/workflows/module-cleanup.lock.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8d39139a2307cc711b9df1b119571c22503deaa1/.github/workflows/module-cleanup.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/80d48c825227e454d75100bc544f572f10d1059b/.github/workflows/module-cleanup.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/compare/8d39139a2307cc711b9df1b119571c22503deaa1...db072a4666736b09faad0958c492b49920d10e91",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/80d48c825227e454d75100bc544f572f10d1059b/.github/scripts/module-cleanup/finalize.sh",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/d872f62812f3382e3ea9d388b5daa54450a0e5bb"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "          export REVIEW_PROGRESS=\"$(printf '%s\\n' \"$processed\" | grep -v '^$' | sort -u)\"\n          python .github/scripts/module-cleanup/build-cleanup-matrix.py",
+          "path": ".github/workflows/module-cleanup.md",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/80d48c825227e454d75100bc544f572f10d1059b/.github/workflows/module-cleanup.md"
+        },
+        "reviewed": {
+          "excerpt": "          inflight=$(gh pr list --repo \"$GITHUB_REPOSITORY\" \\\n                       --label \"module cleanup\" --state open \\\n                       --json body --jq '.[].body | split(\"\\n\")[]' \\\n                     | sed -n 's/^<!-- module-cleanup-module: \\(.*\\) -->$/\\1/p' || true)\n          export REVIEW_PROGRESS=\"$(printf '%s\\n%s\\n' \"$processed\" \"$inflight\" \\\n                                    | grep -v '^$' | sort -u)\"\n          python .github/scripts/module-cleanup/build-cleanup-matrix.py",
+          "path": ".github/workflows/module-cleanup.md",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8d39139a2307cc711b9df1b119571c22503deaa1/.github/workflows/module-cleanup.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86A2klP",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/95b4d53aacf26d2a2fc061268f351ac767d49d03/.github/workflows/module-cleanup.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/95b4d53aacf26d2a2fc061268f351ac767d49d03/.github/scripts/module-cleanup/build-cleanup-matrix.py",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/95b4d53aacf26d2a2fc061268f351ac767d49d03/.github/scripts/module-cleanup/finalize.sh",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/80d48c825227e454d75100bc544f572f10d1059b/.github/workflows/module-cleanup.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/80d48c825227e454d75100bc544f572f10d1059b/.github/scripts/module-cleanup/build-cleanup-matrix.py",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/80d48c825227e454d75100bc544f572f10d1059b/.github/scripts/module-cleanup/finalize.sh",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/db072a4666736b09faad0958c492b49920d10e91"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  REVIEW_PROGRESS - newline-separated list of processed module names\n                    (contents of processed.txt on the memory branch)",
+          "path": ".github/scripts/module-cleanup/build-cleanup-matrix.py",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/80d48c825227e454d75100bc544f572f10d1059b/.github/scripts/module-cleanup/build-cleanup-matrix.py"
+        },
+        "reviewed": {
+          "excerpt": "  REVIEW_PROGRESS - newline-separated list of processed module names\n                    (contents of processed.txt on the memory branch, plus\n                    shorts already in inflight module-cleanup PR bodies)",
+          "path": ".github/scripts/module-cleanup/build-cleanup-matrix.py",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/95b4d53aacf26d2a2fc061268f351ac767d49d03/.github/scripts/module-cleanup/build-cleanup-matrix.py"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86A2tWE",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/95b4d53aacf26d2a2fc061268f351ac767d49d03/.github/scripts/module-cleanup/finalize.sh",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/95b4d53aacf26d2a2fc061268f351ac767d49d03/.github/scripts/module-cleanup/build-cleanup-matrix.py",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/95b4d53aacf26d2a2fc061268f351ac767d49d03/.github/workflows/module-cleanup.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/80d48c825227e454d75100bc544f572f10d1059b/.github/scripts/module-cleanup/finalize.sh",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/80d48c825227e454d75100bc544f572f10d1059b/.github/scripts/module-cleanup/build-cleanup-matrix.py",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/80d48c825227e454d75100bc544f572f10d1059b/.github/workflows/module-cleanup.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/db072a4666736b09faad0958c492b49920d10e91"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    # processed.txt on the memory branch is the sole source of truth for\n    # which modules dispatch skips, so no hidden marker block is needed here.\n    BODY_FILE=$(mktemp)",
+          "path": ".github/scripts/module-cleanup/finalize.sh",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/80d48c825227e454d75100bc544f572f10d1059b/.github/scripts/module-cleanup/finalize.sh"
+        },
+        "reviewed": {
+          "excerpt": "    # The dispatch job derives the inflight-module list from commit subjects\n    # on open module-cleanup PR branches (\"Cleanup for <module>\"), so no\n    # hidden marker block is needed here.\n    BODY_FILE=$(mktemp)",
+          "path": ".github/scripts/module-cleanup/finalize.sh",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/95b4d53aacf26d2a2fc061268f351ac767d49d03/.github/scripts/module-cleanup/finalize.sh"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86A2tWL",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86A2y_7",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX86A2tWE",
+      "status": "duplicate"
+    }
+  ]
+}

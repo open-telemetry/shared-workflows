@@ -1,0 +1,91 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "b6c563e6d307d559bd42d53c6e7349a2410096635c25e31e4ad95467a1679038",
+  "input_digest": "44d96fc0bcd5df9ae0c1d25bdbc3e04a1a5d067629e98a62df8c7f792df76a77",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/658577725f68c3086c35f407d3ff073f427a0798/instrumentation/spring/spring-boot-actuator-autoconfigure-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/boot/actuator/autoconfigure/v2_0/MeterRegistryCloserInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/658577725f68c3086c35f407d3ff073f427a0798/instrumentation/spring/spring-boot-actuator-autoconfigure-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/boot/actuator/autoconfigure/v2_0/NestedMeterRegistryCloserInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/658577725f68c3086c35f407d3ff073f427a0798/instrumentation/spring/spring-boot-actuator-autoconfigure-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/boot/actuator/autoconfigure/v2_0/CompositeMeterRegistryInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e359fce0cf43867934f4fcaa6926510c8ce311e2/instrumentation/spring/spring-boot-actuator-autoconfigure-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/boot/actuator/autoconfigure/v2_0/CompositeMeterRegistryInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/39ae91991b7c264b58b898fb549c9ec408c57bb6"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Override\n  public void transform(TypeTransformer transformer) {\n    transformer.applyAdviceToMethod(\n        named(\"getRegistries\").and(takesNoArguments()),\n        getClass().getName() + \"$GetRegistriesAdvice\");\n    transformer.applyAdviceToMethod(\n        named(\"remove\").and(takesArguments(named(\"io.micrometer.core.instrument.MeterRegistry\"))),\n        getClass().getName() + \"$RemoveAdvice\");\n  }",
+          "path": "instrumentation/spring/spring-boot-actuator-autoconfigure-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/boot/actuator/autoconfigure/v2_0/CompositeMeterRegistryInstrumentation.java",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e359fce0cf43867934f4fcaa6926510c8ce311e2/instrumentation/spring/spring-boot-actuator-autoconfigure-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/boot/actuator/autoconfigure/v2_0/CompositeMeterRegistryInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Override\n  public void transform(TypeTransformer transformer) {\n    transformer.applyAdviceToMethod(\n        named(\"getRegistries\").and(takesNoArguments()),\n        getClass().getName() + \"$GetRegistriesAdvice\");\n  }",
+          "path": "instrumentation/spring/spring-boot-actuator-autoconfigure-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/boot/actuator/autoconfigure/v2_0/CompositeMeterRegistryInstrumentation.java",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/658577725f68c3086c35f407d3ff073f427a0798/instrumentation/spring/spring-boot-actuator-autoconfigure-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/boot/actuator/autoconfigure/v2_0/CompositeMeterRegistryInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86-9CLQ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/39ae91991b7c264b58b898fb549c9ec408c57bb6/instrumentation/spring/spring-boot-actuator-autoconfigure-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/boot/actuator/autoconfigure/v2_0/CompositeMeterRegistryInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e359fce0cf43867934f4fcaa6926510c8ce311e2/instrumentation/spring/spring-boot-actuator-autoconfigure-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/boot/actuator/autoconfigure/v2_0/CompositeMeterRegistryInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/3c845c809689c89e82dbd692e85d32edccdbfd85"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    public static boolean onEnter(\n        @Advice.This CompositeMeterRegistry composite, @Advice.Argument(0) MeterRegistry registry) {\n      // Spring can remove the agent's registry from Metrics.globalRegistry on context\n      // shutdown because we expose it as a bean. Keep it attached for other contexts.\n      return registry == MicrometerSingletons.meterRegistry()\n          && composite == Metrics.globalRegistry;\n    }",
+          "path": "instrumentation/spring/spring-boot-actuator-autoconfigure-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/boot/actuator/autoconfigure/v2_0/CompositeMeterRegistryInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e359fce0cf43867934f4fcaa6926510c8ce311e2/instrumentation/spring/spring-boot-actuator-autoconfigure-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/boot/actuator/autoconfigure/v2_0/CompositeMeterRegistryInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "    public static boolean onEnter(\n        @Advice.This CompositeMeterRegistry composite, @Advice.Argument(0) MeterRegistry registry) {\n      return registry == MicrometerSingletons.meterRegistry()\n          && composite == Metrics.globalRegistry;\n    }",
+          "path": "instrumentation/spring/spring-boot-actuator-autoconfigure-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/boot/actuator/autoconfigure/v2_0/CompositeMeterRegistryInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/39ae91991b7c264b58b898fb549c9ec408c57bb6/instrumentation/spring/spring-boot-actuator-autoconfigure-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/boot/actuator/autoconfigure/v2_0/CompositeMeterRegistryInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86-9bUD",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3c845c809689c89e82dbd692e85d32edccdbfd85/instrumentation/spring/spring-boot-actuator-autoconfigure-2.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e359fce0cf43867934f4fcaa6926510c8ce311e2/instrumentation/spring/spring-boot-actuator-autoconfigure-2.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3c845c809689c89e82dbd692e85d32edccdbfd85/instrumentation/spring/spring-boot-actuator-autoconfigure-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/boot/actuator/autoconfigure/v2_0/ActuatorTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e359fce0cf43867934f4fcaa6926510c8ce311e2/instrumentation/spring/spring-boot-actuator-autoconfigure-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/boot/actuator/autoconfigure/v2_0/ActuatorTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/5c636ed957903735142f4efc665d2baa29060d17"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    context.close();\n    assertThat(Metrics.globalRegistry.getRegistries()).contains(otelRegistry);\n    assertThat(springRegistry.isClosed()).isTrue();\n    if (testLatestDeps()) {\n      assertThat(Metrics.globalRegistry.getRegistries()).doesNotContain(springRegistry);\n    }",
+          "path": "instrumentation/spring/spring-boot-actuator-autoconfigure-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/boot/actuator/autoconfigure/v2_0/ActuatorTest.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e359fce0cf43867934f4fcaa6926510c8ce311e2/instrumentation/spring/spring-boot-actuator-autoconfigure-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/boot/actuator/autoconfigure/v2_0/ActuatorTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    context.close();\n    assertThat(Metrics.globalRegistry.getRegistries()).contains(otelRegistry);\n    assertThat(springRegistry.isClosed()).isTrue();\n    if (Boolean.getBoolean(\"testSpringBoot3516\")) {\n      assertThat(Metrics.globalRegistry.getRegistries()).doesNotContain(springRegistry);\n    }",
+          "path": "instrumentation/spring/spring-boot-actuator-autoconfigure-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/boot/actuator/autoconfigure/v2_0/ActuatorTest.java",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3c845c809689c89e82dbd692e85d32edccdbfd85/instrumentation/spring/spring-boot-actuator-autoconfigure-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/boot/actuator/autoconfigure/v2_0/ActuatorTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86-9m1y",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

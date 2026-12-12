@@ -1,0 +1,65 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "030d69eef43da621a963219bd312717b4aa84e96d56af6c5e522e737805e4f03",
+  "input_digest": "9085b20b7065f5483792b6a9b0453e221820a7b211090b3918ee37dc3d91337d",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2d17edec6f7821a25840a3090c44d6b8bacfcf07/.github/scripts/draft-release-notes/fetch.py",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2e7e90c11bfe71c9bf8a359564b5f73800d6047d/.github/scripts/draft-release-notes/fetch.py",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2d17edec6f7821a25840a3090c44d6b8bacfcf07/conventions/src/main/kotlin/otel.errorprone-conventions.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2e7e90c11bfe71c9bf8a359564b5f73800d6047d/conventions/src/main/kotlin/otel.errorprone-conventions.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2d17edec6f7821a25840a3090c44d6b8bacfcf07/.github/scripts/draft-release-notes/test_fetch.py",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2e7e90c11bfe71c9bf8a359564b5f73800d6047d/.github/scripts/draft-release-notes/test_fetch.py",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/4ac644ee32761d5aa126dc50737aa07f244e4caa"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "_NON_USER_FACING_SUBSTRINGS = (\"/testing/\", \"-testing/\")\n\n\ndef touches_user_facing_src_main(files: list[str]) -> bool:\n    \"\"\"Return True if any file is a user-facing /src/main/ runtime source.\"\"\"\n    return any(\n        \"/src/main/\" in f\n        and not f.startswith(_NON_USER_FACING_PREFIXES)\n        and not any(s in f for s in _NON_USER_FACING_SUBSTRINGS)\n        and not any(part.startswith(\"test-\") for part in f.split(\"/src/main/\", 1)[0].split(\"/\"))\n        for f in files\n    )",
+          "path": ".github/scripts/draft-release-notes/fetch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2e7e90c11bfe71c9bf8a359564b5f73800d6047d/.github/scripts/draft-release-notes/fetch.py"
+        },
+        "reviewed": {
+          "excerpt": "_NON_USER_FACING_SUBSTRINGS = (\"/testing/\", \"-testing/\", \"/test-\")\n\n\ndef touches_user_facing_src_main(files: list[str]) -> bool:\n    \"\"\"Return True if any file is a user-facing /src/main/ runtime source.\"\"\"\n    return any(\n        \"/src/main/\" in f\n        and not f.startswith(_NON_USER_FACING_PREFIXES)\n        and not any(s in f for s in _NON_USER_FACING_SUBSTRINGS)\n        for f in files\n    )",
+          "path": ".github/scripts/draft-release-notes/fetch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2d17edec6f7821a25840a3090c44d6b8bacfcf07/.github/scripts/draft-release-notes/fetch.py"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86-XzdE",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4ac644ee32761d5aa126dc50737aa07f244e4caa/instrumentation/jmx-metrics/test-apps/test-camel-app/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2e7e90c11bfe71c9bf8a359564b5f73800d6047d/instrumentation/jmx-metrics/test-apps/test-camel-app/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/8bfa46ecce41eff2ea82ccb3d6d7fd04f4fea167"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "plugins {\n  id(\"otel.java-conventions\")\n}\n\ngroup = \"io.opentelemetry.instrumentation.jmx.cameltest\"\ndescription = \"Application used for Camel JMX metrics testing\"",
+          "path": "instrumentation/jmx-metrics/test-apps/test-camel-app/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2e7e90c11bfe71c9bf8a359564b5f73800d6047d/instrumentation/jmx-metrics/test-apps/test-camel-app/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "plugins {\n  id(\"otel.java-conventions\")\n}\n\nbase.archivesName.set(\"camel-testing-app\")\n\ngroup = \"io.opentelemetry.instrumentation.jmx.cameltest\"\ndescription = \"Application used for Camel JMX metrics testing\"",
+          "path": "instrumentation/jmx-metrics/test-apps/test-camel-app/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4ac644ee32761d5aa126dc50737aa07f244e4caa/instrumentation/jmx-metrics/test-apps/test-camel-app/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86-YKKP",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

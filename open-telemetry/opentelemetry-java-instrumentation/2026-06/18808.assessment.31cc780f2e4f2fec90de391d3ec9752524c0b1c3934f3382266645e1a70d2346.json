@@ -1,0 +1,151 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "90e607371ad3cc2661e5ae40c5f1adc19cc8c771f4760385cfe1a1aa6734ebe0",
+  "input_digest": "31cc780f2e4f2fec90de391d3ec9752524c0b1c3934f3382266645e1a70d2346",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/75851998f4834205eec88936532297b663818e33/instrumentation/jedis/jedis-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/JedisSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/724f5815e9dca8e8d44b30a902fdce9540ca0c1f/instrumentation/jedis/jedis-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/JedisSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/a64001a4ee28b3082c1995f405f0617dd2a5afd4"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static final VirtualField<Connection, JedisConnectionInfo> CONNECTION_INFO =\n      VirtualField.find(Connection.class, JedisConnectionInfo.class);",
+          "path": "instrumentation/jedis/jedis-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/JedisSingletons.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/724f5815e9dca8e8d44b30a902fdce9540ca0c1f/instrumentation/jedis/jedis-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/JedisSingletons.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static final VirtualField<Connection, JedisConnectionInfo> connectionInfo =\n      VirtualField.find(Connection.class, JedisConnectionInfo.class);",
+          "path": "instrumentation/jedis/jedis-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/JedisSingletons.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/75851998f4834205eec88936532297b663818e33/instrumentation/jedis/jedis-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/JedisSingletons.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86DWsBN",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/75851998f4834205eec88936532297b663818e33/instrumentation/jedis/jedis-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/JedisSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/724f5815e9dca8e8d44b30a902fdce9540ca0c1f/instrumentation/jedis/jedis-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/JedisSingletons.java"
+      ],
+      "id": "PRRT_kwDODJKVX86DWsBY",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/75851998f4834205eec88936532297b663818e33/instrumentation/jedis/jedis-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/JedisRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/724f5815e9dca8e8d44b30a902fdce9540ca0c1f/instrumentation/jedis/jedis-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/JedisRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/d02666a3c509370484b0c1c29b85fc9dc6ade8da"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public abstract List<byte[]> getArgs();\n\n  @Nullable\n  public abstract String getServerAddress();",
+          "path": "instrumentation/jedis/jedis-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/JedisRequest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/724f5815e9dca8e8d44b30a902fdce9540ca0c1f/instrumentation/jedis/jedis-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/JedisRequest.java"
+        },
+        "reviewed": {
+          "excerpt": "  public abstract List<byte[]> getArgs();\n\n  @Nullable\n  abstract Object getConnection();\n\n  @Nullable\n  public abstract String getServerAddress();",
+          "path": "instrumentation/jedis/jedis-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/JedisRequest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/75851998f4834205eec88936532297b663818e33/instrumentation/jedis/jedis-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/JedisRequest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86DWsBk",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/75851998f4834205eec88936532297b663818e33/instrumentation/jedis/jedis-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/Jedis40ClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/724f5815e9dca8e8d44b30a902fdce9540ca0c1f/instrumentation/jedis/jedis-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/Jedis40ClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/45b50ba478055e7787de75398df4faa1c4bf5c27"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Test\n  void selectCommandDoesNotChangeEstablishedDatabaseIndex() {\n    jedis.select(1);\n    jedis.set(\"foo\", \"bar\");",
+          "path": "instrumentation/jedis/jedis-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/Jedis40ClientTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/724f5815e9dca8e8d44b30a902fdce9540ca0c1f/instrumentation/jedis/jedis-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/Jedis40ClientTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Test\n  void selectCommandKeepsConnectionDatabaseIndex() {\n    jedis.select(1);\n    jedis.set(\"foo\", \"bar\");",
+          "path": "instrumentation/jedis/jedis-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/Jedis40ClientTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/75851998f4834205eec88936532297b663818e33/instrumentation/jedis/jedis-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/Jedis40ClientTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86DWsBv",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0583252cd9a4c9faf14f6559b1d5bfad85d79582/instrumentation/jedis/jedis-1.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jedis/v1_4/JedisSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/724f5815e9dca8e8d44b30a902fdce9540ca0c1f/instrumentation/jedis/jedis-1.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jedis/v1_4/JedisSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/c8afec19aaa5d8a277dbdac3301167fe354dc920"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        Instrumenter.<JedisRequest, Void>builder(\n                GlobalOpenTelemetry.get(),\n                INSTRUMENTATION_NAME,\n                DbClientSpanNameExtractor.create(dbAttributesGetter))\n            .addAttributesExtractor(DbClientAttributesExtractor.create(dbAttributesGetter))",
+          "path": "instrumentation/jedis/jedis-1.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jedis/v1_4/JedisSingletons.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/724f5815e9dca8e8d44b30a902fdce9540ca0c1f/instrumentation/jedis/jedis-1.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jedis/v1_4/JedisSingletons.java"
+        },
+        "reviewed": {
+          "excerpt": "        Instrumenter.<JedisRequest, Void>builder(\n                GlobalOpenTelemetry.get(),\n                INSTRUMENTATION_NAME,\n                request -> spanName(dbAttributesGetter, request))\n            .addAttributesExtractor(DbClientAttributesExtractor.create(dbAttributesGetter))",
+          "path": "instrumentation/jedis/jedis-1.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jedis/v1_4/JedisSingletons.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0583252cd9a4c9faf14f6559b1d5bfad85d79582/instrumentation/jedis/jedis-1.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jedis/v1_4/JedisSingletons.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Idf_6",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0583252cd9a4c9faf14f6559b1d5bfad85d79582/instrumentation/jedis/jedis-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/JedisSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/724f5815e9dca8e8d44b30a902fdce9540ca0c1f/instrumentation/jedis/jedis-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/JedisSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/724f5815e9dca8e8d44b30a902fdce9540ca0c1f/instrumentation/jedis/jedis-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/JedisDbAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/293038ff1247bae2ee0bbe25619b235791390e3f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  static {\n    JedisDbAttributesGetter dbAttributesGetter = new JedisDbAttributesGetter();\n    JedisDbAttributesGetter spanNameAttributesGetter =\n        new JedisDbAttributesGetter() {\n          @Override\n          @Nullable\n          public String getDbNamespace(JedisRequest request) {\n            return null;\n          }\n        };\n\n    InstrumenterBuilder<JedisRequest, Void> builder =\n        Instrumenter.<JedisRequest, Void>builder(\n                GlobalOpenTelemetry.get(),\n                INSTRUMENTATION_NAME,\n                DbClientSpanNameExtractor.create(spanNameAttributesGetter))\n            .addAttributesExtractor(DbClientAttributesExtractor.create(dbAttributesGetter))",
+          "path": "instrumentation/jedis/jedis-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/JedisSingletons.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/724f5815e9dca8e8d44b30a902fdce9540ca0c1f/instrumentation/jedis/jedis-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/JedisSingletons.java"
+        },
+        "reviewed": {
+          "excerpt": "  static {\n    JedisDbAttributesGetter dbAttributesGetter = new JedisDbAttributesGetter();\n\n    InstrumenterBuilder<JedisRequest, Void> builder =\n        Instrumenter.<JedisRequest, Void>builder(\n                GlobalOpenTelemetry.get(),\n                INSTRUMENTATION_NAME,\n                request -> spanName(dbAttributesGetter, request))\n            .addAttributesExtractor(DbClientAttributesExtractor.create(dbAttributesGetter))",
+          "path": "instrumentation/jedis/jedis-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/JedisSingletons.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0583252cd9a4c9faf14f6559b1d5bfad85d79582/instrumentation/jedis/jedis-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/JedisSingletons.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Idm6X",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

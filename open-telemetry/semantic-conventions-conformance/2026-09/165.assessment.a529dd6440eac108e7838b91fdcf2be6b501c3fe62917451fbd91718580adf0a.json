@@ -1,0 +1,39 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "6aa6fc9a349a1bf98744ae0419542b1d8a54b682f2ed950ba12a15f52cee3b3e",
+  "input_digest": "a529dd6440eac108e7838b91fdcf2be6b501c3fe62917451fbd91718580adf0a",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/801e3556cf03d69b646b8c810e0f95a5e9ef3640/tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b55a5b07509ce713c5d785ec0a5dc8e32829ff31/tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "_expected_span_name(span, op, attr_key) := concat(\" \", [op, val]) if {\n\tval := _attr_value(span, attr_key)\n\tis_string(val)\n}\n\n_expected_span_name(span, op, attr_key) := op if {\n\tnot _has_attr(span, attr_key)\n}",
+          "path": "tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b55a5b07509ce713c5d785ec0a5dc8e32829ff31/tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego"
+        },
+        "reviewed": {
+          "excerpt": "_expected_span_name(span, op, attr_key) := concat(\" \", [op, val]) if {\n\tval := _attr_value(span, attr_key)\n\tis_string(val)\n} else := op",
+          "path": "tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/801e3556cf03d69b646b8c810e0f95a5e9ef3640/tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6d45M9",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOTuzK5c6d9yJN",
+      "kind": null,
+      "status": "other"
+    }
+  ]
+}

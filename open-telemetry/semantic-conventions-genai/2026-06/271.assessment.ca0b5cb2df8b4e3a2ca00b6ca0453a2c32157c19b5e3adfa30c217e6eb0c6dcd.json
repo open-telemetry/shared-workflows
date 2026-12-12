@@ -1,0 +1,54 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "bb393bb1cb629036ce56df20bf46552e5116b83015f84be82953f39c1f34aabe",
+  "input_digest": "ca0b5cb2df8b4e3a2ca00b6ca0453a2c32157c19b5e3adfa30c217e6eb0c6dcd",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/73c4d10c5aa9f2ed453edf659aba1a7e920cc839/.github/scripts/pull-request-dashboard/notifications.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/7bbfc3bd4ce94f20c065d1102b07b391d62442b6/.github/scripts/pull-request-dashboard/notifications.py"
+      ],
+      "id": "PRRT_kwDOSUeMrM6IP3_8",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/73c4d10c5aa9f2ed453edf659aba1a7e920cc839/.github/scripts/pull-request-dashboard/notifications.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/73c4d10c5aa9f2ed453edf659aba1a7e920cc839/.github/scripts/pull-request-dashboard/notify_slack.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/7bbfc3bd4ce94f20c065d1102b07b391d62442b6/.github/scripts/pull-request-dashboard/notifications.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/7bbfc3bd4ce94f20c065d1102b07b391d62442b6/.github/scripts/pull-request-dashboard/notify_slack.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/4160c73b1458d695f570186efd75bd863e0f8ab4"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    prs = list_open_prs(repo)\n    open_pr_numbers = {p[\"number\"] for p in prs if not p.get(\"isDraft\")}\n    dashboard_state = load_dashboard_state_cache()\n    results = results_from_dashboard_state(dashboard_state, open_pr_numbers)\n    current_prs = {p[\"number\"]: p for p in prs}\n    for number, result in results.items():\n        result[\"pr_title\"] = current_prs.get(number, {}).get(\"title\") or \"\"\n\n    state_file_notification_state = load_notification_state_file()",
+          "path": ".github/scripts/pull-request-dashboard/notify_slack.py",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/7bbfc3bd4ce94f20c065d1102b07b391d62442b6/.github/scripts/pull-request-dashboard/notify_slack.py"
+        },
+        "reviewed": {
+          "excerpt": "    prs = list_open_prs(repo)\n    open_pr_numbers = {p[\"number\"] for p in prs if not p.get(\"isDraft\")}\n    dashboard_state = load_dashboard_state_cache()\n    results = results_from_dashboard_state(dashboard_state, open_pr_numbers)\n\n    state_file_notification_state = load_notification_state_file()",
+          "path": ".github/scripts/pull-request-dashboard/notify_slack.py",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/73c4d10c5aa9f2ed453edf659aba1a7e920cc839/.github/scripts/pull-request-dashboard/notify_slack.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6IP4Ae",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM6IQJap",
+      "kind": null,
+      "original": "PRRT_kwDOSUeMrM6IP3_8",
+      "status": "duplicate"
+    }
+  ]
+}

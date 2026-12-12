@@ -1,0 +1,135 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "00f357cba144b13ecc10630610ae445be8096613b16d5e5613582677fc49806c",
+  "input_digest": "bb0392974de10214a6cca2182042873f31cef52d9e9f1f8b1f7267ed94f435ee",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67bbb7579f53f1c9c6cc424e7cae1b25ce0e582a/.github/workflows/release.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67bbb7579f53f1c9c6cc424e7cae1b25ce0e582a/.github/scripts/release-config.py",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e5678a00006632924ceaedfa83b0a8c8c6d56bb9/.github/workflows/release.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e5678a00006632924ceaedfa83b0a8c8c6d56bb9/.github/scripts/release-config.py",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/061ad9be66b174373ee52cc1e5735a4cf3be4366"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - name: Update apidiff baseline\n        if: ${{ env.UPDATE_API_BASELINE == 'true' }}\n        env:\n          VERSION: ${{ needs.release.outputs.version }}\n          PRIOR_VERSION: ${{ needs.release.outputs.prior-version }}\n        run: |\n          ./gradlew japicmp -PapiBaseVersion=$PRIOR_VERSION -PapiNewVersion=$VERSION\n          # Pin the apidiff baseline to the just-released version.\n          sed -i \"s/^val apidiffBaselineVersion = .*/val apidiffBaselineVersion = \\\"$VERSION\\\"/\" version.gradle.kts\n          ./gradlew --refresh-dependencies japicmp\n\n      - name: Update development branch download link\n        if: ${{ startsWith(env.DEVELOPMENT_BRANCH, 'maintenance/v') && env.UPDATE_API_BASELINE == 'true' }}",
+          "path": ".github/workflows/release.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e5678a00006632924ceaedfa83b0a8c8c6d56bb9/.github/workflows/release.yml"
+        },
+        "reviewed": {
+          "excerpt": "      - name: Update apidiff baseline\n        env:\n          VERSION: ${{ needs.release.outputs.version }}\n          PRIOR_VERSION: ${{ needs.release.outputs.prior-version }}\n        run: |\n          ./gradlew japicmp -PapiBaseVersion=$PRIOR_VERSION -PapiNewVersion=$VERSION\n          # Pin the apidiff baseline to the just-released version.\n          sed -i \"s/^val apidiffBaselineVersion = .*/val apidiffBaselineVersion = \\\"$VERSION\\\"/\" version.gradle.kts\n          ./gradlew --refresh-dependencies japicmp\n\n      - name: Update development branch download link\n        if: ${{ env.DEVELOPMENT_BRANCH == '2.x' }}",
+          "path": ".github/workflows/release.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67bbb7579f53f1c9c6cc424e7cae1b25ce0e582a/.github/workflows/release.yml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86rjkBj",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67bbb7579f53f1c9c6cc424e7cae1b25ce0e582a/.github/scripts/release-config.py",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e5678a00006632924ceaedfa83b0a8c8c6d56bb9/.github/scripts/release-config.py",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e5678a00006632924ceaedfa83b0a8c8c6d56bb9/.github/scripts/test_release_config.py",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/061ad9be66b174373ee52cc1e5735a4cf3be4366"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def prior_release_version(version: str, changelog: str) -> str | None:\n    major, minor, patch = parse_version(version)\n    if patch > 0:\n        return f\"{major}.{minor}.{patch - 1}\"\n    releases = [\n        tuple(map(int, match))\n        for match in re.findall(rf\"^## Version {VERSION_PATTERN}(?: |$)\", changelog, re.MULTILINE)\n    ]\n    if minor > 0:\n        prior_versions = [release for release in releases if release[:2] == (major, minor - 1)]\n    else:\n        prior_versions = [release for release in releases if release[0] == major - 1]\n    if not prior_versions:\n        return None\n    return \".\".join(map(str, max(prior_versions)))",
+          "path": ".github/scripts/release-config.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e5678a00006632924ceaedfa83b0a8c8c6d56bb9/.github/scripts/release-config.py"
+        },
+        "reviewed": {
+          "excerpt": "    if patch > 0:\n        prior_version = f\"{major}.{minor}.{patch - 1}\"\n    elif minor > 0:\n        prior_version = f\"{major}.{minor - 1}.0\"\n    else:\n        prior_minors = re.findall(\n            rf\"^## Version {major - 1}\\.(\\d+)\\.\\d+ \", changelog, re.MULTILINE\n        )\n        if not prior_minors:\n            raise ValueError(f\"no previous major release found for {version}\")\n        prior_version = f\"{major - 1}.{max(map(int, prior_minors))}.0\"",
+          "path": ".github/scripts/release-config.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67bbb7579f53f1c9c6cc424e7cae1b25ce0e582a/.github/scripts/release-config.py"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86rjkCW",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67bbb7579f53f1c9c6cc424e7cae1b25ce0e582a/.github/scripts/draft-release-notes/fetch.py",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e5678a00006632924ceaedfa83b0a8c8c6d56bb9/.github/scripts/draft-release-notes/fetch.py",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e5678a00006632924ceaedfa83b0a8c8c6d56bb9/.github/scripts/release-config.py",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/061ad9be66b174373ee52cc1e5735a4cf3be4366"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def prior_release_version(version: str, changelog: str) -> str | None:\n    major, minor, patch = parse_version(version)\n    if patch > 0:\n        return f\"{major}.{minor}.{patch - 1}\"\n    releases = [\n        tuple(map(int, match))\n        for match in re.findall(rf\"^## Version {VERSION_PATTERN}(?: |$)\", changelog, re.MULTILINE)\n    ]\n    if minor > 0:\n        prior_versions = [release for release in releases if release[:2] == (major, minor - 1)]\n    else:\n        prior_versions = [release for release in releases if release[0] == major - 1]\n    if not prior_versions:\n        return None\n    return \".\".join(map(str, max(prior_versions)))",
+          "path": ".github/scripts/release-config.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e5678a00006632924ceaedfa83b0a8c8c6d56bb9/.github/scripts/release-config.py"
+        },
+        "reviewed": {
+          "excerpt": "def compute_default_range(version: str) -> str:\n    match = re.fullmatch(r\"(\\d+)\\.(\\d+)\\.0\", version)\n    if match is None:\n        raise RuntimeError(f\"unexpected version: {version}\")\n\n    major = int(match.group(1))\n    minor = int(match.group(2))\n    changelog = (REPO_ROOT / \"CHANGELOG.md\").read_text(encoding=\"utf-8\")\n\n    if minor == 0:\n        prior_major = major - 1\n        prior_minor_match = re.search(\n            rf\"^## Version {prior_major}\\.(\\d+)\\..*$\",\n            changelog,\n            re.MULTILINE,\n        )\n        if prior_minor_match is None:\n            return \"HEAD\"\n        prior_minor = int(prior_minor_match.group(1))\n        return f\"v{prior_major}.{prior_minor}.0..HEAD\"\n\n    return f\"v{major}.{minor - 1}.0..HEAD\"",
+          "path": ".github/scripts/draft-release-notes/fetch.py",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67bbb7579f53f1c9c6cc424e7cae1b25ce0e582a/.github/scripts/draft-release-notes/fetch.py"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86rjkCs",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86rnlfB",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6658ec3a9958dc922756304d9fcd63d8ea69b0e9/.github/workflows/build-common.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e5678a00006632924ceaedfa83b0a8c8c6d56bb9/.github/workflows/build-common.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/d3d5847c0d4b9254ea207c2b62b6ca82eceff4f6"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - name: Test release configuration and workflows\n        if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}\n        run: python3 -m unittest discover -s .github/scripts -p test_release_config.py\n\n      - name: Test release notes\n        if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}\n        run: python3 -m unittest discover -s .github/scripts/draft-release-notes -p 'test_*.py'",
+          "path": ".github/workflows/build-common.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e5678a00006632924ceaedfa83b0a8c8c6d56bb9/.github/workflows/build-common.yml"
+        },
+        "reviewed": {
+          "excerpt": "      - name: Release tooling tests\n        if: ${{ !cancelled() }}\n        run: |\n          python3 -m unittest discover -s .github/scripts -p test_release_config.py\n          python3 -m unittest discover -s .github/scripts/draft-release-notes -p 'test_*.py'",
+          "path": ".github/workflows/build-common.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6658ec3a9958dc922756304d9fcd63d8ea69b0e9/.github/workflows/build-common.yml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86rq8gM",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/701be3ff87a85eab9e1c428bad2d0baaaceb4a78/.github/workflows/release.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/701be3ff87a85eab9e1c428bad2d0baaaceb4a78/.github/scripts/release-config.py",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e5678a00006632924ceaedfa83b0a8c8c6d56bb9/.github/workflows/release.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e5678a00006632924ceaedfa83b0a8c8c6d56bb9/.github/scripts/release-config.py"
+      ],
+      "id": "PRRT_kwDODJKVX86ruxdr",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

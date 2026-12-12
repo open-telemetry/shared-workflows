@@ -1,0 +1,94 @@
+{
+  "head": "68f70968112acf0fe7545f2dd9faab8430f95ffc",
+  "merge": "e008af4f263f83aff3d15526f74f42ae5484991c",
+  "merged": "2026-12-10T03:56:11Z",
+  "missing_roots": 0,
+  "number": 757,
+  "repo": "open-telemetry/semantic-conventions-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Thirteen scenario lockfiles still record the shared OpenTelemetry requirements as 1.45.2, including `reference/scenarios/mcp/uv.lock`, `reference/scenarios/groq/uv.lock`, and `reference/scenarios/google-genai/uv.lock`. These scenarios use `uv run --frozen`, so they continue exercising the old versions rather than the new shared pins. Regenerate the remaining dependent lockfiles so conformance runs use the declared versions.",
+      "created": "2026-12-01T21:59:22Z",
+      "hunk": "@@ -7,9 +7,9 @@ requires-python = \">=3.12\"\n # requires a different OTel version override this via [tool.uv] override-dependencies\n # in their own pyproject.toml.\n dependencies = [\n-    \"opentelemetry-api==1.45.2\",\n-    \"opentelemetry-sdk==1.45.2\",\n-    \"opentelemetry-exporter-otlp-proto-grpc==1.45.2\",\n+    \"opentelemetry-api==1.45.3\",\n+    \"opentelemetry-sdk==1.45.3\",\n+    \"opentelemetry-exporter-otlp-proto-grpc==1.45.3\",",
+      "id": "PRRT_kwDOSUeMrM6-UN19",
+      "opened": "2026-12-01T21:59:22Z",
+      "path": "reference/shared/pyproject.toml",
+      "replies": [
+        {
+          "at": "2026-12-10T03:51:31Z",
+          "body": "The 11 stale scenario locks now resolve OpenTelemetry 1.46.1. The two ADK scenarios intentionally stay on 1.45.2 through explicit overrides until the ADK upgrade can be reviewed separately.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/757#discussion_r4867212374"
+        }
+      ],
+      "reviewed": "3b8683be6aaf0970edc0887eda9653338b6c52b1",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/757#discussion_r4761607807"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Eleven scenario lockfiles still resolve the shared OpenTelemetry dependencies to 1.45.2, including `reference/scenarios/mcp/uv.lock`, `reference/scenarios/google-genai/uv.lock`, and `reference/scenarios/cohere/uv.lock`. Their conformance commands use `uv run --frozen`, so those runs keep using the old SDK despite these new shared pins. Regenerate the remaining dependent scenario lockfiles alongside this change.",
+      "created": "2026-12-04T21:47:17Z",
+      "hunk": "@@ -7,9 +7,9 @@ requires-python = \">=3.12\"\n # requires a different OTel version override this via [tool.uv] override-dependencies\n # in their own pyproject.toml.\n dependencies = [\n-    \"opentelemetry-api==1.45.2\",\n-    \"opentelemetry-sdk==1.45.2\",\n-    \"opentelemetry-exporter-otlp-proto-grpc==1.45.2\",\n+    \"opentelemetry-api==1.46.1\",\n+    \"opentelemetry-sdk==1.46.1\",\n+    \"opentelemetry-exporter-otlp-proto-grpc==1.46.1\",",
+      "id": "PRRT_kwDOSUeMrM6_7RV_",
+      "opened": "2026-12-04T21:47:17Z",
+      "path": "reference/shared/pyproject.toml",
+      "replies": [
+        {
+          "at": "2026-12-10T03:51:31Z",
+          "body": "Refreshed all 11 locks in `68f70968`. The frozen conformance runs now use OpenTelemetry 1.46.1 for those scenarios, and [required CI passed on that commit](https://github.com/open-telemetry/semantic-conventions-genai/actions/runs/48466740014/job/148880907419).",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/757#discussion_r4867212370"
+        }
+      ],
+      "reviewed": "3e5d0e6800951b824be2421b8a0035e614105232",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/757#discussion_r4806367618"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The scenario's `uv.lock` still pins `pydantic-ai-slim` to 2.71.0. Since `conformance.yaml:13` runs with `uv run --frozen`, conformance continues exercising 2.71.0 rather than this upgrade. Regenerate and commit this scenario's lockfile so it installs 2.79.0.",
+      "created": "2026-12-04T22:07:37Z",
+      "hunk": "@@ -3,7 +3,7 @@ name = \"pydantic-ai-reference-test\"\n version = \"0.0.0\"\n requires-python = \">=3.12\"\n dependencies = [\n-    \"pydantic-ai-slim[openai]==2.71.0\",\n+    \"pydantic-ai-slim[openai]==2.79.0\",",
+      "id": "PRRT_kwDOSUeMrM6_7tZO",
+      "opened": "2026-12-04T22:07:38Z",
+      "path": "reference/scenarios/pydantic-ai/pyproject.toml",
+      "replies": [
+        {
+          "at": "2026-12-10T03:51:31Z",
+          "body": "The manifest and lockfile now both pin `pydantic-ai-slim` to 2.80.0, so the frozen scenario runs the updated version.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/757#discussion_r4867212368"
+        }
+      ],
+      "reviewed": "e38c2d61ce9f7eb8d11a148cd935a6af0e37db9c",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/757#discussion_r4806557502"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The CrewAI lockfile still records these overrides and resolved packages at 1.45.2. Because `conformance.yaml:13` uses `uv run --frozen`, scenario runs continue using the old versions instead of exercising this upgrade. Regenerate and commit `reference/scenarios/crewai/uv.lock` with the new overrides.",
+      "created": "2026-12-04T22:49:37Z",
+      "hunk": "@@ -13,7 +13,7 @@ genai-reference-shared = { path = \"../../shared\", editable = true }\n [tool.uv]\n package = false\n override-dependencies = [\n-    \"opentelemetry-api==1.45.2\",\n-    \"opentelemetry-sdk==1.45.2\",\n-    \"opentelemetry-exporter-otlp-proto-http==1.45.2\",\n+    \"opentelemetry-api==1.46.1\",\n+    \"opentelemetry-sdk==1.46.1\",\n+    \"opentelemetry-exporter-otlp-proto-http==1.46.1\",",
+      "id": "PRRT_kwDOSUeMrM6_8hmM",
+      "opened": "2026-12-04T22:49:38Z",
+      "path": "reference/scenarios/crewai/pyproject.toml",
+      "replies": [
+        {
+          "at": "2026-12-10T03:51:31Z",
+          "body": "The CrewAI lockfile now matches the OpenTelemetry 1.46.1 overrides for the API, SDK, and HTTP exporter. The shared gRPC exporter also resolves to 1.46.1.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/757#discussion_r4867212397"
+        }
+      ],
+      "reviewed": "a8e5933b66dec9505d425f2a6a7fd57202e66462",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/757#discussion_r4806916201"
+    }
+  ]
+}

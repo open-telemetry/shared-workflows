@@ -1,0 +1,61 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "c25784b90bc7ce845134fb578d8d1cda37490640456573c8ff3d9b6cb17eb1d3",
+  "input_digest": "f6a3b740ecb6f57623bf3666d687b28cacde8c123f0d3a17dc96d1ac062e1b7a",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a15e68c6767d9d7a70c12e493024e6aa1f93705d/.github/scripts/rerun-failed-workflow-jobs.py",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a15e68c6767d9d7a70c12e493024e6aa1f93705d/.github/workflows/rerun-flaky-pr-jobs.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3d1a5e6b0be1013720a3f723647c9d7ae90e3013/.github/scripts/rerun-failed-workflow-jobs.py",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3d1a5e6b0be1013720a3f723647c9d7ae90e3013/.github/workflows/rerun-flaky-pr-jobs.yml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if rerun_attempts >= max_rerun_attempts:\n        print(f\"Skipped {label}: already rerun {rerun_attempts} times.\")\n        if workflow_failure_issue_enabled():\n            open_issue_if_missing(owner, repo, run)\n        return",
+          "path": ".github/scripts/rerun-failed-workflow-jobs.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3d1a5e6b0be1013720a3f723647c9d7ae90e3013/.github/scripts/rerun-failed-workflow-jobs.py"
+        },
+        "reviewed": {
+          "excerpt": "    if rerun_attempts >= max_rerun_attempts:\n        print(f\"Skipped {label}: already rerun {rerun_attempts} times.\")\n        open_issue_if_missing(owner, repo, run)\n        return",
+          "path": ".github/scripts/rerun-failed-workflow-jobs.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a15e68c6767d9d7a70c12e493024e6aa1f93705d/.github/scripts/rerun-failed-workflow-jobs.py"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Joy2p",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a15e68c6767d9d7a70c12e493024e6aa1f93705d/.github/scripts/rerun-failed-workflow-jobs.py",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3d1a5e6b0be1013720a3f723647c9d7ae90e3013/.github/scripts/rerun-failed-workflow-jobs.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if len(failed_real_jobs) > max_failed_jobs:\n        print(\n            f\"Skipped {label}: {len(failed_real_jobs)} failed jobs\"\n            f\" exceeded limit {max_failed_jobs}.\"\n        )\n        if workflow_failure_issue_enabled():\n            open_issue_or_add_comment(owner, repo, run)\n        return",
+          "path": ".github/scripts/rerun-failed-workflow-jobs.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3d1a5e6b0be1013720a3f723647c9d7ae90e3013/.github/scripts/rerun-failed-workflow-jobs.py"
+        },
+        "reviewed": {
+          "excerpt": "    if len(failed_real_jobs) > max_failed_jobs:\n        print(\n            f\"Skipped {label}: {len(failed_real_jobs)} failed jobs\"\n            f\" exceeded limit {max_failed_jobs}.\"\n        )\n        open_issue_or_add_comment(owner, repo, run)\n        return",
+          "path": ".github/scripts/rerun-failed-workflow-jobs.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a15e68c6767d9d7a70c12e493024e6aa1f93705d/.github/scripts/rerun-failed-workflow-jobs.py"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Joy3W",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

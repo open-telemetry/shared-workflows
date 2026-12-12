@@ -1,0 +1,61 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "3c08a1e8090d0b3a7bcdfc4775da80505eeb4ee841c2a1565859ef14e28ff5b6",
+  "input_digest": "48c3dc5aa1d6c1354d9a4c03b38c5f8bb5ec21ebe2948482bb87dda276b94e36",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/872ee6051120bbbc96e2cb26e60aacf16212531b/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_agent_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/bc2c4f8d4deb87a6ed1524dafdd7bbc2641c19b0/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_agent_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/7ddbce3b84d3f6aa1a83c23ad1c612ba29bcbb2b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    def _get_usage_attributes(self) -> dict[str, AttributeValue]:\n        attrs = super()._get_usage_attributes()\n        if self._data.usage_cache_write_input_tokens:",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_agent_invocation.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/bc2c4f8d4deb87a6ed1524dafdd7bbc2641c19b0/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_agent_invocation.py"
+        },
+        "reviewed": {
+          "excerpt": "    def _get_usage_attributes(self) -> dict[str, AttributeValue]:\n        attrs = super()._get_usage_attributes()\n        # Cache tokens are recommended only when non-zero, as on inference spans.\n        if self._data.usage_cache_write_input_tokens:",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_agent_invocation.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/872ee6051120bbbc96e2cb26e60aacf16212531b/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_agent_invocation.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP869JiTh",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/872ee6051120bbbc96e2cb26e60aacf16212531b/util/opentelemetry-util-genai/.changelog/1141.fixed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/bc2c4f8d4deb87a6ed1524dafdd7bbc2641c19b0/util/opentelemetry-util-genai/.changelog/1141.fixed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/7ddbce3b84d3f6aa1a83c23ad1c612ba29bcbb2b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Omit zero `gen_ai.usage.cache_read.input_tokens` and `gen_ai.usage.cache_write.input_tokens` on remote agent invocation spans.",
+          "path": "util/opentelemetry-util-genai/.changelog/1141.fixed",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/bc2c4f8d4deb87a6ed1524dafdd7bbc2641c19b0/util/opentelemetry-util-genai/.changelog/1141.fixed"
+        },
+        "reviewed": {
+          "excerpt": "Omit zero `gen_ai.usage.cache_read.input_tokens` and `gen_ai.usage.cache_write.input_tokens` on remote agent invocation spans, matching inference spans and the semconv \"when available and non-zero\" requirement.",
+          "path": "util/opentelemetry-util-genai/.changelog/1141.fixed",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/872ee6051120bbbc96e2cb26e60aacf16212531b/util/opentelemetry-util-genai/.changelog/1141.fixed"
+        }
+      },
+      "id": "PRRT_kwDOSbspP869JiTl",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

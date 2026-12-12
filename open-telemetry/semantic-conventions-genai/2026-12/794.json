@@ -1,0 +1,190 @@
+{
+  "head": "23a9e49933e08b0d44009e35f322696543d24ac3",
+  "merge": "f6929856c11c99f2c39fd66456cecc3251ac5f44",
+  "merged": "2026-12-07T04:49:18Z",
+  "missing_roots": 0,
+  "number": 794,
+  "repo": "open-telemetry/semantic-conventions-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "`--locked` uses the runner lockfile added in [open-telemetry/semantic-conventions-conformance#528](https://github.com/open-telemetry/semantic-conventions-conformance/pull/528) without rewriting it.",
+      "created": "2026-12-05T19:02:15Z",
+      "hunk": "@@ -154,6 +154,7 @@ def run(directory: Path, *, report_only: bool, extra_args: list[str] | None = No\n         \"run\",\n         \"--project\",\n         str(runner_project()),\n+        \"--locked\",",
+      "id": "PRRT_kwDOSUeMrM7AKXTm",
+      "opened": "2026-12-07T04:47:49Z",
+      "path": "reference/src/semconv_genai/conformance.py",
+      "replies": [],
+      "reviewed": "23a9e49933e08b0d44009e35f322696543d24ac3",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/794#discussion_r4812828478"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "Pins the runner to [open-telemetry/semantic-conventions-conformance#528](https://github.com/open-telemetry/semantic-conventions-conformance/pull/528), which adds `uv.lock`.",
+      "created": "2026-12-05T19:02:15Z",
+      "hunk": "@@ -7,4 +7,4 @@ POLICY_REPO_REF=eacd25ceaa59489a6dd132a12693ccec12e695a4\n \n # renovate: datasource=git-refs depName=open-telemetry/semantic-conventions-conformance versioning=git ref=main\n CONFORMANCE_REPO_URL=https://github.com/open-telemetry/semantic-conventions-conformance.git\n-CONFORMANCE_REF=00c0e86daae738ccb8b67e4ab2fac13111ead42e\n+CONFORMANCE_REF=dc10a47c9db7d90aa76ceb89bae2db27c042bbb0",
+      "id": "PRRT_kwDOSUeMrM7AKXTo",
+      "opened": "2026-12-07T04:47:49Z",
+      "path": "versions.env",
+      "replies": [],
+      "reviewed": "23a9e49933e08b0d44009e35f322696543d24ac3",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/794#discussion_r4812828482"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "[open-telemetry/semantic-conventions-conformance#531](https://github.com/open-telemetry/semantic-conventions-conformance/pull/531) starts checking finish reasons and token counts on internal `invoke_agent` spans to match [open-telemetry/semantic-conventions-genai#571](https://github.com/open-telemetry/semantic-conventions-genai/pull/571).\n\n[open-telemetry/semantic-conventions-genai#801](https://github.com/open-telemetry/semantic-conventions-genai/pull/801) makes these exceptions unnecessary.",
+      "created": "2026-12-05T22:23:52Z",
+      "hunk": "@@ -33,6 +33,21 @@ scenarios:\n           missing_attribute: server.address\n           operation: generate_content\n         reason: ADK native instrumentation does not record this attribute on its generate_content span.\n+      - id: genai_expected_attribute_missing\n+        context:\n+          missing_attribute: gen_ai.response.finish_reasons\n+          operation: invoke_agent\n+        reason: ADK native instrumentation does not record finish reasons on its invoke_agent span.\n+      - id: genai_expected_attribute_missing\n+        context:\n+          missing_attribute: gen_ai.usage.input_tokens\n+          operation: invoke_agent\n+        reason: ADK native instrumentation records token usage on its generate_content span, not its invoke_agent span.\n+      - id: genai_expected_attribute_missing\n+        context:\n+          missing_attribute: gen_ai.usage.output_tokens\n+          operation: invoke_agent\n+        reason: ADK native instrumentation records token usage on its generate_content span, not its invoke_agent span.",
+      "id": "PRRT_kwDOSUeMrM7AMZAe",
+      "opened": "2026-12-07T04:47:49Z",
+      "path": "reference/scenarios/adk_a2a/conformance.yaml",
+      "replies": [],
+      "reviewed": "23a9e49933e08b0d44009e35f322696543d24ac3",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/794#discussion_r4813688680"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "Records the three ADK A2A findings from [open-telemetry/semantic-conventions-conformance#531](https://github.com/open-telemetry/semantic-conventions-conformance/pull/531).\n\nThey go away with [open-telemetry/semantic-conventions-genai#801](https://github.com/open-telemetry/semantic-conventions-genai/pull/801).",
+      "created": "2026-12-05T22:24:12Z",
+      "hunk": "@@ -265,6 +265,36 @@\n         \"missing_attribute\": \"server.address\",\n         \"operation\": \"generate_content\"\n       }\n+    },\n+    {\n+      \"id\": \"genai_expected_attribute_missing\",\n+      \"message\": \"Span 'invoke_agent travel_assistant' (operation 'invoke_agent') is missing expected attribute 'gen_ai.response.finish_reasons'\",\n+      \"signal_type\": \"span\",\n+      \"signal_name\": \"invoke_agent travel_assistant\",\n+      \"context\": {\n+        \"missing_attribute\": \"gen_ai.response.finish_reasons\",\n+        \"operation\": \"invoke_agent\"\n+      }\n+    },\n+    {\n+      \"id\": \"genai_expected_attribute_missing\",\n+      \"message\": \"Span 'invoke_agent travel_assistant' (operation 'invoke_agent') is missing expected attribute 'gen_ai.usage.input_tokens'\",\n+      \"signal_type\": \"span\",\n+      \"signal_name\": \"invoke_agent travel_assistant\",\n+      \"context\": {\n+        \"missing_attribute\": \"gen_ai.usage.input_tokens\",\n+        \"operation\": \"invoke_agent\"\n+      }\n+    },\n+    {\n+      \"id\": \"genai_expected_attribute_missing\",\n+      \"message\": \"Span 'invoke_agent travel_assistant' (operation 'invoke_agent') is missing expected attribute 'gen_ai.usage.output_tokens'\",\n+      \"signal_type\": \"span\",\n+      \"signal_name\": \"invoke_agent travel_assistant\",\n+      \"context\": {\n+        \"missing_attribute\": \"gen_ai.usage.output_tokens\",\n+        \"operation\": \"invoke_agent\"\n+      }",
+      "id": "PRRT_kwDOSUeMrM7AMZYo",
+      "opened": "2026-12-07T04:47:49Z",
+      "path": "reference/scenarios/adk_a2a/data.json",
+      "replies": [],
+      "reviewed": "23a9e49933e08b0d44009e35f322696543d24ac3",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/794#discussion_r4813690814"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "[open-telemetry/semantic-conventions-conformance#531](https://github.com/open-telemetry/semantic-conventions-conformance/pull/531) keys `invoke_workflow` span names on `gen_ai.agent.name` to match [open-telemetry/semantic-conventions-genai#571](https://github.com/open-telemetry/semantic-conventions-genai/pull/571).\n\n[open-telemetry/semantic-conventions-genai#802](https://github.com/open-telemetry/semantic-conventions-genai/pull/802) supplies that attribute, so this exception goes away.",
+      "created": "2026-12-05T22:24:12Z",
+      "hunk": "@@ -40,6 +40,12 @@ scenarios:\n           keyed_attr: gen_ai.tool.name\n           operation: execute_tool\n         reason: The runner does not recognize the span-name refinements for skill and command tools.\n+      - id: genai_span_name_format\n+        context:\n+          expected_form: invoke_workflow\n+          keyed_attr: gen_ai.agent.name\n+          operation: invoke_workflow\n+        reason: Agent Framework native instrumentation appends the workflow name without setting gen_ai.agent.name.",
+      "id": "PRRT_kwDOSUeMrM7AMZZF",
+      "opened": "2026-12-07T04:47:49Z",
+      "path": "reference/scenarios/agent-framework/conformance.yaml",
+      "replies": [],
+      "reviewed": "23a9e49933e08b0d44009e35f322696543d24ac3",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/794#discussion_r4813690859"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "Records the workflow-name finding from [open-telemetry/semantic-conventions-conformance#531](https://github.com/open-telemetry/semantic-conventions-conformance/pull/531).\n\nIt goes away with [open-telemetry/semantic-conventions-genai#802](https://github.com/open-telemetry/semantic-conventions-genai/pull/802).",
+      "created": "2026-12-05T22:24:13Z",
+      "hunk": "@@ -543,6 +543,17 @@\n         \"attribute_key\": \"workflow.id\"\n       }\n     },\n+    {\n+      \"id\": \"genai_span_name_format\",\n+      \"message\": \"invoke_workflow span name should be 'invoke_workflow', got 'invoke_workflow slogan_review_workflow'\",\n+      \"signal_type\": \"span\",\n+      \"signal_name\": \"invoke_workflow slogan_review_workflow\",\n+      \"context\": {\n+        \"expected_form\": \"invoke_workflow\",\n+        \"keyed_attr\": \"gen_ai.agent.name\",\n+        \"operation\": \"invoke_workflow\"\n+      }\n+    },",
+      "id": "PRRT_kwDOSUeMrM7AMZZb",
+      "opened": "2026-12-07T04:47:49Z",
+      "path": "reference/scenarios/agent-framework/data.json",
+      "replies": [],
+      "reviewed": "23a9e49933e08b0d44009e35f322696543d24ac3",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/794#discussion_r4813690894"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "[open-telemetry/semantic-conventions-conformance#531](https://github.com/open-telemetry/semantic-conventions-conformance/pull/531) keys `invoke_workflow` span names on `gen_ai.agent.name` to match [open-telemetry/semantic-conventions-genai#571](https://github.com/open-telemetry/semantic-conventions-genai/pull/571). CrewAI already uses that attribute.",
+      "created": "2026-12-05T22:24:13Z",
+      "hunk": "@@ -11,13 +11,6 @@ env:\n scenarios:\n   reference:\n     run: uv run --frozen --python 3.12 --project . python scenario.py\n-    expected_violations:\n-      - id: genai_span_name_format\n-        context:\n-          expected_form: invoke_workflow\n-          keyed_attr: gen_ai.workflow.name\n-          operation: invoke_workflow\n-        reason: The runner still keys invoke_workflow span names on gen_ai.workflow.name.",
+      "id": "PRRT_kwDOSUeMrM7AMZZr",
+      "opened": "2026-12-07T04:47:49Z",
+      "path": "reference/scenarios/crewai/conformance.yaml",
+      "replies": [],
+      "reviewed": "23a9e49933e08b0d44009e35f322696543d24ac3",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/794#discussion_r4813690922"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "Removes the CrewAI workflow-name finding made obsolete by [open-telemetry/semantic-conventions-conformance#531](https://github.com/open-telemetry/semantic-conventions-conformance/pull/531).",
+      "created": "2026-12-05T22:24:14Z",
+      "hunk": "@@ -36,17 +36,5 @@\n   \"events\": {},\n   \"metrics\": {},\n   \"entities\": {},\n-  \"findings\": [\n-    {\n-      \"id\": \"genai_span_name_format\",\n-      \"message\": \"invoke_workflow span name should be 'invoke_workflow', got 'invoke_workflow weather_crew'\",\n-      \"signal_type\": \"span\",\n-      \"signal_name\": \"invoke_workflow weather_crew\",\n-      \"context\": {\n-        \"expected_form\": \"invoke_workflow\",\n-        \"keyed_attr\": \"gen_ai.workflow.name\",\n-        \"operation\": \"invoke_workflow\"\n-      }\n-    }\n-  ]",
+      "id": "PRRT_kwDOSUeMrM7AMZaT",
+      "opened": "2026-12-07T04:47:49Z",
+      "path": "reference/scenarios/crewai/data.json",
+      "replies": [],
+      "reviewed": "23a9e49933e08b0d44009e35f322696543d24ac3",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/794#discussion_r4813690972"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "[open-telemetry/semantic-conventions-conformance#531](https://github.com/open-telemetry/semantic-conventions-conformance/pull/531) keys `invoke_workflow` span names on `gen_ai.agent.name` to match [open-telemetry/semantic-conventions-genai#571](https://github.com/open-telemetry/semantic-conventions-genai/pull/571). LangChain already uses that attribute.",
+      "created": "2026-12-05T22:24:14Z",
+      "hunk": "@@ -16,12 +16,6 @@ scenarios:\n         context:\n           attribute_key: process.exit.code\n         reason: Registry validation does not recognize this process attribute referenced by the command-tool refinement.\n-      - id: genai_span_name_format\n-        context:\n-          expected_form: invoke_workflow\n-          keyed_attr: gen_ai.workflow.name\n-          operation: invoke_workflow\n-        reason: The runner still keys invoke_workflow span names on gen_ai.workflow.name.",
+      "id": "PRRT_kwDOSUeMrM7AMZbH",
+      "opened": "2026-12-07T04:47:49Z",
+      "path": "reference/scenarios/langchain/conformance.yaml",
+      "replies": [],
+      "reviewed": "23a9e49933e08b0d44009e35f322696543d24ac3",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/794#discussion_r4813691029"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "[open-telemetry/semantic-conventions-conformance#531](https://github.com/open-telemetry/semantic-conventions-conformance/pull/531) starts checking finish reasons and token counts on internal `invoke_agent` spans to match [open-telemetry/semantic-conventions-genai#571](https://github.com/open-telemetry/semantic-conventions-genai/pull/571).\n\nThe zero-turn run never calls a model, so these exceptions stay after [open-telemetry/semantic-conventions-genai#799](https://github.com/open-telemetry/semantic-conventions-genai/pull/799).",
+      "created": "2026-12-05T22:24:15Z",
+      "hunk": "@@ -30,6 +30,21 @@ scenarios:\n           keyed_attr: gen_ai.tool.name\n           operation: execute_tool\n         reason: The runner does not recognize the span-name refinements for skill and command tools.\n+      - id: genai_expected_attribute_missing\n+        context:\n+          missing_attribute: gen_ai.response.finish_reasons\n+          operation: invoke_agent\n+        reason: The zero-turn agent run raises MaxTurnsExceeded before making a model call.\n+      - id: genai_expected_attribute_missing\n+        context:\n+          missing_attribute: gen_ai.usage.input_tokens\n+          operation: invoke_agent\n+        reason: The zero-turn agent run raises MaxTurnsExceeded before making a model call.\n+      - id: genai_expected_attribute_missing\n+        context:\n+          missing_attribute: gen_ai.usage.output_tokens\n+          operation: invoke_agent\n+        reason: The zero-turn agent run raises MaxTurnsExceeded before making a model call.",
+      "id": "PRRT_kwDOSUeMrM7AMZc7",
+      "opened": "2026-12-07T04:47:49Z",
+      "path": "reference/scenarios/openai-agents/conformance.yaml",
+      "replies": [],
+      "reviewed": "23a9e49933e08b0d44009e35f322696543d24ac3",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/794#discussion_r4813691182"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "Removes the LangChain workflow-name finding made obsolete by [open-telemetry/semantic-conventions-conformance#531](https://github.com/open-telemetry/semantic-conventions-conformance/pull/531).",
+      "created": "2026-12-05T22:24:15Z",
+      "hunk": "@@ -50,17 +50,6 @@\n       \"context\": {\n         \"attribute_key\": \"process.exit.code\"\n       }\n-    },\n-    {\n-      \"id\": \"genai_span_name_format\",\n-      \"message\": \"invoke_workflow span name should be 'invoke_workflow', got 'invoke_workflow Weather graph'\",\n-      \"signal_type\": \"span\",\n-      \"signal_name\": \"invoke_workflow Weather graph\",\n-      \"context\": {\n-        \"expected_form\": \"invoke_workflow\",\n-        \"keyed_attr\": \"gen_ai.workflow.name\",\n-        \"operation\": \"invoke_workflow\"\n-      }",
+      "id": "PRRT_kwDOSUeMrM7AMZcC",
+      "opened": "2026-12-07T04:47:49Z",
+      "path": "reference/scenarios/langchain/data.json",
+      "replies": [],
+      "reviewed": "23a9e49933e08b0d44009e35f322696543d24ac3",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/794#discussion_r4813691107"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "Records the three zero-turn findings from [open-telemetry/semantic-conventions-conformance#531](https://github.com/open-telemetry/semantic-conventions-conformance/pull/531). No model call was made.",
+      "created": "2026-12-05T22:24:16Z",
+      "hunk": "@@ -83,6 +83,36 @@\n         \"keyed_attr\": \"gen_ai.tool.name\",\n         \"operation\": \"execute_tool\"\n       }\n+    },\n+    {\n+      \"id\": \"genai_expected_attribute_missing\",\n+      \"message\": \"Span 'invoke_agent turn-limit-agent' (operation 'invoke_agent') is missing expected attribute 'gen_ai.response.finish_reasons'\",\n+      \"signal_type\": \"span\",\n+      \"signal_name\": \"invoke_agent turn-limit-agent\",\n+      \"context\": {\n+        \"missing_attribute\": \"gen_ai.response.finish_reasons\",\n+        \"operation\": \"invoke_agent\"\n+      }\n+    },\n+    {\n+      \"id\": \"genai_expected_attribute_missing\",\n+      \"message\": \"Span 'invoke_agent turn-limit-agent' (operation 'invoke_agent') is missing expected attribute 'gen_ai.usage.input_tokens'\",\n+      \"signal_type\": \"span\",\n+      \"signal_name\": \"invoke_agent turn-limit-agent\",\n+      \"context\": {\n+        \"missing_attribute\": \"gen_ai.usage.input_tokens\",\n+        \"operation\": \"invoke_agent\"\n+      }\n+    },\n+    {\n+      \"id\": \"genai_expected_attribute_missing\",\n+      \"message\": \"Span 'invoke_agent turn-limit-agent' (operation 'invoke_agent') is missing expected attribute 'gen_ai.usage.output_tokens'\",\n+      \"signal_type\": \"span\",\n+      \"signal_name\": \"invoke_agent turn-limit-agent\",\n+      \"context\": {\n+        \"missing_attribute\": \"gen_ai.usage.output_tokens\",\n+        \"operation\": \"invoke_agent\"\n+      }",
+      "id": "PRRT_kwDOSUeMrM7AMZdf",
+      "opened": "2026-12-07T04:47:49Z",
+      "path": "reference/scenarios/openai-agents/data.json",
+      "replies": [],
+      "reviewed": "23a9e49933e08b0d44009e35f322696543d24ac3",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/794#discussion_r4813691241"
+    }
+  ]
+}

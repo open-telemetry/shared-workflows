@@ -1,0 +1,278 @@
+{
+  "head": "375f541cc870b8bc35dac0639ecd230695e174cb",
+  "merge": "ec750f61b2f031524cd526780dae5f63693c6e2f",
+  "merged": "2026-12-09T12:43:37Z",
+  "missing_roots": 0,
+  "number": 21100,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "[Testing] Both branches of this conditional are `int`, and `equalTo(AttributeKey<Long>, int)` already handles conversion. The `(long)` cast is redundant and conflicts with `.github/instructions/java-tests.instructions.md:168–172`. Remove the cast; the nullable-value exception does not apply here.",
+      "created": "2026-10-31T14:05:21Z",
+      "hunk": "@@ -166,17 +196,14 @@ public void cancelled() {\n                   span ->\n                       assertClientSpan(span, expectedUri, \"GET\", 200, null)\n                           .hasParent(trace.getSpan(0))\n-                          .hasAttributesSatisfying(\n-                              attributes -> {\n-                                assertThat(attributes.get(NETWORK_PEER_ADDRESS))\n-                                    .isEqualTo(\"127.0.0.1\");\n-                                if (explicitPort) {\n-                                  assertThat(attributes.get(NETWORK_PEER_PORT))\n-                                      .isEqualTo((long) serverPort);\n-                                } else {\n-                                  assertThat(attributes.get(NETWORK_PEER_PORT)).isNull();\n-                                }\n-                              }),\n+                          .hasAttributesSatisfyingExactly(\n+                              equalTo(HTTP_REQUEST_METHOD, \"GET\"),\n+                              equalTo(HTTP_RESPONSE_STATUS_CODE, 200),\n+                              equalTo(NETWORK_PROTOCOL_VERSION, \"1.1\"),\n+                              equalTo(SERVER_ADDRESS, hostname),\n+                              equalTo(SERVER_PORT, (long) (explicitPort ? explicitTargetPort : 80)),",
+      "id": "PRRT_kwDODJKVX86yRZ7a",
+      "opened": "2026-10-31T14:05:22Z",
+      "path": "instrumentation/apache-httpasyncclient-4.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpAsyncClientTest.java",
+      "replies": [],
+      "reviewed": "224dc2cab58a11a2193c6627b90a0bd44bada4bb",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21100#discussion_r4431967167"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "does it make sense to use the new shared proxy test to exhibit / fix the bug here?",
+      "created": "2026-11-02T15:15:32Z",
+      "hunk": "@@ -107,22 +119,41 @@ public void sendRequestWithCallback(\n     }\n   }\n \n+  private static Stream<Arguments> requestsWithInetAddress() {\n+    return Stream.of(\n+        argumentSet(\"default port\", false, false),\n+        argumentSet(\"explicit port\", true, false),\n+        argumentSet(\"rewritten route\", true, true));\n+  }\n+\n   @Nested\n   class ApacheClientHostRequestTest extends AbstractTest {\n \n     @ParameterizedTest\n-    @ValueSource(booleans = {false, true})\n-    void requestWithInetAddress(boolean explicitPort) throws Exception {\n+    @MethodSource(\n+        \"io.opentelemetry.javaagent.instrumentation.apachehttpasyncclient.v4_1.\"\n+            + \"ApacheHttpAsyncClientTest#requestsWithInetAddress\")\n+    void requestWithInetAddress(boolean explicitPort, boolean rewrittenRoute) throws Exception {\n       int serverPort = resolveAddress(\"/success\").getPort();\n-      InetAddress address = InetAddress.getByAddress(\"127.0.0.1\", new byte[] {127, 0, 0, 1});\n-      HttpHost target = new HttpHost(address, explicitPort ? serverPort : -1, \"http\");\n+      String hostname = rewrittenRoute ? \"192.0.2.1\" : \"127.0.0.1\";\n+      byte[] addressBytes =\n+          rewrittenRoute ? new byte[] {(byte) 192, 0, 2, 1} : new byte[] {127, 0, 0, 1};\n+\n+      InetAddress address = InetAddress.getByAddress(hostname, addressBytes);\n+      int explicitTargetPort = rewrittenRoute ? 8080 : serverPort;\n+      HttpHost target = new HttpHost(address, explicitPort ? explicitTargetPort : -1, \"http\");\n       URI expectedUri = URI.create(target.toURI() + \"/success\");\n \n+      HttpRoutePlanner routePlanner =",
+      "id": "PRRT_kwDODJKVX86yupVO",
+      "opened": "2026-11-02T15:15:31Z",
+      "path": "instrumentation/apache-httpasyncclient-4.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpAsyncClientTest.java",
+      "replies": [],
+      "reviewed": "f6f43c937d7310af0f44af4448b3ede99b59ac8b",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21100#discussion_r4444079231"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "we may have more options to fix the issue and capture the correct values in this case since it's java agent instrumentation, can you have a look and see if there's a good option to do that?",
+      "created": "2026-11-04T02:39:02Z",
+      "hunk": "",
+      "id": "PRRT_kwDODJKVX86zbBmn",
+      "opened": "2026-11-04T02:39:02Z",
+      "path": "instrumentation/apache-httpasyncclient-4.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpAsyncClientHttpAttributesGetter.java",
+      "replies": [
+        {
+          "at": "2026-11-05T02:04:22Z",
+          "body": "I removed the network peer attributes because I noticed that the existing implementations in the apache-httpclient module don’t export them either. I’ll take another look to see if there’s a better way to retain them.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21100#discussion_r4475729969"
+        }
+      ],
+      "reviewed": "d50256b611f8790435a2ce7ca0a8ac75a91afb25",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21100#discussion_r4462942326"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "[Testing] None of the client tests exercises this legacy advice: they construct clients through `HttpAsyncClients`, rather than the deprecated `DefaultHttpAsyncClient`/`AbstractHttpAsyncClient` implementation that uses `DefaultAsyncRequestDirector`. Add an installed-agent test using that implementation and assert the emitted connection peer, preferably through a proxy. The existing default/minimal-client tests cannot validate this separate hook or its field bindings.",
+      "created": "2026-11-11T12:42:38Z",
+      "hunk": "@@ -0,0 +1,77 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+\n+package io.opentelemetry.javaagent.instrumentation.apachehttpasyncclient.v4_1;\n+\n+import static io.opentelemetry.javaagent.extension.matcher.AgentElementMatchers.takesArguments;\n+import static net.bytebuddy.matcher.ElementMatchers.isDeclaredBy;\n+import static net.bytebuddy.matcher.ElementMatchers.named;\n+import static net.bytebuddy.matcher.ElementMatchers.namedOneOf;\n+import static net.bytebuddy.matcher.ElementMatchers.takesArguments;\n+\n+import io.opentelemetry.javaagent.extension.instrumentation.TypeInstrumentation;\n+import io.opentelemetry.javaagent.extension.instrumentation.TypeTransformer;\n+import io.opentelemetry.javaagent.instrumentation.apachehttpasyncclient.v4_1.ApacheHttpAsyncClientInstrumentation.DelegatingRequestProducer;\n+import net.bytebuddy.asm.Advice;\n+import net.bytebuddy.description.type.TypeDescription;\n+import net.bytebuddy.matcher.ElementMatcher;\n+import org.apache.http.nio.conn.ManagedClientAsyncConnection;\n+import org.apache.http.nio.protocol.HttpAsyncRequestProducer;\n+\n+class ApacheHttpAsyncClientConnectionInstrumentation implements TypeInstrumentation {\n+\n+  @Override\n+  public ElementMatcher<TypeDescription> typeMatcher() {\n+    return namedOneOf(\n+        \"org.apache.http.impl.nio.client.DefaultClientExchangeHandlerImpl\",\n+        \"org.apache.http.impl.nio.client.MinimalClientExchangeHandlerImpl\",\n+        \"org.apache.http.impl.nio.client.DefaultAsyncRequestDirector\");\n+  }\n+\n+  @Override\n+  public void transform(TypeTransformer transformer) {\n+    transformer.applyAdviceToMethod(\n+        named(\"generateRequest\")\n+            .and(takesArguments(0))\n+            .and(\n+                isDeclaredBy(\n+                    namedOneOf(\n+                        \"org.apache.http.impl.nio.client.DefaultClientExchangeHandlerImpl\",\n+                        \"org.apache.http.impl.nio.client.MinimalClientExchangeHandlerImpl\"))),\n+        getClass().getName() + \"$GenerateRequestAdvice\");\n+    transformer.applyAdviceToMethod(\n+        named(\"connectionRequestCompleted\")\n+            .and(takesArguments(named(\"org.apache.http.nio.conn.ManagedClientAsyncConnection\")))\n+            .and(\n+                isDeclaredBy(named(\"org.apache.http.impl.nio.client.DefaultAsyncRequestDirector\"))),\n+        getClass().getName() + \"$LegacyConnectionCompletedAdvice\");\n+  }\n+\n+  @SuppressWarnings(\"unused\")\n+  public static class GenerateRequestAdvice {\n+\n+    @Advice.OnMethodExit(suppress = Throwable.class, inline = false)\n+    public static void onExit(\n+        @Advice.FieldValue(\"requestProducer\") HttpAsyncRequestProducer requestProducer) {\n+      if (requestProducer instanceof DelegatingRequestProducer) {\n+        ((DelegatingRequestProducer) requestProducer).captureNetworkPeer();\n+      }\n+    }\n+  }\n+\n+  @SuppressWarnings({\"unused\", \"deprecation\"}) // Supporting the legacy AbstractHttpAsyncClient.\n+  public static class LegacyConnectionCompletedAdvice {\n+\n+    @Advice.OnMethodExit(suppress = Throwable.class, inline = false)\n+    public static void onExit(\n+        @Advice.Argument(0) ManagedClientAsyncConnection connection,\n+        @Advice.FieldValue(\"requestProducer\") HttpAsyncRequestProducer requestProducer,\n+        @Advice.FieldValue(\"closed\") boolean closed) {",
+      "id": "PRRT_kwDODJKVX862LA9a",
+      "opened": "2026-11-11T12:42:39Z",
+      "path": "instrumentation/apache-httpasyncclient-4.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpAsyncClientConnectionInstrumentation.java",
+      "replies": [],
+      "reviewed": "3d18c93dcfe1a01e9e8e2a6d33eceb4b2fb9cd06",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21100#discussion_r4537996327"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "[Testing] The newly documented last-observed-peer fallback is not covered: `redirectToDifferentPort()` establishes both connections successfully, and the shared connection-error tests fail before observing any peer. Add an installed-agent regression that redirects from a live server to an unavailable port and asserts that the failed CLIENT span retains the first server's peer address and port. Also verify that an initial connection failure omits both attributes.",
+      "created": "2026-11-11T12:42:39Z",
+      "hunk": "@@ -100,6 +105,53 @@ Integer getServerPort() {\n     return null;\n   }\n \n+  void freezeNetworkPeer() {\n+    // Both attribute getters must observe the same peer if cancellation races with capture.\n+    networkPeer = latestNetworkPeer;\n+  }\n+\n+  void setNetworkPeer(@Nullable NetworkPeer peer) {\n+    if (peer != null) {\n+      latestNetworkPeer = peer;",
+      "id": "PRRT_kwDODJKVX862LA-Q",
+      "opened": "2026-11-11T12:42:39Z",
+      "path": "instrumentation/apache-httpasyncclient-4.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpClientRequest.java",
+      "replies": [],
+      "reviewed": "3d18c93dcfe1a01e9e8e2a6d33eceb4b2fb9cd06",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21100#discussion_r4537996401"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "[Testing] Please extend this regression to include a second pipelined producer after the producer that performs the nested request, and assert the outer connection's exact peer on both spans. With only one producer, the test verifies the snapshot taken before the nested call, but not the next producer's capture: each wrapper independently reads the same mutable HttpContext, which the nested request has just used. The existing multi-request pipeline tests do not combine these two behaviors.",
+      "created": "2026-11-11T12:42:39Z",
+      "hunk": "@@ -114,6 +126,105 @@ public void sendRequestWithCallback(\n     client.execute(target(uri), requests, context(uri), new ResponseCallback(result));\n   }\n \n+  @Test\n+  void nestedRequestWithSharedContext() throws Throwable {\n+    HttpServer outerServer =\n+        HttpServer.create(\n+            new InetSocketAddress(InetAddress.getByAddress(new byte[] {127, 0, 0, 1}), 0), 0);\n+    cleanup.deferCleanup(() -> outerServer.stop(0));\n+\n+    outerServer.createContext(\n+        \"/\",\n+        exchange -> {\n+          try {\n+            exchange.sendResponseHeaders(200, -1);\n+          } finally {\n+            exchange.close();\n+          }\n+        });\n+    outerServer.start();\n+\n+    URI outerUri =\n+        URI.create(\"http://127.0.0.1:\" + outerServer.getAddress().getPort() + \"/success\");\n+    URI innerUri = resolveAddress(\"/success\");\n+\n+    assertThat(outerUri.getPort()).isNotEqualTo(innerUri.getPort());\n+\n+    CloseableHttpAsyncClient innerClient =\n+        HttpAsyncClients.custom().setDefaultRequestConfig(REQUEST_CONFIG).build();\n+    cleanup.deferCleanup(innerClient);\n+    innerClient.start();\n+\n+    HttpClientContext sharedContext = context(outerUri);\n+    CompletableFuture<HttpResponse> innerCallbackResult = new CompletableFuture<>();\n+    FutureCallback<HttpResponse> innerCallback =\n+        new FutureCallback<HttpResponse>() {\n+          @Override\n+          public void completed(HttpResponse response) {\n+            innerCallbackResult.complete(response);\n+          }\n+\n+          @Override\n+          public void failed(Exception e) {\n+            innerCallbackResult.completeExceptionally(e);\n+          }\n+\n+          @Override\n+          public void cancelled() {\n+            innerCallbackResult.cancel(false);\n+          }\n+        };\n+\n+    HttpHost outerTarget = target(outerUri);\n+    HttpAsyncRequestProducer requestProducer =\n+        new BasicAsyncRequestProducer(outerTarget, new HttpGet(outerUri.getRawPath())) {\n+          @Override\n+          public HttpRequest generateRequest() {\n+            innerClient.execute(new HttpGet(innerUri), sharedContext, innerCallback);\n+            try {\n+              innerCallbackResult.get(10, SECONDS);\n+            } catch (Exception e) {\n+              if (e instanceof InterruptedException) {\n+                Thread.currentThread().interrupt();\n+              }\n+              throw new IllegalStateException(e);\n+            }\n+            return super.generateRequest();\n+          }\n+        };\n+\n+    HttpClientResult outerResult = new HttpClientResult(() -> {});\n+    client.execute(\n+        outerTarget,\n+        singletonList(requestProducer),\n+        singletonList(new BasicAsyncResponseConsumer()),",
+      "id": "PRRT_kwDODJKVX862LA_L",
+      "opened": "2026-11-11T12:42:39Z",
+      "path": "instrumentation/apache-httpasyncclient-4.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpPipeliningClientTest.java",
+      "replies": [],
+      "reviewed": "3d18c93dcfe1a01e9e8e2a6d33eceb4b2fb9cd06",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21100#discussion_r4537996476"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "[Testing] Could we move this to `AbstractHttpClientTest`? The existing redirect tests use the same port, so they cannot catch stale peer attribution across connections. For high-level instrumentation, assert the final connection's peer port while keeping `server.*` and `url.full` tied to the original request. The shared assertions would need separate request-URI and expected-peer inputs, plus an option to require peer attributes. Enabling that option only for Apache HttpAsyncClient is enough for this PR; other clients can follow later.",
+      "created": "2026-11-17T01:34:18Z",
+      "hunk": "@@ -110,78 +129,191 @@ public void sendRequestWithCallback(\n   @Nested\n   class ApacheClientHostRequestTest extends AbstractTest {\n \n-    @ParameterizedTest\n-    @ValueSource(booleans = {false, true})\n-    void requestWithInetAddress(boolean explicitPort) throws Exception {\n-      int serverPort = resolveAddress(\"/success\").getPort();\n-      InetAddress address = InetAddress.getByAddress(\"127.0.0.1\", new byte[] {127, 0, 0, 1});\n-      HttpHost target = new HttpHost(address, explicitPort ? serverPort : -1, \"http\");\n-      URI expectedUri = URI.create(target.toURI() + \"/success\");\n-\n-      CloseableHttpAsyncClient resolvedClient =\n-          HttpAsyncClients.custom()\n-              .setDefaultRequestConfig(requestConfig)\n-              // Resolve -1 to the test server port for routing; the original target keeps -1.\n-              .setRoutePlanner(new DefaultRoutePlanner(host -> serverPort))\n-              .build();\n-      cleanup.deferCleanup(resolvedClient);\n-      resolvedClient.start();\n-\n-      CompletableFuture<HttpResponse> callbackResult = new CompletableFuture<>();\n-\n-      FutureCallback<HttpResponse> callback =\n-          new FutureCallback<HttpResponse>() {\n-            @Override\n-            public void completed(HttpResponse response) {\n-              testing.runWithSpan(\"callback\", () -> {});\n-              callbackResult.complete(response);\n+    @Test\n+    void redirectToUnavailablePortRetainsLastNetworkPeer() throws Exception {\n+      URI target = URI.create(\"http://127.0.0.1:\" + PortUtils.UNUSABLE_PORT + \"/success\");\n+\n+      HttpServer redirectServer =\n+          HttpServer.create(\n+              new InetSocketAddress(InetAddress.getByAddress(new byte[] {127, 0, 0, 1}), 0), 0);\n+      cleanup.deferCleanup(() -> redirectServer.stop(0));\n+      redirectServer.createContext(\n+          \"/redirect\",\n+          exchange -> {\n+            try {\n+              exchange.getResponseHeaders().set(\"Location\", target.toString());\n+              exchange.sendResponseHeaders(302, -1);\n+            } finally {\n+              exchange.close();\n             }\n+          });\n+      redirectServer.start();\n \n-            @Override\n-            public void failed(Exception ex) {\n-              callbackResult.completeExceptionally(ex);\n-            }\n+      int redirectPort = redirectServer.getAddress().getPort();\n+      URI uri = URI.create(\"http://127.0.0.1:\" + redirectPort + \"/redirect\");\n+\n+      Throwable failure =\n+          catchThrowable(() -> client.execute(new HttpGet(uri), null).get(10, SECONDS));\n+      assertThat(failure)\n+          .isInstanceOf(ExecutionException.class)\n+          .hasCauseInstanceOf(ConnectException.class);\n+      Throwable cause = failure.getCause();\n+\n+      testing.waitAndAssertTraces(\n+          trace ->\n+              trace.hasSpansSatisfyingExactly(\n+                  span ->\n+                      span.hasName(\"GET\")\n+                          .hasKind(CLIENT)\n+                          .hasNoParent()\n+                          .hasStatus(StatusData.error())\n+                          .hasAttributesSatisfyingExactly(\n+                              equalTo(HTTP_REQUEST_METHOD, \"GET\"),\n+                              equalTo(HTTP_RESPONSE_STATUS_CODE, 302),\n+                              equalTo(NETWORK_PROTOCOL_VERSION, \"1.1\"),\n+                              equalTo(SERVER_ADDRESS, uri.getHost()),\n+                              equalTo(SERVER_PORT, uri.getPort()),\n+                              equalTo(URL_FULL, uri.toString()),\n+                              equalTo(NETWORK_PEER_ADDRESS, \"127.0.0.1\"),\n+                              equalTo(NETWORK_PEER_PORT, redirectPort),\n+                              equalTo(ERROR_TYPE, cause.getClass().getName()),\n+                              equalTo(\n+                                  stringKey(\"server.service.name\"), expectedMappedServiceName()))));\n+    }\n+\n+    @Test\n+    void connectionFailureOmitsNetworkPeer() {\n+      URI uri = URI.create(\"http://127.0.0.1:\" + PortUtils.UNUSABLE_PORT + \"/success\");\n+\n+      Throwable failure =\n+          catchThrowable(() -> client.execute(new HttpGet(uri), null).get(10, SECONDS));\n+      assertThat(failure)\n+          .isInstanceOf(ExecutionException.class)\n+          .hasCauseInstanceOf(ConnectException.class);\n+      Throwable cause = failure.getCause();\n+\n+      testing.waitAndAssertTraces(\n+          trace ->\n+              trace.hasSpansSatisfyingExactly(\n+                  span ->\n+                      span.hasName(\"GET\")\n+                          .hasKind(CLIENT)\n+                          .hasNoParent()\n+                          .hasStatus(StatusData.error())\n+                          .hasAttributesSatisfyingExactly(\n+                              equalTo(HTTP_REQUEST_METHOD, \"GET\"),\n+                              equalTo(NETWORK_PROTOCOL_VERSION, \"1.1\"),\n+                              equalTo(SERVER_ADDRESS, uri.getHost()),\n+                              equalTo(SERVER_PORT, uri.getPort()),\n+                              equalTo(URL_FULL, uri.toString()),\n+                              equalTo(ERROR_TYPE, cause.getClass().getName()),\n+                              equalTo(\n+                                  stringKey(\"server.service.name\"), expectedMappedServiceName()))));\n+    }\n+\n+    @Test\n+    void requestWithMinimalClientAndNullContext() throws Exception {\n+      URI uri = resolveAddress(\"/success\");\n+      CloseableHttpAsyncClient minimalClient = HttpAsyncClients.createMinimal();\n+      cleanup.deferCleanup(minimalClient);\n+      minimalClient.start();\n+\n+      HttpResponse response =\n+          minimalClient\n+              .execute(\n+                  HttpAsyncMethods.create(\n+                      new HttpHost(uri.getHost(), uri.getPort(), uri.getScheme()),\n+                      new HttpGet(uri.getRawPath())),\n+                  new BasicAsyncResponseConsumer(),\n+                  null,\n+                  null)\n+              .get(10, SECONDS);\n+\n+      assertThat(getResponseCode(response)).isEqualTo(200);\n+\n+      testing.waitAndAssertTraces(\n+          trace ->\n+              trace.hasSpansSatisfyingExactly(\n+                  span -> assertSuccessfulPeerSpan(span, uri),\n+                  span -> assertServerSpan(span).hasParent(trace.getSpan(0))));\n+    }\n \n-            @Override\n-            public void cancelled() {\n-              callbackResult.completeExceptionally(new CancellationException());\n+    @Test\n+    void redirectToDifferentPort() throws Exception {",
+      "id": "PRRT_kwDODJKVX864OifW",
+      "opened": "2026-11-17T02:47:31Z",
+      "path": "instrumentation/apache-httpasyncclient-4.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpAsyncClientTest.java",
+      "replies": [],
+      "reviewed": "8e33e09ba092af0d282146d09dc363dcf9bf3da8",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21100#discussion_r4594117618"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "[Testing] Could we move this scenario to `AbstractHttpClientTest`, limited to high-level instrumentation where one span covers the redirects? A failed connection attempt should retain the last successfully observed peer. Per-attempt spans end before the next connection attempt, so they do not need this retention test. Keep exception and response-status expectations client-specific, and opt in only Apache HttpAsyncClient for now.",
+      "created": "2026-11-17T01:34:19Z",
+      "hunk": "@@ -110,78 +129,191 @@ public void sendRequestWithCallback(\n   @Nested\n   class ApacheClientHostRequestTest extends AbstractTest {\n \n-    @ParameterizedTest\n-    @ValueSource(booleans = {false, true})\n-    void requestWithInetAddress(boolean explicitPort) throws Exception {\n-      int serverPort = resolveAddress(\"/success\").getPort();\n-      InetAddress address = InetAddress.getByAddress(\"127.0.0.1\", new byte[] {127, 0, 0, 1});\n-      HttpHost target = new HttpHost(address, explicitPort ? serverPort : -1, \"http\");\n-      URI expectedUri = URI.create(target.toURI() + \"/success\");\n-\n-      CloseableHttpAsyncClient resolvedClient =\n-          HttpAsyncClients.custom()\n-              .setDefaultRequestConfig(requestConfig)\n-              // Resolve -1 to the test server port for routing; the original target keeps -1.\n-              .setRoutePlanner(new DefaultRoutePlanner(host -> serverPort))\n-              .build();\n-      cleanup.deferCleanup(resolvedClient);\n-      resolvedClient.start();\n-\n-      CompletableFuture<HttpResponse> callbackResult = new CompletableFuture<>();\n-\n-      FutureCallback<HttpResponse> callback =\n-          new FutureCallback<HttpResponse>() {\n-            @Override\n-            public void completed(HttpResponse response) {\n-              testing.runWithSpan(\"callback\", () -> {});\n-              callbackResult.complete(response);\n+    @Test\n+    void redirectToUnavailablePortRetainsLastNetworkPeer() throws Exception {",
+      "id": "PRRT_kwDODJKVX864OigC",
+      "opened": "2026-11-17T02:47:31Z",
+      "path": "instrumentation/apache-httpasyncclient-4.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpAsyncClientTest.java",
+      "replies": [],
+      "reviewed": "8e33e09ba092af0d282146d09dc363dcf9bf3da8",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21100#discussion_r4594117687"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "[Testing] Could we fold the missing-peer assertions into the existing `AbstractHttpClientTest.connectionErrorUnopenedPort` instead of keeping a separate test here? The shared assertion currently skips peer checks for `PortUtils.UNUSABLE_PORT`, so it does not verify that a failed initial connection omits both peer attributes. Gate the stronger assertions behind the peer-expectation option and enable it only for Apache HttpAsyncClient in this PR.",
+      "created": "2026-11-17T01:34:19Z",
+      "hunk": "@@ -110,78 +129,191 @@ public void sendRequestWithCallback(\n   @Nested\n   class ApacheClientHostRequestTest extends AbstractTest {\n \n-    @ParameterizedTest\n-    @ValueSource(booleans = {false, true})\n-    void requestWithInetAddress(boolean explicitPort) throws Exception {\n-      int serverPort = resolveAddress(\"/success\").getPort();\n-      InetAddress address = InetAddress.getByAddress(\"127.0.0.1\", new byte[] {127, 0, 0, 1});\n-      HttpHost target = new HttpHost(address, explicitPort ? serverPort : -1, \"http\");\n-      URI expectedUri = URI.create(target.toURI() + \"/success\");\n-\n-      CloseableHttpAsyncClient resolvedClient =\n-          HttpAsyncClients.custom()\n-              .setDefaultRequestConfig(requestConfig)\n-              // Resolve -1 to the test server port for routing; the original target keeps -1.\n-              .setRoutePlanner(new DefaultRoutePlanner(host -> serverPort))\n-              .build();\n-      cleanup.deferCleanup(resolvedClient);\n-      resolvedClient.start();\n-\n-      CompletableFuture<HttpResponse> callbackResult = new CompletableFuture<>();\n-\n-      FutureCallback<HttpResponse> callback =\n-          new FutureCallback<HttpResponse>() {\n-            @Override\n-            public void completed(HttpResponse response) {\n-              testing.runWithSpan(\"callback\", () -> {});\n-              callbackResult.complete(response);\n+    @Test\n+    void redirectToUnavailablePortRetainsLastNetworkPeer() throws Exception {\n+      URI target = URI.create(\"http://127.0.0.1:\" + PortUtils.UNUSABLE_PORT + \"/success\");\n+\n+      HttpServer redirectServer =\n+          HttpServer.create(\n+              new InetSocketAddress(InetAddress.getByAddress(new byte[] {127, 0, 0, 1}), 0), 0);\n+      cleanup.deferCleanup(() -> redirectServer.stop(0));\n+      redirectServer.createContext(\n+          \"/redirect\",\n+          exchange -> {\n+            try {\n+              exchange.getResponseHeaders().set(\"Location\", target.toString());\n+              exchange.sendResponseHeaders(302, -1);\n+            } finally {\n+              exchange.close();\n             }\n+          });\n+      redirectServer.start();\n \n-            @Override\n-            public void failed(Exception ex) {\n-              callbackResult.completeExceptionally(ex);\n-            }\n+      int redirectPort = redirectServer.getAddress().getPort();\n+      URI uri = URI.create(\"http://127.0.0.1:\" + redirectPort + \"/redirect\");\n+\n+      Throwable failure =\n+          catchThrowable(() -> client.execute(new HttpGet(uri), null).get(10, SECONDS));\n+      assertThat(failure)\n+          .isInstanceOf(ExecutionException.class)\n+          .hasCauseInstanceOf(ConnectException.class);\n+      Throwable cause = failure.getCause();\n+\n+      testing.waitAndAssertTraces(\n+          trace ->\n+              trace.hasSpansSatisfyingExactly(\n+                  span ->\n+                      span.hasName(\"GET\")\n+                          .hasKind(CLIENT)\n+                          .hasNoParent()\n+                          .hasStatus(StatusData.error())\n+                          .hasAttributesSatisfyingExactly(\n+                              equalTo(HTTP_REQUEST_METHOD, \"GET\"),\n+                              equalTo(HTTP_RESPONSE_STATUS_CODE, 302),\n+                              equalTo(NETWORK_PROTOCOL_VERSION, \"1.1\"),\n+                              equalTo(SERVER_ADDRESS, uri.getHost()),\n+                              equalTo(SERVER_PORT, uri.getPort()),\n+                              equalTo(URL_FULL, uri.toString()),\n+                              equalTo(NETWORK_PEER_ADDRESS, \"127.0.0.1\"),\n+                              equalTo(NETWORK_PEER_PORT, redirectPort),\n+                              equalTo(ERROR_TYPE, cause.getClass().getName()),\n+                              equalTo(\n+                                  stringKey(\"server.service.name\"), expectedMappedServiceName()))));\n+    }\n+\n+    @Test\n+    void connectionFailureOmitsNetworkPeer() {",
+      "id": "PRRT_kwDODJKVX864Oigq",
+      "opened": "2026-11-17T02:47:31Z",
+      "path": "instrumentation/apache-httpasyncclient-4.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpAsyncClientTest.java",
+      "replies": [],
+      "reviewed": "8e33e09ba092af0d282146d09dc363dcf9bf3da8",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21100#discussion_r4594117751"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "\n\nsimilar to https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21360\n\n```suggestion\n    Builder setExpectResponseCodeOnRedirectConnectionError(boolean value);\n```",
+      "created": "2026-11-19T19:27:10Z",
+      "hunk": "@@ -159,6 +167,8 @@ default Builder withDefaults() {\n \n     Builder setResponseCodeOnRedirectError(Integer value);\n \n+    Builder setResponseCodeOnRedirectConnectionError(Integer value);",
+      "id": "PRRT_kwDODJKVX865rHQ9",
+      "opened": "2026-11-19T19:27:34Z",
+      "path": "testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/junit/http/HttpClientTestOptions.java",
+      "replies": [],
+      "reviewed": "7039a8a8a85310a10475fc3f2c4a9f852a3d59f0",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21100#discussion_r4633935814"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "I'll think about if we can make this better https://github.com/open-telemetry/opentelemetry-java-instrumentation/issues/21383, but I think ok for this PR",
+      "created": "2026-11-20T05:01:21Z",
+      "hunk": "@@ -100,6 +105,45 @@ Integer getServerPort() {\n     return null;\n   }\n \n+  void freezeNetworkPeer() {\n+    // Both attribute getters must observe the same peer if cancellation races with capture.",
+      "id": "PRRT_kwDODJKVX8651-_T",
+      "opened": "2026-11-20T05:10:42Z",
+      "path": "instrumentation/apache-httpasyncclient-4.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpClientRequest.java",
+      "replies": [],
+      "reviewed": "b2cf46495bab94aca2c03edb29b26d7d8763b26f",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21100#discussion_r4638666353"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "I'm not sure we need to support sharing `HttpContext` between overlapping requests. The outer pipeline is still active here, and the [HttpAsyncClient docs](https://hc.apache.org/httpcomponents-asyncclient-4.1.x/current/httpasyncclient/apidocs/org/apache/http/nio/client/HttpAsyncClient.html) warn:\n\n> Please note it may be unsafe to interact with the context instance while the request is still being executed.",
+      "created": "2026-11-20T05:08:25Z",
+      "hunk": "@@ -114,6 +133,109 @@ public void sendRequestWithCallback(\n     client.execute(target(uri), requests, context(uri), new ResponseCallback(result));\n   }\n \n+  @Test\n+  void nestedRequestWithSharedContext() throws Throwable {\n+    HttpServer outerServer =\n+        HttpServer.create(\n+            new InetSocketAddress(InetAddress.getByAddress(new byte[] {127, 0, 0, 1}), 0), 0);\n+    cleanup.deferCleanup(() -> outerServer.stop(0));\n+\n+    outerServer.createContext(\n+        \"/\",\n+        exchange -> {\n+          try {\n+            // Close the request body before sending an empty response so older JDKs\n+            // keep the connection open for the next pipelined request.\n+            exchange.getRequestBody().close();\n+            exchange.sendResponseHeaders(200, -1);\n+          } finally {\n+            exchange.close();\n+          }\n+        });\n+    outerServer.start();\n+\n+    URI outerUri =\n+        URI.create(\"http://127.0.0.1:\" + outerServer.getAddress().getPort() + \"/success\");\n+    URI innerUri = resolveAddress(\"/success\");\n+\n+    assertThat(outerUri.getPort()).isNotEqualTo(innerUri.getPort());\n+\n+    CloseableHttpAsyncClient innerClient =\n+        HttpAsyncClients.custom().setDefaultRequestConfig(REQUEST_CONFIG).build();\n+    cleanup.deferCleanup(innerClient);\n+    innerClient.start();\n+\n+    HttpClientContext sharedContext = context(outerUri);\n+    CompletableFuture<HttpResponse> innerCallbackResult = new CompletableFuture<>();\n+    FutureCallback<HttpResponse> innerCallback =\n+        new FutureCallback<HttpResponse>() {\n+          @Override\n+          public void completed(HttpResponse response) {\n+            innerCallbackResult.complete(response);\n+          }\n+\n+          @Override\n+          public void failed(Exception e) {\n+            innerCallbackResult.completeExceptionally(e);\n+          }\n+\n+          @Override\n+          public void cancelled() {\n+            innerCallbackResult.cancel(false);\n+          }\n+        };\n+\n+    HttpHost outerTarget = target(outerUri);\n+    HttpAsyncRequestProducer requestProducer =\n+        new BasicAsyncRequestProducer(outerTarget, new HttpGet(outerUri.getRawPath())) {\n+          @Override\n+          public HttpRequest generateRequest() {\n+            innerClient.execute(new HttpGet(innerUri), sharedContext, innerCallback);",
+      "id": "PRRT_kwDODJKVX8652FkM",
+      "opened": "2026-11-20T05:10:42Z",
+      "path": "instrumentation/apache-httpasyncclient-4.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpPipeliningClientTest.java",
+      "replies": [
+        {
+          "at": "2026-11-20T06:42:25Z",
+          "body": "I added this test to verify that the outer pipeline captures its peer before the nested request changes the shared context. Given the documented safety warning, would you prefer that I remove this test? The existing pipeline tests would still cover peer attributes.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21100#discussion_r4639320905"
+        },
+        {
+          "at": "2026-11-20T17:08:42Z",
+          "body": "I think this test is what drove the need for `freezeNetworkPeer`? I was thinking maybe we could simplify and remove that if it's only to support this use case",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21100#discussion_r4645388506"
+        },
+        {
+          "at": "2026-11-21T03:43:41Z",
+          "body": "This test was added in response to a code review request to introduce `freezeNetworkPeer`. I’ll remove the test for now while keeping the `freezeNetworkPeer` logic intact.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21100#discussion_r4650365366"
+        }
+      ],
+      "reviewed": "b2cf46495bab94aca2c03edb29b26d7d8763b26f",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21100#discussion_r4638710282"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "[Simplification] You can remove the custom `NetworkPeer` class and use `InetSocketAddress` instead. Keep the same latest/frozen fields, but change their type. In `captureNetworkPeer`, build `new InetSocketAddress(address, Math.max(connection.getRemotePort(), 0))`. Then replace the two `getNetworkPeerAddress`/`getNetworkPeerPort` methods with one `getNetworkPeer()`.\n\nIn `ApacheHttpAsyncClientHttpAttributesGetter`, override only `getNetworkPeerSocketAddress(request, response)` and return `request.getNetworkPeer()`. The default getters then derive the address and port, and the extractor still drops non-positive ports. The fix for the cancellation race stays the same. This touches several files: the pipelining code changes from `ApacheHttpClientRequest.NetworkPeer` to `InetSocketAddress`, and the getter needs an `InetSocketAddress` import.",
+      "created": "2026-11-23T18:28:28Z",
+      "hunk": "@@ -147,21 +191,13 @@ private static URI getCalculatedUri(HttpHost httpHost, URI uri) {\n     }\n   }\n \n-  @Nullable\n-  String getNetworkPeerAddress() {\n-    if (target == null) {\n-      return null;\n-    }\n-    InetAddress inetAddress = target.getAddress();\n-    return inetAddress == null ? null : inetAddress.getHostAddress();\n-  }\n+  static final class NetworkPeer {\n+    private final String address;\n+    private final int port;",
+      "id": "PRRT_kwDODJKVX867ADjG",
+      "opened": "2026-11-23T18:28:28Z",
+      "path": "instrumentation/apache-httpasyncclient-4.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpClientRequest.java",
+      "replies": [],
+      "reviewed": "26ba8493b0c0b4053adf4e846e3b8220afd17fce",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21100#discussion_r4670177658"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "[Simplification] HttpCore 4.4 has an `HttpHost(InetAddress, String hostname, int, String)` constructor, which takes the resolved IP and the hostname together. Using it avoids the reverse-DNS lookup that `HttpHost(InetAddress, int, String)` triggers through `getHostName()`. That means you can drop the byte-array round trip, the rebuilt `InetAddress`, and the workaround comment, and the explicit-IP regression check still works.\n\n```suggestion\n      String host = uri.getHost();\n\n      // Use an explicit destination IP to catch it being incorrectly reported as the network peer.\n      HttpHost target =\n          new HttpHost(InetAddress.getByName(host), host, uri.getPort(), uri.getScheme());\n```",
+      "created": "2026-11-23T18:28:29Z",
+      "hunk": "@@ -110,73 +109,67 @@ public void sendRequestWithCallback(\n   @Nested\n   class ApacheClientHostRequestTest extends AbstractTest {\n \n-    @ParameterizedTest\n-    @ValueSource(booleans = {false, true})\n-    void requestWithInetAddress(boolean explicitPort) throws Exception {\n-      int serverPort = resolveAddress(\"/success\").getPort();\n-      InetAddress address = InetAddress.getByAddress(\"127.0.0.1\", new byte[] {127, 0, 0, 1});\n-      HttpHost target = new HttpHost(address, explicitPort ? serverPort : -1, \"http\");\n-      URI expectedUri = URI.create(target.toURI() + \"/success\");\n-\n-      CloseableHttpAsyncClient resolvedClient =\n-          HttpAsyncClients.custom()\n-              .setDefaultRequestConfig(requestConfig)\n-              // Resolve -1 to the test server port for routing; the original target keeps -1.\n-              .setRoutePlanner(new DefaultRoutePlanner(host -> serverPort))\n-              .build();\n-      cleanup.deferCleanup(resolvedClient);\n-      resolvedClient.start();\n-\n-      CompletableFuture<HttpResponse> callbackResult = new CompletableFuture<>();\n-\n-      FutureCallback<HttpResponse> callback =\n-          new FutureCallback<HttpResponse>() {\n-            @Override\n-            public void completed(HttpResponse response) {\n-              testing.runWithSpan(\"callback\", () -> {});\n-              callbackResult.complete(response);\n-            }\n-\n-            @Override\n-            public void failed(Exception ex) {\n-              callbackResult.completeExceptionally(ex);\n-            }\n-\n-            @Override\n-            public void cancelled() {\n-              callbackResult.completeExceptionally(new CancellationException());\n-            }\n-          };\n-\n-      Future<HttpResponse> requestFuture =\n-          testing.runWithSpan(\n-              \"parent\",\n-              () ->\n-                  resolvedClient.execute(\n-                      target, new HttpUriRequest(\"GET\", URI.create(\"/success\")), callback));\n-\n-      HttpResponse response = callbackResult.get(10, SECONDS);\n+    @Test\n+    void requestWithMinimalClientAndNullContext() throws Exception {\n+      URI uri = resolveAddress(\"/success\");\n+      CloseableHttpAsyncClient minimalClient = HttpAsyncClients.createMinimal();\n+      cleanup.deferCleanup(minimalClient);\n+      minimalClient.start();\n+\n+      HttpResponse response =\n+          minimalClient\n+              .execute(\n+                  HttpAsyncMethods.create(\n+                      new HttpHost(uri.getHost(), uri.getPort(), uri.getScheme()),\n+                      new HttpGet(uri.getRawPath())),\n+                  new BasicAsyncResponseConsumer(),\n+                  null,\n+                  null)\n+              .get(10, SECONDS);\n+\n       assertThat(getResponseCode(response)).isEqualTo(200);\n-      assertThat(requestFuture.get(10, SECONDS)).isSameAs(response);\n \n       testing.waitAndAssertTraces(trace ->\n           trace.hasSpansSatisfyingExactly(\n-              span -> span.hasName(\"parent\").hasKind(SpanKind.INTERNAL).hasNoParent(),\n-              span ->\n-                  assertClientSpan(span, expectedUri, \"GET\", 200, null)\n-                      .hasParent(trace.getSpan(0))\n-                      .hasAttributesSatisfying(attributes -> {\n-                        assertThat(attributes.get(NETWORK_PEER_ADDRESS)).isEqualTo(\"127.0.0.1\");\n-                        if (explicitPort) {\n-                          assertThat(attributes.get(NETWORK_PEER_PORT))\n-                              .isEqualTo((long) serverPort);\n-                        } else {\n-                          assertThat(attributes.get(NETWORK_PEER_PORT)).isNull();\n-                        }\n-                      }),\n-              span -> assertServerSpan(span).hasParent(trace.getSpan(1)),\n               span ->\n-                  span.hasName(\"callback\").hasKind(SpanKind.INTERNAL).hasParent(trace.getSpan(0))));\n+                  assertClientSpan(span, uri, \"GET\", 200, null)\n+                      .hasNoParent()\n+                      .hasStatus(StatusData.unset()),\n+              span -> assertServerSpan(span).hasParent(trace.getSpan(0))));\n+    }\n+\n+    @Override\n+    protected void configure(HttpClientTestOptions.Builder optionsBuilder) {\n+      super.configure(optionsBuilder);\n+      optionsBuilder.setTestProxy(true).setExpectProxyNetworkPeerAttributes(true);\n+    }\n+\n+    @Override\n+    public int sendRequestWithProxy(\n+        HttpUriRequest request,\n+        String method,\n+        URI uri,\n+        Map<String, String> headers,\n+        InetSocketAddress proxyAddress)\n+        throws Exception {\n+      String host = uri.getHost();\n+      byte[] addressBytes = InetAddress.getByName(host).getAddress();\n+\n+      // Store the host to avoid reverse DNS when HttpCore 4.4 calls InetAddress.getHostName().\n+      InetAddress targetAddress = InetAddress.getByAddress(host, addressBytes);\n+\n+      // Use an explicit destination IP to catch it being incorrectly reported as the network peer.\n+      HttpHost target = new HttpHost(targetAddress, uri.getPort(), uri.getScheme());",
+      "id": "PRRT_kwDODJKVX867ADjN",
+      "opened": "2026-11-23T18:28:28Z",
+      "path": "instrumentation/apache-httpasyncclient-4.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpAsyncClientTest.java",
+      "replies": [],
+      "reviewed": "26ba8493b0c0b4053adf4e846e3b8220afd17fce",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21100#discussion_r4670177669"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "laurit"
+      },
+      "body": "perhaps it would be better to just return `null` when the port is missing\n```java\n      InetAddress address = connection.getRemoteAddress();\n      int port = connection.getRemotePort();\n      return address == null || port < 0\n          ? null\n          : new InetSocketAddress(address, port);\n```",
+      "created": "2026-12-04T16:22:02Z",
+      "hunk": "@@ -100,6 +106,40 @@ Integer getServerPort() {\n     return null;\n   }\n \n+  void freezeNetworkPeer() {\n+    // Both attribute getters must observe the same peer if cancellation races with capture.\n+    networkPeer = latestNetworkPeer;\n+  }\n+\n+  void setNetworkPeer(@Nullable InetSocketAddress peer) {\n+    if (peer != null) {\n+      latestNetworkPeer = peer;\n+    }\n+  }\n+\n+  @Nullable\n+  InetSocketAddress getNetworkPeer() {\n+    return networkPeer;\n+  }\n+\n+  @Nullable\n+  static InetSocketAddress captureNetworkPeer(HttpContext context) {\n+    try {\n+      Object value = context.getAttribute(HttpCoreContext.HTTP_CONNECTION);\n+      if (!(value instanceof HttpInetConnection)) {\n+        return null;\n+      }\n+      HttpInetConnection connection = (HttpInetConnection) value;\n+      InetAddress address = connection.getRemoteAddress();\n+      return address == null\n+          ? null\n+          : new InetSocketAddress(address, Math.max(connection.getRemotePort(), 0));",
+      "id": "PRRT_kwDODJKVX86_ydFx",
+      "opened": "2026-12-04T16:22:02Z",
+      "path": "instrumentation/apache-httpasyncclient-4.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpClientRequest.java",
+      "replies": [],
+      "reviewed": "f6afcb7f18818bc6da1301e83dbc34af791a0a88",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21100#discussion_r4802516267"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "laurit"
+      },
+      "body": "I don't quite get this comment. `getNetworkPeer` is only called from one place, what does `both attribute getters` mean? Also how does cancellation race with capture. Isn't only one of the callbacks in `FutureCallback` invoked.",
+      "created": "2026-12-04T16:27:34Z",
+      "hunk": "@@ -100,6 +106,40 @@ Integer getServerPort() {\n     return null;\n   }\n \n+  void freezeNetworkPeer() {\n+    // Both attribute getters must observe the same peer if cancellation races with capture.",
+      "id": "PRRT_kwDODJKVX86_yooD",
+      "opened": "2026-12-04T16:27:34Z",
+      "path": "instrumentation/apache-httpasyncclient-4.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpClientRequest.java",
+      "replies": [
+        {
+          "at": "2026-12-08T12:40:00Z",
+          "body": "“Both attribute getters” refers to the default getNetworkPeerAddress and getNetworkPeerPort methods, which each call getNetworkPeerSocketAddress. You’re right that only one terminal callback runs. The race is with peer capture in the I/O-thread generateRequest exit advice, which can overlap cancellation. The snapshot keeps both attribute reads consistent. I’ll clarify the comment.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21100#discussion_r4840871772"
+        }
+      ],
+      "reviewed": "f6afcb7f18818bc6da1301e83dbc34af791a0a88",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21100#discussion_r4802594704"
+    }
+  ]
+}

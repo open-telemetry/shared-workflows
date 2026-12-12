@@ -1,0 +1,106 @@
+{
+  "head": "135800bed118e7823203de5f2c070e3d9a234590",
+  "merge": "24dbcace659ae61a9d9971b9507da62cccd04f13",
+  "merged": "2026-12-12T00:11:35Z",
+  "missing_roots": 0,
+  "number": 610,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "opentelemetrybot"
+      },
+      "body": "Evidence for this change:\n\nBoth dashboard views implement the same router interface; that contract does not extend to every site export.\n\n- https://github.com/open-telemetry/semantic-conventions-conformance/pull/118#discussion_r3924563346",
+      "created": "2026-12-11T04:12:57Z",
+      "hunk": "@@ -0,0 +1,9 @@\n+---\n+applyTo: \"docs/assets/views/*.js\"\n+---\n+\n+# Dashboard view interfaces\n+\n+- Document the parameter and return types of the exported render function and\n+  any `title` function in JSDoc. Use the shared `Data` type for the indexed\n+  report and state what the route argument identifies and when it can be `null`.",
+      "id": "PRRT_kwDOTuzK5c7Csm9V",
+      "opened": "2026-12-11T04:12:57Z",
+      "path": ".github/instructions/dashboard-views.instructions.md",
+      "replies": [
+        {
+          "at": "2026-12-11T23:53:24Z",
+          "body": "I dropped the dashboard instruction file. The JSDoc for the render and `title` functions in `signals.js` now explains that a `null` route key means no signal was requested, so the view picks the default. That keeps the behavior next to the functions without adding a blanket JSDoc rule.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/610#discussion_r4895456439"
+        }
+      ],
+      "reviewed": "3f50cdd6a2377be770f2213e5cc80b59e6a7554b",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/610#discussion_r4883006900"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "opentelemetrybot"
+      },
+      "body": "Evidence for this change:\n\nThe introduction still implies that aggregation retrieves the registry used during measurement; the builder resolves the installed domains’ pins instead.\n\n- https://github.com/open-telemetry/semantic-conventions-conformance/pull/118#discussion_r3924656242",
+      "created": "2026-12-11T04:12:58Z",
+      "hunk": "@@ -1,8 +1,8 @@\n # `otel-conformance-report`\n \n Every conformance directory commits a `data.json` recording what its\n-instrumentation emitted. This tool reads all of them, compares each against the\n-semantic conventions it was measured against, and writes a report the\n+instrumentation emitted. This tool calculates coverage from those observations\n+using each domain's registry pin at report build time and writes the report the\n [site](../../docs) reads.",
+      "id": "PRRT_kwDOTuzK5c7Csm-y",
+      "opened": "2026-12-11T04:12:58Z",
+      "path": "tools/report/README.md",
+      "replies": [],
+      "reviewed": "3f50cdd6a2377be770f2213e5cc80b59e6a7554b",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/610#discussion_r4883007065"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "opentelemetrybot"
+      },
+      "body": "Evidence for this change:\n\nAccepting a scope finding in strict checks does not remove it from the saved report.\n\n- https://github.com/open-telemetry/semantic-conventions-conformance/pull/180#discussion_r3960975808",
+      "created": "2026-12-11T04:13:00Z",
+      "hunk": "@@ -294,6 +294,12 @@ under one scenario when that scenario must produce the finding.\n The default checks apply to every emitted scope, including scopes from SDK and\n dependency instrumentations.\n \n+`expected_violations` can accept a known gap in a strict run, but the finding\n+remains in `data.json`. For findings on an unrelated infrastructure scope,\n+use a Weaver filter that matches the exact `instrumentation_scope` sample.\n+The [shared Java configuration](../java/weaver.toml) has an example for the\n+OTLP exporter scope.",
+      "id": "PRRT_kwDOTuzK5c7CsnAR",
+      "opened": "2026-12-11T04:12:59Z",
+      "path": "tools/runner/README.md",
+      "replies": [],
+      "reviewed": "3f50cdd6a2377be770f2213e5cc80b59e6a7554b",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/610#discussion_r4883007212"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "opentelemetrybot"
+      },
+      "body": "Evidence for this change:\n\nThe autofix commit author and Renovate’s ignored-author list are maintained in different files.\n\n- https://github.com/open-telemetry/semantic-conventions-conformance/pull/237#discussion_r4066810952",
+      "created": "2026-12-11T04:13:01Z",
+      "hunk": "@@ -181,6 +181,9 @@ jobs:\n         # Both commits go out in one push, so the PR gets one CI run.\n         run: |\n           set -euo pipefail\n+          # `gitIgnoredAuthors` in .github/renovate.json5 lists this email so\n+          # Renovate keeps rebasing and updating the PR after these commits.\n+          # Change both together.",
+      "id": "PRRT_kwDOTuzK5c7CsnBT",
+      "opened": "2026-12-11T04:13:01Z",
+      "path": ".github/workflows/renovate-autofix.yml",
+      "replies": [],
+      "reviewed": "3f50cdd6a2377be770f2213e5cc80b59e6a7554b",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/610#discussion_r4883007338"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: Dropping \"semantic conventions\" here leaves \"Those conventions\" in the next paragraph without an antecedent and uses \"registry\" before the next line defines it.\n\n```suggestion\ninstrumentation emitted. This tool calculates coverage from those observations\nagainst each domain's pinned semantic conventions at report build time and\nwrites the report the\n```",
+      "created": "2026-12-11T23:06:00Z",
+      "hunk": "@@ -1,8 +1,8 @@\n # `otel-conformance-report`\n \n Every conformance directory commits a `data.json` recording what its\n-instrumentation emitted. This tool reads all of them, compares each against the\n-semantic conventions it was measured against, and writes a report the\n+instrumentation emitted. This tool calculates coverage from those observations\n+using each domain's registry pin at report build time and writes the report the",
+      "id": "PRRT_kwDOTuzK5c7DId0N",
+      "opened": "2026-12-11T23:07:33Z",
+      "path": "tools/report/README.md",
+      "replies": [],
+      "reviewed": "3f50cdd6a2377be770f2213e5cc80b59e6a7554b",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/610#discussion_r4895076576"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "```suggestion\n```",
+      "created": "2026-12-11T23:36:43Z",
+      "hunk": "@@ -181,6 +181,9 @@ jobs:\n         # Both commits go out in one push, so the PR gets one CI run.\n         run: |\n           set -euo pipefail\n+          # `gitIgnoredAuthors` in .github/renovate.json5 lists this email so\n+          # Renovate keeps rebasing and updating the PR after these commits.\n+          # Change both together.",
+      "id": "PRRT_kwDOTuzK5c7DJDPO",
+      "opened": "2026-12-11T23:36:43Z",
+      "path": ".github/workflows/renovate-autofix.yml",
+      "replies": [],
+      "reviewed": "3f50cdd6a2377be770f2213e5cc80b59e6a7554b",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/610#discussion_r4895335721"
+    }
+  ]
+}

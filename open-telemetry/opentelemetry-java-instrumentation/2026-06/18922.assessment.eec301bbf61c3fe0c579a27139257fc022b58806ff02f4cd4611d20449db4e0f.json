@@ -1,0 +1,105 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "03262537efba2982e827734c07c1887e19194cc8672a13ed25c47b27f2dbe12f",
+  "input_digest": "eec301bbf61c3fe0c579a27139257fc022b58806ff02f4cd4611d20449db4e0f",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d834b9510b39371ea30ac1e1ced21b1dfbba3a8e/instrumentation-api-incubator/src/main/jflex/SqlSanitizerWithSummary.jflex",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/441d0ea0fd74a5f51a51812c3ac493e9802ba08b/instrumentation-api-incubator/src/main/jflex/SqlSanitizerWithSummary.jflex"
+      ],
+      "id": "PRRT_kwDODJKVX86HoEcm",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/859b391aa5ecd5dd75ccd448093a87e6bb8a9329/instrumentation-api-incubator/src/main/jflex/SqlSanitizerWithSummary.jflex",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/441d0ea0fd74a5f51a51812c3ac493e9802ba08b/instrumentation-api-incubator/src/main/jflex/SqlSanitizerWithSummary.jflex"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    boolean hasSafeDdlTarget() {\n      return operationTarget.equalsIgnoreCase(\"TABLE\")\n          || operationTarget.equalsIgnoreCase(\"INDEX\")\n          || operationTarget.equalsIgnoreCase(\"PROCEDURE\")\n          || operationTarget.equalsIgnoreCase(\"VIEW\");\n    }",
+          "path": "instrumentation-api-incubator/src/main/jflex/SqlSanitizerWithSummary.jflex",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/441d0ea0fd74a5f51a51812c3ac493e9802ba08b/instrumentation-api-incubator/src/main/jflex/SqlSanitizerWithSummary.jflex"
+        },
+        "reviewed": {
+          "excerpt": "    boolean hasSafeDdlTarget() {\n      return \"TABLE\".equals(operationTarget)\n          || \"INDEX\".equals(operationTarget)\n          || \"PROCEDURE\".equals(operationTarget)\n          || \"VIEW\".equals(operationTarget);\n    }",
+          "path": "instrumentation-api-incubator/src/main/jflex/SqlSanitizerWithSummary.jflex",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/859b391aa5ecd5dd75ccd448093a87e6bb8a9329/instrumentation-api-incubator/src/main/jflex/SqlSanitizerWithSummary.jflex"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86HoO65",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86IQT0m",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX86HoO65",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/41c4ba080211a8bdb97a6ce9e6a7d40e1206aa80/instrumentation-api-incubator/src/main/jflex/SqlSanitizerWithSummary.jflex",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/441d0ea0fd74a5f51a51812c3ac493e9802ba08b/instrumentation-api-incubator/src/main/jflex/SqlSanitizerWithSummary.jflex",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/41c4ba080211a8bdb97a6ce9e6a7d40e1206aa80/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlQueryAnalyzerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/441d0ea0fd74a5f51a51812c3ac493e9802ba08b/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlQueryAnalyzerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/36de074b40fe0253527212abfec87f41204f0dec"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        // TRUNCATE statement\n        Arguments.of(\n            \"TRUNCATE TABLE users\",\n            expect(\n                \"TRUNCATE TABLE users\",\n                null,\n                null,\n                \"TRUNCATE TABLE\",\n                \"users\",\n                \"TRUNCATE TABLE users\")),",
+          "path": "instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlQueryAnalyzerTest.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/441d0ea0fd74a5f51a51812c3ac493e9802ba08b/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlQueryAnalyzerTest.java"
+        },
+        "reviewed": {
+          "excerpt": "        // TRUNCATE statement\n        Arguments.of(\n            \"TRUNCATE TABLE users\",\n            expect(\n                \"TRUNCATE TABLE users\",\n                null,\n                null,\n                \"TRUNCATE TABLE\",\n                null,\n                \"TRUNCATE TABLE users\")),",
+          "path": "instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlQueryAnalyzerTest.java",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/41c4ba080211a8bdb97a6ce9e6a7d40e1206aa80/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlQueryAnalyzerTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86IVH7a",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/119cc902bcb416bd9d435e73e02be5ec7451e6d3/instrumentation/camel-2.20/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/decorators/CassandraTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/441d0ea0fd74a5f51a51812c3ac493e9802ba08b/instrumentation/camel-2.20/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/decorators/CassandraTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/e84955efdfb18e37a3f337820fac95e3890cc7ac"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                              equalTo(DB_NAMESPACE, \"test\"),\n                              equalTo(DB_OPERATION_NAME, \"select\"),\n                              equalTo(DB_COLLECTION_NAME, \"test.users\"),",
+          "path": "instrumentation/camel-2.20/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/decorators/CassandraTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/441d0ea0fd74a5f51a51812c3ac493e9802ba08b/instrumentation/camel-2.20/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/decorators/CassandraTest.java"
+        },
+        "reviewed": {
+          "excerpt": "                              equalTo(DB_NAMESPACE, \"test\"),\n                              equalTo(DB_OPERATION_NAME, \"SELECT\"),\n                              equalTo(DB_COLLECTION_NAME, \"test.users\"),",
+          "path": "instrumentation/camel-2.20/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/decorators/CassandraTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/119cc902bcb416bd9d435e73e02be5ec7451e6d3/instrumentation/camel-2.20/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/decorators/CassandraTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86IWwVE",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

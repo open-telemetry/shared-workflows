@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "9f1cacf8513dbcfafd151edf8ebacd98d41ac8c9c111856999d0fd83f376cac6",
+  "input_digest": "cb8e40e406eabbde56a26923719fbaa78cf01578f9389836e4b97ced74b11585",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1a21fa074f473ad599e148b70ca5d531b8ed5205/instrumentation/logback/logback-appender-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/appender/v1_0/internal/LoggingEventMapper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1a21fa074f473ad599e148b70ca5d531b8ed5205/instrumentation/logback/logback-appender-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/appender/v1_0/internal/LoggingEventMapper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/54230cc58d24b5c18a1e998b14a8296563ce47bb/instrumentation/logback/logback-appender-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/appender/v1_0/internal/LoggingEventMapper.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    // structured arguments are processed even without a selector, because they can carry\n    // otel.event.name, which captureLogstashMarker extracts independently of attribute capture\n    if (supportsLogstashStructuredArguments\n        && loggingEvent.getArgumentArray() != null\n        && loggingEvent.getArgumentArray().length > 0) {\n      processLogstashStructuredArguments(builder, loggingEvent.getArgumentArray());\n    }",
+          "path": "instrumentation/logback/logback-appender-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/appender/v1_0/internal/LoggingEventMapper.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/54230cc58d24b5c18a1e998b14a8296563ce47bb/instrumentation/logback/logback-appender-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/appender/v1_0/internal/LoggingEventMapper.java"
+        },
+        "reviewed": {
+          "excerpt": "    if (supportsLogstashStructuredArguments\n        && logstashStructuredArgumentAttributes != null\n        && loggingEvent.getArgumentArray() != null\n        && loggingEvent.getArgumentArray().length > 0) {\n      processLogstashStructuredArguments(builder, loggingEvent.getArgumentArray());\n    }",
+          "path": "instrumentation/logback/logback-appender-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/appender/v1_0/internal/LoggingEventMapper.java",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1a21fa074f473ad599e148b70ca5d531b8ed5205/instrumentation/logback/logback-appender-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/appender/v1_0/internal/LoggingEventMapper.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Zc9Tg",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

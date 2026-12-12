@@ -1,0 +1,109 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "f91f65f6f8cda9fa73b39c0c9184e2325e78afd2b31fb5def7180b5d6ab4827c",
+  "input_digest": "de96b3265c6e6136b22ab572a34f097ea377f3aadb8c48d92820f24b6f754497",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b2ad89d7bedcd734ccf4309ddc2f5a5094d5c6e3/.github/agents/knowledge/testing-general-patterns.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e6facef2f340cd8935ebfe6f468fec338efdd9cf/.github/agents/knowledge/testing-general-patterns.md"
+      ],
+      "id": "PRRT_kwDODJKVX85_Y9MR",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/45c54b28ed3872eb1dca0b5c256e74d897af9960/.github/agents/knowledge/testing-general-patterns.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e6facef2f340cd8935ebfe6f468fec338efdd9cf/.github/agents/knowledge/testing-general-patterns.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/26a8e4dee9a81b7695ea95d96da6289c12e6d7cb"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "@ParameterizedTest(name = \"{0}\")\n@MethodSource(\"testCases\")\nvoid test(String name, Input input, Output expected) {\n  assertThat(run(input)).isEqualTo(expected);\n}",
+          "path": ".github/agents/knowledge/testing-general-patterns.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e6facef2f340cd8935ebfe6f468fec338efdd9cf/.github/agents/knowledge/testing-general-patterns.md"
+        },
+        "reviewed": {
+          "excerpt": "record TestCase(String name, Input input, Output expected) {}\n\n@ParameterizedTest(name = \"{0}\")\n@MethodSource(\"testCases\")\nvoid test(String name, TestCase testCase) {\n  assertThat(run(testCase.input())).isEqualTo(testCase.expected());\n}",
+          "path": ".github/agents/knowledge/testing-general-patterns.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/45c54b28ed3872eb1dca0b5c256e74d897af9960/.github/agents/knowledge/testing-general-patterns.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86A2j-N",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/45c54b28ed3872eb1dca0b5c256e74d897af9960/.github/agents/knowledge/testing-general-patterns.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e6facef2f340cd8935ebfe6f468fec338efdd9cf/.github/agents/knowledge/testing-general-patterns.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/26a8e4dee9a81b7695ea95d96da6289c12e6d7cb"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Example shape:\n\n```java\n@ParameterizedTest(name = \"{0}\")\n@MethodSource(\"testCases\")\nvoid test(String name, Input input, Output expected) {\n  assertThat(run(input)).isEqualTo(expected);\n}\n\nprivate static Stream<Arguments> testCases() {\n  return Stream.of(\n      Arguments.of(\"valid input\", new Input(\"input\"), new Output(\"expected\")));\n}\n```",
+          "path": ".github/agents/knowledge/testing-general-patterns.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e6facef2f340cd8935ebfe6f468fec338efdd9cf/.github/agents/knowledge/testing-general-patterns.md"
+        },
+        "reviewed": {
+          "excerpt": "Example shape:\n\n```java\nrecord TestCase(String name, Input input, Output expected) {}\n\n@ParameterizedTest(name = \"{0}\")\n@MethodSource(\"testCases\")\nvoid test(String name, TestCase testCase) {\n  assertThat(run(testCase.input())).isEqualTo(testCase.expected());\n}\n```\n\nIn modules that still target a Java version below 16 (most javaagent\ninstrumentation modules use `minJavaVersionSupported = 8`), records are not\navailable in test sources because `--release` is shared with main sources. Use\na `static final class` with explicit fields and a constructor, and override\n`toString()` to return the case name so `@ParameterizedTest(name = \"{0}\")`\nprints a readable scenario:",
+          "path": ".github/agents/knowledge/testing-general-patterns.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/45c54b28ed3872eb1dca0b5c256e74d897af9960/.github/agents/knowledge/testing-general-patterns.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86A2j-S",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/26a8e4dee9a81b7695ea95d96da6289c12e6d7cb/.github/agents/knowledge/testing-general-patterns.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e6facef2f340cd8935ebfe6f468fec338efdd9cf/.github/agents/knowledge/testing-general-patterns.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/f1e7e2f6ba2699d914e23afc4bfed4638cf3be4c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "```java\n@ParameterizedTest(name = \"{0}\")\n@MethodSource(\"testCases\")\nvoid test(String name, Input input, Output expected) {\n  assertThat(run(input)).isEqualTo(expected);\n}\n\nprivate static Stream<Arguments> testCases() {\n  return Stream.of(\n      Arguments.of(\"valid input\", new Input(\"input\"), new Output(\"expected\")));\n}\n```",
+          "path": ".github/agents/knowledge/testing-general-patterns.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e6facef2f340cd8935ebfe6f468fec338efdd9cf/.github/agents/knowledge/testing-general-patterns.md"
+        },
+        "reviewed": {
+          "excerpt": "```java\n@ParameterizedTest(name = \"{0}\")\n@MethodSource(\"testCases\")\nvoid test(String name, Input input, Output expected) {\n  assertThat(run(input)).isEqualTo(expected);\n}\n```",
+          "path": ".github/agents/knowledge/testing-general-patterns.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/26a8e4dee9a81b7695ea95d96da6289c12e6d7cb/.github/agents/knowledge/testing-general-patterns.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86BIBTq",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/26a8e4dee9a81b7695ea95d96da6289c12e6d7cb/.github/agents/knowledge/testing-general-patterns.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e6facef2f340cd8935ebfe6f468fec338efdd9cf/.github/agents/knowledge/testing-general-patterns.md"
+      ],
+      "id": "PRRT_kwDODJKVX86BIBUQ",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unclear"
+    }
+  ]
+}

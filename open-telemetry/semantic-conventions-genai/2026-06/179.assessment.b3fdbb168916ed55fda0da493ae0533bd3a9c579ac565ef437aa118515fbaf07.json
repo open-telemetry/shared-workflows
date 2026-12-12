@@ -1,0 +1,159 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "ccc1d8692a0f7c828023a1ee19e40b43a64f5f773c776eb2ee079cff8e5c979c",
+  "input_digest": "b3fdbb168916ed55fda0da493ae0533bd3a9c579ac565ef437aa118515fbaf07",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/c8194d110844f03611118921e089648f004f01f5/reference/reports/gen-ai-client-inference-operation-details-event.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/0183a25b3d6970d993fd3e77b0471b8d518efe83/reference/reports/gen-ai-client-inference-operation-details-event.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/c8194d110844f03611118921e089648f004f01f5/reference/reports/inference-span.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/0183a25b3d6970d993fd3e77b0471b8d518efe83/reference/reports/inference-span.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/c8194d110844f03611118921e089648f004f01f5/reference/scenarios/aws-bedrock/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/0183a25b3d6970d993fd3e77b0471b8d518efe83/reference/scenarios/aws-bedrock/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/6070a2758cf947c001a9c78094242b899dca5639"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "| gen_ai.prompt.name | [aws-bedrock], [openai] |\n| gen_ai.prompt.version | [aws-bedrock], [openai] |",
+          "path": "reference/reports/gen-ai-client-inference-operation-details-event.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/0183a25b3d6970d993fd3e77b0471b8d518efe83/reference/reports/gen-ai-client-inference-operation-details-event.md"
+        },
+        "reviewed": {
+          "excerpt": "| gen_ai.prompt.name | (none) |\n| gen_ai.prompt.version | (none) |",
+          "path": "reference/reports/gen-ai-client-inference-operation-details-event.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/c8194d110844f03611118921e089648f004f01f5/reference/reports/gen-ai-client-inference-operation-details-event.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6EP0dp",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/c8194d110844f03611118921e089648f004f01f5/model/mcp/common.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/0183a25b3d6970d993fd3e77b0471b8d518efe83/model/mcp/common.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/c8194d110844f03611118921e089648f004f01f5/docs/gen-ai/mcp.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/0183a25b3d6970d993fd3e77b0471b8d518efe83/docs/gen-ai/mcp.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/ec0fe50fd1ba51800b4a495b2d4d33cb57ba2a99"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - ref: gen_ai.prompt.name\n        brief: The name of the prompt or prompt template provided in the request or response.\n        requirement_level:\n          conditionally_required: When operation is related to a specific prompt.\n      - ref: gen_ai.prompt.variable\n        brief: The variables supplied to the prompt template in the request.\n        requirement_level: opt_in",
+          "path": "model/mcp/common.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/0183a25b3d6970d993fd3e77b0471b8d518efe83/model/mcp/common.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      - ref: gen_ai.prompt.name\n        brief: The name of the prompt or prompt template provided in the request or response.\n        requirement_level:\n          conditionally_required: When operation is related to a specific prompt.\n      - ref: gen_ai.prompt.version\n        brief: The version of the prompt template provided in the request or response.\n        requirement_level:\n          conditionally_required: When `gen_ai.prompt.name` is set and a version is available.\n      - ref: gen_ai.prompt.variable\n        brief: The variables supplied to the prompt template in the request.\n        requirement_level: opt_in",
+          "path": "model/mcp/common.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/c8194d110844f03611118921e089648f004f01f5/model/mcp/common.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6EP1ZF",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/c8194d110844f03611118921e089648f004f01f5/model/mcp/common.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/c8194d110844f03611118921e089648f004f01f5/model/mcp/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/0183a25b3d6970d993fd3e77b0471b8d518efe83/model/mcp/common.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/0183a25b3d6970d993fd3e77b0471b8d518efe83/model/mcp/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/fb96c3975ae2d594945173d6fdd8af040de70556"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "          In MCP, [prompt arguments](https://modelcontextprotocol.io/specification/2025-11-25/schema#prompt)\n          supplied in `prompts/get` requests SHOULD be recorded as\n          `gen_ai.prompt.variable.<argument_name>` attributes.",
+          "path": "model/mcp/spans.yaml",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/0183a25b3d6970d993fd3e77b0471b8d518efe83/model/mcp/spans.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      - ref: gen_ai.prompt.variable\n        brief: The variables supplied to the prompt template in the request.\n        requirement_level: opt_in",
+          "path": "model/mcp/common.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/c8194d110844f03611118921e089648f004f01f5/model/mcp/common.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6EP2En",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM6HQVdg",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/6070a2758cf947c001a9c78094242b899dca5639/reference/scenarios/aws-bedrock/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/0183a25b3d6970d993fd3e77b0471b8d518efe83/reference/scenarios/aws-bedrock/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/fb96c3975ae2d594945173d6fdd8af040de70556"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        response = client.converse(\n            modelId=prompt_arn,\n            promptVariables=bedrock_prompt_variables,\n        )",
+          "path": "reference/scenarios/aws-bedrock/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/0183a25b3d6970d993fd3e77b0471b8d518efe83/reference/scenarios/aws-bedrock/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "        response = client.converse(\n            modelId=request_model,\n            messages=messages,\n        )",
+          "path": "reference/scenarios/aws-bedrock/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/6070a2758cf947c001a9c78094242b899dca5639/reference/scenarios/aws-bedrock/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6HQXGO",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/6070a2758cf947c001a9c78094242b899dca5639/model/mcp/common.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/6070a2758cf947c001a9c78094242b899dca5639/model/mcp/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/0183a25b3d6970d993fd3e77b0471b8d518efe83/model/mcp/common.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/0183a25b3d6970d993fd3e77b0471b8d518efe83/model/mcp/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/fb96c3975ae2d594945173d6fdd8af040de70556"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - ref: gen_ai.prompt.variable\n        brief: The variables supplied to the prompt template in the request.\n        requirement_level: opt_in",
+          "path": "model/mcp/common.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/0183a25b3d6970d993fd3e77b0471b8d518efe83/model/mcp/common.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      - ref: gen_ai.prompt.variable\n        brief: >\n          The variables supplied to the prompt template in the request.\n          In MCP, prompt arguments map to prompt variables.\n        requirement_level: opt_in",
+          "path": "model/mcp/common.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/6070a2758cf947c001a9c78094242b899dca5639/model/mcp/common.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6HQbrq",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM6Kz7CF",
+      "kind": null,
+      "status": "other"
+    }
+  ]
+}

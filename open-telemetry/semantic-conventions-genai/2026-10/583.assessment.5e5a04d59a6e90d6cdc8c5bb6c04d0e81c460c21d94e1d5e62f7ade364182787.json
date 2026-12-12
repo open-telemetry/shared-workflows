@@ -1,0 +1,37 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "807ec7d5ac30ea9af6a755ba1d13b585d4d561609e395697413c2705b8448fa9",
+  "input_digest": "5e5a04d59a6e90d6cdc8c5bb6c04d0e81c460c21d94e1d5e62f7ade364182787",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4fb7ac3a9c1d2765f03d2becaa91a73089df3bd0/docs/gen-ai/non-normative/pyproject.toml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/321662ba7d19a7a965d74bf11832e3d8ea887fda/docs/gen-ai/non-normative/pyproject.toml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4fb7ac3a9c1d2765f03d2becaa91a73089df3bd0/docs/gen-ai/non-normative/uv.lock",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/321662ba7d19a7a965d74bf11832e3d8ea887fda/docs/gen-ai/non-normative/uv.lock",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/308e7f1ca8a89c6b33fa39b926f7a22d6400b12b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "dependencies = [\n    \"pydantic==2.13.5\",\n]\n\n[dependency-groups]\ndev = [\n    \"jsonschema\",\n    \"pytest\",\n    \"ruamel.yaml\",\n]",
+          "path": "docs/gen-ai/non-normative/pyproject.toml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/321662ba7d19a7a965d74bf11832e3d8ea887fda/docs/gen-ai/non-normative/pyproject.toml"
+        },
+        "reviewed": {
+          "excerpt": "dependencies = [\n    \"pydantic==2.13.5\",\n    \"jsonschema\",\n    \"pytest\",\n    \"ruamel.yaml\",\n]",
+          "path": "docs/gen-ai/non-normative/pyproject.toml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/4fb7ac3a9c1d2765f03d2becaa91a73089df3bd0/docs/gen-ai/non-normative/pyproject.toml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6qpUb4",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}
