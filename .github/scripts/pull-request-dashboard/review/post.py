@@ -43,7 +43,7 @@ def publish_result(
     if expected_base and result.get("base_sha") != expected_base:
         raise ValueError("Review result does not match the requested base SHA")
     if not review["comments"]:
-        post_comment(f"{EXPERIMENT_NOTICE}\n\nNo findings on commit `{commit_id}`.")
+        post_comment(f"{EXPERIMENT_NOTICE}\n\nNo agreed findings on commit `{commit_id}`.")
         return
 
     with tempfile.TemporaryDirectory() as directory:

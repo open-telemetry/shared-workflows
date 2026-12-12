@@ -94,6 +94,8 @@ Direct dispatch works on any open PR in a public OpenTelemetry repository with `
 
 The dashboard pins the PR head and target branch commits when it dispatches the review. **Run workflow** pins both when the review job starts. The review compares those commits from their merge base and reads guidance from the pinned target. A later push does not change the snapshot.
 
+GPT-6.1 Sol and Claude Opus 5.5 independently review the diff for correctness and worthwhile simplifications. They exchange findings, with one extra round for unresolved candidates. Both must approve the same version of a finding before it can be posted; disagreements are omitted.
+
 `otelbot[bot]` posts verified findings against the reviewed commit. Findings follow the same discussion rules as Copilot feedback. A clean or failed review, or one that has not reported after four hours, lets normal routing continue. The target must be a public OpenTelemetry repository with `otelbot` installed. The setting takes effect when the repository's processor release supports dashboard reviews.
 
 ## Routing overrides
