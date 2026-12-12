@@ -19,6 +19,7 @@ from render import (
     reviewers_cell_text,
 )
 from route_presentation import ROUTE_ORDER, route_label
+from native_stacks import NativeStack, NativeStackMember
 
 
 class DashboardSizingTest(unittest.TestCase):
@@ -606,11 +607,73 @@ class RenderTest(unittest.TestCase):
         ])
 
         markdown = "\n".join(lines)
-        self.assertIn("| PR | Author | Draft age |", markdown)
+        self.assertIn("| PR | Author | Reviewers | CI | Conflicts | Draft age |", markdown)
         self.assertLess(markdown.index("#1 Older draft"), markdown.index("#2 Newer draft"))
         self.assertIn("2026-07-10T00:00:00+00:00", markdown)
         self.assertIn("2026-07-17T00:00:00+00:00", markdown)
         self.assertEqual(2, activity_age.call_count)
+
+    def test_native_stack_badges_and_tip_first_reference_share_draft_facts(self) -> None:
+        prs = [
+            {"number": 2, "title": "Ready", "isDraft": False},
+            {"number": 3, "title": "Draft", "isDraft": True},
+        ]
+        stack = NativeStack(21885, (
+            NativeStackMember(1, "closed", False, True, "Merged | base"),
+            NativeStackMember(2, "open", False, False, "Ready"),
+            NativeStackMember(3, "open", True, False, "Draft"),
+            NativeStackMember(4, "closed", False, False, "<Closed>"),
+        ))
+        facts = dashboard_facts(
+            reviewers=[{"login": "reviewer", "approved": True}],
+            ci_failing_count=1, ci_pending_count=0, conflicts="yes",
+        )
+
+        markdown = render_pr_tables(
+            prs, (stored_dashboard_result(2),), stacks=(stack,),
+            display_facts={3: facts}, repo="owner/repo",
+        )
+
+        self.assertIn("[Stack 2/4](#user-content-native-stack-21885)", markdown)
+        self.assertIn("[Stack 3/4](#user-content-native-stack-21885)", markdown)
+        self.assertEqual(1, markdown.count("<details>"))
+        self.assertIn('<h3 id="native-stack-21885">Native stack 21885</h3>', markdown)
+        self.assertLess(markdown.index("## Draft pull requests"), markdown.index("<details>"))
+        self.assertIn("| 4/4 | [#4](https://github.com/owner/repo/pull/4) &lt;Closed&gt; | Closed | ? | ? | ? |", markdown)
+        self.assertIn("| 1/4 | [#1](https://github.com/owner/repo/pull/1) Merged \\| base | Merged | ? | ? | ? |", markdown)
+        self.assertLess(markdown.index("| 4/4 |"), markdown.index("| 3/4 |"))
+        self.assertLess(markdown.index("| 3/4 |"), markdown.index("| 2/4 |"))
+        self.assertLess(markdown.index("| 2/4 |"), markdown.index("| 1/4 |"))
+        self.assertIn("Ready | Waiting on authors |", markdown)
+        self.assertEqual(2, markdown.count("reviewer&nbsp;✅ | ❌ | ❌"))
+
+    def test_stack_references_trim_before_action_rows_without_dangling_badges(self) -> None:
+        prs = [{"number": number, "title": "Ready"} for number in (1, 2)]
+        results = tuple(stored_dashboard_result(number) for number in (1, 2))
+        stacks = tuple(
+            NativeStack(100 + number, (
+                NativeStackMember(number, "open", False, False, "x" * 1000),
+            ))
+            for number in (1, 2)
+        )
+        plain = render_pr_tables(prs, results, repo="owner/repo", max_chars=None)
+        full = render_pr_tables(prs, results, stacks=stacks, repo="owner/repo", max_chars=None)
+        partial = render_pr_tables(
+            prs, results, stacks=stacks, repo="owner/repo", max_chars=len(full) - 1,
+        )
+        self.assertIn('id="native-stack-101"', partial)
+        self.assertNotIn("native-stack-102", partial)
+        self.assertEqual(2, len(re.findall(r"^\| #\d+ ", partial, re.MULTILINE)))
+        self.assertEqual(
+            plain,
+            render_pr_tables(
+                prs, results, stacks=stacks, repo="owner/repo", max_chars=len(plain),
+            ),
+        )
+
+    def test_draft_without_display_metadata_does_not_imply_clear_status(self) -> None:
+        markdown = render_pr_tables([{"number": 1, "isDraft": True}], ())
+        self.assertIn("| ? | ? | ? |", markdown)
 
     def test_author_legend_explains_badges(self) -> None:
         markdown = render_pr_tables([], ())

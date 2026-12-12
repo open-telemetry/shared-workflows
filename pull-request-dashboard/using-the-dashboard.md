@@ -2,11 +2,11 @@
 
 ## Dashboard columns
 
-The dashboard groups open PRs by who should act next. Non-draft sections show the longest-waiting PRs first. Drafts have their own section at the bottom.
+The dashboard groups open PRs by who should act next. Non-draft sections show the longest-waiting PRs first. Drafts have their own section below the action tables, with Reviewers, CI, and Conflicts columns and a Draft age measured from the latest conversion to draft.
 
 | Column | What it shows |
 | --- | --- |
-| PR | The PR number and title, plus any matching labels configured in `labels_to_display`. |
+| PR | The PR number and title, plus any matching labels configured in `labels_to_display`. Native GitHub stack members also have a linked `Stack 2/3` badge. |
 | Author | The effective author. For Copilot-authored PRs, the dashboard uses the human assignee or first-commit committer when it can identify one. The badge shows the first match: 🤖 bot, 🛠️ approver or maintainer, 🔭 other organization member, 🆕 first-time contributor. The last two badges use GitHub's author association and do not apply to a recovered human author. |
 | Reviewers | People who have engaged with the PR. The dashboard excludes the effective author even when assigned or requested for review. See the badges below. |
 | CI | Status of required checks: ✅ passing, ⏳ pending, ❌ failing, or `?` unavailable. Optional checks do not affect this column. |
@@ -34,7 +34,15 @@ When there is no pending thread to date a wait from, the dashboard uses the late
 
 Labels display in GitHub's order with duplicates removed. A label badge links to the repository's open PRs with that label. If the label color is unavailable, the dashboard renders a text link. The setting does not filter PRs or change their routing.
 
-The dashboard trims complete rows to fit GitHub's 65,536-character issue body limit. It drops drafts first, then unknown PRs, transient GitHub failures, PRs waiting on authors, PRs waiting on reviewers, and finally PRs waiting on maintainers. Within each section it keeps the longest-waiting entries. The dashboard reports how many rows it omitted. Trimming only affects the issue body, not routing, comments, or notifications.
+The dashboard trims complete rows to fit GitHub's 65,536-character issue body limit. It drops stack reference tables and their badges first, then drafts, unknown PRs, transient GitHub failures, PRs waiting on authors, PRs waiting on reviewers, and finally PRs waiting on maintainers. Within each action section it keeps the longest-waiting entries. The dashboard reports how many PR rows it omitted. Trimming only affects the issue body, not routing, comments, or notifications.
+
+### Native PR stacks
+
+The collapsible **PR stack reference** below drafts shows one table per active native GitHub stack. The dashboard uses GitHub's stack membership, not branch-name conventions. Badge positions count from the base and include merged or closed layers that remain in the stack. Reference tables show the tip first and the base last, with the same positions as the badges.
+
+Open layers show their existing wait status or Draft. Historical layers show Merged or Closed. Reviewer and required-check facts come from the dashboard's accepted results for routed PRs and read-only GitHub data for other layers. Drafts use the same facts in both tables. Read-only collection does not classify top-level feedback as needing author action or request reviews. Unknown facts show `?`, including historical conflicts; a blank Reviewers cell means collection succeeded with no reviewers to display.
+
+If GitHub's native stack metadata is unavailable, the dashboard still publishes its regular tables without stack badges or references. Stack display and draft metadata do not change routing, reminders, or other PR actions.
 
 ## Review feedback lifecycle
 
