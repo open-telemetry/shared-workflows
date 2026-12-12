@@ -808,7 +808,7 @@ class ReviewTest(unittest.TestCase):
                 post.publish_result("org/repo", 123, path)
             api.assert_called_once_with(
                 ["api", "-X", "POST", "repos/org/repo/issues/123/comments", "-f",
-                 f"body={post.EXPERIMENT_NOTICE}\n\nNo agreed findings on commit `{commit_id}`."]
+                 f"body={post.EXPERIMENT_NOTICE}\n\nNo findings to report for commit `{commit_id}`."]
             )
 
     def test_publisher_rejects_result_for_another_repository_or_pr(self):
