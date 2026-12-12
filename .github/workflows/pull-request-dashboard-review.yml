@@ -16,7 +16,10 @@ permissions: {}
 
 jobs:
   gate:
-    if: github.repository == 'open-telemetry/shared-workflows' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    if: >-
+      github.repository == 'open-telemetry/shared-workflows' &&
+      github.ref == 'refs/heads/trask-dashboard-review-dispatch-593' &&
+      github.event_name == 'workflow_dispatch' && github.run_attempt == 1
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -43,7 +46,7 @@ jobs:
   review:
     needs: gate
     if: github.run_attempt == 1
-    environment: protected
+    environment: dashboard-review-dispatch-593
     runs-on: ubuntu-latest
     timeout-minutes: 180
     permissions:
@@ -107,7 +110,7 @@ jobs:
     if: >-
       always() && github.run_attempt == 1 && needs.gate.result == 'success' &&
       (needs.review.outputs.head_sha != '' || needs.gate.outputs.request == 'auto')
-    environment: protected
+    environment: dashboard-review-dispatch-593
     runs-on: ubuntu-latest
     permissions:
       contents: read
