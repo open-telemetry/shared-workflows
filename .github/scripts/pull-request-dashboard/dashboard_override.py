@@ -490,10 +490,7 @@ def render_command_reply(
                 f"{held_gates}."
             )
         elif route == "maintainer":
-            message = (
-                "This pull request has the approvals it needs and is now waiting "
-                "on maintainers."
-            )
+            message = "This pull request is now waiting on maintainers."
         else:
             message = "This pull request is now waiting on reviewers."
         if reply.persistent_handoff:

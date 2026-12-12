@@ -379,8 +379,7 @@ class DashboardOverrideTest(unittest.TestCase):
         )
         self.assertIn(dashboard_override.command_reply_marker(6), maintainer)
         self.assertIn(
-            "This pull request has the approvals it needs and is now waiting on "
-            "maintainers.",
+            "This pull request is now waiting on maintainers.",
             maintainer,
         )
 
