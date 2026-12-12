@@ -682,8 +682,16 @@ class WorkflowOtlpExportWiringTest(unittest.TestCase):
                 self.assertTrue(install, "no locked uv telemetry install before the step")
                 self.assertLess(setup[0], install[0])
                 self.assertLess(setup_uv[0], install[0])
+                for i in setup_uv:
+                    # A uv outage must not fail the job, and the install is gated on the setup outcome.
+                    self.assertEqual("setup-uv", unquote(earlier[i].get("id", "")))
+                    self.assertEqual("true", unquote(earlier[i].get("continue-on-error", "")))
+                    self.assertRegex(earlier[i].get("with", ""), r"(?m)^\s*version:\s*\d+\.\d+\.\d+\s*$")
                 for i in install:
                     self.assertEqual("true", unquote(earlier[i].get("continue-on-error", "")))
+                    self.assertEqual(
+                        "steps.setup-uv.outcome == 'success'", unquote(earlier[i].get("if", ""))
+                    )
                     self.assertNotIn("secrets.", earlier[i].get("env", ""))
 
     def test_otlp_secrets_appear_only_in_the_exporting_steps(self) -> None:
