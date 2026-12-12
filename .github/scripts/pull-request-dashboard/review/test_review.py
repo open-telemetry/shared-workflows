@@ -646,11 +646,39 @@ class ReviewTest(unittest.TestCase):
                     '"cache_read_tokens":0}\n{"incomplete"\n', encoding="utf-8",
                 )
                 result = usage.summarize()
-        self.assertIn("| Review | Unavailable | Unavailable | Unavailable | Unavailable | Unavailable | Unavailable |", result)
-        self.assertIn("| Exchange | 8 | 2 | 0 | Unavailable | Unavailable | Unavailable |", result)
+        self.assertIn(
+            "| Review (partial) | Unavailable | Unavailable | Unavailable | Unavailable | Unavailable | Unavailable |",
+            result,
+        )
+        self.assertIn("| Exchange (partial) | 8 | 2 | 0 | Unavailable | Unavailable | Unavailable |", result)
         self.assertIn("| All | Partial total | 8 | 2 | 0 | Unavailable | Unavailable | Unavailable |", result)
         diagnostic.assert_any_call("opus-exchange request #1: 8 input, 2 output, 0 cache read, cache write unavailable")
         self.assertEqual(diagnostic.call_count, 3)
+
+    def test_usage_summary_marks_stage_partial_when_only_one_request_reports_cache_writes(self):
+        with (
+            tempfile.TemporaryDirectory() as directory,
+            mock.patch.dict(os.environ, {"RUNNER_TEMP": directory}),
+            mock.patch.object(usage, "progress"),
+        ):
+            phase = "sol-review"
+            entry = {
+                "event": "token_usage", "input_tokens": 8, "output_tokens": 2,
+                "cache_read_tokens": 0, "ai_credits_this_response": 0.25,
+            }
+            records = [
+                {**entry, "request_id": "first", "cache_write_tokens": 0},
+                {**entry, "request_id": "second"},
+            ]
+            logs = usage.proxy_logs_dir(phase) / "api-proxy-logs"
+            logs.mkdir(parents=True)
+            (logs / "token-usage.jsonl").write_text(
+                "".join(json.dumps(record) + "\n" for record in records), encoding="utf-8",
+            )
+            usage.record_elapsed(phase, 5)
+            result = usage.summarize()
+        self.assertIn("| gpt-6.1-sol | Review (partial) | 16 | 4 | 0 | 0 | 0.500000 | 5.0s |", result)
+        self.assertIn("| All | Partial total | 16 | 4 | 0 | 0 | 0.500000 | 5.0s |", result)
 
     def test_only_the_latest_submitted_copilot_review_on_the_pinned_head_can_supply_a_hint(self):
         reviews = [[{

@@ -111,7 +111,7 @@ def summarize() -> str:
                 elapsed = value
             except (OSError, UnicodeError, InvalidOperation, ValueError):
                 progress(f"{phase}: could not read elapsed time")
-        rows.append(usage_row(model, stage, tokens, credits, elapsed))
+        rows.append(usage_row(model, stage if usage_complete else f"{stage} (partial)", tokens, credits, elapsed))
         total_tokens.update(tokens)
         total_credits = total_credits + credits if total_credits is not None and credits is not None else None
         total_elapsed = total_elapsed + elapsed if total_elapsed is not None and elapsed is not None else None
@@ -123,6 +123,7 @@ def summarize() -> str:
         "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |",
         *rows, usage_row("All", "Total" if complete else "Partial total", total_tokens, total_credits, total_elapsed), "",
         "Input is reported by the provider and can already include cache tokens. "
+        "Partial rows can undercount usage. "
         "Credit estimates come from the firewall, not the GitHub bill.",
         "",
     ])
