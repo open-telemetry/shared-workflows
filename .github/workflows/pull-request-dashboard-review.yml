@@ -83,7 +83,7 @@ jobs:
         id: firewall
         with:
           version: v0.29.11
-      - name: Review, simplify, and double-check
+      - name: Review independently and agree on findings
         env:
           GH_TOKEN: ${{ steps.read-token.outputs.token }}
           COPILOT_GITHUB_TOKEN: ${{ github.token }}
