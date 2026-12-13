@@ -46,7 +46,7 @@ class _PrSection:
     omitted: int = 0
 
     def lines(self) -> list[str]:
-        lines = [self.heading, ""]
+        lines = [f"{self.heading} ({len(self.rows) + self.omitted})", ""]
         if self.rows:
             lines.extend(self.table_header)
             lines.extend(self.rows)
