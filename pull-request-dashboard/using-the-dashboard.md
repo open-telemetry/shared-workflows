@@ -38,7 +38,7 @@ The dashboard trims complete rows to fit GitHub's 65,536-character issue body li
 
 ### Native PR stacks
 
-The collapsible **PR stack reference** below drafts shows one table per active native GitHub stack. The dashboard uses GitHub's stack membership, not branch-name conventions. Badge positions count from the base and include merged or closed layers that remain in the stack. Reference tables show the tip first and the base last, with the same positions as the badges.
+The collapsible **PR stack reference** below drafts shows one table per active native GitHub stack. Select a stack badge to jump to its table. The dashboard uses GitHub's stack membership, not branch-name conventions. Badge positions count from the base and include merged or closed layers that remain in the stack. Reference tables show the tip first and the base last, with the same positions as the badges.
 
 Open layers show their existing wait status or Draft. Historical layers show Merged or Closed. Reviewer and required-check facts come from the dashboard's accepted results for routed PRs and read-only GitHub data for other layers. Drafts use the same facts in both tables. Read-only collection does not classify top-level feedback as needing author action or request reviews. Unknown facts show `?`, including historical conflicts; a blank Reviewers cell means collection succeeded with no reviewers to display.
 
