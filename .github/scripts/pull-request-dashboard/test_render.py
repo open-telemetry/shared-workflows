@@ -64,7 +64,7 @@ class DashboardSizingTest(unittest.TestCase):
                     self.assertNotIn("[!WARNING]", markdown)
                 else:
                     self.assertNotIn("| #1 ", markdown)
-                    self.assertIn("## Waiting on authors\n\n_More 1 PR not shown_", markdown)
+                    self.assertIn("## Waiting on authors (1)\n\n_More 1 PR not shown_", markdown)
                     self.assertIn("[!WARNING]", markdown)
 
     def test_trims_sections_and_rows_in_reverse_display_order(self) -> None:
@@ -111,8 +111,8 @@ class DashboardSizingTest(unittest.TestCase):
                 self.assertEqual([1, 2, 3, 4, 5, 6, 8, 7, 9, 10][:len(visible)], visible)
                 self.assertLessEqual(len(markdown), budget)
                 for route in routes:
-                    self.assertIn(f"## {route_label(route)}", markdown)
-                self.assertIn("## Draft pull requests", markdown)
+                    self.assertIn(f"## {route_label(route)} (2)\n", markdown)
+                self.assertIn("## Draft pull requests (2)\n", markdown)
                 omitted = sum(
                     int(count)
                     for count in re.findall(r"_More (\d+) PRs? not shown_", markdown)
@@ -158,7 +158,7 @@ class DashboardSizingTest(unittest.TestCase):
         markdown = render_pr_tables(prs, (), max_chars=1500)
 
         self.assertIn("All drafts are omitted to fit GitHub's issue-body limit.", markdown)
-        self.assertIn("## Draft pull requests\n\n_More 12 PRs not shown_", markdown)
+        self.assertIn("## Draft pull requests (12)\n\n_More 12 PRs not shown_", markdown)
         self.assertNotIn("| PR | Author | Draft age |", markdown)
         self.assertNotIn("| #", markdown)
         self.assertLessEqual(len(markdown), 1500)

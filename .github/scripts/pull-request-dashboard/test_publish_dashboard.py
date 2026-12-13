@@ -672,7 +672,7 @@ class PublishablePrsTest(unittest.TestCase):
                 )
                 markdown = path.read_text(encoding="utf-8")
 
-        self.assertIn("## Draft pull requests\n\n_More 1 PR not shown_", markdown)
+        self.assertIn("## Draft pull requests (1)\n\n_More 1 PR not shown_", markdown)
         self.assertIn("All drafts are omitted to fit GitHub's issue-body limit.", markdown)
         self.assertNotIn("| #7 ", markdown)
         self.assertLessEqual(len(markdown), publish_dashboard.ISSUE_BODY_MAX_CHARS)
