@@ -17,6 +17,7 @@ import publish_dashboard
 import state
 from dashboard_contracts import DashboardFacts
 from dashboard_test_support import (
+    actor,
     dashboard_state,
     pull_request_metadata,
     pull_request_source,
@@ -198,6 +199,8 @@ class CachedDisplayCollectionTest(unittest.TestCase):
             NativeStackMember(4, "open", True, False),
         ))
         prs = [
+            {"number": 1, "title": "Merged", "isDraft": True, "headRefOid": "head-1"},
+            {"number": 2, "title": "Closed", "isDraft": True, "headRefOid": "head-2"},
             {"number": 3, "title": "Ready", "headRefOid": "head-3"},
             {"number": 4, "title": "Draft", "isDraft": True, "headRefOid": "head-4"},
         ]
@@ -205,7 +208,7 @@ class CachedDisplayCollectionTest(unittest.TestCase):
             with self.subTest(use_cache=use_cache):
                 cache = DisplayCache(self.cache_path) if use_cache else None
                 if cache:
-                    self._cache_entry(cache, 1, head="head-1", draft=False)
+                    self._cache_entry(cache, 1, head="head-1", draft=True)
                     cache.mark_dirty(2)
                 with (
                     patch.object(publish_dashboard, "list_native_stacks", return_value=(stack,)),
@@ -232,6 +235,83 @@ class CachedDisplayCollectionTest(unittest.TestCase):
                 if cache:
                     self.assertNotIn(1, cache.entries)
                     self.assertNotIn(2, cache.dirty_pr_numbers)
+
+    def test_stale_drafts_are_not_enriched_during_rendering(self) -> None:
+        stack = NativeStack(50, (
+            NativeStackMember(1, "closed", False, True),
+            NativeStackMember(2, "closed", False, False),
+            NativeStackMember(3, "open", False, False),
+            NativeStackMember(4, "open", True, False),
+        ))
+        prs = [
+            {
+                "number": number, "title": f"Layer {number}",
+                "isDraft": number != 3, "headRefOid": f"head-{number}",
+                "author": {"login": "Copilot"},
+                "createdAt": "2026-12-01T00:00:00Z",
+            }
+            for number in range(1, 5)
+        ]
+        for use_cache in (False, True):
+            with self.subTest(use_cache=use_cache):
+                cache = DisplayCache(self.cache_path) if use_cache else None
+                if cache:
+                    self._cache_entry(cache, 1, head="head-1", draft=True)
+                listed = [dict(pr) for pr in prs]
+                with (
+                    patch.object(publish_dashboard, "load_dashboard_state_cache", return_value=dashboard_state()),
+                    patch.object(publish_dashboard, "list_open_prs", return_value=listed),
+                    patch.object(publish_dashboard, "results_from_dashboard_state", return_value=(stored_dashboard_result(3),)),
+                    patch.object(publish_dashboard, "list_native_stacks", return_value=(stack,)) as list_stacks,
+                    patch.object(publish_dashboard, "gh_api", return_value=[{"committer": {"login": "human"}}]) as rest,
+                    patch.object(
+                        publish_dashboard, "fetch_pull_request_source",
+                        return_value=pull_request_source(pull_request=pull_request_metadata(
+                            number=4, head_sha="head-4", is_draft=True, author=actor("Copilot"),
+                        )),
+                    ) as fetch,
+                    patch.object(
+                        publish_dashboard, "fetch_latest_draft_transitions",
+                        return_value={4: "2026-12-02T00:00:00Z"},
+                    ) as transitions,
+                    patch.object(DisplayCache, "matching", wraps=cache.matching if cache else None) as matching,
+                ):
+                    markdown = publish_dashboard.render_dashboard_markdown(
+                        "owner/repo", display_cache=cache, markdown_path=self.output_paths[0],
+                    ).read_text(encoding="utf-8")
+                list_stacks.assert_called_once_with("owner/repo", {1, 2, 3, 4})
+                self.assertEqual([4], [call.args[3] for call in fetch.call_args_list])
+                rest.assert_called_once_with("/repos/owner/repo/pulls/4/commits?per_page=1")
+                transitions.assert_called_once_with("owner/repo", [4])
+                self.assertFalse(any(call.args[0] in (1, 2) for call in matching.call_args_list))
+                self.assertEqual("human", listed[3]["effectiveAuthor"])
+                self.assertEqual("2026-12-02T00:00:00Z", listed[3]["draftSince"])
+                self.assertNotIn("draftSince", listed[0])
+                self.assertNotIn("draftSince", listed[1])
+                self.assertIn("[Stack 3/4]", markdown)
+                self.assertIn("[Stack 4/4]", markdown)
+                self.assertLess(markdown.index("| 4/4 |"), markdown.index("| 3/4 |"))
+                self.assertNotIn("| 1/4 |", markdown)
+                self.assertNotIn("| 2/4 |", markdown)
+
+    def test_uncached_draft_enrichment_survives_missing_stack_metadata(self) -> None:
+        for error in (None, TransientGhError("unavailable")):
+            with self.subTest(error=error):
+                prs = [{"number": 7, "isDraft": True, "title": "Draft"}]
+                with (
+                    patch.object(publish_dashboard, "load_dashboard_state_cache", return_value=dashboard_state()),
+                    patch.object(publish_dashboard, "list_open_prs", return_value=prs),
+                    patch.object(publish_dashboard, "list_native_stacks", return_value=(), side_effect=error),
+                    patch.object(publish_dashboard, "add_draft_authors") as authors,
+                    patch.object(publish_dashboard, "add_draft_since") as since,
+                    patch.object(publish_dashboard, "fetch_pull_request_source", return_value=pull_request_source()) as fetch,
+                ):
+                    publish_dashboard.render_dashboard_markdown(
+                        "owner/repo", markdown_path=self.output_paths[0],
+                    )
+                authors.assert_called_once_with("owner/repo", prs)
+                since.assert_called_once_with("owner/repo", prs)
+                self.assertEqual([7], [call.args[3] for call in fetch.call_args_list])
 
     def test_missing_open_list_identity_stays_due_without_rest_lookup(self) -> None:
         cache = DisplayCache(self.cache_path)

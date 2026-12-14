@@ -244,6 +244,8 @@ def collect_display_metadata(
     results: Iterable[StoredDashboardResult],
     approver_logins: frozenset[str],
     display_cache: DisplayCache | None = None,
+    *,
+    enrich_drafts: bool = False,
 ) -> tuple[tuple[NativeStack, ...], dict[int, DashboardFacts]]:
     by_number = {pr["number"]: pr for pr in prs}
     stacks: tuple[NativeStack, ...] = ()
@@ -260,7 +262,16 @@ def collect_display_metadata(
             )
     titles = {number: pr.get("title", "") for number, pr in by_number.items()}
     cached_numbers = {result.pr_number for result in results}
-    needed = {pr["number"] for pr in prs if pr.get("isDraft")}
+    historical = {
+        member.number
+        for stack in stacks
+        for member in stack.members
+        if member.state != "open" or member.merged
+    }
+    needed = {
+        pr["number"] for pr in prs
+        if pr.get("isDraft") and pr["number"] not in historical
+    }
     needed.update(
         member.number
         for stack in stacks
@@ -277,6 +288,10 @@ def collect_display_metadata(
         if stack_metadata_available:
             display_cache.prune(needed)
         return result
+    if enrich_drafts:
+        drafts = [pr for pr in prs if pr.get("isDraft") and pr["number"] not in historical]
+        add_draft_authors(repo, drafts)
+        add_draft_since(repo, drafts)
     facts: dict[int, DashboardFacts] = {}
     owner, name = repo.split("/", 1)
     for number in sorted(needed):
@@ -562,13 +577,9 @@ def render_dashboard_markdown(
             repo=repo,
         )
         skip_drafts = len(non_draft_md) >= ISSUE_BODY_MAX_CHARS
-        if not skip_drafts:
-            if display_cache is None:
-                add_draft_authors(repo, prs)
-                add_draft_since(repo, prs)
     if not skip_drafts:
         stacks, facts = collect_display_metadata(
-            repo, open_prs, results, approver_logins, display_cache,
+            repo, open_prs, results, approver_logins, display_cache, enrich_drafts=True,
         )
     elif display_cache is not None:
         _report_display_cache_metrics(
