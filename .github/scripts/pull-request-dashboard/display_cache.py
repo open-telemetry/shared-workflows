@@ -221,6 +221,7 @@ class DisplayCache:
                         or type(is_draft) is not bool
                         or not isinstance(approvers, list)
                         or any(not isinstance(login, str) for login in approvers)
+                        or not isinstance(fetched_at, str)
                         or not isinstance(title, str)
                         or not isinstance(draft_since, str)
                         or not isinstance(effective_author, str)

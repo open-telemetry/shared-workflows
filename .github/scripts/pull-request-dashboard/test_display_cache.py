@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
+import json
 from pathlib import Path
 import unittest
 from unittest.mock import patch
@@ -69,6 +70,23 @@ class DisplayCacheTest(unittest.TestCase):
         self.assertIsNone(cache.matching(7, "different", False, frozenset({"approver"})))
         self.assertIsNone(cache.matching(7, "head-7", True, frozenset({"approver"})))
         self.assertIsNone(cache.matching(7, "head-7", False, frozenset({"other"})))
+
+    def test_invalid_persisted_fetched_at_recovers_as_unreadable_cache(self) -> None:
+        cache = DisplayCache(self.path)
+        self._store(cache, 7, datetime(2026, 12, 1, tzinfo=timezone.utc))
+        cache.save()
+        payload = json.loads(self.path.read_text(encoding="utf-8"))
+        for value in (None, 123, "invalid", "2026-12-01T00:00:00"):
+            with self.subTest(fetched_at=value):
+                payload["entries"]["7"]["fetched_at"] = value
+                self.path.write_text(json.dumps(payload), encoding="utf-8")
+                with patch("sys.stderr") as stderr:
+                    restored = DisplayCache.load(self.path, invalidated={8})
+                self.assertEqual({}, restored.entries)
+                self.assertIn(8, restored.dirty_pr_numbers)
+                self.assertIn("ignoring unreadable display cache", "".join(
+                    call.args[0] for call in stderr.write.call_args_list
+                ))
 
     def test_overdue_age_includes_dirty_failures_before_ttl_expires(self) -> None:
         now = datetime(2026, 12, 14, tzinfo=timezone.utc)
