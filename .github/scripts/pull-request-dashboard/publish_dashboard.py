@@ -282,12 +282,11 @@ def collect_display_metadata(
         )
     )
     if display_cache is not None:
-        result = _collect_cached_display_metadata(
-            repo, prs, stacks, titles, needed, approver_logins, display_cache,
-        )
         if stack_metadata_available:
             display_cache.prune(needed)
-        return result
+        return _collect_cached_display_metadata(
+            repo, prs, stacks, titles, needed, approver_logins, display_cache,
+        )
     if enrich_drafts:
         drafts = [pr for pr in prs if pr.get("isDraft") and pr["number"] not in historical]
         add_draft_authors(repo, drafts)

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from contextlib import nullcontext
 from dataclasses import replace
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from contextlib import redirect_stderr
 import io
 import json
@@ -682,6 +682,49 @@ class CachedDisplayCollectionTest(unittest.TestCase):
 
         self.assertNotIn(7, cache.entries)
         self.assertNotIn(9, cache.dirty_pr_numbers)
+
+    def test_overdue_metrics_exclude_pruned_stack_members(self) -> None:
+        cache = DisplayCache(self.cache_path)
+        now = datetime.now(timezone.utc)
+        for number, days in ((1, 10), (3, 2)):
+            self._cache_entry(
+                cache, number, head=f"head-{number}", draft=True,
+                fetched_at=(now - timedelta(days=days)).isoformat(),
+            )
+            cache.mark_dirty(number)
+        cache.mark_dirty(2)
+        stack = NativeStack(50, (
+            NativeStackMember(1, "closed", False, True),
+            NativeStackMember(2, "closed", False, False),
+            NativeStackMember(3, "open", True, False),
+        ))
+        prs = [
+            {"number": number, "isDraft": True, "headRefOid": f"head-{number}"}
+            for number in (1, 2, 3)
+        ]
+        with (
+            patch.object(publish_dashboard, "list_native_stacks", return_value=(stack,)),
+            patch.object(
+                publish_dashboard, "fetch_pull_request_source",
+                side_effect=TransientGhError("unavailable"),
+            ) as fetch,
+            redirect_stderr(io.StringIO()) as stderr,
+        ):
+            _, facts = publish_dashboard.collect_display_metadata(
+                "owner/repo", prs, (), frozenset({"approver"}), cache,
+            )
+
+        metrics = next(
+            json.loads(line) for line in stderr.getvalue().splitlines()
+            if line.startswith("{")
+        )
+        self.assertGreaterEqual(metrics["oldest_overdue_seconds"], 2 * 24 * 3600)
+        self.assertLess(metrics["oldest_overdue_seconds"], 3 * 24 * 3600)
+        self.assertFalse(metrics["oldest_overdue_partial"])
+        self.assertEqual({3}, set(facts))
+        self.assertEqual({3}, set(cache.entries))
+        self.assertEqual({3}, cache.dirty_pr_numbers)
+        self.assertEqual([3], [call.args[3] for call in fetch.call_args_list])
 
     def test_size_omitted_drafts_do_not_prune_or_refresh_cache(self) -> None:
         cache = DisplayCache(Path("unused-cache.json"))
