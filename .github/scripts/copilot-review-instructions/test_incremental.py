@@ -369,6 +369,19 @@ class AgenticInstructionTests(unittest.TestCase):
         with self.assertRaisesRegex(DataError, "boolean simpler_change"):
             candidate(workspace, proposal(skipped=[skip("F1", "Remove a workaround.", simpler_change="true")]), {})
 
+    def test_update_reports_file_and_kind_for_a_destination_mismatch(self):
+        agents = "scenarios/gen-ai/AGENTS.md"
+        snapshot = pinned_repo(self.root, {agents: "Existing guidance.\n", ROOT_INSTRUCTIONS: "Review rules.\n"})
+        workspace = self.checkout(snapshot, incremental=True)
+        workspace.findings = {"F1": finding(1)}
+        for path, kind in [(agents, "instruction"), (ROOT_INSTRUCTIONS, "docs")]:
+            row = edit(path, "Check verified fixes.", line=1, kind=kind, findings=["F1"],
+                       audit_example=AUDIT, context=[{"path": ROOT_INSTRUCTIONS, "line": 1}])
+            with self.subTest(path=path, kind=kind):
+                with self.assertRaises(DataError) as error:
+                    candidate(workspace, proposal(row, skipped=[]), {path: "# " + DOC + "\n"})
+                self.assertIn(f"{path!r} has kind {kind!r}", str(error.exception))
+
     def test_edit_evidence_repair_uses_the_captured_patch(self):
         snapshot = pinned_repo(self.root, {"README.md": "Existing prose.\n", "notes.md": "Existing notes.\n"})
         actual = edit("README.md", "Clarify the report.", line=1, kind="docs", findings=["F1"],
