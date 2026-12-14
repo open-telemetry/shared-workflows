@@ -1013,6 +1013,7 @@ def list_open_prs(repo: str) -> list[dict[str, Any]]:
             "authorAssociation": pull.get("author_association") or "",
             "assignees": pull.get("assignees") or [],
             "isDraft": pull.get("draft", False),
+            "headRefOid": ((pull.get("head") or {}).get("sha") or ""),
             "createdAt": pull.get("created_at"),
             "url": pull.get("html_url"),
             "labels": [

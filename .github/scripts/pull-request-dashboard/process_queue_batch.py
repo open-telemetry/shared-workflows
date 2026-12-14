@@ -542,6 +542,22 @@ class DashboardBatchProcessor:
         results: list[dict[str, Any]] = []
         successful: list[tuple[WorkItem, bool]] = []
         publish_needed = False
+        display_invalidations = {
+            item.pr_number for item in ready
+            if item.kind == "refresh" and item.pr_number is not None
+        }
+
+        def publish() -> None:
+            publish_env = {
+                **env,
+                "PR_DASHBOARD_DISPLAY_DELIVERY_BRANCH": (
+                    state_branch_git.delivery_state_branch(state_branch)
+                ),
+                "PR_DASHBOARD_DISPLAY_INVALIDATE_JSON": json.dumps(sorted(display_invalidations)),
+            }
+            self._publish(repository, state_branch, config, publish_env)
+            display_invalidations.clear()
+
         for item in ready:
             delivery_active, delivery_error, full_generation, continue_comments = self._deliver(
                 repository, item.pr_number, state_branch, env
@@ -557,7 +573,7 @@ class DashboardBatchProcessor:
                 continue
             if full_generation:
                 try:
-                    self._publish(repository, state_branch, config, env)
+                    publish()
                     publish_needed = False
                     self._complete_full_publish(repository, state_branch, full_generation, env)
                 except Exception as error:
@@ -567,7 +583,7 @@ class DashboardBatchProcessor:
 
         if publish_needed:
             try:
-                self._publish(repository, state_branch, config, env)
+                publish()
             except Exception as error:
                 for item, _ in successful:
                     results.extend(failure_acknowledgments(item.claims, error))
