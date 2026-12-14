@@ -51,28 +51,41 @@ one disposition: cite it in one or more edits, or record once why you skipped it
 Several findings can support one edit. List each finding at most once per edit.
 A single finding suffices if the evidence supports a useful edit today.
 
-Prefer a small clarification in existing relevant prose ("docs") when readers need it
-there, or an explanatory comment beside the code ("comment") for a non-obvious local
-requirement. Do not invent documentation homes, write standalone sections, use tooling
-directives, or change behavior, tests, or configuration values. Do not create issues or
-other PRs. Keep the authoring guide unchanged.
+For every retained edit, including docs and comments, use the existing "audit_example" to
+justify the guidance:
+- Describe a plausible future mistake and name its concrete remaining consequence after
+  existing checks, timeouts, and other limits do their job. Do not stop at the original
+  symptom or say only that something could fail. Silent wrong results strongly favor
+  guidance, but are not required: lost diagnostics or recurring duplicated setup can
+  justify guidance even when CI fails. Separate those costs from the failure CI catches.
+- Identify what makes the same mechanism recur beyond the original fix. Ground that
+  transfer in current code or guidance; one verified example can suffice. Similar-looking
+  code or a shared language alone is not enough. Skip if no grounded transfer remains.
+  For instructions, use a future violation elsewhere in the supported scope. Do not claim
+  that the hypothetical violation exists.
+- Explain what a reader would do differently and why this is the smallest durable remedy
+  at the scope and location of the mechanism that owns it. Do not choose a domain-specific
+  home just because the review happened there. Consider a shared helper or check that can
+  prevent the mistake before adding prose. Prefer a comment beside a non-obvious local
+  constraint, existing shared docs where authors make the same choice, or a Copilot
+  "instruction" for a durable repository-specific review gap.
 
-Use a Copilot "instruction" for a durable repository-specific review gap. For every edit,
-including docs and comments, include an "audit_example" that describes a realistic future
-violation in the supported scope, its concrete consequence, and what a reader would do
-differently after reading the edit. For instructions, use a violation elsewhere in the scope.
-Do not claim that the violation exists. Verify from
-current code or guidance that the kind of change occurs beyond the original fix. Prefer
-requirements that already apply over new conventions. Describe the requirement, not the
-original fix's implementation. Cite the current contract that supports any scope beyond
-the review and fix paths. Similar code alone does not justify a wider scope. Keep unrelated
-rules and scope patterns intact.
-Skip stale, generic, already documented, or demonstrably enforced guidance.
-Skip docs and comments that do not change a reader's future decision. If a proposed doc or
-comment only explains a subtle mechanism or workaround, drop the edit and mark its finding
+Prefer requirements that already apply over new conventions. Describe the requirement,
+not the original fix's implementation. Cite the current contract that supports any scope
+beyond the review and fix paths. Similar code alone does not justify a wider scope. Keep
+unrelated rules and scope patterns intact. Skip stale, generic, already documented, or
+demonstrably enforced guidance when it leaves no concrete consequence worth addressing.
+Skip docs and comments that do not change a reader's future decision. If a simpler code
+change can prevent the mistake, or the prose only explains a subtle mechanism or workaround
+that may be simpler to change, drop that edit and mark an otherwise skipped finding
 "simpler_change": true. Explain the spot that may be simpler to change than to document,
-without claiming an unverified defect or implementing a fix. This is a PR-description note,
-not permission to create issues or other PRs.
+without claiming an unverified defect or implementing a fix. This is a PR-description note.
+A finding may still support a different retained edit; do not also list it as skipped.
+
+Make only small clarifications in existing relevant prose ("docs") or explanatory code
+comments ("comment"), or use instructions as above. Do not invent documentation homes,
+write standalone sections, use tooling directives, or change behavior, tests, or
+configuration values. Do not create issues or other PRs. Keep the authoring guide unchanged.
 
 In the final JSON, each edit needs "file", "reason", "kind", "findings" (a nonempty array
 of supplied finding IDs), "problem" (what went wrong in the verified example), "change"
@@ -109,6 +122,12 @@ PEER = """
 Your checkout now contains the peer draft. Read ../evidence/peer.patch and
 ../evidence/peer.json, including any skipped findings. Compare it with
 ../evidence/previous.patch, your previous draft. Recheck evidence where you disagree.
+In Update, independently challenge every retained edit, including edits both drafts agree
+on. Recheck its audit_example against current evidence: what concrete consequence remains
+after checks and limits, what makes the mechanism recur beyond the fix, and whether a
+smaller durable remedy belongs at a different scope or location. Agreement is not evidence.
+Narrow, relocate, or drop edits that do not survive those checks, accounting for their
+findings in the complete decision. Do not implement a suggested simpler code change.
 If you endorse the peer patch and its decisions unchanged, make no edits and return
 only {"action":"accept","reason":"why the peer result is right"}. Otherwise revise
 the checkout and return a complete new proposal, including all retained edits and
