@@ -400,9 +400,9 @@ def _collect_cached_display_metadata(
                     file=sys.stderr,
                 )
                 continue
+            titles[number] = source.pull_request.title
             if source.checks is None:
                 raise TransientGhError("display checks unavailable")
-            titles[number] = source.pull_request.title
             author = _display_author(repo, source.pull_request)
             fetched[number] = (
                 source,
@@ -484,7 +484,7 @@ def _collect_cached_display_metadata(
             )
             facts[number] = entry.facts
             if number not in by_number:
-                titles[number] = entry.title
+                titles.setdefault(number, entry.title)
             if number in by_number and entry.is_draft:
                 by_number[number]["effectiveAuthor"] = entry.effective_author
                 by_number[number]["draftSince"] = entry.draft_since

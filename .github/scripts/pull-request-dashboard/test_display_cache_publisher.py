@@ -248,6 +248,93 @@ class CachedDisplayCollectionTest(unittest.TestCase):
         self.assertIn(7, cache.dirty_pr_numbers)
         fetch.assert_not_called()
 
+    def test_closed_member_preserves_verified_title_when_checks_unavailable(self) -> None:
+        for cached_head in (None, "closed-head", "old-head"):
+            with self.subTest(cached_head=cached_head):
+                cache = DisplayCache(self.cache_path)
+                if cached_head:
+                    self._cache_entry(cache, 7, head=cached_head, draft=False)
+                    entry = cache.entries[7]
+                    cache.entries[7] = replace(
+                        entry, facts=replace(entry.facts, ci_failing_count=3),
+                    )
+                old_entry = cache.entries.get(7)
+                cache.mark_dirty(7)
+                metadata = pull_request_metadata(
+                    number=7, head_sha="closed-head", is_draft=False,
+                    title="Current closed title",
+                )
+                with (
+                    patch.object(
+                        publish_dashboard, "list_native_stacks",
+                        return_value=(NativeStack(50, (
+                            NativeStackMember(7, "closed", False, True),
+                            NativeStackMember(8, "open", False, False),
+                        )),),
+                    ),
+                    patch.object(publish_dashboard, "gh_api", return_value={
+                        "head": {"sha": "closed-head"}, "draft": False,
+                    }),
+                    patch.object(
+                        publish_dashboard, "fetch_pull_request_source",
+                        side_effect=[
+                            pull_request_source(pull_request=metadata, checks=None),
+                            pull_request_source(pull_request=metadata, checks=()),
+                        ],
+                    ) as fetch,
+                ):
+                    args = (
+                        "owner/repo", [{"number": 8, "title": "Open"}],
+                        (stored_dashboard_result(8),), frozenset({"approver"}), cache,
+                    )
+                    stacks, facts = publish_dashboard.collect_display_metadata(*args)
+                    self.assertEqual("Current closed title", stacks[0].members[0].title)
+                    self.assertEqual({7} if cached_head == "closed-head" else set(), set(facts))
+                    if cached_head == "closed-head":
+                        self.assertEqual(3, facts[7].ci_failing_count)
+                    self.assertEqual(old_entry, cache.entries.get(7))
+                    self.assertIn(7, cache.dirty_pr_numbers)
+
+                    _, facts = publish_dashboard.collect_display_metadata(*args)
+                    self.assertEqual(2, fetch.call_count)
+                    self.assertIn(7, facts)
+                    self.assertNotIn(7, cache.dirty_pr_numbers)
+                    self.assertEqual("Current closed title", cache.entries[7].title)
+
+    def test_closed_member_rejects_title_from_different_snapshot_head(self) -> None:
+        cache = DisplayCache(self.cache_path)
+        self._cache_entry(cache, 7, head="closed-head", draft=False)
+        cache.mark_dirty(7)
+        with (
+            patch.object(
+                publish_dashboard, "list_native_stacks",
+                return_value=(NativeStack(50, (
+                    NativeStackMember(7, "closed", False, True),
+                    NativeStackMember(8, "open", False, False),
+                )),),
+            ),
+            patch.object(publish_dashboard, "gh_api", return_value={
+                "head": {"sha": "closed-head"}, "draft": False,
+            }),
+            patch.object(
+                publish_dashboard, "fetch_pull_request_source",
+                return_value=pull_request_source(
+                    pull_request=pull_request_metadata(
+                        number=7, head_sha="different-head", is_draft=False,
+                        title="Wrong head title",
+                    ),
+                    checks=None,
+                ),
+            ),
+        ):
+            stacks, facts = publish_dashboard.collect_display_metadata(
+                "owner/repo", [{"number": 8, "title": "Open"}],
+                (stored_dashboard_result(8),), frozenset({"approver"}), cache,
+            )
+        self.assertEqual("", stacks[0].members[0].title)
+        self.assertNotIn(7, facts)
+        self.assertIn(7, cache.dirty_pr_numbers)
+
     def test_open_member_keeps_current_listed_title_on_cache_hit(self) -> None:
         cache = DisplayCache(Path("unused-cache.json"))
         self._cache_entry(cache, 7, head="head-7", draft=False)
