@@ -58,6 +58,11 @@ justify the guidance:
   symptom or say only that something could fail. Silent wrong results strongly favor
   guidance, but are not required: lost diagnostics or recurring duplicated setup can
   justify guidance even when CI fails. Separate those costs from the failure CI catches.
+  Account for diagnostics the runner already preserves. A shorter wait or a more specific
+  final error is not by itself a repository-specific guidance gap. Explain why the
+  consequence matters to this repository's intended measurement or recurring maintenance.
+  A difference from production behavior, especially in a mock, is not automatically a
+  defect in what the repository measures.
 - Identify what makes the same mechanism recur beyond the original fix. Ground that
   transfer in current code or guidance; one verified example can suffice. Similar-looking
   code or a shared language alone is not enough. Skip if no grounded transfer remains.
@@ -69,6 +74,14 @@ justify the guidance:
   prevent the mistake before adding prose. Prefer a comment beside a non-obvious local
   constraint, existing shared docs where authors make the same choice, or a Copilot
   "instruction" for a durable repository-specific review gap.
+
+Distinguish prevention from discovery. An existing shared helper or configuration prevents
+divergence only for callers that use it; fixed call sites do not eliminate a recurring
+author choice to copy setup instead. A pointer where authors make that choice can be the
+smallest remedy. Conversely, a code change that blocks only the reviewed spelling does not
+prevent the same mechanism through another spelling. Keep language-specific launch or
+setup choices with that language's configuration, rather than broadening them just because
+all languages eventually use the same runner.
 
 Prefer requirements that already apply over new conventions. Describe the requirement,
 not the original fix's implementation. Cite the current contract that supports any scope
