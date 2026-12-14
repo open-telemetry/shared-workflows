@@ -290,6 +290,9 @@ class GhQuotaTest(unittest.TestCase):
     def test_exact_installation_error_and_graphql_rate_limit(self, run, sleep) -> None:
         cases = (
             ("/test", "", "gh: API rate limit already exceeded for installation ID 123"),
+            ("/test", "", "gh: API rate limit already exceeded for installation ID 123. (HTTP 403)"),
+            ("/test", "HTTP/2.0 403 Forbidden\nRetry-After: invalid\n\n{}",
+             "gh: API rate limit already exceeded for installation ID 123. (HTTP 403)"),
             ("graphql", '{"errors":[{"type":"RATE_LIMITED","message":"secret"}]}',
              "gh: secret"),
         )
@@ -307,6 +310,16 @@ class GhQuotaTest(unittest.TestCase):
                 run.assert_called_once()
                 self.assertIn("--include", run.call_args.args[0])
         sleep.assert_not_called()
+
+    @patch("github_cli._run_gh_process")
+    def test_permission_error_without_quota_headers_does_not_defer(self, run) -> None:
+        with patch.dict("os.environ", {"PR_DASHBOARD_QUOTA_RECOVERY": "true"}):
+            run.return_value = subprocess.CompletedProcess(
+                ["gh"], 1, "", "gh: Resource not accessible by integration (HTTP 403)",
+            )
+            with self.assertRaises(GhCommandError) as raised:
+                run_gh_json(["gh", "api", "/test"])
+            self.assertIs(type(raised.exception), GhCommandError)
 
     @patch("github_cli._run_gh_process")
     @patch("github_cli.time.time", return_value=1000.0)

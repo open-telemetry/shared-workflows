@@ -193,7 +193,10 @@ def _graphql_rate_limited(stdout: str) -> bool:
 def _is_quota_failure(
     cmd: list[str], stderr: str, stdout: str, status: int | None, headers: dict[str, str],
 ) -> bool:
-    if re.fullmatch(r"gh: API rate limit already exceeded for installation ID [0-9]+\.?", stderr):
+    if re.fullmatch(
+        r"gh: API rate limit already exceeded for installation ID [0-9]+\.?(?: \(HTTP 403\))?",
+        stderr,
+    ):
         return True
     if cmd[1:3] == ["api", "graphql"] and _graphql_rate_limited(stdout):
         return True
