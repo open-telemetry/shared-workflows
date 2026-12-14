@@ -31,7 +31,7 @@ concurrency:
 
 jobs:
   generate:
-    if: github.repository == 'open-telemetry/shared-workflows' && github.ref == 'refs/heads/trask-pre-merge-workflow-setup'
+    if: github.repository == 'open-telemetry/shared-workflows' && github.ref == 'refs/heads/trask-replay-review-guidance-650' && inputs.preview
     runs-on: ubuntu-latest
     timeout-minutes: 180
     permissions:
