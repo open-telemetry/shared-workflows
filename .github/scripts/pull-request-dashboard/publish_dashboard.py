@@ -92,6 +92,7 @@ def parse_approver_teams_json(raw: str) -> list[str]:
 # instead of updating the existing one.
 _FIND_DASHBOARD_ISSUE_QUERY = """
 query ($owner: String!, $name: String!, $label: String!, $after: String) {
+  rateLimit { cost }
   repository(owner: $owner, name: $name) {
     issues(
       first: 100
@@ -115,6 +116,7 @@ def find_dashboard_issue(repo: str) -> int | None:
         data = gh_graphql(
             _FIND_DASHBOARD_ISSUE_QUERY,
             {"owner": owner, "name": name, "label": DASHBOARD_LABEL, "after": after},
+            operation="find_dashboard_issue",
         )
         connection = data["data"]["repository"]["issues"]
         for node in connection["nodes"]:

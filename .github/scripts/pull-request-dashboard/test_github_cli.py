@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+import io
 import json
 import subprocess
 import unittest
+from contextlib import redirect_stderr
 from unittest.mock import ANY, call, patch
 
 from github_cli import (
@@ -21,6 +23,7 @@ from github_cli import (
     fetch_review_threads,
     fetch_latest_draft_transitions,
     gh_branch_rules,
+    gh_graphql,
     gh_pr_check_rollup,
     gh_pr_checks,
     gh_pr_view,
@@ -273,6 +276,48 @@ class RunGhJsonTest(unittest.TestCase):
         )
 
 
+class GraphQLCostTest(unittest.TestCase):
+    @patch("github_cli.sleep_for_retry")
+    @patch("github_cli._run_gh_process")
+    def test_logs_each_attempt_without_query_variables_or_response(self, run, sleep) -> None:
+        response = {"data": {"node": {"body": "private payload"}, "rateLimit": {"cost": 7}}}
+        run.side_effect = [
+            subprocess.CompletedProcess(["gh"], 1, json.dumps(response), "HTTP 502"),
+            subprocess.CompletedProcess(["gh"], 0, "{broken", ""),
+            subprocess.CompletedProcess(["gh"], 0, json.dumps(response), ""),
+        ]
+
+        with redirect_stderr(io.StringIO()) as stderr:
+            self.assertEqual(response, gh_graphql(
+                "query($id: ID!) { node(id: $id) { id } rateLimit { cost } }",
+                {"id": "private variable"}, token="private token", operation="test_query",
+            ))
+
+        self.assertEqual([
+            "GitHub GraphQL operation=test_query cost=unavailable",
+            "GitHub GraphQL operation=test_query cost=unavailable",
+            "GitHub GraphQL operation=test_query cost=7",
+        ], stderr.getvalue().splitlines())
+        self.assertEqual(3, run.call_count)
+        self.assertEqual([call(0), call(1)], sleep.call_args_list)
+
+    @patch("github_cli._run_gh_process")
+    def test_does_not_estimate_missing_or_invalid_cost(self, run) -> None:
+        for response in (
+            {"data": {"rateLimit": {"remaining": 42, "used": 58}}},
+            {"data": {"rateLimit": {"cost": True}}},
+            {"data": {"rateLimit": {"cost": "4"}}},
+            {"data": {"rateLimit": {"cost": -5}}},
+            {"data": {"rateLimit": {"cost": 4}}, "errors": [{"type": "RATE_LIMITED"}]},
+        ):
+            with self.subTest(response=response), redirect_stderr(io.StringIO()) as stderr:
+                run.return_value = subprocess.CompletedProcess(["gh"], 0, json.dumps(response), "")
+                self.assertEqual(response, gh_graphql(
+                    "query { rateLimit { cost } }", {}, operation="test_query",
+                ))
+                self.assertEqual("GitHub GraphQL operation=test_query cost=unavailable\n", stderr.getvalue())
+
+
 class FetchReviewRequestsTest(unittest.TestCase):
     def test_returns_bot_reviewers_that_gh_pr_view_omits(self) -> None:
         # `gh pr view --json reviewRequests` exports only User and Team nodes,
@@ -463,15 +508,44 @@ class GithubCliTest(unittest.TestCase):
         self.assertEqual([], rollup["required"])
         self.assertEqual([], rollup["non_blocking_failures"])
 
-    @patch("github_cli.run_gh_json")
-    def test_pr_view_fetches_body_for_routing_freshness(self, run_json) -> None:
-        run_json.return_value = {"mergeable": "MERGEABLE"}
+    @patch("github_cli.sleep_for_retry")
+    @patch("github_cli._run_gh_process")
+    def test_pr_view_reports_cost_and_preserves_metadata_after_mergeability_retry(self, run, sleep) -> None:
+        assignee = {"id": "User_1", "login": "reviewer", "name": None, "databaseId": 123}
+        label = {"id": "Label_1", "name": "documentation", "description": None, "color": "001122"}
+        pr = {
+            "id": "PR_7", "number": 7, "title": "Update docs", "body": "New docs",
+            "mergeable": "MERGEABLE", "author": {"login": "renovate"},
+            "assignees": {"nodes": [assignee]}, "labels": {"nodes": [label]},
+            "headRepository": None, "reviewDecision": None,
+        }
+        run.side_effect = [
+            subprocess.CompletedProcess(["gh"], 0, json.dumps({"data": {
+                "rateLimit": {"cost": cost},
+                "repository": {"pullRequest": {**pr, "mergeable": mergeable}},
+            }}), "")
+            for cost, mergeable in ((1, "UNKNOWN"), (2, "MERGEABLE"))
+        ]
 
-        gh_pr_view("open-telemetry/example", 7)
+        with redirect_stderr(io.StringIO()) as stderr:
+            self.assertEqual({
+                **pr, "author": {"is_bot": True, "login": "app/renovate"},
+                "assignees": [{**assignee, "name": ""}],
+                "labels": [{**label, "description": ""}], "reviewDecision": "",
+            }, gh_pr_view("open-telemetry/example", 7))
 
-        fields = run_json.call_args.args[0][-1]
-        self.assertIn("title", fields.split(","))
-        self.assertIn("body", fields.split(","))
+        self.assertEqual(2, run.call_count)
+        command = run.call_args.args[0]
+        self.assertEqual(["gh", "api", "graphql"], command[:3])
+        self.assertIn("rateLimit { cost }", command[4])
+        self.assertIn("title", command[4].split())
+        self.assertIn("body", command[4].split())
+        self.assertIn("number=7", command)
+        sleep.assert_called_once_with(0)
+        self.assertEqual([
+            "GitHub GraphQL operation=pr_metadata cost=1",
+            "GitHub GraphQL operation=pr_metadata cost=2",
+        ], stderr.getvalue().splitlines())
 
     @patch("github_cli.gh_graphql")
     def test_request_copilot_review_uses_request_reviews_mutation(
@@ -493,6 +567,7 @@ class GithubCliTest(unittest.TestCase):
                 "botId": "BOT_kgDOCnlnWA",
             },
             token=None,
+            operation="request_copilot_review",
             retry=False,
         )
         mutation = graphql.call_args.args[0]
@@ -886,6 +961,7 @@ class GithubCliTest(unittest.TestCase):
         graphql.assert_called_once_with(
             ANY,
             {"owner": "open-telemetry", "name": "example"},
+            operation="pr_draft_transitions",
         )
         query = graphql.call_args.args[0]
         self.assertEqual(1, query.count("pr_7: pullRequest"))
