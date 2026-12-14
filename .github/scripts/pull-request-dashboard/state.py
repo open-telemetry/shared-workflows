@@ -61,6 +61,8 @@ DASHBOARD_STATE_VERSION = 34
 DASHBOARD_STATE_COMPATIBLE_VERSIONS = (20, 21, 23)
 # Rendering of the repository-wide dashboard issue.
 DASHBOARD_RENDER_REVISION = 2
+# display-cache.json: disposable dashboard display facts.
+DISPLAY_CACHE_STATE_VERSION = 1
 # backfill-state.json: round-robin cursor used by full dashboard refreshes.
 BACKFILL_STATE_VERSION = 3
 # notification-state.json: pending and delivered Slack notification records.

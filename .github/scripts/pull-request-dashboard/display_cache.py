@@ -11,10 +11,10 @@ from typing import Any
 from uuid import uuid4
 
 from dashboard_contracts import DashboardFacts, ReviewerSummary
+from state import DISPLAY_CACHE_STATE_VERSION
 
 
 DISPLAY_CACHE_FILE = "display-cache.json"
-DISPLAY_CACHE_VERSION = 1
 DISPLAY_CACHE_TTL = timedelta(hours=24)
 MAX_TTL_REFRESHES_PER_PUBLISH = 12
 TTL_RETRY_REFRESH_SHARE = 3
@@ -174,7 +174,7 @@ class DisplayCache:
                 data = json.loads(path.read_text(encoding="utf-8"))
                 if (
                     not isinstance(data, dict)
-                    or data.get("version") != DISPLAY_CACHE_VERSION
+                    or data.get("version") != DISPLAY_CACHE_STATE_VERSION
                     or not isinstance(data.get("entries"), dict)
                     or not isinstance(data.get("dirty_pr_numbers"), list)
                     or not isinstance(data.get("dirty_tokens", {}), dict)
@@ -462,7 +462,7 @@ class DisplayCache:
     def save(self) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         data = {
-            "version": DISPLAY_CACHE_VERSION,
+            "version": DISPLAY_CACHE_STATE_VERSION,
             "dirty_pr_numbers": sorted(self.dirty_pr_numbers),
             "dirty_tokens": {
                 str(number): token
