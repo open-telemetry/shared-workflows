@@ -448,7 +448,12 @@ def _collect_cached_display_metadata(
                     f"({type(transition_error).__name__})",
                     file=sys.stderr,
                 )
-            draft_since = transitions.get(number) or metadata.created_at
+                entry = cache.matching(
+                    number, metadata.head_sha, metadata.is_draft, approver_logins,
+                )
+                draft_since = (entry.draft_since if entry else "") or metadata.created_at
+            else:
+                draft_since = transitions.get(number) or metadata.created_at
             if number in by_number:
                 by_number[number]["effectiveAuthor"] = author
                 by_number[number]["draftSince"] = draft_since

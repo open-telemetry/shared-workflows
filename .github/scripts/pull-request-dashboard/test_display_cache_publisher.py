@@ -406,36 +406,124 @@ class CachedDisplayCollectionTest(unittest.TestCase):
         source = pull_request_source(
             pull_request=pull_request_metadata(
                 number=7, title="Draft", head_sha="head-7", is_draft=True,
+                created_at="2025-01-01T00:00:00Z",
             ),
         )
+        prs = [{
+            "number": 7, "title": "Draft", "isDraft": True,
+            "headRefOid": "head-7", "createdAt": "2025-01-01T00:00:00Z",
+        }]
         with (
             patch.object(publish_dashboard, "list_native_stacks", return_value=()),
-            patch.object(publish_dashboard, "fetch_pull_request_source", return_value=source),
+            patch.object(publish_dashboard, "fetch_pull_request_source", return_value=source) as fetch,
             patch.object(
                 publish_dashboard,
                 "fetch_latest_draft_transitions",
-                side_effect=TransientGhError("sensitive timeline details"),
-            ),
+                side_effect=[TransientGhError("sensitive timeline details"), {7: "2026-12-03T00:00:00Z"}],
+            ) as transitions,
         ):
             _, facts = publish_dashboard.collect_display_metadata(
-                "owner/repo",
-                [{
-                    "number": 7,
-                    "title": "Draft",
-                    "isDraft": True,
-                    "headRefOid": "head-7",
-                    "createdAt": "2026-12-01T00:00:00Z",
-                }],
-                (),
-                frozenset({"approver"}),
-                cache,
+                "owner/repo", prs, (), frozenset({"approver"}), cache,
             )
 
-        self.assertIn(7, facts)
-        self.assertIn(7, cache.dirty_pr_numbers)
-        self.assertEqual(old_stamp, cache.entries[7].fetched_at)
-        cache.save()
-        self.assertIn(7, DisplayCache.load(self.cache_path).dirty_pr_numbers)
+            self.assertIn(7, facts)
+            self.assertEqual("2026-12-02T00:00:00Z", prs[0]["draftSince"])
+            with patch("render.activity_age", side_effect=lambda value: value.isoformat()):
+                markdown = publish_dashboard.render_pr_tables(
+                    prs + [{
+                        "number": 8, "title": "Earlier draft", "isDraft": True,
+                        "draftSince": "2026-11-01T00:00:00Z",
+                    }], (), display_facts=facts,
+                )
+            self.assertLess(markdown.index("#8 Earlier draft"), markdown.index("#7 Draft"))
+            self.assertIn("2026-12-02T00:00:00+00:00", markdown)
+            self.assertIn(7, cache.dirty_pr_numbers)
+            self.assertEqual(old_stamp, cache.entries[7].fetched_at)
+            cache.save()
+            cache = DisplayCache.load(self.cache_path)
+            self.assertIn(7, cache.dirty_pr_numbers)
+            publish_dashboard.collect_display_metadata(
+                "owner/repo", prs, (), frozenset({"approver"}), cache,
+            )
+        self.assertEqual(2, fetch.call_count)
+        self.assertEqual(2, transitions.call_count)
+        self.assertEqual("2026-12-03T00:00:00Z", prs[0]["draftSince"])
+        self.assertEqual("2026-12-03T00:00:00Z", cache.entries[7].draft_since)
+        self.assertNotIn(7, cache.dirty_pr_numbers)
+
+    def test_draft_transition_failure_does_not_reuse_incompatible_dates(self) -> None:
+        for cached_head, cached_draft, approvers in (
+            ("old-head", True, frozenset({"approver"})),
+            ("head-7", False, frozenset({"approver"})),
+            ("head-7", True, frozenset({"other"})),
+            (None, True, frozenset({"approver"})),
+        ):
+            with self.subTest(head=cached_head, draft=cached_draft, approvers=approvers):
+                cache = DisplayCache(self.cache_path)
+                if cached_head:
+                    self._cache_entry(cache, 7, head=cached_head, draft=cached_draft)
+                prs = [{
+                    "number": 7, "title": "Draft", "isDraft": True,
+                    "headRefOid": "head-7", "createdAt": "2025-01-01T00:00:00Z",
+                }]
+                source = pull_request_source(pull_request=pull_request_metadata(
+                    number=7, head_sha="head-7", is_draft=True,
+                    created_at="2025-01-01T00:00:00Z",
+                ))
+                with (
+                    patch.object(publish_dashboard, "list_native_stacks", return_value=()),
+                    patch.object(publish_dashboard, "fetch_pull_request_source", return_value=source),
+                    patch.object(
+                        publish_dashboard, "fetch_latest_draft_transitions",
+                        side_effect=[TransientGhError("unavailable"), {}],
+                    ),
+                ):
+                    publish_dashboard.collect_display_metadata("owner/repo", prs, (), approvers, cache)
+                    self.assertEqual("2025-01-01T00:00:00Z", prs[0]["draftSince"])
+                    self.assertIn(7, cache.dirty_pr_numbers)
+                    publish_dashboard.collect_display_metadata("owner/repo", prs, (), approvers, cache)
+                self.assertEqual("2025-01-01T00:00:00Z", cache.entries[7].draft_since)
+                self.assertNotIn(7, cache.dirty_pr_numbers)
+
+    def test_expired_refresh_failures_remain_due_and_retry(self) -> None:
+        for failed_checks in (True, False):
+            with self.subTest(failed_checks=failed_checks):
+                cache = DisplayCache(self.cache_path)
+                self._cache_entry(
+                    cache, 7, head="head-7", draft=True,
+                    fetched_at="2025-01-01T00:00:00Z",
+                )
+                old_entry = cache.entries[7]
+                prs = [{"number": 7, "title": "Draft", "isDraft": True, "headRefOid": "head-7"}]
+                metadata = pull_request_metadata(
+                    number=7, head_sha="head-7", is_draft=True,
+                    created_at="2024-01-01T00:00:00Z",
+                )
+                sources = [
+                    pull_request_source(pull_request=metadata, checks=None if failed_checks else ()),
+                    pull_request_source(pull_request=metadata, checks=()),
+                ]
+                timeline = [{}] if failed_checks else [TransientGhError("unavailable"), {}]
+                with (
+                    patch.object(publish_dashboard, "list_native_stacks", return_value=()),
+                    patch.object(publish_dashboard, "fetch_pull_request_source", side_effect=sources),
+                    patch.object(publish_dashboard, "fetch_latest_draft_transitions", side_effect=timeline),
+                ):
+                    publish_dashboard.collect_display_metadata(
+                        "owner/repo", prs, (), frozenset({"approver"}), cache,
+                    )
+                    self.assertEqual(old_entry, cache.entries[7])
+                    self.assertIn(7, cache.ttl_last_attempt)
+                    self.assertNotIn(7, cache.dirty_pr_numbers)
+                    self.assertEqual("2026-12-02T00:00:00Z", prs[0]["draftSince"])
+                    cache.save()
+                    cache = DisplayCache.load(self.cache_path)
+                    publish_dashboard.collect_display_metadata(
+                        "owner/repo", prs, (), frozenset({"approver"}), cache,
+                    )
+                self.assertEqual("2024-01-01T00:00:00Z", prs[0]["draftSince"])
+                self.assertEqual("2024-01-01T00:00:00Z", cache.entries[7].draft_since)
+                self.assertNotIn(7, cache.ttl_last_attempt)
 
     def test_head_and_draft_transitions_refresh_cached_entries(self) -> None:
         cache = DisplayCache(Path("unused-cache.json"))
