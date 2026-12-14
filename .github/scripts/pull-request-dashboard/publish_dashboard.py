@@ -400,6 +400,8 @@ def _collect_cached_display_metadata(
                     file=sys.stderr,
                 )
                 continue
+            if source.checks is None:
+                raise TransientGhError("display checks unavailable")
             titles[number] = source.pull_request.title
             author = _display_author(repo, source.pull_request)
             fetched[number] = (

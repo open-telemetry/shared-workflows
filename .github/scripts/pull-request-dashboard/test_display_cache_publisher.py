@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from contextlib import nullcontext
+from dataclasses import replace
 from datetime import datetime, timezone
 from contextlib import redirect_stderr
 import io
@@ -308,6 +309,56 @@ class CachedDisplayCollectionTest(unittest.TestCase):
         persisted = DisplayCache.load(self.cache_path)
         self.assertIn(7, persisted.dirty_pr_numbers)
         self.assertIn(7, persisted.entries)
+
+    def test_unavailable_checks_preserve_only_compatible_cache_and_retry(self) -> None:
+        for cached_head in ("head-7", "old-head", None):
+            with self.subTest(cached_head=cached_head):
+                cache = DisplayCache(self.cache_path)
+                if cached_head:
+                    self._cache_entry(cache, 7, head=cached_head, draft=True)
+                    entry = cache.entries[7]
+                    cache.entries[7] = replace(
+                        entry, facts=replace(entry.facts, ci_failing_count=3),
+                    )
+                old_entry = cache.entries.get(7)
+                cache.mark_dirty(7)
+                prs = [{
+                    "number": 7, "title": "Draft", "isDraft": True,
+                    "headRefOid": "head-7", "createdAt": "2026-01-01T00:00:00Z",
+                }]
+                metadata = pull_request_metadata(
+                    number=7, head_sha="head-7", is_draft=True,
+                )
+                with (
+                    patch.object(publish_dashboard, "list_native_stacks", return_value=()),
+                    patch.object(
+                        publish_dashboard, "fetch_pull_request_source",
+                        side_effect=[
+                            pull_request_source(pull_request=metadata, checks=None),
+                            pull_request_source(pull_request=metadata, checks=()),
+                        ],
+                    ) as fetch,
+                    patch.object(
+                        publish_dashboard, "fetch_latest_draft_transitions", return_value={},
+                    ) as transitions,
+                ):
+                    _, facts = publish_dashboard.collect_display_metadata(
+                        "owner/repo", prs, (), frozenset({"approver"}), cache,
+                    )
+                    self.assertEqual({7} if cached_head == "head-7" else set(), set(facts))
+                    if cached_head == "head-7":
+                        self.assertEqual(3, facts[7].ci_failing_count)
+                    self.assertEqual(old_entry, cache.entries.get(7))
+                    self.assertIn(7, cache.dirty_pr_numbers)
+                    transitions.assert_not_called()
+                    _, facts = publish_dashboard.collect_display_metadata(
+                        "owner/repo", prs, (), frozenset({"approver"}), cache,
+                    )
+                self.assertEqual(2, fetch.call_count)
+                self.assertEqual(0, facts[7].ci_failing_count)
+                self.assertNotIn(7, cache.dirty_pr_numbers)
+                self.assertEqual("head-7", cache.entries[7].head_sha)
+                transitions.assert_called_once()
 
     def test_source_head_or_draft_mismatch_never_uses_old_cache(self) -> None:
         for changes in (
