@@ -38,7 +38,7 @@ from dashboard_test_support import (
     stored_dashboard_result,
 )
 from discussion_lifecycle import resolve_discussions
-from github_cli import TransientGhError
+from github_cli import GhQuotaError, TransientGhError
 from pr_status_comment import render_status_comment
 from pull_request_source import normalize_pull_request_source
 from pull_request_evaluation import (
@@ -570,6 +570,21 @@ class PullRequestEvaluationContractTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(repr(error), result.error)
         self.assertIsNone(result.facts)
         self.assertEqual((), result.diagnostics.review_threads)
+
+    async def test_quota_error_escapes_only_for_maintenance_recovery(self) -> None:
+        error = GhQuotaError(retry_after_seconds=120)
+        with patch("pull_request_evaluation.fetch_pull_request_source", side_effect=error):
+            with patch.dict("os.environ", {"PR_DASHBOARD_QUOTA_RECOVERY": "true"}):
+                with self.assertRaises(GhQuotaError):
+                    await evaluate_pull_request(
+                        evaluation_config(), PullRequestEvaluationInput(7), FakeClassificationOperation(),
+                    )
+            with patch.dict("os.environ", {"PR_DASHBOARD_QUOTA_RECOVERY": "false"}):
+                result = await evaluate_pull_request(
+                    evaluation_config(), PullRequestEvaluationInput(7), FakeClassificationOperation(),
+                )
+                self.assertIsInstance(result, EvaluationFailure)
+                self.assertIs(result.route, DashboardRoute.UNKNOWN)
 
     async def test_unexpected_failure_is_contained_and_logged(self) -> None:
         error = ValueError("broken")

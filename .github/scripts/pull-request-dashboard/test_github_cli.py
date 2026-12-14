@@ -13,6 +13,7 @@ from github_cli import (
     GhCommandError,
     GhGraphQLNodeNotFoundError,
     GhNotFoundError,
+    GhQuotaError,
     GhReadOnlyConversationError,
     TransientGhError,
     check_bucket,
@@ -23,6 +24,7 @@ from github_cli import (
     fetch_review_threads,
     fetch_latest_draft_transitions,
     gh_branch_rules,
+    gh_api,
     gh_graphql,
     gh_pr_check_rollup,
     gh_pr_checks,
@@ -274,6 +276,186 @@ class RunGhJsonTest(unittest.TestCase):
             [call(attempt) for attempt in range(3)],
             sleep.call_args_list,
         )
+
+
+class GhQuotaTest(unittest.TestCase):
+    def test_quota_error_constructor(self) -> None:
+        error = GhQuotaError(retry_after_seconds=2.5)
+        self.assertIsInstance(error, GhCommandError)
+        self.assertEqual(2.5, error.retry_after_seconds)
+        self.assertIsNone(GhQuotaError().retry_after_seconds)
+
+    @patch("github_cli.sleep_for_retry")
+    @patch("github_cli._run_gh_process")
+    def test_exact_installation_error_and_graphql_rate_limit(self, run, sleep) -> None:
+        cases = (
+            ("/test", "", "gh: API rate limit already exceeded for installation ID 123"),
+            ("graphql", '{"errors":[{"type":"RATE_LIMITED","message":"secret"}]}',
+             "gh: secret"),
+        )
+        for endpoint, stdout, stderr in cases:
+            with self.subTest(endpoint=endpoint), patch.dict(
+                "os.environ", {"PR_DASHBOARD_QUOTA_RECOVERY": "true"},
+            ), redirect_stderr(io.StringIO()) as logs:
+                run.reset_mock()
+                run.return_value = subprocess.CompletedProcess(["gh"], 1, stdout, stderr)
+                with self.assertRaises(GhQuotaError) as raised:
+                    run_gh_json(["gh", "api", endpoint])
+                self.assertIsNone(raised.exception.retry_after_seconds)
+                self.assertNotIn("secret", str(raised.exception))
+                self.assertNotIn("secret", logs.getvalue())
+                run.assert_called_once()
+                self.assertIn("--include", run.call_args.args[0])
+        sleep.assert_not_called()
+
+    @patch("github_cli._run_gh_process")
+    @patch("github_cli.time.time", return_value=1000.0)
+    def test_rest_headers_and_delays(self, clock, run) -> None:
+        cases = (
+            (403, "Retry-After: 30\n", 30.0, GhQuotaError),
+            (429, "retry-after: Thu, 01 Jan 1970 00:17:00 GMT\n", 20.0, GhQuotaError),
+            (403, "X-RateLimit-Remaining: 0\nX-RateLimit-Reset: 1035\n", 35.0, GhQuotaError),
+            (429, "X-RateLimit-Remaining: 0\nX-RateLimit-Reset: 900\n", 0.0, GhQuotaError),
+            (403, "X-RateLimit-Remaining: 0\nX-RateLimit-Reset: invalid\n", None, GhQuotaError),
+            (403, "Retry-After: invalid\nX-RateLimit-Reset: 1035\n", None, GhCommandError),
+            (403, "Retry-After: 30\nX-RateLimit-Remaining: 1\nX-RateLimit-Reset: 1035\n", 30.0, GhQuotaError),
+            (403, "X-RateLimit-Remaining: 1\nX-RateLimit-Reset: 1035\n", None, GhCommandError),
+            (403, "", None, GhCommandError),
+            (429, "", None, GhCommandError),
+            (500, "Retry-After: 30\n", None, GhCommandError),
+        )
+        for status, headers, delay, error_type in cases:
+            with self.subTest(status=status, headers=headers), patch.dict(
+                "os.environ", {"PR_DASHBOARD_QUOTA_RECOVERY": "true"},
+            ):
+                run.return_value = subprocess.CompletedProcess(
+                    ["gh"], 1, f"HTTP/2.0 {status} Error\n{headers}\n{{}}", "gh: forbidden",
+                )
+                with self.assertRaises(error_type) as raised:
+                    run_gh_json(["gh", "api", "/test"])
+                self.assertIs(type(raised.exception), error_type)
+                if error_type is GhQuotaError:
+                    self.assertEqual(delay, raised.exception.retry_after_seconds)
+
+    @patch("github_cli._run_gh_process")
+    def test_paginated_headers_use_only_failing_page_and_preserve_success(self, run) -> None:
+        first = 'HTTP/2.0 200 OK\nX-RateLimit-Remaining: 0\nX-RateLimit-Reset: 9999\n\n'
+        second = 'HTTP/2.0 403 Forbidden\nRetry-After: 12\n\n'
+        with patch.dict("os.environ", {"PR_DASHBOARD_QUOTA_RECOVERY": "true"}):
+            run.return_value = subprocess.CompletedProcess(
+                ["gh"], 0, f'[{first}[{{"id":1}}],{first}[{{"id":2}}]]', "",
+            )
+            self.assertEqual([{"id": 1}, {"id": 2}], gh_api("/test", paginate=True))
+            self.assertIn("--include", run.call_args.args[0])
+            run.return_value = subprocess.CompletedProcess(
+                ["gh"], 1, f'[{first}[{{"id":1}}],{second}{{"message":"secret"}}]',
+                "gh: forbidden (HTTP 403)",
+            )
+            with self.assertRaises(GhQuotaError) as raised:
+                gh_api("/test", paginate=True)
+            self.assertEqual(12.0, raised.exception.retry_after_seconds)
+            run.return_value = subprocess.CompletedProcess(
+                ["gh"], 1,
+                f'[{first}[{{"id":1}}],HTTP/2.0 403 Forbidden\n'
+                'X-RateLimit-Reset: 9999\n\n{}]',
+                "gh: forbidden (HTTP 403)",
+            )
+            with self.assertRaises(GhCommandError) as raised:
+                gh_api("/test", paginate=True)
+            self.assertIs(type(raised.exception), GhCommandError)
+            run.return_value = subprocess.CompletedProcess(
+                ["gh"], 1, f'[{first}[{{"id":1}}],HTTP/2.0 403 Forbidden\n\n{{}}]',
+                "gh: forbidden (HTTP 403)",
+            )
+            with self.assertRaises(GhCommandError) as raised:
+                gh_api("/test", paginate=True)
+            self.assertIs(type(raised.exception), GhCommandError)
+
+    @patch("github_cli._run_gh_process")
+    def test_unrelated_errors_and_success_remain_unchanged(self, run) -> None:
+        with patch.dict("os.environ", {}, clear=True):
+            for endpoint, stdout, stderr in (
+                ("/test", "", "gh: API rate limit already exceeded for installation ID 123"),
+                ("/test", "", "gh: API rate limit already exceeded for installation ID abc"),
+                ("graphql", '{"errors":[{"type":"RATE_LIMITED"}]}', "gh: limited"),
+            ):
+                with self.subTest(endpoint=endpoint, stderr=stderr):
+                    run.return_value = subprocess.CompletedProcess(["gh"], 1, stdout, stderr)
+                    with self.assertRaises(GhCommandError) as raised:
+                        run_gh_json(["gh", "api", endpoint])
+                    self.assertIs(type(raised.exception), GhCommandError)
+                    self.assertNotIn("--include", run.call_args.args[0])
+            response = {"errors": [{"type": "RATE_LIMITED"}]}
+            run.return_value = subprocess.CompletedProcess(["gh"], 0, json.dumps(response), "")
+            self.assertEqual(response, gh_graphql("query {}", {}, operation="test"))
+
+    @patch("github_cli._run_gh_process")
+    @patch("github_cli.time.time", return_value=1000.0)
+    def test_graphql_reset_requires_exhausted_remaining(self, clock, run) -> None:
+        for remaining, expected in (("0", 40.0), ("1", None), ("", None)):
+            with self.subTest(remaining=remaining), patch.dict(
+                "os.environ", {"PR_DASHBOARD_QUOTA_RECOVERY": "true"},
+            ):
+                run.return_value = subprocess.CompletedProcess(
+                    ["gh"], 1,
+                    f'HTTP/2.0 200 OK\r\nX-RateLimit-Remaining: {remaining}\r\n'
+                    'X-RateLimit-Reset: 1040\r\n\r\n'
+                    '{"errors":[{"type":"RATE_LIMITED"}]}',
+                    "gh: limited",
+                )
+                with self.assertRaises(GhQuotaError) as raised:
+                    gh_graphql("query {}", {}, operation="test")
+                self.assertEqual(expected, raised.exception.retry_after_seconds)
+
+    @patch("github_cli.sleep_for_retry")
+    @patch("github_cli._run_gh_process")
+    @patch("github_cli.time.time", return_value=1000.0)
+    def test_graphql_rate_limit_with_success_exit(self, clock, run, sleep) -> None:
+        response = {"data": {"node": None}, "errors": [
+            {"type": "RATE_LIMITED", "message": "private response"},
+        ]}
+        headers = (
+            "HTTP/2.0 200 OK\r\nX-RateLimit-Remaining: 0\r\n"
+            "X-RateLimit-Reset: 1040\r\n\r\n"
+        )
+        with patch.dict("os.environ", {"PR_DASHBOARD_QUOTA_RECOVERY": "true"}):
+            run.return_value = subprocess.CompletedProcess(
+                ["gh"], 0, headers + json.dumps(response), "",
+            )
+            with redirect_stderr(io.StringIO()) as logs:
+                with self.assertRaises(GhQuotaError) as raised:
+                    gh_graphql("query {}", {}, operation="test")
+            self.assertEqual(40.0, raised.exception.retry_after_seconds)
+            self.assertNotIn("private response", str(raised.exception))
+            self.assertNotIn("private response", logs.getvalue())
+            run.assert_called_once()
+            sleep.assert_not_called()
+
+            other_response = {"errors": [{"type": "FORBIDDEN", "message": "private"}]}
+            run.return_value = subprocess.CompletedProcess(
+                ["gh"], 0, headers + json.dumps(other_response), "",
+            )
+            with redirect_stderr(io.StringIO()):
+                self.assertEqual(other_response, gh_graphql("query {}", {}, operation="test"))
+
+    def test_optional_handlers_only_propagate_quota_when_enabled(self) -> None:
+        cases = (
+            ("github_cli.gh_graphql", lambda: gh_pr_check_rollup("o/r", "id", []), None),
+            ("github_cli.gh_api", lambda: gh_branch_rules("o/r", "main"), None),
+            ("github_cli.gh_api", lambda: settled_check_suite_app_ids("o/r", "sha"), set()),
+        )
+        for target, invoke, fallback in cases:
+            for flag in (None, "false", "true"):
+                for error in (GhQuotaError(retry_after_seconds=7), RuntimeError("other")):
+                    with self.subTest(target=target, flag=flag, error=type(error)):
+                        env = {} if flag is None else {"PR_DASHBOARD_QUOTA_RECOVERY": flag}
+                        with patch.dict("os.environ", env, clear=True), patch(target, side_effect=error):
+                            if flag == "true" and isinstance(error, GhQuotaError):
+                                with self.assertRaises(GhQuotaError) as raised:
+                                    invoke()
+                                self.assertIs(error, raised.exception)
+                            else:
+                                self.assertEqual(fallback, invoke())
 
 
 class GraphQLCostTest(unittest.TestCase):

@@ -50,6 +50,8 @@ Disable the monitor workflow before rolling the bridge back to a revision that d
 
 Long failure streaks and runnable work without an active dispatcher appear only in the summary, and only while the bridge is not paused. The monitor cannot detect missing webhooks or its own missed runs. A burst can also evict a dead-letter record before a probe sees it; the queue retains only 100 per shard.
 
+Maintenance backfills deferred by a confirmed GitHub quota rejection log `maintenance backfill quota deferred` with the repository and delay. They remain queued without consuming the ordinary retry budget or creating a dead letter. Recovery dispatches them after their delay; repeated deferrals and growing maintenance queue age warrant investigation. The REST rate-limit snapshot is not the failing request's reset time. Preserve the backfill state and queued work when investigating; a webhook or manual replay is not needed for recovery.
+
 ## Data branch snapshots
 
 Use parentless snapshots for `otelbot/github-actions-queue-data`, `otelbot/pull-request-dashboard-state/*`, and `otelbot/pull-request-dashboard-delivery/*`. Do not append ordinary commits. Follow [Pausing execution](#pausing-execution) before repairing a dashboard state or delivery branch.

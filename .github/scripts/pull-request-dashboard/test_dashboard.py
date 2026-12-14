@@ -13,6 +13,7 @@ import unittest
 from unittest.mock import ANY, AsyncMock, Mock, call, patch
 
 from copilot_review import set_copilot_review_request_needed
+from github_cli import GhQuotaError
 from dashboard import (
     BACKFILL_RECORDED_FAILURE_STATUS,
     apply_targeted_dashboard_update,
@@ -4469,6 +4470,64 @@ class ActivityFactsIntegrationTest(unittest.TestCase):
 
 
 class BackfillFailureIsolationTest(unittest.IsolatedAsyncioTestCase):
+    async def test_quota_deferral_preserves_reordered_unfinished_selection(self) -> None:
+        args = Namespace(
+            repo="repo", approver_team=["approvers"], state_branch="state",
+            model="model", required_approvals=1, non_blocking_check_pattern=[],
+        )
+        current_state = dashboard_state()
+        backfill_state = {"cursor": {"last_pr_number": 1}, "failed_pr_numbers": [4]}
+        refreshed = []
+        reject = True
+
+        def save_backfill(state):
+            backfill_state.clear()
+            backfill_state.update(deepcopy(state))
+
+        def build_update(*call_args, **_kwargs):
+            number = call_args[5]
+            refreshed.append(number)
+            if reject and number == 2:
+                raise GhQuotaError(retry_after_seconds=120)
+            return prepare_dashboard_update(
+                call_args[9], {1, 2, 3, 4}, number,
+            ).with_evaluated_result(evaluation_success(number, route=DashboardRoute.APPROVER))
+
+        def save_dashboard(_args, state, unchanged):
+            nonlocal current_state
+            if not unchanged:
+                current_state = state
+            return 0
+
+        with (
+            patch("dashboard.list_open_prs", return_value=[{"number": n} for n in (1, 2, 3, 4)]),
+            patch("dashboard.DEFAULT_CLASSIFICATION_CACHE_STORE"),
+            patch("dashboard.load_reviewer_set", return_value=set()),
+            patch("dashboard.load_dashboard_state_cache", side_effect=lambda: current_state),
+            patch("dashboard.load_backfill_state", side_effect=lambda: deepcopy(backfill_state)),
+            patch("dashboard.save_backfill_state", side_effect=save_backfill),
+            patch("dashboard.build_dashboard_update_for_pr", side_effect=build_update),
+            patch("dashboard.save_dashboard_update_state", side_effect=save_dashboard),
+            patch("dashboard.record_author_nudge_observation"),
+            patch("dashboard.state_branch.configure_git"),
+            patch("dashboard.state_branch.checkout_state"),
+            patch("dashboard.state_branch.remove_existing_state_dir"),
+            patch("dashboard.state_branch.push_state_changes", side_effect=lambda _d, _m, fn, **_k: fn()),
+        ):
+            with self.assertRaises(GhQuotaError):
+                await update_dashboard_for_backfill(args, Path("state"), FakeClassificationOperation())
+            self.assertEqual([4, 2], refreshed)
+            self.assertEqual({"last_pr_number": 4}, backfill_state["cursor"])
+            self.assertEqual([2, 3, 1], backfill_state["quota_pending_pr_numbers"])
+            self.assertNotIn(2, current_state.pr_numbers)
+            self.assertFalse(current_state.initial_backfill_complete)
+            self.assertEqual(set(), backfill_failed_pr_numbers(backfill_state))
+            reject = False
+            await update_dashboard_for_backfill(args, Path("state"), FakeClassificationOperation())
+            self.assertEqual([4, 2, 2, 3, 1], refreshed[:5])
+            self.assertNotIn("quota_pending_pr_numbers", backfill_state)
+            self.assertIn(2, current_state.pr_numbers)
+
     async def test_failed_pr_does_not_block_later_backfill_progress(self) -> None:
         args = Namespace(
             repo="repo",

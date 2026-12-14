@@ -4,7 +4,9 @@ import argparse
 import concurrent.futures
 import contextvars
 import json
+import math
 import os
+import random
 import subprocess
 import sys
 import tempfile
@@ -28,6 +30,29 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 OWNER = "open-telemetry"
 MAX_ATTEMPTS = 3
 INITIAL_BACKFILL_REQUEUE_DELAY_MS = 60_000
+BACKFILL_QUOTA_STATUS = 75
+
+
+class CommandFailed(RuntimeError):
+    def __init__(self, message: str, returncode: int) -> None:
+        super().__init__(message)
+        self.returncode = returncode
+
+
+class BackfillQuotaDeferred(RuntimeError):
+    def __init__(self, retry_after_ms: int) -> None:
+        super().__init__("GitHub quota rejected maintenance backfill")
+        self.retry_after_ms = retry_after_ms
+
+
+def quota_retry_delay_ms(value: str) -> int:
+    try:
+        seconds = float(value)
+    except ValueError:
+        seconds = float("nan")
+    if math.isfinite(seconds) and 0 <= seconds <= 1_000_000_000_000:
+        return max(60_000, math.ceil(seconds * 1000))
+    return random.randint(15 * 60_000, 30 * 60_000)
 
 
 class LeaseMonitor:
@@ -499,6 +524,16 @@ class DashboardBatchProcessor:
                         results.extend(acknowledgment(claim, "continue") for claim in item.claims)
                         continue
                 ready.append(item)
+            except BackfillQuotaDeferred as error:
+                print(
+                    f"{repository}: maintenance backfill quota deferred "
+                    f"for {error.retry_after_ms}ms",
+                    file=sys.stderr,
+                )
+                results.extend(
+                    acknowledgment(claim, "requeue", retry_after_ms=error.retry_after_ms)
+                    for claim in item.claims
+                )
             except Exception as error:
                 results.extend(failure_acknowledgments(item.claims, error))
                 failed_updates.add((item.kind, item.pr_number))
@@ -636,6 +671,8 @@ class DashboardBatchProcessor:
         env["PRE_HANDOFF_REVIEW_BRANCHES_JSON"] = json.dumps(
             config.get("pre_handoff_review_branches", [])
         )
+        if pr_number is None:
+            env["PR_DASHBOARD_QUOTA_RECOVERY"] = "true"
         with tempfile.TemporaryDirectory() as directory:
             github_output = Path(directory) / "output"
             command = [
@@ -660,7 +697,15 @@ class DashboardBatchProcessor:
                 command.extend(["--non-blocking-check-pattern", pattern])
             for branch in config.get("require_clean_copilot_review_branches", []):
                 command.extend(["--require-clean-copilot-review-branch", branch])
-            self._run(command, env=env)
+            try:
+                self._run(command, env=env)
+            except CommandFailed as error:
+                if pr_number is None and error.returncode == BACKFILL_QUOTA_STATUS and github_output.is_file():
+                    lines = github_output.read_text(encoding="utf-8").splitlines()
+                    values = [line.partition("=")[2] for line in lines if line.startswith("quota_retry_after_seconds=")]
+                    if len(values) == 1:
+                        raise BackfillQuotaDeferred(quota_retry_delay_ms(values[0])) from error
+                raise
 
     def _deliver(
         self,
@@ -791,8 +836,9 @@ class DashboardBatchProcessor:
         if result.stderr:
             print(result.stderr, end="", file=sys.stderr)
         if result.returncode != 0:
-            raise RuntimeError(
-                f"command failed with exit code {result.returncode}: {' '.join(command)}"
+            raise CommandFailed(
+                f"command failed with exit code {result.returncode}: {' '.join(command)}",
+                result.returncode,
             )
         return result
 

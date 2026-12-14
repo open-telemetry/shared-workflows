@@ -38,6 +38,35 @@ def claim(
 
 
 class QueueBatchTest(unittest.TestCase):
+    def test_quota_output_requeues_backfill_without_consuming_retry_budget(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            config = Path(directory) / "repositories.json"
+            config.write_text('[{"name":"example"}]', encoding="utf-8")
+            def run(command, **_kwargs):
+                if Path(command[1]).name == "state.py":
+                    return subprocess.CompletedProcess(command, 0, "true\n", "")
+                output = Path(command[command.index("--github-output") + 1])
+                output.write_text("quota_retry_after_seconds=360\n", encoding="utf-8")
+                return subprocess.CompletedProcess(command, 75, "", "")
+            processor = process_queue_batch.DashboardBatchProcessor(config, run=run)
+            claimed = Claim("example#backfill", 3, "example", None, "", 2, kind="backfill")
+            result = processor.process_repository("example", [WorkItem("example", None, (claimed,), "backfill")])
+            self.assertEqual("requeue", result[0]["outcome"])
+            self.assertEqual(360_000, result[0]["retryAfterMs"])
+            self.assertEqual(3, result[0]["claimGeneration"])
+
+    def test_quota_delay_fallback_is_bounded_and_invalid_marker_is_not_a_deferral(self) -> None:
+        for value in ("None", "nan", "-1", "inf"):
+            self.assertTrue(900_000 <= process_queue_batch.quota_retry_delay_ms(value) <= 1_800_000)
+        with tempfile.TemporaryDirectory() as directory:
+            config = Path(directory) / "repositories.json"
+            config.write_text('[{"name":"example"}]', encoding="utf-8")
+            processor = process_queue_batch.DashboardBatchProcessor(
+                config, run=lambda command, **_kw: subprocess.CompletedProcess(command, 75, "", ""),
+            )
+            with self.assertRaises(process_queue_batch.CommandFailed):
+                processor._update_dashboard("example", None, "state", {}, {})
+
     def test_fallback_token_is_only_available_to_delivery(self) -> None:
         processor = process_queue_batch.DashboardBatchProcessor(Path("repositories.json"))
         env = {"GH_TOKEN": "app-token", "COPILOT_REVIEW_FALLBACK_TOKEN": "request-token"}
