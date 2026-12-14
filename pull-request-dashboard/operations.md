@@ -35,6 +35,21 @@ Pausing requires operator approval. Pause before incompatible changes to executi
 
 Check [queue progress](./webhook-setup.md#5-workflow-dispatch-contract), live GitHub or Slack state, and delivery receipts before replaying a failed write. A write can succeed before the worker records its receipt.
 
+## Queue alerts
+
+After a bridge change, wait for the [webhook bridge deployment](../.github/workflows/pull-request-dashboard-deploy-webhook.yml) to succeed before running the [monitor](../.github/workflows/pull-request-dashboard-monitor.yml) manually from `main`. Verify both lanes can read stats. Use a fresh manual run instead of rerunning an old attempt.
+
+The monitor writes issues by default. Make sure the `dashboard-alert` label exists in `open-telemetry/shared-workflows` before enabling issue writes. Watch the repository's issues to receive notifications. To stop issue writes while keeping the probes running, set the repository variable `PR_DASHBOARD_ALERT_MODE` to `dry-run`. Dry run shows proposed changes in the job summary. Remove the override or set it to `issues` to resume issue writes.
+
+The first run in issue mode reports every dead letter the queue still retains, not just new ones. Large batches split across issues so every reported item is listed. Triage and close those issues to set the baseline. Later runs report only dead letters that no alert issue lists.
+
+Disable the monitor workflow before rolling the bridge back to a revision that does not authorize it. Dry run stops issue writes, but every probe still fails until the monitor is authorized again. Re-enable the workflow after the bridge authorizes the monitor again.
+
+- **Dead letters.** Check the item keys and failure times against the drain runs and the Netlify `dashboard-queue-recover` logs. Verify delivery before replaying work. Close the issue after triage; closing it does not requeue anything. Leave its label and hidden marker intact so a later run does not report the same retained records. Put triage notes in comments because the monitor can update the issue body. If the queue evicts an entry on the open issue, the monitor leaves it intact and reports new failures separately.
+- **Stats reads failing.** Check the named probe step, the bridge deployment and logs, and the monitor's `main` and `protected` OIDC claims. The issue means the monitor cannot read that lane, not that delivery has stopped. Three failed reads open an issue; two successful reads close it. Skipped probes and failed issue writes do not count as failed reads. An Actions history lookup can fail the run after the monitor has reported dead letters.
+
+Long failure streaks and runnable work without an active dispatcher appear only in the summary, and only while the bridge is not paused. The monitor cannot detect missing webhooks or its own missed runs. A burst can also evict a dead-letter record before a probe sees it; the queue retains only 100 per shard.
+
 ## Data branch snapshots
 
 Use parentless snapshots for `otelbot/github-actions-queue-data`, `otelbot/pull-request-dashboard-state/*`, and `otelbot/pull-request-dashboard-delivery/*`. Do not append ordinary commits. Follow [Pausing execution](#pausing-execution) before repairing a dashboard state or delivery branch.

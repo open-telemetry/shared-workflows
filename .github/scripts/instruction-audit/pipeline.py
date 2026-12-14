@@ -35,8 +35,6 @@ def main(command):
         audit.summary(f"Audit outcome: `{result['status']}`.\n\n<pre>{html.escape(result['reason'])}</pre>")
         if result["status"] != "finding":
             audit.output("outcome", result["status"])
-        elif not plan["publish"]:
-            audit.output("outcome", "report")
         else:
             audit.write_result(result)
             Path("task.txt").write_text(audit.fix_prompt(result), encoding="utf-8")

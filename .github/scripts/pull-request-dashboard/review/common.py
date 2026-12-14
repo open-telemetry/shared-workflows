@@ -11,6 +11,10 @@ from pathlib import Path
 from typing import Any
 
 
+REVIEWERS = {
+    "sol": ("gpt-6.1-sol", "max"),
+    "opus": ("claude-opus-5.5", "high"),
+}
 COMMIT_SHA = re.compile(r"[0-9a-f]{40}")
 
 

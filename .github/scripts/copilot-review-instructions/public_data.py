@@ -1,3 +1,4 @@
+import os
 import re
 
 
@@ -26,7 +27,14 @@ def redact_code_urls(text):
     return CODE_URL_AUTH.sub(replace, text.encode("utf-8")).decode("utf-8")
 
 
-def safe_payload(value):
+def copilot_credentials():
+    return {value for name in ("COPILOT_GITHUB_TOKEN", "GH_TOKEN", "GITHUB_TOKEN",
+                               "OPENTELEMETRYBOT_GITHUB_TOKEN") if (value := os.environ.get(name))}
+
+
+def safe_payload(value, *, credentials=()):
+    blocked = tuple(token.encode("utf-8") for token in credentials)
+
     def strings(value):
         if isinstance(value, str):
             yield value.encode("utf-8")
@@ -38,7 +46,7 @@ def safe_payload(value):
                 yield from strings(child)
 
     def safe(text):
-        return not PROBABLE_SECRET.search(text) and all(
+        return not any(token in text for token in blocked) and not PROBABLE_SECRET.search(text) and all(
             PLACEHOLDER.fullmatch(match.group(1)) for match in URL_AUTH.finditer(text)
         )
 

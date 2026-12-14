@@ -15,14 +15,12 @@ TERMINAL = ("done", "unresolved")
 
 
 def capacity(repo, config):
-    if not config["publish_audit_fixes"]:
-        return 1
     # The central installation token is for shared-workflows, not the public target's PRs.
     return min(config["max_audit_workers"], hosted.pr_slots(repo, config["max_open_audit_prs"], token=""))
 
 
 def available(state):
-    if state["publish"] and state["recovery"]:
+    if state["recovery"]:
         return []
     claimed = {worker["rule"] for worker in state["workers"].values()}
     fresh, retries = [], []
@@ -82,10 +80,8 @@ def reap(state, now):
             run = worker["run"]
             if audit.api(hosted.CENTRAL, f"/actions/runs/{run}")["status"] != "completed":
                 continue
-            if state["publish"]:
+            if state.get("publish", True):
                 block(state, worker)
-            else:
-                state["outcomes"][worker["rule"]] = "retry"
             audit.summary(f"Released the unsettled claim from run `{run}`.")
         del workers[ticket]
 
@@ -108,10 +104,7 @@ def save(repo, head, state):
 
 
 def refresh_rules(repo, checkout, state):
-    meta = audit.api(repo)
-    if (meta["full_name"].lower() != repo or meta["visibility"] != "public"
-            or meta["archived"] or meta["disabled"]):
-        raise ValueError("Audit target must be an active public repository")
+    hosted.target_metadata(repo)
     snapshot, documents, rules = audit.read_rules(repo, checkout)
     state["rules"] = list(rules)
     return snapshot, documents, rules
@@ -119,30 +112,38 @@ def refresh_rules(repo, checkout, state):
 
 def refill(repo, checkout, config, *, now):
     head, state = hosted.read_state(repo)
-    publish = config["publish_audit_fixes"]
     before = None
-    if "version" in state:
-        before = len(state["workers"]), state["rules"], len(state["recovery"]), state["publish"]
+    if state.get("version") == hosted.STATE_VERSION:
+        before = len(state["workers"]), state["rules"], len(state["recovery"])
+        reap(state, now)
+    elif state.get("version") == hosted.PREVIOUS_STATE_VERSION:
+        reap(state, now)
+        if any(worker["run"] for worker in state["workers"].values()):
+            audit.summary("Waiting for previous-revision audit workers to finish before upgrading the cursor.")
+            return []
+        state["workers"].clear()
+        if not state.pop("publish"):
+            # Reported findings and clean rules shared the same outcome.
+            state["outcomes"] = {key: state["outcomes"][key] for key in state["recovery"]}
+        state["version"] = hosted.STATE_VERSION
     else:
         if state:
             audit.summary("Starting a new pass because the legacy cursor has no per-rule outcomes.")
-        state = dict(version=hosted.STATE_VERSION, rules=[], workers={}, outcomes={}, recovery={}, publish=publish)
-    reap(state, now)
-    if state["publish"] != publish and not any(worker["run"] for worker in state["workers"].values()):
-        state["workers"].clear()
-        state["publish"] = publish
+        state = dict(version=hosted.STATE_VERSION, rules=[], workers={}, outcomes={}, recovery={})
     refresh_rules(repo, checkout, state)
     reconcile(repo, state)
-    eligible = available(state) if state["publish"] == publish else []
+    eligible = available(state)
     tickets = reserve(state, capacity(repo, config), now, len(eligible)) if eligible else []
-    if tickets or before != (len(state["workers"]), state["rules"], len(state["recovery"]), state["publish"]):
+    if tickets or before != (len(state["workers"]), state["rules"], len(state["recovery"])):
         save(repo, head, state)
     return tickets
 
 
 def start(repo, checkout, config, *, ticket, run, now):
     head, state = hosted.read_state(repo)
-    publish = config["publish_audit_fixes"]
+    if state.get("version") == hosted.PREVIOUS_STATE_VERSION:
+        audit.summary("This continuation belongs to the previous cursor version. The next scan will upgrade it.")
+        return None, None, []
     workers = state.get("workers", {})
     if ticket not in workers or workers[ticket]["run"] is not None:
         audit.summary("This continuation no longer owns an unclaimed reservation.")
@@ -154,12 +155,7 @@ def start(repo, checkout, config, *, ticket, run, now):
         return None, None, []
     if any(worker["run"] == run for worker in workers.values()):
         raise ValueError("This run already owns an audit claim")
-    if state["publish"] != publish:
-        del workers[ticket]
-        save(repo, head, state)
-        audit.summary("Publication settings changed. The next scan can apply them once active workers finish.")
-        return None, None, []
-    if publish and state["recovery"]:
+    if state["recovery"]:
         del workers[ticket]
         save(repo, head, state)
         audit.summary("New publish work is on hold until the original publication is confirmed.")
@@ -189,7 +185,7 @@ def start(repo, checkout, config, *, ticket, run, now):
     tickets = reserve(state, limit, now, len(queue) - 1)
     save(repo, head, state)
     audit.summary(f"Claimed `{rule.path}:{rule.first_line}-{rule.last_line}` on `{snapshot['sha']}`.")
-    return (dict(ticket=ticket, rule=key, selection=selection, publish=publish),
+    return (dict(ticket=ticket, rule=key, selection=selection),
             audit.audit_prompt(rule, documents[rule.path]), tickets)
 
 
@@ -197,12 +193,12 @@ def load_plan(repo):
     if audit.PLAN.is_symlink() or audit.PLAN.stat().st_size > hosted.STATE_LIMIT:
         raise ValueError("Invalid audit plan artifact")
     plan = json.loads(audit.PLAN.read_bytes())
-    audit.fields(plan, "ticket", "rule", "selection", "publish")
+    audit.fields(plan, "ticket", "rule", "selection")
     audit.text(plan["ticket"], 32, hosted.TICKET)
     hosted.validate_rule_id(plan["rule"])
     selection = plan["selection"]
     audit.fields(selection, "repo", "sha", "base", "tree", "rule", "first_line", "last_line")
-    if selection["repo"] != repo or type(plan["publish"]) is not bool:
+    if selection["repo"] != repo:
         raise ValueError("Invalid audit plan")
     return plan
 
@@ -211,8 +207,8 @@ def require_claim(repo, plan, run):
     head, state = hosted.read_state(repo)
     selection = plan["selection"]
     worker = state.get("workers", {}).get(plan["ticket"])
-    if (not worker or worker["run"] != run or worker["rule"] != plan["rule"]
-            or state["publish"] != plan["publish"]
+    if (state.get("version") != hosted.STATE_VERSION
+            or not worker or worker["run"] != run or worker["rule"] != plan["rule"]
             or worker["branch"] != hosted.fix_branch(selection)
             or any(selection[field] != value for field, value in worker["snapshot"].items())):
         raise ValueError("This run no longer owns the selected audit claim")
@@ -225,28 +221,17 @@ def settle(repo, config, plan, *, run, now, outcome):
     if key in state["recovery"] and outcome != "blocked":
         raise ValueError("Cannot settle a pending publication as " + outcome)
     worker = state["workers"].pop(plan["ticket"])
-    pause = False
-    if outcome == "report":
-        if plan["publish"] or state["workers"]:
-            raise ValueError("A report must not stop a publish-mode or concurrent pass")
+    if outcome in ("clean", "not_auditable", "published", "discarded"):
         state["outcomes"][key] = "done"
-        pause = True
-        audit.summary("Audit-only check reported a finding. No immediate continuation was reserved.")
-    elif outcome in ("clean", "not_auditable", "published", "discarded"):
-        state["outcomes"][key] = "done"
-    elif outcome == "capacity" and plan["publish"]:
+    elif outcome == "capacity":
         audit.summary("The rule remains eligible when an audit PR slot opens.")
-    elif outcome == "deferred" and plan["publish"]:
+    elif outcome == "deferred":
         audit.summary("The rule remains eligible after publication recovery.")
-    elif outcome == "blocked" and plan["publish"]:
+    elif outcome == "blocked":
         block(state, worker)
         audit.summary("Publication was not confirmed. The next scan will check the original bot branch and PR.")
     elif outcome in ("unavailable", "unresolved"):
-        if not plan["publish"]:
-            state["outcomes"][key] = "retry"
-            pause = True
-            audit.summary("The audit-only check could not finish. No immediate continuation was reserved.")
-        elif state["outcomes"].get(key) == "retry":
+        if state["outcomes"].get(key) == "retry":
             state["outcomes"][key] = "unresolved"
             audit.summary(f"Rule {key} is unresolved after two attempts and is set aside for this pass.")
         else:
@@ -258,7 +243,7 @@ def settle(repo, config, plan, *, run, now, outcome):
     reap(state, now)
     eligible = available(state)
     tickets = []
-    if not pause and eligible and state["publish"] == config["publish_audit_fixes"]:
+    if eligible:
         tickets = reserve(state, capacity(repo, config), now, len(eligible))
     save(repo, head, state)
     return tickets
@@ -267,7 +252,7 @@ def settle(repo, config, plan, *, run, now, outcome):
 def publish(repo, plan, run):
     head, state = require_claim(repo, plan, run)
     result = audit.load_result()
-    if not plan["publish"] or "followup" not in result or any(
+    if "followup" not in result or any(
         result[key] != value for key, value in plan["selection"].items()
     ):
         raise ValueError("The reviewed fix does not match the active audit claim")

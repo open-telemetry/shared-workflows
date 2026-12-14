@@ -24,6 +24,7 @@ from classification_policy import (
     DiscussionKind,
 )
 from classification_test_support import FakeClassificationOperation
+from copilot_review import COPILOT_ERROR_BODY, COPILOT_QUOTA_FAILURE_PREFIXES
 from dashboard_state_update import accept_dashboard_update
 from dashboard_test_support import (
     actor,
@@ -122,7 +123,7 @@ class PullRequestEvaluationContractTest(unittest.IsolatedAsyncioTestCase):
             source.previous_result = stored_dashboard_result()  # type: ignore[misc]
 
     @patch("pull_request_evaluation.fetch_pull_request_source")
-    async def test_conflict_warning_survives_unknown_until_github_confirms_clearance(
+    async def test_merge_conflict_persists_until_github_confirms_clearance(
         self,
         fetch_source,
     ) -> None:
@@ -151,10 +152,7 @@ class PullRequestEvaluationContractTest(unittest.IsolatedAsyncioTestCase):
                 )
                 self.assertEqual(expected_conflicts, previous.facts.conflicts)
                 body = render_status_comment({"state": "open"}, previous).lower()
-                if expected_conflicts == "yes":
-                    self.assertIn("merge conflicts", body)
-                else:
-                    self.assertNotIn("merge conflicts", body)
+                self.assertNotIn("merge conflicts", body)
                 self.assertEqual(bool(checks), "required status check failures" in body)
 
     @patch("pull_request_evaluation.fetch_pull_request_source")
@@ -383,6 +381,64 @@ class PullRequestEvaluationContractTest(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(
             _author_can_act(actor("app/copilot-swe-agent"), "human-author")
         )
+
+    @patch("pull_request_evaluation.fetch_pull_request_source")
+    async def test_only_dependency_bots_keep_copilot_coverage_after_a_push(
+        self, fetch_source,
+    ) -> None:
+        earlier_review = review_source(actor=actor("Copilot"), commit_id="earlier-head")
+        for author, needs_review in (
+            ("app/renovate", False),
+            ("dependabot[bot]", False),
+            ("renovate", True),
+            ("dependabot", True),
+            ("otelbot[bot]", True),
+            ("human-author", True),
+        ):
+            with self.subTest(author=author):
+                fetch_source.return_value = pull_request_source(
+                    pull_request=pull_request_metadata(author=actor(author)),
+                    reviews=(earlier_review,),
+                )
+                result = await evaluate_pull_request(
+                    evaluation_config(),
+                    PullRequestEvaluationInput(7),
+                    FakeClassificationOperation(),
+                )
+
+                assert isinstance(result, EvaluationSuccess)
+                self.assertTrue(result.facts.copilot_review_stale)
+                self.assertEqual(needs_review, result.facts.copilot_review_request_needed)
+                self.assertEqual(needs_review, result.facts.copilot_review_outstanding)
+                self.assertEqual(needs_review, result.facts.copilot_review_unreported)
+                if not needs_review:
+                    self.assertEqual(DashboardRoute.APPROVER, result.route)
+
+    @patch("pull_request_evaluation.fetch_pull_request_source")
+    async def test_dependency_bot_still_needs_its_first_completed_review(
+        self, fetch_source,
+    ) -> None:
+        copilot = review_source(actor=actor("Copilot"), commit_id="earlier-head")
+        for reviews in (
+            (),
+            (replace(copilot, state="PENDING"),),
+            (replace(copilot, body=COPILOT_ERROR_BODY),),
+            (replace(copilot, body=COPILOT_QUOTA_FAILURE_PREFIXES[0]),),
+        ):
+            with self.subTest(reviews=reviews):
+                fetch_source.return_value = pull_request_source(
+                    pull_request=pull_request_metadata(author=actor("app/dependabot")),
+                    reviews=reviews,
+                )
+                result = await evaluate_pull_request(
+                    evaluation_config(),
+                    PullRequestEvaluationInput(7),
+                    FakeClassificationOperation(),
+                )
+
+                assert isinstance(result, EvaluationSuccess)
+                self.assertTrue(result.facts.copilot_review_request_needed)
+                self.assertTrue(result.facts.copilot_review_unreported)
 
     @patch("pull_request_evaluation.fetch_pull_request_source")
     async def test_opentelemetrybot_pr_routes_to_reviewers_then_maintainers(

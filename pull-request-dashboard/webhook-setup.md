@@ -58,7 +58,10 @@ a short-lived GitHub OIDC token restricted to:
 The main dashboard workflow and author-reminder sweep can authenticate enqueue,
 status, and stats requests with the same main-branch, protected-environment
 restrictions. They cannot activate, claim, heartbeat, acknowledge, or finish a
-dispatcher or acquire/release repository delivery ownership. No Netlify runtime
+dispatcher or acquire/release repository delivery ownership. The queue monitor
+workflow, `pull-request-dashboard-monitor.yml`, has the same restrictions and can
+only call `stats`. Its responses add dead-letter records, long failure streaks,
+the oldest runnable item, and the bridge execution mode. No Netlify runtime
 token is shared with these workflows. The existing `NETLIFY_AUTH_TOKEN` remains
 limited to deployment and environment
 configuration.

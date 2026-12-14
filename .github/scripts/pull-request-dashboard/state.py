@@ -60,7 +60,7 @@ FULL_PUBLISH_DELIVERED_FILE = "full-publish-delivered.json"
 DASHBOARD_STATE_VERSION = 34
 DASHBOARD_STATE_COMPATIBLE_VERSIONS = (20, 21, 23)
 # Rendering of the repository-wide dashboard issue.
-DASHBOARD_RENDER_REVISION = 1
+DASHBOARD_RENDER_REVISION = 2
 # backfill-state.json: round-robin cursor used by full dashboard refreshes.
 BACKFILL_STATE_VERSION = 3
 # notification-state.json: pending and delivered Slack notification records.
@@ -68,7 +68,7 @@ NOTIFICATION_STATE_VERSION = 3
 # author-nudge-state.json: waiting episodes and delivered author reminders.
 AUTHOR_NUDGE_STATE_VERSION = 6
 # Delivery version for Copilot request intents in the accepted routing snapshot.
-COPILOT_REVIEW_REQUEST_STATE_VERSION = 15
+COPILOT_REVIEW_REQUEST_STATE_VERSION = 16
 # copilot-review-dispatch-state.json: dispatch journal, with a shared delivery
 # version key for both the journal and the legacy fallback state.
 COPILOT_REVIEW_FALLBACK_STATE_VERSION = 11
@@ -76,7 +76,7 @@ COPILOT_REVIEW_FALLBACK_STATE_VERSION = 11
 STATUS_COMMENT_ROLLOUT_STATE_VERSION = 3
 # Status-comment rendering and delivery behavior. Hourly runs check all open
 # PRs when the revision changes.
-STATUS_COMMENT_REVISION = 26
+STATUS_COMMENT_REVISION = 27
 PRE_HANDOFF_REVIEW_STATE_VERSION = 1
 FULL_PUBLISH_STATE_VERSION = 1
 INITIAL_BACKFILL_COMPLETE_KEY = "initial_backfill_complete"

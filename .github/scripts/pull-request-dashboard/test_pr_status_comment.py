@@ -444,6 +444,7 @@ class RenderStatusCommentTest(unittest.TestCase):
                 ci_failing_count=0,
                 ci_maintainer_action_required_count=2,
                 ci_pending_count=0,
+                conflicts="yes",
             ),
         )
 
@@ -469,22 +470,6 @@ class RenderStatusCommentTest(unittest.TestCase):
         self.assertIn("Investigate required status check failures.", body)
         self.assertIn("**Workflow action required:**", body)
 
-    def test_waiting_on_author_names_merge_conflicts(self) -> None:
-        body = pr_status_comment.render_status_comment(
-            self.pr(),
-            status_result(
-                DashboardRoute.AUTHOR,
-                author="alice",
-                conflicts="yes",
-                ci_failing_count=1,
-            ),
-        )
-
-        self.assertIn("**Waiting on the author** · refreshed ", body)
-        self.assertIn("Resolve merge conflicts.", body)
-        self.assertIn("Investigate required status check failures.", body)
-        self.assertIn("Should this be with reviewers?", body)
-
     def test_conflicted_held_pr_names_the_outstanding_gate(self) -> None:
         body = pr_status_comment.render_status_comment(
             self.pr(),
@@ -498,21 +483,8 @@ class RenderStatusCommentTest(unittest.TestCase):
             ),
         )
 
-        self.assertIn("Resolve merge conflicts.", body)
         self.assertIn("Wait for the required status checks to report;", body)
-
-    def test_waiting_on_maintainers_keeps_route_and_names_merge_conflicts(self) -> None:
-        body = pr_status_comment.render_status_comment(
-            self.pr(),
-            status_result(
-                DashboardRoute.MAINTAINER,
-                author="alice",
-                conflicts="yes",
-            ),
-        )
-
-        self.assertIn("**Waiting on maintainers** · refreshed ", body)
-        self.assertIn("Resolve merge conflicts, then merge when ready.", body)
+        self.assertNotIn("merge conflicts", body.lower())
 
     def test_held_pr_names_only_the_outstanding_check_gate(self) -> None:
         body = pr_status_comment.render_status_comment(
@@ -911,6 +883,30 @@ class UpsertStatusCommentTest(unittest.TestCase):
             )
 
         self.assertEqual([], self.commands)
+
+    def test_conflict_alone_does_not_update_comment(self) -> None:
+        for route in (
+            DashboardRoute.AUTHOR,
+            DashboardRoute.APPROVER,
+            DashboardRoute.MAINTAINER,
+        ):
+            with self.subTest(route=route):
+                existing_body = pr_status_comment.render_status_comment(
+                    self.pr,
+                    status_result(route, conflicts="no"),
+                    refreshed_at="2026-07-18 12:34 UTC",
+                )
+                self.commands.clear()
+                with patch.object(
+                    pr_status_comment, "managed_status_comments",
+                    return_value=[{"id": 7, "body": existing_body}],
+                ):
+                    pr_status_comment.upsert_status_comment(
+                        "open-telemetry/example", 1, self.pr,
+                        status_result(route, conflicts="yes"),
+                    )
+
+                self.assertEqual([], self.commands)
 
     @patch.object(
         pr_status_comment, "utc_now",

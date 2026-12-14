@@ -17,6 +17,7 @@ from copilot_review import (
     copilot_review_in_flight,
     copilot_review_status,
     copilot_review_window_expired,
+    dependency_bot_has_completed_review,
     is_copilot_quota_failure,
     is_copilot_reviewer,
     refresh_copilot_review_cycle,
@@ -46,6 +47,8 @@ def _preflight_decision(
         return "covered", ""
     if stale_reason:
         return "blocked", stale_reason
+    if dependency_bot_has_completed_review(snapshot.author_login, exists):
+        return "blocked", "dependency bot PR already has a completed Copilot review"
     error_count = copilot_review_error_count(reviews, snapshot.head_sha)
     if error_count >= COPILOT_REVIEW_ERROR_LIMIT:
         return "blocked", f"Copilot reported {error_count} errors on head {snapshot.head_sha}"

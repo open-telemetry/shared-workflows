@@ -7,14 +7,6 @@ on:
         description: Public OpenTelemetry repository name, without the owner.
         required: true
         type: string
-      start:
-        description: First UTC PR merge date, inclusive, YYYY-MM-DD. Defaults to the collection start.
-        default: ""
-        type: string
-      end:
-        description: Last UTC PR merge date, inclusive, YYYY-MM-DD. Defaults to two UTC days before dispatch.
-        default: ""
-        type: string
       preview:
         description: Keep the patch as an artifact without publishing a bot PR.
         default: false
@@ -32,6 +24,4 @@ jobs:
       OPENTELEMETRYBOT_GITHUB_TOKEN: ${{ secrets.OPENTELEMETRYBOT_GITHUB_TOKEN }}
     with:
       repository: ${{ inputs.repository }}
-      start: ${{ inputs.start }}
-      end: ${{ inputs.end }}
       preview: ${{ inputs.preview }}

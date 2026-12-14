@@ -1,0 +1,31 @@
+name: CI flake report
+
+on:
+  workflow_call:
+    inputs:
+      workflows:
+        description: JSON array of workflow filenames to include in the flake report
+        type: string
+        required: true
+
+permissions: {}
+
+jobs:
+  report:
+    permissions:
+      actions: read
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          persist-credentials: false
+
+      - name: Report jobs that recovered on retry
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WORKFLOWS: ${{ inputs.workflows }}
+        run: python3 .github/scripts/ci-rerun/ci_rerun.py report

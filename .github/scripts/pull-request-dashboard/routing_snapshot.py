@@ -32,6 +32,7 @@ class RoutingSnapshot:
     has_conflicts: bool = False
     reviews: tuple[Review, ...] = ()
     base_sha: str = ""
+    author_login: str = ""
 
 
 def _digest(value: Any) -> str:
@@ -72,6 +73,7 @@ def build_routing_snapshot(source: PullRequestSource) -> RoutingSnapshot:
         has_conflicts=pr.conflicts == "yes",
         reviews=source.reviews,
         base_sha=pr.base_sha,
+        author_login=pr.author.login,
     )
 
 
