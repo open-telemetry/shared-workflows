@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from uuid import uuid4
 
 from copilot_model import AssessmentError, CLEANUP_TIMEOUT, create_sdk_client, json_response_text, stop_sdk_client
-from draft_checkout import DraftCheckout, line_count
+from draft_checkout import DraftCheckout, InvalidPinnedReference, line_count
 from github_data import DataError
 from public_data import copilot_credentials, safe_payload
 from review_instructions import AUTHORING_GUIDE, AUTHORING_INSTRUCTIONS, is_instruction
@@ -156,9 +156,9 @@ skipped findings, not just differences from the peer.
 
 
 REPAIR_CITATIONS = """
-Your previous decision contains a malformed pinned evidence reference. In "context" and
-in the "workflow" and "check" fields of each "ci" entry, cite a line you can verify in
-../../original as a JSON object with a repository-relative "path" and an integer "line".
+The validator rejected a pinned evidence reference: {error}.
+In "context" and in each "ci" entry's "workflow" and "check" fields, cite a line you can
+verify in ../../original as a JSON object with a repository-relative "path" and an integer "line".
 Do not use strings or URLs in place of these objects. Keep the checkout unchanged.
 Return the complete corrected JSON decision with the same action.
 """
@@ -171,10 +171,6 @@ about changes that did not land. In Update, cite a finding once per edit it supp
 actual edit addresses it, record it as skipped once with a reason. Do not invent evidence.
 Keep the checkout unchanged and return the complete corrected JSON with the same action.
 """
-
-
-class InvalidPinnedReferenceFields(DataError):
-    pass
 
 
 class DraftEvidenceMismatch(DataError):
@@ -209,7 +205,7 @@ def keep_fields(value, required, label, *, optional=(), error_type=DataError):
 
 
 def checked_reference(workspace, value, *, workflow=False):
-    keep_fields(value, "path line", "pinned evidence reference", error_type=InvalidPinnedReferenceFields)
+    keep_fields(value, "path line", "pinned evidence reference", error_type=InvalidPinnedReference)
     return workspace.reference(value["path"], value["line"], workflow=workflow)
 
 
@@ -427,15 +423,15 @@ class Author:
             draft = self.workspace.initial if action == "discard" else changes
             try:
                 selected = await asyncio.to_thread(candidate, self.workspace, reply, draft)
-            except (InvalidPinnedReferenceFields, DraftEvidenceMismatch) as error:
+            except (InvalidPinnedReference, DraftEvidenceMismatch) as error:
                 if isinstance(error, DraftEvidenceMismatch):
                     patch = await asyncio.to_thread(self.workspace.patch, draft)
                     await asyncio.to_thread((self.workspace.evidence / "actual.patch").write_bytes, patch)
                     repair = REPAIR_EDITS.format(error=error)
                     diagnostic = "draft evidence mismatch"
                 else:
-                    repair = REPAIR_CITATIONS
-                    diagnostic = "malformed citation"
+                    repair = REPAIR_CITATIONS.format(error=error)
+                    diagnostic = "invalid pinned citation"
                 logging.warning("%s returned invalid evidence during %s (%s); requesting one repair",
                                 self.model, stage, diagnostic)
                 reply = await self.decision(f"{stage} repair", repair)

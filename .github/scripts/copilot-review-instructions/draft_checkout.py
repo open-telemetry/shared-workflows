@@ -12,6 +12,10 @@ from review_instructions import AUTHORING_GUIDE, AUTHORING_INSTRUCTIONS, is_inst
 PATCH_BYTES = 2_000_000
 
 
+class InvalidPinnedReference(DataError):
+    pass
+
+
 def line_count(text):
     return text.count("\n") + (bool(text) and not text.endswith("\n"))
 
@@ -143,5 +147,6 @@ class DraftCheckout:
         text = self.original(path)
         if (text is None or type(line) is not int or not 1 <= line <= line_count(text)
                 or workflow and not (path.startswith(".github/workflows/") and path.endswith((".yaml", ".yml")))):
-            raise DataError("Evidence must cite a valid line from the pinned checkout")
+            location = f"{path!r}, line {line}" if type(line) is int else f"{path!r} without an integer line"
+            raise InvalidPinnedReference(f"Evidence must cite a valid line from the pinned checkout: {location}")
         return f"{blob_url(self.repo, self.snapshot.revision, path)}#L{line}"
