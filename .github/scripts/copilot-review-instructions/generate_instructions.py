@@ -95,6 +95,11 @@ that may be simpler to change, drop that edit and mark an otherwise skipped find
 without claiming an unverified defect or implementing a fix. This is a PR-description note.
 A finding may still support a different retained edit; do not also list it as skipped.
 
+Choose the destination before editing. Use kind "instruction" only for
+.github/copilot-instructions.md or a *.instructions.md file under .github/instructions/.
+Prefer an existing instruction file whose scope matches the rule. Do not put Copilot review
+rules in AGENTS.md or label them "docs" or "comment" to use a different file.
+
 Make only small clarifications in existing relevant prose ("docs") or explanatory code
 comments ("comment"), or use instructions as above. Do not invent documentation homes,
 write standalone sections, use tooling directives, or change behavior, tests, or
@@ -141,6 +146,8 @@ after checks and limits, what makes the mechanism recur beyond the fix, and whet
 smaller durable remedy belongs at a different scope or location. Agreement is not evidence.
 Narrow, relocate, or drop edits that do not survive those checks, accounting for their
 findings in the complete decision. Do not implement a suggested simpler code change.
+Before accepting or returning a revised Update draft, recheck that each edit's kind matches
+its destination using the Update destination rules.
 If you endorse the peer patch and its decisions unchanged, make no edits and return
 only {"action":"accept","reason":"why the peer result is right"}. Otherwise revise
 the checkout and return a complete new proposal, including all retained edits and
@@ -273,8 +280,10 @@ def candidate(workspace, reply, changes):
                 "reason": note(row["reason"], "edit reason")}
         if updates:
             kind = row["kind"]
-            if kind not in ("instruction", "docs", "comment") or (kind == "instruction") != is_instruction(path):
-                raise DataError("Edit destination does not match its file")
+            if kind not in ("instruction", "docs", "comment"):
+                raise DataError(f"Invalid edit kind for {path!r}; expected 'instruction', 'docs', or 'comment'")
+            if (kind == "instruction") != is_instruction(path):
+                raise DataError(f"Edit destination does not match its file: {path!r} has kind {kind!r}")
             ids = array(row["findings"], "finding IDs")
             if not ids:
                 raise DataError("An update edit needs a verified review finding")
