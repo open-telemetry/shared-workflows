@@ -51,8 +51,8 @@ one disposition: cite it in one or more edits, or record once why you skipped it
 Several findings can support one edit. List each finding at most once per edit.
 A single finding suffices if the evidence supports a useful edit today.
 
-For every retained edit, including docs and comments, use the existing "audit_example" to
-justify the guidance:
+For every retained edit, including docs and comments, use the existing "audit_example"
+text field to justify the guidance. Keep it a single nonempty string, not an object or array:
 - Describe a plausible future mistake and name its concrete remaining consequence after
   existing checks, timeouts, and other limits do their job. Do not stop at the original
   symptom or say only that something could fail. Silent wrong results strongly favor
