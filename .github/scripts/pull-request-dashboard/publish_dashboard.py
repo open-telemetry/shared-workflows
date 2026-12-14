@@ -265,7 +265,10 @@ def collect_display_metadata(
         member.number
         for stack in stacks
         for member in stack.members
-        if member.number not in cached_numbers
+        if (
+            member.state == "open" and not member.merged
+            and member.number in by_number and member.number not in cached_numbers
+        )
     )
     if display_cache is not None:
         result = _collect_cached_display_metadata(
@@ -283,7 +286,6 @@ def collect_display_metadata(
                 include_commits=False,
                 include_display_details=True,
             )
-            titles[number] = source.pull_request.title
             listed = by_number.get(number) or {}
             author = listed.get("effectiveAuthor") or _display_author(repo, source.pull_request)
         except (GhCommandError, GhNotFoundError, TransientGhError) as error:
@@ -319,27 +321,17 @@ def _collect_cached_display_metadata(
     identities: dict[int, tuple[str, bool]] = {}
     identity_errors: set[int] = set()
     for number in sorted(needed):
-        listed = by_number.get(number)
-        head_sha = (listed or {}).get("headRefOid")
-        is_draft = bool((listed or {}).get("isDraft"))
+        listed = by_number[number]
+        head_sha = listed.get("headRefOid")
+        is_draft = bool(listed.get("isDraft"))
         if not isinstance(head_sha, str) or not head_sha:
-            try:
-                # The open PR listing carries its REST head SHA. Closed stack
-                # members are resolved with the lightweight REST pull endpoint.
-                pull = gh_api(f"/repos/{repo}/pulls/{number}")
-                head = pull.get("head") if isinstance(pull, dict) else None
-                head_sha = head.get("sha") if isinstance(head, dict) else None
-                if not isinstance(head_sha, str) or not head_sha:
-                    raise ValueError(f"PR #{number} has no live head SHA")
-                is_draft = pull.get("draft") is True
-            except (GhCommandError, GhNotFoundError, TransientGhError, ValueError):
-                cache.mark_dirty(number)
-                identity_errors.add(number)
-                print(
-                    f"warning: display cache identity unavailable for PR #{number}",
-                    file=sys.stderr,
-                )
-                continue
+            cache.mark_dirty(number)
+            identity_errors.add(number)
+            print(
+                f"warning: display cache identity unavailable for PR #{number}",
+                file=sys.stderr,
+            )
+            continue
         identities[number] = (head_sha, is_draft)
 
     ttl_due = cache.ttl_refresh_numbers(identities, approver_logins)
@@ -371,9 +363,7 @@ def _collect_cached_display_metadata(
                     file=sys.stderr,
                 )
             facts[number] = entry.facts
-            if number not in by_number:
-                titles[number] = entry.title
-            if number in by_number and is_draft:
+            if is_draft:
                 by_number[number]["effectiveAuthor"] = entry.effective_author
                 by_number[number]["draftSince"] = entry.draft_since
 
@@ -400,7 +390,6 @@ def _collect_cached_display_metadata(
                     file=sys.stderr,
                 )
                 continue
-            titles[number] = source.pull_request.title
             if source.checks is None:
                 raise TransientGhError("display checks unavailable")
             author = _display_author(repo, source.pull_request)
@@ -454,9 +443,8 @@ def _collect_cached_display_metadata(
                 draft_since = (entry.draft_since if entry else "") or metadata.created_at
             else:
                 draft_since = transitions.get(number) or metadata.created_at
-            if number in by_number:
-                by_number[number]["effectiveAuthor"] = author
-                by_number[number]["draftSince"] = draft_since
+            by_number[number]["effectiveAuthor"] = author
+            by_number[number]["draftSince"] = draft_since
         facts[number] = pr_facts
         if not metadata.is_draft or transition_error is None:
             cache.store(
@@ -483,9 +471,7 @@ def _collect_cached_display_metadata(
                 file=sys.stderr,
             )
             facts[number] = entry.facts
-            if number not in by_number:
-                titles.setdefault(number, entry.title)
-            if number in by_number and entry.is_draft:
+            if entry.is_draft:
                 by_number[number]["effectiveAuthor"] = entry.effective_author
                 by_number[number]["draftSince"] = entry.draft_since
 

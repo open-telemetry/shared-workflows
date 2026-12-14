@@ -369,6 +369,7 @@ def _stack_badges(stack: NativeStack) -> dict[int, str]:
             f"(#user-content-native-stack-{stack.number})"
         )
         for position, member in enumerate(stack.members, start=1)
+        if member.state == "open" and not member.merged
     }
 
 
@@ -388,13 +389,11 @@ def _stack_reference(
         "|:---:|---|---|---|:---:|:---:|",
     ]
     for position, member in reversed(list(enumerate(stack.members, start=1))):
+        if member.state != "open" or member.merged:
+            continue
         result = results.get(member.number)
         facts = display_facts.get(member.number)
-        if member.merged:
-            status = "Merged"
-        elif member.state == "closed":
-            status = "Closed"
-        elif member.is_draft:
+        if member.is_draft:
             status = "Draft"
         else:
             status = route_label(result.route.value) if result else "?"
@@ -430,7 +429,13 @@ def render_pr_tables(
         for result in results
     }
     display_facts = display_facts or {}
-    references = list(stacks)
+    references = [
+        stack for stack in stacks
+        if any(
+            member.state == "open" and not member.merged
+            for member in stack.members
+        )
+    ]
     stack_badges = {
         number: badge
         for stack in references

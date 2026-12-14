@@ -60,7 +60,7 @@ FULL_PUBLISH_DELIVERED_FILE = "full-publish-delivered.json"
 DASHBOARD_STATE_VERSION = 34
 DASHBOARD_STATE_COMPATIBLE_VERSIONS = (20, 21, 23)
 # Rendering of the repository-wide dashboard issue.
-DASHBOARD_RENDER_REVISION = 2
+DASHBOARD_RENDER_REVISION = 3
 # display-cache.json: disposable dashboard display facts.
 DISPLAY_CACHE_STATE_VERSION = 1
 # backfill-state.json: round-robin cursor used by full dashboard refreshes.
