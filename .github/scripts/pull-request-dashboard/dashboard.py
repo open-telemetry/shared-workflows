@@ -502,19 +502,21 @@ def select_backfill_prs(
         if type(number) is int and number in selected_prs_by_number
     )) if isinstance(pending, list) else []
     pending_numbers = pending_numbers[:max_prs]
-    pending_set = set(pending_numbers)
-    failed_pr_numbers = backfill_failed_pr_numbers(backfill_state)
-    priority_failed_numbers = [
-        number
-        for number in rotated_eligible_numbers
-        if number in failed_pr_numbers and number not in pending_set
-    ][:min(max_prs - len(pending_numbers), BACKFILL_FAILED_PR_PRIORITY_LIMIT)]
-    priority_failed_number_set = set(priority_failed_numbers) | pending_set
-    selected_numbers = pending_numbers + priority_failed_numbers + [
-        number
-        for number in rotated_eligible_numbers
-        if number not in priority_failed_number_set
-    ][:max_prs - len(pending_numbers) - len(priority_failed_numbers)]
+    if pending_numbers:
+        selected_numbers = pending_numbers
+    else:
+        failed_pr_numbers = backfill_failed_pr_numbers(backfill_state)
+        priority_failed_numbers = [
+            number
+            for number in rotated_eligible_numbers
+            if number in failed_pr_numbers
+        ][:min(max_prs, BACKFILL_FAILED_PR_PRIORITY_LIMIT)]
+        priority_failed_number_set = set(priority_failed_numbers)
+        selected_numbers = priority_failed_numbers + [
+            number
+            for number in rotated_eligible_numbers
+            if number not in priority_failed_number_set
+        ][:max_prs - len(priority_failed_numbers)]
     return BackfillSelection(
         [selected_prs_by_number[number] for number in selected_numbers],
         cached_pr_numbers_to_remove,
@@ -654,12 +656,17 @@ def save_dashboard_update_state(
     return 0
 
 
-def update_backfill_progress(pr_number: int, *, failed: bool | None) -> set[int]:
+def update_backfill_progress(
+    pr_number: int, *, failed: bool | None, eligible_numbers: set[int],
+) -> set[int]:
     backfill_state = load_backfill_state()
     set_backfill_cursor_pr_number(backfill_state, pr_number)
     pending = backfill_state.get("quota_pending_pr_numbers")
     if isinstance(pending, list):
-        remaining = [number for number in pending if number != pr_number]
+        remaining = [
+            number for number in pending
+            if type(number) is int and number in eligible_numbers and number != pr_number
+        ]
         if remaining:
             backfill_state["quota_pending_pr_numbers"] = remaining
         else:
@@ -849,6 +856,10 @@ async def update_dashboard_for_backfill(
         backfill_state,
         DEFAULT_BACKFILL_MAX_PRS,
     )
+    eligible_numbers = {
+        pr["number"] for pr in prs
+        if not pr.get("isDraft") or not dashboard_state.is_draft(pr["number"])
+    }
 
     if selection.cached_pr_numbers_to_remove:
         observed_at = utc_now()
@@ -875,6 +886,10 @@ async def update_dashboard_for_backfill(
     if not selection.selected_prs:
         def save_current_dashboard_state() -> int:
             dashboard_state = load_dashboard_state_cache() or empty_state()
+            backfill_state = load_backfill_state()
+            if "quota_pending_pr_numbers" in backfill_state:
+                backfill_state.pop("quota_pending_pr_numbers")
+                save_backfill_state(backfill_state)
             completed_state = complete_initial_backfill_if_ready(
                 dashboard_state,
                 open_pr_numbers,
@@ -920,7 +935,10 @@ async def update_dashboard_for_backfill(
                 pending = existing if isinstance(existing, list) else []
                 state["quota_pending_pr_numbers"] = list(dict.fromkeys(
                     [pr["number"] for pr in selection.selected_prs[index:]]
-                    + [number for number in pending if type(number) is int]
+                    + [
+                        number for number in pending
+                        if type(number) is int and number in eligible_numbers
+                    ]
                 ))
                 save_backfill_state(state)
                 return 0
@@ -942,7 +960,9 @@ async def update_dashboard_for_backfill(
             )
             if acceptance.failed_result_rejected:
                 reject_failed_dashboard_result(calculation.evaluated_result)
-                failed_pr_numbers = update_backfill_progress(pr_number, failed=True)
+                failed_pr_numbers = update_backfill_progress(
+                    pr_number, failed=True, eligible_numbers=eligible_numbers,
+                )
                 completed_state = complete_initial_backfill_if_ready(
                     acceptance.dashboard_state,
                     open_pr_numbers,
@@ -971,6 +991,7 @@ async def update_dashboard_for_backfill(
                     or calculation.evaluated_result is None
                     else None
                 ),
+                eligible_numbers=eligible_numbers,
             )
             completed_state = complete_initial_backfill_if_ready(
                 acceptance.dashboard_state,

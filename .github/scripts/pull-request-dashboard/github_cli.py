@@ -197,7 +197,7 @@ def _is_quota_failure(
         return True
     if cmd[1:3] == ["api", "graphql"] and _graphql_rate_limited(stdout):
         return True
-    return status in (403, 429) and (
+    return status == 429 or status == 403 and (
         _retry_after_seconds({"retry-after": headers.get("retry-after", "")}) is not None
         or headers.get("x-ratelimit-remaining") == "0"
     )

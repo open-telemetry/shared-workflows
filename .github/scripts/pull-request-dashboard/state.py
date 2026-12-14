@@ -62,7 +62,7 @@ DASHBOARD_STATE_COMPATIBLE_VERSIONS = (20, 21, 23)
 # Rendering of the repository-wide dashboard issue.
 DASHBOARD_RENDER_REVISION = 2
 # backfill-state.json: round-robin cursor used by full dashboard refreshes.
-BACKFILL_STATE_VERSION = 3
+BACKFILL_STATE_VERSION = 4
 # notification-state.json: pending and delivered Slack notification records.
 NOTIFICATION_STATE_VERSION = 3
 # author-nudge-state.json: waiting episodes and delivered author reminders.
@@ -276,7 +276,9 @@ def save_state_file(path: Path, state: dict[str, Any], version: int) -> None:
 
 
 def load_backfill_state() -> dict[str, Any]:
-    state = load_state_file(backfill_state_path(), BACKFILL_STATE_VERSION)
+    state = load_state_file(
+        backfill_state_path(), BACKFILL_STATE_VERSION, compatible_versions=(3,),
+    )
     if state is None:
         return empty_backfill_state()
     cursor = state.get("cursor")

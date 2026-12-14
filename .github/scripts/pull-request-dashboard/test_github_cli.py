@@ -321,7 +321,7 @@ class GhQuotaTest(unittest.TestCase):
             (403, "Retry-After: 30\nX-RateLimit-Remaining: 1\nX-RateLimit-Reset: 1035\n", 30.0, GhQuotaError),
             (403, "X-RateLimit-Remaining: 1\nX-RateLimit-Reset: 1035\n", None, GhCommandError),
             (403, "", None, GhCommandError),
-            (429, "", None, GhCommandError),
+            (429, "", None, GhQuotaError),
             (500, "Retry-After: 30\n", None, GhCommandError),
         )
         for status, headers, delay, error_type in cases:
