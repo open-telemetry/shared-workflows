@@ -299,7 +299,7 @@ def publish(name, directory, *, dry_run, incremental=False):
         return
     body = pr_body(data, incremental=incremental)
     if dry_run:
-        print("Dry run: would open a draft PR on a fresh bot branch. No repository changes made.")
+        print("Dry run: would open a ready-for-review PR on a fresh bot branch. No repository changes made.")
         return
     title = ("Update review guidance based on merged PRs" if incremental
              else "[shared-workflows] Align Copilot review instructions with the authoring guide")
@@ -318,13 +318,17 @@ def publish(name, directory, *, dry_run, incremental=False):
         pull = github.write("POST", f"repos/{repo}/pulls", {
             "title": title,
             "body": body,
-            "head": f"{BOT}:{branch}", "base": base, "draft": True,
+            "head": f"{BOT}:{branch}", "base": base, "draft": False,
         })
         print(pull["html_url"], flush=True)
         try:
             request_review(github, repo, pull["number"], commit)
         except DataError as error:
             print(f"::warning::{error}")
+        try:
+            evidence_comments(github, repo, pull["number"], commit, data["revision"], path, data["edits"])
+        except BudgetExhausted as error:
+            print(f"::warning::{error}; use the evidence artifact for remaining citations")
 
 
 def main():
