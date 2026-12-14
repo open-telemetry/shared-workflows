@@ -1878,6 +1878,14 @@ class StateTest(unittest.TestCase):
                 self.assertFalse(claim_delivery_versions())
             self.assertEqual(migrated, load_backfill_state())
 
+    def test_unreadable_backfill_pending_checkpoint_fails_closed(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir, patch("state._state_dir", Path(temp_dir)):
+            (Path(temp_dir) / "backfill-quota-pending.json").write_text(
+                "{invalid", encoding="utf-8",
+            )
+            with self.assertRaisesRegex(RuntimeError, "unreadable pending backfill state"):
+                load_backfill_state()
+
     def test_targeted_update_preserves_initial_backfill_marker(self) -> None:
         state = empty_state().with_initial_backfill_complete()
 

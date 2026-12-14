@@ -37,6 +37,7 @@ from telemetry import session as telemetry_session
 
 DASHBOARD_MARKDOWN_FILE = "pull-request-dashboard.md"
 BACKFILL_STATE_FILE = "backfill-state.json"
+BACKFILL_PENDING_STATE_FILE = "backfill-quota-pending.json"
 AUTHOR_NUDGE_STATE_FILE = "author-nudge-state.json"
 # Legacy request receipts used to seed the dispatch journal.
 COPILOT_REVIEW_REQUEST_STATE_FILE = "copilot-review-request-state.json"
@@ -276,9 +277,20 @@ def save_state_file(path: Path, state: dict[str, Any], version: int) -> None:
 
 
 def load_backfill_state() -> dict[str, Any]:
-    state = load_state_file(
-        backfill_state_path(), BACKFILL_STATE_VERSION, compatible_versions=(3,),
-    )
+    pending_path = state_dir() / BACKFILL_PENDING_STATE_FILE
+    # Older calculation writers can replace backfill-state.json before delivery
+    # fencing, but do not touch this checkpoint.
+    if pending_path.exists():
+        state = load_state_file(pending_path, BACKFILL_STATE_VERSION)
+        pending = state.get("quota_pending_pr_numbers") if state is not None else None
+        if not isinstance(pending, list) or not pending or any(
+            type(number) is not int or number <= 0 for number in pending
+        ):
+            raise RuntimeError(f"unreadable pending backfill state {pending_path}")
+    else:
+        state = load_state_file(
+            backfill_state_path(), BACKFILL_STATE_VERSION, compatible_versions=(3,),
+        )
     if state is None:
         return empty_backfill_state()
     cursor = state.get("cursor")
@@ -292,6 +304,11 @@ def save_backfill_state(state: dict[str, Any]) -> None:
     stored = {k: v for k, v in state.items() if k != "prs"}
     stored.setdefault("cursor", {})
     save_state_file(backfill_state_path(), stored, BACKFILL_STATE_VERSION)
+    pending_path = state_dir() / BACKFILL_PENDING_STATE_FILE
+    if isinstance(stored.get("quota_pending_pr_numbers"), list) and stored["quota_pending_pr_numbers"]:
+        save_state_file(pending_path, stored, BACKFILL_STATE_VERSION)
+    else:
+        pending_path.unlink(missing_ok=True)
 
 
 def load_status_comment_rollout_state_file(path: Path) -> dict[str, Any]:
