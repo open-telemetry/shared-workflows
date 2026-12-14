@@ -637,7 +637,11 @@ class RenderTest(unittest.TestCase):
         self.assertIn("[Stack 2/4](#user-content-native-stack-21885)", markdown)
         self.assertIn("[Stack 3/4](#user-content-native-stack-21885)", markdown)
         self.assertEqual(1, markdown.count("<details>"))
-        self.assertIn('<h3 id="native-stack-21885">Native stack 21885</h3>', markdown)
+        self.assertIn(
+            '<div id="native-stack-21885"><br><br></div>\n\n'
+            "### Native stack 21885\n\n| Layer | PR | Status | Reviewers | CI | Conflicts |",
+            markdown,
+        )
         self.assertLess(markdown.index("## Draft pull requests"), markdown.index("<details>"))
         self.assertIn("| 4/4 | [#4](https://github.com/owner/repo/pull/4) &lt;Closed&gt; | Closed | ? | ? | ? |", markdown)
         self.assertIn("| 1/4 | [#1](https://github.com/owner/repo/pull/1) Merged \\| base | Merged | ? | ? | ? |", markdown)

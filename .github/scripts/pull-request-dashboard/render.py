@@ -379,7 +379,10 @@ def _stack_reference(
     repo: str | None,
 ) -> list[str]:
     lines = [
-        f'<h3 id="native-stack-{stack.number}">Native stack {stack.number}</h3>',
+        # GitHub puts fragment targets under its sticky issue header and strips inline styles.
+        f'<div id="native-stack-{stack.number}"><br><br></div>',
+        "",
+        f"### Native stack {stack.number}",
         "",
         "| Layer | PR | Status | Reviewers | CI | Conflicts |",
         "|:---:|---|---|---|:---:|:---:|",
