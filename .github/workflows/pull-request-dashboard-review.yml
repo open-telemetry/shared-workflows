@@ -79,10 +79,10 @@ jobs:
         run: |
           npm ci --prefix .github/scripts/pull-request-dashboard/review
           echo "$GITHUB_WORKSPACE/.github/scripts/pull-request-dashboard/review/node_modules/.bin" >> "$GITHUB_PATH"
-      - uses: github/gh-aw-firewall@d9272015d8523b4c9cf3b00ce26b507046cbf1a3 # v0.29.11
+      - uses: github/gh-aw-firewall@ed492b3ba69a504411928cc4544f84019ca2bf07 # v0.29.30
         id: firewall
         with:
-          version: v0.29.11
+          version: v0.29.30
       - name: Review independently and agree on findings
         env:
           GH_TOKEN: ${{ steps.read-token.outputs.token }}
