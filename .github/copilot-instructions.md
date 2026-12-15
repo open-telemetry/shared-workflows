@@ -9,5 +9,5 @@
 # Model output validation
 
 - Check that structured model output has the expected fields and that its claims match what the workflow can verify independently.
-- Give the model one repair attempt for a correctable validation error. Provide the specific error and the relevant evidence as data. Let the model correct its response without changing the underlying work or inventing evidence. Handle SDK errors and timeouts separately.
-- Apply the same validation to the repaired response. If it still fails, report the error and do not publish the result.
+- Give the model one repair attempt for a correctable validation error, including malformed JSON. Share this single attempt across parsing and validation. Provide the specific error and the relevant evidence as data. Let the model correct its response without changing the underlying work or inventing evidence. Handle SDK errors and timeouts separately.
+- Apply the same parsing and validation to the repaired response. If either still fails, report the error and do not publish the result.

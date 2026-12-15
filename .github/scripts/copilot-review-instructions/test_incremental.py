@@ -59,7 +59,8 @@ class FakeSession:
         self.turns.append(client_turn_id)
         self.timeouts.append(timeout)
         response = await next(self.steps)(self, prompt)
-        return SimpleNamespace(data=SimpleNamespace(content=json.dumps(response)))
+        return SimpleNamespace(data=SimpleNamespace(content=response if isinstance(response, str)
+                                                   else json.dumps(response)))
 
     async def abort(self):
         self.aborted = True
@@ -344,10 +345,18 @@ class AgenticInstructionTests(unittest.TestCase):
         async def valid(_session, _prompt):
             return proposal(skipped=[skip("F1", "Already documented.")])
 
+        async def malformed(_session, _prompt):
+            return '{"action": "propose",'
+
+        async def change_action(_session, _prompt):
+            return proposal(skipped=[skip("F1", "Already documented.")], action="discard")
+
         for repair, diagnostic in [
             (invalid, "Edit evidence must refer to a changed draft file"),
             (mutate, "Evidence repair must keep the original action and draft changes"),
             (omit, "The proposal did not account for these review findings: F1"),
+            (malformed, "Expecting property name enclosed in double quotes"),
+            (change_action, "Evidence repair must keep the original action and draft changes"),
         ]:
             with (self.subTest(repair=repair.__name__), redirect_stderr(StringIO()) as logs,
                   sdk_drafts([invalid, repair], [valid]) as sessions):
@@ -355,6 +364,98 @@ class AgenticInstructionTests(unittest.TestCase):
                 self.assertEqual(len(sessions[SOL].turns), 2)
                 self.assertIn(f"Instruction draft stopped: {diagnostic}", logs.getvalue())
                 self.assertFalse(self.output.exists())
+
+    def test_malformed_json_repair_uses_the_captured_patch_without_inferring_action(self):
+        snapshot = pinned_repo(self.root, {"README.md": "Existing prose.\n"})
+
+        async def unchanged(_session, _prompt):
+            return proposal(skipped=[skip("F1", "Already documented.")])
+
+        async def malformed(session, _prompt):
+            session.write("README.md", DOC + "\n")
+            return '{"action": "discard", "reason": "unparsed-response-canary",'
+
+        async def repair(session, prompt):
+            self.assertIn("Expecting property name enclosed in double quotes at line 1, column", prompt)
+            self.assertIn("Keep the checkout unchanged", prompt)
+            self.assertNotIn("unparsed-response-canary", prompt)
+            self.assertIn(f"+{DOC}\n".encode(), (session.evidence / "actual.patch").read_bytes())
+            return proposal(edit("README.md", "Clarify the report.", line=1, kind="docs", findings=["F1"],
+                                 audit_example=None, context=[]), skipped=[])
+
+        with (redirect_stderr(StringIO()) as logs,
+              sdk_drafts([unchanged, accept], [malformed, repair]) as sessions):
+            self.assertEqual(self.draft(snapshot, [finding(1)]), 0)
+            self.assertEqual(len(sessions[OPUS].turns), 2)
+            self.assertNotIn("unparsed-response-canary", logs.getvalue())
+        patch_bytes, evidence = self.artifact()
+        self.assertIn(f"+{DOC}\n".encode(), patch_bytes)
+        self.assertEqual(evidence["edits"][0]["file"], "README.md")
+        self.assertIn(f"| draft repair | {OPUS} |", (self.root / "summary").read_text(encoding="utf-8"))
+
+    def test_malformed_json_repair_is_bounded_and_revalidates_the_decision(self):
+        snapshot = pinned_repo(self.root, {"README.md": "Existing prose.\n"})
+
+        async def malformed(session, _prompt):
+            session.write("README.md", DOC + "\n")
+            return '{"reason": "unparsed-response-canary",'
+
+        async def invalid_evidence(_session, _prompt):
+            return proposal(skipped=[skip("F1", "Already documented.")])
+
+        async def invalid_citation(_session, _prompt):
+            return proposal(edit("README.md", "Clarify the report.", line=1, kind="docs", findings=["F1"],
+                                 audit_example=None, context=["README.md"]), skipped=[])
+
+        async def mutate(session, _prompt):
+            session.write("README.md", "Different patch.\n")
+            return proposal(edit("README.md", "Clarify the report.", line=1, kind="docs", findings=["F1"],
+                                 audit_example=None, context=[]), skipped=[])
+
+        async def invalid_action(_session, _prompt):
+            return {"action": "accept", "reason": "No peer to accept."}
+
+        async def unsafe(_session, _prompt):
+            return '{"action":"propose","reason":"\\u0073ynthetic-test-canary","edits":[],"skipped":[]}'
+
+        async def valid(_session, _prompt):
+            return proposal(skipped=[skip("F1", "Already documented.")])
+
+        for repair, diagnostic in [
+            (malformed, "Expecting property name enclosed in double quotes"),
+            (invalid_evidence, "Every changed file needs edit evidence"),
+            (invalid_citation, "Invalid pinned evidence reference fields"),
+            (mutate, "Evidence repair must keep the original action and draft changes"),
+            (invalid_action, "did not provide the requested draft decision"),
+            (unsafe, "The draft decision failed the public-data check"),
+        ]:
+            with (self.subTest(repair=repair.__name__), redirect_stderr(StringIO()) as logs,
+                  patch.dict(os.environ, {"COPILOT_GITHUB_TOKEN": "synthetic-test-canary"}),
+                  sdk_drafts([malformed, repair], [valid]) as sessions):
+                self.assertEqual(self.draft(snapshot, [finding(1)]), 1)
+                self.assertEqual(len(sessions[SOL].turns), 2)
+                self.assertIn(diagnostic, logs.getvalue())
+                self.assertNotIn("unparsed-response-canary", logs.getvalue())
+                self.assertNotIn("synthetic-test-canary", logs.getvalue())
+                self.assertFalse(self.output.exists())
+
+    def test_unsafe_malformed_json_is_not_repaired(self):
+        snapshot = pinned_repo(self.root, {"README.md": "Existing prose.\n"})
+
+        async def unsafe(_session, _prompt):
+            return '{"reason": "synthetic-test-canary",'
+
+        async def valid(_session, _prompt):
+            return proposal(skipped=[skip("F1", "Already documented.")])
+
+        with (redirect_stderr(StringIO()) as logs,
+              patch.dict(os.environ, {"COPILOT_GITHUB_TOKEN": "synthetic-test-canary"}),
+              sdk_drafts([unsafe], [valid]) as sessions):
+            self.assertEqual(self.draft(snapshot, [finding(1)]), 1)
+            self.assertEqual(len(sessions[SOL].turns), 1)
+            self.assertIn("The draft reply failed the public-data check", logs.getvalue())
+            self.assertNotIn("synthetic-test-canary", logs.getvalue())
+            self.assertFalse(self.output.exists())
 
     def test_large_draft_decision_preserves_long_explanations(self):
         snapshot = pinned_repo(self.root, {"README.md": "Existing prose.\n"})
