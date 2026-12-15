@@ -489,6 +489,11 @@ def _collect_cached_display_metadata(
                 by_number[number]["effectiveAuthor"] = entry.effective_author
                 by_number[number]["draftSince"] = entry.draft_since
 
+    for number in needed:
+        listed = by_number[number]
+        if listed.get("isDraft") and not listed.get("effectiveAuthor"):
+            listed["effectiveAuthor"] = effective_author(normalize_pull_request(listed))
+
     _report_display_cache_metrics(
         repo,
         cache,

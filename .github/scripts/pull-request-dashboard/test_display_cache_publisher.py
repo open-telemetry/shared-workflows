@@ -288,6 +288,8 @@ class CachedDisplayCollectionTest(unittest.TestCase):
                 self.assertEqual("2026-12-02T00:00:00Z", listed[3]["draftSince"])
                 self.assertNotIn("draftSince", listed[0])
                 self.assertNotIn("draftSince", listed[1])
+                self.assertNotIn("effectiveAuthor", listed[0])
+                self.assertNotIn("effectiveAuthor", listed[1])
                 self.assertIn("[Stack 3/4]", markdown)
                 self.assertIn("[Stack 4/4]", markdown)
                 self.assertLess(markdown.index("| 4/4 |"), markdown.index("| 3/4 |"))
@@ -392,6 +394,47 @@ class CachedDisplayCollectionTest(unittest.TestCase):
         self.assertIn(7, persisted.dirty_pr_numbers)
         self.assertIn(7, persisted.entries)
 
+    def test_failed_cold_draft_refresh_renders_listed_human_assignee(self) -> None:
+        metadata = pull_request_metadata(number=7, head_sha="head-7", is_draft=True)
+        for result in (
+            TransientGhError("unavailable"),
+            pull_request_source(pull_request=metadata, checks=None),
+        ):
+            for cached_head in (None, "old-head"):
+                with self.subTest(result=type(result).__name__, cached_head=cached_head):
+                    cache = DisplayCache(self.cache_path)
+                    if cached_head:
+                        self._cache_entry(cache, 7, head=cached_head, draft=True)
+                    old_entry = cache.entries.get(7)
+                    prs = [{
+                        "number": 7, "title": "Draft", "isDraft": True,
+                        "headRefOid": "head-7", "createdAt": "2026-01-01T00:00:00Z",
+                        "author": {"login": "Copilot"},
+                        "assignees": [{"login": "human"}],
+                    }]
+                    with (
+                        patch.object(publish_dashboard, "load_dashboard_state_cache", return_value=dashboard_state()),
+                        patch.object(publish_dashboard, "list_open_prs", return_value=prs),
+                        patch.object(publish_dashboard, "list_native_stacks", return_value=()),
+                        patch.object(publish_dashboard, "gh_api") as rest,
+                        patch.object(
+                            publish_dashboard, "fetch_pull_request_source",
+                            side_effect=result if isinstance(result, Exception) else None,
+                            return_value=result,
+                        ) as fetch,
+                        patch.object(publish_dashboard, "fetch_latest_draft_transitions") as transitions,
+                    ):
+                        markdown = publish_dashboard.render_dashboard_markdown(
+                            "owner/repo", display_cache=cache, markdown_path=self.output_paths[0],
+                        ).read_text(encoding="utf-8")
+                    self.assertIn("| #7 Draft | human |", markdown)
+                    self.assertEqual("human", prs[0]["effectiveAuthor"])
+                    self.assertIn(7, cache.dirty_pr_numbers)
+                    self.assertEqual(old_entry, cache.entries.get(7))
+                    fetch.assert_called_once()
+                    rest.assert_not_called()
+                    transitions.assert_not_called()
+
     def test_unavailable_checks_preserve_only_compatible_cache_and_retry(self) -> None:
         for cached_head in ("head-7", "old-head", None):
             with self.subTest(cached_head=cached_head):
@@ -430,6 +473,7 @@ class CachedDisplayCollectionTest(unittest.TestCase):
                     self.assertEqual({7} if cached_head == "head-7" else set(), set(facts))
                     if cached_head == "head-7":
                         self.assertEqual(3, facts[7].ci_failing_count)
+                        self.assertEqual("author-7", prs[0]["effectiveAuthor"])
                     self.assertEqual(old_entry, cache.entries.get(7))
                     self.assertIn(7, cache.dirty_pr_numbers)
                     transitions.assert_not_called()
