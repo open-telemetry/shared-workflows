@@ -75,3 +75,7 @@ Keep `OTEL_GITHUB_STEP_NAME` equal to the step's `name:` and verify the Collecto
 For optional telemetry export, make two GitHub Actions secrets available to the dashboard jobs: `GHA_OTLP_ENDPOINT` for the collector's base URL without `/v1/traces` or `/v1/logs`, and `GHA_OTLP_TOKEN` for the bearer token.
 
 Install telemetry dependencies with the GitHub OIDC token variables removed. Keep the OTLP authorization header out of the environment used to prepare processor code and out of the Copilot CLI subprocess.
+
+To investigate GraphQL quota use, search Actions logs for `GitHub GraphQL operation=`. Group lines by `operation` and sum numeric `cost` values to see each operation's measured primary rate-limit points. PR metadata appears as `pr_metadata`. Each line covers one attempt, so pagination and retries appear separately. No telemetry exporter is needed.
+
+`cost=unavailable` means the attempt failed or did not return `rateLimit.cost`. GitHub does not expose that field for mutations. Count unavailable attempts separately: the numeric sum is incomplete, not a measure of secondary throttling, and does not include GraphQL calls outside the dashboard's request wrapper.

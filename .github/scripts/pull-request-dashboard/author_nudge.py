@@ -61,6 +61,7 @@ CLOSE_STALE_AFTER_DAYS_ENV = "CLOSE_STALE_AFTER_DAYS"
 CLOSE_STALE_EXEMPT_LABELS_ENV = "CLOSE_STALE_EXEMPT_LABELS_JSON"
 COMMENT_MINIMIZATION_STATE_QUERY = """
 query($id: ID!) {
+    rateLimit { cost }
     node(id: $id) {
         ... on IssueComment {
             isMinimized
@@ -532,7 +533,9 @@ def close_stale_pull_request(
 
 
 def comment_minimization_reason(node_id: str) -> str:
-    data = gh_graphql(COMMENT_MINIMIZATION_STATE_QUERY, {"id": node_id})
+    data = gh_graphql(
+        COMMENT_MINIMIZATION_STATE_QUERY, {"id": node_id}, operation="comment_minimization_state",
+    )
     node = (data.get("data") or {}).get("node")
     if not isinstance(node, dict) or "isMinimized" not in node:
         raise RuntimeError("author nudge minimization state not found")
@@ -545,7 +548,7 @@ def comment_minimization_reason(node_id: str) -> str:
 
 
 def unminimize_comment(node_id: str) -> None:
-    data = gh_graphql(UNMINIMIZE_COMMENT_MUTATION, {"id": node_id})
+    data = gh_graphql(UNMINIMIZE_COMMENT_MUTATION, {"id": node_id}, operation="unminimize_comment")
     unminimized = (
         ((data.get("data") or {}).get("unminimizeComment") or {})
         .get("unminimizedComment")
@@ -556,7 +559,7 @@ def unminimize_comment(node_id: str) -> None:
 
 
 def minimize_comment(node_id: str) -> None:
-    data = gh_graphql(MINIMIZE_COMMENT_MUTATION, {"id": node_id})
+    data = gh_graphql(MINIMIZE_COMMENT_MUTATION, {"id": node_id}, operation="minimize_comment")
     minimized = (
         ((data.get("data") or {}).get("minimizeComment") or {})
         .get("minimizedComment")
