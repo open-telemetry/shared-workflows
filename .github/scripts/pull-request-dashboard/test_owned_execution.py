@@ -123,7 +123,7 @@ class OwnedExecutionTest(unittest.TestCase):
                 code = loader.load(ref)
             environment = code.script_dir / ".venv"
             self.assertIn(["uv", "venv", str(environment)], commands)
-            self.assertIn(["uv", "sync", "--locked", "--project", str(code.script_dir)], commands)
+            self.assertIn(["uv", "sync", "--locked", "--no-build", "--project", str(code.script_dir)], commands)
             expected_python = (
                 environment / "Scripts" / "python.exe" if sys.platform == "win32"
                 else environment / "bin" / "python"

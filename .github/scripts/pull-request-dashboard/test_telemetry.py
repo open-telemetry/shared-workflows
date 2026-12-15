@@ -741,17 +741,35 @@ jobs:
 
 
 class TelemetryRequirementsTest(unittest.TestCase):
+    def test_every_setup_uv_step_disables_the_shared_cache(self) -> None:
+        import re
+
+        workflows = sorted((SCRIPT_DIR.parents[1] / "workflows").glob("*.yml"))
+        total = 0
+        for workflow in workflows:
+            text = workflow.read_text(encoding="utf-8")
+            for match in re.finditer(r"uses: astral-sh/setup-uv@\S+[^\n]*\n((?:[ ]{8,}[^\n]*\n)+)", text):
+                total += 1
+                with self.subTest(workflow=workflow.name, line=text[: match.start()].count("\n") + 1):
+                    self.assertIn("enable-cache: false", match.group(1))
+        self.assertGreaterEqual(total, 6)
+
     def test_pyproject_includes_telemetry_dependencies(self) -> None:
-        pyproject_text = (SCRIPT_DIR / "pyproject.toml").read_text(encoding="utf-8")
-        self.assertIn("opentelemetry-api", pyproject_text)
-        self.assertIn("opentelemetry-sdk", pyproject_text)
-        self.assertIn("opentelemetry-exporter-otlp-proto-http", pyproject_text)
-        
-        # Verify all telemetry dependencies are present
-        telemetry_deps = ["opentelemetry-api", "opentelemetry-sdk", "opentelemetry-exporter-otlp-proto-http"]
-        for dep in telemetry_deps:
+        import re
+        import tomllib
+
+        pyproject = tomllib.loads((SCRIPT_DIR / "pyproject.toml").read_text(encoding="utf-8"))
+        declared = {
+            re.split(r"[\s<>=!~;\[]", dependency, maxsplit=1)[0].lower()
+            for dependency in pyproject["project"]["dependencies"]
+        }
+        for dep in (
+            "opentelemetry-api",
+            "opentelemetry-sdk",
+            "opentelemetry-exporter-otlp-proto-http",
+        ):
             with self.subTest(dependency=dep):
-                self.assertIn(dep, pyproject_text)
+                self.assertIn(dep, declared)
 
     def test_uv_lock_pins_and_hashes_every_package(self) -> None:
         import tomllib

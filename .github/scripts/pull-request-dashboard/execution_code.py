@@ -109,7 +109,7 @@ class ExecutionCodeLoader:
                 else environment / "bin" / "python"
             )
             # Install dependencies with uv sync --locked for reproducible builds
-            self._run(["uv", "sync", "--locked", "--project", str(script_dir)])
+            self._run(["uv", "sync", "--locked", "--no-build", "--project", str(script_dir)])
         else:
             # Legacy pip-based installation for stable refs and older rollback targets
             environment = directory / "venv"
