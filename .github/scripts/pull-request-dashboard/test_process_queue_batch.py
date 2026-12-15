@@ -174,6 +174,36 @@ class QueueBatchTest(unittest.TestCase):
         self.assertFalse(any("team" in argument for argument in command))
         self.assertEqual('["example-approvers"]', env["APPROVER_TEAMS_JSON"])
 
+    def test_publish_invalidates_resolved_refreshes_and_retries_after_failure(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            config = Path(directory) / "repositories.json"
+            config.write_text('[{"name":"example"}]', encoding="utf-8")
+            processor = process_queue_batch.DashboardBatchProcessor(config)
+            head = claim("example#head:abc", "example", head_sha="a" * 40)
+            direct = claim("example#pr:8", "example", pr_number=8)
+            items, _ = resolve_work_items([head, direct], lambda *_: (7,))
+            with (
+                mock.patch.object(processor, "_initial_backfill_complete", return_value=True),
+                mock.patch.object(processor, "_update_dashboard"),
+                mock.patch.object(processor, "_deliver", side_effect=[
+                    (True, None, 1, False), (True, None, 2, False),
+                ]),
+                mock.patch.object(processor, "_publish", side_effect=[
+                    RuntimeError("publish failed"), None,
+                ]) as publish,
+                mock.patch.object(processor, "_complete_full_publish"),
+            ):
+                processor.process_repository("example", items)
+
+        self.assertEqual(2, publish.call_count)
+        for invocation in publish.call_args_list:
+            env = invocation.args[3]
+            self.assertEqual([7, 8], json.loads(env["PR_DASHBOARD_DISPLAY_INVALIDATE_JSON"]))
+            self.assertEqual(
+                "otelbot/pull-request-dashboard-delivery/example",
+                env["PR_DASHBOARD_DISPLAY_DELIVERY_BRANCH"],
+            )
+
     def test_delivery_lease_waits_for_ownership_and_releases_its_generation(self) -> None:
         client = mock.Mock()
         client.call.side_effect = [

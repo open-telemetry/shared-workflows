@@ -1804,6 +1804,28 @@ class StateTest(unittest.TestCase):
             self.assertFalse(claim_delivery_versions())
             self.assertEqual(newer, load_delivery_versions())
 
+    def test_display_cache_version_fences_old_workers_without_resetting_routing(self) -> None:
+        from display_cache import DisplayCache
+        from state import DISPLAY_CACHE_STATE_VERSION
+
+        with tempfile.TemporaryDirectory() as temp_dir, patch("state._state_dir", Path(temp_dir)), \
+                patch("state._using_delivery_state", False):
+            routing_path = dashboard_state_path()
+            routing_path.write_text('{"routing": "preserved"}', encoding="utf-8")
+            current = current_delivery_versions()
+            old_worker = {key: value for key, value in current.items()
+                          if key != "DISPLAY_CACHE_STATE_VERSION"}
+            with patch("state.current_delivery_versions", return_value=old_worker):
+                self.assertTrue(claim_delivery_versions())
+            self.assertTrue(claim_delivery_versions())
+            cache_path = Path(temp_dir) / "display-cache.json"
+            DisplayCache(cache_path).save()
+            self.assertEqual(DISPLAY_CACHE_STATE_VERSION, current["DISPLAY_CACHE_STATE_VERSION"])
+            self.assertEqual(DISPLAY_CACHE_STATE_VERSION, json.loads(cache_path.read_text())["version"])
+            with patch("state.current_delivery_versions", return_value=old_worker):
+                self.assertFalse(claim_delivery_versions())
+            self.assertEqual('{"routing": "preserved"}', routing_path.read_text())
+
     def test_lifecycle_state_version_blocks_incompatible_delivery_workers(self) -> None:
         current = current_delivery_versions()
         for old_version in (13, 16, 30):
