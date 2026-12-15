@@ -7,6 +7,7 @@ Reports three signals, because they answer different questions:
                  stability signal, lower is better
   accuracy       agreement with cases a human has adjudicated -- a quality signal
 
+Standalone comments and review summaries are historical comparisons only.
 Run manually; it makes model calls and is deliberately not part of the suite.
 """
 
@@ -53,11 +54,7 @@ def available_classifiers() -> list[str]:
 
 
 def batch_cases(cases: list[dict]) -> list[list[dict]]:
-    """Group like production, which classifies one pull request at a time.
-
-    Batch composition is part of the prompt, so mixing pull requests would score
-    the model on context it never sees when deployed.
-    """
+    """Keep each pull request's cases together to reproduce the baseline prompts."""
     by_pr: dict[tuple[str, int], list[dict]] = {}
     for case in cases:
         by_pr.setdefault((case["repo"], case["pull_request"]), []).append(case)
@@ -261,10 +258,6 @@ def report(
     if not drift:
         return
     print(f"\ndrift by new label: {dict(Counter(d['got'] for d in drift))}")
-    print(
-        "Moving a case to author_action keeps the pull request with its author, which "
-        "one /dashboard route:reviewers comment corrects. The reverse does not.\n"
-    )
     for d in drift[:40]:
         print(f"  {d['recorded_label']} -> {d['got']}  {d['repo']}#{d['pull_request']}")
         print(f"      {' '.join(d['body'].split())[:88]}")

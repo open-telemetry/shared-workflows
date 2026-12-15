@@ -76,25 +76,16 @@ built up across stages, so not every field is present at every point.
 - ``route`` (``str``): Routing bucket from ``ROUTE_ORDER``.
 - ``facts`` (``dict``): Deterministic facts described below.
 - ``review_threads`` (``list[dict]``): Unresolved inline review threads. Internal.
-- ``top_level_items`` (``list[dict]``): Top-level feedback items. Internal.
-- ``top_level_author_comment_items`` (``list[dict]``): Author comments that could address
-    top-level feedback. Internal.
 - ``review_thread_classifications`` (``list[dict]``): Current inline actions. Internal.
-- ``top_level_classifications`` (``list[dict]``): Immutable ledger decisions. Internal.
-- ``top_level_author_comment_classifications`` (``list[dict]``): Per-feedback outcomes
-    for candidate author replies. Internal.
 - ``pending_actions`` (``dict[str, dict]``): Ephemeral current actions by discussion id;
     each entry contains ``action`` and ``since``.
-- ``top_level_history`` (``dict[str, dict]``): Durable author replies and
-    conflict clearances by top-level action id.
 - ``error`` (``str``): Failure detail, present only on failure paths.
 
 Open drafts produce an explicit non-routed evaluation with only ``pr_number``,
 ``pr_title``, and ``pr_url``. Closed or missing pull requests produce no result.
 
-Only ``pr_number``, ``pr_url``, ``failed``, ``route``, ``facts``, and
-``top_level_history`` survives into the cached dashboard state (see
-``stored_result``).
+Only ``pr_number``, ``pr_url``, ``failed``, ``route``, and ``facts`` survive
+into the cached dashboard state (see ``stored_result``).
 
 ``facts`` (one per PR) — built in two stages:
 
@@ -129,9 +120,6 @@ Only ``pr_number``, ``pr_url``, ``failed``, ``route``, ``facts``, and
     handoff                         RoutingHandoff
                                                   Bound command, target, head,
                                                   timestamp, and release state.
-    dashboard_top_level_feedback_cutoff
-                                       str (iso)  Top-level feedback at or before
-                                                  this command timestamp is retired.
     conflicts                       str           "yes" | "no" | "unknown".
     copilot_review_requested        bool          Copilot is a pending requested
                                                   reviewer, so a review is in
@@ -219,9 +207,6 @@ Only ``pr_number``, ``pr_url``, ``failed``, ``route``, ``facts``, and
                                     list[str]     Canonical links to unresolved
                                                   inline review threads routed
                                                   to the author.
-    author_action_top_level_feedback_urls
-                                    list[str]     Canonical links to top-level
-                                                  feedback routed to the author.
     reviewers                       list[dict]    Reviewer summaries projected after
                                                   discussion resolution. Each entry is
                                                   {"login": str, "approved": bool,
@@ -229,8 +214,7 @@ Only ``pr_number``, ``pr_url``, ``failed``, ``route``, ``facts``, and
                                                   "pending_review": bool,
                                                   "changes_requested": bool,
                                                   "open_thread": bool,
-                                                  "unresolved_thread": bool,
-                                                  "top_level_feedback": bool}; approved
+                                                  "unresolved_thread": bool}; approved
                                                   means an approver-team member
                                                   has an active APPROVED state,
                                                   approved_non_team means someone
@@ -249,10 +233,7 @@ Only ``pr_number``, ``pr_url``, ``failed``, ``route``, ``facts``, and
                                                   action,
                                                   unresolved_thread means they
                                                   participated in an unresolved
-                                                  inline thread,
-                                                  and top_level_feedback means
-                                                  their top-level feedback still
-                                                  needs author action.
+                                                  inline thread.
 
 Stage-2 fields are absent on failure paths (failed is True). Human-readable
 ``age`` strings (e.g. ``3h``) are derived at render time from these
@@ -381,7 +362,6 @@ async def build_dashboard_update_for_pr(
         PullRequestEvaluationInput(
             pr_number=pr_number,
             previous_result=prepared_update.starting_result,
-            draft_conflict_clearances=prepared_update.starting_draft_conflict_clearances,
             already_handed_to_reviewers=pr_number in dashboard_state.reviewer_handoffs,
             automatic_review_started_at=review_dispatches.get(f"{review_prefix}auto", ""),
             dispatched_review_commands=frozenset(
@@ -599,20 +579,12 @@ def log_failed_result_diagnostics(result: EvaluationFailure) -> None:
         print(f"    url: {result.pr_url}", file=sys.stderr)
     discussions = {
         discussion.get("discussion_id"): discussion
-        for discussion in (
-            result.diagnostics.review_threads
-            + result.diagnostics.top_level_items
-            + result.diagnostics.top_level_author_comment_items
-        )
+        for discussion in result.diagnostics.review_threads
         if discussion.get("discussion_id")
     }
     failed_classifications = [
         classification
-        for classification in (
-            result.diagnostics.review_thread_classifications
-            + result.diagnostics.top_level_classifications
-            + result.diagnostics.top_level_author_comment_classifications
-        )
+        for classification in result.diagnostics.review_thread_classifications
         if isinstance(classification, ClassificationFailure)
     ]
     for classification in failed_classifications:

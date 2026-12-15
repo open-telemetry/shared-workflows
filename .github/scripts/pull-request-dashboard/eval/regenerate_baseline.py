@@ -42,7 +42,7 @@ ACTION_LABELS = {"author_action": "author_action", "no_author_action": "no_autho
 
 
 def batch_prompt(batch: list[dict]) -> str:
-    """The prompt the dashboard would send for one batch."""
+    """Build the recorded reviewer-feedback classifier's prompt for one batch."""
     items = [
         policy.reviewer_feedback_prompt_item(
             c["id"],
@@ -207,8 +207,7 @@ def rebuild(payload: dict, trials: list[dict[str, str]], model: str) -> dict:
             "run_actions": raw,
             "run_labels": observed,
         })
-    # The order the dashboard sends a pull request's items in, which decides
-    # where the ten-item batch boundaries fall and so what each prompt contains.
+    # Preserve the baseline's ten-item batch boundaries.
     cases.sort(key=lambda c: (c["repo"], c["pull_request"], c["root_timestamp"]))
     roles = Counter(c["role"] for c in cases)
     stabilities = Counter(c["stability"] for c in cases)

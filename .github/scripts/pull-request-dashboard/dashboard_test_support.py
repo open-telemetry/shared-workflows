@@ -370,7 +370,6 @@ def evaluation_success(
     pr_url: str | None = None,
     diagnostics: EvaluationDiagnostics | None = None,
     pending_actions: dict[str, Any] | None = None,
-    top_level_history: dict[str, Any] | None = None,
 ) -> EvaluationSuccess:
     return EvaluationSuccess(
         pr_number=pr_number,
@@ -380,7 +379,6 @@ def evaluation_success(
         facts=facts or DashboardFacts(),
         diagnostics=diagnostics or EvaluationDiagnostics(),
         pending_actions=pending_actions or {},
-        top_level_history=top_level_history or {},
     )
 
 
@@ -424,14 +422,12 @@ def stored_dashboard_result(
     *,
     facts: DashboardFacts | None = None,
     pr_url: str | None = None,
-    top_level_history: dict[str, Any] | None = None,
 ) -> StoredDashboardResult:
     return StoredDashboardResult(
         pr_number=pr_number,
         pr_url=pr_url or f"https://example.test/pull/{pr_number}",
         route=DashboardRoute(route),
         facts=facts or DashboardFacts(),
-        top_level_history=top_level_history or {},
     )
 
 

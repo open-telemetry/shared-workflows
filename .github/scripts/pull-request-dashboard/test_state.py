@@ -8,12 +8,13 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
-from unittest.mock import ANY, patch
+from unittest.mock import patch
 
 from copilot_review import COPILOT_ERROR_BODY, refresh_copilot_review_cycle
 from dashboard_contracts import (
     CopilotReviewCycle,
     CopilotReviewCycleUpdate,
+    HandoffTarget,
     RoutingHandoff,
     DashboardCommandReply,
     DashboardRoute,
@@ -24,7 +25,6 @@ from dashboard_test_support import (
     copilot_review_cycle,
     dashboard_facts,
     dashboard_state,
-    evaluation_success,
     review_source,
     stored_dashboard_result,
 )
@@ -81,7 +81,6 @@ from state import (
     save_notifications,
     save_status_comment_rollout_state,
     reconcile_author_nudges,
-    stored_result,
     union_merge_author_nudges,
     update_dashboard_state_for_pr,
 )
@@ -802,6 +801,28 @@ class StateTest(unittest.TestCase):
                     save_state_file(legacy_snapshot, {"prs": {"9": {"route": "author"}}}, dashboard_version)
                     self.assertEqual(migrated, load_dashboard_state_cache())
 
+    def test_migration_drops_only_author_waits_based_on_top_level_feedback(self) -> None:
+        with tempfile.TemporaryDirectory() as directory, patch("state._state_dir", Path(directory)):
+            data = encode_dashboard_state(dashboard_state(
+                stored_dashboard_result(1, route=DashboardRoute.AUTHOR),
+                stored_dashboard_result(2, route=DashboardRoute.AUTHOR, facts=dashboard_facts(
+                    author_action_review_thread_urls=("https://example.test/thread/2",),
+                )),
+                stored_dashboard_result(3, route=DashboardRoute.AUTHOR, facts=dashboard_facts(
+                    ci_failing_count=1,
+                )),
+                stored_dashboard_result(4, route=DashboardRoute.AUTHOR, facts=dashboard_facts(
+                    head_sha="head",
+                    handoff=RoutingHandoff(command_id=5, head_sha="head", target=HandoffTarget.AUTHOR),
+                )),
+            ))
+            for result in data["prs"].values():
+                result["facts"]["author_action_top_level_feedback_urls"] = ["https://example.test/comment"]
+            save_state_file(dashboard_state_path(), data, 34)
+
+            loaded = load_dashboard_state_cache()
+            self.assertEqual([2, 3, 4], [result.pr_number for result in loaded.results])
+
     def test_dashboard_state_rejects_incompatible_versions(self) -> None:
         for version in (*range(11, 21), 22):
             with self.subTest(version=version), tempfile.TemporaryDirectory() as temp_dir:
@@ -843,7 +864,7 @@ class StateTest(unittest.TestCase):
                 self.assertEqual(42, result.result_for(7).facts.handoff.command_id)
                 self.assertEqual("head", result.result_for(7).facts.handoff.head_sha)
 
-    def test_version_thirteen_codec_does_not_invent_durable_cutoff(self) -> None:
+    def test_version_thirteen_codec_keeps_handoff_head_bound(self) -> None:
         legacy_facts = dashboard_facts(
             dashboard_command_replies=(
                 DashboardCommandReply(
@@ -866,12 +887,7 @@ class StateTest(unittest.TestCase):
         facts = loaded.results[0].facts
 
         self.assertEqual("2026-08-16T08:00:00Z", facts.handoff.since)
-        self.assertEqual("", facts.dashboard_top_level_feedback_cutoff)
         self.assertFalse(facts.handoff.persistent)
-        self.assertEqual(
-            "",
-            facts.dashboard_command_replies[0].top_level_feedback_cutoff,
-        )
         self.assertFalse(
             facts.dashboard_command_replies[0].persistent_handoff
         )
@@ -880,7 +896,6 @@ class StateTest(unittest.TestCase):
         self,
     ) -> None:
         legacy_facts = dashboard_facts(
-            dashboard_top_level_feedback_cutoff="2026-08-16T08:00:00Z",
             dashboard_command_replies=(
                 DashboardCommandReply(
                     91,
@@ -888,7 +903,6 @@ class StateTest(unittest.TestCase):
                     "alice",
                     head_sha="bound-head",
                     route=DashboardRoute.APPROVER,
-                    top_level_feedback_cutoff="2026-08-16T08:00:00Z",
                 ),
             ),
         )
@@ -901,10 +915,6 @@ class StateTest(unittest.TestCase):
         loaded = decode_dashboard_state(stored)
         facts = loaded.results[0].facts
 
-        self.assertEqual(
-            "2026-08-16T08:00:00Z",
-            facts.dashboard_top_level_feedback_cutoff,
-        )
         self.assertFalse(facts.handoff.persistent)
         self.assertFalse(
             facts.dashboard_command_replies[0].persistent_handoff
@@ -926,7 +936,6 @@ class StateTest(unittest.TestCase):
                 persistent=True,
                 released=True,
             ),
-            dashboard_top_level_feedback_cutoff="2026-08-16T08:00:00Z",
             dashboard_command_replies=(
                 DashboardCommandReply(
                     91,
@@ -936,7 +945,6 @@ class StateTest(unittest.TestCase):
                     route=DashboardRoute.APPROVER,
                     held_gates="the required checks",
                     since="2026-08-16T08:00:00Z",
-                    top_level_feedback_cutoff="2026-08-16T08:00:00Z",
                     persistent_handoff=True,
                 ),
                 DashboardCommandReply(
@@ -983,9 +991,6 @@ class StateTest(unittest.TestCase):
             waiting_age_basis="oldest_pending_action",
             author_nudge_episode_id="episode-1",
             author_action_review_thread_urls=("https://example.test/thread/1",),
-            author_action_top_level_feedback_urls=(
-                "https://example.test/comment/2",
-            ),
             reviewers=(
                 {
                     "login": "reviewer",
@@ -1136,12 +1141,6 @@ class StateTest(unittest.TestCase):
             7,
             route=DashboardRoute.APPROVER,
             facts=dashboard_facts(author="alice", head_sha="first-head"),
-            top_level_history={
-                "feedback": {
-                    "kind": "commit",
-                    "timestamp": "2026-08-16T08:00:00Z",
-                }
-            },
         )
         second = stored_dashboard_result(
             8,
@@ -1248,10 +1247,6 @@ class StateTest(unittest.TestCase):
             ("pr_url", "dashboard result pr_url must be a string"),
             ("failed", "dashboard result failed must be a boolean"),
             ("route", "dashboard result route must be a string"),
-            (
-                "top_level_history",
-                "dashboard result top_level_history must be an object",
-            ),
         )
 
         for field, message in cases:
@@ -1412,7 +1407,10 @@ class StateTest(unittest.TestCase):
         }
         expected["prs"]["123"]["facts"]["author_can_act"] = True
         del expected["prs"]["123"]["facts"]["copilot_first_review_missing_since"]
+        del expected["prs"]["123"]["top_level_history"]
         facts = expected["prs"]["123"]["facts"]
+        del facts["author_action_top_level_feedback_urls"]
+        del facts["reviewers"][0]["top_level_feedback"]
         facts.update(
             pre_handoff_review_since="",
             pre_handoff_review_pending=False,
@@ -1431,11 +1429,11 @@ class StateTest(unittest.TestCase):
     def test_notification_state_version_is_independent(self) -> None:
         self.assertEqual(BACKFILL_STATE_VERSION, 4)
         self.assertEqual(NOTIFICATION_STATE_VERSION, 3)
-        self.assertEqual(DASHBOARD_STATE_VERSION, 34)
+        self.assertEqual(DASHBOARD_STATE_VERSION, 35)
         self.assertEqual(DASHBOARD_STATE_COMPATIBLE_VERSIONS, (20, 21, 23))
         self.assertEqual(STATUS_COMMENT_ROLLOUT_STATE_VERSION, 3)
-        self.assertEqual(STATUS_COMMENT_REVISION, 27)
-        self.assertEqual(AUTHOR_NUDGE_STATE_VERSION, 9)
+        self.assertEqual(STATUS_COMMENT_REVISION, 28)
+        self.assertEqual(AUTHOR_NUDGE_STATE_VERSION, 10)
         self.assertEqual(COPILOT_REVIEW_REQUEST_STATE_VERSION, 16)
 
     def test_version_fifteen_dashboard_state_is_regenerated(self) -> None:
@@ -1475,7 +1473,7 @@ class StateTest(unittest.TestCase):
             self.assertTrue(author_nudge_state_path().exists())
 
     def test_author_nudge_state_preserves_waits_and_reminders_for_migration(self) -> None:
-        for version in (2, 3, 4, 5, 6, 7, 8):
+        for version in (2, 3, 4, 5, 6, 7, 8, 9):
             with (
                 self.subTest(version=version),
                 tempfile.TemporaryDirectory() as temp_dir,
@@ -1516,7 +1514,7 @@ class StateTest(unittest.TestCase):
                 "delivered_completion_ids": ["completed-episode"],
             },
         }
-        for version in (4, 5, 6, 7, 8):
+        for version in (4, 5, 6, 7, 8, 9):
             with (
                 self.subTest(version=version),
                 tempfile.TemporaryDirectory() as temp_dir,
@@ -1829,7 +1827,7 @@ class StateTest(unittest.TestCase):
 
     def test_lifecycle_state_version_blocks_incompatible_delivery_workers(self) -> None:
         current = current_delivery_versions()
-        for old_version in (13, 16, 30):
+        for old_version in (13, 16, 30, 34):
             old_worker = {**current, "DASHBOARD_STATE_VERSION": old_version}
             with self.subTest(old_version=old_version), tempfile.TemporaryDirectory() as temp_dir:
                 with patch("state._state_dir", Path(temp_dir)):
@@ -1925,45 +1923,6 @@ class StateTest(unittest.TestCase):
 
             state = json.loads(notification_state_path().read_text(encoding="utf-8"))
             self.assertEqual(state["version"], NOTIFICATION_STATE_VERSION)
-
-    def test_stored_result_preserves_top_level_history(self) -> None:
-        result = stored_result(
-            evaluation_success(
-                123,
-                top_level_history={
-                    "pr-review-456": {
-                        "evidence": {
-                            "commit": "2026-07-14T03:00:00Z",
-                            "description": "2026-07-14T04:00:00Z",
-                        },
-                    },
-                },
-                pending_actions={
-                    "inline-thread": {
-                        "action": "author",
-                        "since": "2026-07-14T02:00:00Z",
-                    },
-                },
-            )
-        )
-
-        self.assertEqual(
-            {
-                key: {
-                    nested_key: dict(nested_value)
-                    for nested_key, nested_value in value.items()
-                }
-                for key, value in result.top_level_history.items()
-            },
-            {
-                "pr-review-456": {
-                    "evidence": {
-                        "commit": "2026-07-14T03:00:00Z",
-                        "description": "2026-07-14T04:00:00Z",
-                    },
-                },
-            },
-        )
 
     def test_notification_state_survives_dashboard_version_bump(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir, patch("state._state_dir", Path(temp_dir)):

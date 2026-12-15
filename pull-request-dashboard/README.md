@@ -81,7 +81,9 @@ Promote support through the [normal rollout](./operations.md#changing-the-workfl
 
 ## Use the dashboard
 
-Start with the PR's status comment to see who needs to act and what they should do. Merge conflicts appear in the dashboard's Conflicts column and do not by themselves put the PR with the author. When feedback asks you to act, reply with what you did or decided. A promise to do more work leaves the action with you.
+Start with the PR's status comment to see who needs to act and what they should do. Merge conflicts appear in the dashboard's Conflicts column and do not by themselves put the PR with the author.
+
+Use inline review threads for feedback that needs author action. Reply in the thread with what you did or decided. A promise to do more work leaves the action with you. Standalone PR comments and review summaries count as activity but don't assign work.
 
 Post commands in a top-level PR comment. The PR author and configured approvers can use the routing commands. Only configured approvers can request a review:
 

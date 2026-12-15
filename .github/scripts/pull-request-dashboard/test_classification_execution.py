@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import io
 import json
-import os
 import tempfile
 import unittest
 from contextlib import redirect_stderr
@@ -10,7 +9,6 @@ from pathlib import Path
 from unittest.mock import patch
 
 from classification_execution import (
-    LLM_DISCUSSION_TIMEOUT_SECONDS,
     ClassificationExecutionRequest,
     ClassificationService,
     FileClassificationCacheStore,
@@ -19,10 +17,6 @@ from classification_execution import (
 )
 from classification_policy import (
     ActionDecision,
-    AuthorCommentDecision,
-    AuthorCommentDiscussionPlan,
-    AuthorCommentModelRequest,
-    ClassificationDeferred,
     ClassificationDiscussion,
     ClassificationFailure,
     ClassificationSuccess,
@@ -30,9 +24,6 @@ from classification_policy import (
     DiscussionKind,
     RawModelResponse,
     VerdictModelRequest,
-    cached_classification_record,
-    discussion_cache_key,
-    make_author_comment_request,
 )
 from classification_test_support import (
     FakeModelRunner,
@@ -45,11 +36,10 @@ from classification_test_support import (
 
 def discussion_record(
     discussion_id: str,
-    kind: DiscussionKind = DiscussionKind.TOP_LEVEL_FEEDBACK,
+    kind: DiscussionKind = DiscussionKind.REVIEW_THREAD,
     *,
     body: str = "Please update this.",
     actor_role: str = "reviewer",
-    candidate_feedback: tuple[tuple[str, str], ...] = (),
 ) -> dict:
     return {
         "discussion_id": discussion_id,
@@ -63,13 +53,6 @@ def discussion_record(
                 "body": body,
             }
         ],
-        "candidate_feedback": [
-            {
-                "discussion_id": feedback_id,
-                "body": feedback_body,
-            }
-            for feedback_id, feedback_body in candidate_feedback
-        ],
     }
 
 
@@ -78,44 +61,11 @@ def execution_request(
     number: int = 123,
     model: str = "model",
     review_threads: tuple[dict, ...] = (),
-    top_level_items: tuple[dict, ...] = (),
-    author_comments: tuple[dict, ...] = (),
 ) -> ClassificationExecutionRequest:
     return ClassificationExecutionRequest(
         number,
         model,
         typed_discussions(review_threads),
-        typed_discussions(top_level_items),
-        typed_discussions(author_comments),
-    )
-
-
-def author_comment_plan(
-    discussion: ClassificationDiscussion,
-    request_count: int,
-) -> AuthorCommentDiscussionPlan:
-    return AuthorCommentDiscussionPlan(
-        discussion,
-        tuple(
-            AuthorCommentModelRequest(
-                (discussion,),
-                f"prompt-{discussion.identity.discussion_id}-{index}",
-                (),
-            )
-            for index in range(request_count)
-        ),
-    )
-
-
-def author_comment_result(
-    discussion: ClassificationDiscussion,
-    *,
-    cli_call: bool,
-) -> ClassificationSuccess:
-    return ClassificationSuccess(
-        discussion.identity,
-        AuthorCommentDecision(),
-        cli_call=cli_call,
     )
 
 
@@ -186,10 +136,10 @@ class ClassificationServiceTest(unittest.IsolatedAsyncioTestCase):
         results = await ClassificationService(
             runner, MemoryClassificationCacheStore()
         ).classify(
-            execution_request(top_level_items=(discussion_record("feedback"),))
+            execution_request(review_threads=(discussion_record("feedback"),))
         )
 
-        self.assertIsInstance(results.top_level_items[0], ClassificationSuccess)
+        self.assertIsInstance(results.review_threads[0], ClassificationSuccess)
         self.assertEqual(2, len(runner.requests))
 
     async def test_invalid_verdict_response_retries_once(self) -> None:
@@ -219,34 +169,6 @@ class ClassificationServiceTest(unittest.IsolatedAsyncioTestCase):
         )
 
         self.assertIsInstance(result[0], ClassificationSuccess)
-        self.assertEqual(2, len(runner.requests))
-
-    async def test_invalid_author_comment_response_retries_once(self) -> None:
-        calls = 0
-
-        def responder(request: ModelRunRequest) -> RawModelResponse:
-            nonlocal calls
-            calls += 1
-            if calls == 1:
-                return RawModelResponse(0, '{"items":[]}', "")
-            return successful_response(request)
-
-        runner = FakeModelRunner(responder=responder)
-        record = discussion_record(
-            "reply",
-            DiscussionKind.TOP_LEVEL_AUTHOR_REPLY,
-            actor_role="author",
-            candidate_feedback=(("feedback", "Please fix this."),),
-        )
-
-        result = (await ClassificationService(
-            runner,
-            MemoryClassificationCacheStore(),
-        ).classify(
-            execution_request(author_comments=(record,))
-        )).top_level_author_comments[0]
-
-        self.assertIsInstance(result, ClassificationSuccess)
         self.assertEqual(2, len(runner.requests))
 
     async def test_second_invalid_response_preserves_failure(self) -> None:
@@ -378,7 +300,7 @@ class ClassificationServiceTest(unittest.IsolatedAsyncioTestCase):
         first_service = ClassificationService(first_runner, cache)
 
         first = await first_service.classify(
-            execution_request(top_level_items=records)
+            execution_request(review_threads=records)
         )
 
         self.assertEqual(len(first_runner.requests), 2)
@@ -389,476 +311,30 @@ class ClassificationServiceTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(
             [
                 result.identity.discussion_id
-                for result in first.top_level_items
+                for result in first.review_threads
             ],
             [f"feedback-{index}" for index in range(12)],
         )
         self.assertEqual(
-            [result.cli_call for result in first.top_level_items],
+            [result.cli_call for result in first.review_threads],
             [True] + [False] * 9 + [True, False],
         )
         self.assertEqual(len(cache.entries[123]), 12)
 
         cached_runner = FakeModelRunner()
         cached = await ClassificationService(cached_runner, cache).classify(
-            execution_request(top_level_items=records)
+            execution_request(review_threads=records)
         )
 
         self.assertEqual(cached_runner.requests, [])
         self.assertEqual(
-            [result.decision for result in cached.top_level_items],
-            [result.decision for result in first.top_level_items],
+            [result.decision for result in cached.review_threads],
+            [result.decision for result in first.review_threads],
         )
         self.assertEqual(
-            [result.cli_call for result in cached.top_level_items],
+            [result.cli_call for result in cached.review_threads],
             [False] * 12,
         )
-
-    async def test_author_comment_model_call_budget_defers_the_remainder(self) -> None:
-        records = tuple(
-            discussion_record(
-                f"reply-{index}",
-                DiscussionKind.TOP_LEVEL_AUTHOR_REPLY,
-                actor_role="author",
-                candidate_feedback=((f"feedback-{index}", "Please fix this."),),
-            )
-            for index in range(3)
-        )
-        runner = FakeModelRunner(responder=successful_response)
-        cache = MemoryClassificationCacheStore()
-        service = ClassificationService(
-            runner,
-            cache,
-            batch_size=1,
-            max_author_comment_model_calls_per_pr=2,
-        )
-
-        result = (await service.classify(
-            execution_request(author_comments=records)
-        )).top_level_author_comments
-
-        self.assertEqual(len(runner.requests), 2)
-        self.assertEqual(
-            [item.deferred for item in result],
-            [False, False, True],
-        )
-        self.assertIsInstance(result[2], ClassificationDeferred)
-        assert isinstance(result[2].decision, AuthorCommentDecision)
-        self.assertEqual(
-            result[2].decision.reason,
-            "Deferred by per-PR classification limit",
-        )
-        self.assertEqual(len(cache.entries[123]), 2)
-
-    async def test_author_comment_budget_skips_overflow_and_retries_it(self) -> None:
-        request_counts = {
-            "expensive-1": 10,
-            "expensive-2": 10,
-            "overflow-1": 3,
-            "cheap": 2,
-            "overflow-2": 2,
-        }
-        records = tuple(
-            discussion_record(
-                discussion_id,
-                DiscussionKind.TOP_LEVEL_AUTHOR_REPLY,
-                actor_role="author",
-            )
-            for discussion_id in request_counts
-        )
-        cache = MemoryClassificationCacheStore()
-        runner = FakeModelRunner()
-        service = ClassificationService(
-            runner,
-            cache,
-            max_author_comment_model_calls_per_pr=20,
-        )
-
-        def prepared(
-            discussion: ClassificationDiscussion,
-            **_kwargs,
-        ) -> AuthorCommentDiscussionPlan:
-            return author_comment_plan(
-                discussion,
-                request_counts[discussion.identity.discussion_id],
-            )
-
-        def classified(
-            request: AuthorCommentModelRequest,
-            _model: str,
-            _call_budget=None,
-        ) -> tuple[ClassificationSuccess, ...]:
-            return tuple(
-                author_comment_result(
-                    discussion,
-                    cli_call=(index == 0),
-                )
-                for index, discussion in enumerate(request.discussions)
-            )
-
-        with (
-            patch(
-                "classification_execution.prepare_author_comment_discussion",
-                side_effect=prepared,
-            ) as prepare_discussion,
-            patch.object(
-                ClassificationService,
-                "_run_author_comment_request",
-                side_effect=classified,
-            ) as run_author_request,
-        ):
-            first = (await service.classify(
-                execution_request(author_comments=records)
-            )).top_level_author_comments
-
-            self.assertEqual(
-                [result.identity.discussion_id for result in first],
-                list(request_counts),
-            )
-            self.assertEqual(
-                [
-                    result.identity.discussion_id
-                    for result in first
-                    if not result.deferred
-                ],
-                ["expensive-1", "expensive-2", "cheap"],
-            )
-            self.assertEqual(
-                [
-                    result.identity.discussion_id
-                    for result in first
-                    if result.deferred
-                ],
-                ["overflow-1", "overflow-2"],
-            )
-            self.assertEqual(run_author_request.call_count, 20)
-            self.assertEqual(
-                [result.cli_call for result in first],
-                [True, True, False, True, False],
-            )
-            self.assertEqual(len(cache.entries[123]), 3)
-            self.assertEqual(
-                sum(
-                    bool(record.get("deferred"))
-                    for record in cache.entries[123].values()
-                ),
-                0,
-            )
-
-            run_author_request.reset_mock()
-            prepare_discussion.reset_mock()
-            second = (await service.classify(
-                execution_request(author_comments=records)
-            )).top_level_author_comments
-
-        self.assertEqual(
-            [
-                call.args[0].identity.discussion_id
-                for call in prepare_discussion.call_args_list
-            ],
-            ["overflow-1", "overflow-2"],
-        )
-        self.assertEqual(run_author_request.call_count, 4)
-        self.assertEqual(
-            [result.deferred for result in second],
-            [False] * 5,
-        )
-        self.assertEqual(
-            [result.identity.discussion_id for result in second],
-            list(request_counts),
-        )
-        self.assertEqual(len(cache.entries[123]), 5)
-
-    async def test_oversized_first_author_comment_does_not_block_later_items(
-        self,
-    ) -> None:
-        request_counts = {
-            "oversized": 21,
-            "cheap-1": 1,
-            "cheap-2": 1,
-        }
-        records = tuple(
-            discussion_record(
-                discussion_id,
-                DiscussionKind.TOP_LEVEL_AUTHOR_REPLY,
-                actor_role="author",
-            )
-            for discussion_id in request_counts
-        )
-        cache = MemoryClassificationCacheStore()
-        service = ClassificationService(
-            FakeModelRunner(),
-            cache,
-            max_author_comment_model_calls_per_pr=20,
-        )
-
-        def prepared(
-            discussion: ClassificationDiscussion,
-            **_kwargs,
-        ) -> AuthorCommentDiscussionPlan:
-            return author_comment_plan(
-                discussion,
-                request_counts[discussion.identity.discussion_id],
-            )
-
-        def classified(
-            request: AuthorCommentModelRequest,
-            _model: str,
-            _call_budget=None,
-        ) -> tuple[ClassificationSuccess, ...]:
-            return tuple(
-                author_comment_result(
-                    discussion,
-                    cli_call=(index == 0),
-                )
-                for index, discussion in enumerate(request.discussions)
-            )
-
-        with (
-            patch(
-                "classification_execution.prepare_author_comment_discussion",
-                side_effect=prepared,
-            ),
-            patch.object(
-                ClassificationService,
-                "_run_author_comment_request",
-                side_effect=classified,
-            ) as run_author_request,
-        ):
-            results = (await service.classify(
-                execution_request(author_comments=records)
-            )).top_level_author_comments
-
-        self.assertEqual(run_author_request.call_count, 1)
-        self.assertEqual(
-            [
-                discussion.identity.discussion_id
-                for discussion in run_author_request.call_args.args[0].discussions
-            ],
-            ["cheap-1", "cheap-2"],
-        )
-        self.assertEqual(
-            [result.deferred for result in results],
-            [True, False, False],
-        )
-        self.assertEqual(
-            [result.cli_call for result in results],
-            [False, True, False],
-        )
-        self.assertEqual(
-            [result.identity.discussion_id for result in results],
-            list(request_counts),
-        )
-        self.assertEqual(len(cache.entries[123]), 2)
-        self.assertEqual(
-            sum(
-                bool(record.get("deferred"))
-                for record in cache.entries[123].values()
-            ),
-            0,
-        )
-
-    async def test_deferred_author_comments_are_classified_on_the_next_refresh(
-        self,
-    ) -> None:
-        records = tuple(
-            discussion_record(
-                f"reply-{index}",
-                DiscussionKind.TOP_LEVEL_AUTHOR_REPLY,
-                actor_role="author",
-                candidate_feedback=((f"feedback-{index}", "Please fix this."),),
-            )
-            for index in range(3)
-        )
-        cache = MemoryClassificationCacheStore()
-        first_runner = FakeModelRunner(responder=successful_response)
-        first = await ClassificationService(
-            first_runner,
-            cache,
-            max_classifications_per_pr=2,
-        ).classify(execution_request(author_comments=records))
-
-        self.assertEqual(
-            [result.deferred for result in first.top_level_author_comments],
-            [False, False, True],
-        )
-        self.assertEqual(len(cache.entries[123]), 2)
-
-        second_runner = FakeModelRunner(responder=successful_response)
-        second = await ClassificationService(
-            second_runner,
-            cache,
-            max_classifications_per_pr=2,
-        ).classify(execution_request(author_comments=records))
-
-        self.assertEqual(len(second_runner.requests), 1)
-        self.assertEqual(len(prompt_items(second_runner.requests[0])), 1)
-        self.assertEqual(
-            [result.deferred for result in second.top_level_author_comments],
-            [False, False, False],
-        )
-        self.assertEqual(len(cache.entries[123]), 3)
-
-    async def test_cached_deferred_author_comment_is_retried(self) -> None:
-        record = discussion_record(
-            "reply",
-            DiscussionKind.TOP_LEVEL_AUTHOR_REPLY,
-            actor_role="author",
-            candidate_feedback=(("feedback", "Please fix this."),),
-        )
-        discussion = ClassificationDiscussion.from_record(record)
-        key = discussion_cache_key(
-            discussion,
-            "model",
-            author_comment=True,
-        )
-        deferred = ClassificationDeferred(
-            discussion.identity,
-            AuthorCommentDecision(
-                reason="Deferred by per-PR classification limit"
-            ),
-        )
-        cache = MemoryClassificationCacheStore({
-            123: {key: cached_classification_record(deferred)}
-        })
-        runner = FakeModelRunner(responder=successful_response)
-
-        result = (await ClassificationService(runner, cache).classify(
-            execution_request(author_comments=(record,))
-        )).top_level_author_comments[0]
-
-        self.assertEqual(len(runner.requests), 1)
-        self.assertFalse(result.deferred)
-        self.assertFalse(cache.entries[123][key].get("deferred"))
-
-    async def test_author_comment_sliced_prompt_calls_are_bounded(self) -> None:
-        records = tuple(
-            discussion_record(
-                f"reply-{index}",
-                DiscussionKind.TOP_LEVEL_AUTHOR_REPLY,
-                actor_role="author",
-                candidate_feedback=((f"feedback-{index}", "Please fix this."),),
-            )
-            for index in range(11)
-        )
-
-        def prepared(
-            discussion: ClassificationDiscussion,
-            **_kwargs,
-        ) -> AuthorCommentDiscussionPlan:
-            return AuthorCommentDiscussionPlan(
-                discussion,
-                tuple(
-                    make_author_comment_request((discussion,))
-                    for _index in range(
-                        3
-                        if discussion.identity.discussion_id == "reply-0"
-                        else 1
-                    )
-                ),
-            )
-
-        def classified(
-            request: AuthorCommentModelRequest,
-            _model: str,
-            _call_budget=None,
-        ) -> tuple[ClassificationSuccess, ...]:
-            return tuple(
-                author_comment_result(
-                    discussion,
-                    cli_call=(index == 0),
-                )
-                for index, discussion in enumerate(request.discussions)
-            )
-
-        runner = FakeModelRunner()
-        service = ClassificationService(
-            runner,
-            MemoryClassificationCacheStore(),
-            max_author_comment_model_calls_per_pr=3,
-        )
-        with (
-            patch(
-                "classification_execution.prepare_author_comment_discussion",
-                side_effect=prepared,
-            ),
-            patch.object(
-                ClassificationService,
-                "_run_author_comment_request",
-                side_effect=classified,
-            ) as run_author_request,
-        ):
-            results = (await service.classify(
-                execution_request(author_comments=records)
-            )).top_level_author_comments
-
-        self.assertEqual(run_author_request.call_count, 3)
-        self.assertEqual(
-            [
-                [
-                    discussion.identity.discussion_id
-                    for discussion in call.args[0].discussions
-                ]
-                for call in run_author_request.call_args_list
-            ],
-            [
-                ["reply-0"],
-                ["reply-0"],
-                [f"reply-{index}" for index in range(10)],
-            ],
-        )
-        self.assertEqual(
-            [result.deferred for result in results],
-            [False] * 10 + [True],
-        )
-
-    async def test_author_comment_chunks_count_toward_budget_and_combine_attribution(
-        self,
-    ) -> None:
-        record = discussion_record(
-            "reply",
-            DiscussionKind.TOP_LEVEL_AUTHOR_REPLY,
-            actor_role="author",
-            candidate_feedback=tuple(
-                (
-                    f"feedback-{index}",
-                    f"Request {index}: " + "x" * 1000,
-                )
-                for index in range(30)
-            ),
-        )
-        runner = FakeModelRunner(responder=successful_response)
-        result = (await ClassificationService(
-            runner,
-            MemoryClassificationCacheStore(),
-            max_prompt_chars=5000,
-        ).classify(
-            execution_request(author_comments=(record,))
-        )).top_level_author_comments[0]
-
-        self.assertGreater(len(runner.requests), 1)
-        self.assertTrue(result.cli_call)
-        assert isinstance(result.decision, AuthorCommentDecision)
-        self.assertEqual(
-            [
-                outcome.feedback_id
-                for outcome in result.decision.feedback_outcomes
-            ],
-            [f"feedback-{index}" for index in range(30)],
-        )
-
-        bounded_runner = FakeModelRunner(responder=successful_response)
-        bounded = (await ClassificationService(
-            bounded_runner,
-            MemoryClassificationCacheStore(),
-            max_prompt_chars=5000,
-            max_author_comment_model_calls_per_pr=1,
-        ).classify(
-            execution_request(author_comments=(record,))
-        )).top_level_author_comments[0]
-
-        self.assertEqual(bounded_runner.requests, [])
-        self.assertIsInstance(bounded, ClassificationDeferred)
 
     async def test_nonzero_malformed_and_timeout_responses_keep_diagnostics(self) -> None:
         record = discussion_record("feedback")
@@ -869,7 +345,7 @@ class ClassificationServiceTest(unittest.IsolatedAsyncioTestCase):
                     RawModelResponse(
                         9,
                         '{"items":[{"discussion_id":"feedback",'
-                        '"verdict":"no_author_action","reason":"done"}]}',
+                        '"verdict":"none","comment_index":null,"reason":"done"}]}',
                         "cli stderr",
                     ),
                 ),
@@ -906,8 +382,8 @@ class ClassificationServiceTest(unittest.IsolatedAsyncioTestCase):
                 )
 
                 result = (await service.classify(
-                    execution_request(top_level_items=(record,))
-                )).top_level_items[0]
+                    execution_request(review_threads=(record,))
+                )).review_threads[0]
 
                 self.assertIsInstance(result, ClassificationFailure)
                 assert isinstance(result, ClassificationFailure)
@@ -925,7 +401,7 @@ class ClassificationServiceTest(unittest.IsolatedAsyncioTestCase):
             RawModelResponse(
                 0,
                 '{"items":[{"discussion_id":"first",'
-                '"verdict":"no_author_action","reason":"done"}]}',
+                '"verdict":"none","comment_index":null,"reason":"done"}]}',
             ),
             TimeoutError("Copilot SDK timed out after 37s"),
         ))
@@ -944,51 +420,13 @@ class ClassificationServiceTest(unittest.IsolatedAsyncioTestCase):
             side_effect=split_requests,
         ):
             results = (await service.classify(
-                execution_request(top_level_items=records)
-            )).top_level_items
+                execution_request(review_threads=records)
+            )).review_threads
 
         self.assertIsInstance(results[0], ClassificationSuccess)
         self.assertIsInstance(results[1], ClassificationFailure)
         self.assertEqual(len(runner.requests), 2)
         self.assertEqual(len(cache.entries[123]), 1)
-
-    async def test_later_author_comment_request_failure_preserves_success(self) -> None:
-        discussions = typed_discussions((
-            discussion_record(
-                "first",
-                DiscussionKind.TOP_LEVEL_AUTHOR_REPLY,
-                actor_role="author",
-                candidate_feedback=(("feedback-first", "Please fix this."),),
-            ),
-            discussion_record(
-                "second",
-                DiscussionKind.TOP_LEVEL_AUTHOR_REPLY,
-                actor_role="author",
-                candidate_feedback=(("feedback-second", "Please fix this."),),
-            ),
-        ))
-        requests = tuple(
-            make_author_comment_request((discussion,))
-            for discussion in discussions
-        )
-        runner = FakeModelRunner((
-            successful_response(ModelRunRequest(requests[0].prompt, "model")),
-            RuntimeError("request failed"),
-        ))
-        service = ClassificationService(
-            runner,
-            MemoryClassificationCacheStore(),
-        )
-
-        results = await service._run_author_comment_batch(
-            discussions,
-            "model",
-            requests,
-        )
-
-        self.assertIsInstance(results[0], ClassificationSuccess)
-        self.assertIsInstance(results[1], ClassificationFailure)
-        self.assertEqual(len(runner.requests), 2)
 
     async def test_retry_rejects_partial_batch_when_second_attempt_fails(self) -> None:
         records = (
@@ -999,54 +437,20 @@ class ClassificationServiceTest(unittest.IsolatedAsyncioTestCase):
             RawModelResponse(
                 0,
                 '{"items":[{"discussion_id":"valid",'
-                '"verdict":"no_author_action","reason":"done"}]}',
+                '"verdict":"none","comment_index":null,"reason":"done"}]}',
             ),
             RawModelResponse(9, "", "retry failed"),
         ))
         cache = MemoryClassificationCacheStore()
 
         results = (await ClassificationService(runner, cache).classify(
-            execution_request(top_level_items=records)
-        )).top_level_items
+            execution_request(review_threads=records)
+        )).review_threads
 
         self.assertIsInstance(results[0], ClassificationFailure)
         self.assertIsInstance(results[1], ClassificationFailure)
         self.assertEqual(cache.entries[123], {})
         self.assertEqual(2, len(runner.requests))
-
-    async def test_author_comment_retry_rejects_partial_batch(self) -> None:
-        discussions = typed_discussions((
-            discussion_record(
-                "valid",
-                DiscussionKind.TOP_LEVEL_AUTHOR_REPLY,
-                actor_role="author",
-                candidate_feedback=(("feedback-valid", "Please fix this."),),
-            ),
-            discussion_record(
-                "missing",
-                DiscussionKind.TOP_LEVEL_AUTHOR_REPLY,
-                actor_role="author",
-                candidate_feedback=(("feedback-missing", "Please fix this."),),
-            ),
-        ))
-        request = make_author_comment_request(discussions)
-        first_response = successful_response(
-            ModelRunRequest(request.prompt, "model")
-        )
-        first_payload = json.loads(first_response.stdout)
-        first_response = RawModelResponse(
-            0,
-            json.dumps({"items": first_payload["items"][:1]}),
-        )
-        service = ClassificationService(
-            FakeModelRunner((first_response, RuntimeError("retry failed"))),
-            MemoryClassificationCacheStore(),
-        )
-
-        results = await service._run_author_comment_request(request, "model")
-
-        self.assertIsInstance(results[0], ClassificationFailure)
-        self.assertIsInstance(results[1], ClassificationFailure)
 
     async def test_retry_exception_replaces_only_invalid_verdict_diagnostics(self) -> None:
         records = (
@@ -1057,7 +461,7 @@ class ClassificationServiceTest(unittest.IsolatedAsyncioTestCase):
             RawModelResponse(
                 0,
                 '{"items":['
-                '{"discussion_id":"valid","verdict":"no_author_action",'
+                '{"discussion_id":"valid","verdict":"none","comment_index":null,'
                 '"reason":"done"},'
                 '{"discussion_id":"invalid","verdict":"unexpected",'
                 '"reason":"bad"}]}',
@@ -1068,92 +472,12 @@ class ClassificationServiceTest(unittest.IsolatedAsyncioTestCase):
         results = (await ClassificationService(
             runner,
             MemoryClassificationCacheStore(),
-        ).classify(execution_request(top_level_items=records))).top_level_items
+        ).classify(execution_request(review_threads=records))).review_threads
 
         self.assertIsInstance(results[0], ClassificationSuccess)
         self.assertIsInstance(results[1], ClassificationFailure)
         assert isinstance(results[1], ClassificationFailure)
         self.assertIn("retry failed", results[1].diagnostics.error)
-
-    async def test_author_comment_retry_exception_reports_retry_failure(self) -> None:
-        item = discussion_record(
-            "reply",
-            DiscussionKind.TOP_LEVEL_AUTHOR_REPLY,
-            actor_role="author",
-            candidate_feedback=(("feedback", "Please fix this."),),
-        )
-        request = make_author_comment_request(typed_discussions((item,)))
-        runner = FakeModelRunner((
-            RawModelResponse(0, '{"items":[]}'),
-            RuntimeError("retry failed"),
-        ))
-
-        result = (await ClassificationService(
-            runner,
-            MemoryClassificationCacheStore(),
-        )._run_author_comment_request(request, "model"))[0]
-
-        self.assertIsInstance(result, ClassificationFailure)
-        assert isinstance(result, ClassificationFailure)
-        self.assertIn("retry failed", result.diagnostics.error)
-
-    async def test_author_comment_retries_do_not_exceed_model_call_budget(self) -> None:
-        records = tuple(
-            discussion_record(
-                f"reply-{index}",
-                DiscussionKind.TOP_LEVEL_AUTHOR_REPLY,
-                actor_role="author",
-                candidate_feedback=((f"feedback-{index}", "Please fix this."),),
-            )
-            for index in range(20)
-        )
-        runner = FakeModelRunner(
-            tuple(RawModelResponse(0, "not json") for _index in range(20))
-        )
-
-        await ClassificationService(
-            runner,
-            MemoryClassificationCacheStore(),
-            batch_size=1,
-            max_author_comment_model_calls_per_pr=20,
-        ).classify(execution_request(author_comments=records))
-
-        self.assertEqual(20, len(runner.requests))
-
-    async def test_author_comment_fallback_reserves_every_initial_attempt(self) -> None:
-        records = tuple(
-            discussion_record(
-                f"reply-{index}",
-                DiscussionKind.TOP_LEVEL_AUTHOR_REPLY,
-                actor_role="author",
-                candidate_feedback=((f"feedback-{index}", "Please fix this."),),
-            )
-            for index in range(3)
-        )
-        runner = FakeModelRunner(
-            tuple(RawModelResponse(0, "not json") for _index in range(3))
-        )
-        service = ClassificationService(
-            runner,
-            MemoryClassificationCacheStore(),
-            batch_size=1,
-            max_author_comment_model_calls_per_pr=3,
-        )
-
-        with patch.object(
-            ClassificationService,
-            "_author_comment_execution_batches",
-            return_value=None,
-        ):
-            await service.classify(execution_request(author_comments=records))
-
-        self.assertEqual(
-            [["reply-0"], ["reply-1"], ["reply-2"]],
-            [
-                [item["discussion_id"] for item in prompt_items(request)]
-                for request in runner.requests
-            ],
-        )
 
     async def test_failed_items_are_retried_and_limits_apply_only_to_uncached_items(
         self,
@@ -1168,11 +492,11 @@ class ClassificationServiceTest(unittest.IsolatedAsyncioTestCase):
             first_runner,
             cache,
             max_classifications_per_pr=20,
-        ).classify(execution_request(top_level_items=records))
+        ).classify(execution_request(review_threads=records))
 
         self.assertEqual(len(first_runner.requests), 2)
         self.assertEqual(
-            [result.failed for result in first.top_level_items],
+            [result.failed for result in first.review_threads],
             [False] * 20 + [True] * 3,
         )
         self.assertEqual(len(cache.entries[123]), 20)
@@ -1182,17 +506,17 @@ class ClassificationServiceTest(unittest.IsolatedAsyncioTestCase):
             second_runner,
             cache,
             max_classifications_per_pr=20,
-        ).classify(execution_request(top_level_items=records))
+        ).classify(execution_request(review_threads=records))
 
         self.assertEqual(len(second_runner.requests), 1)
         self.assertEqual(len(prompt_items(second_runner.requests[0])), 3)
         self.assertEqual(
-            [result.failed for result in second.top_level_items],
+            [result.failed for result in second.review_threads],
             [False] * 23,
         )
         self.assertEqual(len(cache.entries[123]), 23)
 
-    async def test_over_limit_items_fail_to_the_author_without_a_model_call(
+    async def test_over_limit_items_fail_without_a_model_call(
         self,
     ) -> None:
         runner = FakeModelRunner(responder=successful_response)
@@ -1204,9 +528,9 @@ class ClassificationServiceTest(unittest.IsolatedAsyncioTestCase):
 
         result = (await service.classify(
             execution_request(
-                top_level_items=(discussion_record("feedback"),)
+                review_threads=(discussion_record("feedback"),)
             )
-        )).top_level_items[0]
+        )).review_threads[0]
 
         self.assertEqual(runner.requests, [])
         self.assertIsInstance(result, ClassificationFailure)
@@ -1215,7 +539,7 @@ class ClassificationServiceTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(
             result.decision,
             ActionDecision(
-                DiscussionAction.AUTHOR,
+                DiscussionAction.UNCLEAR,
                 "Exceeded per-PR classification limit",
             ),
         )
@@ -1233,20 +557,20 @@ class ClassificationServiceTest(unittest.IsolatedAsyncioTestCase):
         cache = MemoryClassificationCacheStore()
         first_runner = FakeModelRunner(responder=successful_response)
         await ClassificationService(first_runner, cache).classify(
-            execution_request(top_level_items=(record,))
+            execution_request(review_threads=(record,))
         )
 
         record["discussion_facts"]["current_conflicts"] = "yes"
         cached_runner = FakeModelRunner()
         await ClassificationService(cached_runner, cache).classify(
-            execution_request(top_level_items=(record,))
+            execution_request(review_threads=(record,))
         )
 
         self.assertEqual(cached_runner.requests, [])
         record["comments"][0]["body"] = "Please change the implementation."
         changed_runner = FakeModelRunner(responder=successful_response)
         await ClassificationService(changed_runner, cache).classify(
-            execution_request(top_level_items=(record,))
+            execution_request(review_threads=(record,))
         )
         self.assertEqual(len(changed_runner.requests), 1)
 

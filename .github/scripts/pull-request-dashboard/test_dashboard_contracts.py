@@ -119,7 +119,6 @@ class StoredDashboardResultContractTest(unittest.TestCase):
             pr_title="Typed contracts",
             pr_url="https://github.com/open-telemetry/example/pull/17",
             pending_actions={"thread": {"action": "author"}},
-            top_level_history={"feedback": {"timestamp": "2026-08-16T10:00:00Z"}},
         )
 
         stored = StoredDashboardResult.from_evaluation(evaluated)
@@ -128,7 +127,6 @@ class StoredDashboardResultContractTest(unittest.TestCase):
         self.assertEqual(evaluated.pr_url, stored.pr_url)
         self.assertIs(DashboardRoute.APPROVER, stored.route)
         self.assertIs(facts, stored.facts)
-        self.assertEqual(evaluated.top_level_history, stored.top_level_history)
         self.assertFalse(hasattr(stored, "pr_title"))
         self.assertFalse(hasattr(stored, "pending_actions"))
         self.assertFalse(hasattr(stored, "diagnostics"))

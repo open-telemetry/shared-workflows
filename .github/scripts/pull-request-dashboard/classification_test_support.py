@@ -139,26 +139,10 @@ def successful_response(
     reviewer_feedback: str = "no_author_action",
     praise: str = "not_praise",
     author_reply: str = "complete",
-    author_comment_action: str = "none",
     inline_verdict: str | None = None,
     inline_index: int | None = None,
 ) -> RawModelResponse:
     items = prompt_items(request)
-    if "---BEGIN AUTHOR FOLLOW-UPS---" in request.prompt:
-        return raw_response(*[
-            {
-                "discussion_id": item["discussion_id"],
-                "feedback_outcomes": [
-                    {
-                        "feedback_key": feedback["feedback_key"],
-                        "discussion_action": author_comment_action,
-                        "reason": "Test author-comment outcome.",
-                    }
-                    for feedback in item.get("candidate_feedback", [])
-                ],
-            }
-            for item in items
-        ])
     if "---BEGIN INLINE THREADS---" in request.prompt:
         results = []
         for item in items:

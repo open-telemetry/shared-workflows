@@ -266,12 +266,12 @@ class RenderTest(unittest.TestCase):
             markdown,
         )
 
-    def test_reviewer_legend_includes_top_level_feedback(self) -> None:
+    def test_reviewer_legend_describes_inline_feedback(self) -> None:
         markdown = render_pr_tables([], ())
 
         self.assertIn(
             "⏳ review pending · 💬 unresolved feedback from reviewer · "
-            "📌 top-level feedback needs author action · 🔴 changes requested.",
+            "🔴 changes requested.",
             markdown,
         )
 
@@ -310,7 +310,6 @@ class RenderTest(unittest.TestCase):
                 {"approved": True},
                 {"approved_non_team": True},
                 {"changes_requested": True},
-                {"top_level_feedback": True},
                 {"pending_review": True},
             ):
                 with self.subTest(login=login, status=status):

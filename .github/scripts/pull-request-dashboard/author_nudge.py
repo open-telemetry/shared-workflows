@@ -332,8 +332,8 @@ def render_nudge(
         f"waiting on you. The [dashboard status comment]({status_url}) has the "
         "open items and is kept current.",
         "",
-        "- Replying is enough to hand it off — answer, explain why no change is "
-        "needed, or ask a follow-up. The dashboard rechecks who needs to act "
+        "- Reply in each inline thread to explain what you did, say why no change "
+        "is needed, or ask a follow-up. The dashboard rechecks who needs to act "
         "once nothing on the list is waiting on you.",
         "- To hand it back for any other reason, including the dashboard getting "
         f"this wrong, comment `{DASHBOARD_COMMAND_PREFIX} route:reviewers`.",

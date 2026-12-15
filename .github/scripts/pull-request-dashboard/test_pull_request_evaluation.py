@@ -5,10 +5,8 @@ from datetime import datetime, timezone
 import unittest
 from unittest.mock import patch
 
-from dashboard import build_dashboard_update_for_pr
 from dashboard_contracts import (
     DashboardRoute,
-    DashboardState,
     EvaluationDraft,
     EvaluationFailure,
     EvaluationSuccess,
@@ -19,13 +17,11 @@ from classification_policy import (
     ClassificationFailure,
     ClassificationSuccess,
     DiscussionAction,
-    DiscussionClassifications,
     DiscussionIdentity,
     DiscussionKind,
 )
 from classification_test_support import FakeClassificationOperation
 from copilot_review import COPILOT_ERROR_BODY, COPILOT_QUOTA_FAILURE_PREFIXES
-from dashboard_state_update import accept_dashboard_update
 from dashboard_test_support import (
     actor,
     check_source,
@@ -37,7 +33,6 @@ from dashboard_test_support import (
     review_source,
     stored_dashboard_result,
 )
-from discussion_lifecycle import resolve_discussions
 from github_cli import GhQuotaError, TransientGhError
 from pr_status_comment import render_status_comment
 from pull_request_source import normalize_pull_request_source
@@ -50,9 +45,7 @@ from pull_request_evaluation import (
     evaluate_pull_request,
 )
 from state import (
-    decode_dashboard_state,
     decode_stored_result,
-    encode_dashboard_state,
     encode_stored_result,
     stored_result,
 )
@@ -87,12 +80,101 @@ def raw_pr(
 
 
 class PullRequestEvaluationContractTest(unittest.IsolatedAsyncioTestCase):
+    @patch("pull_request_evaluation.fetch_pull_request_source")
+    async def test_top_level_feedback_counts_as_activity_without_assigning_work(
+        self, fetch_source,
+    ) -> None:
+        fetch_source.return_value = pull_request_source(
+            pull_request=pull_request_metadata(base_branch="feature"),
+            reviews=(review_source(
+                state="CHANGES_REQUESTED",
+                submitted_at="2026-08-16T09:00:00Z",
+                body="Please regenerate the baselines.",
+            ),),
+            issue_comments=(issue_comment(
+                actor=actor("contributor"),
+                created_at="2026-08-16T10:00:00Z",
+                body="Please update the README as well.",
+            ),),
+        )
+        classifier = FakeClassificationOperation()
+        result = await evaluate_pull_request(
+            evaluation_config(),
+            PullRequestEvaluationInput(7, stored_dashboard_result(7, route=DashboardRoute.AUTHOR)),
+            classifier,
+        )
+
+        assert isinstance(result, EvaluationSuccess)
+        self.assertEqual(DashboardRoute.APPROVER, result.route)
+        self.assertFalse(result.pending_actions)
+        self.assertFalse(result.facts.author_nudge_episode_id)
+        self.assertEqual("2026-08-16T09:00:00+00:00", result.facts.last_approver_activity_at)
+        self.assertEqual("2026-08-16T10:00:00+00:00", result.facts.last_new_activity_at)
+        self.assertTrue(result.facts.reviewers[0].changes_requested)
+        self.assertEqual((), classifier.requests[0].review_threads)
+
+    @patch("pull_request_evaluation.fetch_pull_request_source")
+    async def test_standalone_author_reply_does_not_release_an_author_handoff(
+        self, fetch_source,
+    ) -> None:
+        fetch_source.return_value = pull_request_source(
+            issue_comments=(
+                issue_comment(actor=actor("reviewer"), body="Please add tests."),
+                issue_comment(
+                    database_id=2, body="/dashboard route:author",
+                    created_at="2026-08-16T08:00:00Z",
+                ),
+                issue_comment(
+                    database_id=3, body="Added the missing tests.",
+                    created_at="2026-08-16T09:00:00Z",
+                ),
+            ),
+        )
+        result = await evaluate_pull_request(
+            evaluation_config(), PullRequestEvaluationInput(7), FakeClassificationOperation(),
+        )
+
+        assert isinstance(result, EvaluationSuccess)
+        self.assertEqual(DashboardRoute.AUTHOR, result.route)
+        self.assertFalse(result.facts.handoff.released)
+        self.assertFalse(result.pending_actions)
+        self.assertEqual("2026-08-16T09:00:00+00:00", result.facts.last_author_activity_at)
+
+    @patch("pull_request_evaluation.fetch_pull_request_source")
+    async def test_top_level_feedback_cannot_release_a_reviewer_handoff(
+        self, fetch_source,
+    ) -> None:
+        fetch_source.return_value = pull_request_source(
+            issue_comments=(
+                issue_comment(body="/dashboard route:reviewers"),
+                issue_comment(
+                    database_id=2, actor=actor("reviewer"),
+                    created_at="2026-08-16T08:00:00Z", body="Please add tests.",
+                ),
+            ),
+            reviews=(review_source(
+                body="Please fix this before merging.",
+                submitted_at="2026-08-16T09:00:00Z",
+            ),),
+        )
+        classifier = FakeClassificationOperation()
+        result = await evaluate_pull_request(
+            evaluation_config(), PullRequestEvaluationInput(7), classifier,
+        )
+
+        assert isinstance(result, EvaluationSuccess)
+        self.assertEqual(DashboardRoute.APPROVER, result.route)
+        self.assertTrue(result.facts.handoff.persistent)
+        self.assertFalse(result.facts.handoff.released)
+        self.assertEqual([], classifier.reviewer_feedback_requests)
+        self.assertEqual([], classifier.requests)
+
     def test_handoff_feedback_routes_to_author_only_after_successful_feedback(
         self,
     ) -> None:
         identity = DiscussionIdentity(
             "feedback",
-            DiscussionKind.TOP_LEVEL_FEEDBACK,
+            DiscussionKind.REVIEW_THREAD,
         )
         author = ClassificationSuccess(
             identity,
@@ -154,76 +236,6 @@ class PullRequestEvaluationContractTest(unittest.IsolatedAsyncioTestCase):
                 body = render_status_comment({"state": "open"}, previous).lower()
                 self.assertNotIn("merge conflicts", body)
                 self.assertEqual(bool(checks), "required status check failures" in body)
-
-    @patch("pull_request_evaluation.fetch_pull_request_source")
-    async def test_cleared_conflict_feedback_stays_retired_when_conflicts_return(
-        self,
-        fetch_source,
-    ) -> None:
-        pr = pull_request_metadata(base_branch="feature", merge_state_status="")
-        original = issue_comment(
-            actor=actor("reviewer"),
-            body="Please merge the latest main and resolve the formatting conflicts.",
-        )
-        fresh = replace(original, database_id=2, url="https://example.test/comment/2")
-        edited = replace(original, body="There are new conflicts. Please resolve them.")
-        state = DashboardState()
-        for mergeable, draft, comments, action_urls in (
-            ("CONFLICTING", False, (original,), (original.url,)),
-            ("UNKNOWN", False, (original,), (original.url,)),
-            ("MERGEABLE", False, (original,), ()),
-            ("CONFLICTING", False, (original,), ()),
-            ("CONFLICTING", True, (original,), ()),
-            ("CONFLICTING", False, (original,), ()),
-            ("CONFLICTING", False, (original, fresh), (fresh.url,)),
-            ("CONFLICTING", False, (edited, fresh), (edited.url, fresh.url)),
-        ):
-            with self.subTest(mergeable=mergeable, draft=draft, action_urls=action_urls):
-                fetch_source.return_value = pull_request_source(
-                    pull_request=replace(pr, mergeable=mergeable, is_draft=draft),
-                    issue_comments=comments,
-                    reviews=(review_source(state="APPROVED"),),
-                )
-                classifier = FakeClassificationOperation(DiscussionClassifications(
-                    (),
-                    tuple(
-                        ClassificationSuccess(
-                            DiscussionIdentity(
-                                f"pr-issue-comment-{comment.database_id}",
-                                DiscussionKind.TOP_LEVEL_FEEDBACK,
-                            ),
-                            ActionDecision(DiscussionAction.AUTHOR, "Resolve conflicts."),
-                        )
-                        for comment in comments
-                    ),
-                    (),
-                ))
-                update = await build_dashboard_update_for_pr(
-                    "owner/repo", "owner", "repo", {7}, {"reviewer"},
-                    7, "model", 1, [], state,
-                    classification_service=classifier,
-                )
-
-                state = decode_dashboard_state(
-                    encode_dashboard_state(accept_dashboard_update(update, state).dashboard_state),
-                )
-                self.assertEqual(draft, state.is_draft(7))
-                result = state.result_for(7)
-                if draft:
-                    self.assertIsNone(result)
-                    self.assertEqual([], classifier.requests)
-                    continue
-                assert result is not None
-                self.assertEqual(
-                    action_urls, result.facts.author_action_top_level_feedback_urls,
-                )
-                self.assertEqual(
-                    DashboardRoute.AUTHOR if action_urls else DashboardRoute.MAINTAINER,
-                    result.route,
-                )
-                self.assertEqual(
-                    "no" if mergeable == "MERGEABLE" else "yes", result.facts.conflicts,
-                )
 
     @patch("pull_request_evaluation.fetch_pull_request_source")
     async def test_unknown_does_not_inherit_a_conflict_without_matching_refs(
@@ -482,38 +494,6 @@ class PullRequestEvaluationContractTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(DashboardRoute.APPROVER, awaiting_approval.route)
         self.assertEqual(1, approved.facts.approval_count)
         self.assertEqual(DashboardRoute.MAINTAINER, approved.route)
-
-    @patch(
-        "pull_request_evaluation.resolve_discussions",
-        wraps=resolve_discussions,
-    )
-    @patch("pull_request_evaluation.fetch_pull_request_source")
-    async def test_cached_top_level_history_reaches_the_discussion_lifecycle(
-        self,
-        fetch_raw,
-        resolve,
-    ) -> None:
-        fetch_raw.return_value = raw_pr()
-        history = {
-            "pr-review-456": {"evidence": {"commit": "2026-08-16T07:30:00Z"}},
-        }
-
-        result = await evaluate_pull_request(
-            evaluation_config(),
-            PullRequestEvaluationInput(
-                7,
-                previous_result=stored_dashboard_result(
-                    7,
-                    top_level_history=history,
-                ),
-            ),
-            FakeClassificationOperation(),
-        )
-
-        self.assertIsNotNone(result)
-        assert result is not None
-        resolve.assert_called_once()
-        self.assertEqual(history, dict(resolve.call_args.args[2]))
 
     @patch("pull_request_evaluation.fetch_pull_request_source")
     async def test_open_draft_has_a_non_routed_result_without_classification(

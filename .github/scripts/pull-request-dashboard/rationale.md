@@ -240,8 +240,7 @@ the implementation understandable and operationally cheap.
 ## Classification cache
 
 - LLM classification cache is stored with `actions/cache`.
-- Unchanged review threads and top-level feedback items reuse cached
-  classifications and avoid new Copilot calls.
+- Unchanged review threads reuse cached classifications and avoid new Copilot calls.
 - Each discussion cache key includes the model, full prompt template, prompt
   input, replacement system prompt, and execution configuration version.
   Changing one classifier's domain policy invalidates its verdicts without
@@ -521,14 +520,13 @@ the implementation understandable and operationally cheap.
   be able to request another review.
 - Otherwise, Copilot appears only for unresolved inline feedback. Completed
   participation alone adds noise. This filter affects only display; routing
-  still uses all feedback.
+  still considers all current inline review threads.
 - An effective reviewer-routing override is a break-glass handoff. It bypasses
   required checks, Copilot review, merge conflicts, and discussion actions across
   later pushes. The approval threshold determines whether it waits on reviewers
   or maintainers. The author may be stuck or may need a person to explain a basic
-  problem, so no automated blocker can prevent the handoff. Top-level feedback
-  last changed at or before the command stays retired. Review threads are not
-  retired by the command, but their existing work does not override the handoff.
+  problem, so no automated blocker can prevent the handoff. The command leaves
+  review threads open but suppresses their existing requests.
   Actionable human reviewer feedback on an unresolved, non-outdated thread with
   an effective content timestamp after the command ends the handoff, because a
   reviewer has answered the request for help and assigned the next action to the
@@ -540,23 +538,18 @@ the implementation understandable and operationally cheap.
   feedback with content activity after the command. Older discussions and
   classification failures therefore cannot block the break-glass route. Once
   newer feedback produces an author action, normal discussion classification
-  and routing resume, subject to the permanent top-level feedback cutoff.
+  and routing resume.
   The dashboard records that transition in its live status comment so an author
   reply or a lost state cache cannot reactivate the same command. A newer
-  command can establish a new handoff on the same head and advance the cutoff.
+  command can establish a new handoff on the same head.
 - The dashboard binds a command to the head it sees when it first reads that
   command, and records that head in an acknowledgement marker on either the
   command reply or the live status comment. A persistence marker makes the
   cross-push behavior explicit. Legacy acknowledgements without that marker
   remain head-bound, as do pending bindings restored from compatible legacy
   state, so deployment cannot reactivate old handoffs that had already expired.
-  A separate companion marker records the frozen timestamp used for the
-  permanent top-level feedback cutoff. Marker lookup is scoped to the bound
-  command. A legacy acknowledgement without that cutoff does not retire
-  feedback, because the command's current edit timestamp cannot reconstruct the
-  original cutoff. The first observation freezes the cutoff for that command,
-  so editing the command later cannot retire intervening feedback; only a newer
-  command advances it.
+  The first observation freezes the command timestamp so editing the command
+  cannot suppress intervening inline feedback.
 - Recording the observed head also avoids ordering the command against a push by
   comparing the comment timestamp with the head push time from
   `GET /repos/{repo}/activity`. Both timestamps have one-second resolution and
@@ -590,9 +583,8 @@ the implementation understandable and operationally cheap.
   stored in dashboard state, not a separately persisted total of pending-action
   records. This keeps every counted item tied to an action the comment can
   present to the author.
-- GitHub provides non-null ids for review threads and non-null canonical URLs
-  for review comments and submitted reviews; issue comments likewise have
-  id-specific URLs. Distinct author-action items should therefore produce
+- GitHub provides non-null ids for review threads and canonical URLs for
+  their root comments. Distinct author-action items should therefore produce
   distinct links. Missing or colliding URLs indicate malformed upstream data,
   not a supported state that needs a second count.
 - Feedback links are deduplicated in dashboard state (when the canonical
@@ -613,8 +605,7 @@ the implementation understandable and operationally cheap.
   so editing an older request can reactivate it without reordering the
   classifier transcript or list. The same selected comment supplies praise and
   author-reply classification, and removing praise leaves the remaining
-  conversation order intact. Top-level feedback items still date from their
-  creation time, so editing a comment cannot reorder that list.
+  conversation order intact.
 - The ignored praise index is a current-evaluation projection used for reviewer
   attribution. Classification caches retain the praise verdict but not its
   position, so each refresh recomputes the index from current thread activity.
@@ -623,101 +614,15 @@ the implementation understandable and operationally cheap.
 
 ## Top-level feedback
 
-- GitHub gives inline review threads explicit replies and a resolved state, but
-  top-level feedback has no equivalent completion signal. Top-level feedback
-  means a standalone PR comment or submitted review summary that is not
-  attached to an inline review thread.
-- Each top-level feedback item is therefore classified independently with a
-  stable GitHub-derived id. The LLM decides only whether the source is
-  actionable.
-- Each refresh reconstructs these independent items with a linear scan of the
-  comments and reviews already fetched from GitHub. They are not threaded, and
-  the reconstructed list is not stored as a second ledger. This keeps edited or
-  deleted source comments authoritative without additional reconciliation.
-  Cached classifications avoid repeated LLM calls, while dashboard state
-  retains the author reply already observed for each item.
-- In normal routing, an explicit author reply closes a top-level item. Commits,
-  PR title edits, and PR description edits are not tied to the item they would
-  close, so a push alone never closes feedback. The break-glass reviewer command
-  retires top-level items at or before its cutoff while leaving review threads
-  open.
-  The status comment lists the exact open discussions and explains how to give
-  each one an outcome, which makes an explicit reply both cheap and unambiguous.
-  An author's explicit commitment to future work in the current PR is a
-  self-deferral, not a completed reply, so the item continues waiting on the
-  author.
-- Once GitHub confirms the PR has no merge conflicts, the dashboard retires
-  recognized top-level conflict-resolution requests except formal requests
-  for changes. It records which version of each comment was cleared. A later
-  conflict still blocks merging but does not reopen an unchanged request,
-  even if the PR went through draft in between.
-- Each model call classifies up to ten uncached top-level feedback items
-  independently, while retaining a separate cache entry for every item. A
-  refresh processes at most 200 such items per PR. Exceeding that cap means the
-  items went unread, which is reported as a classification failure so the
-  refresh is not published and the next one retries them, rather than the items
-  being given an invented action. This bounds both call count and prompt size
-  without allowing one long-lived PR to monopolize the workflow or model quota.
-- Candidate author replies use a separate classifier with the same batch size,
-  per-PR cap, and immutable cache behavior. That classifier also has a
-  model-call budget that is expected to bind, so exceeding it defers the items
-  instead of failing; every consumer already treats a deferred author reply as
-  not yet classified, which leaves the earlier handoff in place. Its result
-  distinguishes completed replies from author self-deferrals independently for
-  each earlier feedback item the comment addresses. Timestamp
-  ordering determines which items are candidates, but never applies a comment to
-  every earlier item by itself. Candidate sets are split and model-call batches
-  are greedily packed against the fully serialized prompt, so every Copilot SDK
-  argument remains within the configured character limit. Partial results are
-  merged into one cache entry per author comment. Completed reply evidence
-  retains the source comment id as well as its timestamp, so comments created in
-  the same second cannot be confused.
-- A new top-level item needs a concrete next step for the author before it
-  can affect routing. A merge hold, external dependency, or reviewer decision
-  does not assign work to the author on its own. An unclear follow-up to an
-  already actionable item does not close it.
-- A concrete reviewer report that tests still fail, CI still reproduces the
-  defect, or the proposed fix remains broken is an author action even without
-  request wording. It is evidence that the change is not ready, not a status
-  summary.
-- Lifecycle transitions are deterministic after feedback and author-reply
-  classification. An ordinary new item waits on the
-  author with 📌 visible. Once the author gives a completed reply, the item is
-  addressed and the pin disappears. Normal
-  approval-based routing then decides whether the PR waits on reviewers or
-  maintainers; ordinary items do not have a separate requester-confirmation
-  phase.
-- Review summaries follow the same lifecycle as other top-level feedback, but
-  the classifier is told which kind of item it is reading, so the summary rule
-  below applies only to them. Review state stays independent of that: a
-  `CHANGES_REQUESTED` state affects only the reviewer's badge; it does not
-  affect dashboard actions or routing. Formal review states are ordered by
-  submission time, while summary edits use their content timestamp for
-  lifecycle decisions. Empty review summaries are ignored; their inline
-  comments, if any, define independent actions.
-- Who a comment opens by addressing is extracted in code and passed to the
-  classifier as `addressed_to`, rather than left for the model to find in the
-  body. A reviewer routinely names other people, pull requests, and prior work
-  while still asking the author for something, so only an opening run of
-  mentions is treated as an addressee. Naming it explicitly is what lets the
-  prompt distinguish a design question put to a maintainer, whose next move is
-  that maintainer's, from feedback that merely mentions one. The item still
-  waits on the author when it also gives them a concrete task, so the addressee
-  does not override an independent request.
-- A review summary that only introduces or points to inline comments adds no
-  author action. That includes describing their source, count, severity, or
-  topics, or inviting the author to disagree with them. Inline comments are
-  independent items. When a summary itself describes a concrete defect or
-  names a task for the author, the classifier evaluates it on its own without
-  assuming the same feedback appears inline.
-- The author reply that closed an item is retained in the cached PR result. It
-  is reused only when it is newer than the item's effective content timestamp.
-  Editing an older request with new work therefore reopens the item when the
-  edit is newer than the completed author reply. Ordinary requester-confirmation
-  timestamps are not persisted.
-- Reviewers should prefer inline comments when feedback needs explicit closure.
-  Blocking PR-wide feedback should use GitHub's **Request changes** review state;
-  ordinary top-level feedback remains a softer coordination mechanism.
+GitHub gives inline threads a reply chain and a resolved state. Standalone
+PR comments and review summaries have neither. An author can answer a review
+inline or push a fix without posting a separate comment. The dashboard therefore
+counts substantive comments and reviews as activity but does not infer pending
+actions from their text.
+
+Use `/dashboard route:author` for a PR-wide handoff. Review state still matters
+independently of the summary text: approvals count toward the threshold and
+`CHANGES_REQUESTED` appears as a badge. GitHub enforces merge requirements.
 
 ## Slack notifications
 

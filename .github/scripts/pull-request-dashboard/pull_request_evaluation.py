@@ -6,9 +6,7 @@ import os
 import sys
 import traceback
 import uuid
-from collections.abc import Mapping
-from dataclasses import dataclass, field, replace
-from types import MappingProxyType
+from dataclasses import dataclass, replace
 from typing import Any
 
 from classification_execution import (
@@ -33,7 +31,6 @@ from copilot_review import (
     refresh_copilot_review_cycle,
 )
 from dashboard_contracts import (
-    CONFLICT_CLEARED_REVISION,
     CopilotReviewCycle,
     CopilotReviewCycleUpdate,
     DashboardFacts,
@@ -63,7 +60,7 @@ from discussion_lifecycle import (
     latest_completed_inline_reply_at,
     prepare_author_handoff_reply_threads,
     prepare_discussions,
-    prepare_reviewer_handoff_feedback,
+    reviewer_handoff_feedback,
     resolve_discussions,
 )
 from github_cli import GhQuotaError, TransientGhError
@@ -147,7 +144,6 @@ class PullRequestEvaluationConfig:
 class PullRequestEvaluationInput:
     pr_number: int
     previous_result: StoredDashboardResult | None = None
-    draft_conflict_clearances: Mapping[str, str] = field(default_factory=dict)
     already_handed_to_reviewers: bool = False
     automatic_review_started_at: str = ""
     dispatched_review_commands: frozenset[str] = frozenset()
@@ -155,10 +151,6 @@ class PullRequestEvaluationInput:
     def __post_init__(self) -> None:
         if self.pr_number <= 0:
             raise ValueError("pull request number must be positive")
-        object.__setattr__(
-            self, "draft_conflict_clearances",
-            MappingProxyType(dict(self.draft_conflict_clearances)),
-        )
 
 
 def _compute_facts(
@@ -250,7 +242,6 @@ def _compute_facts(
         dashboard_override_command_id=override.command_id,
         dashboard_override_command_user=override.command_user,
         handoff=override.handoff,
-        dashboard_top_level_feedback_cutoff=override.top_level_feedback_cutoff,
         dashboard_command_replies=override.command_replies,
         copilot_review_requested=any(
             is_copilot_reviewer(request)
@@ -387,16 +378,8 @@ def _evaluation_diagnostics(
 ) -> EvaluationDiagnostics:
     return EvaluationDiagnostics(
         review_threads=lifecycle.prepared.review_threads,
-        top_level_items=lifecycle.prepared.top_level_items,
-        top_level_author_comment_items=(
-            lifecycle.prepared.top_level_author_comment_items
-        ),
         review_thread_classifications=(
             lifecycle.classifications.review_threads
-        ),
-        top_level_classifications=lifecycle.classifications.top_level_items,
-        top_level_author_comment_classifications=(
-            lifecycle.classifications.top_level_author_comments
         ),
     )
 
@@ -405,7 +388,6 @@ async def _classify_discussions(
     number: int,
     prepared: PreparedDiscussions,
     classifier_model: str,
-    previous_top_level_history: Mapping[str, Any],
     classification_service: ClassificationOperation,
     *,
     preserve_cache: bool,
@@ -418,21 +400,12 @@ async def _classify_discussions(
                 ClassificationDiscussion.from_record(discussion)
                 for discussion in prepared.review_threads
             ),
-            top_level_items=tuple(
-                ClassificationDiscussion.from_record(discussion)
-                for discussion in prepared.top_level_items
-            ),
-            top_level_author_comments=tuple(
-                ClassificationDiscussion.from_record(discussion)
-                for discussion in prepared.top_level_author_comment_items
-            ),
             preserve_cache=preserve_cache,
         )
     )
     return resolve_discussions(
         prepared,
         classifications,
-        previous_top_level_history,
     )
 
 
@@ -462,14 +435,6 @@ async def evaluate_pull_request(
         previous_result.facts
         if previous_result is not None
         else DashboardFacts()
-    )
-    previous_top_level_history = (
-        previous_result.top_level_history
-        if previous_result is not None
-        else {
-            feedback_id: {CONFLICT_CLEARED_REVISION: revision}
-            for feedback_id, revision in source.draft_conflict_clearances.items()
-        }
     )
     try:
         pr_source = fetch_pull_request_source(
@@ -526,29 +491,18 @@ async def evaluate_pull_request(
         )
         discussion_input = DiscussionInput(
             pr_source.review_threads,
-            activity.events,
             author,
             config.approver_logins,
             facts.conflicts,
         )
-        prepared_discussions = prepare_discussions(
-            discussion_input,
-            top_level_feedback_cutoff=facts.dashboard_top_level_feedback_cutoff,
-            previous_history=previous_top_level_history,
-        )
+        prepared_discussions = prepare_discussions(discussion_input)
         if reviewer_handoff_active(facts):
             # Old discussions cannot block a break-glass handoff. Only newer
             # human feedback is classified to decide whether the reviewer has
             # handed the pull request back to its author.
-            handoff_feedback = prepare_reviewer_handoff_feedback(
-                discussion_input,
-                facts.handoff.since,
-                author,
-                previous_history=previous_top_level_history,
-            )
-            has_handoff_feedback = bool(
-                handoff_feedback.review_threads
-                or handoff_feedback.top_level_items
+            handoff_feedback = reviewer_handoff_feedback(
+                prepared_discussions,
+                facts.handoff.since, author,
             )
             feedback_classifications = (
                 await classification_service.classify_reviewer_feedback(
@@ -557,14 +511,11 @@ async def evaluate_pull_request(
                         model=config.classifier_model,
                         discussions=tuple(
                             ClassificationDiscussion.from_record(discussion)
-                            for discussion in (
-                                *handoff_feedback.review_threads,
-                                *handoff_feedback.top_level_items,
-                            )
+                            for discussion in handoff_feedback.review_threads
                         ),
                     )
                 )
-                if has_handoff_feedback
+                if handoff_feedback.review_threads
                 else ()
             )
             if _handoff_feedback_routes_to_author(feedback_classifications):
@@ -582,7 +533,6 @@ async def evaluate_pull_request(
             lifecycle = resolve_discussions(
                 prepared_discussions,
                 None,
-                previous_top_level_history,
                 mode=LifecycleMode.REVIEWER_HANDOFF,
             )
         else:
@@ -590,7 +540,6 @@ async def evaluate_pull_request(
                 number,
                 prepared_discussions,
                 config.classifier_model,
-                previous_top_level_history,
                 classification_service,
                 preserve_cache=bool(release_threads),
             )
@@ -635,7 +584,6 @@ async def evaluate_pull_request(
                 facts = facts.with_changes(handoff=facts.handoff.release())
         pending_actions = lifecycle.pending_actions
         review_threads = list(prepared_discussions.review_threads)
-        top_level_items = list(prepared_discussions.top_level_items)
         if manual_review_commands:
             facts = facts.with_changes(manual_review_commands=manual_review_commands)
         routing_outcome = resolve_routing(
@@ -701,14 +649,10 @@ async def evaluate_pull_request(
                     pending_actions,
                 )
             ),
-            author_action_top_level_feedback_urls=(
-                _author_action_discussion_urls(top_level_items, pending_actions)
-            ),
             reviewers=resolve_reviewers(
                 prepared_reviewers,
                 ReviewerDiscussionInput(
                     tuple(review_threads),
-                    tuple(top_level_items),
                     pending_actions,
                 ),
             ),
@@ -720,7 +664,6 @@ async def evaluate_pull_request(
             facts=facts,
             diagnostics=diagnostics,
             pending_actions=pending_actions,
-            top_level_history=lifecycle.top_level_history,
             route=route,
         )
     except GhQuotaError as error:

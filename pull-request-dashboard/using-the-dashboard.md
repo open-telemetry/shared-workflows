@@ -22,7 +22,6 @@ Each section title shows its total PR count (for example, `Waiting on reviewers 
 | ✅ | Active approval that counts toward `required_approvals`. |
 | ✔️ | Active approval from outside the configured approver teams. It does not count toward `required_approvals`. |
 | 💬 | Unresolved inline feedback, even if it no longer needs author action. |
-| 📌 | Top-level feedback that still needs author action. |
 | 🔴 | Changes requested. This badge alone does not affect routing. A later approval or dismissal clears it. GitHub decides whether the review blocks merge. |
 | ⏳ | A pending human re-review or a pending Copilot review. When the dashboard can request a missing Copilot review that holds the handoff, it can show this badge before GitHub lists Copilot as requested. |
 
@@ -42,22 +41,21 @@ The dashboard trims complete rows to fit GitHub's 65,536-character issue body li
 
 The collapsible **PR stack reference** below drafts shows one table per active native GitHub stack. Select a stack badge to jump to its table. The dashboard uses GitHub's stack membership, not branch-name conventions. Badge positions count from the base and include merged or closed layers that remain in the stack. Reference tables show only open PRs, tip first, with the same positions as the badges.
 
-Open layers show their existing wait status or Draft. Reviewer and required-check facts come from the dashboard's accepted results for routed PRs and read-only GitHub data for other open layers. Drafts use the same facts in both tables. Read-only collection does not classify top-level feedback as needing author action or request reviews. Unknown facts show `?`; a blank Reviewers cell means collection succeeded with no reviewers to display.
+Open layers show their existing wait status or Draft. Reviewer and required-check facts come from the dashboard's accepted results for routed PRs and read-only GitHub data for other open layers. Drafts use the same facts in both tables. Read-only collection does not assign author actions or request reviews. Unknown facts show `?`; a blank Reviewers cell means collection succeeded with no reviewers to display.
 
 If GitHub's native stack metadata is unavailable, the dashboard still publishes its regular tables without stack badges or references. Stack display and draft metadata do not change routing, reminders, or other PR actions.
 
 ## Review feedback lifecycle
 
-Inline review threads and top-level feedback have different lifecycles. Top-level feedback means a standalone PR comment or a submitted review summary.
+Only unresolved inline review threads can automatically assign review work to the author. The dashboard ignores outdated threads and threads where only the author has commented.
 
-| Feedback | What puts it with the author | What an author reply does | When it clears |
-| --- | --- | --- | --- |
-| Inline | A current, unresolved thread asks the author to do something. Author-only threads do not count unless someone else joins. | A reply explaining the outcome resumes approval-based routing. A promise of work to come leaves it with the author. | When GitHub marks the thread resolved or outdated. A completed reply does not resolve it. |
-| Top-level | The comment or review summary identifies a concrete next step for the author on this PR. Empty summaries do not count. | Reply in a later standalone PR comment. Answer, clarify, decide, or say what you did. | An explicit reply giving an outcome clears the action and removes 📌. A commitment to do more work leaves the action open. |
+Reply in the thread with what you did or decided. A completed reply hands the discussion back to reviewers without resolving the thread. A promise of work to come leaves it with the author.
+
+Standalone PR comments and review summaries [count as activity but don't assign or clear work](../.github/scripts/pull-request-dashboard/rationale.md#top-level-feedback). For a PR-wide request, the author or an approver can use `/dashboard route:author`. GitHub's approval and merge requirements still apply.
 
 Informational comments, optional suggestions, and ambiguous feedback do not by themselves put a PR with its author. Human and Copilot feedback follow the same rules. Reviewers should use inline threads when they need explicit resolution on GitHub.
 
-A completed reply can send an approved PR to maintainers before a reviewer confirms the author's response. The inline thread remains visible, so maintainers can still defer to the reviewer. See the [rationale for top-level feedback](../.github/scripts/pull-request-dashboard/rationale.md#top-level-feedback).
+A completed reply can send an approved PR to maintainers before a reviewer confirms the author's response. The inline thread remains visible, so maintainers can still defer to the reviewer.
 
 ## Live PR status comment
 
@@ -106,8 +104,8 @@ Each response gets one chance to correct a formatting error or an invalid commen
 
 The PR author or a member of an `approver_teams` team can post a top-level comment with either command:
 
-- `/dashboard route:author` puts the PR with a human author who can act, even if it already has enough approvals. It keeps existing feedback. Normal routing resumes after a new head or a completed author reply, which can count even if the thread was resolved before the refresh. A promise of more work does not end the handoff. Use `/dashboard route:reviewers` to hand it back without a reply.
-- `/dashboard route:reviewers` hands the PR to reviewers or maintainers based on approvals, without waiting for discussion, required checks, Copilot review, or merge conflicts. It does not bypass GitHub's merge protections or prevent Copilot requests when the PR is eligible. It retires older top-level feedback without resolving inline threads. The handoff survives pushes. Only newer actionable human review feedback ends it automatically; bot feedback and informational comments do not.
+- `/dashboard route:author` puts the PR with a human author who can act, even if it already has enough approvals. It keeps existing feedback. Normal routing resumes after a new head or a completed inline author reply, which can count even if the thread was resolved before the refresh. A promise of more work does not end the handoff. Use `/dashboard route:reviewers` to hand it back without a reply.
+- `/dashboard route:reviewers` hands the PR to reviewers or maintainers based on approvals, without waiting for discussion, required checks, Copilot review, or merge conflicts. It does not bypass GitHub's merge protections or prevent Copilot requests when the PR is eligible. The handoff survives pushes and leaves inline threads open. Only newer actionable inline feedback from a human reviewer ends it automatically.
 
 The newest authorized routing command takes precedence. When a handoff ends, normal routing resumes without restoring an older command.
 

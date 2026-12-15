@@ -108,8 +108,6 @@ class PreHandoffEvaluationTest(unittest.IsolatedAsyncioTestCase):
                     ActionDecision(DiscussionAction.AUTHOR, "fix the finding"),
                 ),
             ),
-            top_level_items=(),
-            top_level_author_comments=(),
         )
         findings = await self.evaluate(
             pull_request_source(reviews=(review,), review_threads=(thread,)),

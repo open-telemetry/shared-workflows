@@ -275,8 +275,6 @@ def reviewer_icon(reviewer: ReviewerSummary) -> str:
         discussion_icons.append("⏳")
     if reviewer.unresolved_thread:
         discussion_icons.append("💬")
-    if reviewer.top_level_feedback:
-        discussion_icons.append("📌")
     if reviewer.changes_requested:
         discussion_icons.append("🔴")
         return WORD_JOINER.join(discussion_icons)
@@ -449,7 +447,6 @@ def render_pr_tables(
     reviewers_note = (
         "Reviewers column: ✅ active approval · ✔️ active approval (non-code-owner) · "
         "⏳ review pending · 💬 unresolved feedback from reviewer · "
-        "📌 top-level feedback needs author action · "
         "🔴 changes requested."
     )
     ci_note = (

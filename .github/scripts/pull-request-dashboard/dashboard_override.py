@@ -40,13 +40,6 @@ _OVERRIDE_ACK_MARKER_RE = re.compile(
     r"(?:(?P<author>author(?:-released)?):)?"
     r"(?P<id>\d+)(?::(?P<head>[^:\s>]+))?(?::(?P<since>[^\s>]+))? -->"
 )
-TOP_LEVEL_FEEDBACK_CUTOFF_MARKER_PREFIX = (
-    "<!-- pull-request-dashboard-top-level-feedback-cutoff:"
-)
-_TOP_LEVEL_FEEDBACK_CUTOFF_MARKER_RE = re.compile(
-    r"<!-- pull-request-dashboard-top-level-feedback-cutoff:"
-    r"(\d+):([^\s>]+) -->"
-)
 PERSISTENT_HANDOFF_MARKER_PREFIX = (
     "<!-- pull-request-dashboard-persistent-reviewer-handoff:"
 )
@@ -64,7 +57,6 @@ class DashboardOverrideFacts:
     command_id: int
     command_user: str
     handoff: RoutingHandoff
-    top_level_feedback_cutoff: str
     command_replies: tuple[DashboardCommandReply, ...]
 
 
@@ -171,17 +163,6 @@ def _effective_command_timestamp(comment: IssueComment) -> str:
     return comment.effective_content_timestamp
 
 
-def _latest_valid_timestamp(*values: str) -> str:
-    candidates = [
-        (parsed, value)
-        for value in values
-        if (parsed := parse_ts(value)) is not None
-    ]
-    if not candidates:
-        return ""
-    return max(candidates, key=lambda item: item[0])[1]
-
-
 def dashboard_override_facts(
     source: DashboardOverrideInput,
     author: str,
@@ -193,7 +174,7 @@ def dashboard_override_facts(
 ) -> DashboardOverrideFacts:
     previous_facts = previous_facts or DashboardFacts()
     previous = previous_facts.handoff
-    acknowledged, acknowledged_cutoff = _read_handoff_markers(source.issue_comments)
+    acknowledged = _read_handoff_markers(source.issue_comments)
     winner, replies = _inspect_commands(
         source.issue_comments,
         author,
@@ -201,7 +182,6 @@ def dashboard_override_facts(
         max(acknowledged.command_id + 1, previous.command_id),
         author_can_act=author_can_act,
     )
-    new_reviewer_cutoff = ""
     command_id = 0
     command_user = ""
     if winner is not None:
@@ -221,8 +201,6 @@ def dashboard_override_facts(
                 target=target,
                 persistent=bool(head_sha and target is HandoffTarget.REVIEWERS),
             )
-        if not same_command and target is HandoffTarget.REVIEWERS:
-            new_reviewer_cutoff = handoff.since
     elif previous.command_id > acknowledged.command_id:
         # The newer command no longer applies. Keep its ID to retire older handoffs.
         handoff = previous.release()
@@ -244,11 +222,6 @@ def dashboard_override_facts(
         command_id=command_id,
         command_user=command_user,
         handoff=handoff,
-        top_level_feedback_cutoff=_latest_valid_timestamp(
-            previous_facts.dashboard_top_level_feedback_cutoff,
-            new_reviewer_cutoff,
-            acknowledged_cutoff,
-        ),
         command_replies=replies,
     )
 
@@ -276,8 +249,8 @@ def _read_handoff_markers(
     comments: Sequence[IssueComment],
     *,
     rendered_status_body: str = "",
-) -> tuple[RoutingHandoff, str]:
-    """Read the newest app-owned binding and the independent feedback cutoff."""
+) -> RoutingHandoff:
+    """Read the newest app-owned handoff and its release state."""
     oldest = datetime.min.replace(tzinfo=timezone.utc)
     bodies = [
         (
@@ -353,20 +326,7 @@ def _read_handoff_markers(
             handoff,
             since=_override_command_effective_at(comments, handoff.command_id) or created_at,
         )
-    acknowledged_ids = {int(match["id"]) for match, _ in acknowledgements}
-    acknowledged_ids.update(command_id for command_id, _, _ in clearances)
-    cutoff = max(
-        (
-            (parsed, int(match[1]), match[2])
-            for body, _, _ in bodies
-            for match in _TOP_LEVEL_FEEDBACK_CUTOFF_MARKER_RE.finditer(body)
-            if int(match[1]) in acknowledged_ids
-            and (parsed := parse_ts(match[2])) is not None
-        ),
-        key=lambda item: (item[0], item[1]),
-        default=(oldest, 0, ""),
-    )[2]
-    return handoff, cutoff
+    return handoff
 
 
 def _override_command_effective_at(
@@ -399,13 +359,6 @@ def override_ack_marker(
     return f"{OVERRIDE_ACK_MARKER_PREFIX}{target}{comment_id}{head}{since} -->"
 
 
-def top_level_feedback_cutoff_marker(
-    comment_id: int,
-    cutoff: str,
-) -> str:
-    return f"{TOP_LEVEL_FEEDBACK_CUTOFF_MARKER_PREFIX}{comment_id}:{cutoff} -->"
-
-
 def persistent_handoff_marker(
     comment_id: int,
     head_sha: str,
@@ -413,7 +366,7 @@ def persistent_handoff_marker(
     return f"{PERSISTENT_HANDOFF_MARKER_PREFIX}{comment_id}:{head_sha} -->"
 
 
-def released_handoff_markers(handoff: RoutingHandoff, cutoff: str) -> list[str]:
+def released_handoff_markers(handoff: RoutingHandoff) -> list[str]:
     if not (handoff.released and handoff.command_id and handoff.head_sha):
         return []
     to_author = handoff.target is HandoffTarget.AUTHOR
@@ -423,8 +376,6 @@ def released_handoff_markers(handoff: RoutingHandoff, cutoff: str) -> list[str]:
             to_author=to_author, author_released=to_author,
         ),
     ]
-    if cutoff:
-        markers.append(top_level_feedback_cutoff_marker(handoff.command_id, cutoff))
     if not to_author:
         markers.append(
             f"{REVIEWER_HANDOFF_CLEARED_MARKER_PREFIX}{handoff.command_id}:{handoff.head_sha} -->"
@@ -433,13 +384,12 @@ def released_handoff_markers(handoff: RoutingHandoff, cutoff: str) -> list[str]:
 
 
 def preserve_released_handoff_markers(body: str, comments: Sequence[IssueComment]) -> str:
-    handoff, cutoff = _read_handoff_markers(comments, rendered_status_body=body)
-    markers = released_handoff_markers(handoff, cutoff)
+    handoff = _read_handoff_markers(comments, rendered_status_body=body)
+    markers = released_handoff_markers(handoff)
     if all(marker in body for marker in markers):
         return body
     prefixes = (
         OVERRIDE_ACK_MARKER_PREFIX,
-        TOP_LEVEL_FEEDBACK_CUTOFF_MARKER_PREFIX,
         REVIEWER_HANDOFF_CLEARED_MARKER_PREFIX,
     )
     lines = [line for line in body.splitlines() if not line.startswith(prefixes)]
@@ -455,7 +405,6 @@ def render_command_reply(
     # The command comment already shows who ran it, so replies mention no one.
     kind = reply.kind
     to_author = reply.subcommand == AUTHOR_OVERRIDE_SUBCOMMAND
-    has_top_level_feedback_cutoff = parse_ts(reply.top_level_feedback_cutoff) is not None
     if kind == "unauthorized" and reply.subcommand == REVIEW_SUBCOMMAND:
         message = "Only a member of an approving team can use `/dashboard review`."
     elif kind == "unauthorized":
@@ -468,7 +417,7 @@ def render_command_reply(
     elif kind == "routed" and to_author:
         message = (
             "This pull request is now waiting on the author until they address "
-            "review feedback or push a new commit. Comment "
+            "inline review feedback or push a new commit. Comment "
             "`/dashboard route:reviewers` to hand it to reviewers instead."
         )
     elif kind == "routed":
@@ -496,26 +445,7 @@ def render_command_reply(
         if reply.persistent_handoff:
             message = (
                 f"{message} The handoff stays active across pushes until a "
-                "reviewer leaves new actionable feedback."
-            )
-        has_handoff_timestamp = parse_ts(reply.since) is not None
-        if has_top_level_feedback_cutoff and has_handoff_timestamp:
-            message = (
-                f"{message} Top-level feedback posted before this request no "
-                "longer counts; unresolved review threads stay open."
-            )
-        elif has_top_level_feedback_cutoff:
-            message = (
-                f"{message} Top-level feedback retired by an earlier request still "
-                "doesn't count, but no newer feedback was retired because the "
-                "dashboard couldn't determine when this command was posted; "
-                "unresolved review threads stay open."
-            )
-        else:
-            message = (
-                f"{message} No top-level feedback was retired because the "
-                "dashboard couldn't determine when this command was posted; "
-                "unresolved review threads stay open."
+                "human reviewer leaves new actionable inline feedback."
             )
         if not legacy and author_can_act:
             message = (
@@ -544,13 +474,6 @@ def render_command_reply(
                 to_author=to_author,
             )
         )
-        if has_top_level_feedback_cutoff:
-            markers.append(
-                top_level_feedback_cutoff_marker(
-                    comment_id,
-                    reply.top_level_feedback_cutoff,
-                )
-            )
         if reply.persistent_handoff and reply.head_sha:
             markers.append(
                 persistent_handoff_marker(comment_id, reply.head_sha)
@@ -581,7 +504,7 @@ def append_command_ack_reply(
 ) -> DashboardFacts:
     """Queue the reply that acknowledges an override command.
 
-    The reply records the command binding and any existing feedback cutoff.
+    The reply records the command binding.
     Released handoffs are recorded in the status comment instead.
     """
     handoff = facts.handoff
@@ -612,9 +535,6 @@ def append_command_ack_reply(
             else ""
         ),
         since=handoff.since,
-        top_level_feedback_cutoff=(
-            facts.dashboard_top_level_feedback_cutoff
-        ),
         persistent_handoff=handoff.persistent,
     )
     if command_reply_exists(source.issue_comments, reply):

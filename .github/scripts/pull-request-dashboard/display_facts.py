@@ -26,13 +26,11 @@ def display_facts(
         activity.events, source.review_requests, pr.assignees, author,
     ))
     discussions = prepare_discussions(DiscussionInput(
-        source.review_threads, activity.events, author, approver_logins, pr.conflicts,
+        source.review_threads, author, approver_logins, pr.conflicts,
     ))
-    # Unresolved threads are observable; top-level author actions need a routed
-    # classification and cannot be inferred by this read-only collector.
+    # Read-only collection shows unresolved threads without assigning author action.
     reviewers = resolve_reviewers(prepared, ReviewerDiscussionInput(
         discussions.review_threads,
-        (),
         {
             thread["discussion_id"]: {"action": "reviewer"}
             for thread in discussions.review_threads

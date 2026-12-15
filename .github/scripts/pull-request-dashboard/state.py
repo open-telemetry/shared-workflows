@@ -26,8 +26,6 @@ from dashboard_contracts import (
     StoredDashboardResult,
     HandoffTarget,
     RoutingHandoff,
-    freeze_json_object,
-    thaw_json,
 )
 from github_cli import detect_repo, normalize_repo, repo_state_key
 import state_branch
@@ -59,18 +57,18 @@ FULL_PUBLISH_DELIVERED_FILE = "full-publish-delivered.json"
 # Routing facts carry conditional before/after Copilot cycle updates.
 # Routing facts record the base branch of a confirmed merge conflict.
 # Draft review intents are tracked separately from routed PRs.
-DASHBOARD_STATE_VERSION = 34
+DASHBOARD_STATE_VERSION = 35
 DASHBOARD_STATE_COMPATIBLE_VERSIONS = (20, 21, 23)
 # Rendering of the repository-wide dashboard issue.
-DASHBOARD_RENDER_REVISION = 4
+DASHBOARD_RENDER_REVISION = 5
 # display-cache.json: disposable dashboard display facts.
-DISPLAY_CACHE_STATE_VERSION = 1
+DISPLAY_CACHE_STATE_VERSION = 2
 # backfill-state.json: round-robin cursor used by full dashboard refreshes.
 BACKFILL_STATE_VERSION = 4
 # notification-state.json: pending and delivered Slack notification records.
 NOTIFICATION_STATE_VERSION = 3
 # author-nudge-state.json: waiting episodes and delivered author reminders.
-AUTHOR_NUDGE_STATE_VERSION = 9
+AUTHOR_NUDGE_STATE_VERSION = 10
 # stale-policy-state.json: author/reviewer/draft warnings and close receipts.
 STALE_POLICY_STATE_VERSION = 10
 # Delivery version for Copilot request intents in the accepted routing snapshot.
@@ -82,7 +80,7 @@ COPILOT_REVIEW_FALLBACK_STATE_VERSION = 11
 STATUS_COMMENT_ROLLOUT_STATE_VERSION = 3
 # Status-comment rendering and delivery behavior. Hourly runs check all open
 # PRs when the revision changes.
-STATUS_COMMENT_REVISION = 27
+STATUS_COMMENT_REVISION = 28
 PRE_HANDOFF_REVIEW_STATE_VERSION = 1
 FULL_PUBLISH_STATE_VERSION = 1
 INITIAL_BACKFILL_COMPLETE_KEY = "initial_backfill_complete"
@@ -573,10 +571,6 @@ def _decode_reviewer(value: Any) -> ReviewerSummary:
             value.get("unresolved_thread", _MISSING),
             "facts.reviewers.unresolved_thread",
         ),
-        top_level_feedback=_boolean(
-            value.get("top_level_feedback", _MISSING),
-            "facts.reviewers.top_level_feedback",
-        ),
     )
 
 
@@ -589,7 +583,6 @@ def _encode_reviewer(reviewer: ReviewerSummary) -> dict[str, Any]:
         "changes_requested": reviewer.changes_requested,
         "open_thread": reviewer.open_thread,
         "unresolved_thread": reviewer.unresolved_thread,
-        "top_level_feedback": reviewer.top_level_feedback,
     }
 
 
@@ -632,10 +625,6 @@ def _decode_command_reply(value: Any) -> DashboardCommandReply:
             value.get("since", _MISSING),
             "facts.dashboard_command_replies.since",
         ),
-        top_level_feedback_cutoff=_string(
-            value.get("top_level_feedback_cutoff", _MISSING),
-            "facts.dashboard_command_replies.top_level_feedback_cutoff",
-        ),
         persistent_handoff=_boolean(
             value.get("persistent_handoff", _MISSING),
             "facts.dashboard_command_replies.persistent_handoff",
@@ -653,10 +642,6 @@ def _encode_command_reply(reply: DashboardCommandReply) -> dict[str, Any]:
         }
         if reply.since:
             stored["since"] = reply.since
-        if reply.top_level_feedback_cutoff:
-            stored["top_level_feedback_cutoff"] = (
-                reply.top_level_feedback_cutoff
-            )
         if reply.persistent_handoff:
             stored["persistent_handoff"] = True
         if reply.kind == "routed":
@@ -769,10 +754,6 @@ def decode_dashboard_facts(value: Any) -> DashboardFacts:
             "facts.dashboard_override_command_user",
         ),
         handoff=_decode_facts_handoff(value),
-        dashboard_top_level_feedback_cutoff=_string(
-            value.get("dashboard_top_level_feedback_cutoff", _MISSING),
-            "facts.dashboard_top_level_feedback_cutoff",
-        ),
         dashboard_command_replies=tuple(
             _decode_command_reply(reply)
             for reply in raw_replies
@@ -936,10 +917,6 @@ def decode_dashboard_facts(value: Any) -> DashboardFacts:
             value.get("author_action_review_thread_urls", _MISSING),
             "facts.author_action_review_thread_urls",
         ),
-        author_action_top_level_feedback_urls=_string_tuple(
-            value.get("author_action_top_level_feedback_urls", _MISSING),
-            "facts.author_action_top_level_feedback_urls",
-        ),
         reviewers=tuple(_decode_reviewer(reviewer) for reviewer in raw_reviewers),
     )
 
@@ -985,9 +962,6 @@ def encode_dashboard_facts(facts: DashboardFacts) -> dict[str, Any]:
         "author_action_review_thread_urls": list(
             facts.author_action_review_thread_urls
         ),
-        "author_action_top_level_feedback_urls": list(
-            facts.author_action_top_level_feedback_urls
-        ),
         "reviewers": [
             _encode_reviewer(reviewer)
             for reviewer in facts.reviewers
@@ -1009,10 +983,6 @@ def encode_dashboard_facts(facts: DashboardFacts) -> dict[str, Any]:
         stored["copilot_review_error_count"] = facts.copilot_review_error_count
     if facts.handoff != RoutingHandoff():
         stored["handoff"] = _encode_handoff(facts.handoff)
-    if facts.dashboard_top_level_feedback_cutoff:
-        stored["dashboard_top_level_feedback_cutoff"] = (
-            facts.dashboard_top_level_feedback_cutoff
-        )
     if facts.conflict_base_branch:
         stored["conflict_base_branch"] = facts.conflict_base_branch
     if facts.ci_failing_count is not None:
@@ -1059,11 +1029,6 @@ def decode_stored_result(
             "unknown",
         )
     )
-    history = value.get("top_level_history", _MISSING)
-    if history is _MISSING:
-        history = {}
-    if not isinstance(history, dict):
-        raise ValueError("dashboard result top_level_history must be an object")
     facts = decode_dashboard_facts(
         value["facts"] if "facts" in value else {}
     )
@@ -1077,7 +1042,6 @@ def decode_stored_result(
         ),
         route=route,
         facts=facts,
-        top_level_history=freeze_json_object(history),
     )
 
 
@@ -1088,7 +1052,6 @@ def encode_stored_result(result: StoredDashboardResult) -> dict[str, Any]:
         "failed": False,
         "route": result.route.value,
         "facts": encode_dashboard_facts(result.facts),
-        "top_level_history": thaw_json(result.top_level_history),
     }
 
 
@@ -1111,6 +1074,19 @@ def decode_dashboard_state(value: Mapping[str, Any]) -> DashboardState:
                 raw_result,
                 pr_number_hint=pr_number,
             )
+            # Do not deliver a reminder or close a PR on the strength of a
+            # top-level comment while the next evaluation is pending.
+            if (
+                result.route is DashboardRoute.AUTHOR
+                and raw_result.get("facts", {}).get("author_action_top_level_feedback_urls")
+                and not result.facts.author_action_review_thread_urls
+                and not result.facts.ci_failing_count
+                and not (
+                    result.facts.handoff.target is HandoffTarget.AUTHOR
+                    and result.facts.handoff.active_on(result.facts.head_sha)
+                )
+            ):
+                continue
             # Only current-version manual intents are known to require approver membership.
             if value.get("version") != DASHBOARD_STATE_VERSION and result.facts.manual_review_commands:
                 result = replace(result, facts=result.facts.with_changes(manual_review_commands=()))
@@ -1134,23 +1110,6 @@ def decode_dashboard_state(value: Mapping[str, Any]) -> DashboardState:
         and number > 0
         and number not in decoded_pr_numbers
     )
-    raw_clearances = value.get("draft_conflict_clearances", {})
-    if not isinstance(raw_clearances, dict):
-        print("warning: ignoring malformed draft conflict clearances", file=sys.stderr)
-        raw_clearances = {}
-    draft_conflict_clearances = {}
-    for number in draft_pr_numbers:
-        revisions = raw_clearances.get(str(number), {})
-        if not isinstance(revisions, dict) or any(
-            not isinstance(revision, str) or not revision
-            for revision in revisions.values()
-        ):
-            print(
-                f"warning: ignoring malformed draft conflict clearances for PR #{number}",
-                file=sys.stderr,
-            )
-        elif revisions:
-            draft_conflict_clearances[number] = revisions
     raw_intents = value.get("draft_review_intents", {})
     if not isinstance(raw_intents, dict):
         raise ValueError("draft review intents must be an object")
@@ -1174,7 +1133,6 @@ def decode_dashboard_state(value: Mapping[str, Any]) -> DashboardState:
         ),
         results=tuple(results),
         draft_pr_numbers=draft_pr_numbers,
-        draft_conflict_clearances=draft_conflict_clearances,
         reviewer_handoffs=frozenset(_reviewer_handoff_numbers(value)),
         draft_review_intents=draft_review_intents,
     )
@@ -1198,11 +1156,6 @@ def encode_dashboard_state(state: DashboardState) -> dict[str, Any]:
             for result in state.results
         },
     }
-    if state.draft_conflict_clearances:
-        value["draft_conflict_clearances"] = {
-            str(number): dict(revisions)
-            for number, revisions in state.draft_conflict_clearances.items()
-        }
     if state.draft_review_intents:
         value["draft_review_intents"] = {
             str(number): {
@@ -1219,7 +1172,7 @@ def load_dashboard_state_cache() -> DashboardState | None:
     path = dashboard_state_path()
     if path.exists():
         state = load_state_file(
-            path, DASHBOARD_STATE_VERSION, compatible_versions=(27, 28, 29, 30, 31, 32, 33),
+            path, DASHBOARD_STATE_VERSION, compatible_versions=(27, 28, 29, 30, 31, 32, 33, 34),
             preserve_version=True,
         )
     else:
@@ -1281,7 +1234,7 @@ def load_author_nudge_state_file(path: Path) -> dict[str, Any]:
     state = load_state_file(
         path,
         AUTHOR_NUDGE_STATE_VERSION,
-        compatible_versions=(2, 3, 4, 5, 6, 7, 8),
+        compatible_versions=(2, 3, 4, 5, 6, 7, 8, 9),
     )
     if state is None or not isinstance(state.get("prs"), dict):
         return {}

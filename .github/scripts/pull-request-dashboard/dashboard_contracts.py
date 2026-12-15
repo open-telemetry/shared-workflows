@@ -12,9 +12,6 @@ if TYPE_CHECKING:
     from classification_policy import ClassificationResult
 
 
-CONFLICT_CLEARED_REVISION = "conflict_cleared_revision"
-
-
 class DashboardRoute(str, Enum):
     MAINTAINER = "maintainer"
     APPROVER = "approver"
@@ -40,7 +37,6 @@ class DashboardCommandReply:
     route: DashboardRoute | None = None
     held_gates: str = ""
     since: str = ""
-    top_level_feedback_cutoff: str = ""
     persistent_handoff: bool = False
 
     def __post_init__(self) -> None:
@@ -83,7 +79,6 @@ class ReviewerSummary:
     changes_requested: bool = False
     open_thread: bool = False
     unresolved_thread: bool = False
-    top_level_feedback: bool = False
 
 
 CopilotReviewRequester = Literal["app", "fallback"]
@@ -149,7 +144,6 @@ class DashboardFacts:
     dashboard_override_command_id: int = 0
     dashboard_override_command_user: str = ""
     handoff: RoutingHandoff = field(default_factory=RoutingHandoff)
-    dashboard_top_level_feedback_cutoff: str = ""
     dashboard_command_replies: tuple[DashboardCommandReply, ...] = ()
     copilot_review_requested: bool = False
     copilot_review_quota_exhausted: bool = False
@@ -191,7 +185,6 @@ class DashboardFacts:
     waiting_age_basis: str = ""
     author_nudge_episode_id: str | None = None
     author_action_review_thread_urls: tuple[str, ...] = ()
-    author_action_top_level_feedback_urls: tuple[str, ...] = ()
     reviewers: tuple[ReviewerSummary, ...] = ()
 
     def __post_init__(self) -> None:
@@ -210,11 +203,6 @@ class DashboardFacts:
             self,
             "author_action_review_thread_urls",
             tuple(self.author_action_review_thread_urls),
-        )
-        object.__setattr__(
-            self,
-            "author_action_top_level_feedback_urls",
-            tuple(self.author_action_top_level_feedback_urls),
         )
         object.__setattr__(self, "reviewers", tuple(self.reviewers))
         object.__setattr__(self, "manual_review_commands", tuple(self.manual_review_commands))
@@ -254,30 +242,16 @@ def thaw_json(value: Any) -> Any:
 @dataclass(frozen=True)
 class EvaluationDiagnostics:
     review_threads: tuple[Mapping[str, Any], ...] = ()
-    top_level_items: tuple[Mapping[str, Any], ...] = ()
-    top_level_author_comment_items: tuple[Mapping[str, Any], ...] = ()
     review_thread_classifications: tuple[ClassificationResult, ...] = ()
-    top_level_classifications: tuple[ClassificationResult, ...] = ()
-    top_level_author_comment_classifications: tuple[ClassificationResult, ...] = ()
 
     def __post_init__(self) -> None:
-        for name in (
-            "review_threads",
-            "top_level_items",
-            "top_level_author_comment_items",
-        ):
-            values = getattr(self, name)
-            object.__setattr__(
-                self,
-                name,
-                tuple(freeze_json_object(value) for value in values),
-            )
-        for name in (
-            "review_thread_classifications",
-            "top_level_classifications",
-            "top_level_author_comment_classifications",
-        ):
-            object.__setattr__(self, name, tuple(getattr(self, name)))
+        object.__setattr__(
+            self, "review_threads",
+            tuple(freeze_json_object(value) for value in self.review_threads),
+        )
+        object.__setattr__(
+            self, "review_thread_classifications", tuple(self.review_thread_classifications),
+        )
 
 
 @dataclass(frozen=True)
@@ -291,9 +265,6 @@ class EvaluationSuccess:
     pending_actions: Mapping[str, Any] = field(
         default_factory=lambda: MappingProxyType({})
     )
-    top_level_history: Mapping[str, Any] = field(
-        default_factory=lambda: MappingProxyType({})
-    )
 
     def __post_init__(self) -> None:
         if self.pr_number <= 0:
@@ -304,11 +275,6 @@ class EvaluationSuccess:
             self,
             "pending_actions",
             freeze_json_object(self.pending_actions),
-        )
-        object.__setattr__(
-            self,
-            "top_level_history",
-            freeze_json_object(self.top_level_history),
         )
 
 
@@ -359,20 +325,12 @@ class StoredDashboardResult:
     pr_url: str
     route: DashboardRoute
     facts: DashboardFacts
-    top_level_history: Mapping[str, Any] = field(
-        default_factory=lambda: MappingProxyType({})
-    )
 
     def __post_init__(self) -> None:
         if self.pr_number <= 0:
             raise ValueError("stored dashboard result pr_number must be positive")
         if self.route.is_failure:
             raise ValueError("failed evaluations cannot be stored")
-        object.__setattr__(
-            self,
-            "top_level_history",
-            freeze_json_object(self.top_level_history),
-        )
 
     @classmethod
     def from_evaluation(
@@ -384,7 +342,6 @@ class StoredDashboardResult:
             pr_url=result.pr_url,
             route=result.route,
             facts=result.facts,
-            top_level_history=result.top_level_history,
         )
 
 
@@ -393,9 +350,6 @@ class DashboardState:
     initial_backfill_complete: bool = False
     results: tuple[StoredDashboardResult, ...] = ()
     draft_pr_numbers: frozenset[int] = frozenset()
-    draft_conflict_clearances: Mapping[int, Mapping[str, str]] = field(
-        default_factory=dict,
-    )
     reviewer_handoffs: frozenset[int] = frozenset()
     draft_review_intents: Mapping[int, DraftReviewIntent] = field(default_factory=dict)
 
@@ -414,8 +368,6 @@ class DashboardState:
             raise ValueError("dashboard state draft PR numbers must be positive integers")
         if draft_pr_numbers.intersection(numbers):
             raise ValueError("dashboard state cannot route a draft pull request")
-        if not draft_pr_numbers.issuperset(self.draft_conflict_clearances):
-            raise ValueError("draft conflict clearances require a tracked draft PR")
         if not draft_pr_numbers.issuperset(self.draft_review_intents):
             raise ValueError("draft review intents require a tracked draft PR")
         object.__setattr__(self, "results", results)
@@ -428,14 +380,6 @@ class DashboardState:
                 result.pr_number for result in results
                 if result.route in (DashboardRoute.APPROVER, DashboardRoute.MAINTAINER)
             },
-        )
-        object.__setattr__(
-            self,
-            "draft_conflict_clearances",
-            MappingProxyType({
-                number: MappingProxyType(dict(revisions))
-                for number, revisions in self.draft_conflict_clearances.items()
-            }),
         )
 
     @property
@@ -486,32 +430,16 @@ class DashboardState:
                 for number, intent in self.draft_review_intents.items()
                 if number != pr_number
             },
-            draft_conflict_clearances={
-                number: revisions
-                for number, revisions in self.draft_conflict_clearances.items()
-                if number != pr_number
-            },
         )
 
     def with_draft(self, pr_number: int, review_intent: DraftReviewIntent | None = None) -> DashboardState:
         if pr_number <= 0:
             raise ValueError("draft pull request number must be positive")
-        clearances = dict(self.draft_conflict_clearances)
         review_intents = dict(self.draft_review_intents)
         if review_intent is None:
             review_intents.pop(pr_number, None)
         else:
             review_intents[pr_number] = review_intent
-        if (previous := self.result_for(pr_number)) is not None:
-            revisions = {
-                feedback_id: revision
-                for feedback_id, entry in previous.top_level_history.items()
-                if isinstance(entry, Mapping)
-                and isinstance(revision := entry.get(CONFLICT_CLEARED_REVISION), str)
-                and revision
-            }
-            if revisions:
-                clearances[pr_number] = revisions
         return replace(
             self,
             results=tuple(
@@ -520,7 +448,6 @@ class DashboardState:
                 if result.pr_number != pr_number
             ),
             draft_pr_numbers=self.draft_pr_numbers | {pr_number},
-            draft_conflict_clearances=clearances,
             draft_review_intents=review_intents,
         )
 

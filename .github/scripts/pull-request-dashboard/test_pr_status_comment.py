@@ -54,7 +54,7 @@ class RenderStatusCommentTest(unittest.TestCase):
         pr.update(overrides)
         return pr
 
-    def test_waiting_on_author_splits_review_feedback_links(self) -> None:
+    def test_waiting_on_author_links_to_inline_threads(self) -> None:
         body = pr_status_comment.render_status_comment(
             self.pr(),
             status_result(
@@ -64,14 +64,11 @@ class RenderStatusCommentTest(unittest.TestCase):
                 author_action_review_thread_urls=(
                     "https://github.com/open-telemetry/example/pull/1#discussion_r1",
                 ),
-                author_action_top_level_feedback_urls=(
-                    "https://github.com/open-telemetry/example/pull/1#pullrequestreview-2",
-                ),
             ),
         )
 
         self.assertIn("**Waiting on the author** · refreshed ", body)
-        self.assertIn(f"Respond to 2 review items {pr_status_comment.RESPONSE_EXAMPLES}:", body)
+        self.assertIn(f"Respond to 1 review item {pr_status_comment.RESPONSE_EXAMPLES}:", body)
         self.assertIn(
             f"<!-- pull-request-dashboard-status-revision:{pr_status_comment.STATUS_COMMENT_REVISION} -->",
             body,
@@ -82,7 +79,6 @@ class RenderStatusCommentTest(unittest.TestCase):
         )
         self.assertNotIn("### Review feedback", body)
         self.assertIn("- **Inline threads:** [1]", body)
-        self.assertIn("- **Top-level threads:** [2]", body)
         self.assertIn(
             "- **Should this be with reviewers?** Comment "
             "`/dashboard route:reviewers` to route it to them.",
@@ -121,7 +117,6 @@ class RenderStatusCommentTest(unittest.TestCase):
             status_result(
                 DashboardRoute.AUTHOR,
                 handoff=RoutingHandoff(command_id=12, head_sha="abcdef123456", released=True),
-                dashboard_top_level_feedback_cutoff="2026-08-16T08:00:00Z",
             ),
         )
         comment = {
@@ -138,11 +133,6 @@ class RenderStatusCommentTest(unittest.TestCase):
         self.assertIn(
             "<!-- pull-request-dashboard-override-ack:"
             "12:abcdef123456 -->",
-            body,
-        )
-        self.assertIn(
-            "<!-- pull-request-dashboard-top-level-feedback-cutoff:"
-            "12:2026-08-16T08:00:00Z -->",
             body,
         )
         recovered = dashboard_override_facts(
@@ -728,14 +718,10 @@ class RenderStatusCommentTest(unittest.TestCase):
 
         self.assertIn("**Also blocked by:** 1 required status check is failing.", body)
 
-    def test_waiting_on_author_caps_feedback_links_across_sections(self) -> None:
+    def test_waiting_on_author_caps_feedback_links(self) -> None:
         review_thread_urls = [
             f"https://github.com/open-telemetry/example/pull/1#discussion_r{index}"
-            for index in range(pr_status_comment.AUTHOR_ACTION_FEEDBACK_LINK_LIMIT - 1)
-        ]
-        top_level_feedback_urls = [
-            f"https://github.com/open-telemetry/example/pull/1#pullrequestreview-{index}"
-            for index in range(3)
+            for index in range(pr_status_comment.AUTHOR_ACTION_FEEDBACK_LINK_LIMIT + 2)
         ]
 
         body = pr_status_comment.render_status_comment(
@@ -744,44 +730,17 @@ class RenderStatusCommentTest(unittest.TestCase):
                 DashboardRoute.AUTHOR,
                 author="alice",
                 author_action_review_thread_urls=tuple(review_thread_urls),
-                author_action_top_level_feedback_urls=tuple(
-                    top_level_feedback_urls
-                ),
             ),
         )
 
         self.assertIn("- **Inline threads:**", body)
-        self.assertIn("- **Top-level threads:** [20]", body)
+        self.assertIn("[20]", body)
         self.assertIn(
             "- _Showing 20 of 22 feedback links; "
             "find the rest in the pull request's conversation._",
             body,
         )
-        self.assertNotIn(top_level_feedback_urls[-1], body)
-
-    def test_feedback_group_with_no_remaining_link_slots_still_reads_cleanly(self) -> None:
-        review_thread_urls = [
-            f"https://github.com/open-telemetry/example/pull/1#discussion_r{index}"
-            for index in range(pr_status_comment.AUTHOR_ACTION_FEEDBACK_LINK_LIMIT)
-        ]
-
-        body = pr_status_comment.render_status_comment(
-            self.pr(),
-            status_result(
-                DashboardRoute.AUTHOR,
-                author_action_review_thread_urls=tuple(review_thread_urls),
-                author_action_top_level_feedback_urls=(
-                    "https://github.com/open-telemetry/example/pull/1#issuecomment-1",
-                ),
-            ),
-        )
-
-        self.assertNotIn("Top-level threads", body)
-        self.assertIn(
-            "- _Showing 20 of 21 feedback links; "
-            "find the rest in the pull request's conversation._",
-            body,
-        )
+        self.assertNotIn(review_thread_urls[-1], body)
 
     def test_draft_waits_on_author(self) -> None:
         body = pr_status_comment.render_status_comment(self.pr(draft=True), None)
@@ -805,9 +764,6 @@ class RenderStatusCommentTest(unittest.TestCase):
             author_action_review_thread_urls=(
                 "https://github.com/open-telemetry/example/pull/1#discussion_r1",
             ),
-            author_action_top_level_feedback_urls=(
-                "https://github.com/open-telemetry/example/pull/1#pullrequestreview-2",
-            ),
         )
 
         for overrides in ({"state": "closed"}, {"state": "closed", "merged": True}):
@@ -816,7 +772,6 @@ class RenderStatusCommentTest(unittest.TestCase):
 
                 self.assertNotIn("### Review feedback", body)
                 self.assertNotIn("- **Inline threads", body)
-                self.assertNotIn("- **Top-level threads", body)
 
     def test_author_login_is_not_mentioned(self) -> None:
         body = pr_status_comment.render_status_comment(
@@ -998,7 +953,7 @@ class UpsertStatusCommentTest(unittest.TestCase):
             "12:bound-head -->",
             self.commands[0][-1],
         )
-        self.assertIn(
+        self.assertNotIn(
             "<!-- pull-request-dashboard-top-level-feedback-cutoff:"
             "12:2026-08-16T08:00:00Z -->",
             self.commands[0][-1],
@@ -1037,7 +992,7 @@ class UpsertStatusCommentTest(unittest.TestCase):
         )
         patched_body = self.commands[0][-1].removeprefix("body=")
         self.assertIn(release, patched_body)
-        self.assertIn(cutoff, patched_body)
+        self.assertNotIn(cutoff, patched_body)
         comments = normalize_issue_comments([
             {
                 "id": 6,
@@ -1056,7 +1011,6 @@ class UpsertStatusCommentTest(unittest.TestCase):
         self.assertEqual("bound-head", restored.handoff.head_sha)
         self.assertIs(HandoffTarget.AUTHOR, restored.handoff.target)
         self.assertTrue(restored.handoff.released)
-        self.assertEqual("2026-08-16T08:00:00Z", restored.top_level_feedback_cutoff)
 
     @patch.object(pr_status_comment, "managed_status_comments", return_value=[])
     def test_does_not_create_comment_when_creation_is_disabled(
@@ -1158,9 +1112,6 @@ class UpsertStatusCommentTest(unittest.TestCase):
     def test_status_update_keeps_one_acknowledgement_marker(
         self, _comments: object
     ) -> None:
-        # A status comment written before the dashboard recorded the
-        # acknowledgement carries no cutoff to recover, so preserving the
-        # acknowledgement must not duplicate the rendered one.
         result = status_result(
             handoff=RoutingHandoff(
                 command_id=12, head_sha="bound-head",

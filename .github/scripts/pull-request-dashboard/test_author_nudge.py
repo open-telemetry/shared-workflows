@@ -109,7 +109,7 @@ class AuthorNudgePolicyTest(unittest.TestCase):
             body,
         )
         self.assertIn(
-            "- Replying is enough to hand it off — answer, explain why no change "
+            "- Reply in each inline thread to explain what you did, say why no change "
             "is needed, or ask a follow-up. The dashboard rechecks who needs to "
             "act once nothing on the list is waiting on you.",
             body,

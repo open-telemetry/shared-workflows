@@ -20,37 +20,24 @@ from telemetry import COPILOT_PROPAGATION_KEYS, propagation_environment
 from classification_policy import (
     CLASSIFIER_SYSTEM_PROMPT,
     MAX_PROMPT_CHARS,
-    TOP_LEVEL_CLASSIFICATION_BATCH_SIZE,
+    CLASSIFICATION_BATCH_SIZE,
     ActionDecision,
-    AuthorCommentExecutionBatch,
-    AuthorCommentModelRequest,
-    ClassificationDecision,
-    ClassificationDeferred,
     ClassificationDiagnostics,
     ClassificationDiscussion,
     ClassificationFailure,
     ClassificationResult,
-    ClassificationSuccess,
-    DiscussionAction,
     DiscussionClassifications,
-    DiscussionKind,
     RawModelResponse,
     VerdictContract,
     VerdictModelRequest,
     cached_classification_record,
     classification_result_from_cache_record,
-    combine_author_comment_results,
     discussion_cache_key,
-    fallback_author_comment_decision,
     fallback_verdict_decision,
     map_verdict_result,
-    prepare_author_comment_discussion,
-    prepare_author_comment_requests,
     prepare_verdict_requests,
     render_verdict_prompt,
-    resolve_author_comment_response,
     resolve_verdict_response,
-    select_author_comment_requests,
     with_result_metadata,
 )
 
@@ -63,8 +50,7 @@ CLASSIFICATION_CACHE_DIR = Path(
         Path(__file__).resolve().parent / ".cache" / "classifications",
     )
 )
-MAX_TOP_LEVEL_CLASSIFICATIONS_PER_PR = 200
-MAX_TOP_LEVEL_AUTHOR_COMMENT_MODEL_CALLS_PER_PR = 20
+MAX_CLASSIFICATIONS_PER_PR = 200
 INVALID_CLASSIFICATION_ATTEMPTS = 2
 
 
@@ -267,24 +253,6 @@ class CopilotSdkModelRunner:
 ClassificationCache = dict[str, Any]
 
 
-@dataclass
-class AuthorCommentCallBudget:
-    remaining: int
-    pending_initial_attempts: int
-
-    def begin_request(self) -> None:
-        self.pending_initial_attempts -= 1
-        if self.remaining <= 0:
-            raise AssertionError("author comment model call budget exhausted")
-        self.remaining -= 1
-
-    def begin_retry(self) -> bool:
-        if self.remaining <= self.pending_initial_attempts:
-            return False
-        self.remaining -= 1
-        return True
-
-
 class ClassificationCacheStore(Protocol):
     def load(self, pr_number: int) -> ClassificationCache:
         """Load and validate one pull request's cache."""
@@ -353,18 +321,10 @@ class ClassificationExecutionRequest:
     pr_number: int
     model: str
     review_threads: tuple[ClassificationDiscussion, ...] = ()
-    top_level_items: tuple[ClassificationDiscussion, ...] = ()
-    top_level_author_comments: tuple[ClassificationDiscussion, ...] = ()
     preserve_cache: bool = False
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "review_threads", tuple(self.review_threads))
-        object.__setattr__(self, "top_level_items", tuple(self.top_level_items))
-        object.__setattr__(
-            self,
-            "top_level_author_comments",
-            tuple(self.top_level_author_comments),
-        )
 
 
 @dataclass(frozen=True)
@@ -382,7 +342,7 @@ class ClassificationOperation(Protocol):
         self,
         request: ClassificationExecutionRequest,
     ) -> DiscussionClassifications:
-        """Classify all prepared discussion domains for one pull request."""
+        """Classify the prepared inline threads for one pull request."""
 
     async def classify_reviewer_feedback(
         self,
@@ -395,12 +355,9 @@ class ClassificationOperation(Protocol):
 class ClassificationService:
     runner: ModelRunner
     cache_store: ClassificationCacheStore
-    batch_size: int = TOP_LEVEL_CLASSIFICATION_BATCH_SIZE
+    batch_size: int = CLASSIFICATION_BATCH_SIZE
     max_prompt_chars: int = MAX_PROMPT_CHARS
-    max_classifications_per_pr: int = MAX_TOP_LEVEL_CLASSIFICATIONS_PER_PR
-    max_author_comment_model_calls_per_pr: int = (
-        MAX_TOP_LEVEL_AUTHOR_COMMENT_MODEL_CALLS_PER_PR
-    )
+    max_classifications_per_pr: int = MAX_CLASSIFICATIONS_PER_PR
 
     async def classify(
         self,
@@ -415,25 +372,6 @@ class ClassificationService:
             cache_in,
             cache_out,
         )
-        top_level_items = await self._classify_items(
-            request.pr_number,
-            request.top_level_items,
-            request.model,
-            cache_in,
-            cache_out,
-            contract=VerdictContract.REVIEWER_FEEDBACK,
-            warning_label="reviewer_feedback",
-        )
-        top_level_author_comments = await self._classify_items(
-            request.pr_number,
-            request.top_level_author_comments,
-            request.model,
-            cache_in,
-            cache_out,
-            author_comment=True,
-            deferrable=True,
-            warning_label="top_level_author_comment",
-        )
         if request.preserve_cache:
             cache_out = {**cache_in, **cache_out}
         if not request.preserve_cache or cache_out != cache_in:
@@ -443,52 +381,19 @@ class ClassificationService:
                 review_threads[discussion.identity.discussion_id]
                 for discussion in request.review_threads
             ),
-            tuple(
-                top_level_items[discussion.identity.discussion_id]
-                for discussion in request.top_level_items
-            ),
-            tuple(
-                top_level_author_comments[discussion.identity.discussion_id]
-                for discussion in request.top_level_author_comments
-            ),
         )
 
     async def classify_reviewer_feedback(
         self,
         request: ReviewerFeedbackClassificationRequest,
     ) -> tuple[ClassificationResult, ...]:
-        cache_in = self.cache_store.load(request.pr_number)
-        cache_out: ClassificationCache = {}
-        inline = await self._classify_review_threads(
-            request.pr_number,
-            tuple(
-                d for d in request.discussions
-                if d.identity.kind is DiscussionKind.REVIEW_THREAD
-            ),
-            request.model,
-            cache_in,
-            cache_out,
-        )
-        classifications = await self._classify_items(
-            request.pr_number,
-            tuple(
-                d for d in request.discussions
-                if d.identity.kind is not DiscussionKind.REVIEW_THREAD
-            ),
-            request.model,
-            cache_in,
-            cache_out,
-            contract=VerdictContract.REVIEWER_FEEDBACK,
-            warning_label="reviewer_feedback",
-        )
-        merged_cache = {**cache_in, **cache_out}
-        if merged_cache != cache_in:
-            self.cache_store.write(request.pr_number, merged_cache)
-        all_results = inline | classifications
-        return tuple(
-            all_results[discussion.identity.discussion_id]
-            for discussion in request.discussions
-        )
+        result = await self.classify(ClassificationExecutionRequest(
+            pr_number=request.pr_number,
+            model=request.model,
+            review_threads=request.discussions,
+            preserve_cache=True,
+        ))
+        return result.review_threads
 
     def _cached_classification(
         self,
@@ -497,14 +402,12 @@ class ClassificationService:
         cache_in: Mapping[str, Any],
         cache_out: ClassificationCache,
         *,
-        verdict_contract: VerdictContract | None = None,
-        author_comment: bool = False,
+        verdict_contract: VerdictContract,
     ) -> tuple[str, ClassificationResult | None]:
         key = discussion_cache_key(
             discussion,
             model,
             verdict_contract=verdict_contract,
-            author_comment=author_comment,
         )
         cached = cache_in.get(key)
         if not isinstance(cached, dict):
@@ -513,79 +416,23 @@ class ClassificationService:
             cached,
             discussion,
             verdict_contract=verdict_contract,
-            author_comment=author_comment,
         )
         if result.deferred:
             return key, None
         cache_out[key] = cached_classification_record(result)
         return key, result
 
-    @staticmethod
-    def _fallback_decision(
-        reason: str,
-        contract: VerdictContract | None,
-        *,
-        author_comment: bool,
-    ) -> ClassificationDecision:
-        if author_comment:
-            return fallback_author_comment_decision(reason)
-        if contract is None:
-            raise ValueError("classification requires a contract")
-        return fallback_verdict_decision(reason, contract)
-
     def _classification_limit_result(
         self,
         discussion: ClassificationDiscussion,
-        contract: VerdictContract | None,
-        *,
-        author_comment: bool,
-        deferrable: bool,
+        contract: VerdictContract,
     ) -> ClassificationResult:
-        reason = (
-            "Deferred by per-PR classification limit"
-            if deferrable
-            else "Exceeded per-PR classification limit"
-        )
-        decision = self._fallback_decision(
-            reason,
-            contract,
-            author_comment=author_comment,
-        )
-        if deferrable:
-            return ClassificationDeferred(discussion.identity, decision)
+        reason = "Exceeded per-PR classification limit"
         return ClassificationFailure(
             discussion.identity,
-            decision,
+            fallback_verdict_decision(reason, contract),
             ClassificationDiagnostics(error=reason),
         )
-
-    def _author_comment_execution_batches(
-        self,
-        uncached: list[tuple[ClassificationDiscussion, str]],
-    ) -> tuple[
-        tuple[AuthorCommentExecutionBatch, ...],
-        tuple[ClassificationDiscussion, ...],
-    ] | None:
-        try:
-            plans = tuple(
-                prepare_author_comment_discussion(
-                    discussion,
-                    max_prompt_chars=self.max_prompt_chars,
-                )
-                for discussion, _key in uncached
-            )
-            selection = select_author_comment_requests(
-                plans,
-                max_model_calls=(
-                    self.max_author_comment_model_calls_per_pr
-                ),
-                classification_batch_size=self.batch_size,
-                request_batch_size=self.batch_size,
-                max_prompt_chars=self.max_prompt_chars,
-            )
-        except ValueError:
-            return None
-        return selection.batches, selection.deferred
 
     @staticmethod
     def _cache_classified(
@@ -596,16 +443,6 @@ class ClassificationService:
         if result.failed or result.deferred:
             return
         cache_out[key] = cached_classification_record(result)
-
-    def _author_comment_requests(
-        self,
-        discussions: Sequence[ClassificationDiscussion],
-    ) -> tuple[AuthorCommentModelRequest, ...]:
-        return prepare_author_comment_requests(
-            discussions,
-            batch_size=self.batch_size,
-            max_prompt_chars=self.max_prompt_chars,
-        )
 
     def _verdict_requests(
         self,
@@ -636,48 +473,10 @@ class ClassificationService:
                             request.discussions,
                             error,
                             request.contract,
-                            author_comment=False,
                         ),
                     )
                 raise
             attempt_results = resolve_verdict_response(request, response)
-            results = self._merge_retry_results(results, attempt_results)
-            if (
-                attempt + 1 == INVALID_CLASSIFICATION_ATTEMPTS
-                or not self._has_invalid_response(results)
-            ):
-                return results
-        raise AssertionError("classification retry loop did not return")
-
-    async def _run_author_comment_request(
-        self,
-        request: AuthorCommentModelRequest,
-        model: str,
-        call_budget: AuthorCommentCallBudget | None = None,
-    ) -> tuple[ClassificationResult, ...]:
-        results: tuple[ClassificationResult, ...] | None = None
-        for attempt in range(INVALID_CLASSIFICATION_ATTEMPTS):
-            if call_budget is not None:
-                if attempt == 0:
-                    call_budget.begin_request()
-                elif not call_budget.begin_retry():
-                    assert results is not None
-                    return results
-            try:
-                response = await self.runner.run(ModelRunRequest(request.prompt, model))
-            except Exception as error:
-                if results is not None:
-                    return self._merge_retry_results(
-                        results,
-                        self._request_failure_results(
-                            request.discussions,
-                            error,
-                            None,
-                            author_comment=True,
-                        ),
-                    )
-                raise
-            attempt_results = resolve_author_comment_response(request, response)
             results = self._merge_retry_results(results, attempt_results)
             if (
                 attempt + 1 == INVALID_CLASSIFICATION_ATTEMPTS
@@ -714,46 +513,11 @@ class ClassificationService:
             for result in results
         )
 
-    async def _run_author_comment_batch(
-        self,
-        discussions: tuple[ClassificationDiscussion, ...],
-        model: str,
-        requests: tuple[AuthorCommentModelRequest, ...] | None = None,
-        call_budget: AuthorCommentCallBudget | None = None,
-    ) -> tuple[ClassificationResult, ...]:
-        partial_results: dict[str, list[ClassificationResult]] = {
-            discussion.identity.discussion_id: []
-            for discussion in discussions
-        }
-        for request in (
-            self._author_comment_requests(discussions)
-            if requests is None
-            else requests
-        ):
-            try:
-                request_results = await self._run_author_comment_request(
-                    request,
-                    model,
-                    call_budget,
-                )
-            except Exception as error:
-                request_results = self._request_failure_results(
-                    request.discussions,
-                    error,
-                    None,
-                    author_comment=True,
-                )
-            for result in request_results:
-                partial_results[result.identity.discussion_id].append(result)
-        return combine_author_comment_results(discussions, partial_results)
-
     def _request_failure_results(
         self,
         discussions: Sequence[ClassificationDiscussion],
         error: Exception,
-        contract: VerdictContract | None,
-        *,
-        author_comment: bool,
+        contract: VerdictContract,
     ) -> tuple[ClassificationFailure, ...]:
         if isinstance(error, TimeoutError):
             reason = "LLM timeout"
@@ -766,11 +530,7 @@ class ClassificationService:
         return tuple(
             ClassificationFailure(
                 discussion.identity,
-                self._fallback_decision(
-                    reason,
-                    contract,
-                    author_comment=author_comment,
-                ),
+                fallback_verdict_decision(reason, contract),
                 diagnostics,
                 cli_call=(index == 0),
             )
@@ -781,21 +541,8 @@ class ClassificationService:
         self,
         discussions: tuple[ClassificationDiscussion, ...],
         model: str,
-        contract: VerdictContract | None,
-        *,
-        author_comment: bool,
-        author_comment_requests: tuple[AuthorCommentModelRequest, ...] | None = None,
-        author_comment_call_budget: AuthorCommentCallBudget | None = None,
+        contract: VerdictContract,
     ) -> tuple[ClassificationResult, ...]:
-        if author_comment:
-            return await self._run_author_comment_batch(
-                discussions,
-                model,
-                author_comment_requests,
-                author_comment_call_budget,
-            )
-        if contract is None:
-            raise ValueError("classification requires a verdict contract")
         results: list[ClassificationResult] = []
         for request in self._verdict_requests(discussions, contract):
             try:
@@ -806,7 +553,6 @@ class ClassificationService:
                         request.discussions,
                         error,
                         contract,
-                        author_comment=False,
                     )
                 )
         return tuple(results)
@@ -819,9 +565,7 @@ class ClassificationService:
         cache_in: Mapping[str, Any],
         cache_out: ClassificationCache,
         *,
-        contract: VerdictContract | None = None,
-        author_comment: bool = False,
-        deferrable: bool = False,
+        contract: VerdictContract,
         warning_label: str,
     ) -> dict[str, ClassificationResult]:
         classifications_by_id: dict[str, ClassificationResult] = {}
@@ -833,7 +577,6 @@ class ClassificationService:
                 cache_in,
                 cache_out,
                 verdict_contract=contract,
-                author_comment=author_comment,
             )
             if cached is not None:
                 classifications_by_id[discussion.identity.discussion_id] = cached
@@ -844,91 +587,17 @@ class ClassificationService:
             result = self._classification_limit_result(
                 discussion,
                 contract,
-                author_comment=author_comment,
-                deferrable=deferrable,
             )
             classifications_by_id[discussion.identity.discussion_id] = result
 
-        prepared_requests_by_batch: list[
-            tuple[
-                list[tuple[ClassificationDiscussion, str]],
-                tuple[AuthorCommentModelRequest, ...] | None,
-            ]
-        ] = []
-        if author_comment:
-            execution_plan = self._author_comment_execution_batches(uncached)
-            if execution_plan is None:
-                for offset in range(0, len(uncached), self.batch_size):
-                    batch = uncached[offset:offset + self.batch_size]
-                    try:
-                        requests = self._author_comment_requests(
-                            tuple(discussion for discussion, _key in batch)
-                        )
-                    except ValueError:
-                        requests = None
-                    prepared_requests_by_batch.append((batch, requests))
-            else:
-                execution_batches, deferred = execution_plan
-                for discussion in deferred:
-                    result = self._classification_limit_result(
-                        discussion,
-                        contract,
-                        author_comment=True,
-                        deferrable=deferrable,
-                    )
-                    classifications_by_id[
-                        discussion.identity.discussion_id
-                    ] = result
-                key_by_discussion_id = {
-                    discussion.identity.discussion_id: key
-                    for discussion, key in uncached
-                }
-                prepared_requests_by_batch = [
-                    (
-                        [
-                            (
-                                discussion,
-                                key_by_discussion_id[
-                                    discussion.identity.discussion_id
-                                ],
-                            )
-                            for discussion in batch.discussions
-                        ],
-                        batch.requests,
-                    )
-                    for batch in execution_batches
-                ]
-        else:
-            prepared_requests_by_batch = [
-                (
-                    uncached[offset:offset + self.batch_size],
-                    None,
-                )
-                for offset in range(0, len(uncached), self.batch_size)
-            ]
-
-        author_comment_call_budget = (
-            AuthorCommentCallBudget(
-                self.max_author_comment_model_calls_per_pr,
-                sum(
-                    len(requests)
-                    for _batch, requests in prepared_requests_by_batch
-                    if requests is not None
-                ),
-            )
-            if author_comment
-            else None
-        )
-        for batch, author_comment_requests in prepared_requests_by_batch:
+        for offset in range(0, len(uncached), self.batch_size):
+            batch = uncached[offset:offset + self.batch_size]
             batch_discussions = tuple(discussion for discussion, _key in batch)
             try:
                 results = await self._run_classification_batch(
                     batch_discussions,
                     model,
                     contract,
-                    author_comment=author_comment,
-                    author_comment_requests=author_comment_requests,
-                    author_comment_call_budget=author_comment_call_budget,
                 )
             except Exception as error:
                 print(
@@ -941,7 +610,6 @@ class ClassificationService:
                     batch_discussions,
                     error,
                     contract,
-                    author_comment=author_comment,
                 )
             for result, (_discussion, key) in zip(
                 results,
@@ -951,8 +619,6 @@ class ClassificationService:
                 classifications_by_id[result.identity.discussion_id] = result
                 self._cache_classified(cache_out, key, result)
 
-        if contract is None:
-            return classifications_by_id
         return {
             discussion_id: map_verdict_result(result, contract)
             for discussion_id, result in classifications_by_id.items()
@@ -976,7 +642,7 @@ class ClassificationService:
                 )
             except ValueError as error:
                 (result,) = self._request_failure_results(
-                    (discussion,), error, contract, author_comment=False,
+                    (discussion,), error, contract,
                 )
                 results[discussion.identity.discussion_id] = map_verdict_result(result, contract)
             else:

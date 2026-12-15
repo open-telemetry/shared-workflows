@@ -53,7 +53,6 @@ from dashboard_override import (
     override_ack_marker,
     persistent_handoff_marker,
     render_command_reply,
-    top_level_feedback_cutoff_marker,
 )
 from dashboard_test_support import (
     actor,
@@ -80,7 +79,6 @@ from classification_execution import (
 )
 from classification_policy import (
     ActionDecision,
-    AuthorCommentDecision,
     ClassificationDiagnostics,
     ClassificationFailure,
     ClassificationSuccess,
@@ -88,7 +86,6 @@ from classification_policy import (
     DiscussionClassifications,
     DiscussionIdentity,
     DiscussionKind,
-    FeedbackOutcome,
     RawModelResponse,
     resolve_review_thread_policy,
 )
@@ -131,7 +128,7 @@ from state import (
 
 
 FAILED_CLASSIFICATION = ClassificationFailure(
-    DiscussionIdentity("failed", DiscussionKind.TOP_LEVEL_FEEDBACK),
+    DiscussionIdentity("failed", DiscussionKind.REVIEW_THREAD),
     ActionDecision(DiscussionAction.AUTHOR, "model failed"),
     ClassificationDiagnostics(error="model failed"),
 )
@@ -220,7 +217,7 @@ class ReviewThreadPolicyOperation(FakeClassificationOperation):
     ) -> DiscussionClassifications:
         self.requests.append(request)
         plan = resolve_review_thread_policy(request.review_threads, {})
-        return DiscussionClassifications(plan.resolved, (), ())
+        return DiscussionClassifications(plan.resolved)
 
 
 class AuthorNudgeEpisodeTest(unittest.TestCase):
@@ -434,22 +431,14 @@ class DashboardEvaluationHandoffTest(unittest.IsolatedAsyncioTestCase):
         self,
         evaluate: Mock,
     ) -> None:
-        top_level_history = {
-            "feedback": {
-                "kind": "commit",
-                "timestamp": "2026-08-16T08:00:00Z",
-            }
-        }
         starting_result = stored_dashboard_result(
             7,
             facts=dashboard_facts(head_sha="old-head"),
-            top_level_history=top_level_history,
         )
         evaluated_result = evaluation_success(
             7,
             route=DashboardRoute.APPROVER,
             facts=dashboard_facts(head_sha="new-head"),
-            top_level_history=top_level_history,
         )
         evaluate.return_value = evaluated_result
 
@@ -1555,7 +1544,6 @@ class PullRequestEvaluationTest(unittest.IsolatedAsyncioTestCase):
             body="\n".join((
                 override_ack_marker(2, pr.head_sha, cutoff),
                 persistent_handoff_marker(2, pr.head_sha),
-                top_level_feedback_cutoff_marker(2, cutoff),
             )),
         )
         command = issue_comment(
@@ -1576,7 +1564,6 @@ class PullRequestEvaluationTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(DashboardRoute.AUTHOR, result.route)
         self.assertEqual(1, result.facts.approval_count)
         self.assertEqual("2026-08-16T09:00:00+00:00", result.facts.waiting_since)
-        self.assertEqual(cutoff, result.facts.dashboard_top_level_feedback_cutoff)
 
         # The publisher reads the reply from persisted facts.
         published_facts = decode_dashboard_facts(encode_dashboard_facts(result.facts))
@@ -1586,7 +1573,7 @@ class PullRequestEvaluationTest(unittest.IsolatedAsyncioTestCase):
             actor=reviewer_ack.actor,
             body=render_command_reply(reply),
         )
-        self.assertIn("until they address review feedback", ack.body)
+        self.assertIn("until they address inline review feedback", ack.body)
         status = render_status_comment({"state": "open"}, stored_result(result))
         self.assertIn(
             "This pull request was handed to the author with "
@@ -1607,7 +1594,6 @@ class PullRequestEvaluationTest(unittest.IsolatedAsyncioTestCase):
         pushed = await evaluate_pr({"number": 7})
         assert isinstance(pushed, EvaluationSuccess)
         self.assertEqual(DashboardRoute.MAINTAINER, pushed.route)
-        self.assertEqual(cutoff, pushed.facts.dashboard_top_level_feedback_cutoff)
         released_status = render_status_comment({"state": "open"}, stored_result(pushed))
 
         # Returning to the original SHA must not reactivate either handoff.
@@ -1637,18 +1623,12 @@ class PullRequestEvaluationTest(unittest.IsolatedAsyncioTestCase):
             issue_comments=(feedback, command),
             review_threads=(thread,),
         )
-        feedback_id = "pr-issue-comment-1"
         classifier = FakeClassificationOperation(
             DiscussionClassifications(
                 (action_classification(
                     thread.node_id, DiscussionKind.REVIEW_THREAD,
                     DiscussionAction.AUTHOR, "Update the code.",
                 ),),
-                (action_classification(
-                    feedback_id, DiscussionKind.TOP_LEVEL_FEEDBACK,
-                    DiscussionAction.AUTHOR, "Document the limit.",
-                ),),
-                (),
             )
         )
         fetch_raw.return_value = source
@@ -1674,11 +1654,8 @@ class PullRequestEvaluationTest(unittest.IsolatedAsyncioTestCase):
             with self.subTest(released=result.facts.handoff.released):
                 self.assertEqual(DashboardRoute.AUTHOR, result.route)
                 self.assertEqual(
-                    {feedback_id: "author", thread.node_id: "author"},
+                    {thread.node_id: "author"},
                     {key: item["action"] for key, item in result.pending_actions.items()},
-                )
-                self.assertEqual(
-                    (feedback.url,), result.facts.author_action_top_level_feedback_urls
                 )
                 self.assertEqual(
                     (thread.comments[0].url,), result.facts.author_action_review_thread_urls
@@ -1771,7 +1748,7 @@ class PullRequestEvaluationTest(unittest.IsolatedAsyncioTestCase):
             {"number": 7},
             previous_result=previous,
             classification_service=FakeClassificationOperation(
-                DiscussionClassifications((), (FAILED_CLASSIFICATION,), ()),
+                DiscussionClassifications((FAILED_CLASSIFICATION,)),
             ),
         )
         rejected = accept_dashboard_update(prepared.with_evaluated_result(failure), state)
@@ -1869,58 +1846,6 @@ class PullRequestEvaluationTest(unittest.IsolatedAsyncioTestCase):
                     assert isinstance(repeated, EvaluationSuccess)
                     self.assertIs(DashboardRoute.AUTHOR, repeated.route)
                     self.assertEqual(1, len(runner.requests))
-
-    @patch("pull_request_evaluation.fetch_pull_request_source")
-    async def test_completed_top_level_reply_restores_normal_routing(
-        self, fetch_raw: Mock
-    ) -> None:
-        feedback_id = "pr-issue-comment-1"
-        fetch_raw.return_value = pull_request_source(
-            issue_comments=(
-                issue_comment(database_id=1, actor=actor("reviewer"), body="Explain the limit."),
-                issue_comment(
-                    database_id=2,
-                    body="/dashboard route:author",
-                    created_at="2026-08-16T08:00:00Z",
-                ),
-                issue_comment(
-                    database_id=3,
-                    body="The limit keeps the queue within memory. Does that address it?",
-                    created_at="2026-08-16T08:00:00Z",
-                ),
-                issue_comment(
-                    database_id=4,
-                    body="I also added a comment explaining the limit.",
-                    created_at="2026-08-16T09:00:00Z",
-                ),
-            ),
-            checks=(check_source(bucket="fail"),),
-        )
-        feedback = action_classification(
-            feedback_id, DiscussionKind.TOP_LEVEL_FEEDBACK, DiscussionAction.AUTHOR,
-            "The reviewer asks a question.",
-        )
-        completed = (FeedbackOutcome(feedback_id, DiscussionAction.NONE, "Answered"),)
-        first_reply = ClassificationSuccess(
-            DiscussionIdentity("pr-author-reply-3", DiscussionKind.TOP_LEVEL_AUTHOR_REPLY),
-            AuthorCommentDecision(completed),
-        )
-        for outcomes in ((), completed):
-            with self.subTest(outcomes=outcomes):
-                reply = ClassificationSuccess(
-                    DiscussionIdentity("pr-author-reply-4", DiscussionKind.TOP_LEVEL_AUTHOR_REPLY),
-                    AuthorCommentDecision(outcomes),
-                )
-                classifier = FakeClassificationOperation(
-                    DiscussionClassifications((), (feedback,), (first_reply, reply))
-                )
-                result = await evaluate_pr({"number": 7}, classification_service=classifier)
-                assert isinstance(result, EvaluationSuccess)
-                # The failed required check still belongs to the author under normal routing.
-                self.assertEqual(DashboardRoute.AUTHOR, result.route)
-                self.assertEqual(bool(outcomes), result.facts.handoff.released)
-                self.assertEqual(1, len(classifier.requests))
-                self.assertEqual([], classifier.reviewer_feedback_requests)
 
     @patch("pull_request_evaluation.fetch_pull_request_source")
     async def test_newer_reviewer_command_ends_author_handoff_without_push(
@@ -2024,7 +1949,6 @@ class PullRequestEvaluationTest(unittest.IsolatedAsyncioTestCase):
                     head_sha="abcdef123456",
                     route=DashboardRoute.APPROVER,
                     since="2026-08-16T08:00:00Z",
-                    top_level_feedback_cutoff="2026-08-16T08:00:00Z",
                     persistent_handoff=True,
                 ),
             ),
@@ -2065,7 +1989,7 @@ class PullRequestEvaluationTest(unittest.IsolatedAsyncioTestCase):
             "The reviewer requested a change.",
         )
         classifier = FakeClassificationOperation(
-            DiscussionClassifications((classification,), (), ())
+            DiscussionClassifications((classification,))
         )
 
         result = await evaluate_pr(
@@ -2086,7 +2010,6 @@ class PullRequestEvaluationTest(unittest.IsolatedAsyncioTestCase):
                     "author",
                     route=DashboardRoute.AUTHOR,
                     since="2026-08-16T08:00:00Z",
-                    top_level_feedback_cutoff="2026-08-16T08:00:00Z",
                 ),
             ),
             result.facts.dashboard_command_replies,
@@ -2125,7 +2048,7 @@ class PullRequestEvaluationTest(unittest.IsolatedAsyncioTestCase):
             "The reviewer requested a change.",
         )
         classifier = FakeClassificationOperation(
-            DiscussionClassifications((classification,), (), ())
+            DiscussionClassifications((classification,))
         )
 
         result = await evaluate_pr(
@@ -2142,7 +2065,6 @@ class PullRequestEvaluationTest(unittest.IsolatedAsyncioTestCase):
                         persistent=True,
                     ),
                     dashboard_override_command_user="author",
-                    dashboard_top_level_feedback_cutoff="2026-08-16T08:00:00Z",
                 ),
             ),
             classification_service=classifier,
@@ -2181,147 +2103,10 @@ class PullRequestEvaluationTest(unittest.IsolatedAsyncioTestCase):
                     head_sha="abcdef123456",
                     route=DashboardRoute.APPROVER,
                     since="2026-08-16T08:00:00Z",
-                    top_level_feedback_cutoff="2026-08-16T08:00:00Z",
                     persistent_handoff=True,
                 ),
             ),
             resumed.facts.dashboard_command_replies,
-        )
-
-    @patch("pull_request_evaluation.fetch_pull_request_source")
-    async def test_actionable_feedback_after_push_ends_persistent_handoff(
-        self,
-        fetch_raw: Mock,
-    ) -> None:
-        fetch_raw.return_value = pull_request_source(
-            pull_request=pull_request_metadata(head_sha="new-head"),
-            issue_comments=(
-                issue_comment(
-                    database_id=101,
-                    actor=actor("reviewer"),
-                    body="Please update the top-level documentation.",
-                    created_at="2026-08-16T07:00:00Z",
-                ),
-                issue_comment(
-                    database_id=102,
-                    actor=actor("author"),
-                    body="/dashboard route:reviewers",
-                    created_at="2026-08-16T08:00:00Z",
-                    content_updated_at="2026-08-16T10:00:00Z",
-                ),
-                issue_comment(
-                    database_id=103,
-                    actor=actor("opentelemetry-pr-dashboard[bot]"),
-                    body=(
-                        "<!-- pull-request-dashboard-override-ack:"
-                        "102:old-head:2026-08-16T08:00:00Z -->\n"
-                        "<!-- pull-request-dashboard-top-level-feedback-cutoff:"
-                        "102:2026-08-16T08:00:00Z -->\n"
-                        "<!-- pull-request-dashboard-persistent-reviewer-handoff:"
-                        "102:old-head -->"
-                    ),
-                    created_at="2026-08-16T08:01:00Z",
-                ),
-                issue_comment(
-                    database_id=104,
-                    url="https://example.test/comment/new",
-                    actor=actor("reviewer"),
-                    body="Please add a current example.",
-                    created_at="2026-08-16T09:00:00Z",
-                ),
-            ),
-            review_threads=(review_thread(
-                node_id="old-thread",
-                comments=(review_thread_comment(
-                    url="https://example.test/review-comment/old",
-                    created_at="2026-08-16T07:00:00Z",
-                ),),
-            ),),
-        )
-        classifier = FakeClassificationOperation(
-            DiscussionClassifications(
-                (
-                    action_classification(
-                        "old-thread",
-                        DiscussionKind.REVIEW_THREAD,
-                        DiscussionAction.AUTHOR,
-                        "The unresolved thread still needs author action.",
-                    ),
-                ),
-                (
-                    action_classification(
-                        "pr-issue-comment-104",
-                        DiscussionKind.TOP_LEVEL_FEEDBACK,
-                        DiscussionAction.AUTHOR,
-                        "The new top-level request needs author action.",
-                    ),
-                ),
-                (),
-            ),
-            reviewer_feedback_result=(
-                action_classification(
-                    "pr-issue-comment-104",
-                    DiscussionKind.TOP_LEVEL_FEEDBACK,
-                    DiscussionAction.AUTHOR,
-                    "The new top-level request needs author action.",
-                ),
-            ),
-        )
-
-        result = await evaluate_pr(
-            {"number": 7},
-            previous_result=stored_dashboard_result(
-                7,
-                route=DashboardRoute.AUTHOR,
-                top_level_history={
-                    "pr-issue-comment-101": {
-                        "evidence": {"reply": "2026-08-16T07:30:00Z"},
-                    }
-                },
-            ),
-            classification_service=classifier,
-        )
-
-        self.assertIsInstance(result, EvaluationSuccess)
-        assert isinstance(result, EvaluationSuccess)
-        self.assertEqual(DashboardRoute.AUTHOR, result.route)
-        self.assertTrue(result.facts.handoff.persistent)
-        self.assertTrue(result.facts.handoff.released)
-        self.assertEqual(
-            {
-                "old-thread": {
-                    "action": "author",
-                    "since": "2026-08-16T07:00:00Z",
-                },
-                "pr-issue-comment-104": {
-                    "action": "author",
-                    "since": "2026-08-16T09:00:00Z",
-                },
-            },
-            result.pending_actions,
-        )
-        self.assertEqual(
-            ("https://example.test/comment/new",),
-            result.facts.author_action_top_level_feedback_urls,
-        )
-        self.assertEqual(
-            ("https://example.test/review-comment/old",),
-            result.facts.author_action_review_thread_urls,
-        )
-        self.assertEqual({}, result.top_level_history)
-        self.assertEqual(
-            ("pr-issue-comment-104",),
-            tuple(
-                discussion.identity.discussion_id
-                for discussion in classifier.requests[0].top_level_items
-            ),
-        )
-        self.assertEqual(
-            ("old-thread",),
-            tuple(
-                discussion.identity.discussion_id
-                for discussion in classifier.requests[0].review_threads
-            ),
         )
 
     @patch("pull_request_evaluation.fetch_pull_request_source")
@@ -2467,7 +2252,7 @@ class PullRequestEvaluationTest(unittest.IsolatedAsyncioTestCase):
             "The reviewer renewed the request.",
         )
         classifier = FakeClassificationOperation(
-            DiscussionClassifications((classification,), (), ()),
+            DiscussionClassifications((classification,)),
             reviewer_feedback_result=(classification,),
         )
 
@@ -2522,283 +2307,6 @@ class PullRequestEvaluationTest(unittest.IsolatedAsyncioTestCase):
         )
 
     @patch("pull_request_evaluation.fetch_pull_request_source")
-    async def test_actionable_review_after_override_ends_handoff(
-        self, fetch_raw: Mock
-    ) -> None:
-        fetch_raw.return_value = pull_request_source(
-            pull_request=pull_request_metadata(title="Routing integration"),
-            issue_comments=(issue_comment(
-                database_id=102,
-                body="/dashboard route:reviewers",
-                created_at="2026-08-16T08:00:00Z",
-            ),),
-            reviews=(review_source(
-                database_id=501,
-                url="https://example.test/pull/7#pullrequestreview-501",
-                state="COMMENTED",
-                submitted_at="2026-08-16T09:00:00Z",
-                body="Please update this.",
-            ),),
-        )
-
-        classification = action_classification(
-            "pr-review-501",
-            DiscussionKind.TOP_LEVEL_FEEDBACK,
-            DiscussionAction.AUTHOR,
-            "The reviewer requested a change.",
-        )
-        classifier = FakeClassificationOperation(
-            DiscussionClassifications((), (classification,), ()),
-            reviewer_feedback_result=(classification,),
-        )
-        result = await evaluate_pr(
-            {"number": 7},
-            classification_service=classifier,
-        )
-
-        self.assertIsNotNone(result)
-        assert result is not None
-        self.assertIsInstance(result, EvaluationSuccess)
-        assert isinstance(result, EvaluationSuccess)
-        self.assertEqual(DashboardRoute.AUTHOR, result.route)
-        self.assertTrue(result.facts.handoff.released)
-        self.assertEqual(
-            {
-                "pr-review-501": {
-                    "action": "author",
-                    "since": "2026-08-16T09:00:00Z",
-                }
-            },
-            result.pending_actions,
-        )
-        self.assertEqual((), result.facts.dashboard_command_replies)
-        self.assertEqual(len(classifier.requests), 1)
-        self.assertEqual(len(classifier.reviewer_feedback_requests), 1)
-
-    @patch("pull_request_evaluation.fetch_pull_request_source")
-    async def test_actionable_review_edited_after_override_ends_handoff(
-        self, fetch_raw: Mock
-    ) -> None:
-        fetch_raw.return_value = pull_request_source(
-            pull_request=pull_request_metadata(title="Routing integration"),
-            issue_comments=(issue_comment(
-                database_id=102,
-                body="/dashboard route:reviewers",
-                created_at="2026-08-16T08:00:00Z",
-            ),),
-            reviews=(review_source(
-                database_id=501,
-                url="https://example.test/pull/7#pullrequestreview-501",
-                state="COMMENTED",
-                submitted_at="2026-08-16T07:00:00Z",
-                updated_at="2026-08-16T09:00:00Z",
-                content_updated_at="2026-08-16T09:00:00Z",
-                body="Please update this.",
-            ),),
-        )
-        classification = action_classification(
-            "pr-review-501",
-            DiscussionKind.TOP_LEVEL_FEEDBACK,
-            DiscussionAction.AUTHOR,
-            "The edited review requested a change.",
-        )
-        classifier = FakeClassificationOperation(
-            DiscussionClassifications((), (classification,), ()),
-            reviewer_feedback_result=(classification,),
-        )
-
-        result = await evaluate_pr(
-            {"number": 7},
-            classification_service=classifier,
-        )
-
-        self.assertIsInstance(result, EvaluationSuccess)
-        assert isinstance(result, EvaluationSuccess)
-        self.assertEqual(DashboardRoute.AUTHOR, result.route)
-        self.assertTrue(result.facts.handoff.released)
-        self.assertEqual(
-            "2026-08-16T07:00:00Z",
-            result.pending_actions["pr-review-501"]["since"],
-        )
-
-    @patch("pull_request_evaluation.fetch_pull_request_source")
-    async def test_actionable_issue_feedback_after_override_ends_handoff(
-        self, fetch_raw: Mock
-    ) -> None:
-        fetch_raw.return_value = pull_request_source(
-            pull_request=pull_request_metadata(title="Routing integration"),
-            issue_comments=(
-                issue_comment(
-                    database_id=102,
-                    body="/dashboard route:reviewers",
-                    created_at="2026-08-16T08:00:00Z",
-                ),
-                issue_comment(
-                    database_id=501,
-                    actor=actor("reviewer"),
-                    body="The test is unfortunately still failing here.",
-                    created_at="2026-08-16T09:00:00Z",
-                ),
-            ),
-        )
-        feedback = action_classification(
-            "pr-issue-comment-501",
-            DiscussionKind.TOP_LEVEL_FEEDBACK,
-            DiscussionAction.AUTHOR,
-            "The reviewer reported that the defect remains.",
-        )
-        classifier = FakeClassificationOperation(
-            DiscussionClassifications((), (feedback,), ()),
-            reviewer_feedback_result=(feedback,),
-        )
-
-        result = await evaluate_pr(
-            {"number": 7},
-            classification_service=classifier,
-        )
-
-        self.assertIsInstance(result, EvaluationSuccess)
-        assert isinstance(result, EvaluationSuccess)
-        self.assertEqual(DashboardRoute.AUTHOR, result.route)
-        self.assertTrue(result.facts.handoff.released)
-        self.assertEqual((), result.facts.dashboard_command_replies)
-        self.assertEqual(
-            {"pr-issue-comment-501": {
-                "action": "author",
-                "since": "2026-08-16T09:00:00Z",
-            }},
-            result.pending_actions,
-        )
-
-    @patch("pull_request_evaluation.fetch_pull_request_source")
-    async def test_completed_author_response_retires_only_matching_review_work(
-        self, fetch_raw: Mock
-    ) -> None:
-        fetch_raw.return_value = pull_request_source(
-            pull_request=pull_request_metadata(title="Routing integration"),
-            issue_comments=(
-                issue_comment(
-                    database_id=301,
-                    body="The requested audit is complete.",
-                    created_at="2026-08-16T09:00:00Z",
-                ),
-            ),
-            reviews=(
-                review_source(
-                    database_id=201,
-                    actor=actor("reviewer"),
-                    state="CHANGES_REQUESTED",
-                    body="Please complete the audit.",
-                    submitted_at="2026-08-16T08:00:00Z",
-                ),
-                review_source(
-                    database_id=202,
-                    actor=actor("other-reviewer"),
-                    state="COMMENTED",
-                    body="Please update the release note.",
-                    submitted_at="2026-08-16T08:30:00Z",
-                ),
-            ),
-        )
-        audit = action_classification(
-            "pr-review-201",
-            DiscussionKind.TOP_LEVEL_FEEDBACK,
-            DiscussionAction.AUTHOR,
-            "The review requested an audit.",
-        )
-        release_note = action_classification(
-            "pr-review-202",
-            DiscussionKind.TOP_LEVEL_FEEDBACK,
-            DiscussionAction.AUTHOR,
-            "The review requested a release note.",
-        )
-        reply = ClassificationSuccess(
-            DiscussionIdentity(
-                "pr-author-reply-301",
-                DiscussionKind.TOP_LEVEL_AUTHOR_REPLY,
-            ),
-            AuthorCommentDecision((
-                FeedbackOutcome(
-                    "pr-review-201",
-                    DiscussionAction.NONE,
-                    "The author completed the audit.",
-                ),
-                FeedbackOutcome(
-                    "pr-review-202",
-                    DiscussionAction.AUTHOR,
-                    "The author did not mention the release note.",
-                ),
-            )),
-        )
-        classifier = FakeClassificationOperation(
-            DiscussionClassifications((), (audit, release_note), (reply,))
-        )
-
-        result = await evaluate_pr(
-            {"number": 7},
-            classification_service=classifier,
-        )
-
-        self.assertIsInstance(result, EvaluationSuccess)
-        assert isinstance(result, EvaluationSuccess)
-        self.assertEqual(DashboardRoute.AUTHOR, result.route)
-        self.assertNotIn("pr-review-201", result.pending_actions)
-        self.assertEqual(
-            {
-                "action": "author",
-                "since": "2026-08-16T09:00:00Z",
-            },
-            result.pending_actions["pr-review-202"],
-        )
-        self.assertEqual(
-            {"reply": "2026-08-16T09:00:00Z"},
-            result.top_level_history["pr-review-201"]["evidence"],
-        )
-
-    @patch("pull_request_evaluation.fetch_pull_request_source")
-    async def test_non_actionable_review_keeps_handoff(
-        self, fetch_raw: Mock
-    ) -> None:
-        fetch_raw.return_value = pull_request_source(
-            pull_request=pull_request_metadata(title="Routing integration"),
-            issue_comments=(issue_comment(
-                database_id=102,
-                body="/dashboard route:reviewers",
-                created_at="2026-08-16T08:00:00Z",
-            ),),
-            reviews=(review_source(
-                database_id=501,
-                state="COMMENTED",
-                submitted_at="2026-08-16T09:00:00Z",
-                body="Nice work.",
-            ),),
-        )
-
-        classification = action_classification(
-            "pr-review-501",
-            DiscussionKind.TOP_LEVEL_FEEDBACK,
-            DiscussionAction.NONE,
-            "The reviewer left praise.",
-        )
-        classifier = FakeClassificationOperation(
-            reviewer_feedback_result=(classification,)
-        )
-        result = await evaluate_pr(
-            {"number": 7},
-            classification_service=classifier,
-        )
-
-        self.assertIsNotNone(result)
-        assert result is not None
-        self.assertIsInstance(result, EvaluationSuccess)
-        assert isinstance(result, EvaluationSuccess)
-        self.assertEqual(DashboardRoute.APPROVER, result.route)
-        self.assertFalse(result.facts.handoff.released)
-        self.assertEqual({}, result.pending_actions)
-        self.assertEqual(classifier.requests, [])
-        self.assertEqual(len(classifier.reviewer_feedback_requests), 1)
-
-    @patch("pull_request_evaluation.fetch_pull_request_source")
     async def test_feedback_classification_failure_does_not_block_handoff(
         self, fetch_raw: Mock
     ) -> None:
@@ -2809,19 +2317,14 @@ class PullRequestEvaluationTest(unittest.IsolatedAsyncioTestCase):
                 body="/dashboard route:reviewers",
                 created_at="2026-08-16T08:00:00Z",
             ),),
-            reviews=(review_source(
-                database_id=501,
-                state="COMMENTED",
-                submitted_at="2026-08-16T09:00:00Z",
+            review_threads=(review_thread(comments=(review_thread_comment(
                 body="Please update this.",
-            ),),
+                created_at="2026-08-16T09:00:00Z",
+            ),)),),
         )
 
         failed = ClassificationFailure(
-            DiscussionIdentity(
-                "pr-review-501",
-                DiscussionKind.TOP_LEVEL_FEEDBACK,
-            ),
+            DiscussionIdentity("thread-1", DiscussionKind.REVIEW_THREAD),
             ActionDecision(
                 DiscussionAction.AUTHOR,
                 "The reviewer requested a change.",
@@ -3101,69 +2604,6 @@ class PullRequestEvaluationTest(unittest.IsolatedAsyncioTestCase):
         )
 
     @patch("pull_request_evaluation.fetch_pull_request_source")
-    async def test_author_reply_does_not_reactivate_cleared_handoff(
-        self, fetch_raw: Mock
-    ) -> None:
-        fetch_raw.return_value = pull_request_source(
-            pull_request=pull_request_metadata(title="Routing integration"),
-            issue_comments=(
-                issue_comment(
-                    database_id=102,
-                    body="/dashboard route:reviewers",
-                    created_at="2026-08-16T08:00:00Z",
-                ),
-                issue_comment(
-                    database_id=501,
-                    actor=actor("reviewer"),
-                    body="Please update this.",
-                    created_at="2026-08-16T09:00:00Z",
-                ),
-                issue_comment(
-                    database_id=502,
-                    body="Done in the latest commit.",
-                    created_at="2026-08-16T10:00:00Z",
-                ),
-            ),
-        )
-
-        feedback = action_classification(
-            "pr-issue-comment-501",
-            DiscussionKind.TOP_LEVEL_FEEDBACK,
-            DiscussionAction.AUTHOR,
-            "The reviewer requested a change.",
-        )
-        author_reply = ClassificationSuccess(
-            DiscussionIdentity(
-                "pr-author-reply-502",
-                DiscussionKind.TOP_LEVEL_AUTHOR_REPLY,
-            ),
-            AuthorCommentDecision((
-                FeedbackOutcome(
-                    "pr-issue-comment-501",
-                    DiscussionAction.NONE,
-                    "The author completed the work.",
-                ),
-            )),
-        )
-        classifier = FakeClassificationOperation(
-            DiscussionClassifications((), (feedback,), (author_reply,)),
-            reviewer_feedback_result=(feedback,),
-        )
-        result = await evaluate_pr(
-            {"number": 7},
-            classification_service=classifier,
-        )
-
-        self.assertIsNotNone(result)
-        assert result is not None
-        self.assertIsInstance(result, EvaluationSuccess)
-        assert isinstance(result, EvaluationSuccess)
-        self.assertTrue(result.facts.handoff.released)
-        self.assertEqual({}, result.pending_actions)
-        self.assertEqual(len(classifier.requests), 1)
-        self.assertEqual(len(classifier.reviewer_feedback_requests), 1)
-
-    @patch("pull_request_evaluation.fetch_pull_request_source")
     async def test_conflict_uses_normal_discussion_and_approval_routing(
         self, fetch_raw: Mock
     ) -> None:
@@ -3313,9 +2753,7 @@ class PullRequestEvaluationTest(unittest.IsolatedAsyncioTestCase):
 
         classifier = FakeClassificationOperation(
             DiscussionClassifications(
-                (),
                 (FAILED_CLASSIFICATION,),
-                (),
             )
         )
         result = await evaluate_pr(
@@ -3346,12 +2784,12 @@ class ReviewThreadDiscussionUrlTest(unittest.TestCase):
         discussions = [
             {"discussion_id": "thread-1", "discussion_url": "https://example.test/discussion/1"},
             {"discussion_id": "thread-2", "discussion_url": "https://example.test/discussion/1"},
-            {"discussion_id": "top-level-1", "discussion_url": "https://example.test/discussion/2"},
+            {"discussion_id": "thread-3", "discussion_url": "https://example.test/discussion/2"},
         ]
         pending_actions = {
             "thread-1": {"action": "author"},
             "thread-2": {"action": "author"},
-            "top-level-1": {"action": "author"},
+            "thread-3": {"action": "author"},
         }
 
         self.assertEqual(

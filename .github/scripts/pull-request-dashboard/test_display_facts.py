@@ -48,7 +48,6 @@ class DisplayFactsTest(unittest.TestCase):
             "again&nbsp;⏳<br>Copilot&nbsp;⏳<br>maintainer&nbsp;💬\u2060✅<br>outsider&nbsp;✔️",
             reviewers_cell_text(facts),
         )
-        self.assertFalse(any(reviewer.top_level_feedback for reviewer in facts.reviewers))
         self.assertFalse(facts.copilot_review_request_needed)
 
     def test_missing_checks_and_historical_conflicts_are_not_passing(self) -> None:

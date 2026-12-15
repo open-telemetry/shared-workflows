@@ -211,7 +211,6 @@ def author_body(
     failing_count: int,
     non_blocking_failure_note: str,
     review_thread_urls: Sequence[str],
-    top_level_feedback_urls: Sequence[str],
     held_gates: str = "",
 ) -> list[str]:
     noun = "item" if feedback_count == 1 else "items"
@@ -224,17 +223,11 @@ def author_body(
             checks_bullet,
             f"- **{feedback_count} review {noun}** — respond to each {RESPONSE_EXAMPLES}:",
         ]
-        body.extend(
-            feedback_breakdown_lines(
-                review_thread_urls, top_level_feedback_urls, indent="  "
-            )
-        )
+        body.extend(feedback_breakdown_lines(review_thread_urls, indent="  "))
         return body
     if feedback_count:
         body = [f"Respond to {feedback_count} review {noun} {RESPONSE_EXAMPLES}:"]
-        body.extend(
-            feedback_breakdown_lines(review_thread_urls, top_level_feedback_urls)
-        )
+        body.extend(feedback_breakdown_lines(review_thread_urls))
         return body
     if failing_count:
         sentence = "Investigate required status check failures."
@@ -282,8 +275,7 @@ def render_status_comment(
         else DashboardFacts()
     )
     review_thread_urls = facts.author_action_review_thread_urls
-    top_level_feedback_urls = facts.author_action_top_level_feedback_urls
-    feedback_count = len(review_thread_urls) + len(top_level_feedback_urls)
+    feedback_count = len(review_thread_urls)
     failing_count = facts.ci_failing_count or 0
     maintainer_action_required_count = (
         facts.ci_maintainer_action_required_count or 0
@@ -329,7 +321,6 @@ def render_status_comment(
                         non_blocking_check_failures
                     ),
                     review_thread_urls=review_thread_urls,
-                    top_level_feedback_urls=top_level_feedback_urls,
                     held_gates=(
                         unreported_gate_phrase(facts)
                         if facts.route_held_for_gates
@@ -342,7 +333,7 @@ def render_status_comment(
                 body.append(
                     "This pull request was handed to the author with "
                     "`/dashboard route:author` and stays with them until they "
-                    "address review feedback or push a new commit. Comment "
+                    "address inline review feedback or push a new commit. Comment "
                     "`/dashboard route:reviewers` to hand it to reviewers "
                     "instead."
                 )
@@ -413,9 +404,7 @@ def render_status_comment(
         and episode_id
     ):
         optional_markers.append(author_nudge_episode_marker(episode_id))
-    optional_markers.extend(
-        released_handoff_markers(facts.handoff, facts.dashboard_top_level_feedback_cutoff)
-    )
+    optional_markers.extend(released_handoff_markers(facts.handoff))
     lines[2:2] = optional_markers
 
     if body:
@@ -446,28 +435,13 @@ def format_list(values: list[str]) -> str:
 
 def feedback_breakdown_lines(
     review_thread_urls: Sequence[str],
-    top_level_feedback_urls: Sequence[str],
     indent: str = "",
 ) -> list[str]:
-    feedback_count = len(review_thread_urls) + len(top_level_feedback_urls)
-    sections = (
-        ("Inline threads", review_thread_urls),
-        ("Top-level threads", top_level_feedback_urls),
-    )
-    lines: list[str] = []
-    remaining_limit = AUTHOR_ACTION_FEEDBACK_LINK_LIMIT
-    shown = 0
-    for label, urls in sections:
-        displayed_urls = urls[:remaining_limit]
-        if not displayed_urls:
-            continue
-        links = ", ".join(
-            f"[{index}]({url})"
-            for index, url in enumerate(displayed_urls, start=shown + 1)
-        )
-        lines.append(f"{indent}- **{label}:** {links}")
-        shown += len(displayed_urls)
-        remaining_limit -= len(displayed_urls)
+    feedback_count = len(review_thread_urls)
+    displayed = review_thread_urls[:AUTHOR_ACTION_FEEDBACK_LINK_LIMIT]
+    links = ", ".join(f"[{index}]({url})" for index, url in enumerate(displayed, start=1))
+    lines = [f"{indent}- **Inline threads:** {links}"]
+    shown = len(displayed)
     if shown < feedback_count:
         lines.append(
             f"{indent}- _Showing {shown} of {feedback_count} feedback links; "

@@ -72,7 +72,9 @@ If you configure `COPILOT_REVIEW_FALLBACK_TOKEN`, use a token authorized to requ
 
 ## Running classifier evaluation locally
 
-Run the [reviewer-feedback scorer](../.github/scripts/pull-request-dashboard/eval/score_reviewer_feedback.py) with a token that has Copilot access, not the dashboard App's installation token. For `--routing-overrides` examples, follow the feedback link and status timestamp to assess the cited item itself. A handoff after a reply or actual work doesn't show that the original item was non-actionable. The scorer does not replay the full discussion or routing decision.
+Run the [reviewer-feedback scorer](../.github/scripts/pull-request-dashboard/eval/score_reviewer_feedback.py) with a token that has Copilot access, not the dashboard App's installation token. The recorded baseline includes standalone comments and review summaries for historical comparisons. Only inline threads affect live feedback routing.
+
+For `--routing-overrides` examples, follow the feedback link and status timestamp to assess the cited item itself. A handoff after a reply or actual work doesn't show that the original item was non-actionable. The scorer does not replay the full discussion or routing decision.
 
 ## Telemetry
 

@@ -59,14 +59,12 @@ def prepare(
 def resolve(
     prepared,
     review_threads: list[dict[str, object]] | None = None,
-    top_level_feedback: list[dict[str, object]] | None = None,
     pending_actions: dict[str, dict[str, object]] | None = None,
 ):
     return resolve_reviewers(
         prepared,
         ReviewerDiscussionInput(
             tuple(review_threads or []),
-            tuple(top_level_feedback or []),
             pending_actions or {},
         ),
     )
@@ -110,7 +108,6 @@ class ReviewerStateTest(unittest.TestCase):
 
         self.assertEqual("outside-reviewer", reviewer.login)
         self.assertTrue(reviewer.changes_requested)
-        self.assertFalse(reviewer.top_level_feedback)
         self.assertEqual("\U0001f534", reviewer_icon(reviewer))
         self.assertEqual(
             ["outside-reviewer"],
@@ -337,26 +334,6 @@ class ReviewerStateTest(unittest.TestCase):
 
         self.assertEqual(["requester"], [reviewer.login for reviewer in reviewers])
 
-    def test_top_level_owner_is_marked_only_for_author_action(self) -> None:
-        prepared = prepare()
-        feedback = [
-            {"discussion_id": "author-action", "requester": "alice"},
-            {"discussion_id": "reviewer-action", "requester": "bob"},
-            {"discussion_id": "complete", "requester": "carol"},
-        ]
-
-        reviewers = resolve(
-            prepared,
-            top_level_feedback=feedback,
-            pending_actions={
-                "author-action": {"action": "author"},
-                "reviewer-action": {"action": "reviewer"},
-            },
-        )
-
-        self.assertEqual(["alice"], [reviewer.login for reviewer in reviewers])
-        self.assertTrue(reviewers[0].top_level_feedback)
-
     def test_combined_badges_projection_and_case_insensitive_ordering(self) -> None:
         prepared = prepare(
             [participation_event("bob")],
@@ -366,15 +343,12 @@ class ReviewerStateTest(unittest.TestCase):
             "discussion_id": "inline",
             "comments": [{"actor": "bob", "actor_role": "approver"}],
         }
-        feedback = [{"discussion_id": "top", "requester": "bob"}]
 
         reviewers = resolve(
             prepared,
             review_threads=[thread],
-            top_level_feedback=feedback,
             pending_actions={
                 "inline": {"action": "author"},
-                "top": {"action": "author"},
             },
         )
 
@@ -387,12 +361,11 @@ class ReviewerStateTest(unittest.TestCase):
                 login="bob",
                 open_thread=True,
                 unresolved_thread=True,
-                top_level_feedback=True,
             ),
             reviewers[1],
         )
         self.assertEqual(
-            "\U0001f4ac\u2060\U0001f4cc",
+            "\U0001f4ac",
             reviewer_icon(reviewers[1]),
         )
 

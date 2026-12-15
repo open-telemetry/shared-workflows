@@ -58,7 +58,6 @@ def _encode_facts(facts: DashboardFacts) -> dict[str, Any]:
                 "changes_requested": reviewer.changes_requested,
                 "open_thread": reviewer.open_thread,
                 "unresolved_thread": reviewer.unresolved_thread,
-                "top_level_feedback": reviewer.top_level_feedback,
             }
             for reviewer in facts.reviewers
         ],
@@ -84,7 +83,6 @@ def _decode_facts(value: Any) -> DashboardFacts:
     reviewer_fields = {
         "login", "approved", "approved_non_team", "pending_review",
         "changes_requested", "open_thread", "unresolved_thread",
-        "top_level_feedback",
     }
     decoded_reviewers = []
     for reviewer in reviewers:

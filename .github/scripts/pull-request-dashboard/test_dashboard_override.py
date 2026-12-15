@@ -1,8 +1,5 @@
 from __future__ import annotations
 
-import json
-from pathlib import Path
-import tempfile
 import unittest
 from unittest.mock import call, patch
 
@@ -35,9 +32,6 @@ def result_facts(
         "dashboard_override_command_id": override.command_id,
         "dashboard_override_command_user": override.command_user,
         "handoff": override.handoff,
-        "dashboard_top_level_feedback_cutoff": (
-            override.top_level_feedback_cutoff
-        ),
         "dashboard_command_replies": override.command_replies,
     }
     values.update(changes)
@@ -118,7 +112,7 @@ class DashboardOverrideTest(unittest.TestCase):
         ))
 
         facts = dashboard_override.dashboard_override_facts(source, "author")
-        self.assertEqual("2026-08-16T09:00:00Z", facts.top_level_feedback_cutoff)
+        self.assertEqual("2026-08-16T09:00:00Z", facts.handoff.since)
 
     def test_latest_authorized_command_cutoff_never_predates_creation(self) -> None:
         source = override_input(issue_comment(
@@ -129,7 +123,7 @@ class DashboardOverrideTest(unittest.TestCase):
         ))
 
         facts = dashboard_override.dashboard_override_facts(source, "author")
-        self.assertEqual("2026-08-16T09:00:00Z", facts.top_level_feedback_cutoff)
+        self.assertEqual("2026-08-16T09:00:00Z", facts.handoff.since)
 
     def test_latest_authorized_command_ignores_app_acknowledged_command(self) -> None:
         source = override_input(
@@ -313,15 +307,6 @@ class DashboardOverrideTest(unittest.TestCase):
                 "author",
                 route=DashboardRoute.APPROVER,
                 since="2026-08-16T08:00:00Z",
-                top_level_feedback_cutoff="2026-08-16T08:00:00Z",
-            )
-        )
-        conservative = dashboard_override.render_command_reply(
-            DashboardCommandReply(
-                8,
-                "routed",
-                "author",
-                route=DashboardRoute.APPROVER,
             )
         )
         gate_held = dashboard_override.render_command_reply(
@@ -358,19 +343,11 @@ class DashboardOverrideTest(unittest.TestCase):
         self.assertIn(dashboard_override.command_reply_marker(4), routed)
         self.assertIn(dashboard_override.override_ack_marker(4), routed)
         self.assertIn(
-            "This pull request is now waiting on reviewers. Top-level feedback "
-            "posted before this request no longer counts; unresolved review "
-            "threads stay open. Comment `/dashboard route:author` to hand it back "
-            "to the author.",
+            "This pull request is now waiting on reviewers. Comment "
+            "`/dashboard route:author` to hand it back to the author.",
             routed,
         )
         self.assertNotIn("@author", routed)
-        self.assertIn(
-            "No top-level feedback was retired because the dashboard couldn't "
-            "determine when this command was posted; unresolved review threads "
-            "stay open.",
-            conservative,
-        )
         self.assertIn(dashboard_override.command_reply_marker(5), gate_held)
         self.assertIn(
             "The reviewer handoff is recorded and is waiting on the required "
@@ -391,7 +368,6 @@ class DashboardOverrideTest(unittest.TestCase):
                 "reviewer",
                 route=DashboardRoute.APPROVER,
                 since="2026-08-16T08:00:00Z",
-                top_level_feedback_cutoff="2026-08-16T08:00:00Z",
             ),
             author_can_act=False,
         )
@@ -413,7 +389,7 @@ class DashboardOverrideTest(unittest.TestCase):
 
         self.assertEqual(
             "This pull request is now waiting on the author until they address "
-            "review feedback or push a new commit. Comment "
+            "inline review feedback or push a new commit. Comment "
             "`/dashboard route:reviewers` to hand it to reviewers instead.",
             body.splitlines()[-1],
         )
@@ -464,8 +440,8 @@ class DashboardOverrideTest(unittest.TestCase):
             body,
         )
         self.assertIn(
-            "The handoff stays active across pushes until a reviewer leaves new "
-            "actionable feedback.",
+            "The handoff stays active across pushes until a human reviewer leaves "
+            "new actionable inline feedback.",
             body,
         )
 
@@ -570,10 +546,6 @@ class DashboardOverrideTest(unittest.TestCase):
         )
 
         self.assertEqual("2026-08-16T08:00:00Z", retry.handoff.since)
-        self.assertEqual(
-            "2026-08-16T08:00:00Z",
-            retry.top_level_feedback_cutoff,
-        )
 
     def test_new_pending_command_binds_to_the_newly_observed_head(self) -> None:
         previous_source = override_input(
@@ -623,123 +595,6 @@ class DashboardOverrideTest(unittest.TestCase):
         self.assertEqual("2026-08-16T08:00:00Z", facts.handoff.since)
         self.assertEqual("bound-head", facts.handoff.head_sha)
 
-    def test_acknowledged_command_keeps_only_a_durable_cutoff(self) -> None:
-        for previous_facts, acknowledged_since, expected_cutoff in (
-            (
-                dashboard_facts(
-                    handoff=RoutingHandoff(
-                        command_id=5,
-                        head_sha='bound-head',
-                        since='2026-08-16T09:00:00Z',
-                    ),
-                    dashboard_top_level_feedback_cutoff=(
-                        "2026-08-16T09:00:00Z"
-                    ),
-                ),
-                "",
-                "2026-08-16T09:00:00Z",
-            ),
-            (None, "2026-08-16T09:00:00Z", ""),
-        ):
-            with self.subTest(previous_facts=previous_facts):
-                source = override_input(
-                    issue_comment(
-                        database_id=5,
-                        body="/dashboard route:reviewers",
-                        created_at="2026-08-16T07:00:00Z",
-                        content_updated_at="2026-08-16T10:00:00Z",
-                    ),
-                    issue_comment(
-                        database_id=9,
-                        actor=actor("opentelemetry-pr-dashboard[bot]"),
-                        body=dashboard_override.override_ack_marker(
-                            5,
-                            "bound-head",
-                            acknowledged_since,
-                        ),
-                    ),
-                )
-
-                facts = dashboard_override.dashboard_override_facts(
-                    source,
-                    "author",
-                    None,
-                    "bound-head",
-                    previous_facts,
-                )
-
-                self.assertEqual("2026-08-16T09:00:00Z", facts.handoff.since)
-                self.assertEqual(
-                    expected_cutoff,
-                    facts.top_level_feedback_cutoff,
-                )
-
-    def test_cutoff_marker_is_bound_to_the_acknowledged_command(self) -> None:
-        source = override_input(
-            issue_comment(
-                database_id=9,
-                actor=actor("opentelemetry-pr-dashboard[bot]"),
-                body="\n".join((
-                    dashboard_override.override_ack_marker(
-                        5,
-                        "bound-head",
-                        "2026-08-16T08:00:00Z",
-                    ),
-                    dashboard_override.top_level_feedback_cutoff_marker(
-                        5,
-                        "2026-08-16T08:00:00Z",
-                    ),
-                )),
-            ),
-            issue_comment(
-                database_id=10,
-                actor=actor("opentelemetry-pr-dashboard[bot]"),
-                body=dashboard_override.top_level_feedback_cutoff_marker(
-                    6,
-                    "2026-08-16T10:00:00Z",
-                ),
-            ),
-        )
-
-        facts = dashboard_override.dashboard_override_facts(
-            source,
-            "author",
-            None,
-            "current-head",
-        )
-
-        self.assertEqual(5, facts.handoff.command_id)
-        self.assertEqual(
-            "2026-08-16T08:00:00Z",
-            facts.top_level_feedback_cutoff,
-        )
-
-    def test_newer_command_advances_permanent_top_level_cutoff(self) -> None:
-        source = override_input(
-            issue_comment(
-                database_id=6,
-                body="/dashboard route:reviewers",
-                created_at="2026-08-16T10:00:00Z",
-            ),
-        )
-        previous_facts = dashboard_facts(
-            handoff=RoutingHandoff(command_id=5, head_sha='old-head'),
-            dashboard_top_level_feedback_cutoff="2026-08-16T08:00:00Z",
-        )
-
-        facts = dashboard_override.dashboard_override_facts(
-            source,
-            "author",
-            None,
-            "new-head",
-            previous_facts,
-        )
-
-        self.assertEqual(
-            "2026-08-16T10:00:00Z",
-            facts.top_level_feedback_cutoff,
-        )
-
     def test_legacy_pending_binding_does_not_gain_persistence(self) -> None:
         source = override_input(issue_comment(
             database_id=5,
@@ -752,11 +607,6 @@ class DashboardOverrideTest(unittest.TestCase):
                 legacy_facts = dashboard_facts(
                     dashboard_override_command_id=5,
                     dashboard_override_command_user="author",
-                    dashboard_top_level_feedback_cutoff=(
-                        "2026-08-16T08:00:00Z"
-                        if version == 16
-                        else ""
-                    ),
                 )
                 stored = state.encode_dashboard_state(dashboard_state(
                     stored_dashboard_result(7, facts=legacy_facts)
@@ -784,14 +634,6 @@ class DashboardOverrideTest(unittest.TestCase):
                 self.assertEqual(
                     "2026-08-16T08:00:00Z",
                     migrated.handoff.since,
-                )
-                self.assertEqual(
-                    (
-                        "2026-08-16T08:00:00Z"
-                        if version == 16
-                        else ""
-                    ),
-                    migrated.top_level_feedback_cutoff,
                 )
                 acknowledgement = dashboard_override.append_command_ack_reply(
                     source,
@@ -828,93 +670,6 @@ class DashboardOverrideTest(unittest.TestCase):
                         result_facts(after_push, head_sha="new-head")
                     )
                 )
-
-    def test_missing_new_command_time_preserves_permanent_cutoff(self) -> None:
-        source = override_input(
-            issue_comment(
-                database_id=6,
-                body="/dashboard route:reviewers",
-                created_at="",
-                updated_at="",
-                content_updated_at="",
-            ),
-        )
-        previous_facts = dashboard_facts(
-            handoff=RoutingHandoff(command_id=5, head_sha='old-head'),
-            dashboard_top_level_feedback_cutoff="2026-08-16T08:00:00Z",
-        )
-
-        facts = dashboard_override.dashboard_override_facts(
-            source,
-            "author",
-            None,
-            "new-head",
-            previous_facts,
-        )
-
-        self.assertEqual(
-            "2026-08-16T08:00:00Z",
-            facts.top_level_feedback_cutoff,
-        )
-
-    def test_acknowledgement_preserves_cutoff_across_cache_loss(self) -> None:
-        source = override_input(
-            issue_comment(
-                database_id=6,
-                body="/dashboard route:reviewers",
-                created_at="",
-                updated_at="",
-                content_updated_at="",
-            ),
-        )
-        previous_facts = dashboard_facts(
-            handoff=RoutingHandoff(command_id=5, head_sha='old-head'),
-            dashboard_top_level_feedback_cutoff="2026-08-16T08:00:00Z",
-        )
-        override = dashboard_override.dashboard_override_facts(
-            source,
-            "author",
-            None,
-            "new-head",
-            previous_facts,
-        )
-        facts = dashboard_override.append_command_ack_reply(
-            source,
-            result_facts(override, author="author"),
-            DashboardRoute.APPROVER,
-        )
-
-        reply = facts.dashboard_command_replies[0]
-        body = dashboard_override.render_command_reply(reply)
-        self.assertIn(
-            "<!-- pull-request-dashboard-top-level-feedback-cutoff:"
-            "6:2026-08-16T08:00:00Z -->",
-            body,
-        )
-        self.assertIn(
-            "Top-level feedback retired by an earlier request still doesn't count, "
-            "but no newer feedback was retired because the dashboard couldn't "
-            "determine when this command was posted; unresolved review threads "
-            "stay open.",
-            body,
-        )
-
-        restored = dashboard_override.dashboard_override_facts(
-            override_input(issue_comment(
-                database_id=9,
-                actor=actor("opentelemetry-pr-dashboard[bot]"),
-                body=body,
-                created_at="2026-08-16T10:00:00Z",
-            )),
-            "author",
-            None,
-            "new-head",
-        )
-
-        self.assertEqual(
-            "2026-08-16T08:00:00Z",
-            restored.top_level_feedback_cutoff,
-        )
 
     def test_acknowledged_command_accepts_a_graphql_command_timestamp(self) -> None:
         source = override_input(
@@ -1002,15 +757,12 @@ class DashboardOverrideTest(unittest.TestCase):
                         )
                         self.assertEqual(0, previous.command_id)
                         self.assertEqual(accepted.handoff.release(), previous.handoff)
-                        self.assertEqual(
-                            accepted.top_level_feedback_cutoff, previous.top_level_feedback_cutoff,
-                        )
 
                     published = issue_comment(
                         database_id=15,
                         actor=actor("opentelemetry-pr-dashboard[bot]"),
                         body="\n".join(dashboard_override.released_handoff_markers(
-                            previous.handoff, previous.top_level_feedback_cutoff,
+                            previous.handoff,
                         )),
                     )
                     recovered = dashboard_override.dashboard_override_facts(
@@ -1019,7 +771,7 @@ class DashboardOverrideTest(unittest.TestCase):
                     self.assertEqual(14, recovered.handoff.command_id)
                     self.assertTrue(recovered.handoff.released)
 
-    def test_legacy_acknowledgement_does_not_recover_permanent_cutoff(self) -> None:
+    def test_legacy_acknowledgement_recovers_bound_head_and_timestamp(self) -> None:
         source = override_input(
             issue_comment(
                 database_id=9,
@@ -1042,7 +794,6 @@ class DashboardOverrideTest(unittest.TestCase):
         self.assertEqual(5, facts.handoff.command_id)
         self.assertEqual("bound-head", facts.handoff.head_sha)
         self.assertEqual("2026-08-16T08:00:00Z", facts.handoff.since)
-        self.assertEqual("", facts.top_level_feedback_cutoff)
 
     def test_acknowledgement_timestamp_restores_only_handoff_since(self) -> None:
         source = override_input(
@@ -1064,7 +815,6 @@ class DashboardOverrideTest(unittest.TestCase):
         self.assertEqual(5, facts.handoff.command_id)
         self.assertEqual("bound-head", facts.handoff.head_sha)
         self.assertEqual("2026-08-16T08:00:00Z", facts.handoff.since)
-        self.assertEqual("", facts.top_level_feedback_cutoff)
 
     def test_status_marker_clears_only_its_bound_handoff(self) -> None:
         source = override_input(
@@ -1268,37 +1018,6 @@ class DashboardOverrideTest(unittest.TestCase):
         )
 
         self.assertEqual((), facts.dashboard_command_replies)
-
-    def test_status_preserves_legacy_cutoff_when_a_newer_handoff_releases(self) -> None:
-        app = actor("opentelemetry-pr-dashboard[bot]")
-        cutoff = "2026-08-16T08:00:00Z"
-        previous_comment = issue_comment(
-            database_id=13,
-            actor=app,
-            body="\n".join((
-                "<!-- pull-request-dashboard-reviewer-handoff-cleared:12:old-head -->",
-                dashboard_override.top_level_feedback_cutoff_marker(12, cutoff),
-            )),
-        )
-        rendered = "\n".join((
-            "<!-- pull-request-dashboard-status -->",
-            "<!-- pull-request-dashboard-status-revision:4 -->",
-            *dashboard_override.released_handoff_markers(
-                RoutingHandoff(command_id=14, head_sha="new-head", released=True), ""
-            ),
-        ))
-
-        merged = dashboard_override.preserve_released_handoff_markers(
-            rendered, (previous_comment,)
-        )
-        recovered = dashboard_override.dashboard_override_facts(
-            override_input(issue_comment(database_id=13, actor=app, body=merged)),
-            "author",
-        )
-
-        self.assertEqual(14, recovered.handoff.command_id)
-        self.assertTrue(recovered.handoff.released)
-        self.assertEqual(cutoff, recovered.top_level_feedback_cutoff)
 
     def test_status_markers_recover_clearance_after_cache_loss(self) -> None:
         source = override_input(
@@ -1626,7 +1345,6 @@ class DashboardOverrideTest(unittest.TestCase):
                         head_sha="current-head",
                         route=DashboardRoute.APPROVER,
                         since="2026-08-16T07:00:00Z",
-                        top_level_feedback_cutoff="2026-08-16T07:00:00Z",
                         persistent_handoff=True,
                     ),
                 ),
@@ -1707,7 +1425,6 @@ class DashboardOverrideTest(unittest.TestCase):
                     head_sha="current-head",
                     route=DashboardRoute.APPROVER,
                     since="2026-08-16T07:00:00Z",
-                    top_level_feedback_cutoff="2026-08-16T07:00:00Z",
                     persistent_handoff=True,
                 ),
             ),
@@ -1740,7 +1457,6 @@ class DashboardOverrideTest(unittest.TestCase):
                     head_sha="current-head",
                     route=DashboardRoute.APPROVER,
                     since="2026-08-16T07:00:00Z",
-                    top_level_feedback_cutoff="2026-08-16T07:00:00Z",
                     persistent_handoff=True,
                 ),
             ),
@@ -1808,7 +1524,7 @@ class DashboardOverrideTest(unittest.TestCase):
                 call([
                     "gh", "api", "--method", "POST",
                     "repos/open-telemetry/example/issues/7/comments",
-                    "-f", "body=<!-- pull-request-dashboard-command-reply:3 -->\n<!-- pull-request-dashboard-override-ack:3 -->\nThe reviewer handoff is recorded and is waiting on the Copilot review. No top-level feedback was retired because the dashboard couldn't determine when this command was posted; unresolved review threads stay open. Comment `/dashboard route:author` to hand it back to the author.\n",
+                    "-f", "body=<!-- pull-request-dashboard-command-reply:3 -->\n<!-- pull-request-dashboard-override-ack:3 -->\nThe reviewer handoff is recorded and is waiting on the Copilot review. Comment `/dashboard route:author` to hand it back to the author.\n",
                 ]),
             ],
             run_gh.call_args_list,

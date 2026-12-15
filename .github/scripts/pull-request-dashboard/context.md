@@ -6,7 +6,7 @@ Pull request evaluation is the dashboard's data plane. Given repository policy,
 a pull request number, and the previous result, `pull_request_evaluation.py`
 reads a canonical `PullRequestSource` and produces either `EvaluationSuccess` or
 `EvaluationFailure`. A success carries typed `DashboardFacts`, the final route,
-diagnostics, pending actions, and top-level history. A failure carries a failure
+diagnostics, and pending actions. A failure carries a failure
 route and error, so failure routes cannot be combined with successful results.
 Evaluation uses the shared effective-author resolver and owns activity, discussions,
 classification, lifecycle and routing decisions, reviewer projection, command
@@ -30,9 +30,9 @@ evaluation and routing.
 `dashboard_contracts.py` defines the immutable in-memory boundary. A
 `StoredDashboardResult` projects an evaluation success down to the fields that
 survive refreshes. `DashboardState` holds those projections and the initial
-backfill marker. It tracks draft PR numbers and their conflict clearances
+backfill marker. It tracks draft PR numbers and review intents
 separately so drafts participate in concurrent update detection without keeping
-their prior route, wait date, or other feedback history. Evaluation
+their prior route or wait date. Evaluation
 diagnostics keep typed classification results and freeze only the source
 discussion records.
 
@@ -193,14 +193,14 @@ latest participant, author, and approver activity clocks.
 
 ## Discussion lifecycle
 
-The discussion lifecycle turns current pull request discussion into the pending
-actions that drive routing. It covers the three discussion kinds below and
-tracks top-level feedback across refreshes.
+The discussion lifecycle turns current inline review threads into the pending
+actions that drive routing. Standalone comments and review summaries contribute
+to activity but do not create or clear pending actions.
 
 ## Classification policy
 
 `classification_policy.py` is the pure classification boundary. It defines
-immutable discussion identities, decisions, feedback outcomes, successful
+immutable discussion identities, decisions, successful
 results, failures, deferrals, diagnostics, model requests, and raw model
 responses. It also owns prompt inputs and rendering, deterministic review-thread
 shortcuts, prompt batching plans, response validation, verdict-to-action
@@ -246,28 +246,16 @@ the queue's separate dashboard subprocesses do not share SDK clients.
 An unresolved, non-outdated inline review conversation. Its latest meaningful
 comment determines whether the author or reviewer has the pending action.
 
-### Top-level feedback
-
-Actionable feedback in a pull request comment or review summary that is not
-attached to an inline review thread. GitHub has no resolved state for it, so the
-dashboard tracks its outcome.
-
 ### Author reply
 
-A later top-level comment from the pull request author that addresses one or
-more top-level feedback items. A completed reply closes the matching pending
-action. A reply that commits to more work keeps it with the author.
+A completed reply in an inline thread hands the action back to the reviewer.
+A reply that commits to more work keeps it with the author.
 
 ### Pending action
 
 One discussion waiting on either the author or a reviewer. Pull request routing
 combines these actions with checks, approvals, conflicts, overrides, and
 Copilot review state.
-
-### Top-level history
-
-Durable evidence that an author reply or confirmed conflict clearance closed
-a top-level feedback item. It preserves the outcome across later refreshes.
 
 ## Routing decision
 
@@ -293,7 +281,7 @@ An acknowledged dashboard override records the observed head as its durable
 binding identity. Across later pushes, the handoff bypasses discussions,
 conflicts, required checks, and the Copilot gate. The approval threshold
 determines whether it waits on approvers or maintainers. Newer actionable human
-reviewer feedback ends it, including a reply or edit on a review thread that the
+inline feedback ends it, including a reply or edit on a review thread that the
 handoff had suppressed. Legacy acknowledgements without the persistence marker
 retain their original head-bound behavior.
 
@@ -340,5 +328,5 @@ not create pending re-review rows.
 
 A reviewer summary is the final dashboard row produced after discussion actions
 are resolved. It combines approval state, pending re-review, changes requested,
-inline discussion ownership, top-level feedback ownership, approver
+inline discussion ownership, approver
 participation, and assignee visibility.

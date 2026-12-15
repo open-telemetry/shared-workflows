@@ -37,7 +37,6 @@ class PreparedReviewers:
 @dataclass(frozen=True)
 class ReviewerDiscussionInput:
     review_threads: tuple[dict[str, Any], ...]
-    top_level_feedback: tuple[dict[str, Any], ...]
     pending_actions: Mapping[str, dict[str, Any]]
 
 
@@ -173,17 +172,6 @@ def _reviewers_with_threads(
     return logins
 
 
-def _reviewers_with_top_level_feedback(
-    source: ReviewerDiscussionInput,
-) -> set[str]:
-    logins: set[str] = set()
-    for discussion in source.top_level_feedback:
-        entry = source.pending_actions.get(discussion["discussion_id"]) or {}
-        if entry.get("action") == "author" and discussion.get("requester"):
-            logins.add(discussion["requester"])
-    return logins
-
-
 def resolve_reviewers(
     prepared: PreparedReviewers,
     source: ReviewerDiscussionInput,
@@ -210,14 +198,12 @@ def resolve_reviewers(
         _OPEN_DISCUSSION_ACTIONS,
     )
     with_author_action_threads = _reviewers_with_threads(source, _AUTHOR_ACTION)
-    with_top_level = _reviewers_with_top_level_feedback(source)
     candidates = (
         approved
         | approved_non_team
         | set(prepared.pending_human_reviewer_logins)
         | changes_requested
         | with_open_threads
-        | with_top_level
         | set(prepared._state.participating_approver_logins)
         | set(prepared.assignee_logins)
     )
@@ -231,7 +217,6 @@ def resolve_reviewers(
             changes_requested=login in changes_requested,
             open_thread=login in with_author_action_threads,
             unresolved_thread=login in with_open_threads,
-            top_level_feedback=login in with_top_level,
         )
         for login in sorted(candidates, key=str.lower)
         if login.casefold() != prepared.author.casefold()

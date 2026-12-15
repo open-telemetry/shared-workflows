@@ -147,7 +147,6 @@ def reviewer_logins_for_notification(facts: DashboardFacts) -> list[str]:
         and (
             not (reviewer.approved or reviewer.approved_non_team)
             or reviewer.unresolved_thread
-            or reviewer.top_level_feedback
         )
     ]
 

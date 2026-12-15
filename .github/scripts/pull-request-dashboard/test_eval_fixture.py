@@ -67,16 +67,12 @@ class EvalFixtureTest(unittest.TestCase):
                 self.assertTrue(case["repo"])
                 self.assertIsInstance(case["pull_request"], int)
 
-    def test_bodies_are_what_production_sends(self) -> None:
-        # derive_top_level_items truncates before classifying, so a body recorded
-        # verbatim would be scored against input the dashboard never sends.
+    def test_recorded_bodies_fit_the_baseline_prompt_limit(self) -> None:
         for case in self.cases:
             with self.subTest(case=case["id"]):
                 self.assertEqual(truncate(case["body"]), case["body"])
 
-    def test_cases_are_in_the_order_production_sends_them(self) -> None:
-        # Batch boundaries follow this order, so a case out of place would be
-        # measured in a batch the dashboard never assembles.
+    def test_cases_preserve_baseline_batch_order(self) -> None:
         seen: set[tuple[str, int]] = set()
         for group, cases in groupby(self.cases, key=lambda c: (c["repo"], c["pull_request"])):
             with self.subTest(pull_request=group):
