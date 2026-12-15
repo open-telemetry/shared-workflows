@@ -16,7 +16,7 @@ from author_nudge import (
 )
 from dashboard_contracts import DashboardRoute, StoredDashboardResult
 from dashboard_status import stale_close_pending_marker
-from github_cli import gh_api
+from github_cli import gh_api, gh_graphql
 from pr_status_comment import is_dashboard_app_comment
 from stale_close import close_pull_request, matching_live_state, post_comment, recover_close
 from stale_policy import configured_inactivity_policies, days, has_never_stale_label, live_timestamp
@@ -40,6 +40,21 @@ WARNING_CONTEXT_RE = re.compile(r"<!-- pull-request-dashboard-stale-context:(.+)
 WARNING_EPISODE_FIELDS = (
     "mode", "activity_at", "since", "fingerprint", "episode_id", "author_nudge_episode_id",
 )
+RECEIPT_ACTIVITY_QUERY = """
+query($owner: String!, $name: String!, $number: Int!, $since: DateTime!) {
+    rateLimit { cost }
+    repository(owner: $owner, name: $name) {
+        pullRequest(number: $number) {
+            updatedAt
+            lastEditedAt
+            timelineItems(first: 2, since: $since) {
+                pageInfo { hasNextPage }
+                nodes { ... on IssueComment { fullDatabaseId createdAt updatedAt } }
+            }
+        }
+    }
+}
+"""
 
 
 def stale_policy_state_path() -> Path:
@@ -58,6 +73,46 @@ def warning_context(comment: dict[str, Any]) -> dict[str, Any] | None:
     if not isinstance(context, dict):
         raise ValueError("invalid inactivity warning context")
     return context
+
+
+def confirms_receipt_activity(
+    repo: str, number: int, activity: datetime, receipt_at: datetime,
+    receipt: dict[str, Any], comments: list[dict[str, Any]],
+) -> bool:
+    receipt_id = receipt.get("id")
+    if not receipt_id:
+        return False
+    for comment in comments:
+        if comment.get("id") != receipt_id and any(
+            (timestamp := live_timestamp(comment.get(field))) is not None and timestamp >= receipt_at
+            for field in ("created_at", "updated_at")
+        ):
+            return False
+    owner, name = repo.split("/", 1)
+    response = gh_graphql(
+        RECEIPT_ACTIVITY_QUERY,
+        {
+            "owner": owner, "name": name, "number": number,
+            # The timeline's lower bound is exclusive.
+            "since": format_ts(receipt_at - timedelta(seconds=1)),
+        },
+        operation="stale_receipt_activity",
+    )
+    pr = response["data"]["repository"]["pullRequest"]
+    timeline = pr["timelineItems"]
+    nodes = timeline["nodes"]
+    last_edit = pr["lastEditedAt"]
+    return (
+        live_timestamp(pr["updatedAt"]) == activity
+        and (last_edit is None or (
+            (edited_at := live_timestamp(last_edit)) is not None and edited_at < receipt_at
+        ))
+        and timeline["pageInfo"]["hasNextPage"] is False
+        and len(nodes) == 1
+        and str(nodes[0].get("fullDatabaseId")) == str(receipt_id)
+        and live_timestamp(nodes[0].get("createdAt")) == receipt_at
+        and live_timestamp(nodes[0].get("updatedAt")) == receipt_at
+    )
 
 
 def render_message(policy: dict[str, Any], mode: str, *, closing: bool = False) -> str:
@@ -198,13 +253,13 @@ def deliver_stale_pull_requests(
     nudges = load_author_nudges()
     stored = load_state_file(
         stale_policy_state_path(), STALE_POLICY_STATE_VERSION,
-        compatible_versions=(2, 3, 4, 5, 6, 7, 8, 9),
+        compatible_versions=(2, 3, 4, 5, 6, 7, 8, 9, 10),
     ) or {}
     entries = stored.get("prs") or {}
     if retry_snapshot_path is not None:
         retry = load_state_file(
             retry_snapshot_path, STALE_POLICY_STATE_VERSION,
-            compatible_versions=(2, 3, 4, 5, 6, 7, 8, 9),
+            compatible_versions=(2, 3, 4, 5, 6, 7, 8, 9, 10),
         ) or {}
         for key, entry in (retry.get("prs") or {}).items():
             if entry.get("observed_at", "") >= entries.get(key, {}).get("observed_at", ""):
@@ -269,62 +324,62 @@ def deliver_stale_pull_requests(
                     raise RuntimeError("delivered author reminder timestamp is unavailable")
                 since = max(activity, nudged_at, delivered_at)
                 fingerprint = f"{fingerprint}:{nudge_id}"
-            if not entry and mode in policies:
-                # The warning itself is a receipt if the process stopped
-                # before its state push. Only recover the latest live write.
-                comments = gh_api(
-                    f"/repos/{repo}/issues/{number}/comments?per_page=100", paginate=True,
-                ) or []
-                for comment in reversed(comments):
-                    if (
-                        not is_dashboard_app_comment(comment)
-                        or live_timestamp(comment.get("created_at")) != activity
-                    ):
-                        continue
-                    recovered = warning_context(comment)
-                    if (
-                        recovered is not None
-                        and recovered.get("mode") == mode
-                        and recovered.get("fingerprint") == fingerprint
-                        and live_timestamp(recovered.get("activity_at")) is not None
-                        and live_timestamp(recovered.get("since")) is not None
-                        and isinstance(recovered.get("episode_id"), str)
-                        and warning_marker(recovered["episode_id"]) in comment["body"]
-                    ):
-                        entry = {key: recovered[key] for key in WARNING_EPISODE_FIELDS if key in recovered}
-                        entry["warned_at"] = format_ts(activity)
-                        break
-            own_updates = {
+            own_update = activity in {
                 live_timestamp(entry.get("warned_at")),
                 live_timestamp(entry.get("pending_at")),
-            } - {None}
+            }
             old_activity = live_timestamp(entry.get("activity_at"))
             changed_mode = bool(entry and entry.get("mode") != mode)
             changed_inputs = bool(entry and entry.get("fingerprint") != fingerprint)
             if (
-                entry and not changed_mode and not changed_inputs
-                and activity != old_activity and activity not in own_updates
+                (entry or policy is not None) and not changed_mode and not changed_inputs
+                and activity != old_activity and not own_update
             ):
-                # Recover a delivered write whose response or receipt was lost.
                 comments = gh_api(
                     f"/repos/{repo}/issues/{number}/comments?per_page=100", paginate=True,
                 ) or []
-                for comment in comments:
+                for comment in reversed(comments):
+                    receipt_at = live_timestamp(comment.get("created_at"))
+                    if (
+                        receipt_at is None
+                        or not timedelta(0) <= activity - receipt_at <= timedelta(seconds=1)
+                        or not is_dashboard_app_comment(comment)
+                    ):
+                        continue
                     body = comment.get("body") or ""
-                    if not is_dashboard_app_comment(comment):
+                    recovered = None
+                    if not entry:
+                        recovered = warning_context(comment)
+                        if (
+                            recovered is None
+                            or recovered.get("mode") != mode
+                            or recovered.get("fingerprint") != fingerprint
+                            or live_timestamp(recovered.get("activity_at")) is None
+                            or live_timestamp(recovered.get("since")) is None
+                            or not isinstance(recovered.get("episode_id"), str)
+                            or warning_marker(recovered["episode_id"]) not in body
+                        ):
+                            continue
+                        receipt_field = "warned_at"
+                    elif warning_marker(entry["episode_id"]) in body:
+                        receipt_field = "warned_at"
+                    elif stale_close_pending_marker(entry["episode_id"]) in body:
+                        receipt_field = "pending_at"
+                    else:
                         continue
-                    if live_timestamp(comment.get("created_at")) != activity:
+                    if receipt_at != activity and not confirms_receipt_activity(
+                        repo, number, activity, receipt_at, comment, comments,
+                    ):
                         continue
-                    if warning_marker(entry["episode_id"]) in body:
-                        entry["warned_at"] = format_ts(activity)
-                        own_updates.add(activity)
-                    if stale_close_pending_marker(entry["episode_id"]) in body:
-                        entry["pending_at"] = format_ts(activity)
-                        own_updates.add(activity)
+                    if recovered is not None:
+                        entry = {key: recovered[key] for key in WARNING_EPISODE_FIELDS if key in recovered}
+                    entry[receipt_field] = format_ts(receipt_at)
+                    own_update = True
+                    break
             if (
                 not entry or changed_mode
                 or changed_inputs
-                or (activity != old_activity and activity not in own_updates)
+                or (activity != old_activity and not own_update)
             ):
                 entry = new_episode(
                     mode, activity,
