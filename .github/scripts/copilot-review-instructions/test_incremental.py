@@ -220,7 +220,7 @@ class AgenticInstructionTests(unittest.TestCase):
             return dict(proposal(proposed, skipped=[dict(skipped, confidence="high")]), confidence="high")
 
         async def opus_repair(session, prompt):
-            self.assertIn("malformed pinned evidence reference", prompt)
+            self.assertIn("Invalid pinned evidence reference fields", prompt)
             self.assertEqual((session.checkout / "README.md").read_text(encoding="utf-8"), "# Report\n\n" + DOC + "\n")
             return opus_proposal({"path": WORKFLOW, "line": 1}, {"path": TEST, "line": 1})
 
@@ -287,11 +287,36 @@ class AgenticInstructionTests(unittest.TestCase):
             ({"path": TEST, "line": 2}, "valid line from the pinned checkout"),
         ]:
             with (self.subTest(check=check), redirect_stderr(StringIO()) as logs,
-                  sdk_drafts([valid], [with_check(TEST), with_check(check)]) as sessions):
+                  sdk_drafts([valid], [with_check(check), with_check(check)]) as sessions):
                 self.assertEqual(self.draft(snapshot, [finding(1)]), 1)
                 self.assertEqual(len(sessions[OPUS].turns), 2)
                 self.assertIn(error, logs.getvalue())
                 self.assertFalse((self.output / "copilot-instructions.patch").exists())
+
+    def test_peer_can_repair_an_out_of_range_context_line(self):
+        snapshot = pinned_repo(self.root, {"README.md": "Existing prose.\n", TEST: "assert runner()\n"})
+
+        async def unchanged(_session, _prompt):
+            return proposal(skipped=[skip("F1", "Already documented.")])
+
+        def revision(line):
+            return proposal(edit("README.md", "Clarify the report.", line=1, kind="docs", findings=["F1"],
+                                 audit_example=AUDIT, context=[{"path": TEST, "line": line}]), skipped=[])
+
+        async def peer(session, _prompt):
+            session.write("README.md", DOC + "\n")
+            return revision(2)
+
+        async def repair(_session, prompt):
+            self.assertIn(f"{TEST!r}, line 2", prompt)
+            return revision(1)
+
+        with sdk_drafts([unchanged, unchanged, accept], [unchanged, peer, repair]) as sessions:
+            self.assertEqual(self.draft(snapshot, [finding(1)]), 0)
+            self.assertEqual(len(sessions[OPUS].turns), 3)
+        patch_bytes, data = self.artifact()
+        self.assertIn(f"+{DOC}\n".encode(), patch_bytes)
+        self.assertEqual(data["edits"][0]["context"], [f"{blob_url(REPO, snapshot.revision, TEST)}#L1"])
 
     def test_update_body_carries_retained_evidence_and_change_instead_of_doc_notes(self):
         snapshot = pinned_repo(self.root, {"README.md": "Findings include closed reviews.\n"})
@@ -368,6 +393,19 @@ class AgenticInstructionTests(unittest.TestCase):
                     candidate(workspace, proposal(missing, skipped=[]), changes)
         with self.assertRaisesRegex(DataError, "boolean simpler_change"):
             candidate(workspace, proposal(skipped=[skip("F1", "Remove a workaround.", simpler_change="true")]), {})
+
+    def test_update_reports_file_and_kind_for_a_destination_mismatch(self):
+        agents = "scenarios/gen-ai/AGENTS.md"
+        snapshot = pinned_repo(self.root, {agents: "Existing guidance.\n", ROOT_INSTRUCTIONS: "Review rules.\n"})
+        workspace = self.checkout(snapshot, incremental=True)
+        workspace.findings = {"F1": finding(1)}
+        for path, kind in [(agents, "instruction"), (ROOT_INSTRUCTIONS, "docs")]:
+            row = edit(path, "Check verified fixes.", line=1, kind=kind, findings=["F1"],
+                       audit_example=AUDIT, context=[{"path": ROOT_INSTRUCTIONS, "line": 1}])
+            with self.subTest(path=path, kind=kind):
+                with self.assertRaises(DataError) as error:
+                    candidate(workspace, proposal(row, skipped=[]), {path: "# " + DOC + "\n"})
+                self.assertIn(f"{path!r} has kind {kind!r}", str(error.exception))
 
     def test_edit_evidence_repair_uses_the_captured_patch(self):
         snapshot = pinned_repo(self.root, {"README.md": "Existing prose.\n", "notes.md": "Existing notes.\n"})

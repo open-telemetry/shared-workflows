@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from uuid import uuid4
 
 from copilot_model import AssessmentError, CLEANUP_TIMEOUT, create_sdk_client, json_response_text, stop_sdk_client
-from draft_checkout import DraftCheckout, line_count
+from draft_checkout import DraftCheckout, InvalidPinnedReference, line_count
 from github_data import DataError
 from public_data import copilot_credentials, safe_payload
 from review_instructions import AUTHORING_GUIDE, AUTHORING_INSTRUCTIONS, is_instruction
@@ -51,28 +51,59 @@ one disposition: cite it in one or more edits, or record once why you skipped it
 Several findings can support one edit. List each finding at most once per edit.
 A single finding suffices if the evidence supports a useful edit today.
 
-Prefer a small clarification in existing relevant prose ("docs") when readers need it
-there, or an explanatory comment beside the code ("comment") for a non-obvious local
-requirement. Do not invent documentation homes, write standalone sections, use tooling
-directives, or change behavior, tests, or configuration values. Do not create issues or
-other PRs. Keep the authoring guide unchanged.
+For every retained edit, including docs and comments, use the existing "audit_example"
+text field to justify the guidance. Keep it a single nonempty string, not an object or array:
+- Describe a plausible future mistake and name its concrete remaining consequence after
+  existing checks, timeouts, and other limits do their job. Do not stop at the original
+  symptom or say only that something could fail. Silent wrong results strongly favor
+  guidance, but are not required: lost diagnostics or recurring duplicated setup can
+  justify guidance even when CI fails. Separate those costs from the failure CI catches.
+  Account for diagnostics the runner already preserves. A shorter wait or a more specific
+  final error is not by itself a repository-specific guidance gap. Explain why the
+  consequence matters to this repository's intended measurement or recurring maintenance.
+  A difference from production behavior, especially in a mock, is not automatically a
+  defect in what the repository measures.
+- Identify what makes the same mechanism recur beyond the original fix. Ground that
+  transfer in current code or guidance; one verified example can suffice. Similar-looking
+  code or a shared language alone is not enough. Skip if no grounded transfer remains.
+  For instructions, use a future violation elsewhere in the supported scope. Do not claim
+  that the hypothetical violation exists.
+- Explain what a reader would do differently and why this is the smallest durable remedy
+  at the scope and location of the mechanism that owns it. Do not choose a domain-specific
+  home just because the review happened there. Consider a shared helper or check that can
+  prevent the mistake before adding prose. Prefer a comment beside a non-obvious local
+  constraint, existing shared docs where authors make the same choice, or a Copilot
+  "instruction" for a durable repository-specific review gap.
 
-Use a Copilot "instruction" for a durable repository-specific review gap. For every edit,
-including docs and comments, include an "audit_example" that describes a realistic future
-violation in the supported scope, its concrete consequence, and what a reader would do
-differently after reading the edit. For instructions, use a violation elsewhere in the scope.
-Do not claim that the violation exists. Verify from
-current code or guidance that the kind of change occurs beyond the original fix. Prefer
-requirements that already apply over new conventions. Describe the requirement, not the
-original fix's implementation. Cite the current contract that supports any scope beyond
-the review and fix paths. Similar code alone does not justify a wider scope. Keep unrelated
-rules and scope patterns intact.
-Skip stale, generic, already documented, or demonstrably enforced guidance.
-Skip docs and comments that do not change a reader's future decision. If a proposed doc or
-comment only explains a subtle mechanism or workaround, drop the edit and mark its finding
+Distinguish prevention from discovery. An existing shared helper or configuration prevents
+divergence only for callers that use it; fixed call sites do not eliminate a recurring
+author choice to copy setup instead. A pointer where authors make that choice can be the
+smallest remedy. Conversely, a code change that blocks only the reviewed spelling does not
+prevent the same mechanism through another spelling. Keep language-specific launch or
+setup choices with that language's configuration, rather than broadening them just because
+all languages eventually use the same runner.
+
+Prefer requirements that already apply over new conventions. Describe the requirement,
+not the original fix's implementation. Cite the current contract that supports any scope
+beyond the review and fix paths. Similar code alone does not justify a wider scope. Keep
+unrelated rules and scope patterns intact. Skip stale, generic, already documented, or
+demonstrably enforced guidance when it leaves no concrete consequence worth addressing.
+Skip docs and comments that do not change a reader's future decision. If a simpler code
+change can prevent the mistake, or the prose only explains a subtle mechanism or workaround
+that may be simpler to change, drop that edit and mark an otherwise skipped finding
 "simpler_change": true. Explain the spot that may be simpler to change than to document,
-without claiming an unverified defect or implementing a fix. This is a PR-description note,
-not permission to create issues or other PRs.
+without claiming an unverified defect or implementing a fix. This is a PR-description note.
+A finding may still support a different retained edit; do not also list it as skipped.
+
+Choose the destination before editing. Use kind "instruction" only for
+.github/copilot-instructions.md or a *.instructions.md file under .github/instructions/.
+Prefer an existing instruction file whose scope matches the rule. Do not put Copilot review
+rules in AGENTS.md or label them "docs" or "comment" to use a different file.
+
+Make only small clarifications in existing relevant prose ("docs") or explanatory code
+comments ("comment"), or use instructions as above. Do not invent documentation homes,
+write standalone sections, use tooling directives, or change behavior, tests, or
+configuration values. Do not create issues or other PRs. Keep the authoring guide unchanged.
 
 In the final JSON, each edit needs "file", "reason", "kind", "findings" (a nonempty array
 of supplied finding IDs), "problem" (what went wrong in the verified example), "change"
@@ -109,6 +140,14 @@ PEER = """
 Your checkout now contains the peer draft. Read ../evidence/peer.patch and
 ../evidence/peer.json, including any skipped findings. Compare it with
 ../evidence/previous.patch, your previous draft. Recheck evidence where you disagree.
+In Update, independently challenge every retained edit, including edits both drafts agree
+on. Recheck its audit_example against current evidence: what concrete consequence remains
+after checks and limits, what makes the mechanism recur beyond the fix, and whether a
+smaller durable remedy belongs at a different scope or location. Agreement is not evidence.
+Narrow, relocate, or drop edits that do not survive those checks, accounting for their
+findings in the complete decision. Do not implement a suggested simpler code change.
+Before accepting or returning a revised Update draft, recheck that each edit's kind matches
+its destination using the Update destination rules.
 If you endorse the peer patch and its decisions unchanged, make no edits and return
 only {"action":"accept","reason":"why the peer result is right"}. Otherwise revise
 the checkout and return a complete new proposal, including all retained edits and
@@ -117,9 +156,9 @@ skipped findings, not just differences from the peer.
 
 
 REPAIR_CITATIONS = """
-Your previous decision contains a malformed pinned evidence reference. In "context" and
-in the "workflow" and "check" fields of each "ci" entry, cite a line you can verify in
-../../original as a JSON object with a repository-relative "path" and an integer "line".
+The validator rejected a pinned evidence reference: {error}.
+In "context" and in each "ci" entry's "workflow" and "check" fields, cite a line you can
+verify in ../../original as a JSON object with a repository-relative "path" and an integer "line".
 Do not use strings or URLs in place of these objects. Keep the checkout unchanged.
 Return the complete corrected JSON decision with the same action.
 """
@@ -132,10 +171,6 @@ about changes that did not land. In Update, cite a finding once per edit it supp
 actual edit addresses it, record it as skipped once with a reason. Do not invent evidence.
 Keep the checkout unchanged and return the complete corrected JSON with the same action.
 """
-
-
-class InvalidPinnedReferenceFields(DataError):
-    pass
 
 
 class DraftEvidenceMismatch(DataError):
@@ -170,7 +205,7 @@ def keep_fields(value, required, label, *, optional=(), error_type=DataError):
 
 
 def checked_reference(workspace, value, *, workflow=False):
-    keep_fields(value, "path line", "pinned evidence reference", error_type=InvalidPinnedReferenceFields)
+    keep_fields(value, "path line", "pinned evidence reference", error_type=InvalidPinnedReference)
     return workspace.reference(value["path"], value["line"], workflow=workflow)
 
 
@@ -241,8 +276,10 @@ def candidate(workspace, reply, changes):
                 "reason": note(row["reason"], "edit reason")}
         if updates:
             kind = row["kind"]
-            if kind not in ("instruction", "docs", "comment") or (kind == "instruction") != is_instruction(path):
-                raise DataError("Edit destination does not match its file")
+            if kind not in ("instruction", "docs", "comment"):
+                raise DataError(f"Invalid edit kind for {path!r}; expected 'instruction', 'docs', or 'comment'")
+            if (kind == "instruction") != is_instruction(path):
+                raise DataError(f"Edit destination does not match its file: {path!r} has kind {kind!r}")
             ids = array(row["findings"], "finding IDs")
             if not ids:
                 raise DataError("An update edit needs a verified review finding")
@@ -386,15 +423,15 @@ class Author:
             draft = self.workspace.initial if action == "discard" else changes
             try:
                 selected = await asyncio.to_thread(candidate, self.workspace, reply, draft)
-            except (InvalidPinnedReferenceFields, DraftEvidenceMismatch) as error:
+            except (InvalidPinnedReference, DraftEvidenceMismatch) as error:
                 if isinstance(error, DraftEvidenceMismatch):
                     patch = await asyncio.to_thread(self.workspace.patch, draft)
                     await asyncio.to_thread((self.workspace.evidence / "actual.patch").write_bytes, patch)
                     repair = REPAIR_EDITS.format(error=error)
                     diagnostic = "draft evidence mismatch"
                 else:
-                    repair = REPAIR_CITATIONS
-                    diagnostic = "malformed citation"
+                    repair = REPAIR_CITATIONS.format(error=error)
+                    diagnostic = "invalid pinned citation"
                 logging.warning("%s returned invalid evidence during %s (%s); requesting one repair",
                                 self.model, stage, diagnostic)
                 reply = await self.decision(f"{stage} repair", repair)
