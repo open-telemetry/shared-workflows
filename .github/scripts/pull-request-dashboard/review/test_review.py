@@ -135,8 +135,11 @@ class ReviewTest(unittest.TestCase):
         invalid = {**comment, "line": 1, "suggestion": "Replace the wrong line."}
         turns = []
 
-        def respond(model, effort, prompt, checkout, bundle, *, target, phase, allow_tools=True):
+        def respond(model, effort, prompt, checkout, bundle, *, target, phase, view_only=False):
             exchange = bundle / "exchange.json"
+            repair = bundle / "repair.json"
+            if not view_only:
+                self.assertFalse(repair.exists())
             if phase.endswith("-review"):
                 self.assertFalse(exchange.exists())
                 self.assertIn("independently for correctness and worthwhile simplifications", prompt)
@@ -147,10 +150,15 @@ class ReviewTest(unittest.TestCase):
                 )
                 return json.dumps({"comments": [invalid] if phase == "opus-review" else []})
             if phase == "opus-review-retry":
-                self.assertFalse(allow_tools)
+                self.assertTrue(view_only)
                 self.assertFalse(exchange.exists())
-                self.assertIn('"line": 1', prompt)
-                self.assertIn('"example.txt": {"2": "+changed', prompt)
+                self.assertIn(str(repair), prompt)
+                self.assertIn(str(bundle / "pr.diff"), prompt)
+                self.assertNotIn("+changed", prompt)
+                self.assertEqual(json.loads(repair.read_text(encoding="utf-8")), {
+                    "response": {"comments": [invalid]},
+                    "invalid_locations": [{"path": "example.txt", "line": 1}],
+                })
                 return json.dumps({"comments": [comment]})
             turns.append(json.loads(exchange.read_text(encoding="utf-8")))
             return json.dumps({"decisions": [
@@ -209,13 +217,15 @@ class ReviewTest(unittest.TestCase):
             with self.subTest(answer=answer), self.assertRaisesRegex(ValueError, "unambiguous JSON object"):
                 runner.parse_review_output(answer)
 
-    def test_structured_pass_retries_only_the_same_model_with_tools_disabled(self):
-        checkout, bundle = Path("source"), Path("input")
+    def test_structured_pass_retries_only_the_same_model_with_view(self):
+        checkout = Path("source")
         target = Path("target")
         answer = 'Draft:\n{"comments":[]}\nFinal verdict:\n{"comments":[]}'
-        with mock.patch.object(
-            runner, "model_pass", side_effect=[answer, '```json\n{\n  "comments": []\n}\n```']
-        ) as model:
+        with (
+            tempfile.TemporaryDirectory() as directory,
+            mock.patch.object(runner, "model_pass", side_effect=[answer, '```json\n{\n  "comments": []\n}\n```']) as model,
+        ):
+            bundle = Path(directory)
             result = runner.structured_pass(
                 "sol", "review", "Review the diff.", "Return comments.", lambda value: value["comments"],
                 checkout, bundle, target=target, diff_scope={},
@@ -226,25 +236,38 @@ class ReviewTest(unittest.TestCase):
         self.assertEqual(retry[:2], first[:2])
         self.assertNotIn(first[2], retry[2])
         self.assertIn("Do not review the PR again", retry[2])
-        self.assertIn(json.dumps(answer), retry[2])
+        self.assertNotIn(json.dumps(answer), retry[2])
+        self.assertIn(str(bundle / "repair.json"), retry[2])
         self.assertEqual(retry[3:], first[3:])
         self.assertEqual([call.kwargs["target"] for call in model.call_args_list], [target, target])
-        self.assertIs(model.call_args.kwargs["allow_tools"], False)
+        self.assertIs(model.call_args.kwargs["view_only"], True)
         self.assertEqual([call.kwargs["phase"] for call in model.call_args_list], [
             "sol-review", "sol-review-retry",
         ])
 
-    def test_anchor_evidence_keeps_nearby_additions_from_large_diffs(self):
+    def test_large_repair_inputs_stay_out_of_cli_arguments_and_are_cleaned_up_on_failure(self):
+        comment = {"kind": "review", "path": "f", "line": 1, "finding": "Original.", "why": "a" * 150_000}
+        diff = "diff --git a/f b/f\n+++ b/f\n@@ -1 +1,2 @@\n context\n+" + "x" * 150_000 + "\n"
+
+        def respond(model, effort, prompt, checkout, bundle, *, target, phase, view_only=False):
+            if not view_only:
+                return json.dumps({"comments": [comment]})
+            self.assertLess(len(prompt.encode()), 4096)
+            self.assertIn(str(bundle / "pr.diff"), prompt)
+            self.assertIn(str(bundle / "repair.json"), prompt)
+            data = json.loads((bundle / "repair.json").read_text(encoding="utf-8"))
+            self.assertEqual(data["response"]["comments"], [comment])
+            raise RuntimeError("CLI failed")
+
         with tempfile.TemporaryDirectory() as directory:
             bundle = Path(directory)
-            (bundle / "pr.diff").write_text(
-                "diff --git a/f b/f\n+++ b/f\n@@ -0,0 +1,1001 @@\n" + ("+" + "x" * 100 + "\n") * 1000
-                + "+++ target\n", encoding="utf-8", newline="",
-            )
-            evidence = runner.anchor_evidence(bundle, [{"path": "f", "line": 1002}])
-        self.assertIn('"1001": "+++ target"', evidence)
-        self.assertNotIn('"1": "+xxx', evidence)
-        self.assertLess(len(evidence.encode()), 66 * 1024)
+            (bundle / "pr.diff").write_text(diff, encoding="utf-8", newline="")
+            with mock.patch.object(runner, "model_pass", side_effect=respond), self.assertRaisesRegex(RuntimeError, "CLI failed"):
+                runner.structured_pass(
+                    "sol", "review", "Review.", "Return comments.", lambda output: output["comments"],
+                    Path("source"), bundle, target=Path("target"), diff_scope=prepare.parse_diff(diff),
+                )
+            self.assertFalse((bundle / "repair.json").exists())
 
     def test_anchor_and_format_errors_share_one_repair_and_cannot_replace_findings(self):
         comment = {"kind": "review", "path": "f", "line": 1, "finding": "Original.", "why": "Evidence."}
@@ -374,13 +397,13 @@ class ReviewTest(unittest.TestCase):
             self.assertIn("shell", launch.call_args.args[2])
             self.assertEqual(launch.call_args.kwargs["phase"], "review")
 
-    def test_model_pass_allows_urls_only_when_tools_are_enabled(self):
+    def test_model_pass_limits_repairs_to_view_without_url_access(self):
         response = subprocess.CompletedProcess(
             [], 0, stdout='{"type":"assistant.message","data":{"content":"Done."}}\n',
         )
-        for allow_tools in (True, False):
+        for view_only in (True, False):
             with (
-                self.subTest(allow_tools=allow_tools),
+                self.subTest(view_only=view_only),
                 tempfile.TemporaryDirectory() as directory,
                 mock.patch.object(runner, "run_in_sandbox", return_value=response) as launch,
                 mock.patch.object(runner, "progress"),
@@ -388,12 +411,17 @@ class ReviewTest(unittest.TestCase):
                 bundle = Path(directory)
                 runner.model_pass(
                     "model", "high", "prompt", bundle / "checkout", bundle,
-                    target=bundle / "target", phase="review", allow_tools=allow_tools,
+                    target=bundle / "target", phase="review", view_only=view_only,
                 )
                 args = launch.call_args.args[2]
-                self.assertEqual("--allow-all-urls" in args, allow_tools)
-                self.assertEqual("--allow-tool" in args, allow_tools)
-                self.assertEqual("--deny-tool" in args, not allow_tools)
+                self.assertEqual("--allow-all-urls" in args, not view_only)
+                self.assertEqual("--allow-all-paths" in args, not view_only)
+                if view_only:
+                    self.assertEqual(args[args.index("--available-tools"):], [
+                        "--available-tools", "view", "--allow-tool", "view",
+                    ])
+                else:
+                    self.assertIn("shell", args)
                 self.assertNotIn("--allow-all-tools", args)
 
     def test_model_pass_logs_tool_activity_in_order_without_publishing_drafts(self):
