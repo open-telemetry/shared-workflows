@@ -132,19 +132,29 @@ class ReviewTest(unittest.TestCase):
         }
         comment = {"kind": "review", "path": "example.txt", "line": 2, "finding": "Opus found this.", "why": "Evidence."}
         scope = {"example.txt": {"hunks": [(1, 2)], "changed_lines": [2]}}
-        invalid = {**comment, "line": 1, "finding": "This cannot be posted here."}
+        invalid = {**comment, "line": 1, "suggestion": "Replace the wrong line."}
         turns = []
 
-        def respond(model, effort, prompt, checkout, bundle, *, target, phase):
+        def respond(model, effort, prompt, checkout, bundle, *, target, phase, allow_tools=True):
             exchange = bundle / "exchange.json"
             if phase.endswith("-review"):
                 self.assertFalse(exchange.exists())
                 self.assertIn("independently for correctness and worthwhile simplifications", prompt)
                 self.assertIn("including Needs a closer look", prompt)
-                return json.dumps({"comments": [comment, invalid] if phase == "opus-review" else []})
+                (bundle / "pr.diff").write_text(
+                    "diff --git a/example.txt b/example.txt\n+++ b/example.txt\n@@ -1 +1,2 @@\n context\n+changed\n",
+                    encoding="utf-8", newline="",
+                )
+                return json.dumps({"comments": [invalid] if phase == "opus-review" else []})
+            if phase == "opus-review-retry":
+                self.assertFalse(allow_tools)
+                self.assertFalse(exchange.exists())
+                self.assertIn('"line": 1', prompt)
+                self.assertIn('"example.txt": {"2": "+changed', prompt)
+                return json.dumps({"comments": [comment]})
             turns.append(json.loads(exchange.read_text(encoding="utf-8")))
             return json.dumps({"decisions": [
-                {"id": index, "action": "approve", "reason": "Verified."} for index in (1, 2)
+                {"id": 1, "action": "approve", "reason": "Verified."}
             ]})
 
         with tempfile.TemporaryDirectory() as directory:
@@ -156,9 +166,10 @@ class ReviewTest(unittest.TestCase):
                 mock.patch.object(runner, "model_pass", side_effect=respond) as model,
             ):
                 runner.prepare_result("org/repo", 123, path, head_sha="a" * 40, base_sha="b" * 40)
-            first, second, sol_exchange, opus_exchange = [call.args for call in model.call_args_list]
+            first, second, retry, sol_exchange, opus_exchange = [call.args for call in model.call_args_list]
+            self.assertEqual(retry[:2], second[:2])
             self.assertEqual([call.kwargs["phase"] for call in model.call_args_list], [
-                "sol-review", "opus-review", "sol-exchange", "opus-exchange",
+                "sol-review", "opus-review", "opus-review-retry", "sol-exchange", "opus-exchange",
             ])
             build.assert_called_once_with("org/repo", 123, first[4], head_sha="a" * 40, base_sha="b" * 40, base_branches=None)
             hint.assert_called_once_with("org/repo", 123, first[4], "a" * 40)
@@ -168,7 +179,8 @@ class ReviewTest(unittest.TestCase):
             ])
             for call in model.call_args_list:
                 self.assertEqual(call.kwargs["target"], target)
-                self.assertIn("Follow relevant local links", call.args[2])
+                if not call.kwargs["phase"].endswith("-retry"):
+                    self.assertIn("Follow relevant local links", call.args[2])
             self.assertEqual(first[:2], sol_exchange[:2])
             self.assertEqual(second[:2], opus_exchange[:2])
             self.assertNotEqual(first[0], second[0])
@@ -183,7 +195,6 @@ class ReviewTest(unittest.TestCase):
             ])
         self.assertEqual(turns[0]["pending"], [
             {"id": 1, "origin": "opus", "comment": comment, "decisions": {}},
-            {"id": 2, "origin": "opus", "comment": invalid, "decisions": {}},
         ])
         self.assertEqual(turns[1]["pending"][0]["decisions"], {"sol": {"action": "approve", "reason": "Verified."}})
 
@@ -207,7 +218,7 @@ class ReviewTest(unittest.TestCase):
         ) as model:
             result = runner.structured_pass(
                 "sol", "review", "Review the diff.", "Return comments.", lambda value: value["comments"],
-                checkout, bundle, target=target,
+                checkout, bundle, target=target, diff_scope={},
             )
         self.assertEqual(result, [])
         first, retry = [call.args for call in model.call_args_list]
@@ -222,6 +233,70 @@ class ReviewTest(unittest.TestCase):
         self.assertEqual([call.kwargs["phase"] for call in model.call_args_list], [
             "sol-review", "sol-review-retry",
         ])
+
+    def test_anchor_evidence_keeps_nearby_additions_from_large_diffs(self):
+        with tempfile.TemporaryDirectory() as directory:
+            bundle = Path(directory)
+            (bundle / "pr.diff").write_text(
+                "diff --git a/f b/f\n+++ b/f\n@@ -0,0 +1,1001 @@\n" + ("+" + "x" * 100 + "\n") * 1000
+                + "+++ target\n", encoding="utf-8", newline="",
+            )
+            evidence = runner.anchor_evidence(bundle, [{"path": "f", "line": 1002}])
+        self.assertIn('"1001": "+++ target"', evidence)
+        self.assertNotIn('"1": "+xxx', evidence)
+        self.assertLess(len(evidence.encode()), 66 * 1024)
+
+    def test_anchor_and_format_errors_share_one_repair_and_cannot_replace_findings(self):
+        comment = {"kind": "review", "path": "f", "line": 1, "finding": "Original.", "why": "Evidence."}
+        diff = "diff --git a/f b/f\n+++ b/f\n@@ -1 +1,2 @@\n context\n+changed\n"
+        invalid = json.dumps({"comments": [comment]})
+        changed = json.dumps({"comments": [{**comment, "line": 2, "finding": "Different."}]})
+        for first, retry, error in (
+            ("not JSON", invalid, "Invalid diff anchor"),
+            (invalid, "not JSON", "unambiguous JSON"),
+            (invalid, invalid, "Invalid diff anchor"),
+            (invalid, changed, "changed more"),
+            (invalid, '{"comments":[]}', "changed more"),
+        ):
+            with (
+                self.subTest(first=first, retry=retry),
+                tempfile.TemporaryDirectory() as directory,
+                mock.patch.object(runner, "model_pass", side_effect=[first, retry]) as model,
+            ):
+                bundle = Path(directory)
+                (bundle / "pr.diff").write_text(diff, encoding="utf-8", newline="")
+                with self.assertRaisesRegex(RuntimeError, f"invalid response after two attempts: .*{error}"):
+                    runner.structured_pass(
+                        "sol", "review", "Review.", "Return comments.",
+                        lambda output: prepare.validate_comments(output.get("comments")),
+                        Path("source"), bundle, target=Path("target"), diff_scope=prepare.parse_diff(diff),
+                    )
+                self.assertEqual(model.call_count, 2)
+
+    def test_repaired_revision_resets_prior_approval_and_needs_a_new_peer_vote(self):
+        diff = "diff --git a/f b/f\n+++ b/f\n@@ -1 +1,2 @@\n context\n+changed\n@@ -8 +9 @@\n-old\n+new\n"
+        first = {"kind": "review", "path": "f", "line": 2, "finding": "Original.", "why": "Evidence."}
+        revised = {**first, "line": 9, "finding": "Narrowed."}
+        approve = {"id": 1, "action": "approve", "reason": "Verified."}
+        revise = {"id": 1, "action": "revise", "reason": "Narrowed the claim.", "comment": revised}
+        replies = [approve, {**revise, "comment": {**revised, "start_line": 2}}, revise, approve]
+        with (
+            tempfile.TemporaryDirectory() as directory,
+            mock.patch.object(runner, "model_pass", side_effect=[json.dumps({"decisions": [r]}) for r in replies]) as model,
+        ):
+            bundle = Path(directory)
+            (bundle / "pr.diff").write_text(diff, encoding="utf-8", newline="")
+            result = runner.negotiate(
+                {1: runner.Candidate("sol", first)}, Path("source"), bundle, "Review context.",
+                target=Path("target"), diff_scope=prepare.parse_diff(diff),
+            )
+            pending = json.loads((bundle / "exchange.json").read_text(encoding="utf-8"))["pending"]
+        self.assertEqual([call.kwargs["phase"] for call in model.call_args_list], [
+            "sol-exchange", "opus-exchange", "opus-exchange-retry", "sol-rebuttal",
+        ])
+        self.assertEqual(pending[0]["comment"], revised)
+        self.assertEqual(set(pending[0]["decisions"]), {"opus"})
+        self.assertEqual(result, [revised])
 
     def test_rebuttal_posts_only_revisions_both_models_approve(self):
         first = {"kind": "review", "path": "example.txt", "line": 2, "finding": "Broad claim.", "why": "Evidence."}
@@ -253,6 +328,7 @@ class ReviewTest(unittest.TestCase):
             result = runner.negotiate(
                 {1: runner.Candidate("sol", first), 2: runner.Candidate("opus", second)},
                 Path("source"), Path(directory), "Review context.", target=Path("target"),
+                diff_scope={"example.txt": {"hunks": [(1, 2)], "changed_lines": [2]}},
             )
         self.assertEqual([call.kwargs["phase"] for call in model.call_args_list], [
             "sol-exchange", "opus-exchange", "sol-rebuttal", "opus-rebuttal",
@@ -273,7 +349,7 @@ class ReviewTest(unittest.TestCase):
         ):
             runner.negotiate(
                 {1: runner.Candidate("opus", comment)}, Path("source"), Path(directory),
-                "Review context.", target=Path("target"),
+                "Review context.", target=Path("target"), diff_scope={},
             )
         self.assertEqual(model.call_count, 2)
 

@@ -30,9 +30,10 @@ def right_side_path(header: str) -> str | None:
     return path[2:] if path.startswith("b/") else None
 
 
-def parse_diff(diff: str) -> DiffScope:
+def parse_diff(diff: str, *, additions: dict[str, dict[int, str]] | None = None) -> DiffScope:
     files: DiffScope = {}
     current: FileScope | None = None
+    added_lines = None
     right_line = 0
     for line in diff.split("\n"):
         if line.startswith("diff --git "):
@@ -40,6 +41,7 @@ def parse_diff(diff: str) -> DiffScope:
         elif current is None and line.startswith("+++ "):
             if (path := right_side_path(line[4:])) is not None:
                 current = files.setdefault(path, {"changed_lines": [], "hunks": []})
+                added_lines = additions.get(path) if additions is not None else None
         elif current is not None:
             match = HUNK_RE.match(line)
             if match:
@@ -48,6 +50,8 @@ def parse_diff(diff: str) -> DiffScope:
             elif current["hunks"]:
                 if line.startswith("+"):
                     current["changed_lines"].append(right_line)
+                    if added_lines is not None:
+                        added_lines[right_line] = line
                     right_line += 1
                 elif line.startswith(" "):
                     right_line += 1
