@@ -4,6 +4,7 @@ import json
 import os
 import re
 import subprocess
+import sys
 import time
 from fnmatch import fnmatchcase
 from typing import Any, Callable, TypeVar
@@ -139,29 +140,35 @@ def _run_gh(
     parse_stdout: Callable[[str], _T],
     *,
     retry: bool = True,
+    graphql_operation: str | None = None,
 ) -> _T:
     env = {**os.environ, "GH_TOKEN": token} if token else None
+    command_name = f"gh api graphql ({graphql_operation})" if graphql_operation else " ".join(cmd)
     last_stderr = ""
     attempts = GH_RETRY_ATTEMPTS if retry else 1
     for attempt in range(attempts):
-        proc = _run_gh_process(cmd, env, input_text)
-        if proc.returncode in allowed_exit_codes:
-            try:
-                return parse_stdout(proc.stdout)
-            except json.JSONDecodeError as error:
-                if attempt == attempts - 1:
-                    message = (
-                        f"{' '.join(cmd)} returned invalid JSON after "
-                        f"{attempts} attempts: {error}"
-                    )
-                    raise TransientGhError(message) from error
-                sleep_for_retry(attempt)
-                continue
-        last_stderr = proc.stderr.strip()
-        if attempt == attempts - 1 or not is_retryable_gh_error(last_stderr):
-            break
+        cost = None
+        try:
+            proc = _run_gh_process(cmd, env, input_text)
+            if proc.returncode in allowed_exit_codes:
+                parsed = parse_stdout(proc.stdout)
+                if graphql_operation is not None:
+                    cost = _graphql_cost(parsed)
+                return parsed
+        except json.JSONDecodeError as error:
+            if attempt == attempts - 1:
+                message = f"{command_name} returned invalid JSON after {attempts} attempts: {error}"
+                raise TransientGhError(message) from error
+        else:
+            last_stderr = proc.stderr.strip()
+            if attempt == attempts - 1 or not is_retryable_gh_error(last_stderr):
+                break
+        finally:
+            if graphql_operation is not None:
+                value = cost if cost is not None else "unavailable"
+                sys.stderr.write(f"GitHub GraphQL operation={graphql_operation} cost={value}\n")
         sleep_for_retry(attempt)
-    message = f"{' '.join(cmd)} failed: {last_stderr}"
+    message = f"{command_name} failed: {last_stderr}"
     if is_retryable_gh_error(last_stderr):
         raise TransientGhError(message)
     if last_stderr.strip().lower() == "gh: not found (http 404)":
@@ -210,6 +217,7 @@ def run_gh_json(
     input_text: str | None = None,
     *,
     retry: bool = True,
+    graphql_operation: str | None = None,
 ) -> Any:
     return _run_gh(
         cmd,
@@ -218,6 +226,7 @@ def run_gh_json(
         frozenset({0}),
         lambda stdout: json.loads(stdout or "null"),
         retry=retry,
+        graphql_operation=graphql_operation,
     )
 
 
@@ -270,6 +279,7 @@ def request_copilot_review(pull_request_id: str, token: str | None = None) -> st
                 "botId": COPILOT_REVIEWER_BOT_ID,
             },
             token=token,
+            operation="request_copilot_review",
             retry=False,
         )
     except (GhNotFoundError, GhProcessStartError) as error:
@@ -301,44 +311,98 @@ def request_copilot_review(pull_request_id: str, token: str | None = None) -> st
     return head_sha
 
 
+def _graphql_cost(response: object) -> int | None:
+    data = response.get("data") if isinstance(response, dict) and not response.get("errors") else None
+    rate_limit = data.get("rateLimit") if isinstance(data, dict) else None
+    cost = rate_limit.get("cost") if isinstance(rate_limit, dict) else None
+    return cost if type(cost) is int and cost >= 0 else None
+
+
 def gh_graphql(
     query: str,
-    fields: dict[str, Any],
+    fields: dict[str, str | int | None],
     token: str | None = None,
     *,
+    operation: str,
     retry: bool = True,
 ) -> dict[str, Any]:
+    """Run one GraphQL operation and log only its fixed label and reported cost."""
     cmd = ["gh", "api", "graphql", "-f", f"query={query}"]
     for name, value in fields.items():
         if value is None:
             continue
-        cmd.extend(["-F", f"{name}={value}"])
-    return (
-        run_gh_json(cmd, token=token)
-        if retry else run_gh_json(cmd, token=token, retry=False)
+        cmd.extend(["-f" if isinstance(value, str) else "-F", f"{name}={value}"])
+    return run_gh_json(
+        cmd, token=token, retry=retry, graphql_operation=operation,
     )
 
 
+PR_METADATA_QUERY = """
+query($owner: String!, $name: String!, $number: Int!) {
+    rateLimit { cost }
+    repository(owner: $owner, name: $name) {
+        pullRequest(number: $number) {
+            id
+            number
+            title
+            body
+            url
+            author { login ... on User { id name } }
+            state
+            isDraft
+            mergeable
+            mergeStateStatus
+            createdAt
+            updatedAt
+            headRefOid
+            headRefName
+            headRepository { id name nameWithOwner }
+            reviewDecision
+            assignees(first: 100) { nodes { id login name databaseId } totalCount }
+            baseRefName
+            baseRefOid
+            labels(first: 100) { nodes { id name description color } totalCount }
+        }
+    }
+}
+"""
+
+
 def gh_pr_view(repo: str, number: int) -> dict[str, Any]:
-    fields = ",".join([
-        "id", "number", "title", "body", "url", "author", "state", "isDraft",
-        "mergeable", "mergeStateStatus", "createdAt", "updatedAt", "headRefOid",
-        "headRefName", "headRepository", "reviewDecision", "assignees", "baseRefName", "baseRefOid",
-        "labels",
-    ])
-    cmd = ["gh", "pr", "view", str(number), "--repo", repo, "--json", fields]
+    owner, name = normalize_repo(repo).split("/", 1)
     last: dict[str, Any] = {}
     for attempt in range(GH_RETRY_ATTEMPTS):
-        last = run_gh_json(cmd) or {}
+        response = gh_graphql(
+            PR_METADATA_QUERY, {"owner": owner, "name": name, "number": number},
+            operation="pr_metadata",
+        )
+        last = ((response.get("data") or {}).get("repository") or {}).get("pullRequest")
+        if not isinstance(last, dict):
+            raise TransientGhError("GitHub did not return pull request metadata")
         if last.get("mergeable") not in (None, "", "UNKNOWN"):
-            return last
+            break
         if attempt < GH_RETRY_ATTEMPTS - 1:
             sleep_for_retry(attempt)
+    # Match gh pr view --json, including app/<login> and empty strings for null names.
+    author = last.get("author") or {}
+    last["author"] = (
+        {**author, "is_bot": False, "name": author.get("name") or ""}
+        if author.get("id")
+        else {"is_bot": True, "login": f"app/{author.get('login') or ''}"}
+    )
+    for connection in ("assignees", "labels"):
+        last[connection] = (last.get(connection) or {}).get("nodes") or []
+    for assignee in last["assignees"]:
+        assignee["name"] = assignee.get("name") or ""
+    for label in last["labels"]:
+        label["description"] = label.get("description") or ""
+    last["reviewDecision"] = last.get("reviewDecision") or ""
     return last
 
 
 PR_REVIEWS_QUERY = """
 query($owner: String!, $name: String!, $number: Int!, $after: String) {
+    rateLimit { cost }
     repository(owner: $owner, name: $name) {
         pullRequest(number: $number) {
             reviews(first: 100, after: $after) {
@@ -374,6 +438,7 @@ query($owner: String!, $name: String!, $number: Int!, $after: String) {
 
 PR_ISSUE_COMMENTS_QUERY = """
 query($owner: String!, $name: String!, $number: Int!, $after: String) {
+    rateLimit { cost }
     repository(owner: $owner, name: $name) {
         pullRequest(number: $number) {
             comments(first: 100, after: $after) {
@@ -411,6 +476,7 @@ def fetch_pr_issue_comments(
         data = gh_graphql(
             PR_ISSUE_COMMENTS_QUERY,
             {"owner": owner, "name": repo_name, "number": number, "after": after},
+            operation="pr_issue_comments",
         )
         pull_request = (((data.get("data") or {}).get("repository") or {}).get("pullRequest") or {})
         connection = pull_request.get("comments") or {}
@@ -452,6 +518,7 @@ def fetch_pr_reviews(owner: str, repo_name: str, number: int) -> list[dict[str, 
         data = gh_graphql(
             PR_REVIEWS_QUERY,
             {"owner": owner, "name": repo_name, "number": number, "after": after},
+            operation="pr_reviews",
         )
         pull_request = (((data.get("data") or {}).get("repository") or {}).get("pullRequest") or {})
         connection = pull_request.get("reviews") or {}
@@ -495,6 +562,7 @@ def fetch_pr_reviews(owner: str, repo_name: str, number: int) -> list[dict[str, 
 
 PR_CHECKS_QUERY = """
 query($id: ID!, $after: String) {
+    rateLimit { cost }
     node(id: $id) {
         ... on PullRequest {
             commits(last: 1) {
@@ -644,7 +712,9 @@ def gh_pr_check_rollup(
     head_oid = ""
     try:
         while True:
-            data = gh_graphql(PR_CHECKS_QUERY, {"id": pr_id, "after": after})
+            data = gh_graphql(
+                PR_CHECKS_QUERY, {"id": pr_id, "after": after}, operation="pr_check_rollup",
+            )
             pull_request = (data.get("data") or {}).get("node") or {}
             commits = pull_request.get("commits") or {}
             commit_nodes = commits.get("nodes") or []
@@ -920,9 +990,11 @@ def fetch_latest_draft_transitions(
         )
         query = (
             f"query($owner: String!, $name: String!)"
-            f" {{repository(owner: $owner, name: $name) {{{selections}}}}}"
+            f" {{rateLimit {{ cost }} repository(owner: $owner, name: $name) {{{selections}}}}}"
         )
-        data = gh_graphql(query, {"owner": owner, "name": repo_name})
+        data = gh_graphql(
+            query, {"owner": owner, "name": repo_name}, operation="pr_draft_transitions",
+        )
         repository = ((data.get("data") or {}).get("repository") or {})
         for number in batch:
             pull_request = repository.get(f"pr_{number}") or {}
@@ -994,6 +1066,7 @@ def load_reviewer_set(org: str, approver_team_slugs: list[str]) -> set[str]:
 
 REVIEW_THREADS_QUERY = """
 query($owner: String!, $name: String!, $number: Int!, $after: String) {
+    rateLimit { cost }
     repository(owner: $owner, name: $name) {
         pullRequest(number: $number) {
             # Keep this page small to limit GitHub GraphQL rate-limit cost;
@@ -1050,6 +1123,7 @@ query($owner: String!, $name: String!, $number: Int!, $after: String) {
 
 REVIEW_THREAD_COMMENTS_QUERY = """
 query($thread_id: ID!, $after: String) {
+    rateLimit { cost }
     node(id: $thread_id) {
         ... on PullRequestReviewThread {
             comments(first: 100, after: $after) {
@@ -1094,6 +1168,7 @@ def fetch_remaining_review_thread_comments(thread_id: str, after: str | None) ->
         data = gh_graphql(
             REVIEW_THREAD_COMMENTS_QUERY,
             {"thread_id": thread_id, "after": after},
+            operation="pr_review_thread_comments",
         )
         connection = (((data.get("data") or {}).get("node") or {}).get("comments") or {})
         comments.extend(connection.get("nodes") or [])
@@ -1111,6 +1186,7 @@ def fetch_review_threads(owner: str, repo_name: str, number: int) -> list[dict[s
         data = gh_graphql(
             REVIEW_THREADS_QUERY,
             {"owner": owner, "name": repo_name, "number": number, "after": after},
+            operation="pr_review_threads",
         )
         page = (((data.get("data") or {}).get("repository") or {}).get("pullRequest") or {}).get("reviewThreads") or {}
         for thread in page.get("nodes") or []:
@@ -1134,6 +1210,7 @@ def fetch_review_threads(owner: str, repo_name: str, number: int) -> list[dict[s
 
 REVIEW_REQUESTS_QUERY = """
 query($owner: String!, $name: String!, $number: Int!, $after: String) {
+    rateLimit { cost }
     repository(owner: $owner, name: $name) {
         pullRequest(number: $number) {
             reviewRequests(first: 100, after: $after) {
@@ -1164,6 +1241,7 @@ query($owner: String!, $name: String!, $number: Int!, $after: String) {
 
 REVIEW_REQUEST_EVENTS_QUERY = """
 query($owner: String!, $name: String!, $number: Int!, $after: String) {
+    rateLimit { cost }
     repository(owner: $owner, name: $name) {
         pullRequest(number: $number) {
             timelineItems(first: 100, after: $after, itemTypes: [REVIEW_REQUESTED_EVENT]) {
@@ -1195,6 +1273,7 @@ def _review_request_times(owner: str, repo_name: str, number: int) -> dict[str, 
         data = gh_graphql(
             REVIEW_REQUEST_EVENTS_QUERY,
             {"owner": owner, "name": repo_name, "number": number, "after": after},
+            operation="pr_review_request_events",
         )
         page = (((data.get("data") or {}).get("repository") or {}).get("pullRequest") or {}).get("timelineItems") or {}
         for event in page.get("nodes") or []:
@@ -1219,6 +1298,7 @@ def fetch_review_requests(owner: str, repo_name: str, number: int) -> list[dict[
         data = gh_graphql(
             REVIEW_REQUESTS_QUERY,
             {"owner": owner, "name": repo_name, "number": number, "after": after},
+            operation="pr_review_requests",
         )
         page = (((data.get("data") or {}).get("repository") or {}).get("pullRequest") or {}).get("reviewRequests") or {}
         for node in page.get("nodes") or []:

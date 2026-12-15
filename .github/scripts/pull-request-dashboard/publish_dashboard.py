@@ -8,10 +8,14 @@ import json
 import os
 import sys
 from collections.abc import Iterable
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
 from github_cli import (
+    GhCommandError,
+    GhNotFoundError,
+    TransientGhError,
     detect_repo,
     fetch_latest_draft_transitions,
     gh_api,
@@ -22,9 +26,16 @@ from github_cli import (
     repo_state_key,
     run_gh,
 )
-from dashboard_contracts import StoredDashboardResult
+from dashboard_contracts import DashboardFacts, StoredDashboardResult
+from display_facts import display_facts
+from native_stacks import NativeStack, list_native_stacks
 from pull_request_author import effective_author, is_copilot_author
-from pull_request_source import normalize_commits, normalize_pull_request
+from pull_request_source import (
+    PullRequestMetadata,
+    fetch_pull_request_source,
+    normalize_commits,
+    normalize_pull_request,
+)
 from render import ISSUE_BODY_MAX_CHARS, render_pr_tables
 from state import (
     dashboard_markdown_path,
@@ -81,6 +92,7 @@ def parse_approver_teams_json(raw: str) -> list[str]:
 # instead of updating the existing one.
 _FIND_DASHBOARD_ISSUE_QUERY = """
 query ($owner: String!, $name: String!, $label: String!, $after: String) {
+  rateLimit { cost }
   repository(owner: $owner, name: $name) {
     issues(
       first: 100
@@ -104,6 +116,7 @@ def find_dashboard_issue(repo: str) -> int | None:
         data = gh_graphql(
             _FIND_DASHBOARD_ISSUE_QUERY,
             {"owner": owner, "name": name, "label": DASHBOARD_LABEL, "after": after},
+            operation="find_dashboard_issue",
         )
         connection = data["data"]["repository"]["issues"]
         for node in connection["nodes"]:
@@ -195,18 +208,20 @@ def publishable_prs(
     ]
 
 
+def _display_author(repo: str, metadata: PullRequestMetadata) -> str:
+    author = effective_author(metadata)
+    if not is_copilot_author(author):
+        return author
+    commits = normalize_commits(
+        gh_api(f"/repos/{repo}/pulls/{metadata.number}/commits?per_page=1")
+    )
+    return effective_author(metadata, commits)
+
+
 def add_draft_authors(repo: str, prs: list[dict[str, Any]]) -> None:
     for pr in prs:
-        if not pr.get("isDraft"):
-            continue
-        metadata = normalize_pull_request(pr)
-        author = effective_author(metadata)
-        if is_copilot_author(author):
-            commits = normalize_commits(
-                gh_api(f"/repos/{repo}/pulls/{metadata.number}/commits?per_page=1")
-            )
-            author = effective_author(metadata, commits)
-        pr["effectiveAuthor"] = author
+        if pr.get("isDraft"):
+            pr["effectiveAuthor"] = _display_author(repo, normalize_pull_request(pr))
 
 
 def add_draft_since(repo: str, prs: list[dict[str, Any]]) -> None:
@@ -219,6 +234,63 @@ def add_draft_since(repo: str, prs: list[dict[str, Any]]) -> None:
     )
     for pr in drafts:
         pr["draftSince"] = transitions.get(pr["number"]) or pr.get("createdAt")
+
+
+def collect_display_metadata(
+    repo: str,
+    prs: list[dict[str, Any]],
+    results: Iterable[StoredDashboardResult],
+    approver_logins: frozenset[str],
+) -> tuple[tuple[NativeStack, ...], dict[int, DashboardFacts]]:
+    by_number = {pr["number"]: pr for pr in prs}
+    stacks: tuple[NativeStack, ...] = ()
+    if prs:
+        try:
+            stacks = list_native_stacks(repo, set(by_number))
+        except (GhCommandError, GhNotFoundError, TransientGhError, ValueError) as error:
+            print(
+                "warning: native stack metadata unavailable; "
+                f"publishing the regular dashboard: {error}",
+                file=sys.stderr,
+            )
+    titles = {number: pr.get("title", "") for number, pr in by_number.items()}
+    cached_numbers = {result.pr_number for result in results}
+    needed = {pr["number"] for pr in prs if pr.get("isDraft")}
+    needed.update(
+        member.number
+        for stack in stacks
+        for member in stack.members
+        if member.number not in cached_numbers
+    )
+    facts: dict[int, DashboardFacts] = {}
+    owner, name = repo.split("/", 1)
+    for number in sorted(needed):
+        try:
+            source = fetch_pull_request_source(
+                repo, owner, name, number,
+                include_commits=False,
+                include_display_details=True,
+            )
+            titles[number] = source.pull_request.title
+            listed = by_number.get(number) or {}
+            author = listed.get("effectiveAuthor") or _display_author(repo, source.pull_request)
+        except (GhCommandError, GhNotFoundError, TransientGhError) as error:
+            print(
+                f"warning: display facts unavailable for PR #{number}: {error}",
+                file=sys.stderr,
+            )
+            continue
+        facts[number] = display_facts(source, author, approver_logins)
+    return (
+        tuple(replace(
+            stack,
+            members=tuple(
+                replace(member, title=titles.get(member.number, ""))
+                for member in stack.members
+            ),
+        ) for stack in stacks),
+        facts,
+    )
 
 
 def render_dashboard_markdown(
@@ -235,11 +307,13 @@ def render_dashboard_markdown(
         if approver_teams
         else ()
     )
-    prs = list_open_prs(repo)
-    open_non_draft_pr_numbers = {p["number"] for p in prs if not p.get("isDraft")}
+    open_prs = list_open_prs(repo)
+    open_non_draft_pr_numbers = {p["number"] for p in open_prs if not p.get("isDraft")}
     results = results_from_dashboard_state(dashboard_state, open_non_draft_pr_numbers)
-    prs = publishable_prs(prs, results)
+    prs = publishable_prs(open_prs, results)
     skip_drafts = False
+    stacks: tuple[NativeStack, ...] = ()
+    facts: dict[int, DashboardFacts] = {}
     if any(pr.get("isDraft") for pr in prs):
         non_draft_md = render_pr_tables(
             [pr for pr in prs if not pr.get("isDraft")],
@@ -253,6 +327,8 @@ def render_dashboard_markdown(
         if not skip_drafts:
             add_draft_authors(repo, prs)
             add_draft_since(repo, prs)
+    if not skip_drafts:
+        stacks, facts = collect_display_metadata(repo, open_prs, results, approver_logins)
     md = render_pr_tables(
         prs,
         results,
@@ -260,6 +336,8 @@ def render_dashboard_markdown(
         labels_to_display=labels_to_display,
         approver_logins=approver_logins,
         repo=repo,
+        stacks=stacks,
+        display_facts=facts,
     )
     output_path = dashboard_markdown_path()
     output_path.parent.mkdir(parents=True, exist_ok=True)
