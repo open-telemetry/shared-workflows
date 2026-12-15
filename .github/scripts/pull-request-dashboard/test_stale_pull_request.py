@@ -60,7 +60,9 @@ class StalePullRequestTest(unittest.TestCase):
         self.fail_confirmation = False
         self.snapshot_override = None
         self.final_activity = None
+        self.skew_activity = None
         self.enterContext(patch.object(stale, "gh_api", side_effect=self.api))
+        self.enterContext(patch.object(stale, "gh_graphql", side_effect=self.activity_query))
         self.enterContext(patch.object(stale_close, "gh_api", side_effect=self.api))
         self.run_gh_json = self.enterContext(
             patch.object(stale_close, "run_gh_json", side_effect=self.write),
@@ -102,6 +104,25 @@ class StalePullRequestTest(unittest.TestCase):
         if "/events" in path:
             return deepcopy(self.events)
         raise AssertionError(f"unexpected API read: {path}")
+
+    def activity_query(self, *_args, **_kwargs):
+        return {"data": {"repository": {"pullRequest": deepcopy(self.skew_activity)}}}
+
+    def skew_warning_update(self):
+        warning = self.comments[-1]
+        self.pr["updated_at"] = format_ts(self.now + timedelta(seconds=1))
+        self.skew_activity = {
+            "updatedAt": self.pr["updated_at"],
+            "lastEditedAt": None,
+            "timelineItems": {
+                "pageInfo": {"hasNextPage": False},
+                "nodes": [{
+                    "fullDatabaseId": str(warning["id"]),
+                    "createdAt": warning["created_at"],
+                    "updatedAt": warning["created_at"],
+                }],
+            },
+        }
 
     def write(self, command, **_):
         self.commands.append(command)
@@ -229,6 +250,61 @@ class StalePullRequestTest(unittest.TestCase):
         self.assertEqual("closed", self.pr["state"])
         self.assertEqual(2, len(self.comments))
         self.assertIn(stale_close_marker(episode), self.comments[-1]["body"])
+
+    def test_warning_survives_github_recording_pr_update_one_second_later(self) -> None:
+        for state_on_disk in ("saved", "lost_response", "missing"):
+            with self.subTest(state_on_disk=state_on_disk):
+                self.reset_episode()
+                self.pr["draft"], self.route = True, None
+                self.fail_post_response = state_on_disk == "lost_response"
+                if self.fail_post_response:
+                    self.assertIn("lost comment response", self.deliver()[0])
+                else:
+                    self.assertEqual([], self.deliver())
+                if state_on_disk == "missing":
+                    stale.stale_policy_state_path().unlink()
+                self.skew_warning_update()
+                episode = stale.warning_context(self.comments[0])["episode_id"]
+
+                self.advance(days=7, seconds=-1)
+                self.assertEqual([], self.deliver())
+                self.assertEqual("open", self.pr["state"])
+                self.assertEqual(episode, self.entry()["episode_id"])
+                self.assertEqual(self.comments[0]["created_at"], self.entry()["warned_at"])
+
+                self.advance(seconds=1)
+                self.assertEqual([], self.deliver())
+                self.assertEqual("closed", self.pr["state"])
+                self.assertEqual(2, len(self.comments))
+                self.assertIn(stale_close_marker(episode), self.comments[-1]["body"])
+
+    def test_activity_near_a_warning_still_restarts_inactivity(self) -> None:
+        for activity in ("comment", "earlier_comment_edit", "timeline_event", "body_edit", "later_update"):
+            with self.subTest(activity=activity):
+                self.reset_episode()
+                self.pr["draft"], self.route = True, None
+                self.assertEqual([], self.deliver())
+                episode = self.entry()["episode_id"]
+                self.skew_warning_update()
+                if activity == "comment":
+                    self.comments.append({"id": 2, "created_at": self.pr["updated_at"]})
+                elif activity == "earlier_comment_edit":
+                    self.comments.append({
+                        "id": 2, "created_at": "2026-06-01T00:00:00Z",
+                        "updated_at": self.pr["updated_at"],
+                    })
+                elif activity == "timeline_event":
+                    self.skew_activity["timelineItems"]["nodes"].append({"__typename": "LabeledEvent"})
+                elif activity == "body_edit":
+                    self.skew_activity["lastEditedAt"] = self.pr["updated_at"]
+                else:
+                    self.pr["updated_at"] = format_ts(self.now + timedelta(seconds=2))
+
+                self.advance(days=7)
+                self.assertEqual([], self.deliver())
+                self.assertEqual("open", self.pr["state"])
+                self.assertNotEqual(episode, self.entry()["episode_id"])
+                self.assertNotIn("warned_at", self.entry())
 
     def test_fresh_activity_invalidates_warning_and_restarts_twenty_one_days(self) -> None:
         self.deliver()
@@ -955,7 +1031,7 @@ class StalePullRequestTest(unittest.TestCase):
 
     def test_previous_state_version_keeps_delivered_warning_receipt(self) -> None:
         for version, use_retry in (
-            (version, use_retry) for version in (2, 3, 4, 5, 6, 7, 8, 9) for use_retry in (False, True)
+            (version, use_retry) for version in (2, 3, 4, 5, 6, 7, 8, 9, 10) for use_retry in (False, True)
         ):
             with self.subTest(version=version, use_retry=use_retry):
                 self.reset_episode()
