@@ -10,6 +10,8 @@ export const EXPECTED_REF = "refs/heads/main";
 export const EXPECTED_ENVIRONMENT = "protected";
 export const EXPECTED_WORKFLOW_REF =
   "open-telemetry/shared-workflows/.github/workflows/pull-request-dashboard-drain.yml@refs/heads/main";
+export const MONITOR_WORKFLOW_REF =
+  "open-telemetry/shared-workflows/.github/workflows/pull-request-dashboard-monitor.yml@refs/heads/main";
 export const ENQUEUE_WORKFLOW_REFS = [
   "pull-request-dashboard.yml",
   "pull-request-dashboard-refresh-author-nudges.yml",

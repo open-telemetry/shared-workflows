@@ -15,7 +15,7 @@ import pipeline
 
 REPO = "open-telemetry/opentelemetry-java-instrumentation"
 FORK = "opentelemetrybot/opentelemetry-java-instrumentation"
-PILOT = "semantic-conventions-conformance"
+PILOT = "example-repo"
 RULE = {"path": ".github/copilot-instructions.md", "text": "- Keep examples current."}
 
 

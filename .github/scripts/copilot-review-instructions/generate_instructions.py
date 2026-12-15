@@ -124,6 +124,13 @@ Do not use strings or URLs in place of these objects. Keep the checkout unchange
 Return the complete corrected JSON decision with the same action.
 """
 
+REPAIR_JSON = """
+The JSON parser rejected your decision: {error}.
+Read ../evidence/actual.patch as data. Return a complete valid JSON decision describing
+that captured patch, with the fields required for this turn. Do not invent evidence or
+infer an action from the malformed response. Keep the checkout unchanged.
+"""
+
 REPAIR_EDITS = """
 The validator rejected your decision: {error}.
 Read ../evidence/actual.patch as data. Correct the JSON to describe only the changes in that
@@ -139,6 +146,10 @@ class InvalidPinnedReferenceFields(DataError):
 
 
 class DraftEvidenceMismatch(DataError):
+    pass
+
+
+class InvalidDraftJSON(DataError):
     pass
 
 
@@ -366,6 +377,10 @@ class Author:
             raise DataError("The draft reply failed the public-data check")
         try:
             reply = json.loads(json_response_text(text.strip()))
+        except json.JSONDecodeError as error:
+            raise InvalidDraftJSON(
+                f"{error.msg} at line {error.lineno}, column {error.colno} (offset {error.pos})"
+            ) from error
         except ValueError as error:
             raise DataError(f"{self.model} did not return a JSON {stage} decision") from error
         if not isinstance(reply, dict) or not self.workspace.safe(reply):
@@ -374,39 +389,47 @@ class Author:
 
     async def turn(self, stage, prompt, *, peer=None, previous=None, final=False):
         await asyncio.to_thread(self.workspace.begin, peer, previous)
-        reply = await self.decision(stage, prompt)
-        action = reply.get("action")
-        changes = await asyncio.to_thread(self.workspace.capture)
-        if action == "accept" and peer is not None:
-            keep_fields(reply, "action reason", "acceptance")
-            if await asyncio.to_thread(self.workspace.patch, changes) != peer.patch:
-                raise DataError("A reviewer accepted a different patch than the peer proposed")
-            selected = peer
-        elif action == ("select" if final else "propose") or (final and action == "discard"):
-            draft = self.workspace.initial if action == "discard" else changes
+        changes, action = None, None
+        for attempt in range(2):
             try:
-                selected = await asyncio.to_thread(candidate, self.workspace, reply, draft)
-            except (InvalidPinnedReferenceFields, DraftEvidenceMismatch) as error:
-                if isinstance(error, DraftEvidenceMismatch):
+                reply = await self.decision(f"{stage} repair" if attempt else stage, prompt)
+                if attempt:
+                    if ((action is not None and reply.get("action") != action)
+                            or await asyncio.to_thread(self.workspace.capture) != changes):
+                        raise DataError("Evidence repair must keep the original action and draft changes")
+                else:
+                    changes = await asyncio.to_thread(self.workspace.capture)
+                action = reply.get("action")
+                if action == "accept" and peer is not None:
+                    keep_fields(reply, "action reason", "acceptance")
+                    if await asyncio.to_thread(self.workspace.patch, changes) != peer.patch:
+                        raise DataError("A reviewer accepted a different patch than the peer proposed")
+                    selected = peer
+                elif action == ("select" if final else "propose") or (final and action == "discard"):
+                    draft = self.workspace.initial if action == "discard" else changes
+                    selected = await asyncio.to_thread(candidate, self.workspace, reply, draft)
+                    if action == "discard":
+                        action = "select"
+                else:
+                    raise DataError(f"{self.model} did not provide the requested {stage} decision")
+                return selected, {"stage": stage, "model": self.model, "action": action, "patch": selected.digest,
+                                  "reason": note(reply["reason"], "decision reason")}
+            except (InvalidDraftJSON, InvalidPinnedReferenceFields, DraftEvidenceMismatch) as error:
+                if attempt:
+                    raise
+                if changes is None:
+                    changes = await asyncio.to_thread(self.workspace.capture)
+                if isinstance(error, InvalidPinnedReferenceFields):
+                    prompt = REPAIR_CITATIONS
+                    diagnostic = "malformed citation"
+                else:
+                    draft = self.workspace.initial if action == "discard" else changes
                     patch = await asyncio.to_thread(self.workspace.patch, draft)
                     await asyncio.to_thread((self.workspace.evidence / "actual.patch").write_bytes, patch)
-                    repair = REPAIR_EDITS.format(error=error)
-                    diagnostic = "draft evidence mismatch"
-                else:
-                    repair = REPAIR_CITATIONS
-                    diagnostic = "malformed citation"
-                logging.warning("%s returned invalid evidence during %s (%s); requesting one repair",
+                    prompt = (REPAIR_JSON if isinstance(error, InvalidDraftJSON) else REPAIR_EDITS).format(error=error)
+                    diagnostic = "malformed JSON" if isinstance(error, InvalidDraftJSON) else "draft evidence mismatch"
+                logging.warning("%s returned an invalid decision during %s (%s); requesting one repair",
                                 self.model, stage, diagnostic)
-                reply = await self.decision(f"{stage} repair", repair)
-                if reply.get("action") != action or await asyncio.to_thread(self.workspace.capture) != changes:
-                    raise DataError("Evidence repair must keep the original action and draft changes")
-                selected = await asyncio.to_thread(candidate, self.workspace, reply, draft)
-            if action == "discard":
-                action = "select"
-        else:
-            raise DataError(f"{self.model} did not provide the requested {stage} decision")
-        return selected, {"stage": stage, "model": self.model, "action": action, "patch": selected.digest,
-                          "reason": note(reply["reason"], "decision reason")}
 
     async def close(self):
         if self.session is not None:

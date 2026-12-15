@@ -28,7 +28,13 @@ class Actions:
         return json.loads(self.request(path, **query))
 
     def request(self, path: str, method: str = "GET", **query) -> str:
-        endpoint = f"repos/{self.repository}/actions/{path}"
+        return self._request(f"actions/{path}", method, **query)
+
+    def repository_get(self, path: str, **query):
+        return json.loads(self._request(path, **query))
+
+    def _request(self, path: str, method: str = "GET", **query) -> str:
+        endpoint = f"repos/{self.repository}/{path}"
         if query:
             endpoint += "?" + urlencode(query)
         return subprocess.run(
@@ -80,25 +86,76 @@ def is_current_failure(run: dict, attempt: int) -> bool:
     )
 
 
-def rerun_failed_jobs(api: Actions, run_id: int, attempt: int, failed_job_limit: int) -> str:
+def pull_request_skip_reason(api: Actions, run: dict) -> str | None:
+    if run.get("event") != "pull_request":
+        return None
+    sha = run.get("head_sha")
+    branch = run.get("head_branch")
+    repository = run.get("head_repository") or {}
+    if not sha or not branch or not repository.get("full_name"):
+        return "missing head commit, branch, or repository; cannot verify its live head."
+
+    try:
+        associations = run.get("pull_requests") or []
+        if not associations:
+            owner = (repository.get("owner") or {}).get("login")
+            if not owner:
+                return "missing head repository owner; cannot find the pull request."
+            associations = api.repository_get(
+                "pulls", state="open", head=f"{owner}:{branch}", per_page=2
+            )
+        if len(associations) != 1 or not associations[0].get("number"):
+            return "cannot identify a unique open pull request."
+        pull = api.repository_get(f"pulls/{associations[0]['number']}")
+        head = pull.get("head") or {}
+        if (
+            pull.get("state") != "open"
+            or head.get("ref") != branch
+            or (head.get("repo") or {}).get("full_name") != repository["full_name"]
+            or not head.get("sha")
+        ):
+            return "pull request is closed or its head cannot be verified."
+    except subprocess.CalledProcessError:
+        return "GitHub API lookup failed; cannot verify the live head."
+
+    if head["sha"] != sha:
+        return "head commit is stale; the live pull request head has changed."
+    return None
+
+
+@dataclass(frozen=True)
+class RerunResult:
+    outcome: str
+    message: str
+
+
+def rerun_failed_jobs(api: Actions, run_id: int, attempt: int, failed_job_limit: int) -> RerunResult:
     label = f"Run {run_id}, attempt {attempt}"
-    if attempt > MAX_RERUNS:
-        return f"{label}: retry limit reached."
     path = f"runs/{run_id}"
     if not is_current_failure(api.get(path), attempt):
-        return f"{label}: no longer the latest completed failure."
+        return RerunResult("skipped", f"{label}: no longer the latest completed failure.")
 
-    failed = sum(
-        job["conclusion"] == "failure" and not is_required_status(job)
-        for job in api.pages(f"{path}/jobs", "jobs", filter="latest")
-    )
-    if not 1 <= failed <= failed_job_limit:
-        return f"{label}: {failed} eligible failed jobs; expected 1 to {failed_job_limit}."
-    if not is_current_failure(api.get(path), attempt):
-        return f"{label}: run changed while checking its jobs."
+    terminal_reason = None
+    if attempt > MAX_RERUNS:
+        terminal_reason = "retry limit reached."
+    else:
+        failed = sum(
+            job["conclusion"] == "failure" and not is_required_status(job)
+            for job in api.pages(f"{path}/jobs", "jobs", filter="latest")
+        )
+        if not 1 <= failed <= failed_job_limit:
+            terminal_reason = f"{failed} eligible failed jobs; expected 1 to {failed_job_limit}."
+    run = api.get(path)
+    if not is_current_failure(run, attempt):
+        return RerunResult("skipped", f"{label}: run changed while checking retry eligibility.")
+    reason = pull_request_skip_reason(api, run)
+    if reason:
+        return RerunResult("skipped", f"{label}: {reason}")
+    if terminal_reason:
+        return RerunResult("final-failure", f"{label}: {terminal_reason}")
 
     api.request(f"{path}/rerun-failed-jobs", method="POST")
-    return f"{label}: requested a retry for {failed} eligible failed jobs."
+    return RerunResult("retried", f"{label}: requested a retry for {failed} eligible failed jobs.")
 
 
 @dataclass(frozen=True)
@@ -220,7 +277,10 @@ def main() -> None:
             raise ValueError("failed-job-limit must be a positive integer")
         event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))
         run = event["workflow_run"]
-        print(rerun_failed_jobs(api, run["id"], run["run_attempt"], int(limit)))
+        result = rerun_failed_jobs(api, run["id"], run["run_attempt"], int(limit))
+        print(result.message)
+        with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as output:
+            output.write(f"outcome={result.outcome}\n")
     elif command == "report":
         workflows = parse_workflows(os.environ["WORKFLOWS"])
         summary = report(api, workflows, datetime.now(UTC))
