@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import os
+import sys
 from collections.abc import Mapping, Sequence
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, wait
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from types import MappingProxyType
 from typing import Any
@@ -11,6 +14,7 @@ from typing import Any
 import github_cli as _github_cli
 from dashboard_status import DASHBOARD_APP_SLUG
 from github_cli import (
+    GhQuotaError,
     code_scanning_tools,
     include_missing_required_checks,
     merge_code_scanning_checks,
@@ -19,6 +23,31 @@ from github_cli import (
     unreported_required_contexts,
 )
 from utils import is_copilot_reviewer_login, parse_ts
+
+
+@contextmanager
+def quota_aware_submissions(pool):
+    futures = []
+
+    def submit(*args, **kwargs):
+        future = pool.submit(*args, **kwargs)
+        futures.append(future)
+        return future
+
+    try:
+        yield submit
+    finally:
+        active_error = sys.exception()
+        if (
+            os.environ.get("PR_DASHBOARD_QUOTA_RECOVERY") == "true"
+            and (active_error is None or isinstance(active_error, Exception))
+        ):
+            wait(futures)
+            for future in futures:
+                if not future.cancelled():
+                    error = future.exception()
+                    if isinstance(error, GhQuotaError):
+                        raise error
 
 
 def gh_pr_view(repo: str, number: int) -> dict[str, Any]:
@@ -802,33 +831,33 @@ def fetch_pull_request_source(
             aggregate["issue_comments"] = fetch_pr_issue_comments(owner, repo_name, number)
         return normalize_pull_request_source(aggregate, number=number)
 
-    with ThreadPoolExecutor() as pool:
-        issue_comments_future = pool.submit(
+    with ThreadPoolExecutor() as pool, quota_aware_submissions(pool) as submit:
+        issue_comments_future = submit(
             fetch_pr_issue_comments,
             owner,
             repo_name,
             number,
         )
-        review_comments_future = pool.submit(
+        review_comments_future = submit(
             gh_api,
             f"/repos/{owner}/{repo_name}/pulls/{number}/comments?per_page=100",
             True,
         )
-        review_threads_future = pool.submit(
+        review_threads_future = submit(
             fetch_review_threads,
             owner,
             repo_name,
             number,
         )
-        reviews_future = pool.submit(fetch_pr_reviews, owner, repo_name, number)
-        review_requests_future = pool.submit(
+        reviews_future = submit(fetch_pr_reviews, owner, repo_name, number)
+        review_requests_future = submit(
             fetch_review_requests,
             owner,
             repo_name,
             number,
         )
         commits_future = (
-            pool.submit(
+            submit(
                 gh_api,
                 f"/repos/{owner}/{repo_name}/pulls/{number}/commits?per_page=100",
                 True,
@@ -837,13 +866,13 @@ def fetch_pull_request_source(
             else None
         )
 
-        check_rollup_future = pool.submit(
+        check_rollup_future = submit(
             gh_pr_check_rollup,
             repo,
             pr.get("id") or "",
             list(non_blocking_check_patterns),
         )
-        branch_rules_future = pool.submit(
+        branch_rules_future = submit(
             gh_branch_rules,
             repo,
             pr.get("baseRefName") or "",

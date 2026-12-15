@@ -273,6 +273,7 @@ from pathlib import Path
 from typing import Any
 
 from github_cli import (
+    GhQuotaError,
     detect_repo,
     list_open_prs,
     load_reviewer_set,
@@ -331,6 +332,7 @@ DEFAULT_MODEL = "gpt-6-luna"
 DEFAULT_BACKFILL_MAX_PRS = 50
 BACKFILL_FAILED_PR_PRIORITY_LIMIT = 10
 BACKFILL_RECORDED_FAILURE_STATUS = 2
+BACKFILL_QUOTA_STATUS = 75
 
 async def build_dashboard_update_for_pr(
     repo: str,
@@ -494,18 +496,27 @@ def select_backfill_prs(
         sorted(selected_prs_by_number),
         backfill_cursor_pr_number(backfill_state),
     )
-    failed_pr_numbers = backfill_failed_pr_numbers(backfill_state)
-    priority_failed_numbers = [
-        number
-        for number in rotated_eligible_numbers
-        if number in failed_pr_numbers
-    ][:min(max_prs, BACKFILL_FAILED_PR_PRIORITY_LIMIT)]
-    priority_failed_number_set = set(priority_failed_numbers)
-    selected_numbers = priority_failed_numbers + [
-        number
-        for number in rotated_eligible_numbers
-        if number not in priority_failed_number_set
-    ][:max_prs - len(priority_failed_numbers)]
+    pending = backfill_state.get("quota_pending_pr_numbers")
+    pending_numbers = list(dict.fromkeys(
+        number for number in pending
+        if type(number) is int and number in selected_prs_by_number
+    )) if isinstance(pending, list) else []
+    pending_numbers = pending_numbers[:max_prs]
+    if pending_numbers:
+        selected_numbers = pending_numbers
+    else:
+        failed_pr_numbers = backfill_failed_pr_numbers(backfill_state)
+        priority_failed_numbers = [
+            number
+            for number in rotated_eligible_numbers
+            if number in failed_pr_numbers
+        ][:min(max_prs, BACKFILL_FAILED_PR_PRIORITY_LIMIT)]
+        priority_failed_number_set = set(priority_failed_numbers)
+        selected_numbers = priority_failed_numbers + [
+            number
+            for number in rotated_eligible_numbers
+            if number not in priority_failed_number_set
+        ][:max_prs - len(priority_failed_numbers)]
     return BackfillSelection(
         [selected_prs_by_number[number] for number in selected_numbers],
         cached_pr_numbers_to_remove,
@@ -645,9 +656,21 @@ def save_dashboard_update_state(
     return 0
 
 
-def update_backfill_progress(pr_number: int, *, failed: bool | None) -> set[int]:
+def update_backfill_progress(
+    pr_number: int, *, failed: bool | None, eligible_numbers: set[int],
+) -> set[int]:
     backfill_state = load_backfill_state()
     set_backfill_cursor_pr_number(backfill_state, pr_number)
+    pending = backfill_state.get("quota_pending_pr_numbers")
+    if isinstance(pending, list):
+        remaining = [
+            number for number in pending
+            if type(number) is int and number in eligible_numbers and number != pr_number
+        ]
+        if remaining:
+            backfill_state["quota_pending_pr_numbers"] = remaining
+        else:
+            backfill_state.pop("quota_pending_pr_numbers", None)
     failed_pr_numbers = (
         backfill_failed_pr_numbers(backfill_state)
         if failed is None
@@ -833,6 +856,10 @@ async def update_dashboard_for_backfill(
         backfill_state,
         DEFAULT_BACKFILL_MAX_PRS,
     )
+    eligible_numbers = {
+        pr["number"] for pr in prs
+        if not pr.get("isDraft") or not dashboard_state.is_draft(pr["number"])
+    }
 
     if selection.cached_pr_numbers_to_remove:
         observed_at = utc_now()
@@ -859,6 +886,10 @@ async def update_dashboard_for_backfill(
     if not selection.selected_prs:
         def save_current_dashboard_state() -> int:
             dashboard_state = load_dashboard_state_cache() or empty_state()
+            backfill_state = load_backfill_state()
+            if "quota_pending_pr_numbers" in backfill_state:
+                backfill_state.pop("quota_pending_pr_numbers")
+                save_backfill_state(backfill_state)
             completed_state = complete_initial_backfill_if_ready(
                 dashboard_state,
                 open_pr_numbers,
@@ -872,7 +903,7 @@ async def update_dashboard_for_backfill(
             state_branch=args.state_branch,
         )
 
-    for pr_summary in selection.selected_prs:
+    for index, pr_summary in enumerate(selection.selected_prs):
         observed_at = utc_now()
         pr_number = pr_summary["number"]
         state_branch.checkout_state(state_dir, args.state_branch, require_existing=False)
@@ -897,6 +928,28 @@ async def update_dashboard_for_backfill(
                 pre_handoff_review_branches=getattr(args, "pre_handoff_review_branches", frozenset()),
                 review_dispatches=getattr(args, "review_dispatches", None),
             )
+        except GhQuotaError:
+            def save_quota_pending() -> int:
+                state = load_backfill_state()
+                existing = state.get("quota_pending_pr_numbers")
+                pending = existing if isinstance(existing, list) else []
+                state["quota_pending_pr_numbers"] = list(dict.fromkeys(
+                    [pr["number"] for pr in selection.selected_prs[index:]]
+                    + [
+                        number for number in pending
+                        if type(number) is int and number in eligible_numbers
+                    ]
+                ))
+                save_backfill_state(state)
+                return 0
+
+            status = state_branch.push_state_changes(
+                state_dir, "Update dashboard state", save_quota_pending,
+                state_branch=args.state_branch,
+            )
+            if status != 0:
+                return status
+            raise
         finally:
             state_branch.remove_existing_state_dir(state_dir)
 
@@ -907,7 +960,9 @@ async def update_dashboard_for_backfill(
             )
             if acceptance.failed_result_rejected:
                 reject_failed_dashboard_result(calculation.evaluated_result)
-                failed_pr_numbers = update_backfill_progress(pr_number, failed=True)
+                failed_pr_numbers = update_backfill_progress(
+                    pr_number, failed=True, eligible_numbers=eligible_numbers,
+                )
                 completed_state = complete_initial_backfill_if_ready(
                     acceptance.dashboard_state,
                     open_pr_numbers,
@@ -936,6 +991,7 @@ async def update_dashboard_for_backfill(
                     or calculation.evaluated_result is None
                     else None
                 ),
+                eligible_numbers=eligible_numbers,
             )
             completed_state = complete_initial_backfill_if_ready(
                 acceptance.dashboard_state,
@@ -1062,7 +1118,19 @@ def main() -> int:
     with state_branch.temporary_state_dir() as state_dir:
         repo_key = repo_state_key(args.repo) if args.repo else repo_state_key(detect_repo())
         set_state_dir(state_dir / repo_key)
-        status = asyncio.run(update_dashboard_via_state_branch(args, state_dir))
+        try:
+            status = asyncio.run(update_dashboard_via_state_branch(args, state_dir))
+        except GhQuotaError as error:
+            if (
+                args.pr_number is not None
+                or os.environ.get("PR_DASHBOARD_QUOTA_RECOVERY") != "true"
+                or not args.github_output
+            ):
+                raise
+            with args.github_output.open("a", encoding="utf-8") as output:
+                output.write(f"quota_retry_after_seconds={error.retry_after_seconds}\n")
+            print("maintenance backfill deferred: GitHub quota rejected", file=sys.stderr)
+            return BACKFILL_QUOTA_STATUS
         if args.github_output and status in (0, BACKFILL_RECORDED_FAILURE_STATUS):
             write_initial_backfill_output(args.github_output)
         return status

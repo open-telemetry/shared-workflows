@@ -10,9 +10,13 @@
 
 Confirm that the [canary drains](../.github/workflows/pull-request-dashboard-drain.yml) ran the intended commit and published the expected updates. Cut a release with the [Release workflow](https://github.com/open-telemetry/shared-workflows/actions/workflows/release.yml), then run [Promote pull request dashboard](https://github.com/open-telemetry/shared-workflows/actions/workflows/promote-pull-request-dashboard.yml) from `main` with the release tag. Verify the promotion PR pins the expected commit in [`stable-release.json`](../.github/scripts/pull-request-dashboard/stable-release.json) before merging it. Promotion does not redeploy the webhook bridge.
 
+Before merging code that enables backfill state version 4 on canaries, pause execution as below and wait for every older drain, including queued attempts, to finish. Before promoting to stable, repeat the pause and wait. Resume only with the intended canary and stable refs for their respective repositories; never rerun older attempts. The v3 processor can overwrite v4 calculation state before its delivery fence. The separate quota-pending checkpoint protects an unfinished slice from an overlapping v3 writer, but does not make mixed-version operation safe.
+
 ### Rolling back
 
 Revert the promotion PR only if the previous stable processor can read the current accepted state and delivery receipts. Otherwise, roll forward. Do not discard receipts or restore old Git history to make older code publish. Reverting the promotion does not change canary code.
+
+Once a repository has written backfill state version 4, do not roll it back to a v3 processor; roll forward instead. Preserve `backfill-quota-pending.json`, routing state, delivery receipts, and queued work.
 
 ### Changing the workflow
 
@@ -49,6 +53,8 @@ Disable the monitor workflow before rolling the bridge back to a revision that d
 - **Stats reads failing.** Check the named probe step, the bridge deployment and logs, and the monitor's `main` and `protected` OIDC claims. The issue means the monitor cannot read that lane, not that delivery has stopped. Three failed reads open an issue; two successful reads close it. Skipped probes and failed issue writes do not count as failed reads. An Actions history lookup can fail the run after the monitor has reported dead letters.
 
 Long failure streaks and runnable work without an active dispatcher appear only in the summary, and only while the bridge is not paused. The monitor cannot detect missing webhooks or its own missed runs. A burst can also evict a dead-letter record before a probe sees it; the queue retains only 100 per shard.
+
+Maintenance backfills deferred by a confirmed GitHub quota rejection log `maintenance backfill quota deferred` with the repository and delay. They remain queued without consuming the ordinary retry budget or creating a dead letter. Recovery dispatches them after their delay; repeated deferrals and growing maintenance queue age warrant investigation. The REST rate-limit snapshot is not the failing request's reset time. Preserve the backfill state and queued work when investigating; a webhook or manual replay is not needed for recovery.
 
 ## Data branch snapshots
 

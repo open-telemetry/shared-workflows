@@ -77,6 +77,7 @@ from state import (
     save_author_nudges,
     save_copilot_review_cycles,
     save_dashboard_state_cache,
+    save_backfill_state,
     save_notifications,
     save_status_comment_rollout_state,
     reconcile_author_nudges,
@@ -1428,7 +1429,7 @@ class StateTest(unittest.TestCase):
         self.assertEqual(expected, encode_dashboard_state(decoded))
 
     def test_notification_state_version_is_independent(self) -> None:
-        self.assertEqual(BACKFILL_STATE_VERSION, 3)
+        self.assertEqual(BACKFILL_STATE_VERSION, 4)
         self.assertEqual(NOTIFICATION_STATE_VERSION, 3)
         self.assertEqual(DASHBOARD_STATE_VERSION, 34)
         self.assertEqual(DASHBOARD_STATE_COMPATIBLE_VERSIONS, (20, 21, 23))
@@ -1864,13 +1865,14 @@ class StateTest(unittest.TestCase):
 
                     self.assertFalse(claim_delivery_versions())
 
-    def test_backfill_state_preserves_version_three_cursor(self) -> None:
+    def test_backfill_state_migrates_version_three_and_round_trips_pending(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir, patch("state._state_dir", Path(temp_dir)):
             backfill_state_path().write_text(
                 json.dumps(
                     {
                         "version": 3,
                         "cursor": {"last_pr_number": 78},
+                        "failed_pr_numbers": [12, 34],
                     }
                 ),
                 encoding="utf-8",
@@ -1881,8 +1883,30 @@ class StateTest(unittest.TestCase):
                 {
                     "version": BACKFILL_STATE_VERSION,
                     "cursor": {"last_pr_number": 78},
+                    "failed_pr_numbers": [12, 34],
                 },
             )
+            migrated = load_backfill_state()
+            migrated["quota_pending_pr_numbers"] = [81, 79]
+            save_backfill_state(migrated)
+            self.assertEqual(migrated, load_backfill_state())
+            self.assertIsNone(load_state_file(backfill_state_path(), 3))
+
+            old_worker = {**current_delivery_versions(), "BACKFILL_STATE_VERSION": 3}
+            with patch("state.current_delivery_versions", return_value=old_worker):
+                self.assertTrue(claim_delivery_versions())
+            self.assertTrue(claim_delivery_versions())
+            with patch("state.current_delivery_versions", return_value=old_worker):
+                self.assertFalse(claim_delivery_versions())
+            self.assertEqual(migrated, load_backfill_state())
+
+    def test_unreadable_backfill_pending_checkpoint_fails_closed(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir, patch("state._state_dir", Path(temp_dir)):
+            (Path(temp_dir) / "backfill-quota-pending.json").write_text(
+                "{invalid", encoding="utf-8",
+            )
+            with self.assertRaisesRegex(RuntimeError, "unreadable pending backfill state"):
+                load_backfill_state()
 
     def test_targeted_update_preserves_initial_backfill_marker(self) -> None:
         state = empty_state().with_initial_backfill_complete()

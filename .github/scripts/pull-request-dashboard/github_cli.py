@@ -6,6 +6,7 @@ import re
 import subprocess
 import sys
 import time
+from email.utils import parsedate_to_datetime
 from fnmatch import fnmatchcase
 from typing import Any, Callable, TypeVar
 from urllib.parse import quote, urlparse
@@ -62,6 +63,15 @@ class GhCommandError(RuntimeError):
         self.stdout = stdout
 
 
+class GhQuotaError(GhCommandError):
+    def __init__(
+        self, message: str = "GitHub API quota exceeded", *,
+        retry_after_seconds: float | None = None, stderr: str = "", stdout: str = "",
+    ) -> None:
+        super().__init__(message, stderr=stderr, stdout=stdout)
+        self.retry_after_seconds = retry_after_seconds
+
+
 class CopilotReviewRequestRejected(RuntimeError):
     pass
 
@@ -104,6 +114,98 @@ def sleep_for_retry(attempt: int) -> None:
 _T = TypeVar("_T")
 
 
+def _quota_recovery_enabled() -> bool:
+    return os.environ.get("PR_DASHBOARD_QUOTA_RECOVERY") == "true"
+
+
+_HTTP_HEADERS = re.compile(
+    r"HTTP/\d(?:\.\d)? ([1-5]\d\d)[^\r\n]*\r?\n"
+    r"((?:[!#$%&'*+.^_`|~0-9A-Za-z-]+:[^\r\n]*\r?\n)*)\r?\n"
+)
+
+
+def _extract_gh_headers(stdout: str, slurp: bool) -> tuple[str, int | None, dict[str, str]]:
+    """Remove gh --include headers at page boundaries, retaining only the last page."""
+    position = 1 if slurp and stdout.startswith("[") else 0
+    removed: list[tuple[int, int]] = []
+    status = None
+    headers: dict[str, str] = {}
+    decoder = json.JSONDecoder()
+    while True:
+        match = _HTTP_HEADERS.match(stdout, position)
+        if not match:
+            break
+        removed.append((position, match.end()))
+        status = int(match.group(1))
+        headers = {}
+        for line in match.group(2).splitlines():
+            name, value = line.split(":", 1)
+            key = name.lower()
+            headers[key] = value.strip() if key not in headers else ""
+        position = match.end()
+        if not slurp:
+            break
+        try:
+            _, position = decoder.raw_decode(stdout, position)
+        except json.JSONDecodeError:
+            break
+        while position < len(stdout) and stdout[position].isspace():
+            position += 1
+        if position >= len(stdout) or stdout[position] != ",":
+            break
+        position += 1
+        while position < len(stdout) and stdout[position].isspace():
+            position += 1
+    for start, end in reversed(removed):
+        stdout = stdout[:start] + stdout[end:]
+    return stdout, status, headers
+
+
+def _retry_after_seconds(headers: dict[str, str]) -> float | None:
+    value = headers.get("retry-after", "")
+    if re.fullmatch(r"[0-9]{1,12}", value):
+        return float(value)
+    if value:
+        try:
+            date = parsedate_to_datetime(value)
+            if date.tzinfo is not None:
+                return max(0.0, date.timestamp() - time.time())
+        except (ValueError, TypeError, OverflowError, OSError):
+            pass
+    reset = headers.get("x-ratelimit-reset", "")
+    if headers.get("x-ratelimit-remaining") == "0" and re.fullmatch(r"[0-9]{1,12}", reset):
+        return max(0.0, float(reset) - time.time())
+    return None
+
+
+def _graphql_rate_limited(stdout: str) -> bool:
+    try:
+        response = json.loads(stdout)
+    except json.JSONDecodeError:
+        return False
+    errors = response.get("errors") if isinstance(response, dict) else None
+    return isinstance(errors, list) and any(
+        isinstance(error, dict) and error.get("type") == "RATE_LIMITED"
+        for error in errors
+    )
+
+
+def _is_quota_failure(
+    cmd: list[str], stderr: str, stdout: str, status: int | None, headers: dict[str, str],
+) -> bool:
+    if re.fullmatch(
+        r"gh: API rate limit already exceeded for installation ID [0-9]+\.?(?: \(HTTP 403\))?",
+        stderr,
+    ):
+        return True
+    if cmd[1:3] == ["api", "graphql"] and _graphql_rate_limited(stdout):
+        return True
+    return status == 429 or status == 403 and (
+        _retry_after_seconds({"retry-after": headers.get("retry-after", "")}) is not None
+        or headers.get("x-ratelimit-remaining") == "0"
+    )
+
+
 def _run_gh_process(
     cmd: list[str],
     env: dict[str, str] | None,
@@ -144,12 +246,29 @@ def _run_gh(
 ) -> _T:
     env = {**os.environ, "GH_TOKEN": token} if token else None
     command_name = f"gh api graphql ({graphql_operation})" if graphql_operation else " ".join(cmd)
+    capture_headers = _quota_recovery_enabled() and cmd[:2] == ["gh", "api"]
+    process_cmd = [*cmd, "--include"] if capture_headers else cmd
     last_stderr = ""
     attempts = GH_RETRY_ATTEMPTS if retry else 1
     for attempt in range(attempts):
         cost = None
         try:
-            proc = _run_gh_process(cmd, env, input_text)
+            proc = _run_gh_process(process_cmd, env, input_text)
+            status, headers = None, {}
+            if capture_headers:
+                stdout, status, headers = _extract_gh_headers(
+                    proc.stdout, "--slurp" in cmd,
+                )
+                proc = subprocess.CompletedProcess(cmd, proc.returncode, stdout, proc.stderr)
+            if (
+                capture_headers and proc.returncode == 0
+                and cmd[1:3] == ["api", "graphql"]
+                and _graphql_rate_limited(proc.stdout)
+            ):
+                raise GhQuotaError(
+                    retry_after_seconds=_retry_after_seconds(headers),
+                    stderr=proc.stderr.strip(), stdout=proc.stdout,
+                )
             if proc.returncode in allowed_exit_codes:
                 parsed = parse_stdout(proc.stdout)
                 if graphql_operation is not None:
@@ -161,6 +280,13 @@ def _run_gh(
                 raise TransientGhError(message) from error
         else:
             last_stderr = proc.stderr.strip()
+            if capture_headers and _is_quota_failure(cmd, last_stderr, proc.stdout, status, headers):
+                raise GhQuotaError(
+                    retry_after_seconds=_retry_after_seconds(
+                        headers if status in (403, 429) or cmd[1:3] == ["api", "graphql"] else {},
+                    ),
+                    stderr=last_stderr, stdout=proc.stdout,
+                )
             if attempt == attempts - 1 or not is_retryable_gh_error(last_stderr):
                 break
         finally:
@@ -755,7 +881,9 @@ def gh_pr_check_rollup(
             after = page_info.get("endCursor") or None
             if after is None:
                 break
-    except RuntimeError:
+    except RuntimeError as error:
+        if _quota_recovery_enabled() and isinstance(error, GhQuotaError):
+            raise
         return None
     checks = list(checks_by_identity.values())
     return {
@@ -795,7 +923,9 @@ def gh_branch_rules(repo: str, base_branch: str) -> list[dict[str, Any]] | None:
             f"/repos/{repo}/rules/branches/{encoded_branch}?per_page=100",
             paginate=True,
         )
-    except RuntimeError:
+    except RuntimeError as error:
+        if _quota_recovery_enabled() and isinstance(error, GhQuotaError):
+            raise
         return None
     return list(rules or [])
 
@@ -885,7 +1015,9 @@ def settled_check_suite_app_ids(repo: str, head_sha: str) -> set[int]:
             f"/repos/{repo}/commits/{head_sha}/check-suites?per_page=100",
             paginate=True,
         )
-    except RuntimeError:
+    except RuntimeError as error:
+        if _quota_recovery_enabled() and isinstance(error, GhQuotaError):
+            raise
         return set()
     settled: dict[int, bool] = {}
     for page in pages or []:
