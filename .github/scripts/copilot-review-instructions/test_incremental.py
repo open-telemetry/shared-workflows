@@ -486,7 +486,7 @@ class AgenticInstructionTests(unittest.TestCase):
             self.assertNotIn("unparsed-response-canary", prompt)
             self.assertIn(f"+{DOC}\n".encode(), (session.evidence / "actual.patch").read_bytes())
             return proposal(edit("README.md", "Clarify the report.", line=1, kind="docs", findings=["F1"],
-                                 audit_example=None, context=[]), skipped=[])
+                                 audit_example=AUDIT, context=[]), skipped=[])
 
         with (redirect_stderr(StringIO()) as logs,
               sdk_drafts([unchanged, accept], [malformed, repair]) as sessions):
@@ -510,7 +510,7 @@ class AgenticInstructionTests(unittest.TestCase):
 
         async def invalid_citation(_session, _prompt):
             return proposal(edit("README.md", "Clarify the report.", line=1, kind="docs", findings=["F1"],
-                                 audit_example=None, context=["README.md"]), skipped=[])
+                                 audit_example=AUDIT, context=["README.md"]), skipped=[])
 
         async def mutate(session, _prompt):
             session.write("README.md", "Different patch.\n")
