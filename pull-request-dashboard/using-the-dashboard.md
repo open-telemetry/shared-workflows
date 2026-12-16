@@ -4,6 +4,8 @@
 
 The dashboard groups open PRs by who should act next. Non-draft sections show the longest-waiting PRs first. Drafts have their own section below the action tables, with Reviewers, CI, and Conflicts columns and a Draft age measured from the latest conversion to draft.
 
+After the initial backfill, a non-draft PR without a routing result appears under **Unknown** until the dashboard evaluates it. This includes PRs that just moved out of the draft section.
+
 Each section title shows its total PR count (for example, `Waiting on reviewers (47)`), including PRs omitted to fit the issue body limit.
 
 | Column | What it shows |

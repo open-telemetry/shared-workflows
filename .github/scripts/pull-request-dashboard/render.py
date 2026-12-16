@@ -493,22 +493,20 @@ def render_pr_tables(
         for pr in rows:
             number = pr["number"]
             res = results_by_number.get(number)
-            facts = res.facts if res is not None else DashboardFacts()
+            facts = res.facts if res is not None else display_facts.get(number)
             author = author_cell_text(
                 pr,
-                facts.author or actor_login(pr.get("author") or {}),
+                (facts.author if facts is not None else "") or actor_login(pr.get("author") or {}),
                 approver_logins,
             )
-            reviewers_cell = reviewers_cell_text(facts)
-            activity_cell = age_cell(facts)
+            activity_cell = age_cell(res.facts) if res is not None else "?"
             # GitHub autolinks same-repo PR numbers; avoid full URLs so large
             # dashboards can show more PRs before hitting the issue body limit.
             pr_cell = _pr_cell_text(
                 pr, labels_to_display, repo, stack_badges.get(number, ""),
             )
             section.rows.append(
-                f"| {pr_cell} | {author} | {reviewers_cell} | {ci_cell(facts)} | "
-                f"{conflicts_cell(facts)} | {activity_cell} |"
+                f"| {pr_cell} | {author} | {_display_cells(facts)} | {activity_cell} |"
             )
         sections.append(section)
 

@@ -173,6 +173,39 @@ class PublishablePrsTest(unittest.TestCase):
             [prs[0], prs[2]],
         )
 
+    def test_keeps_pr_visible_while_its_ready_for_review_route_is_pending(self) -> None:
+        pr = {"number": 7, "title": "Feature", "author": {"login": "contributor"}}
+        draft_state = dashboard_state(
+            initial_backfill_complete=True,
+            draft_pr_numbers=frozenset({7}),
+        )
+        routed_state = draft_state.with_result(7, stored_dashboard_result(7, "approver"))
+
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch.object(publish_dashboard, "fetch_latest_draft_transitions", return_value={}),
+        ):
+            for is_draft, state, heading in (
+                (True, draft_state, "Draft pull requests"),
+                (False, draft_state, "Unknown"),
+                (False, routed_state, "Waiting on reviewers"),
+            ):
+                with (
+                    self.subTest(heading=heading),
+                    patch.object(publish_dashboard, "load_dashboard_state_cache", return_value=state),
+                    patch.object(
+                        publish_dashboard, "list_open_prs", return_value=[{**pr, "isDraft": is_draft}],
+                    ),
+                ):
+                    path = publish_dashboard.render_dashboard_markdown(
+                        "open-telemetry/example", markdown_path=Path(tmp) / "dashboard.md",
+                    )
+                    markdown = path.read_text(encoding="utf-8")
+                    self.assertIn(f"## {heading} (1)\n\n", markdown)
+                    self.assertEqual(1, markdown.count("| #7 Feature |"))
+                    if heading == "Unknown":
+                        self.assertIn("| #7 Feature | contributor | ? | ? | ? | ? |", markdown)
+
     @patch.object(publish_dashboard, "fetch_latest_draft_transitions")
     def test_adds_latest_draft_transition_with_creation_fallback(
         self,

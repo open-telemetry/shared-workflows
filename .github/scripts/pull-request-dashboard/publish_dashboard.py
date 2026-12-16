@@ -567,7 +567,10 @@ def render_dashboard_markdown(
     open_prs = list_open_prs(repo)
     open_non_draft_pr_numbers = {p["number"] for p in open_prs if not p.get("isDraft")}
     results = results_from_dashboard_state(dashboard_state, open_non_draft_pr_numbers)
-    prs = publishable_prs(open_prs, results)
+    prs = (
+        open_prs if dashboard_state.initial_backfill_complete
+        else publishable_prs(open_prs, results)
+    )
     skip_drafts = False
     stacks: tuple[NativeStack, ...] = ()
     facts: dict[int, DashboardFacts] = {}
