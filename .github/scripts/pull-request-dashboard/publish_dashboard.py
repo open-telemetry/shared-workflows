@@ -201,12 +201,13 @@ def publish_dashboard(repo: str, dashboard_body: Path) -> None:
 def publishable_prs(
     prs: list[dict[str, Any]],
     results: Iterable[StoredDashboardResult],
+    retained_drafts: frozenset[int],
 ) -> list[dict[str, Any]]:
-    result_numbers = {result.pr_number for result in results}
+    visible_numbers = {result.pr_number for result in results} | retained_drafts
     return [
         pr
         for pr in prs
-        if pr.get("isDraft") or pr.get("number") in result_numbers
+        if pr.get("isDraft") or pr.get("number") in visible_numbers
     ]
 
 
@@ -566,17 +567,21 @@ def render_dashboard_markdown(
     )
     open_prs = list_open_prs(repo)
     open_non_draft_pr_numbers = {p["number"] for p in open_prs if not p.get("isDraft")}
+    retained_drafts = dashboard_state.draft_pr_numbers & open_non_draft_pr_numbers
     results = results_from_dashboard_state(dashboard_state, open_non_draft_pr_numbers)
     prs = (
         open_prs if dashboard_state.initial_backfill_complete
-        else publishable_prs(open_prs, results)
+        else publishable_prs(open_prs, results, retained_drafts)
     )
     skip_drafts = False
     stacks: tuple[NativeStack, ...] = ()
     facts: dict[int, DashboardFacts] = {}
-    if any(pr.get("isDraft") for pr in prs):
+    non_drafts = [
+        pr for pr in prs if not pr.get("isDraft") and pr["number"] not in retained_drafts
+    ]
+    if len(non_drafts) < len(prs):
         non_draft_md = render_pr_tables(
-            [pr for pr in prs if not pr.get("isDraft")],
+            non_drafts,
             results,
             max_chars=None,
             labels_to_display=labels_to_display,
@@ -603,6 +608,7 @@ def render_dashboard_markdown(
         repo=repo,
         stacks=stacks,
         display_facts=facts,
+        retained_drafts=retained_drafts,
     )
     output_path = markdown_path or dashboard_markdown_path()
     output_path.parent.mkdir(parents=True, exist_ok=True)

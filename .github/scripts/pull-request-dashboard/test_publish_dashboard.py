@@ -158,19 +158,21 @@ class PublishablePrsTest(unittest.TestCase):
                 with self.assertRaisesRegex(RuntimeError, message):
                     publish_dashboard.parse_labels_to_display_json(raw)
 
-    def test_omits_uncached_non_draft_prs_and_retains_drafts(self) -> None:
+    def test_omits_untracked_non_drafts_during_initial_backfill(self) -> None:
         prs = [
             {"number": 1, "isDraft": False},
             {"number": 2, "isDraft": False},
             {"number": 3, "isDraft": True},
+            {"number": 4, "isDraft": False},
         ]
 
         self.assertEqual(
             publish_dashboard.publishable_prs(
                 prs,
                 (stored_dashboard_result(1),),
+                frozenset({4}),
             ),
-            [prs[0], prs[2]],
+            [prs[0], prs[2], prs[3]],
         )
 
     def test_keeps_pr_visible_while_its_ready_for_review_route_is_pending(self) -> None:
@@ -183,15 +185,18 @@ class PublishablePrsTest(unittest.TestCase):
 
         with (
             tempfile.TemporaryDirectory() as tmp,
-            patch.object(publish_dashboard, "fetch_latest_draft_transitions", return_value={}),
+            patch.object(
+                publish_dashboard, "fetch_latest_draft_transitions", return_value={},
+            ) as fetch_transitions,
         ):
             for is_draft, state, heading in (
                 (True, draft_state, "Draft pull requests"),
-                (False, draft_state, "Unknown"),
+                (False, draft_state, "Draft pull requests"),
                 (False, routed_state, "Waiting on reviewers"),
+                (False, dashboard_state(initial_backfill_complete=True), "Unknown"),
             ):
                 with (
-                    self.subTest(heading=heading),
+                    self.subTest(is_draft=is_draft, heading=heading),
                     patch.object(publish_dashboard, "load_dashboard_state_cache", return_value=state),
                     patch.object(
                         publish_dashboard, "list_open_prs", return_value=[{**pr, "isDraft": is_draft}],
@@ -205,6 +210,9 @@ class PublishablePrsTest(unittest.TestCase):
                     self.assertEqual(1, markdown.count("| #7 Feature |"))
                     if heading == "Unknown":
                         self.assertIn("| #7 Feature | contributor | ? | ? | ? | ? |", markdown)
+
+        fetch_transitions.assert_called_once_with("open-telemetry/example", [7])
+        self.fetch_display.assert_called_once()
 
     @patch.object(publish_dashboard, "fetch_latest_draft_transitions")
     def test_adds_latest_draft_transition_with_creation_fallback(
@@ -561,6 +569,7 @@ class PublishablePrsTest(unittest.TestCase):
             repo="open-telemetry/example",
             stacks=(),
             display_facts={},
+            retained_drafts=frozenset(),
         )
 
     def test_skips_team_lookup_without_approver_teams(self) -> None:
