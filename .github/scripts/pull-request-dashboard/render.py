@@ -162,7 +162,7 @@ def author_cell_text(
 
 
 def _draft_pr_section(
-    prs: list[dict[str, Any]],
+    drafts: list[dict[str, Any]],
     labels_to_display: list[str] | None = None,
     approver_logins: frozenset[str] = frozenset(),
     skip_drafts: bool = False,
@@ -171,7 +171,6 @@ def _draft_pr_section(
     display_facts: Mapping[int, DashboardFacts] | None = None,
     stack_badges: Mapping[int, str] | None = None,
 ) -> _PrSection | None:
-    drafts = [p for p in prs if p.get("isDraft")]
     if not drafts:
         return None
     section = _PrSection(
@@ -185,22 +184,24 @@ def _draft_pr_section(
     if skip_drafts:
         section.omitted = len(drafts)
         return section
-    drafts.sort(key=lambda p: p.get("draftSince") or p.get("createdAt") or "")
-    for pr in drafts:
+
+    def draft_since(pr: dict[str, Any]) -> str:
+        return pr.get("draftSince") or (pr.get("createdAt") if pr.get("isDraft") else None) or ""
+
+    for pr in sorted(drafts, key=draft_since):
         facts = (display_facts or {}).get(pr["number"])
-        author = author_cell_text(
-            pr,
-            pr.get("effectiveAuthor") or actor_login(pr.get("author") or {}),
-            approver_logins,
+        author = (
+            pr.get("effectiveAuthor")
+            or (facts.author if facts is not None else "")
+            or actor_login(pr.get("author") or {})
         )
-        draft_age = activity_age(
-            parse_ts(pr.get("draftSince") or pr.get("createdAt") or "")
-        )
+        author_cell = author_cell_text(pr, author, approver_logins)
+        draft_age = activity_age(parse_ts(draft_since(pr)))
         # GitHub autolinks same-repo PR numbers; avoid full URLs so large
         # dashboards can show more PRs before hitting the issue body limit.
         section.rows.append(
             f"| {_pr_cell_text(pr, labels_to_display, repo, (stack_badges or {}).get(pr['number'], ''))} "
-            f"| {author} | {_display_cells(facts)} | {draft_age} |"
+            f"| {author_cell} | {_display_cells(facts)} | {draft_age} |"
         )
     return section
 
@@ -214,7 +215,7 @@ def render_draft_pr_section(
     display_facts: Mapping[int, DashboardFacts] | None = None,
 ) -> list[str]:
     section = _draft_pr_section(
-        prs, labels_to_display, approver_logins,
+        [pr for pr in prs if pr.get("isDraft")], labels_to_display, approver_logins,
         repo=repo, display_facts=display_facts,
     )
     return section.lines() if section is not None else []
@@ -378,6 +379,7 @@ def _stack_reference(
     results: Mapping[int, StoredDashboardResult],
     display_facts: Mapping[int, DashboardFacts],
     repo: str | None,
+    retained_drafts: frozenset[int],
 ) -> list[str]:
     lines = [
         # GitHub puts fragment targets under its sticky issue header and strips inline styles.
@@ -393,7 +395,7 @@ def _stack_reference(
             continue
         result = results.get(member.number)
         facts = display_facts.get(member.number)
-        if member.is_draft:
+        if member.is_draft or member.number in retained_drafts:
             status = "Draft"
         else:
             status = route_label(result.route.value) if result else "?"
@@ -421,6 +423,7 @@ def render_pr_tables(
     repo: str | None = None,
     stacks: tuple[NativeStack, ...] = (),
     display_facts: Mapping[int, DashboardFacts] | None = None,
+    retained_drafts: frozenset[int] = frozenset(),
 ) -> str:
     if max_chars is not None and max_chars <= 0:
         raise ValueError("max_chars must be positive")
@@ -457,8 +460,10 @@ def render_pr_tables(
         "🔐 workflow action required."
     )
     by_route: dict[str, list[dict[str, Any]]] = {}
+    drafts: list[dict[str, Any]] = []
     for pr in prs:
-        if pr.get("isDraft"):
+        if pr.get("isDraft") or pr["number"] in retained_drafts:
+            drafts.append(pr)
             continue
         res = results_by_number.get(pr["number"])
         route = (
@@ -493,27 +498,25 @@ def render_pr_tables(
         for pr in rows:
             number = pr["number"]
             res = results_by_number.get(number)
-            facts = res.facts if res is not None else DashboardFacts()
+            facts = res.facts if res is not None else display_facts.get(number)
             author = author_cell_text(
                 pr,
-                facts.author or actor_login(pr.get("author") or {}),
+                (facts.author if facts is not None else "") or actor_login(pr.get("author") or {}),
                 approver_logins,
             )
-            reviewers_cell = reviewers_cell_text(facts)
-            activity_cell = age_cell(facts)
+            activity_cell = age_cell(res.facts) if res is not None else "?"
             # GitHub autolinks same-repo PR numbers; avoid full URLs so large
             # dashboards can show more PRs before hitting the issue body limit.
             pr_cell = _pr_cell_text(
                 pr, labels_to_display, repo, stack_badges.get(number, ""),
             )
             section.rows.append(
-                f"| {pr_cell} | {author} | {reviewers_cell} | {ci_cell(facts)} | "
-                f"{conflicts_cell(facts)} | {activity_cell} |"
+                f"| {pr_cell} | {author} | {_display_cells(facts)} | {activity_cell} |"
             )
         sections.append(section)
 
     draft_section = _draft_pr_section(
-        prs, labels_to_display, approver_logins, skip_drafts, repo=repo,
+        drafts, labels_to_display, approver_logins, skip_drafts, repo=repo,
         display_facts=display_facts, stack_badges=stack_badges,
     )
     if draft_section is not None:
@@ -559,7 +562,7 @@ def render_pr_tables(
             lines.extend(["<details>", "<summary>PR stack reference</summary>", ""])
             for stack in references:
                 lines.extend(_stack_reference(
-                    stack, results_by_number, display_facts, repo,
+                    stack, results_by_number, display_facts, repo, retained_drafts,
                 ))
             lines.extend(["</details>", ""])
         return "\n".join(lines) + "\n"

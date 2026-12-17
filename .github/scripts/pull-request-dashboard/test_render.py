@@ -678,6 +678,19 @@ class RenderTest(unittest.TestCase):
         self.assertIn("| 1/2 | [#1](https://github.com/owner/repo/pull/1) Pending result | ? |", markdown)
         self.assertIn("| 2/2 |", markdown)
 
+    def test_stack_reference_uses_the_retained_draft_status(self) -> None:
+        stack = NativeStack(50, (
+            NativeStackMember(1, "open", False, False, "Former draft"),
+        ))
+        markdown = render_pr_tables(
+            [{"number": 1, "title": "Former draft", "createdAt": "2026-07-01T00:00:00Z"}],
+            (), stacks=(stack,), retained_drafts=frozenset({1}),
+        )
+
+        self.assertIn("## Draft pull requests (1)", markdown)
+        self.assertIn("| 1/1 | #1 Former draft | Draft |", markdown)
+        self.assertIn(" |  | ? | ? | ? | ? |", markdown)
+
     def test_stack_references_trim_before_action_rows_without_dangling_badges(self) -> None:
         prs = [{"number": number, "title": "Ready"} for number in (1, 2)]
         results = tuple(stored_dashboard_result(number) for number in (1, 2))
