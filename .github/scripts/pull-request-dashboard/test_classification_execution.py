@@ -1342,6 +1342,26 @@ class ReviewThreadExecutionTest(unittest.IsolatedAsyncioTestCase):
         self.assertIn("exceeds 96,000 bytes", result.diagnostics.error)
         self.assertEqual([], runner.requests)
 
+    async def test_inline_question_addressed_to_another_reviewer(self) -> None:
+        thread = self.thread((
+            "approver",
+            "@maintainer should we change the standard extractor instead?",
+            "2026-09-03T09:50:45Z",
+        ))
+        thread["pr_author"] = "contributor"
+        thread["comments"][0]["actor"] = "reviewer"
+
+        result, runner = await self.classify(
+            thread,
+            responder=lambda request: successful_response(request, inline_verdict="none"),
+        )
+
+        item = prompt_items(runner.requests[0])[0]
+        self.assertEqual("contributor", item["pr_author"])
+        self.assertEqual(["maintainer"], item["comments"][0]["addressed_to"])
+        self.assertIs(result.decision.action, DiscussionAction.NONE)
+        self.assertEqual("", result.since)
+
     async def test_informational_and_unclear_threads_do_not_assign_author_work(self) -> None:
         thread = self.thread(("approver", "The second call hits the cache, which is fine.", "2026-03-12T00:00:00Z"))
         for verdict, action in (("none", DiscussionAction.NONE), ("unclear", DiscussionAction.UNCLEAR)):
