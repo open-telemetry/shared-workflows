@@ -624,16 +624,16 @@ class QueueBatchTest(unittest.TestCase):
             config_path.write_text(
                 json.dumps([
                     {
-                        "name": "a", "author_reminder_after_business_days": 2,
+                        "name": "a",
                         "author_stale": {"remind_after_business_days": 3},
                     },
                     {
-                        "name": "b", "close_stale_after_days": 14,
-                        "author_stale": {"warn_after_days": 7},
+                        "name": "b",
+                        "author_stale": {"warn_after_days": 7, "close_after_days": 14},
                     },
                     {
-                        "name": "c", "author_reminder_after_business_days": 5,
-                        "close_stale_after_days": 14,
+                        "name": "c",
+                        "author_stale": {"remind_after_business_days": 5, "close_after_days": 14},
                     },
                 ]),
                 encoding="utf-8",

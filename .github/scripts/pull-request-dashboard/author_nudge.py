@@ -149,7 +149,10 @@ def waiting_on_author(
 
 
 def author_reminder_after() -> timedelta:
-    days = int(os.environ.get(AUTHOR_REMINDER_AFTER_BUSINESS_DAYS_ENV, "2"))
+    days = int(os.environ.get(
+        "AUTHOR_STALE_REMIND_AFTER_BUSINESS_DAYS",
+        os.environ.get(AUTHOR_REMINDER_AFTER_BUSINESS_DAYS_ENV, "2"),
+    ))
     if days <= 0:
         raise ValueError(f"{AUTHOR_REMINDER_AFTER_BUSINESS_DAYS_ENV} must be positive")
     return timedelta(days=days)
@@ -372,7 +375,10 @@ def close_stale_after() -> timedelta | None:
     """Return how long after a reminder a silent PR is closed, if enabled."""
     if "author" in configured_inactivity_policies():
         return None
-    raw = os.environ.get(CLOSE_STALE_AFTER_DAYS_ENV, "").strip()
+    raw = os.environ.get(
+        "AUTHOR_STALE_CLOSE_AFTER_REMINDER_DAYS",
+        os.environ.get(CLOSE_STALE_AFTER_DAYS_ENV, ""),
+    ).strip()
     if not raw or raw == "0":
         return None
     days = int(raw)
