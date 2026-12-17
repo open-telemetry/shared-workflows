@@ -620,9 +620,9 @@ class RenderTest(unittest.TestCase):
         ]
         stack = NativeStack(21885, (
             NativeStackMember(1, "closed", False, True, "Merged | base"),
-            NativeStackMember(2, "open", False, False, "Ready"),
+            NativeStackMember(2, "closed", False, False, "<Closed>"),
             NativeStackMember(3, "open", True, False, "Draft"),
-            NativeStackMember(4, "closed", False, False, "<Closed>"),
+            NativeStackMember(4, "open", False, False, "Ready"),
         ))
         facts = dashboard_facts(
             reviewers=[{"login": "reviewer", "approved": True}],
@@ -630,11 +630,12 @@ class RenderTest(unittest.TestCase):
         )
 
         markdown = render_pr_tables(
-            prs, (stored_dashboard_result(2),), stacks=(stack,),
+            [{"number": 4, "title": "Ready"}, prs[1]],
+            (stored_dashboard_result(4),), stacks=(stack,),
             display_facts={3: facts}, repo="owner/repo",
         )
 
-        self.assertIn("[Stack 2/4](#user-content-native-stack-21885)", markdown)
+        self.assertIn("[Stack 4/4](#user-content-native-stack-21885)", markdown)
         self.assertIn("[Stack 3/4](#user-content-native-stack-21885)", markdown)
         self.assertEqual(1, markdown.count("<details>"))
         self.assertIn(
@@ -643,13 +644,52 @@ class RenderTest(unittest.TestCase):
             markdown,
         )
         self.assertLess(markdown.index("## Draft pull requests"), markdown.index("<details>"))
-        self.assertIn("| 4/4 | [#4](https://github.com/owner/repo/pull/4) &lt;Closed&gt; | Closed | ? | ? | ? |", markdown)
-        self.assertIn("| 1/4 | [#1](https://github.com/owner/repo/pull/1) Merged \\| base | Merged | ? | ? | ? |", markdown)
+        self.assertNotIn("Merged", markdown)
+        self.assertNotIn("Closed", markdown)
+        self.assertNotIn("| 1/4 |", markdown)
+        self.assertNotIn("| 2/4 |", markdown)
         self.assertLess(markdown.index("| 4/4 |"), markdown.index("| 3/4 |"))
-        self.assertLess(markdown.index("| 3/4 |"), markdown.index("| 2/4 |"))
-        self.assertLess(markdown.index("| 2/4 |"), markdown.index("| 1/4 |"))
         self.assertIn("Ready | Waiting on authors |", markdown)
         self.assertEqual(2, markdown.count("reviewer&nbsp;✅ | ❌ | ❌"))
+
+    def test_closed_stack_member_in_stale_open_list_has_no_badge_or_reference(self) -> None:
+        stack = NativeStack(50, (
+            NativeStackMember(1, "closed", True, False, "Closed"),
+            NativeStackMember(2, "open", False, False, "Ready"),
+        ))
+        markdown = render_pr_tables(
+            [{"number": 1, "isDraft": True}, {"number": 2}],
+            (), stacks=(stack,),
+        )
+        self.assertNotIn("[Stack 1/2]", markdown)
+        self.assertNotIn("| 1/2 |", markdown)
+        self.assertIn("[Stack 2/2]", markdown)
+
+    def test_open_stack_member_without_accepted_result_remains_in_reference(self) -> None:
+        stack = NativeStack(50, (
+            NativeStackMember(1, "open", False, False, "Pending result"),
+            NativeStackMember(2, "open", False, False, "Ready"),
+        ))
+        markdown = render_pr_tables(
+            [{"number": 2, "title": "Ready"}], (stored_dashboard_result(2),),
+            stacks=(stack,), display_facts={1: dashboard_facts(ci_failing_count=1)},
+            repo="owner/repo",
+        )
+        self.assertIn("| 1/2 | [#1](https://github.com/owner/repo/pull/1) Pending result | ? |", markdown)
+        self.assertIn("| 2/2 |", markdown)
+
+    def test_stack_reference_uses_the_retained_draft_status(self) -> None:
+        stack = NativeStack(50, (
+            NativeStackMember(1, "open", False, False, "Former draft"),
+        ))
+        markdown = render_pr_tables(
+            [{"number": 1, "title": "Former draft", "createdAt": "2026-07-01T00:00:00Z"}],
+            (), stacks=(stack,), retained_drafts=frozenset({1}),
+        )
+
+        self.assertIn("## Draft pull requests (1)", markdown)
+        self.assertIn("| 1/1 | #1 Former draft | Draft |", markdown)
+        self.assertIn(" |  | ? | ? | ? | ? |", markdown)
 
     def test_stack_references_trim_before_action_rows_without_dangling_badges(self) -> None:
         prs = [{"number": number, "title": "Ready"} for number in (1, 2)]

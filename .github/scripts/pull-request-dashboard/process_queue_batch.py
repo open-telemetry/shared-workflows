@@ -4,7 +4,9 @@ import argparse
 import concurrent.futures
 import contextvars
 import json
+import math
 import os
+import random
 import subprocess
 import sys
 import tempfile
@@ -20,6 +22,7 @@ from typing import Any
 from head_resolution import matching_open_pr_numbers
 from execution_process import run_monitored, subprocess_options
 from queue_worker_client import QueueWorkerClient, acknowledge_results
+from stale_policy import stale_policy_environment
 import state_branch as state_branch_git
 from telemetry import child_environment, child_process_span
 from telemetry import session as telemetry_session
@@ -28,6 +31,29 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 OWNER = "open-telemetry"
 MAX_ATTEMPTS = 3
 INITIAL_BACKFILL_REQUEUE_DELAY_MS = 60_000
+BACKFILL_QUOTA_STATUS = 75
+
+
+class CommandFailed(RuntimeError):
+    def __init__(self, message: str, returncode: int) -> None:
+        super().__init__(message)
+        self.returncode = returncode
+
+
+class BackfillQuotaDeferred(RuntimeError):
+    def __init__(self, retry_after_ms: int) -> None:
+        super().__init__("GitHub quota rejected maintenance backfill")
+        self.retry_after_ms = retry_after_ms
+
+
+def quota_retry_delay_ms(value: str) -> int:
+    try:
+        seconds = float(value)
+    except ValueError:
+        seconds = float("nan")
+    if math.isfinite(seconds) and 0 <= seconds <= 1_000_000_000_000:
+        return max(60_000, math.ceil(seconds * 1000))
+    return random.randint(15 * 60_000, 30 * 60_000)
 
 
 class LeaseMonitor:
@@ -435,13 +461,7 @@ class DashboardBatchProcessor:
             "REQUIRE_CLEAN_COPILOT_REVIEW_BRANCHES_JSON": json.dumps(
                 config.get("require_clean_copilot_review_branches", [])
             ),
-            "AUTHOR_REMINDER_AFTER_BUSINESS_DAYS": str(
-                config.get("author_reminder_after_business_days", 5)
-            ),
-            "CLOSE_STALE_AFTER_DAYS": str(config.get("close_stale_after_days", 0)),
-            "CLOSE_STALE_EXEMPT_LABELS_JSON": json.dumps(
-                config.get("close_stale_exempt_labels", [])
-            ),
+            **stale_policy_environment(config),
             "SLACK_CHANNEL": config.get("slack_channel", ""),
             "SLACK_USER_MAP_JSON": json.dumps(config.get("slack_user_mapping", {})),
         }
@@ -499,6 +519,16 @@ class DashboardBatchProcessor:
                         results.extend(acknowledgment(claim, "continue") for claim in item.claims)
                         continue
                 ready.append(item)
+            except BackfillQuotaDeferred as error:
+                print(
+                    f"{repository}: maintenance backfill quota deferred "
+                    f"for {error.retry_after_ms}ms",
+                    file=sys.stderr,
+                )
+                results.extend(
+                    acknowledgment(claim, "requeue", retry_after_ms=error.retry_after_ms)
+                    for claim in item.claims
+                )
             except Exception as error:
                 results.extend(failure_acknowledgments(item.claims, error))
                 failed_updates.add((item.kind, item.pr_number))
@@ -542,6 +572,22 @@ class DashboardBatchProcessor:
         results: list[dict[str, Any]] = []
         successful: list[tuple[WorkItem, bool]] = []
         publish_needed = False
+        display_invalidations = {
+            item.pr_number for item in ready
+            if item.kind == "refresh" and item.pr_number is not None
+        }
+
+        def publish() -> None:
+            publish_env = {
+                **env,
+                "PR_DASHBOARD_DISPLAY_DELIVERY_BRANCH": (
+                    state_branch_git.delivery_state_branch(state_branch)
+                ),
+                "PR_DASHBOARD_DISPLAY_INVALIDATE_JSON": json.dumps(sorted(display_invalidations)),
+            }
+            self._publish(repository, state_branch, config, publish_env)
+            display_invalidations.clear()
+
         for item in ready:
             delivery_active, delivery_error, full_generation, continue_comments = self._deliver(
                 repository, item.pr_number, state_branch, env
@@ -557,7 +603,7 @@ class DashboardBatchProcessor:
                 continue
             if full_generation:
                 try:
-                    self._publish(repository, state_branch, config, env)
+                    publish()
                     publish_needed = False
                     self._complete_full_publish(repository, state_branch, full_generation, env)
                 except Exception as error:
@@ -567,7 +613,7 @@ class DashboardBatchProcessor:
 
         if publish_needed:
             try:
-                self._publish(repository, state_branch, config, env)
+                publish()
             except Exception as error:
                 for item, _ in successful:
                     results.extend(failure_acknowledgments(item.claims, error))
@@ -636,6 +682,8 @@ class DashboardBatchProcessor:
         env["PRE_HANDOFF_REVIEW_BRANCHES_JSON"] = json.dumps(
             config.get("pre_handoff_review_branches", [])
         )
+        if pr_number is None:
+            env["PR_DASHBOARD_QUOTA_RECOVERY"] = "true"
         with tempfile.TemporaryDirectory() as directory:
             github_output = Path(directory) / "output"
             command = [
@@ -660,7 +708,15 @@ class DashboardBatchProcessor:
                 command.extend(["--non-blocking-check-pattern", pattern])
             for branch in config.get("require_clean_copilot_review_branches", []):
                 command.extend(["--require-clean-copilot-review-branch", branch])
-            self._run(command, env=env)
+            try:
+                self._run(command, env=env)
+            except CommandFailed as error:
+                if pr_number is None and error.returncode == BACKFILL_QUOTA_STATUS and github_output.is_file():
+                    lines = github_output.read_text(encoding="utf-8").splitlines()
+                    values = [line.partition("=")[2] for line in lines if line.startswith("quota_retry_after_seconds=")]
+                    if len(values) == 1:
+                        raise BackfillQuotaDeferred(quota_retry_delay_ms(values[0])) from error
+                raise
 
     def _deliver(
         self,
@@ -791,8 +847,9 @@ class DashboardBatchProcessor:
         if result.stderr:
             print(result.stderr, end="", file=sys.stderr)
         if result.returncode != 0:
-            raise RuntimeError(
-                f"command failed with exit code {result.returncode}: {' '.join(command)}"
+            raise CommandFailed(
+                f"command failed with exit code {result.returncode}: {' '.join(command)}",
+                result.returncode,
             )
         return result
 

@@ -220,8 +220,13 @@ Read the whole thread in posting order. Each comment has a zero-based
 comment_index, an actor_role, and a body. Use the timestamps to tell whether
 an older comment was substantively edited after a reply. Authors are the PR
 authors; other participants, including review bots with concrete findings,
-can leave feedback. Ignore routine automation. If a question is directed at
-another participant, do not assign it to the PR author.
+can leave feedback. Ignore routine automation.
+
+Compare each comment's opening mentions in `addressed_to` with `pr_author`.
+If a reviewer asks only another participant to weigh in (e.g. "@maintainer
+should we change the standard extractor instead?"), use none. This is not
+an author reply. Keep any separate or earlier unanswered request for the
+author, even if the comment opens by addressing someone else.
 
 Who owes the next step on this thread before the PR can merge?
 
@@ -964,6 +969,7 @@ def verdict_prompt_input(
                     "comment_index": index,
                     "actor_role": comment.actor_role,
                     "actor": comment.actor,
+                    "addressed_to": leading_mentions(comment.body),
                     "timestamp": comment.timestamp,
                     **(
                         {"edited_at": comment.activity_timestamp}

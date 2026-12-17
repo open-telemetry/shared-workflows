@@ -4,6 +4,8 @@
 
 The dashboard groups open PRs by who should act next. Non-draft sections show the longest-waiting PRs first. Drafts have their own section below the action tables, with Reviewers, CI, and Conflicts columns and a Draft age measured from the latest conversion to draft.
 
+When a PR the dashboard recorded as a draft is marked ready for review, it stays in **Draft pull requests** until the dashboard has a routing result. After the initial backfill, other non-draft PRs without a routing result appear under **Unknown**.
+
 Each section title shows its total PR count (for example, `Waiting on reviewers (47)`), including PRs omitted to fit the issue body limit.
 
 | Column | What it shows |
@@ -40,9 +42,9 @@ The dashboard trims complete rows to fit GitHub's 65,536-character issue body li
 
 ### Native PR stacks
 
-The collapsible **PR stack reference** below drafts shows one table per active native GitHub stack. Select a stack badge to jump to its table. The dashboard uses GitHub's stack membership, not branch-name conventions. Badge positions count from the base and include merged or closed layers that remain in the stack. Reference tables show the tip first and the base last, with the same positions as the badges.
+The collapsible **PR stack reference** below drafts shows one table per active native GitHub stack. Select a stack badge to jump to its table. The dashboard uses GitHub's stack membership, not branch-name conventions. Badge positions count from the base and include merged or closed layers that remain in the stack. Reference tables show only open PRs, tip first, with the same positions as the badges.
 
-Open layers show their existing wait status or Draft. Historical layers show Merged or Closed. Reviewer and required-check facts come from the dashboard's accepted results for routed PRs and read-only GitHub data for other layers. Drafts use the same facts in both tables. Read-only collection does not classify top-level feedback as needing author action or request reviews. Unknown facts show `?`, including historical conflicts; a blank Reviewers cell means collection succeeded with no reviewers to display.
+Open layers show their existing wait status or Draft. Reviewer and required-check facts come from the dashboard's accepted results for routed PRs and read-only GitHub data for other open layers. Drafts use the same facts in both tables. Read-only collection does not classify top-level feedback as needing author action or request reviews. Unknown facts show `?`; a blank Reviewers cell means collection succeeded with no reviewers to display.
 
 If GitHub's native stack metadata is unavailable, the dashboard still publishes its regular tables without stack badges or references. Stack display and draft metadata do not change routing, reminders, or other PR actions.
 
@@ -96,7 +98,9 @@ Direct dispatch works on any open PR in a public OpenTelemetry repository with `
 
 The dashboard pins the PR head and target branch commits when it dispatches the review. **Run workflow** pins both when the review job starts. The review compares those commits from their merge base and reads guidance from the pinned target. A later push does not change the snapshot.
 
-GPT-6.1 Sol and Claude Opus 5.5 independently review the diff for correctness and worthwhile simplifications. They exchange findings, with one extra round for unresolved candidates. Both must approve the same version of a finding before it can be posted; disagreements are omitted.
+GPT-6.1 Sol and Claude Opus 5.5 independently review the diff for correctness and worthwhile simplifications. They exchange findings, with one extra round for unresolved candidates. Both must approve the same finding and its location on a changed line. The dashboard omits disagreements.
+
+Each response gets one chance to correct a formatting error or an invalid comment location. If the correction fails validation, the dashboard reports an incomplete review instead of posting findings.
 
 `otelbot[bot]` posts verified findings against the reviewed commit. Findings follow the same discussion rules as Copilot feedback. A clean or failed review, or one that has not reported after four hours, lets normal routing continue. The target must be a public OpenTelemetry repository with `otelbot` installed. The setting takes effect when the repository's processor release supports dashboard reviews.
 
@@ -111,8 +115,22 @@ The newest authorized routing command takes precedence. When a handoff ends, nor
 
 ## Author reminders and stale closure
 
-When a PR has waited on its author for the configured interval, the dashboard posts one reminder linking to the current blockers. The clock counts Monday through Friday in UTC. Weekends pause it, but holidays do not. For example, a wait starting Friday at noon UTC reaches two business days on Tuesday at noon UTC.
+PRs whose live GitHub author has REST `type: "Bot"` are always excluded from author reminders, stale warnings, and automatic closure. No option or dependency label is required. Regular user accounts used for automation are not automatically excluded.
+
+Adding `never stale` or `never-stale` suppresses stale warnings and automatic closure in every state. Matching is case-insensitive. These labels do not suppress the friendly author reminder, and no policy accepts a custom exemption-label list.
+
+When a PR has waited on its author for the configured interval, two business days by default, the dashboard posts one reminder linking to the current blockers. The clock counts Monday through Friday in UTC. Weekends pause it, but holidays do not. For example, a wait starting Friday at noon UTC reaches two business days on Tuesday at noon UTC.
 
 When the author wait ends, the dashboard marks the reminder outdated. If the PR later returns to the author, a new interval begins. Hourly runs send a due reminder when they next refresh the PR.
 
-With `close_stale_after_days` enabled, a PR still waiting on its author can close after that many calendar days from the later of the reminder or the latest substantive human activity. Bots and comment edits do not count as activity. The dashboard posts an explanation with a link to the live status before closing. It leaves the PR open if no reminder was posted, the PR is a draft, its head or routing inputs changed since evaluation, or it has an exempt label.
+With `author_stale.close_after_days` enabled and no separate warning configured, a PR still waiting on its author can close after that many calendar days from the later of the delivered reminder or the live REST PR `updated_at`. Updates recorded there count even when they come from bots or edits. The dashboard posts an explanation with a link to the live status before closing. It leaves the PR open if no reminder was posted, its head or routing inputs changed since evaluation, it has a never-stale label, or a live timestamp is missing or invalid.
+
+Repositories can add `author_stale.warn_after_days` to send a separate closure warning after that many quiet calendar days following the friendly reminder or latest PR update. With this setting, the configured `close_after_days` interval starts from the delivered warning, not the friendly reminder. New activity invalidates the warning and restarts the warning interval; the dashboard does not repeat the friendly reminder. If the reminder comment is missing, the dashboard skips stale closure for that PR. Without this setting, author closure keeps its existing timing and sends no separate warning.
+
+Repositories can separately enable `reviewer_stale` for PRs waiting on reviewers and `draft_stale` for drafts. Both are disabled by default. Enabling either policy requires explicit `warn_after_days` and `close_after_days` intervals; an empty object leaves it disabled. A fresh PR update invalidates the warning and restarts inactivity; the warning itself does not count as fresh activity. Each state needs its own delivered warning. Draft warnings do not require a dashboard status comment.
+
+When the dashboard posts an inactivity warning, the deadline uses the `close_after_days` value in effect at that time and the time the comment was posted. If GitHub records the PR update one second after the comment, the dashboard checks the timeline before attributing the update to its own warning. Changing the intervals affects new warnings, not existing deadlines. Disabling the warning-based policy still prevents closure under that policy. If a warning has no recorded interval, the dashboard starts a new warning period instead of closing the PR.
+
+The dashboard checks eligibility before posting the close explanation, then closes without another check. Changes made between that check and closure may not prevent the close. If GitHub doesn't confirm a warning, close explanation, or closure, the dashboard stops that attempt. Before trying again, it checks what GitHub recorded and whether the PR still qualifies.
+
+Maintainer-routed PRs never receive stale warnings or automatic closure. The dashboard does not infer reviewer eligibility from an unknown or failed evaluation, and it rechecks the live PR before delivery. See [configuration and cutover](./README.md#stale-policies) for opt-in settings and message overrides.

@@ -13,6 +13,7 @@ import traceback
 from typing import Callable
 
 from author_nudge import deliver_prepared_author_nudges
+from stale_pull_request import deliver_stale_pull_requests, stale_policy_state_path
 from copilot_review_delivery import deliver_copilot_review_requests
 from dashboard_override_delivery import deliver_dashboard_command_replies
 from github_cli import (
@@ -185,6 +186,15 @@ def deliver_from_state(
             ),
             errors,
         )
+        if open_prs is not None:
+            run_delivery_action(
+                "inactivity policies",
+                lambda: deliver_stale_pull_requests(
+                    repo, now, open_prs, failed_command_reply_prs,
+                    author_retry_snapshot_path.with_name("prior-stale-policy-state.json"),
+                ),
+                errors,
+            )
     if pr_number is not None and (
         targeted_pr_missing or pr_number not in failed_command_reply_prs
     ):
@@ -319,6 +329,7 @@ def deliver_with_state(
         add_paths=[repo_key],
         retry_snapshots=None if status_comments_only else [
             (author_nudge_state_path(), author_retry),
+            (stale_policy_state_path(), author_retry.with_name("prior-stale-policy-state.json")),
             (notification_state_path(), notification_retry),
         ],
     )

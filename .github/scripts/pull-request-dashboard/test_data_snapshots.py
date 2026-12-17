@@ -13,6 +13,7 @@ import unittest
 from unittest.mock import patch
 
 import author_nudge
+from dashboard import select_backfill_prs, update_backfill_progress
 from dashboard_test_support import dashboard_state, stored_dashboard_result
 import state
 import state_branch
@@ -142,6 +143,73 @@ class DataSnapshotTest(unittest.TestCase):
         self.assertEqual('{"jobs":[1,2]}\n', (worktree / "jobs.json").read_text(encoding="utf-8"))
         self.assertEqual("1\n", self.remote_git("rev-list", "--count", "data"))
         self.assertEqual(2, state_branch.snapshot_generation("HEAD", worktree))
+
+    def test_old_calculation_retry_preserves_quota_pending_checkpoint(self) -> None:
+        worktree = self.root / "dashboard"
+        real_push = state_branch.push_state
+        attempts = 0
+        updates = 0
+        pending = {
+            "version": 4,
+            "cursor": {"last_pr_number": 3},
+            "failed_pr_numbers": [2],
+            "quota_pending_pr_numbers": [4],
+        }
+
+        def competing_push(directory: Path, branch: str, expected: str) -> bool:
+            nonlocal attempts
+            attempts += 1
+            if attempts == 1:
+                with patch.object(state, "_state_dir", self.worker):
+                    state.save_backfill_state(pending)
+                self.snapshot(self.worker, self.legacy)
+                self.assertTrue(real_push(self.worker, branch, self.legacy))
+            return real_push(directory, branch, expected)
+
+        def old_calculation_update() -> int:
+            nonlocal updates
+            updates += 1
+            path = worktree / state.BACKFILL_STATE_FILE
+            old_state = state.load_state_file(path, 3) or {"version": 3, "cursor": {}}
+            old_state["cursor"] = {"last_pr_number": 1}
+            state.save_state_file(path, old_state, 3)
+            return 0
+
+        with (
+            working_directory(self.worker),
+            patch.object(state_branch, "push_state", side_effect=competing_push),
+            patch.object(state_branch.time, "sleep"),
+        ):
+            self.assertEqual(0, state_branch.push_state_changes(
+                worktree, "Old calculation", old_calculation_update, state_branch="data",
+            ))
+        self.assertEqual(2, updates)
+        self.assertEqual(2, attempts)
+        self.assertEqual(3, json.loads((worktree / state.BACKFILL_STATE_FILE).read_text())["version"])
+        with patch.object(state, "_state_dir", worktree):
+            recovered = state.load_backfill_state()
+            self.assertEqual(pending, recovered)
+            selected = select_backfill_prs(
+                [{"number": number} for number in (1, 2, 3, 4)],
+                dashboard_state(), recovered, 4,
+            )
+            self.assertEqual([4], [pr["number"] for pr in selected.selected_prs])
+
+        def resume_update() -> int:
+            update_backfill_progress(4, failed=False, eligible_numbers={1, 2, 3, 4})
+            return 0
+
+        with working_directory(self.worker), patch.object(state, "_state_dir", worktree):
+            self.assertEqual(0, state_branch.push_state_changes(
+                worktree, "Resume calculation", resume_update, state_branch="data",
+            ))
+            self.assertFalse((worktree / state.BACKFILL_PENDING_STATE_FILE).exists())
+            self.assertEqual(
+                {"version": 4, "cursor": {"last_pr_number": 4}, "failed_pr_numbers": [2]},
+                state.load_backfill_state(),
+            )
+        self.assertEqual('{"jobs":[1]}\n', (worktree / "jobs.json").read_text())
+        self.assertEqual('{"sent":[1]}\n', (worktree / "ledger.json").read_text())
 
     def test_dashboard_retry_is_a_noop_when_winning_snapshot_has_same_update(self) -> None:
         worktree = self.root / "dashboard"

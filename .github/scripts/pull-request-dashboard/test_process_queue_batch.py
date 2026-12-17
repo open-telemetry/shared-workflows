@@ -38,6 +38,35 @@ def claim(
 
 
 class QueueBatchTest(unittest.TestCase):
+    def test_quota_output_requeues_backfill_without_consuming_retry_budget(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            config = Path(directory) / "repositories.json"
+            config.write_text('[{"name":"example"}]', encoding="utf-8")
+            def run(command, **_kwargs):
+                if Path(command[1]).name == "state.py":
+                    return subprocess.CompletedProcess(command, 0, "true\n", "")
+                output = Path(command[command.index("--github-output") + 1])
+                output.write_text("quota_retry_after_seconds=360\n", encoding="utf-8")
+                return subprocess.CompletedProcess(command, 75, "", "")
+            processor = process_queue_batch.DashboardBatchProcessor(config, run=run)
+            claimed = Claim("example#backfill", 3, "example", None, "", 2, kind="backfill")
+            result = processor.process_repository("example", [WorkItem("example", None, (claimed,), "backfill")])
+            self.assertEqual("requeue", result[0]["outcome"])
+            self.assertEqual(360_000, result[0]["retryAfterMs"])
+            self.assertEqual(3, result[0]["claimGeneration"])
+
+    def test_quota_delay_fallback_is_bounded_and_invalid_marker_is_not_a_deferral(self) -> None:
+        for value in ("None", "nan", "-1", "inf"):
+            self.assertTrue(900_000 <= process_queue_batch.quota_retry_delay_ms(value) <= 1_800_000)
+        with tempfile.TemporaryDirectory() as directory:
+            config = Path(directory) / "repositories.json"
+            config.write_text('[{"name":"example"}]', encoding="utf-8")
+            processor = process_queue_batch.DashboardBatchProcessor(
+                config, run=lambda command, **_kw: subprocess.CompletedProcess(command, 75, "", ""),
+            )
+            with self.assertRaises(process_queue_batch.CommandFailed):
+                processor._update_dashboard("example", None, "state", {}, {})
+
     def test_fallback_token_is_only_available_to_delivery(self) -> None:
         processor = process_queue_batch.DashboardBatchProcessor(Path("repositories.json"))
         env = {"GH_TOKEN": "app-token", "COPILOT_REVIEW_FALLBACK_TOKEN": "request-token"}
@@ -173,6 +202,36 @@ class QueueBatchTest(unittest.TestCase):
         # must not be passed on the command line.
         self.assertFalse(any("team" in argument for argument in command))
         self.assertEqual('["example-approvers"]', env["APPROVER_TEAMS_JSON"])
+
+    def test_publish_invalidates_resolved_refreshes_and_retries_after_failure(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            config = Path(directory) / "repositories.json"
+            config.write_text('[{"name":"example"}]', encoding="utf-8")
+            processor = process_queue_batch.DashboardBatchProcessor(config)
+            head = claim("example#head:abc", "example", head_sha="a" * 40)
+            direct = claim("example#pr:8", "example", pr_number=8)
+            items, _ = resolve_work_items([head, direct], lambda *_: (7,))
+            with (
+                mock.patch.object(processor, "_initial_backfill_complete", return_value=True),
+                mock.patch.object(processor, "_update_dashboard"),
+                mock.patch.object(processor, "_deliver", side_effect=[
+                    (True, None, 1, False), (True, None, 2, False),
+                ]),
+                mock.patch.object(processor, "_publish", side_effect=[
+                    RuntimeError("publish failed"), None,
+                ]) as publish,
+                mock.patch.object(processor, "_complete_full_publish"),
+            ):
+                processor.process_repository("example", items)
+
+        self.assertEqual(2, publish.call_count)
+        for invocation in publish.call_args_list:
+            env = invocation.args[3]
+            self.assertEqual([7, 8], json.loads(env["PR_DASHBOARD_DISPLAY_INVALIDATE_JSON"]))
+            self.assertEqual(
+                "otelbot/pull-request-dashboard-delivery/example",
+                env["PR_DASHBOARD_DISPLAY_DELIVERY_BRANCH"],
+            )
 
     def test_delivery_lease_waits_for_ownership_and_releases_its_generation(self) -> None:
         client = mock.Mock()
@@ -550,11 +609,13 @@ class QueueBatchTest(unittest.TestCase):
 
     def test_repository_workers_use_repository_reminder_intervals(self) -> None:
         intervals: dict[str, str] = {}
+        policies: dict[str, dict[str, str]] = {}
 
         def initial_backfill(
             repository: str, _state_branch: str, env: dict[str, str],
         ) -> bool:
             intervals[repository] = env["AUTHOR_REMINDER_AFTER_BUSINESS_DAYS"]
+            policies[repository] = env
             return False
 
         with tempfile.TemporaryDirectory() as directory:
@@ -562,8 +623,18 @@ class QueueBatchTest(unittest.TestCase):
             config_path = root / "repositories.json"
             config_path.write_text(
                 json.dumps([
-                    {"name": "a", "author_reminder_after_business_days": 2},
-                    {"name": "b"},
+                    {
+                        "name": "a",
+                        "author_stale": {"remind_after_business_days": 3},
+                    },
+                    {
+                        "name": "b",
+                        "author_stale": {"warn_after_days": 7, "close_after_days": 14},
+                    },
+                    {
+                        "name": "c",
+                        "author_stale": {"remind_after_business_days": 5, "close_after_days": 14},
+                    },
                 ]),
                 encoding="utf-8",
             )
@@ -573,7 +644,7 @@ class QueueBatchTest(unittest.TestCase):
             with mock.patch.object(
                 processor, "_initial_backfill_complete", side_effect=initial_backfill,
             ):
-                for repository in ("a", "b"):
+                for repository in ("a", "b", "c"):
                     processor.process_repository(
                         repository,
                         [WorkItem(repository, 1, (
@@ -581,7 +652,14 @@ class QueueBatchTest(unittest.TestCase):
                         ))],
                     )
 
-        self.assertEqual({"a": "2", "b": "5"}, intervals)
+        self.assertEqual({"a": "3", "b": "2", "c": "5"}, intervals)
+        self.assertEqual(
+            {"warn_after_days": 7, "close_after_days": 14},
+            json.loads(policies["b"]["AUTHOR_STALE_JSON"]),
+        )
+        self.assertEqual("0", policies["b"]["CLOSE_STALE_AFTER_DAYS"])
+        self.assertEqual("null", policies["c"]["AUTHOR_STALE_JSON"])
+        self.assertEqual("14", policies["c"]["CLOSE_STALE_AFTER_DAYS"])
 
     def test_initial_backfill_is_checked_once_for_all_repository_items(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

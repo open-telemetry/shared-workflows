@@ -505,6 +505,7 @@ class DeliveryTest(unittest.TestCase):
                 return_value=[],
             ) as command_replies,
             patch.object(delivery, "deliver_prepared_author_nudges", return_value=[]),
+            patch.object(delivery, "deliver_stale_pull_requests", return_value=[]) as inactivity,
             patch.object(delivery, "update_status_comments_from_state") as bulk_status,
             patch.object(
                 delivery,
@@ -525,6 +526,11 @@ class DeliveryTest(unittest.TestCase):
         list_open.assert_not_called()
         gh_api.assert_called_once_with("/repos/open-telemetry/example/pulls/7")
         self.assertEqual(7, command_replies.call_args.args[2])
+        self.assertEqual(
+            [{"number": 7, "isDraft": False, "title": "Seven"}],
+            inactivity.call_args.args[2],
+        )
+        self.assertEqual(set(), inactivity.call_args.args[3])
         bulk_status.assert_not_called()
         targeted_status.assert_called_once_with("open-telemetry/example", 7)
         slack.assert_called_once_with(

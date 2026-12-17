@@ -27,6 +27,7 @@ from github_cli import (
     run_gh,
 )
 from dashboard_contracts import DashboardFacts, StoredDashboardResult
+from display_cache import DISPLAY_CACHE_FILE, DisplayCache
 from display_facts import display_facts
 from native_stacks import NativeStack, list_native_stacks
 from pull_request_author import effective_author, is_copilot_author
@@ -44,6 +45,7 @@ from state import (
     set_state_dir,
 )
 import state_branch
+import state
 from telemetry import session as telemetry_session
 
 
@@ -199,12 +201,13 @@ def publish_dashboard(repo: str, dashboard_body: Path) -> None:
 def publishable_prs(
     prs: list[dict[str, Any]],
     results: Iterable[StoredDashboardResult],
+    retained_drafts: frozenset[int],
 ) -> list[dict[str, Any]]:
-    result_numbers = {result.pr_number for result in results}
+    visible_numbers = {result.pr_number for result in results} | retained_drafts
     return [
         pr
         for pr in prs
-        if pr.get("isDraft") or pr.get("number") in result_numbers
+        if pr.get("isDraft") or pr.get("number") in visible_numbers
     ]
 
 
@@ -241,27 +244,54 @@ def collect_display_metadata(
     prs: list[dict[str, Any]],
     results: Iterable[StoredDashboardResult],
     approver_logins: frozenset[str],
+    display_cache: DisplayCache | None = None,
+    *,
+    enrich_drafts: bool = False,
 ) -> tuple[tuple[NativeStack, ...], dict[int, DashboardFacts]]:
     by_number = {pr["number"]: pr for pr in prs}
     stacks: tuple[NativeStack, ...] = ()
+    stack_metadata_available = True
     if prs:
         try:
             stacks = list_native_stacks(repo, set(by_number))
-        except (GhCommandError, GhNotFoundError, TransientGhError, ValueError) as error:
+        except (GhCommandError, GhNotFoundError, TransientGhError, ValueError):
+            stack_metadata_available = False
             print(
                 "warning: native stack metadata unavailable; "
-                f"publishing the regular dashboard: {error}",
+                "publishing the regular dashboard",
                 file=sys.stderr,
             )
     titles = {number: pr.get("title", "") for number, pr in by_number.items()}
     cached_numbers = {result.pr_number for result in results}
-    needed = {pr["number"] for pr in prs if pr.get("isDraft")}
+    historical = {
+        member.number
+        for stack in stacks
+        for member in stack.members
+        if member.state != "open" or member.merged
+    }
+    needed = {
+        pr["number"] for pr in prs
+        if pr.get("isDraft") and pr["number"] not in historical
+    }
     needed.update(
         member.number
         for stack in stacks
         for member in stack.members
-        if member.number not in cached_numbers
+        if (
+            member.state == "open" and not member.merged
+            and member.number in by_number and member.number not in cached_numbers
+        )
     )
+    if display_cache is not None:
+        if stack_metadata_available:
+            display_cache.prune(needed)
+        return _collect_cached_display_metadata(
+            repo, prs, stacks, titles, needed, approver_logins, display_cache,
+        )
+    if enrich_drafts:
+        drafts = [pr for pr in prs if pr.get("isDraft") and pr["number"] not in historical]
+        add_draft_authors(repo, drafts)
+        add_draft_since(repo, drafts)
     facts: dict[int, DashboardFacts] = {}
     owner, name = repo.split("/", 1)
     for number in sorted(needed):
@@ -271,7 +301,6 @@ def collect_display_metadata(
                 include_commits=False,
                 include_display_details=True,
             )
-            titles[number] = source.pull_request.title
             listed = by_number.get(number) or {}
             author = listed.get("effectiveAuthor") or _display_author(repo, source.pull_request)
         except (GhCommandError, GhNotFoundError, TransientGhError) as error:
@@ -293,10 +322,239 @@ def collect_display_metadata(
     )
 
 
+def _collect_cached_display_metadata(
+    repo: str,
+    prs: list[dict[str, Any]],
+    stacks: tuple[NativeStack, ...],
+    titles: dict[int, str],
+    needed: set[int],
+    approver_logins: frozenset[str],
+    cache: DisplayCache,
+) -> tuple[tuple[NativeStack, ...], dict[int, DashboardFacts]]:
+    by_number = {pr["number"]: pr for pr in prs}
+    owner, name = repo.split("/", 1)
+    identities: dict[int, tuple[str, bool]] = {}
+    identity_errors: set[int] = set()
+    for number in sorted(needed):
+        listed = by_number[number]
+        head_sha = listed.get("headRefOid")
+        is_draft = bool(listed.get("isDraft"))
+        if not isinstance(head_sha, str) or not head_sha:
+            cache.mark_dirty(number)
+            identity_errors.add(number)
+            print(
+                f"warning: display cache identity unavailable for PR #{number}",
+                file=sys.stderr,
+            )
+            continue
+        identities[number] = (head_sha, is_draft)
+
+    ttl_due = cache.ttl_refresh_numbers(identities, approver_logins)
+    refresh: set[int] = set()
+    for number, (head_sha, is_draft) in identities.items():
+        if (
+            cache.matching(number, head_sha, is_draft, approver_logins) is None
+            or number in cache.dirty_pr_numbers
+            or number in ttl_due
+        ):
+            refresh.add(number)
+
+    facts: dict[int, DashboardFacts] = {}
+    cache_hits: set[int] = set()
+    stale: set[int] = set()
+    successful_refreshes: set[int] = set()
+    deferred: set[int] = set()
+    for number, (head_sha, is_draft) in identities.items():
+        if number in refresh:
+            continue
+        entry = cache.matching(number, head_sha, is_draft, approver_logins)
+        if entry is not None:
+            cache_hits.add(number)
+            if cache.is_expired(entry):
+                stale.add(number)
+                deferred.add(number)
+                print(
+                    f"warning: using stale same-head display cache for PR #{number}",
+                    file=sys.stderr,
+                )
+            facts[number] = entry.facts
+            if is_draft:
+                by_number[number]["effectiveAuthor"] = entry.effective_author
+                by_number[number]["draftSince"] = entry.draft_since
+
+    fetched: dict[int, tuple[Any, str, DashboardFacts]] = {}
+    for number in sorted(refresh):
+        try:
+            source = fetch_pull_request_source(
+                repo, owner, name, number,
+                include_commits=False,
+                include_display_details=True,
+            )
+            # The detailed snapshot must still describe the live head used to
+            # select the cache entry; never attach facts to a different head.
+            identity = identities[number]
+            if (
+                source.pull_request.head_sha != identity[0]
+                or source.pull_request.is_draft != identity[1]
+            ):
+                cache.mark_dirty(number)
+                identity_errors.add(number)
+                print(
+                    f"warning: display facts changed head or draft status for PR #{number}; "
+                    "leaving refresh due",
+                    file=sys.stderr,
+                )
+                continue
+            if source.checks is None:
+                raise TransientGhError("display checks unavailable")
+            author = _display_author(repo, source.pull_request)
+            fetched[number] = (
+                source,
+                author,
+                display_facts(source, author, approver_logins),
+            )
+        except (GhCommandError, GhNotFoundError, TransientGhError) as error:
+            if number in ttl_due and number not in cache.dirty_pr_numbers:
+                cache.mark_ttl_failed(number)
+            else:
+                cache.mark_dirty(number)
+            print(
+                f"warning: display facts unavailable for PR #{number} "
+                f"({type(error).__name__})",
+                file=sys.stderr,
+            )
+
+    draft_numbers = [
+        number
+        for number, (source, _, _) in fetched.items()
+        if source.pull_request.is_draft
+    ]
+    transitions: dict[int, str] = {}
+    transition_error: Exception | None = None
+    if draft_numbers:
+        try:
+            transitions = fetch_latest_draft_transitions(repo, draft_numbers)
+        except (GhCommandError, GhNotFoundError, TransientGhError) as error:
+            transition_error = error
+
+    for number, (source, author, pr_facts) in fetched.items():
+        metadata = source.pull_request
+        draft_since = ""
+        if metadata.is_draft:
+            if transition_error is not None:
+                stale.add(number)
+                if number in ttl_due and number not in cache.dirty_pr_numbers:
+                    cache.mark_ttl_failed(number)
+                else:
+                    cache.mark_dirty(number)
+                print(
+                    f"warning: draft transition unavailable for PR #{number} "
+                    f"({type(transition_error).__name__})",
+                    file=sys.stderr,
+                )
+                entry = cache.matching(
+                    number, metadata.head_sha, metadata.is_draft, approver_logins,
+                )
+                draft_since = (entry.draft_since if entry else "") or metadata.created_at
+            else:
+                draft_since = transitions.get(number) or metadata.created_at
+            by_number[number]["effectiveAuthor"] = author
+            by_number[number]["draftSince"] = draft_since
+        facts[number] = pr_facts
+        if not metadata.is_draft or transition_error is None:
+            cache.store(
+                number,
+                head_sha=metadata.head_sha,
+                is_draft=metadata.is_draft,
+                approver_logins=approver_logins,
+                title=metadata.title,
+                draft_since=draft_since,
+                effective_author=author,
+                facts=pr_facts,
+            )
+            successful_refreshes.add(number)
+
+    for number in refresh - set(fetched) - identity_errors:
+        entry = cache.matching(
+            number, identities[number][0], identities[number][1], approver_logins,
+        )
+        if entry is not None:
+            cache_hits.add(number)
+            stale.add(number)
+            print(
+                f"warning: using stale same-head display cache for PR #{number}",
+                file=sys.stderr,
+            )
+            facts[number] = entry.facts
+            if entry.is_draft:
+                by_number[number]["effectiveAuthor"] = entry.effective_author
+                by_number[number]["draftSince"] = entry.draft_since
+
+    for number in needed:
+        listed = by_number[number]
+        if listed.get("isDraft") and not listed.get("effectiveAuthor"):
+            listed["effectiveAuthor"] = effective_author(normalize_pull_request(listed))
+
+    _report_display_cache_metrics(
+        repo,
+        cache,
+        cache_hits=len(cache_hits),
+        refresh_attempted=len(refresh),
+        refresh_success=len(successful_refreshes),
+        refresh_failed=len(refresh - successful_refreshes),
+        stale=len(stale),
+        unavailable=len(needed - facts.keys()),
+        deferred=len(deferred),
+    )
+    return (
+        tuple(replace(
+            stack,
+            members=tuple(
+                replace(member, title=titles.get(member.number, ""))
+                for member in stack.members
+            ),
+        ) for stack in stacks),
+        facts,
+    )
+
+
+def _report_display_cache_metrics(
+    repo: str,
+    cache: DisplayCache,
+    **counts: int,
+) -> None:
+    print(json.dumps({
+        "event": "dashboard_display_cache",
+        "repo": repo,
+        **counts,
+        "oldest_overdue_seconds": cache.oldest_overdue_seconds(),
+        "oldest_overdue_partial": bool(cache.dirty_pr_numbers - cache.entries.keys()),
+    }, sort_keys=True), file=sys.stderr)
+
+
+def _parse_display_invalidations(raw: str) -> set[int]:
+    try:
+        values = json.loads(raw)
+    except json.JSONDecodeError as error:
+        raise RuntimeError(
+            f"PR_DASHBOARD_DISPLAY_INVALIDATE_JSON must be valid JSON: {error.msg}"
+        ) from error
+    if (
+        not isinstance(values, list)
+        or any(type(number) is not int or number <= 0 for number in values)
+    ):
+        raise RuntimeError(
+            "PR_DASHBOARD_DISPLAY_INVALIDATE_JSON must be an array of positive PR numbers"
+        )
+    return set(values)
+
+
 def render_dashboard_markdown(
     repo: str,
     labels_to_display: list[str] | None = None,
     approver_teams: list[str] | None = None,
+    display_cache: DisplayCache | None = None,
+    markdown_path: Path | None = None,
 ) -> Path:
     dashboard_state = load_dashboard_state_cache()
     if dashboard_state is None:
@@ -309,14 +567,21 @@ def render_dashboard_markdown(
     )
     open_prs = list_open_prs(repo)
     open_non_draft_pr_numbers = {p["number"] for p in open_prs if not p.get("isDraft")}
+    retained_drafts = dashboard_state.draft_pr_numbers & open_non_draft_pr_numbers
     results = results_from_dashboard_state(dashboard_state, open_non_draft_pr_numbers)
-    prs = publishable_prs(open_prs, results)
+    prs = (
+        open_prs if dashboard_state.initial_backfill_complete
+        else publishable_prs(open_prs, results, retained_drafts)
+    )
     skip_drafts = False
     stacks: tuple[NativeStack, ...] = ()
     facts: dict[int, DashboardFacts] = {}
-    if any(pr.get("isDraft") for pr in prs):
+    non_drafts = [
+        pr for pr in prs if not pr.get("isDraft") and pr["number"] not in retained_drafts
+    ]
+    if len(non_drafts) < len(prs):
         non_draft_md = render_pr_tables(
-            [pr for pr in prs if not pr.get("isDraft")],
+            non_drafts,
             results,
             max_chars=None,
             labels_to_display=labels_to_display,
@@ -324,11 +589,16 @@ def render_dashboard_markdown(
             repo=repo,
         )
         skip_drafts = len(non_draft_md) >= ISSUE_BODY_MAX_CHARS
-        if not skip_drafts:
-            add_draft_authors(repo, prs)
-            add_draft_since(repo, prs)
     if not skip_drafts:
-        stacks, facts = collect_display_metadata(repo, open_prs, results, approver_logins)
+        stacks, facts = collect_display_metadata(
+            repo, open_prs, results, approver_logins, display_cache, enrich_drafts=True,
+        )
+    elif display_cache is not None:
+        _report_display_cache_metrics(
+            repo, display_cache,
+            cache_hits=0, refresh_attempted=0, refresh_success=0, refresh_failed=0,
+            stale=0, unavailable=0, deferred=len(display_cache.entries),
+        )
     md = render_pr_tables(
         prs,
         results,
@@ -338,8 +608,9 @@ def render_dashboard_markdown(
         repo=repo,
         stacks=stacks,
         display_facts=facts,
+        retained_drafts=retained_drafts,
     )
-    output_path = dashboard_markdown_path()
+    output_path = markdown_path or dashboard_markdown_path()
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(md, encoding="utf-8")
     print(
@@ -364,15 +635,79 @@ def publish_accepted_dashboard(
     with state_branch.accepted_state_dir(state_branch_name, required=True) as state_dir:
         if state_dir is None:
             raise RuntimeError(f"required state branch not found: {state_branch_name}")
-        set_state_dir(state_dir / repo_state_key(repo))
-        publish_dashboard(
-            repo,
-            render_dashboard_markdown(
+        accepted_repo_dir = state_dir / repo_state_key(repo)
+        set_state_dir(accepted_repo_dir)
+        delivery_branch = os.environ.get("PR_DASHBOARD_DISPLAY_DELIVERY_BRANCH")
+        invalidations_json = os.environ.get("PR_DASHBOARD_DISPLAY_INVALIDATE_JSON")
+        if not delivery_branch or invalidations_json is None:
+            publish_dashboard(
+                repo,
+                render_dashboard_markdown(repo, labels_to_display, approver_teams),
+            )
+            return
+
+        invalidated = _parse_display_invalidations(invalidations_json)
+        with state_branch.temporary_state_dir() as delivery_checkout:
+            repo_delivery_dir = delivery_checkout / repo_state_key(repo)
+
+            def prepare_invalidations() -> int:
+                repo_delivery_dir = delivery_checkout / repo_state_key(repo)
+                state.set_delivery_state_dirs(repo_delivery_dir, accepted_repo_dir)
+                if not state.claim_delivery_versions():
+                    raise RuntimeError(
+                        "newer dashboard delivery versions are active; display cache update skipped"
+                    )
+                if invalidated:
+                    cache = DisplayCache.load(repo_delivery_dir / DISPLAY_CACHE_FILE)
+                    for number in invalidated:
+                        cache.mark_dirty(number)
+                    cache.save()
+                return 0
+
+            status = state_branch.push_state_changes(
+                delivery_checkout,
+                "Record pull request dashboard display invalidations",
+                prepare_invalidations,
+                state_branch=delivery_branch,
+                add_paths=[repo_state_key(repo)],
+            )
+            if status != 0:
+                raise RuntimeError(
+                    f"display cache invalidations could not be durably saved: status {status}"
+                )
+
+            state.set_delivery_state_dirs(repo_delivery_dir, accepted_repo_dir)
+            cache = DisplayCache.load(repo_delivery_dir / DISPLAY_CACHE_FILE)
+            baseline = DisplayCache.load(repo_delivery_dir / DISPLAY_CACHE_FILE)
+            body = render_dashboard_markdown(
                 repo,
                 labels_to_display,
                 approver_teams,
-            ),
-        )
+                cache,
+                markdown_path=accepted_repo_dir / "pull-request-dashboard.md",
+            )
+            publish_dashboard(repo, body)
+
+            def persist_display_cache() -> int:
+                state.set_delivery_state_dirs(repo_delivery_dir, accepted_repo_dir)
+                if not state.claim_delivery_versions():
+                    raise RuntimeError(
+                        "newer dashboard delivery versions are active; display cache write skipped"
+                    )
+                latest = DisplayCache.load(repo_delivery_dir / DISPLAY_CACHE_FILE)
+                latest.apply_delta(cache, baseline)
+                latest.save()
+                return 0
+
+            status = state_branch.push_state_changes(
+                delivery_checkout,
+                "Update pull request dashboard display cache",
+                persist_display_cache,
+                state_branch=delivery_branch,
+                add_paths=[repo_state_key(repo)],
+            )
+            if status != 0:
+                raise RuntimeError(f"display cache could not be durably saved: status {status}")
 
 
 def main() -> int:
