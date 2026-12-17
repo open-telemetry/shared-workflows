@@ -1342,25 +1342,41 @@ class ReviewThreadExecutionTest(unittest.IsolatedAsyncioTestCase):
         self.assertIn("exceeds 96,000 bytes", result.diagnostics.error)
         self.assertEqual([], runner.requests)
 
-    async def test_inline_question_addressed_to_another_reviewer(self) -> None:
-        thread = self.thread((
-            "approver",
-            "@maintainer should we change the standard extractor instead?",
-            "2026-09-03T09:50:45Z",
-        ))
+    async def test_inline_questions_identify_the_addressee(self) -> None:
+        question = "should we change the standard extractor instead?"
+        for recipient in ("maintainer", "contributor"):
+            with self.subTest(recipient=recipient):
+                thread = self.thread((
+                    "approver", f"@{recipient} {question}", "2026-09-03T09:50:45Z",
+                ))
+                thread["pr_author"] = "contributor"
+                thread["comments"][0]["actor"] = "reviewer"
+
+                _, runner = await self.classify(thread)
+
+                item = prompt_items(runner.requests[0])[0]
+                self.assertEqual("contributor", item["pr_author"])
+                self.assertEqual([recipient], item["comments"][0]["addressed_to"])
+
+    async def test_maintainer_question_preserves_earlier_author_request(self) -> None:
+        requested_at = "2026-09-03T09:50:45Z"
+        thread = self.thread(
+            ("approver", "Please add a regression test.", requested_at),
+            ("approver", "@maintainer is this the right approach?", "2026-09-03T10:00:00Z"),
+        )
         thread["pr_author"] = "contributor"
-        thread["comments"][0]["actor"] = "reviewer"
 
         result, runner = await self.classify(
             thread,
-            responder=lambda request: successful_response(request, inline_verdict="none"),
+            responder=lambda request: successful_response(
+                request, inline_verdict="author", inline_index=0,
+            ),
         )
 
-        item = prompt_items(runner.requests[0])[0]
-        self.assertEqual("contributor", item["pr_author"])
-        self.assertEqual(["maintainer"], item["comments"][0]["addressed_to"])
-        self.assertIs(result.decision.action, DiscussionAction.NONE)
-        self.assertEqual("", result.since)
+        comments = prompt_items(runner.requests[0])[0]["comments"]
+        self.assertEqual([[], ["maintainer"]], [c["addressed_to"] for c in comments])
+        self.assertIs(result.decision.action, DiscussionAction.AUTHOR)
+        self.assertEqual(requested_at, result.since)
 
     async def test_informational_and_unclear_threads_do_not_assign_author_work(self) -> None:
         thread = self.thread(("approver", "The second call hits the cache, which is fine.", "2026-03-12T00:00:00Z"))
