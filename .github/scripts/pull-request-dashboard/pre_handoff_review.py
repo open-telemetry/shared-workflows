@@ -23,11 +23,10 @@ from state import (
     save_state_file,
     state_dir,
 )
-from utils import format_ts, parse_ts, utc_now
+from utils import DASHBOARD_REVIEW_BOT_LOGIN, format_ts, parse_ts, utc_now
 
 
 REVIEW_EVENT = "pull-request-dashboard-review"
-REVIEW_BOT = "otelbot[bot]"
 REVIEW_STATE_FILE = "dashboard-review-dispatches.json"
 AUTO_REVIEW_MARKER = "<!-- pull-request-dashboard-review:auto -->"
 
@@ -47,12 +46,12 @@ def authorized_review_commands(
 def automatic_review_reported(source: PullRequestSource) -> bool:
     reviews = [
         review for review in source.reviews
-        if review.actor.login == REVIEW_BOT and review.submitted_at
+        if review.actor.login == DASHBOARD_REVIEW_BOT_LOGIN and review.submitted_at
         and review.body.rstrip().endswith(AUTO_REVIEW_MARKER)
     ]
     if not reviews:
         return any(
-            comment.actor.is_bot and comment.actor.login == REVIEW_BOT
+            comment.actor.is_bot and comment.actor.login == DASHBOARD_REVIEW_BOT_LOGIN
             and comment.body.rstrip().endswith(AUTO_REVIEW_MARKER)
             for comment in source.issue_comments
         )

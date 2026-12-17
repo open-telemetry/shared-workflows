@@ -28,7 +28,7 @@ Each section title shows its total PR count (for example, `Waiting on reviewers 
 | 🔴 | Changes requested. This badge alone does not affect routing. A later approval or dismissal clears it. GitHub decides whether the review blocks merge. |
 | ⏳ | A pending human re-review or a pending Copilot review. When the dashboard can request a missing Copilot review that holds the handoff, it can show this badge before GitHub lists Copilot as requested. |
 
-Badges can appear together. Copilot appears only for unresolved inline feedback or a pending review, not just because it reviewed the PR.
+Badges can appear together. Copilot appears only for unresolved inline feedback or a pending review, not just because it reviewed the PR. `otelbot ⏳` means the one-time dashboard review is holding the PR before handoff.
 
 A human re-review request suspends that reviewer's prior approval until the requested review arrives, even if GitHub still accepts it for merging. If that leaves too few active approvals, the dashboard waits on reviewers.
 
