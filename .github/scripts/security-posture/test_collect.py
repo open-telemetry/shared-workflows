@@ -1,3 +1,5 @@
+"""Unit tests for ``collect.py`` static inspectors and end-to-end collection."""
+
 import json
 import unittest
 from datetime import UTC, datetime
@@ -13,10 +15,14 @@ from collect import (
 
 
 class FakeTransport:
+    """In-memory URL router implementing the ``PublicHttpClient`` transport hook."""
+
     def __init__(self, routes: dict[str, tuple[int, str | dict | list]]) -> None:
+        """Store a mapping of exact URL to ``(status_code, text_or_json_body)``."""
         self._routes = routes
 
     def __call__(self, url: str, headers: dict[str, str]) -> HttpResponse:
+        """Return the configured stub response, or 404 for unknown URLs."""
         if url not in self._routes:
             return HttpResponse(status=404, headers={}, body=b"Not Found")
         status, body = self._routes[url]
@@ -28,14 +34,19 @@ class FakeTransport:
 
 
 class TestCollectHelpers(unittest.TestCase):
+    """Verify workflow/README/people parsers and offline end-to-end collection."""
+
     def test_inspect_workflows_pinning_and_scanners(self) -> None:
+        """Detect SHA-pinned vs unpinned actions, release attestations, and scanners."""
         workflows = {
             ".github/workflows/ci.yml": (
                 "permissions:\n"
+                "  attestations: write\n"
                 "  id-token: write\n"
                 "steps:\n"
                 "  - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n"
                 "  - uses: ./local-action\n"
+                "  - uses: actions/attest@f7c74d28b9d84cb8768d0b8ca14a4bac6ef463e6 # v4.2.0\n"
                 "  - uses: open-telemetry/shared-workflows/.github/workflows/zizmor.yml@3d3c42e5aac5ba805825da76410c181273ba90b1\n"
             ),
             ".github/workflows/scorecard.yml": (
@@ -48,10 +59,11 @@ class TestCollectHelpers(unittest.TestCase):
         self.assertEqual(len(result["unpinned_actions"]), 1)
         self.assertTrue(result["has_zizmor"])
         self.assertTrue(result["has_scorecard_workflow"])
-        self.assertTrue(result["has_oidc_permission"])
+        self.assertTrue(result["has_release_attestation_workflow"])
         self.assertFalse(result["has_codeql"])
 
     def test_inspect_readme(self) -> None:
+        """Recognize Security heading and policy links in README.md."""
         info = inspect_readme(
             "# Demo\n\n## Security\n\nSee [SECURITY.md](https://github.com/open-telemetry/.github/blob/main/SECURITY.md).\n"
         )
@@ -63,6 +75,7 @@ class TestCollectHelpers(unittest.TestCase):
         self.assertFalse(missing["has_security_policy_link"])
 
     def test_parse_people_yml(self) -> None:
+        """Normalize GitHub logins in community/people.yml case-insensitively."""
         people = parse_people_yml(
             "people:\n  AliceDev:\n    slackMemberId: U12345\n  bob:\n    {}\n"
         )
@@ -70,6 +83,7 @@ class TestCollectHelpers(unittest.TestCase):
         self.assertEqual(people["bob"], {})
 
     def test_collect_all_end_to_end(self) -> None:
+        """Collect an active repo while skipping archived repos using stubbed HTTP."""
         routes = {
             "https://api.github.com/orgs/open-telemetry/repos?type=public&sort=full_name&direction=asc&per_page=100&page=1": (
                 200,
@@ -114,13 +128,14 @@ class TestCollectHelpers(unittest.TestCase):
             "https://api.github.com/repos/open-telemetry/demo-repo/git/trees/main?recursive=1": (
                 200,
                 {
+                    "truncated": False,
                     "tree": [
                         {"type": "blob", "path": "README.md"},
                         {"type": "blob", "path": "THREAT_MODEL.md"},
                         {"type": "blob", "path": ".github/otel-security.yaml"},
                         {"type": "blob", "path": ".github/renovate.json5"},
                         {"type": "blob", "path": ".github/workflows/ci.yml"},
-                    ]
+                    ],
                 },
             ),
             "https://raw.githubusercontent.com/open-telemetry/demo-repo/main/.github/otel-security.yaml": (
@@ -137,7 +152,11 @@ class TestCollectHelpers(unittest.TestCase):
             ),
             "https://api.scorecard.dev/projects/github.com/open-telemetry/demo-repo": (
                 200,
-                {"score": 8.4, "date": "2026-12-10", "checks": [{"name": "Pinned-Dependencies", "score": 10}]},
+                {
+                    "score": 8.4,
+                    "date": "2026-12-10",
+                    "checks": [{"name": "Pinned-Dependencies", "score": 10}],
+                },
             ),
         }
         client = PublicHttpClient(token="test", transport=FakeTransport(routes))
@@ -153,6 +172,90 @@ class TestCollectHelpers(unittest.TestCase):
         self.assertTrue(repo["threat_model"]["present"])
         self.assertEqual(repo["maintainers"]["missing_slack_member_id"], ["bob"])
         self.assertEqual(repo["scorecard"]["score"], 8.4)
+
+    def test_collect_handles_truncated_git_tree_on_monorepo(self) -> None:
+        """When git/trees?recursive=1 is truncated, fallback listings find all security files."""
+        routes = {
+            "https://api.github.com/repos/open-telemetry/big-monorepo/private-vulnerability-reporting": (
+                200,
+                {"enabled": True},
+            ),
+            # Simulates GitHub truncating a huge tree before .github/ and README.md.
+            "https://api.github.com/repos/open-telemetry/big-monorepo/git/trees/main?recursive=1": (
+                200,
+                {
+                    "truncated": True,
+                    "tree": [{"type": "blob", "path": "pkg/a/file.go"}],
+                },
+            ),
+            "https://api.github.com/repos/open-telemetry/big-monorepo/contents?ref=main": (
+                200,
+                [{"type": "file", "path": "README.md"}],
+            ),
+            "https://api.github.com/repos/open-telemetry/big-monorepo/contents/.github?ref=main": (
+                200,
+                [
+                    {"type": "file", "path": ".github/otel-security.yaml"},
+                    {"type": "file", "path": ".github/dependabot.yml"},
+                    {"type": "file", "path": ".github/RELEASING.md"},
+                ],
+            ),
+            "https://api.github.com/repos/open-telemetry/big-monorepo/contents/.github/workflows?ref=main": (
+                200,
+                [{"type": "file", "path": ".github/workflows/release.yml"}],
+            ),
+            "https://raw.githubusercontent.com/open-telemetry/big-monorepo/main/.github/otel-security.yaml": (
+                200,
+                (
+                    "schema_version: 1\n"
+                    "commitment_level: standard\n"
+                    "scope:\n"
+                    "  description: Core collector\n"
+                    "threat_model: docs/THREAT_MODEL.md\n"
+                    "attestations:\n"
+                    "  attested_releases:\n"
+                    "    status: enabled\n"
+                    "    url: ./.github/RELEASING.md\n"
+                ),
+            ),
+            "https://raw.githubusercontent.com/open-telemetry/big-monorepo/main/README.md": (
+                200,
+                "# Monorepo\n\n## Security\nSee SECURITY.md\n",
+            ),
+            "https://raw.githubusercontent.com/open-telemetry/big-monorepo/main/docs/THREAT_MODEL.md": (
+                200,
+                "# Threat Model\n",
+            ),
+            "https://raw.githubusercontent.com/open-telemetry/big-monorepo/main/.github/workflows/release.yml": (
+                200,
+                "uses: actions/attest@f7c74d28b9d84cb8768d0b8ca14a4bac6ef463e6\n",
+            ),
+            "https://api.scorecard.dev/projects/github.com/open-telemetry/big-monorepo": (
+                200,
+                {"score": 8.8, "date": "2026-12-10", "checks": []},
+            ),
+        }
+        client = PublicHttpClient(token="test", transport=FakeTransport(routes))
+        collector = SecurityPostureCollector(client)
+        record = collector.collect_repository(
+            {
+                "name": "big-monorepo",
+                "default_branch": "main",
+                "has_issues": True,
+                "html_url": "https://github.com/open-telemetry/big-monorepo",
+            },
+            people={"alice": {"slackMemberId": "U111"}},
+            teams_available=True,
+            maintainers=["alice"],
+        )
+        self.assertTrue(record["otel_security"]["present"])
+        self.assertTrue(record["otel_security"]["valid"])
+        self.assertTrue(record["readme"]["has_security_section"])
+        self.assertTrue(record["threat_model"]["present"])
+        self.assertTrue(record["dependency_automation"]["has_dependabot"])
+        self.assertEqual(record["workflows"]["workflow_count"], 1)
+        self.assertTrue(record["workflows"]["has_release_attestation_workflow"])
+        self.assertTrue(record["attested_releases_url_exists"])
 
 
 if __name__ == "__main__":

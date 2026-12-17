@@ -48,12 +48,10 @@ scope:
 threat_model: "THREAT_MODEL.md"
 
 attestations:
-  reproducible_releases:
-    documented: true
+  attested_releases:
+    status: "enabled" # enabled | not_applicable | disabled
     url: "RELEASING.md"
-  oidc_publishing:
-    status: "enabled" # enabled | partial | not_applicable | disabled
-    notes: "Published via GitHub OIDC trusted publishing."
+    notes: "Releases publish SLSA provenance and SBOM attestations verified via gh attestation verify."
   two_person_release_approval:
     enabled: false
     evidence: ""
@@ -73,8 +71,10 @@ When PR publication is explicitly enabled (`publish_prs: true`), the workflow
 uses `opentelemetrybot`'s fork to maintain at most one open PR per target
 repository on branch `automation/security-commitment-level`:
 
-- **Onboarding PR:** Adds `.github/otel-security.yaml` set to `undeclared` with
-  a checklist of current public check results.
+- **Onboarding PR:** Adds `.github/otel-security.yaml` set to `undeclared`
+  (with commented-out configuration explaining `scope`, `threat_model`,
+  `attested_releases`/SBOM expectations, and `two_person_release_approval`)
+  along with a checklist of current public check results.
 - **Downgrade PR:** If a repository declared `baseline`, `standard`, or
   `elevated` fails verifiable checks for 14 consecutive days, proposes lowering
   `commitment_level` to the highest level currently met.

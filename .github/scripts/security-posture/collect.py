@@ -1,6 +1,23 @@
 """Collect public security posture signals across active OpenTelemetry repos.
 
-Does NOT read private security advisories or vulnerability reporting data.
+This is Stage 1 of the security posture pipeline:
+
+    collect.py -> evaluate.py -> report.py / propose_pr.py
+
+Security boundary:
+- Scans **only** active (non-archived, non-disabled) public repositories.
+- Reads public GitHub REST metadata, raw repository files, org ``*-maintainers``
+  team membership (matched against ``open-telemetry/community/people.yml``),
+  and public OpenSSF Scorecard scores from ``api.scorecard.dev``.
+- Does **not** read private repositories, private security advisories, or
+  vulnerability-handling SLA timelines.
+
+Authentication:
+- Reads ``GH_TOKEN`` or ``GITHUB_TOKEN`` from the environment.
+- Needs read-only repository ``Contents`` and ``Metadata`` plus organization
+  ``Members: read`` to inspect ``*-maintainers`` teams. When org team scope is
+  unavailable, collection still succeeds and records
+  ``maintainer_teams_available: false``.
 """
 
 from __future__ import annotations
@@ -39,40 +56,70 @@ USER_AGENT = "open-telemetry-security-posture-collector"
 PAGE_SIZE = 100
 SNAPSHOT_VERSION = 1
 
+# Matches GitHub Actions `uses:` references (both job-level reusable workflows
+# and step-level `- uses:` entries), capturing the action ref without quotes or
+# trailing inline comments.
 USES_LINE_RE = re.compile(
     r"^\s*(?:-\s+)?uses\s*:\s*['\"]?([^'\"#\s]+)['\"]?",
     re.MULTILINE,
 )
+
+# Full 40-hex-character Git commit SHA required for pinned action references.
 SHA_PIN_RE = re.compile(r"^[0-9a-fA-F]{40}$")
-ID_TOKEN_WRITE_RE = re.compile(r"^\s*id-token\s*:\s*write\b", re.MULTILINE)
+
+# Detects workflows generating release attestations or signatures (GitHub
+# Artifact Attestations via actions/attest* or `attestations: write`, or
+# Sigstore Cosign).
+ATTESTATION_WORKFLOW_RE = re.compile(
+    r"(?:actions/attest(?:-build-provenance|-sbom)?\b|^\s*attestations\s*:\s*write\b|\bcosign\b)",
+    re.IGNORECASE | re.MULTILINE,
+)
+
+# Detects an ATX Markdown heading (## through ######) containing "security".
 README_SECURITY_HEADING_RE = re.compile(
     r"^#{2,6}\s+.*\bsecurity\b.*$",
     re.IGNORECASE | re.MULTILINE,
 )
+
+# Detects links to a local SECURITY.md, the org-default SECURITY.md,
+# opentelemetry.io security docs, or GitHub's security advisory/policy tabs.
 README_SECURITY_LINK_RE = re.compile(
     r"(?:SECURITY\.md|opentelemetry\.io/docs/security|open-telemetry/\.github/blob/[^/\s)]+/SECURITY\.md|/security/advisories|/security/policy)",
     re.IGNORECASE,
 )
-RENOVATE_FILES = {
-    ".github/renovate.json",
-    ".github/renovate.json5",
-    "renovate.json",
-    "renovate.json5",
-    ".renovaterc",
-    ".renovaterc.json",
-}
-DEPENDABOT_FILES = {
-    ".github/dependabot.yml",
-    ".github/dependabot.yaml",
-}
+
+# Known repository paths indicating Renovate or Dependabot configuration.
+RENOVATE_FILES = frozenset(
+    {
+        ".github/renovate.json",
+        ".github/renovate.json5",
+        "renovate.json",
+        "renovate.json5",
+        ".renovaterc",
+        ".renovaterc.json",
+    }
+)
+DEPENDABOT_FILES = frozenset(
+    {
+        ".github/dependabot.yml",
+        ".github/dependabot.yaml",
+    }
+)
+README_CANDIDATES = ("README.md", "readme.md", "Readme.md")
+
+# Directories listed directly via the GitHub Contents API if the recursive
+# git/trees response is truncated on very large monorepos.
+TRUNCATED_TREE_FALLBACK_DIRS = ("", ".github", ".github/workflows")
 
 
 class ApiError(RuntimeError):
-    pass
+    """Raised when an upstream HTTP request fails permanently."""
 
 
 @dataclass(frozen=True)
 class HttpResponse:
+    """Minimal immutable HTTP response returned by a transport callable."""
+
     status: int
     headers: dict[str, str]
     body: bytes
@@ -82,6 +129,12 @@ Transport = Callable[[str, dict[str, str]], HttpResponse]
 
 
 def _urlopen_transport(url: str, headers: dict[str, str]) -> HttpResponse:
+    """Default HTTP GET transport backed by ``urllib.request.urlopen``.
+
+    Converts HTTP error responses (4xx/5xx) into ``HttpResponse`` objects so
+    ``PublicHttpClient`` can inspect status codes and ``Retry-After`` headers.
+    Raises ``ApiError`` on connection/DNS failures (``URLError``).
+    """
     request = Request(url, headers=headers, method="GET")
     try:
         with urlopen(request, timeout=30) as response:
@@ -101,7 +154,12 @@ def _urlopen_transport(url: str, headers: dict[str, str]) -> HttpResponse:
 
 
 class PublicHttpClient:
-    """Thin HTTP client for GitHub REST, raw.githubusercontent.com, and Scorecard."""
+    """Thin retrying HTTP client for GitHub REST, raw files, and Scorecard.
+
+    Supports dependency injection of ``transport`` and ``sleep`` for offline
+    unit testing, and tracks ``request_count`` in a thread-safe manner for
+    concurrent repository collection.
+    """
 
     def __init__(
         self,
@@ -111,6 +169,17 @@ class PublicHttpClient:
         sleep: Callable[[float], None] = time.sleep,
         max_retries: int = 3,
     ) -> None:
+        """Initialize the HTTP client.
+
+        Args:
+            token: Optional GitHub Bearer token sent only to GitHub REST API
+                requests (never sent to ``raw.githubusercontent.com`` or
+                ``api.scorecard.dev``).
+            transport: Callable executing an HTTP GET request.
+            sleep: Sleep function used between retry attempts.
+            max_retries: Maximum retries on transient network, 429, 403
+                ``Retry-After``, or 5xx responses.
+        """
         self._token = token or None
         self._transport = transport
         self._sleep = sleep
@@ -119,6 +188,7 @@ class PublicHttpClient:
         self.request_count = 0
 
     def _github_headers(self) -> dict[str, str]:
+        """Build headers for GitHub REST API requests."""
         headers = {
             "Accept": "application/vnd.github+json",
             "User-Agent": USER_AGENT,
@@ -129,6 +199,7 @@ class PublicHttpClient:
         return headers
 
     def _plain_headers(self) -> dict[str, str]:
+        """Build unauthenticated headers for raw file and Scorecard requests."""
         return {"User-Agent": USER_AGENT}
 
     def get(
@@ -138,6 +209,20 @@ class PublicHttpClient:
         github_api: bool = False,
         allow_statuses: tuple[int, ...] = (),
     ) -> HttpResponse:
+        """Perform an HTTP GET with exponential backoff on transient failures.
+
+        Args:
+            url: Absolute URL to fetch.
+            github_api: If ``True``, send GitHub API headers and Bearer token.
+            allow_statuses: Non-2xx status codes to return without raising.
+
+        Returns:
+            The ``HttpResponse`` on 2xx or an allowed status code.
+
+        Raises:
+            ApiError: If all retry attempts fail or an unexpected status is
+                returned.
+        """
         headers = self._github_headers() if github_api else self._plain_headers()
         for attempt in range(self._max_retries + 1):
             with self._lock:
@@ -153,15 +238,18 @@ class PublicHttpClient:
             if 200 <= response.status < 300 or response.status in allow_statuses:
                 return response
 
-            if response.status == 429 or (
-                response.status == 403
-                and "retry-after" in response.headers
-            ):
-                if attempt < self._max_retries:
-                    retry_after = response.headers.get("retry-after", "")
-                    delay = float(retry_after) if retry_after.isdigit() else float(2 ** (attempt + 1))
-                    self._sleep(min(delay, 30.0))
-                    continue
+            is_rate_limited = response.status == 429 or (
+                response.status == 403 and "retry-after" in response.headers
+            )
+            if is_rate_limited and attempt < self._max_retries:
+                retry_after = response.headers.get("retry-after", "")
+                delay = (
+                    float(retry_after)
+                    if retry_after.isdigit()
+                    else float(2 ** (attempt + 1))
+                )
+                self._sleep(min(delay, 30.0))
+                continue
 
             if response.status >= 500 and attempt < self._max_retries:
                 self._sleep(2**attempt)
@@ -179,6 +267,16 @@ class PublicHttpClient:
         *,
         allow_statuses: tuple[int, ...] = (),
     ) -> tuple[int, Any]:
+        """Fetch and decode JSON from a GitHub REST API path.
+
+        Args:
+            path: API path starting with ``/`` (e.g., ``/orgs/open-telemetry/repos``).
+            query: Optional query parameters to URL-encode.
+            allow_statuses: Non-2xx status codes to return as ``(status, None)``.
+
+        Returns:
+            Tuple of ``(status_code, decoded_json_or_none)``.
+        """
         url = f"{API_ROOT}{path}"
         if query:
             url = f"{url}?{urlencode(query)}"
@@ -191,6 +289,7 @@ class PublicHttpClient:
             raise ApiError(f"invalid JSON from {url}: {error}") from error
 
     def get_raw_text(self, org: str, repo: str, ref: str, path: str) -> str | None:
+        """Fetch a UTF-8 file from ``raw.githubusercontent.com``, or ``None`` on 404."""
         encoded_path = "/".join(quote(part) for part in path.split("/"))
         url = f"{RAW_ROOT}/{quote(org)}/{quote(repo)}/{quote(ref)}/{encoded_path}"
         response = self.get(url, github_api=False, allow_statuses=(404,))
@@ -199,8 +298,21 @@ class PublicHttpClient:
         return response.body.decode("utf-8", errors="replace")
 
 
+# ---------------------------------------------------------------------------
+# Pure parsing and static inspection helpers
+# ---------------------------------------------------------------------------
+
+
 def parse_people_yml(content: str | None) -> dict[str, dict[str, Any]]:
-    """Parse open-telemetry/community/people.yml into lowercase-keyed map."""
+    """Parse ``open-telemetry/community/people.yml`` into a case-insensitive map.
+
+    Args:
+        content: Raw YAML content of ``people.yml``, or ``None``.
+
+    Returns:
+        Dictionary mapping lowercased GitHub login (``login.casefold()``) to
+        its metadata dictionary (which may include ``slackMemberId``).
+    """
     if not content:
         return {}
     raw = yaml.safe_load(content)
@@ -216,14 +328,42 @@ def parse_people_yml(content: str | None) -> dict[str, dict[str, Any]]:
     return normalized
 
 
+def _is_pinned_action_ref(ref: str) -> bool | None:
+    """Classify a GitHub Actions ``uses:`` target as pinned, unpinned, or ignored.
+
+    Returns:
+        ``None`` for local actions (``./...``) or references without ``@``;
+        ``True`` if pinned to a ``@sha256:`` digest (for ``docker://``) or a
+        40-hex-character commit SHA; ``False`` otherwise.
+    """
+    if ref.startswith("./") or ref.startswith(".\\"):
+        return None
+    if ref.startswith("docker://"):
+        return "@sha256:" in ref
+    if "@" not in ref:
+        return None
+    action_ref = ref.rsplit("@", 1)[1]
+    return bool(SHA_PIN_RE.match(action_ref))
+
+
 def inspect_workflows(workflows: dict[str, str]) -> dict[str, Any]:
-    """Analyze workflow YAML files for SHA pinning, OIDC, and security scanners."""
+    """Analyze workflow YAML files for SHA pinning, attestations, and scanners.
+
+    Args:
+        workflows: Mapping of workflow path (e.g., ``.github/workflows/ci.yml``)
+            to raw YAML file text.
+
+    Returns:
+        Summary dictionary with workflow count, external action counts, list of
+        unpinned references, and boolean adoption flags for zizmor, CodeQL,
+        Scorecard, and release attestation tooling (``actions/attest`` / Cosign).
+    """
     total_uses = 0
     unpinned: list[dict[str, str]] = []
     has_zizmor = False
     has_codeql = False
     has_scorecard = False
-    has_oidc_permission = False
+    has_release_attestation = False
 
     for path, content in sorted(workflows.items()):
         lower = content.lower()
@@ -233,23 +373,16 @@ def inspect_workflows(workflows: dict[str, str]) -> dict[str, Any]:
             has_codeql = True
         if "scorecard-action" in lower or "/workflows/scorecard.yml" in lower:
             has_scorecard = True
-        if ID_TOKEN_WRITE_RE.search(content):
-            has_oidc_permission = True
+        if ATTESTATION_WORKFLOW_RE.search(content):
+            has_release_attestation = True
 
         for match in USES_LINE_RE.finditer(content):
             ref = match.group(1)
-            if ref.startswith("./") or ref.startswith(".\\"):
-                continue
-            if ref.startswith("docker://"):
-                total_uses += 1
-                if "@sha256:" not in ref:
-                    unpinned.append({"workflow": path, "uses": ref})
-                continue
-            if "@" not in ref:
+            pinned = _is_pinned_action_ref(ref)
+            if pinned is None:
                 continue
             total_uses += 1
-            action_ref = ref.rsplit("@", 1)[1]
-            if not SHA_PIN_RE.match(action_ref):
+            if not pinned:
                 unpinned.append({"workflow": path, "uses": ref})
 
     return {
@@ -260,28 +393,49 @@ def inspect_workflows(workflows: dict[str, str]) -> dict[str, Any]:
         "has_zizmor": has_zizmor,
         "has_codeql": has_codeql,
         "has_scorecard_workflow": has_scorecard,
-        "has_oidc_permission": has_oidc_permission,
+        "has_release_attestation_workflow": has_release_attestation,
     }
 
 
 def inspect_readme(content: str | None) -> dict[str, Any]:
-    """Check whether README.md has a Security section and policy link."""
+    """Check whether ``README.md`` has a Security heading and a policy link.
+
+    Args:
+        content: Raw UTF-8 text of ``README.md``, or ``None`` if absent.
+
+    Returns:
+        Dictionary with ``present``, ``has_security_section``, and
+        ``has_security_policy_link`` booleans.
+    """
     if content is None:
         return {
             "present": False,
             "has_security_section": False,
             "has_security_policy_link": False,
         }
-    has_heading = bool(README_SECURITY_HEADING_RE.search(content))
-    has_link = bool(README_SECURITY_LINK_RE.search(content))
     return {
         "present": True,
-        "has_security_section": has_heading,
-        "has_security_policy_link": has_link,
+        "has_security_section": bool(README_SECURITY_HEADING_RE.search(content)),
+        "has_security_policy_link": bool(README_SECURITY_LINK_RE.search(content)),
     }
 
 
+def _normalize_repo_relative_path(raw_path: str) -> str:
+    """Strip leading ``./`` segments and ``/`` without corrupting dotfiles like ``.github/``."""
+    normalized = raw_path.strip()
+    while normalized.startswith("./"):
+        normalized = normalized[2:]
+    return normalized.lstrip("/")
+
+
+# ---------------------------------------------------------------------------
+# Organization and per-repository collector
+# ---------------------------------------------------------------------------
+
+
 class SecurityPostureCollector:
+    """Orchestrates public security posture collection across an organization."""
+
     def __init__(
         self,
         client: PublicHttpClient,
@@ -290,6 +444,15 @@ class SecurityPostureCollector:
         skip_scorecard: bool = False,
         now: Callable[[], datetime] = lambda: datetime.now(UTC),
     ) -> None:
+        """Initialize the collector.
+
+        Args:
+            client: ``PublicHttpClient`` used for all upstream HTTP requests.
+            org: GitHub organization name to scan (default ``open-telemetry``).
+            skip_scorecard: If ``True``, skip ``api.scorecard.dev`` lookups.
+            now: Clock callable returning current UTC ``datetime`` (injectable
+                for deterministic tests).
+        """
         self._client = client
         self._org = org
         self._skip_scorecard = skip_scorecard
@@ -299,6 +462,19 @@ class SecurityPostureCollector:
         self,
         selected: list[str] | None = None,
     ) -> list[dict[str, Any]]:
+        """List active (non-archived, non-disabled) public repositories.
+
+        Args:
+            selected: Optional list of specific repository names to fetch
+                instead of enumerating the entire organization.
+
+        Returns:
+            Sorted list of GitHub repository metadata dictionaries.
+
+        Raises:
+            ApiError: If an explicitly selected repository is private or an
+                API response has an unexpected shape.
+        """
         if selected:
             repos: list[dict[str, Any]] = []
             for name in sorted(set(selected)):
@@ -343,6 +519,11 @@ class SecurityPostureCollector:
         return repos
 
     def load_people_yml(self) -> tuple[bool, dict[str, dict[str, Any]]]:
+        """Fetch and parse ``{org}/community/people.yml``.
+
+        Returns:
+            Tuple of ``(loaded, people_map)``.
+        """
         content = self._client.get_raw_text(
             self._org, "community", "main", "people.yml"
         )
@@ -354,31 +535,32 @@ class SecurityPostureCollector:
         self,
         target_repos: set[str],
     ) -> tuple[bool, dict[str, list[str]]]:
-        """Map repo name -> list of GitHub logins in org *-maintainers teams.
+        """Map repository name to sorted GitHub logins from ``*-maintainers`` teams.
 
-        Returns (available, repo_to_maintainers). When the token lacks org
-        Members: read permission (or is unauthenticated), returns (False, {}).
+        Args:
+            target_repos: Set of active public repository names being scanned;
+                teams that do not grant access to any target repo are skipped.
+
+        Returns:
+            Tuple of ``(available, repo_to_maintainers)``. Returns
+            ``(False, {})`` when the token lacks org ``Members: read`` scope
+            (or is unauthenticated).
         """
-        status, first_page = self._client.get_github_json(
-            f"/orgs/{quote(self._org)}/teams",
-            {"per_page": str(PAGE_SIZE), "page": "1"},
-            allow_statuses=(401, 403, 404),
-        )
-        if status != 200 or not isinstance(first_page, list):
-            return False, {}
-
-        teams = list(first_page)
-        page = 2
-        while len(first_page) == PAGE_SIZE:
-            status, next_page = self._client.get_github_json(
+        teams: list[dict[str, Any]] = []
+        page = 1
+        while True:
+            allow = (401, 403, 404) if page == 1 else (401, 403)
+            status, batch = self._client.get_github_json(
                 f"/orgs/{quote(self._org)}/teams",
                 {"per_page": str(PAGE_SIZE), "page": str(page)},
-                allow_statuses=(401, 403),
+                allow_statuses=allow,
             )
-            if status != 200 or not isinstance(next_page, list):
+            if status != 200 or not isinstance(batch, list):
+                if page == 1:
+                    return False, {}
                 break
-            teams.extend(next_page)
-            if len(next_page) < PAGE_SIZE:
+            teams.extend(batch)
+            if len(batch) < PAGE_SIZE:
                 break
             page += 1
 
@@ -419,6 +601,7 @@ class SecurityPostureCollector:
         }
 
     def _list_paginated_github(self, path: str) -> list[dict[str, Any]]:
+        """Collect all pages of a paginated GitHub REST list endpoint."""
         results: list[dict[str, Any]] = []
         page = 1
         while True:
@@ -436,8 +619,15 @@ class SecurityPostureCollector:
         return results
 
     def fetch_scorecard(self, repo_name: str) -> dict[str, Any]:
+        """Fetch latest OpenSSF Scorecard summary from ``api.scorecard.dev``.
+
+        Returns a dict with ``status`` (``ok``, ``not_onboarded``,
+        ``unavailable``, or ``skipped``), ``score``, ``date``, and ``checks``.
+        Never raises on upstream Scorecard outages so collection can continue.
+        """
         if self._skip_scorecard:
             return {"status": "skipped", "score": None, "date": None, "checks": {}}
+
         url = f"{SCORECARD_API_ROOT}/{quote(self._org)}/{quote(repo_name)}"
         try:
             response = self._client.get(
@@ -495,73 +685,171 @@ class SecurityPostureCollector:
             "checks": checks,
         }
 
-    def collect_repository(
-        self,
-        repo_meta: dict[str, Any],
-        *,
-        people: dict[str, dict[str, Any]],
-        teams_available: bool,
-        maintainers: list[str],
-    ) -> dict[str, Any]:
-        name = repo_meta["name"]
-        default_branch = repo_meta.get("default_branch") or "main"
+    # --- Per-repository signal helpers ---
 
-        pvr_status, pvr_body = self._client.get_github_json(
-            f"/repos/{quote(self._org)}/{quote(name)}/private-vulnerability-reporting",
+    def _fetch_private_vulnerability_reporting(self, repo_name: str) -> bool | None:
+        """Query whether GitHub Private Vulnerability Reporting is enabled."""
+        status, body = self._client.get_github_json(
+            f"/repos/{quote(self._org)}/{quote(repo_name)}/private-vulnerability-reporting",
             allow_statuses=(403, 404),
         )
-        pvr_enabled: bool | None = (
-            bool(pvr_body.get("enabled"))
-            if pvr_status == 200 and isinstance(pvr_body, dict)
-            else None
-        )
+        if status == 200 and isinstance(body, dict):
+            return bool(body.get("enabled"))
+        return None
 
-        # Fetch top-level and .github file tree in one call where possible.
-        tree_status, tree_body = self._client.get_github_json(
-            f"/repos/{quote(self._org)}/{quote(name)}/git/trees/{quote(default_branch)}",
+    def _list_directory_files(
+        self,
+        repo_name: str,
+        default_branch: str,
+        directory: str,
+    ) -> set[str]:
+        """List direct file paths in ``directory`` via the GitHub Contents API."""
+        suffix = f"/{quote(directory, safe='/')}" if directory else ""
+        status, entries = self._client.get_github_json(
+            f"/repos/{quote(self._org)}/{quote(repo_name)}/contents{suffix}",
+            {"ref": default_branch},
+            allow_statuses=(403, 404),
+        )
+        if status != 200 or not isinstance(entries, list):
+            return set()
+        return {
+            entry["path"]
+            for entry in entries
+            if isinstance(entry, dict)
+            and entry.get("type") == "file"
+            and isinstance(entry.get("path"), str)
+        }
+
+    def _fetch_default_branch_blobs(
+        self,
+        repo_name: str,
+        default_branch: str,
+    ) -> tuple[set[str], bool]:
+        """Fetch blob paths on ``default_branch``, handling GitHub tree truncation.
+
+        On large monorepos (e.g., ``opentelemetry-collector-contrib``),
+        ``git/trees?recursive=1`` sets ``"truncated": true`` and omits entries.
+        When truncated, this method supplements the tree with exact Contents API
+        listings of root, ``.github``, and ``.github/workflows`` so security
+        metadata, workflows, and Renovate/Dependabot files are never missed.
+
+        Returns:
+            Tuple of ``(blob_paths, tree_truncated)``. When ``tree_truncated``
+            is ``True``, callers must not treat absence from ``blob_paths`` as
+            proof that an arbitrary nested path does not exist.
+        """
+        status, body = self._client.get_github_json(
+            f"/repos/{quote(self._org)}/{quote(repo_name)}/git/trees/{quote(default_branch)}",
             {"recursive": "1"},
             allow_statuses=(404, 409),
         )
         blob_paths: set[str] = set()
-        if tree_status == 200 and isinstance(tree_body, dict):
-            for entry in tree_body.get("tree") or []:
+        truncated = True
+        if status == 200 and isinstance(body, dict):
+            truncated = bool(body.get("truncated", False))
+            for entry in body.get("tree") or []:
                 if entry.get("type") == "blob" and isinstance(entry.get("path"), str):
                     blob_paths.add(entry["path"])
 
-        def read_if_present(path: str) -> str | None:
-            if blob_paths and path not in blob_paths:
-                return None
-            return self._client.get_raw_text(self._org, name, default_branch, path)
+        if truncated and status == 200:
+            for directory in TRUNCATED_TREE_FALLBACK_DIRS:
+                blob_paths.update(
+                    self._list_directory_files(repo_name, default_branch, directory)
+                )
 
-        otel_security_raw = read_if_present(OTEL_SECURITY_PATH)
-        otel_security = parse_otel_security_yaml(otel_security_raw)
+        return blob_paths, truncated
 
+    def _read_repo_file(
+        self,
+        repo_name: str,
+        default_branch: str,
+        path: str,
+        blob_paths: set[str],
+        *,
+        tree_truncated: bool = False,
+    ) -> str | None:
+        """Fetch a file from ``raw.githubusercontent.com``.
+
+        When the recursive tree listing is complete (``not tree_truncated``),
+        skips the HTTP request if ``path`` is not in ``blob_paths``.
+        """
+        if blob_paths and not tree_truncated and path not in blob_paths:
+            return None
+        return self._client.get_raw_text(self._org, repo_name, default_branch, path)
+
+    def _repo_file_exists(
+        self,
+        repo_name: str,
+        default_branch: str,
+        path: str,
+        blob_paths: set[str],
+        *,
+        tree_truncated: bool = False,
+    ) -> bool:
+        """Return whether ``path`` exists on ``default_branch``."""
+        if path in blob_paths:
+            return True
+        if blob_paths and not tree_truncated:
+            return False
+        return (
+            self._client.get_raw_text(self._org, repo_name, default_branch, path)
+            is not None
+        )
+
+    def _load_security_insights(
+        self,
+        repo_name: str,
+        default_branch: str,
+        blob_paths: set[str],
+        *,
+        tree_truncated: bool = False,
+    ) -> dict[str, Any]:
+        """Locate and parse ``.github/security-insights.yml`` or ``SECURITY-INSIGHTS.yml``."""
         insights_path: str | None = None
         insights_raw: str | None = None
         for candidate in SECURITY_INSIGHTS_PATHS:
-            content = read_if_present(candidate)
+            content = self._read_repo_file(
+                repo_name,
+                default_branch,
+                candidate,
+                blob_paths,
+                tree_truncated=tree_truncated,
+            )
             if content is not None:
                 insights_path = candidate
                 insights_raw = content
                 break
-        security_insights = parse_security_insights_yaml(
-            insights_raw, path=insights_path
-        )
+        return parse_security_insights_yaml(insights_raw, path=insights_path).to_dict()
 
+    def _load_readme_info(
+        self,
+        repo_name: str,
+        default_branch: str,
+        blob_paths: set[str],
+        *,
+        tree_truncated: bool = False,
+    ) -> dict[str, Any]:
+        """Locate the top-level README and inspect its Security section."""
         readme_content = None
-        for candidate in ("README.md", "readme.md", "Readme.md"):
-            readme_content = read_if_present(candidate)
+        for candidate in README_CANDIDATES:
+            readme_content = self._read_repo_file(
+                repo_name,
+                default_branch,
+                candidate,
+                blob_paths,
+                tree_truncated=tree_truncated,
+            )
             if readme_content is not None:
                 break
-        readme_info = inspect_readme(readme_content)
+        return inspect_readme(readme_content)
 
-        threat_model_path = otel_security.threat_model or "THREAT_MODEL.md"
-        threat_model_present = (
-            threat_model_path in blob_paths
-            if blob_paths
-            else read_if_present(threat_model_path) is not None
-        )
-
+    def _collect_workflows(
+        self,
+        repo_name: str,
+        default_branch: str,
+        blob_paths: set[str],
+    ) -> dict[str, Any]:
+        """Fetch all top-level ``.github/workflows/*.yml|yaml`` files and analyze them."""
         workflow_paths = sorted(
             path
             for path in blob_paths
@@ -572,38 +860,120 @@ class SecurityPostureCollector:
         workflows: dict[str, str] = {}
         for wf_path in workflow_paths:
             wf_content = self._client.get_raw_text(
-                self._org, name, default_branch, wf_path
+                self._org, repo_name, default_branch, wf_path
             )
             if wf_content is not None:
                 workflows[wf_path] = wf_content
-        workflow_info = inspect_workflows(workflows)
+        return inspect_workflows(workflows)
 
+    def _check_attested_releases_url(
+        self,
+        repo_name: str,
+        default_branch: str,
+        doc_url: str | None,
+        blob_paths: set[str],
+        *,
+        tree_truncated: bool = False,
+    ) -> bool | None:
+        """Verify an attested ``attested_releases.url`` exists when repo-relative."""
+        if not doc_url:
+            return None
+        if doc_url.startswith(("http://", "https://")):
+            return True
+        normalized_path = _normalize_repo_relative_path(doc_url)
+        return self._repo_file_exists(
+            repo_name,
+            default_branch,
+            normalized_path,
+            blob_paths,
+            tree_truncated=tree_truncated,
+        )
+
+    @staticmethod
+    def _find_missing_slack_ids(
+        maintainers: list[str],
+        people: dict[str, dict[str, Any]],
+        *,
+        teams_available: bool,
+    ) -> list[str]:
+        """Return maintainer logins lacking a non-empty ``slackMemberId`` in ``people.yml``."""
+        if not teams_available:
+            return []
+        missing: list[str] = []
+        for login in maintainers:
+            entry = people.get(login.casefold())
+            slack_id = entry.get("slackMemberId") if entry else None
+            if not isinstance(slack_id, str) or not slack_id.strip():
+                missing.append(login)
+        return missing
+
+    def collect_repository(
+        self,
+        repo_meta: dict[str, Any],
+        *,
+        people: dict[str, dict[str, Any]],
+        teams_available: bool,
+        maintainers: list[str],
+    ) -> dict[str, Any]:
+        """Collect all public security posture signals for a single repository.
+
+        Args:
+            repo_meta: Repository object from GitHub's ``/orgs/{org}/repos``
+                or ``/repos/{org}/{name}`` endpoint.
+            people: Parsed ``community/people.yml`` map (lowercased login keys).
+            teams_available: Whether org ``*-maintainers`` teams were readable.
+            maintainers: GitHub logins belonging to this repo's maintainer team(s).
+
+        Returns:
+            Raw per-repository signal dictionary consumed by ``evaluate.py``.
+        """
+        name = repo_meta["name"]
+        default_branch = repo_meta.get("default_branch") or "main"
+
+        pvr_enabled = self._fetch_private_vulnerability_reporting(name)
+        blob_paths, tree_truncated = self._fetch_default_branch_blobs(
+            name, default_branch
+        )
+
+        otel_security_raw = self._read_repo_file(
+            name,
+            default_branch,
+            OTEL_SECURITY_PATH,
+            blob_paths,
+            tree_truncated=tree_truncated,
+        )
+        otel_security = parse_otel_security_yaml(otel_security_raw)
+
+        security_insights = self._load_security_insights(
+            name, default_branch, blob_paths, tree_truncated=tree_truncated
+        )
+        readme_info = self._load_readme_info(
+            name, default_branch, blob_paths, tree_truncated=tree_truncated
+        )
+
+        threat_model_path = otel_security.threat_model or "THREAT_MODEL.md"
+        threat_model_present = self._repo_file_exists(
+            name,
+            default_branch,
+            _normalize_repo_relative_path(threat_model_path),
+            blob_paths,
+            tree_truncated=tree_truncated,
+        )
+
+        workflow_info = self._collect_workflows(name, default_branch, blob_paths)
         has_renovate = bool(blob_paths & RENOVATE_FILES)
         has_dependabot = bool(blob_paths & DEPENDABOT_FILES)
-
         scorecard = self.fetch_scorecard(name)
-
-        # Check reproducible release link if relative path inside repo.
-        repro_url = otel_security.reproducible_releases_url
-        repro_url_exists: bool | None = None
-        if repro_url:
-            if repro_url.startswith(("http://", "https://")):
-                repro_url_exists = True
-            else:
-                normalized_path = repro_url.lstrip("./")
-                repro_url_exists = (
-                    normalized_path in blob_paths
-                    if blob_paths
-                    else read_if_present(normalized_path) is not None
-                )
-
-        missing_slack: list[str] = []
-        if teams_available:
-            for login in maintainers:
-                entry = people.get(login.casefold())
-                slack_id = entry.get("slackMemberId") if entry else None
-                if not isinstance(slack_id, str) or not slack_id.strip():
-                    missing_slack.append(login)
+        attested_url_exists = self._check_attested_releases_url(
+            name,
+            default_branch,
+            otel_security.attested_releases_url,
+            blob_paths,
+            tree_truncated=tree_truncated,
+        )
+        missing_slack = self._find_missing_slack_ids(
+            maintainers, people, teams_available=teams_available
+        )
 
         return {
             "repository": name,
@@ -614,7 +984,7 @@ class SecurityPostureCollector:
             "has_issues": bool(repo_meta.get("has_issues", False)),
             "private_vulnerability_reporting_enabled": pvr_enabled,
             "otel_security": otel_security.to_dict(),
-            "security_insights": security_insights.to_dict(),
+            "security_insights": security_insights,
             "readme": readme_info,
             "threat_model": {
                 "path": threat_model_path,
@@ -625,7 +995,7 @@ class SecurityPostureCollector:
                 "has_renovate": has_renovate,
                 "has_dependabot": has_dependabot,
             },
-            "reproducible_releases_url_exists": repro_url_exists,
+            "attested_releases_url_exists": attested_url_exists,
             "scorecard": scorecard,
             "maintainers": {
                 "teams_available": teams_available,
@@ -642,8 +1012,22 @@ class SecurityPostureCollector:
         max_workers: int = 4,
         teams_override: dict[str, list[str]] | None = None,
     ) -> dict[str, Any]:
+        """Collect raw security posture signals across all target repositories.
+
+        Args:
+            selected_repositories: Optional subset of repository names to scan.
+            max_workers: Thread pool concurrency for per-repository collection.
+            teams_override: Optional mapping of repo name to maintainer logins,
+                bypassing GitHub org team API calls.
+
+        Returns:
+            Full organization raw snapshot dictionary ready for ``evaluate.py``.
+        """
         collected_at = (
-            self._now().astimezone(UTC).isoformat(timespec="seconds").replace("+00:00", "Z")
+            self._now()
+            .astimezone(UTC)
+            .isoformat(timespec="seconds")
+            .replace("+00:00", "Z")
         )
         repos = self.list_active_repositories(selected=selected_repositories)
         people_loaded, people = self.load_people_yml()
@@ -684,19 +1068,34 @@ class SecurityPostureCollector:
         }
 
 
-def main() -> None:
+def _build_arg_parser() -> argparse.ArgumentParser:
+    """Create the CLI argument parser for ``collect.py``."""
     parser = argparse.ArgumentParser(
         description="Collect public OpenTelemetry repository security posture signals."
     )
-    parser.add_argument("--org", default="open-telemetry")
+    parser.add_argument(
+        "--org",
+        default="open-telemetry",
+        help="GitHub organization to scan (default: open-telemetry).",
+    )
     parser.add_argument(
         "--repo",
         action="append",
         dest="repos",
         help="Collect only the named repository (repeatable).",
     )
-    parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--max-workers", type=int, default=4)
+    parser.add_argument(
+        "--output",
+        type=Path,
+        required=True,
+        help="Destination path for the raw snapshot JSON.",
+    )
+    parser.add_argument(
+        "--max-workers",
+        type=int,
+        default=4,
+        help="Maximum concurrent worker threads for per-repo collection.",
+    )
     parser.add_argument(
         "--skip-scorecard",
         action="store_true",
@@ -707,7 +1106,12 @@ def main() -> None:
         type=Path,
         help="Optional JSON file mapping repo name to maintainer GitHub logins.",
     )
-    args = parser.parse_args()
+    return parser
+
+
+def main() -> None:
+    """CLI entrypoint for collecting public repository security posture signals."""
+    args = _build_arg_parser().parse_args()
 
     token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
     teams_override = None
