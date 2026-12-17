@@ -63,38 +63,29 @@ def stale_policy_environment(config: dict[str, Any]) -> dict[str, str]:
     allowed = {"remind_after_business_days", "warn_after_days", "close_after_days"}
     if author.keys() - allowed:
         raise ValueError(f"unknown author_stale settings: {sorted(author.keys() - allowed)}")
-    if "close_stale_exempt_labels" in config:
-        legacy_labels = config["close_stale_exempt_labels"]
-        if not isinstance(legacy_labels, list) or any(
-            not isinstance(label, str) or label.casefold() not in NEVER_STALE_LABELS
-            for label in legacy_labels
-        ):
-            raise ValueError(
-                "close_stale_exempt_labels cannot add custom exemptions; "
-                "use the built-in 'never stale' or 'never-stale' label"
-            )
-    # Flat values remain the worker protocol, including for older scripts
-    # selected during a staged rollout.
-    env = {
-        "AUTHOR_REMINDER_AFTER_BUSINESS_DAYS": str(days(
-            author.get("remind_after_business_days", config.get("author_reminder_after_business_days", 2)),
-            "author_stale.remind_after_business_days",
-        )),
-        "CLOSE_STALE_AFTER_DAYS": str(days(
-            author.get("close_after_days", config.get("close_stale_after_days", 0)),
-            "author_stale.close_after_days", allow_zero=True,
-        )),
-        "CLOSE_STALE_EXEMPT_LABELS_JSON": json.dumps(sorted(NEVER_STALE_LABELS)),
-        "AUTHOR_STALE_JSON": "null",
-    }
+    reminder = days(
+        author.get("remind_after_business_days", 2), "author_stale.remind_after_business_days",
+    )
+    close = days(
+        author.get("close_after_days", 0), "author_stale.close_after_days", allow_zero=True,
+    )
+    warning = None
     if "warn_after_days" in author:
-        policy = inactivity_policy({
+        warning = inactivity_policy({
             "warn_after_days": author["warn_after_days"],
-            "close_after_days": int(env["CLOSE_STALE_AFTER_DAYS"]),
+            "close_after_days": close,
         }, "author_stale")
-        env["AUTHOR_STALE_JSON"] = json.dumps(policy)
-        # A worker without warning support must not close before a warning.
-        env["CLOSE_STALE_AFTER_DAYS"] = "0"
+        # A warning must be delivered before this policy can close a PR.
+        close = 0
+    env = {
+        "AUTHOR_STALE_JSON": json.dumps(warning),
+        "AUTHOR_STALE_REMIND_AFTER_BUSINESS_DAYS": str(reminder),
+        "AUTHOR_STALE_CLOSE_AFTER_REMINDER_DAYS": str(close),
+        # Keep v0.30.0 workers compatible until promotion and drain completion.
+        "AUTHOR_REMINDER_AFTER_BUSINESS_DAYS": str(reminder),
+        "CLOSE_STALE_AFTER_DAYS": str(close),
+        "CLOSE_STALE_EXEMPT_LABELS_JSON": json.dumps(sorted(NEVER_STALE_LABELS)),
+    }
     for name in ("reviewer_stale", "draft_stale"):
         env[f"{name.upper()}_JSON"] = json.dumps(
             inactivity_policy(config[name], name) if name in config else None

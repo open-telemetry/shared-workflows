@@ -360,8 +360,7 @@ class StalePullRequestTest(unittest.TestCase):
     def test_author_activity_invalidates_warning_without_restarting_the_friendly_nudge(self) -> None:
         self.route = "author"
         with patch.dict(os.environ, stale_policy_environment({
-            "close_stale_after_days": 14,
-            "author_stale": {"warn_after_days": 7},
+            "author_stale": {"warn_after_days": 7, "close_after_days": 14},
         })):
             self.deliver()
             episode = self.entry()["episode_id"]

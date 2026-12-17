@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 from dataclasses import replace
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import os
 import unittest
 from unittest.mock import Mock, patch
@@ -245,6 +245,14 @@ class AuthorNudgePolicyTest(unittest.TestCase):
                 )
 
             self.assertEqual(expected, due)
+
+    def test_new_author_timers_work_without_legacy_inputs(self) -> None:
+        with patch.dict(os.environ, {
+            "AUTHOR_STALE_REMIND_AFTER_BUSINESS_DAYS": "5",
+            "AUTHOR_STALE_CLOSE_AFTER_REMINDER_DAYS": "14",
+        }, clear=True):
+            self.assertEqual(timedelta(days=5), author_nudge.author_reminder_after())
+            self.assertEqual(timedelta(days=14), author_nudge.close_stale_after())
 
     def test_invalid_reminder_interval_is_rejected(self) -> None:
         for value in ("0", "-1", "1.5", "invalid"):
