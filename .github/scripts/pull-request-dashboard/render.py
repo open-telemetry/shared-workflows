@@ -19,6 +19,7 @@ from route_presentation import ROUTE_ORDER, route_label
 from native_stacks import NativeStack
 from utils import (
     COPILOT_REVIEWER_LOGINS,
+    DASHBOARD_REVIEW_BOT_LOGIN,
     actor_login,
     activity_age,
     is_copilot_reviewer_login,
@@ -346,8 +347,18 @@ def display_reviewers(facts: DashboardFacts) -> list[ReviewerSummary]:
 
 
 def reviewers_cell_text(facts: DashboardFacts) -> str:
+    reviewers = display_reviewers(facts)
+    if facts.pre_handoff_review_pending:
+        bot_name = DASHBOARD_REVIEW_BOT_LOGIN.removesuffix("[bot]")
+        for index, reviewer in enumerate(reviewers):
+            if reviewer.login.lower() == DASHBOARD_REVIEW_BOT_LOGIN:
+                reviewers[index] = replace(reviewer, login=bot_name, pending_review=True)
+                break
+        else:
+            reviewers.append(ReviewerSummary(login=bot_name, pending_review=True))
+
     parts = []
-    for reviewer in display_reviewers(facts):
+    for reviewer in reviewers:
         login = markdown_escape(reviewer_display_name(reviewer.login))
         if not login:
             continue

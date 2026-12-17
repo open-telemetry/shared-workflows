@@ -297,6 +297,26 @@ class RenderTest(unittest.TestCase):
 
         self.assertEqual("reviewer&nbsp;⏳\u2060🔴", cell)
 
+    def test_pending_dashboard_review_appears_without_a_github_review_request(self) -> None:
+        facts = dashboard_facts(
+            pre_handoff_review_since="2026-07-01T00:00:00Z",
+            pre_handoff_review_pending=True,
+        )
+
+        self.assertEqual("otelbot&nbsp;⏳", reviewers_cell_text(facts))
+        self.assertEqual("", reviewers_cell_text(facts.with_changes(pre_handoff_review_pending=False)))
+
+    def test_pending_dashboard_review_keeps_existing_bot_feedback_in_one_entry(self) -> None:
+        cell = reviewers_cell_text(dashboard_facts(
+            reviewers=[
+                {"login": "otelbot[bot]", "unresolved_thread": True},
+                {"login": "reviewer", "approved": True},
+            ],
+            pre_handoff_review_pending=True,
+        ))
+
+        self.assertEqual("otelbot&nbsp;⏳\u2060💬<br>reviewer&nbsp;✅", cell)
+
     def test_copilot_without_unresolved_feedback_is_hidden(self) -> None:
         for login in (
             "copilot",

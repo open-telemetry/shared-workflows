@@ -8,6 +8,7 @@ from dashboard_contracts import DashboardFacts
 
 DEFAULT_TRUNCATE_CHARS = 1200
 GATE_HOLD_LIMIT = timedelta(hours=4)
+DASHBOARD_REVIEW_BOT_LOGIN = "otelbot[bot]"
 
 
 def markdown_escape(s: str) -> str:
