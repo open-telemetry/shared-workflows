@@ -77,6 +77,21 @@ def normalize_author_identity(login: str) -> str:
     return normalized
 
 
+_MAINTENANCE_APP_IDENTITIES = {"dependabot", "otelbot", "renovate"}
+
+
+def is_maintenance_bot_author(login: str) -> bool:
+    normalized_login = (login or "").strip().casefold()
+    identity = normalize_author_identity(normalized_login)
+    return identity == "opentelemetrybot" or (
+        identity in _MAINTENANCE_APP_IDENTITIES
+        and (
+            normalized_login.startswith("app/")
+            or normalized_login.endswith("[bot]")
+        )
+    )
+
+
 def is_unattended_author_login(login: str) -> bool:
     normalized = (login or "").strip().casefold()
     return (

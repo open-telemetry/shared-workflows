@@ -161,7 +161,7 @@ class PublishablePrsTest(unittest.TestCase):
     def test_omits_untracked_non_drafts_during_initial_backfill(self) -> None:
         prs = [
             {"number": 1, "isDraft": False},
-            {"number": 2, "isDraft": False},
+            {"number": 2, "isDraft": False, "author": {"login": "opentelemetrybot"}},
             {"number": 3, "isDraft": True},
             {"number": 4, "isDraft": False},
         ]

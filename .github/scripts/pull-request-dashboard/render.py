@@ -23,6 +23,7 @@ from utils import (
     actor_login,
     activity_age,
     is_copilot_reviewer_login,
+    is_maintenance_bot_author,
     is_unattended_author_login,
     markdown_escape,
     normalize_author_identity,
@@ -477,11 +478,12 @@ def render_pr_tables(
             drafts.append(pr)
             continue
         res = results_by_number.get(pr["number"])
-        route = (
-            res.route.value
-            if res is not None
-            else DashboardRoute.UNKNOWN.value
-        )
+        if res is not None:
+            route = res.route.value
+        elif is_maintenance_bot_author(actor_login(pr.get("author"))):
+            route = DashboardRoute.APPROVER.value
+        else:
+            route = DashboardRoute.UNKNOWN.value
         if route not in ROUTE_ORDER:
             route = "unknown"
         by_route.setdefault(route, []).append(pr)
