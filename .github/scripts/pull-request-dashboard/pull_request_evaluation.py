@@ -384,8 +384,10 @@ def _failure_result(
 
 def _evaluation_diagnostics(
     lifecycle: DiscussionLifecycleOutcome,
+    feedback_classifications: tuple[ClassificationResult, ...],
 ) -> EvaluationDiagnostics:
     return EvaluationDiagnostics(
+        reviewer_feedback_classifications=feedback_classifications,
         review_threads=lifecycle.prepared.review_threads,
         top_level_items=lifecycle.prepared.top_level_items,
         top_level_author_comment_items=(
@@ -536,6 +538,7 @@ async def evaluate_pull_request(
             top_level_feedback_cutoff=facts.dashboard_top_level_feedback_cutoff,
             previous_history=previous_top_level_history,
         )
+        feedback_classifications: tuple[ClassificationResult, ...] = ()
         if reviewer_handoff_active(facts):
             # Old discussions cannot block a break-glass handoff. Only newer
             # human feedback is classified to decide whether the reviewer has
@@ -594,7 +597,7 @@ async def evaluate_pull_request(
                 classification_service,
                 preserve_cache=bool(release_threads),
             )
-        diagnostics = _evaluation_diagnostics(lifecycle)
+        diagnostics = _evaluation_diagnostics(lifecycle, feedback_classifications)
         if lifecycle.failed_classifications:
             return EvaluationFailure(
                 pr_number=number,

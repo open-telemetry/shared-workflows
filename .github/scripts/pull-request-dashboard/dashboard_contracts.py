@@ -259,6 +259,7 @@ class EvaluationDiagnostics:
     review_thread_classifications: tuple[ClassificationResult, ...] = ()
     top_level_classifications: tuple[ClassificationResult, ...] = ()
     top_level_author_comment_classifications: tuple[ClassificationResult, ...] = ()
+    reviewer_feedback_classifications: tuple[ClassificationResult, ...] = ()
 
     def __post_init__(self) -> None:
         for name in (
@@ -276,6 +277,7 @@ class EvaluationDiagnostics:
             "review_thread_classifications",
             "top_level_classifications",
             "top_level_author_comment_classifications",
+            "reviewer_feedback_classifications",
         ):
             object.__setattr__(self, name, tuple(getattr(self, name)))
 
