@@ -8,15 +8,25 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
+from classification_policy import (
+    ActionDecision, ClassificationDeferred, ClassificationDiagnostics,
+    ClassificationFailure, DiscussionAction, DiscussionIdentity, DiscussionKind,
+)
+from dashboard_contracts import CopilotReviewCycle
+from pre_handoff_review import REVIEW_STATE_FILE
+from pull_request_evaluation import evaluate_pull_request
 from classification_test_support import FakeClassificationOperation
 from dashboard_test_support import dashboard_facts, stored_dashboard_result
 from replay_routes import collect, compare, replay
 from pull_request_source import normalize_pull_request_source
 from routing_snapshot import build_routing_snapshot
-from state import encode_stored_result
+from state import (
+    COPILOT_REVIEW_DISPATCH_STATE_FILE, COPILOT_REVIEW_FALLBACK_STATE_VERSION,
+    PRE_HANDOFF_REVIEW_STATE_VERSION, _encode_copilot_review_cycle, encode_stored_result,
+)
 
 
-def sample(*, checks=()):
+def sample(*, checks=(), comments=(), reviews=()):
     raw = {
         "pr": {
             "number": 7, "state": "OPEN", "headRefOid": "abc",
@@ -25,8 +35,8 @@ def sample(*, checks=()):
             "url": "https://github.com/open-telemetry/shared-workflows/pull/7",
         },
         "commits": [{"sha": "abc", "commit": {"committer": {"date": "2026-07-01T01:00:00Z"}}}],
-        "checks": list(checks), "issue_comments": [], "review_comments": [],
-        "review_threads": [], "reviews": [], "review_requests": [],
+        "checks": list(checks), "issue_comments": list(comments), "review_comments": [],
+        "review_threads": [], "reviews": list(reviews), "review_requests": [],
         "non_blocking_check_failures": [],
     }
     snapshot = build_routing_snapshot(normalize_pull_request_source(raw))
@@ -39,7 +49,7 @@ def sample(*, checks=()):
         "number": 7, "config": {"name": "shared-workflows"},
         "recorded": encode_stored_result(recorded), "handed_off": False,
         "captured_at": "2026-07-02T00:00:00+00:00", "reviewers": ["reviewer"],
-        "source": raw,
+        "source": raw, "review_cycle": None, "dispatches": {},
     }
 
 
@@ -48,19 +58,42 @@ class RouteReplayTest(unittest.IsolatedAsyncioTestCase):
         case = sample()
         state = {"prs": {"7": case["recorded"]}, "reviewer_handoffs": [7]}
 
+        started = "2026-07-01T02:00:00Z"
+        cycle = CopilotReviewCycle(
+            head_sha="abc", phase="accepted", request_count=1,
+            dispatch_id="request", started_at=started, sent_at=started,
+        )
+        files = [
+            {"name": COPILOT_REVIEW_DISPATCH_STATE_FILE, "sha": "cycle"},
+            {"name": REVIEW_STATE_FILE, "sha": "dispatch"},
+        ]
+        journal = {
+            "version": COPILOT_REVIEW_FALLBACK_STATE_VERSION,
+            "prs": {"7": _encode_copilot_review_cycle(cycle)},
+        }
+        receipts = {
+            "version": PRE_HANDOFF_REVIEW_STATE_VERSION,
+            "dispatches": {"7:auto": started, "7:12": started, "70:13": started},
+        }
+
         def fetch(*args):
             import pull_request_source
             return pull_request_source.normalize_pull_request_source(case["source"], number=7)
 
         with (
-            patch("replay_routes.run_gh_json", return_value=state),
+            patch("replay_routes.run_gh_json", side_effect=[state, files, journal, receipts]),
             patch("replay_routes.load_reviewer_set", return_value={"reviewer"}),
             patch("pull_request_source.fetch_pull_request_source", side_effect=fetch),
         ):
             row, = collect("shared-workflows")
         self.assertTrue(row["handed_off"])
         self.assertEqual(case["source"], row["source"])
-        result = await compare(json.loads(json.dumps(row)), FakeClassificationOperation(), "test")
+        with patch("replay_routes.evaluate_pull_request", wraps=evaluate_pull_request) as evaluate:
+            result = await compare(json.loads(json.dumps(row)), FakeClassificationOperation(), "test")
+        settings, inputs, _ = evaluate.await_args.args
+        self.assertEqual(cycle, settings.copilot_review_cycle)
+        self.assertEqual(started, inputs.automatic_review_started_at)
+        self.assertEqual({"auto", "12"}, inputs.dispatched_review_commands)
         self.assertEqual("unchanged", result)
 
     async def test_failing_required_check_changes_the_route_to_author(self):
@@ -93,3 +126,32 @@ class RouteReplayTest(unittest.IsolatedAsyncioTestCase):
             {"compared": 2, "unchanged": 1, "changed": 1, "incomplete": 1},
             json.loads(lines[-1]),
         )
+
+    async def test_older_captures_without_delivery_inputs_are_incomplete(self):
+        for key in ("review_cycle", "dispatches"):
+            case = sample()
+            del case[key]
+            self.assertEqual("incomplete", await compare(case, FakeClassificationOperation(), "test"))
+
+    async def test_unsuccessful_handoff_feedback_is_not_comparable(self):
+        case = sample(
+            comments=[{
+                "id": 102, "user": {"login": "author"}, "body": "/dashboard route:reviewers",
+                "created_at": "2026-07-01T02:00:00Z",
+            }],
+            reviews=[{
+                "id": 501, "user": {"login": "reviewer"}, "state": "COMMENTED",
+                "body": "Please update this.", "submitted_at": "2026-07-01T03:00:00Z",
+            }],
+        )
+        identity = DiscussionIdentity("pr-review-501", DiscussionKind.TOP_LEVEL_FEEDBACK)
+        decision = ActionDecision(DiscussionAction.AUTHOR, "Please update this.")
+        for outcome in (
+            ClassificationFailure(identity, decision, ClassificationDiagnostics(error="model failed")),
+            ClassificationDeferred(identity, decision),
+        ):
+            with self.subTest(outcome=outcome):
+                service = FakeClassificationOperation(reviewer_feedback_result=(outcome,))
+                result = await compare(case, service, "test")
+                self.assertEqual(1, len(service.reviewer_feedback_requests))
+                self.assertEqual("failed", result)
