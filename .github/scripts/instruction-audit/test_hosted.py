@@ -587,13 +587,14 @@ class PublicationTest(unittest.TestCase):
         before_publish.assert_not_called()
         output.assert_not_called()
 
+    @patch.object(hosted, "settings", return_value={"max_open_audit_prs": 3})
     @patch.object(hosted, "ensure_fork", return_value=FORK)
     @patch.object(audit, "pull_request_body", return_value="Fix the example.")
     @patch.object(hosted, "check_cap")
     @patch.object(hosted, "pulls", return_value=iter([]))
     @patch.object(audit, "api")
     def test_late_cap_failure_leaves_no_branch_and_retry_publishes_to_bot_fork(
-        self, api, _pulls, cap, _body, _fork, output, _summary
+        self, api, _pulls, cap, _body, _fork, _settings, output, _summary
     ):
         result = finding()
         events = []
@@ -630,7 +631,7 @@ class PublicationTest(unittest.TestCase):
         self.assertNotIn("/git/refs", events)
         self.assertNotIn("/pulls", events)
         output.assert_not_called()
-        self.assertEqual(cap.call_args_list, [unittest.mock.call(REPO, 8)] * 2)
+        self.assertEqual(cap.call_args_list, [unittest.mock.call(REPO, 3)] * 2)
         events.clear()
         cap.side_effect = lambda *_: events.append("cap")
 
