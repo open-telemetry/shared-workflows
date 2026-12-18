@@ -89,13 +89,13 @@ post-steps:
           if fix != expected:
               with (root / "aw-instruction-audit-fix.patch").open("xb") as output:
                   output.write(fix)
-          if "sol" in review:
-              sol = review["sol"]["patch"].encode()
-              if len(sol) > 2097152:
-                  raise SystemExit("Sol's proposal exceeds the patch size limit")
-              if sol and sol not in (fix, expected):
-                  with (root / "aw-instruction-audit-sol.patch").open("xb") as output:
-                      output.write(sol)
+          if review["decision"] == "opus":
+              astra = review["astra"]["patch"].encode()
+              if len(astra) > 2097152:
+                  raise SystemExit("Astra's proposal exceeds the patch size limit")
+              if astra and astra not in (fix, expected):
+                  with (root / "aw-instruction-audit-astra.patch").open("xb") as output:
+                      output.write(astra)
       elif patch.exists():
           raise SystemExit("Empty review unexpectedly produced a detection patch")
       PY

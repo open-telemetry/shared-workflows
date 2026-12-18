@@ -1,5 +1,8 @@
+import hashlib
+import json
 import os
 import tempfile
+import textwrap
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -79,6 +82,24 @@ class ReviewTest(unittest.TestCase):
         response["turns"][-1]["response"] = "Kept the rule."
         with self.assertRaisesRegex(ValueError, "explicitly select"):
             review.validate_review(response)
+
+    def test_detection_receives_all_distinct_tie_break_patches(self):
+        workflow = Path(__file__).resolve().parents[2] / "workflows/instruction-audit-reviewer.md"
+        step = workflow.read_text(encoding="utf-8").split("python3 -I - <<'PY'\n", 1)[1].split("\n      PY", 1)[0]
+        response = tie_break("a" * 40, "c" * 40, "astra patch", "b" * 40, "opus patch")
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder).resolve()
+            (root / "agent").mkdir()
+            (root / "agent/result.json").write_text(json.dumps(response), encoding="utf-8")
+            (root / "aw-instruction-audit-review.patch").write_bytes(b"opus patch")
+            (root / "instruction-audit-tasks").mkdir()
+            (root / "instruction-audit-tasks/fix.patch").write_bytes(b"fix patch")
+            env = {"RUNNER_TEMP": str(root), "FIX_SHA256": hashlib.sha256(b"fix patch").hexdigest()}
+            with (patch.dict(os.environ, env),
+                  patch("pathlib.Path", side_effect=lambda p: root if p == "/tmp/gh-aw" else Path(p))):
+                exec(textwrap.dedent(step), {})
+            self.assertCountEqual([p.read_bytes() for p in root.glob("aw-*.patch")],
+                                  [b"fix patch", b"astra patch", b"opus patch"])
 
     @patch.object(audit, "snapshot")
     def test_rule_only_review_preserves_original_fix_and_verifies_net_patch(self, snapshot):
