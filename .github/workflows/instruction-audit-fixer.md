@@ -26,7 +26,8 @@ sandbox:
     checksums-sha256: d6f68b0cd777e74f2aa4c12703c1c808996dd883f4f9822bc4e316d703ffbc74
 engine:
   id: copilot
-  model: gpt-6.1-sol
+  model: gpt-6.3-astra
+  args: [--reasoning-effort, high]
 checkout:
   repository: ${{ inputs.repository }}
   ref: ${{ inputs.snapshot }}

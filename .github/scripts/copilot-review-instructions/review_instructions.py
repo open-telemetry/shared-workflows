@@ -10,8 +10,8 @@ from review_examples import example_body, render_example
 from shared_data import public_assessment
 
 
-DRAFT_VERSION = 3
-SOL_PATCH_NAME = "copilot-instructions.sol.patch"
+DRAFT_VERSION = 4
+ASTRA_PATCH_NAME = "copilot-instructions.astra.patch"
 ROOT_INSTRUCTIONS = ".github/copilot-instructions.md"
 SCOPED_INSTRUCTIONS = ".github/instructions/"
 AUTHORING_INSTRUCTIONS = SCOPED_INSTRUCTIONS + "instruction-authoring.instructions.md"

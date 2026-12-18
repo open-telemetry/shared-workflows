@@ -26,8 +26,8 @@ sandbox:
     checksums-sha256: d6f68b0cd777e74f2aa4c12703c1c808996dd883f4f9822bc4e316d703ffbc74
 engine:
   id: copilot
-  model: gpt-6.2-sol
-  args: [--reasoning-effort, max]
+  model: gpt-6.3-astra
+  args: [--reasoning-effort, high]
   driver: .instruction-audit-review.cjs
 checkout: false
 pre-agent-steps:
@@ -103,7 +103,7 @@ post-steps:
 
 Moderate one instruction-audit candidate. You have the base commit, the saved pre-review code diff, and the original rule text and path. Do not act as a third reviewer or publish anything yourself.
 
-Start two general-purpose subagents in parallel, one using GPT-6.2 Sol and one using Claude Opus 5.5. Both can edit and test in their own worktrees. If either required model cannot complete the review, report the blocker. Do not substitute another model.
+Start two general-purpose subagents in parallel, one using GPT-6.3 Astra and one using Claude Opus 5.5. Both can edit and test in their own worktrees. If either required model cannot complete the review, report the blocker. Do not substitute another model.
 
 Round 1: Give both reviewers identical starting trees and include the original rule verbatim in a separate "Rule under review" block. Do not show them previous verdicts or each other's work. Ask both:
 
@@ -111,8 +111,8 @@ We're applying this rule in part to evaluate the rule itself. Is this a good cha
 
 Have each reviewer make the code and rule changes it recommends, run focused tests, and save its diff and actual test results. A rule-only change is valid.
 
-Rounds 2 and 3: Give the same reviewers each other's drafts. Have Sol start the conversation. They can accept a change, try a counterpatch, or ask for a test that would settle a claim. Let them message each other directly. If direct messaging is unavailable, relay their messages verbatim and report that you did.
+Rounds 2 and 3: Give the same reviewers each other's drafts. Have Astra start the conversation. They can accept a change, try a counterpatch, or ask for a test that would settle a claim. Let them message each other directly. If direct messaging is unavailable, relay their messages verbatim and report that you did.
 
 Stop after the first passes if both approve the same diff. In later turns, stop as soon as one reviewer accepts the peer's proposed diff unchanged. If they agree on a combination, have one reviewer assemble and test it and the other review that exact revision. If they still disagree on Opus's last turn in round 3, have Opus explicitly select or produce the final patch, or decide that nothing should ship. Record why. Do not treat the last edit as a decision.
 
-Return the selected revision, how it was chosen, and the checks run on it. For a nonempty Opus tie-break, also save the exact Sol proposal that Opus received in round 3. If the patch is empty, the review is incomplete, or a required check fails, return the reason instead of a publishable patch.
+Return the selected revision, how it was chosen, and the checks run on it. For a nonempty Opus tie-break, also save the exact Astra proposal that Opus received in round 3. If the patch is empty, the review is incomplete, or a required check fails, return the reason instead of a publishable patch.

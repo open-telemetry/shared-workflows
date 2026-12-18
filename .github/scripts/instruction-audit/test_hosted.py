@@ -541,25 +541,25 @@ class PublicationTest(unittest.TestCase):
                             for call in api.call_args_list))
 
     @patch.object(audit, "api")
-    def test_fork_publication_preserves_fix_sol_proposal_and_opus_decision(self, api, _output, _summary):
+    def test_fork_publication_preserves_fix_astra_proposal_and_opus_decision(self, api, _output, _summary):
         result = finding()
-        original, sol, final = "c" * 40, "d" * 40, "e" * 40
-        fix_commit, sol_commit, final_commit = "1" * 40, "2" * 40, "3" * 40
+        original, astra, final = "c" * 40, "d" * 40, "e" * 40
+        fix_commit, astra_commit, final_commit = "1" * 40, "2" * 40, "3" * 40
         result["followup"] = dict(
             original_tree=original, reason="Keep only the rule change.",
-            sol=dict(tree=sol, changes=[result["fix"][0] | {"content": "Other example.\n"}]),
+            astra=dict(tree=astra, changes=[result["fix"][0] | {"content": "Other example.\n"}]),
             final=dict(tree=final, changes=[result["fix"][0] | {"path": RULE["path"]}]),
         )
-        api.side_effect = [{"sha": sha} for sha in (original, fix_commit, sol, sol_commit, final, final_commit)]
+        api.side_effect = [{"sha": sha} for sha in (original, fix_commit, astra, astra_commit, final, final_commit)]
         self.assertEqual(hosted.create_fix_commits(FORK, result), (final_commit, final_commit))
         self.assertTrue(all(call.args[0] == FORK for call in api.call_args_list))
         tree_calls = api.call_args_list[::2]
         self.assertTrue(all(call.kwargs["body"]["base_tree"] == result["tree"] for call in tree_calls))
         history = [call.kwargs["body"] for call in api.call_args_list[1::2]]
         self.assertEqual([(commit["parents"], commit["tree"]) for commit in history],
-                         [([result["sha"]], original), ([fix_commit], sol), ([sol_commit], final)])
+                         [([result["sha"]], original), ([fix_commit], astra), ([astra_commit], final)])
         api.reset_mock()
-        api.side_effect = [{"sha": sol}]
+        api.side_effect = [{"sha": astra}]
         with self.assertRaisesRegex(ValueError, "does not match the validated fixer tree"):
             hosted.create_fix_commits(FORK, result)
         api.assert_called_once()

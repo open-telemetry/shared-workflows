@@ -5,9 +5,8 @@ const fs = require("node:fs");
 const { createRequire } = require("node:module");
 const path = require("node:path");
 
-const SOL = "gpt-6.2-sol";
+const ASTRA = "gpt-6.3-astra";
 const OPUS = "claude-opus-5.5";
-const EFFORT = { [SOL]: "max", [OPUS]: "high" };
 const AGREEMENT = "No changes suggested";
 const FINAL = "Final decision: ";
 const ASSESS = "We\u2019re applying this rule in part to evaluate the rule itself. Is this a good change overall? What, if anything, would you change?";
@@ -39,7 +38,7 @@ function responseText(model, data, failed) {
   return data.content;
 }
 
-async function review({ context, original, sol, opus, request }) {
+async function review({ context, original, astra, opus, request }) {
   const turns = [];
   const work = "Make the code and rule changes you recommend, or drop changes that do not help. Run the smallest relevant checks. Report commands, actual results, and blockers. If a necessary check is still failing because of this patch, end with `Review blocked:` followed by the reason instead of approving or selecting a patch.";
   const prNotes = `${RULE_CHANGES}\n\n` +
@@ -63,7 +62,7 @@ async function review({ context, original, sol, opus, request }) {
 
   await request("Start reviewers", "Both reviewers will start from the same validated code patch and rule.");
   const firstPasses = await Promise.allSettled([
-    turn(1, sol, original, first), turn(1, opus, original, first),
+    turn(1, astra, original, first), turn(1, opus, original, first),
   ]);
   for (const pass of firstPasses) if (pass.status === "rejected") throw pass.reason;
   let [left, right] = firstPasses.map(pass => pass.value);
@@ -90,7 +89,7 @@ async function review({ context, original, sol, opus, request }) {
 
   for (let round = 2; round <= MAX_ROUNDS; round++) {
     await request("Exchange reviews", `Round ${round}: the drafts are saved and the reviewers have not approved the same tree. The driver relays verbatim between the same two sessions.`);
-    left = await turn(round, sol, right.candidate, peerPrompt(right, left));
+    left = await turn(round, astra, right.candidate, peerPrompt(right, left));
     turns.push(left.record);
     if (acceptsPeer(left)) return result(left.candidate, "agreement");
     right = await turn(round, opus, left.candidate, peerPrompt(left, right, round === MAX_ROUNDS));
@@ -101,7 +100,7 @@ async function review({ context, original, sol, opus, request }) {
   if (!reason) throw new Error("Opus did not explicitly select the final staged diff");
   return {
     ...result(right.candidate, "opus", reason),
-    ...(right.candidate.patch ? { sol: left.candidate } : {}),
+    ...(right.candidate.patch ? { astra: left.candidate } : {}),
   };
 }
 
@@ -159,9 +158,9 @@ async function main() {
   const workspace = required("GITHUB_WORKSPACE");
   const config = parseMultiProviderJson(process.env.GH_AW_COPILOT_SDK_MULTI_PROVIDER_JSON);
   const qualify = id => config ? qualifyModelForMultiProvider(id, config) : id;
-  const models = { [SOL]: qualify(SOL), [OPUS]: qualify(OPUS) };
-  if (!models[SOL] || !models[OPUS]) {
-    throw new Error(`The review requires ${SOL} for moderation and review, and ${OPUS} for review`);
+  const models = { [ASTRA]: qualify(ASTRA), [OPUS]: qualify(OPUS) };
+  if (!models[ASTRA] || !models[OPUS]) {
+    throw new Error(`The review requires ${ASTRA} for moderation and review, and ${OPUS} for review`);
   }
 
   const toolConfig = parseCopilotSDKToolConfig(required("GH_AW_COPILOT_SDK_TOOL_CONFIG"));
@@ -194,7 +193,7 @@ async function main() {
     const session = await client.createSession({
       model: models[model],
       inference: {
-        reasoningEffort: EFFORT[model],
+        reasoningEffort: "high",
         ...(config ? { providers: config.providers, models: config.models } : {}),
       },
       workingDirectory: directory,
@@ -296,18 +295,18 @@ async function main() {
       if (worker.stage().tree !== original.tree) throw new Error("Reviewer did not start from the original tree");
       return worker;
     }
-    const sol = newReviewer(SOL);
+    const astra = newReviewer(ASTRA);
     const opus = newReviewer(OPUS);
-    const moderator = await openSession(workspace, SOL, true);
+    const moderator = await openSession(workspace, ASTRA, true);
     try {
       async function request(action, status) {
         const reply = await moderator.send(`${status}\n\n` +
           `The driver executes your next review action and will report back. Request it now by ending with \`${action}\` on its own line. Do not invoke tools yourself.`);
         if (lastLine(reply) !== action) throw new Error(`The moderator did not request ${action.toLowerCase()}`);
       }
-      result = { ...await review({ context, original, sol, opus, request }), session: moderator.id };
+      result = { ...await review({ context, original, astra, opus, request }), session: moderator.id };
     } finally {
-      await Promise.all([sol.close(), opus.close(), moderator.close()]);
+      await Promise.all([astra.close(), opus.close(), moderator.close()]);
     }
   } finally {
     try { await client.stop(); }

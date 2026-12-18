@@ -4,11 +4,11 @@ const assert = require("node:assert/strict");
 const { test } = require("node:test");
 const { review, responseText } = require("./review.cjs");
 
-const SOL = "gpt-6.2-sol";
+const ASTRA = "gpt-6.3-astra";
 const OPUS = "claude-opus-5.5";
 const AGREE = "No changes suggested";
 
-function fixture(solSteps, opusSteps, originalPatch = "original patch") {
+function fixture(astraSteps, opusSteps, originalPatch = "original patch") {
   const prompts = [];
   const actions = [];
   let started = 0;
@@ -42,7 +42,7 @@ function fixture(solSteps, opusSteps, originalPatch = "original patch") {
     run: () => review({
       context: "Original rule",
       original: { tree: "original", patch: originalPatch },
-      sol: reviewer(SOL, solSteps),
+      astra: reviewer(ASTRA, astraSteps),
       opus: reviewer(OPUS, opusSteps),
       request: async action => actions.push(action),
     }),
@@ -56,13 +56,13 @@ test("the first reviewers start in parallel on an identical fix before relaying 
   const result = await f.run();
   assert.equal(result.decision, "agreement");
   assert.equal(result.patch, "");
-  assert.equal(result.sol, undefined);
+  assert.equal(result.astra, undefined);
   assert.equal(f.prompts[0], f.prompts[1]);
   assert.ok(f.prompts[0].startsWith("Original rule\n\n"));
   assert.ok(f.prompts[2].includes(initialOpus));
   assert.equal(Object.hasOwn(result, "drafts"), false);
   assert.deepEqual(result.turns.slice(0, 2).map(({ model, tree }) => ({ model, tree })),
-    [{ model: SOL, tree: "base" }, { model: OPUS, tree: "original" }]);
+    [{ model: ASTRA, tree: "base" }, { model: OPUS, tree: "original" }]);
   assert.deepEqual(f.actions, ["Start reviewers", "Exchange reviews"]);
 });
 
@@ -77,17 +77,17 @@ test("first-round agreement fits a large patch in the review result", async () =
 });
 
 test("both reviewers must approve the same exact tree", async () => {
-  const f = fixture([["original", `${AGREE}.`], ["original", AGREE, "sol-2"], ["opus-2", AGREE]],
-    [["original", AGREE], ["sol-2", AGREE, "opus-2"]]);
+  const f = fixture([["original", `${AGREE}.`], ["original", AGREE, "astra-2"], ["opus-2", AGREE]],
+    [["original", AGREE], ["astra-2", AGREE, "opus-2"]]);
   const result = await f.run();
   assert.equal(result.decision, "agreement");
   assert.equal(result.tree, "opus-2");
   assert.deepEqual(result.turns.filter(t => t.accepted).map(t => [t.model, t.tree]), [
-    [OPUS, "original"], [SOL, "sol-2"], [OPUS, "opus-2"], [SOL, "opus-2"],
+    [OPUS, "original"], [ASTRA, "astra-2"], [OPUS, "opus-2"], [ASTRA, "opus-2"],
   ]);
 });
 
-test("Sol's unchanged approval of an Opus proposal ends round three without another Opus turn", async () => {
+test("Astra's unchanged approval of an Opus proposal ends round three without another Opus turn", async () => {
   const f = fixture([["original", AGREE], ["original", "Keep my first draft."], ["opus-2", AGREE]],
     [["original", "Keep evaluating."], ["original", "Revise cleanup ownership.", "opus-2"]]);
   const result = await f.run();
@@ -98,30 +98,30 @@ test("Sol's unchanged approval of an Opus proposal ends round three without anot
 });
 
 test("the last Opus edit requires an explicit tie-break to select its tree", async () => {
-  const sol = [["original", "Change this.", "sol-1"], ["opus-1", "Change this.", "sol-2"],
-    ["opus-2", "Change this.", "sol-3"]];
-  const opus = reply => [["original", "Change it again.", "opus-1"], ["sol-2", "Change it again.", "opus-2"],
-    ["sol-3", reply, "opus-3"]];
-  const result = await fixture(sol, opus("Final decision: Preserve the existing cleanup.")).run();
+  const astra = [["original", "Change this.", "astra-1"], ["opus-1", "Change this.", "astra-2"],
+    ["opus-2", "Change this.", "astra-3"]];
+  const opus = reply => [["original", "Change it again.", "opus-1"], ["astra-2", "Change it again.", "opus-2"],
+    ["astra-3", reply, "opus-3"]];
+  const result = await fixture(astra, opus("Final decision: Preserve the existing cleanup.")).run();
   assert.equal(result.turns.length, 6);
   assert.equal(result.decision, "opus");
   assert.equal(result.reason, "Preserve the existing cleanup.");
   assert.equal(result.patch, "opus-3 patch");
-  assert.deepEqual(result.sol, { tree: "sol-3", patch: "sol-3 patch" });
-  await assert.rejects(fixture(sol, opus(AGREE)).run(), /did not explicitly select/);
+  assert.deepEqual(result.astra, { tree: "astra-3", patch: "astra-3 patch" });
+  await assert.rejects(fixture(astra, opus(AGREE)).run(), /did not explicitly select/);
 
   const discard = opus("Final decision: Discard the patch.");
   discard[2][2] = "base";
-  const discarded = await fixture(sol, discard).run();
+  const discarded = await fixture(astra, discard).run();
   assert.equal(discarded.patch, "");
-  assert.equal(discarded.sol, undefined);
+  assert.equal(discarded.astra, undefined);
 
-  const acceptsSol = opus(AGREE);
-  acceptsSol[2] = ["sol-3", AGREE];
-  const agreed = await fixture(sol, acceptsSol).run();
+  const acceptsAstra = opus(AGREE);
+  acceptsAstra[2] = ["astra-3", AGREE];
+  const agreed = await fixture(astra, acceptsAstra).run();
   assert.equal(agreed.decision, "agreement");
-  assert.equal(agreed.tree, "sol-3");
-  assert.equal(agreed.sol, undefined);
+  assert.equal(agreed.tree, "astra-3");
+  assert.equal(agreed.astra, undefined);
 });
 
 test("an incomplete Opus turn cannot select an earlier candidate", async () => {
@@ -132,7 +132,7 @@ test("an incomplete Opus turn cannot select an earlier candidate", async () => {
 
 test("the API treatment flag does not make a completed response a refusal", () => {
   const message = { content: AGREE, rte: true };
-  assert.equal(responseText(SOL, message, false), AGREE);
-  assert.throws(() => responseText(SOL, message, true), /did not complete/);
-  assert.throws(() => responseText(SOL, { ...message, toolRequests: [{}] }, false), /did not complete/);
+  assert.equal(responseText(ASTRA, message, false), AGREE);
+  assert.throws(() => responseText(ASTRA, message, true), /did not complete/);
+  assert.throws(() => responseText(ASTRA, { ...message, toolRequests: [{}] }, false), /did not complete/);
 });

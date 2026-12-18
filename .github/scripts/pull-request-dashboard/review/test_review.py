@@ -174,10 +174,11 @@ class ReviewTest(unittest.TestCase):
                 mock.patch.object(runner, "model_pass", side_effect=respond) as model,
             ):
                 runner.prepare_result("org/repo", 123, path, head_sha="a" * 40, base_sha="b" * 40)
-            first, second, retry, sol_exchange, opus_exchange = [call.args for call in model.call_args_list]
+            first, second, retry, astra_exchange, opus_exchange = [call.args for call in model.call_args_list]
+            self.assertEqual(first[:2], ("gpt-6.3-astra", "high"))
             self.assertEqual(retry[:2], second[:2])
             self.assertEqual([call.kwargs["phase"] for call in model.call_args_list], [
-                "sol-review", "opus-review", "opus-review-retry", "sol-exchange", "opus-exchange",
+                "astra-review", "opus-review", "opus-review-retry", "astra-exchange", "opus-exchange",
             ])
             build.assert_called_once_with("org/repo", 123, first[4], head_sha="a" * 40, base_sha="b" * 40, base_branches=None)
             hint.assert_called_once_with("org/repo", 123, first[4], "a" * 40)
@@ -189,7 +190,7 @@ class ReviewTest(unittest.TestCase):
                 self.assertEqual(call.kwargs["target"], target)
                 if not call.kwargs["phase"].endswith("-retry"):
                     self.assertIn("Follow relevant local links", call.args[2])
-            self.assertEqual(first[:2], sol_exchange[:2])
+            self.assertEqual(first[:2], astra_exchange[:2])
             self.assertEqual(second[:2], opus_exchange[:2])
             self.assertNotEqual(first[0], second[0])
             self.assertEqual(first[2], second[2])
@@ -204,7 +205,7 @@ class ReviewTest(unittest.TestCase):
         self.assertEqual(turns[0]["pending"], [
             {"id": 1, "origin": "opus", "comment": comment, "decisions": {}},
         ])
-        self.assertEqual(turns[1]["pending"][0]["decisions"], {"sol": {"action": "approve", "reason": "Verified."}})
+        self.assertEqual(turns[1]["pending"][0]["decisions"], {"astra": {"action": "approve", "reason": "Verified."}})
 
     def test_review_output_does_not_guess_at_ambiguous_or_nonterminal_json(self):
         for answer in (
@@ -227,7 +228,7 @@ class ReviewTest(unittest.TestCase):
         ):
             bundle = Path(directory)
             result = runner.structured_pass(
-                "sol", "review", "Review the diff.", "Return comments.", lambda value: value["comments"],
+                "astra", "review", "Review the diff.", "Return comments.", lambda value: value["comments"],
                 checkout, bundle, target=target, diff_scope={},
             )
         self.assertEqual(result, [])
@@ -242,7 +243,7 @@ class ReviewTest(unittest.TestCase):
         self.assertEqual([call.kwargs["target"] for call in model.call_args_list], [target, target])
         self.assertIs(model.call_args.kwargs["view_only"], True)
         self.assertEqual([call.kwargs["phase"] for call in model.call_args_list], [
-            "sol-review", "sol-review-retry",
+            "astra-review", "astra-review-retry",
         ])
 
     def test_large_repair_inputs_stay_out_of_cli_arguments_and_are_cleaned_up_on_failure(self):
@@ -264,7 +265,7 @@ class ReviewTest(unittest.TestCase):
             (bundle / "pr.diff").write_text(diff, encoding="utf-8", newline="")
             with mock.patch.object(runner, "model_pass", side_effect=respond), self.assertRaisesRegex(RuntimeError, "CLI failed"):
                 runner.structured_pass(
-                    "sol", "review", "Review.", "Return comments.", lambda output: output["comments"],
+                    "astra", "review", "Review.", "Return comments.", lambda output: output["comments"],
                     Path("source"), bundle, target=Path("target"), diff_scope=prepare.parse_diff(diff),
                 )
             self.assertFalse((bundle / "repair.json").exists())
@@ -290,7 +291,7 @@ class ReviewTest(unittest.TestCase):
                 (bundle / "pr.diff").write_text(diff, encoding="utf-8", newline="")
                 with self.assertRaisesRegex(RuntimeError, f"invalid response after two attempts: .*{error}"):
                     runner.structured_pass(
-                        "sol", "review", "Review.", "Return comments.",
+                        "astra", "review", "Review.", "Return comments.",
                         lambda output: prepare.validate_comments(output.get("comments")),
                         Path("source"), bundle, target=Path("target"), diff_scope=prepare.parse_diff(diff),
                     )
@@ -310,12 +311,12 @@ class ReviewTest(unittest.TestCase):
             bundle = Path(directory)
             (bundle / "pr.diff").write_text(diff, encoding="utf-8", newline="")
             result = runner.negotiate(
-                {1: runner.Candidate("sol", first)}, Path("source"), bundle, "Review context.",
+                {1: runner.Candidate("astra", first)}, Path("source"), bundle, "Review context.",
                 target=Path("target"), diff_scope=prepare.parse_diff(diff),
             )
             pending = json.loads((bundle / "exchange.json").read_text(encoding="utf-8"))["pending"]
         self.assertEqual([call.kwargs["phase"] for call in model.call_args_list], [
-            "sol-exchange", "opus-exchange", "opus-exchange-retry", "sol-rebuttal",
+            "astra-exchange", "opus-exchange", "opus-exchange-retry", "astra-rebuttal",
         ])
         self.assertEqual(pending[0]["comment"], revised)
         self.assertEqual(set(pending[0]["decisions"]), {"opus"})
@@ -349,17 +350,17 @@ class ReviewTest(unittest.TestCase):
             mock.patch.object(runner, "model_pass", side_effect=respond) as model,
         ):
             result = runner.negotiate(
-                {1: runner.Candidate("sol", first), 2: runner.Candidate("opus", second)},
+                {1: runner.Candidate("astra", first), 2: runner.Candidate("opus", second)},
                 Path("source"), Path(directory), "Review context.", target=Path("target"),
                 diff_scope={"example.txt": {"hunks": [(1, 2)], "changed_lines": [2]}},
             )
         self.assertEqual([call.kwargs["phase"] for call in model.call_args_list], [
-            "sol-exchange", "opus-exchange", "sol-rebuttal", "opus-rebuttal",
+            "astra-exchange", "opus-exchange", "astra-rebuttal", "opus-rebuttal",
         ])
         self.assertEqual(turns[2][0]["decisions"]["opus"]["reason"], "Fails only when the queue is empty.")
         self.assertEqual(turns[2][1]["decisions"], {"opus": {"action": "approve", "reason": "Corrected the claim."}})
         self.assertEqual(turns[3][0]["comment"], narrowed)
-        self.assertEqual(set(turns[3][0]["decisions"]), {"sol"})
+        self.assertEqual(set(turns[3][0]["decisions"]), {"astra"})
         self.assertEqual(result, [narrowed])
 
     def test_negotiation_fails_closed_if_a_vote_cannot_be_validated(self):
@@ -368,7 +369,7 @@ class ReviewTest(unittest.TestCase):
         with (
             tempfile.TemporaryDirectory() as directory,
             mock.patch.object(runner, "model_pass", return_value=answer) as model,
-            self.assertRaisesRegex(RuntimeError, "sol-exchange: invalid response after two attempts: .*unknown"),
+            self.assertRaisesRegex(RuntimeError, "astra-exchange: invalid response after two attempts: .*unknown"),
         ):
             runner.negotiate(
                 {1: runner.Candidate("opus", comment)}, Path("source"), Path(directory),
@@ -713,7 +714,7 @@ class ReviewTest(unittest.TestCase):
                     "duration_ms": 4500,
                 }
                 for phase, records in (
-                    ("sol-review", [entry, entry, {**entry, "request_id": "second-request", "ai_credits_total": 0.5}]),
+                    ("astra-review", [entry, entry, {**entry, "request_id": "second-request", "ai_credits_total": 0.5}]),
                     ("opus-rebuttal-retry", [entry]),
                 ):
                     logs = usage.proxy_logs_dir(phase) / "api-proxy-logs"
@@ -725,13 +726,13 @@ class ReviewTest(unittest.TestCase):
                 usage.main()
             result = summary.read_text(encoding="utf-8")
             log.assert_called_once_with(result, end="")
-            self.assertIn("| gpt-6.1-sol | Review | 2,500 | 200 | 80 | 40 | 0.500000 | 5.0s |", result)
+            self.assertIn("| gpt-6.3-astra | Review | 2,500 | 200 | 80 | 40 | 0.500000 | 5.0s |", result)
             self.assertIn("| claude-opus-5.5 | Rebuttal retry | 1,250 | 100 | 40 | 20 | 0.250000 | 5.0s |", result)
             self.assertIn("| All | Total | 3,750 | 300 | 120 | 60 | 0.750000 | 10.0s |", result)
             self.assertNotIn("not for publication", result)
             self.assertEqual(requests.call_count, 3)
             requests.assert_any_call(
-                "sol-review request #2 in 4.5s: 1,250 input, 100 output, 40 cache read, "
+                "astra-review request #2 in 4.5s: 1,250 input, 100 output, 40 cache read, "
                 "20 cache write, 0.250000 estimated AI credits"
             )
             self.assertNotIn("not for publication", str(requests.call_args_list))
@@ -742,7 +743,7 @@ class ReviewTest(unittest.TestCase):
             mock.patch.object(usage, "progress") as diagnostic,
         ):
             with mock.patch.dict(os.environ, {"RUNNER_TEMP": directory}):
-                usage.proxy_logs_dir("sol-review").mkdir(parents=True)
+                usage.proxy_logs_dir("astra-review").mkdir(parents=True)
                 logs = usage.proxy_logs_dir("opus-exchange") / "api-proxy-logs"
                 logs.mkdir(parents=True)
                 (logs / "token-usage.jsonl").write_text(
@@ -765,7 +766,7 @@ class ReviewTest(unittest.TestCase):
             mock.patch.dict(os.environ, {"RUNNER_TEMP": directory}),
             mock.patch.object(usage, "progress"),
         ):
-            phase = "sol-review"
+            phase = "astra-review"
             entry = {
                 "event": "token_usage", "input_tokens": 8, "output_tokens": 2,
                 "cache_read_tokens": 0, "ai_credits_this_response": 0.25,
@@ -781,7 +782,7 @@ class ReviewTest(unittest.TestCase):
             )
             usage.record_elapsed(phase, 5)
             result = usage.summarize()
-        self.assertIn("| gpt-6.1-sol | Review (partial) | 16 | 4 | 0 | 0 | 0.500000 | 5.0s |", result)
+        self.assertIn("| gpt-6.3-astra | Review (partial) | 16 | 4 | 0 | 0 | 0.500000 | 5.0s |", result)
         self.assertIn("| All | Partial total | 16 | 4 | 0 | 0 | 0.500000 | 5.0s |", result)
 
     def test_only_the_latest_submitted_copilot_review_on_the_pinned_head_can_supply_a_hint(self):

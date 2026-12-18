@@ -25,8 +25,8 @@ sandbox:
     checksums-sha256: d6f68b0cd777e74f2aa4c12703c1c808996dd883f4f9822bc4e316d703ffbc74
 engine:
   id: copilot
-  model: gpt-6.1-sol
-  args: [--no-custom-instructions]
+  model: gpt-6.2-sol
+  args: [--no-custom-instructions, --reasoning-effort, max]
 timeout-minutes: 30
 checkout:
   repository: ${{ inputs.repository }}

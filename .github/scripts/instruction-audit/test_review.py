@@ -16,10 +16,10 @@ FIX = [{"path": "example", "mode": "100644", "type": "blob", "content": "new\n"}
 
 
 def agreement(original, end, diff):
-    sol = review.SOL
-    rows = [(1, sol, "sol-session", original, end, False, "Reconsider the wording."),
+    astra = review.ASTRA
+    rows = [(1, astra, "astra-session", original, end, False, "Reconsider the wording."),
             (1, review.OPUS, "opus-session", original, original, False, "Keep evaluating."),
-            (2, sol, "sol-session", original, end, False, "Recommend this change."),
+            (2, astra, "astra-session", original, end, False, "Recommend this change."),
             (2, review.OPUS, "opus-session", end, end, True, "No changes suggested")]
     turns = [dict(zip(("round", "model", "session", "inputTree", "tree", "accepted", "response"), row, strict=True))
              for row in rows]
@@ -27,16 +27,16 @@ def agreement(original, end, diff):
                 session="moderator-session", messaging="relay")
 
 
-def tie_break(original, sol_tree, sol_patch, end, diff):
+def tie_break(original, astra_tree, astra_patch, end, diff):
     response = agreement(original, end, diff)
-    sol, opus = response["turns"][-2:]
+    astra, opus = response["turns"][-2:]
     opus.update(accepted=False, response="Change the rule.")
     reason = "Keep the rule."
     response["turns"].extend([
-        sol | dict(round=3, inputTree=end, tree=sol_tree, accepted=False, response="No agreement."),
-        opus | dict(round=3, inputTree=sol_tree, response=f"Final decision: {reason}"),
+        astra | dict(round=3, inputTree=end, tree=astra_tree, accepted=False, response="No agreement."),
+        opus | dict(round=3, inputTree=astra_tree, response=f"Final decision: {reason}"),
     ])
-    return response | dict(decision="opus", reason=reason, sol=dict(tree=sol_tree, patch=sol_patch))
+    return response | dict(decision="opus", reason=reason, astra=dict(tree=astra_tree, patch=astra_patch))
 
 
 @patch.dict(os.environ, {"GITHUB_REPOSITORY": REPO, "GITHUB_RUN_ID": "42"})
@@ -59,23 +59,23 @@ class ReviewTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "support the recorded decision"):
             review.validate_review(response | {"turns": response["turns"][:-1]})
         for i in (1, 3):
-            response["turns"][i]["session"] = "sol-session"
+            response["turns"][i]["session"] = "astra-session"
         with self.assertRaisesRegex(ValueError, "distinct sessions"):
             review.validate_review(response)
 
-    def test_rejects_review_completed_on_sol_6_1(self):
+    def test_rejects_review_completed_on_scanner_model(self):
         response = agreement("a" * 40, "b" * 40, "patch")
         for turn in response["turns"][::2]:
-            turn["model"] = "gpt-6.1-sol"
+            turn["model"] = "gpt-6.2-sol"
         with self.assertRaisesRegex(ValueError, "Invalid review turn sequence"):
             review.validate_review(response)
 
-    def test_tie_break_requires_explicit_selection_and_exact_sol_proposal(self):
-        response = tie_break("a" * 40, "c" * 40, "sol patch", "b" * 40, "opus patch")
+    def test_tie_break_requires_explicit_selection_and_exact_astra_proposal(self):
+        response = tie_break("a" * 40, "c" * 40, "astra patch", "b" * 40, "opus patch")
         review.validate_review(response)
-        wrong_sol = response["sol"] | {"tree": "b" * 40}
+        wrong_astra = response["astra"] | {"tree": "b" * 40}
         with self.assertRaisesRegex(ValueError, "does not match the final Opus input"):
-            review.validate_review(response | {"sol": wrong_sol})
+            review.validate_review(response | {"astra": wrong_astra})
         response["turns"][-1]["response"] = "Kept the rule."
         with self.assertRaisesRegex(ValueError, "explicitly select"):
             review.validate_review(response)
