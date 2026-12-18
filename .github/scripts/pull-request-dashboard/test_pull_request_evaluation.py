@@ -46,7 +46,6 @@ from pull_request_evaluation import (
     PullRequestEvaluationInput,
     _author_can_act,
     _handoff_feedback_routes_to_author,
-    _is_maintenance_bot_author,
     evaluate_pull_request,
 )
 from state import (
@@ -56,6 +55,7 @@ from state import (
     encode_stored_result,
     stored_result,
 )
+from utils import is_maintenance_bot_author
 
 
 def evaluation_config() -> PullRequestEvaluationConfig:
@@ -356,7 +356,7 @@ class PullRequestEvaluationContractTest(unittest.IsolatedAsyncioTestCase):
             "dependabot[bot]",
         ):
             with self.subTest(author=author):
-                self.assertTrue(_is_maintenance_bot_author(author))
+                self.assertTrue(is_maintenance_bot_author(author))
 
         for author in (
             "human-author",
@@ -365,7 +365,7 @@ class PullRequestEvaluationContractTest(unittest.IsolatedAsyncioTestCase):
             "renovate",
         ):
             with self.subTest(author=author):
-                self.assertFalse(_is_maintenance_bot_author(author))
+                self.assertFalse(is_maintenance_bot_author(author))
 
     def test_author_capability_separates_automation_from_delegation(self) -> None:
         for author in (
