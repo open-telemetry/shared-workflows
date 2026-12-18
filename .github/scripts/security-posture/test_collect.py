@@ -1,8 +1,10 @@
 """Unit tests for ``collect.py`` static inspectors and end-to-end collection."""
 
 import json
+import tempfile
 import unittest
 from datetime import UTC, datetime
+from pathlib import Path
 
 from collect import (
     HttpResponse,
@@ -10,6 +12,7 @@ from collect import (
     SecurityPostureCollector,
     inspect_readme,
     inspect_workflows,
+    load_repositories_file,
     parse_people_yml,
 )
 
@@ -73,6 +76,18 @@ class TestCollectHelpers(unittest.TestCase):
         missing = inspect_readme("# Demo\n\nJust a readme.\n")
         self.assertFalse(missing["has_security_section"])
         self.assertFalse(missing["has_security_policy_link"])
+
+    def test_load_repositories_file(self) -> None:
+        """Load opted-in repo names from repositories.json and reject empty/invalid files."""
+        checked_in = Path(__file__).with_name("repositories.json")
+        repos = load_repositories_file(checked_in)
+        self.assertIn("opentelemetry-java-instrumentation", repos)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            empty_file = Path(tmp) / "empty.json"
+            empty_file.write_text('{"repositories": []}\n', encoding="utf-8")
+            with self.assertRaises(ValueError):
+                load_repositories_file(empty_file)
 
     def test_parse_people_yml(self) -> None:
         """Normalize GitHub logins in community/people.yml case-insensitively."""

@@ -1068,6 +1068,35 @@ class SecurityPostureCollector:
         }
 
 
+def load_repositories_file(path: Path) -> list[str]:
+    """Load an opt-in repository list from a ``repositories.json`` file.
+
+    Accepts either ``{"repositories": ["repo-a", ...]}`` or a top-level JSON
+    array of repository name strings. Raises ``ValueError`` if the file is
+    malformed or contains no repository names so an empty opt-in file never
+    accidentally falls back to scanning the entire organization.
+    """
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    if isinstance(raw, dict):
+        items = raw.get("repositories")
+    elif isinstance(raw, list):
+        items = raw
+    else:
+        raise ValueError(
+            f"{path} must be a JSON object with a 'repositories' list or a JSON list"
+        )
+
+    if not isinstance(items, list) or not all(
+        isinstance(item, str) and item.strip() for item in items
+    ):
+        raise ValueError(f"{path} 'repositories' must be a list of non-empty strings")
+
+    repos = [item.strip() for item in items]
+    if not repos:
+        raise ValueError(f"{path} must list at least one repository")
+    return repos
+
+
 def _build_arg_parser() -> argparse.ArgumentParser:
     """Create the CLI argument parser for ``collect.py``."""
     parser = argparse.ArgumentParser(
@@ -1083,6 +1112,11 @@ def _build_arg_parser() -> argparse.ArgumentParser:
         action="append",
         dest="repos",
         help="Collect only the named repository (repeatable).",
+    )
+    parser.add_argument(
+        "--repositories-file",
+        type=Path,
+        help="Path to repositories.json listing opted-in repository names to scan.",
     )
     parser.add_argument(
         "--output",
@@ -1118,6 +1152,10 @@ def main() -> None:
     if args.teams_json:
         teams_override = json.loads(args.teams_json.read_text(encoding="utf-8"))
 
+    selected_repositories = args.repos
+    if not selected_repositories and args.repositories_file:
+        selected_repositories = load_repositories_file(args.repositories_file)
+
     client = PublicHttpClient(token=token)
     collector = SecurityPostureCollector(
         client,
@@ -1125,7 +1163,7 @@ def main() -> None:
         skip_scorecard=args.skip_scorecard,
     )
     snapshot = collector.collect_all(
-        selected_repositories=args.repos,
+        selected_repositories=selected_repositories,
         max_workers=args.max_workers,
         teams_override=teams_override,
     )

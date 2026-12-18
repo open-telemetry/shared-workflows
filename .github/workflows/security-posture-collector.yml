@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       repositories:
-        description: Optional comma-separated repository names to scan (blank = all active public repos).
+        description: Optional comma-separated repository names to scan (blank = repos in repositories.json).
         required: false
         default: ""
         type: string
@@ -16,7 +16,7 @@ on:
         default: false
         type: boolean
       pr_allowlist:
-        description: Optional comma-separated repo allowlist for PR publication (recommended for pilots).
+        description: Optional comma-separated repo allowlist for PR publication (blank = repositories scanned in this run).
         required: false
         default: ""
         type: string
@@ -29,6 +29,7 @@ concurrency:
 
 env:
   DATA_BRANCH: otelbot/security-posture-data
+  REPOSITORIES_FILE: .github/scripts/security-posture/repositories.json
 
 jobs:
   collect:
@@ -50,15 +51,32 @@ jobs:
       - name: Install Python dependencies
         run: python3 -m pip install -r .github/scripts/security-posture/requirements.txt
 
-      - name: List public repositories
+      - name: Resolve target repositories
         id: repositories
         env:
-          GH_TOKEN: ${{ github.token }}
+          REPOSITORIES_INPUT: ${{ inputs.repositories }}
         run: |
+          set -euo pipefail
           {
             echo 'names<<EOF'
-            gh api --paginate --method GET /orgs/open-telemetry/repos \
-              -f type=public -f per_page=100 --jq '.[].name'
+            if [[ -n "$REPOSITORIES_INPUT" ]]; then
+              IFS=',' read -ra selected <<< "$REPOSITORIES_INPUT"
+              for repo in "${selected[@]}"; do
+                repo="${repo// /}"
+                if [[ -n "$repo" ]]; then
+                  echo "$repo"
+                fi
+              done
+            else
+              python3 -c '
+          from pathlib import Path
+          import sys
+          sys.path.insert(0, ".github/scripts/security-posture")
+          from collect import load_repositories_file
+          for name in load_repositories_file(Path(sys.argv[1])):
+              print(name)
+          ' "$REPOSITORIES_FILE"
+            fi
             echo EOF
           } >> "$GITHUB_OUTPUT"
 
@@ -116,6 +134,8 @@ jobs:
                 args+=(--repo "$repo")
               fi
             done
+          else
+            args+=(--repositories-file "$REPOSITORIES_FILE")
           fi
           summary=$(python3 .github/scripts/security-posture/collect.py "${args[@]}")
           echo "$summary" | jq .

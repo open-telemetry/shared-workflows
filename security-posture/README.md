@@ -5,11 +5,14 @@ public repositories in `open-telemetry`, aligned with
 [SIG Security Commitment Levels](https://github.com/open-telemetry/sig-security/blob/main/docs/security-commitments-level.md)
 ([proposal #3925](https://github.com/open-telemetry/community/issues/3925)).
 
-## Coverage
+## Coverage (opt-in pilot)
 
-This workflow runs **automatically** for all active (non-archived, non-disabled)
-public repositories in `open-telemetry`. Target repositories do not need to add
-a workflow file or edit a `repositories.json` allowlist.
+This workflow runs for repositories opted in via
+[`.github/scripts/security-posture/repositories.json`](../.github/scripts/security-posture/repositories.json)
+(starting with `opentelemetry-java-instrumentation`). Target repositories do not
+need to add a workflow file; to opt a repository in, add its name to
+`repositories.json`. You can also run a one-off scan for any public repository
+via the `repositories` input on `workflow_dispatch`.
 
 ## Where to find results
 

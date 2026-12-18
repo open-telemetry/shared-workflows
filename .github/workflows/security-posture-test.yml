@@ -40,8 +40,10 @@ jobs:
       - name: Install Python dependencies
         run: python3 -m pip install -r .github/scripts/security-posture/requirements.txt
 
-      - name: Validate JSON schema syntax
-        run: python3 -m json.tool security-posture/schema/otel-security.schema.json >/dev/null
+      - name: Validate JSON schema and opt-in repositories syntax
+        run: |
+          python3 -m json.tool security-posture/schema/otel-security.schema.json >/dev/null
+          python3 -m json.tool .github/scripts/security-posture/repositories.json >/dev/null
 
       - name: Run tests
         working-directory: .github/scripts/security-posture

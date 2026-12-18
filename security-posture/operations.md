@@ -16,11 +16,13 @@ advisory permissions):
 - Organization **Members**: read-only (to read `*-maintainers` teams for
   `community/people.yml` `slackMemberId` checks)
 
-Install the App on **All repositories** in `open-telemetry` so new public
-repositories are covered automatically; the collector workflow explicitly scopes
-each minted token to the list of public repositories (`type=public`) so private
-repositories are never granted access. Store its credentials in the `protected`
-environment of `shared-workflows`:
+Install the App on **All repositories** in `open-telemetry` (or on opted-in
+pilot repositories); the collector workflow explicitly scopes each minted token
+to the target repositories resolved from
+`.github/scripts/security-posture/repositories.json` (or `inputs.repositories`
+on manual dispatch) so private repositories and non-opted-in repositories are
+never granted access. Store its credentials in the `protected` environment of
+`shared-workflows`:
 
 - Variable `SECURITY_POSTURE_CLIENT_ID`
 - Secret `SECURITY_POSTURE_PRIVATE_KEY`
@@ -56,10 +58,12 @@ period counters and 30-day rolling Scorecard windows across all repositories.
 
 ## Pilot rollout order
 
-1. Verify read-only collection against all active public repos and inspect
-   `report-data/summary.md` on `otelbot/security-posture-data`.
-2. Run `workflow_dispatch` with `publish_prs: false` and inspect the
-   `pr-plan.json` artifact before enabling any live PR creation.
-3. Run `workflow_dispatch` with `publish_prs: true` and a narrow
-   `pr_allowlist` (3-5 volunteer repos) to verify fork PR formatting and CI
-   behavior before expanding org-wide.
+1. Start with one opted-in repository in
+   `.github/scripts/security-posture/repositories.json`
+   (`opentelemetry-java-instrumentation`).
+2. Verify read-only collection and inspect `report-data/summary.md` on
+   `otelbot/security-posture-data` plus the `pr-plan.json` and dashboard
+   artifacts from a `workflow_dispatch` run with `publish_prs: false`.
+3. Run `workflow_dispatch` with `publish_prs: true` (optionally narrowing
+   `pr_allowlist`) to verify fork PR formatting and CI behavior on the pilot
+   repository before adding more repositories to `repositories.json`.
