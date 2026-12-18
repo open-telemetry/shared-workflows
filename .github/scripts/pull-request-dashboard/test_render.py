@@ -522,11 +522,11 @@ class RenderTest(unittest.TestCase):
         self.assertNotIn("force a refresh", markdown)
 
     def test_only_known_maintenance_bots_get_a_reviewer_fallback(self) -> None:
-        for login, heading in (
-            ("opentelemetrybot", "Waiting on reviewers"),
-            ("dependabot[bot]", "Waiting on reviewers"),
-            ("other[bot]", "Unknown"),
-            ("renovate", "Unknown"),
+        for login, heading, placeholder in (
+            ("opentelemetrybot", "Waiting on reviewers", "⏳"),
+            ("dependabot[bot]", "Waiting on reviewers", "⏳"),
+            ("other[bot]", "Unknown", "?"),
+            ("renovate", "Unknown", "?"),
         ):
             with self.subTest(login=login):
                 markdown = render_pr_tables(
@@ -535,7 +535,23 @@ class RenderTest(unittest.TestCase):
                 )
 
                 self.assertIn(f"## {heading} (1)\n\n", markdown)
-                self.assertRegex(markdown, r"\| #7 Update \| [^|]+ \| \? \| \? \| \? \| \? \|")
+                row = next(line for line in markdown.splitlines() if line.startswith("| #7 "))
+                self.assertEqual([placeholder] * 4, [cell.strip() for cell in row.split("|")[3:7]])
+
+    @patch("render.activity_age", side_effect=lambda value: value.isoformat())
+    def test_maintenance_bot_fallback_preserves_available_display_facts(self, _activity_age) -> None:
+        markdown = render_pr_tables(
+            [{"number": 7, "title": "Update", "author": {"login": "opentelemetrybot"}}],
+            (),
+            display_facts={7: dashboard_facts(
+                reviewers=[{"login": "reviewer", "approved": True}],
+                ci_failing_count=1,
+                last_activity_at="2026-07-01T00:00:00Z",
+            )},
+        )
+
+        self.assertIn("| reviewer&nbsp;✅ | ❌ | ⏳ | 2026-07-01T00:00:00+00:00 |", markdown)
+        self.assertIn("means evaluation is pending, not that checks are running.", markdown)
 
     def test_stored_results_take_precedence_over_the_maintenance_bot_fallback(self) -> None:
         pr = {"number": 7, "title": "Update", "author": {"login": "opentelemetrybot"}}
@@ -555,6 +571,7 @@ class RenderTest(unittest.TestCase):
 
                 self.assertIn(f"## {heading} (1)\n\n", markdown)
                 self.assertNotIn("## Waiting on reviewers", markdown)
+                self.assertIn("| opentelemetrybot&nbsp;🤖 |  | ? | ? | ? |", markdown)
 
     def test_maintenance_bot_drafts_stay_in_the_draft_section(self) -> None:
         for is_draft, retained_drafts in ((True, frozenset()), (False, frozenset({7}))):
