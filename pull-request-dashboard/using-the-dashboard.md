@@ -98,7 +98,7 @@ Direct dispatch works on any open PR in a public OpenTelemetry repository with `
 
 The dashboard pins the PR head and target branch commits when it dispatches the review. **Run workflow** pins both when the review job starts. The review compares those commits from their merge base and reads guidance from the pinned target. A later push does not change the snapshot.
 
-GPT-6.1 Sol and Claude Opus 5.5 independently review the diff for correctness and worthwhile simplifications. They exchange findings, with one extra round for unresolved candidates. Both must approve the same finding and its location on a changed line. The dashboard omits disagreements.
+GPT-6.3 Astra and Claude Opus 5.5 independently review the diff for correctness and worthwhile simplifications. They exchange findings, with one extra round for unresolved candidates. Both must approve the same finding and its location on a changed line. The dashboard omits disagreements.
 
 Each response gets one chance to correct a formatting error or an invalid comment location. If the correction fails validation, the dashboard reports an incomplete review instead of posting findings.
 

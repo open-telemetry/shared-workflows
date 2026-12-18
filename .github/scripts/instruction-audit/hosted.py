@@ -252,17 +252,17 @@ def create_fix_commits(fork, result):
     head = commit(result["sha"], original, audit.fix_commit_message(result))
     if not review:
         return head, None
-    if "sol" in review:
-        proposal = review["sol"]
+    if "astra" in review:
+        proposal = review["astra"]
         proposed = tree(base, proposal["changes"])
         if proposed != proposal["tree"]:
-            raise ValueError("Fork tree does not match Sol's proposal")
-        head = commit(head, proposed, "Record Sol's last instruction audit proposal")
+            raise ValueError("Fork tree does not match Astra's proposal")
+        head = commit(head, proposed, "Record Astra's last instruction audit proposal")
     final = review["final"]
     selected = tree(base, final["changes"])
     if selected != final["tree"]:
         raise ValueError("Fork tree does not match the reviewed selection")
-    if "sol" in review or selected != original:
+    if "astra" in review or selected != original:
         head = commit(head, selected, "Apply the independent instruction audit review")
         return head, head
     return head, None

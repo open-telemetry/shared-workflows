@@ -14,7 +14,7 @@ from github_data import BudgetExhausted, DataError, GitHub, GitHubError, run_com
 from git_evidence import object_id
 from public_data import copilot_credentials, safe_payload
 from review_instructions import (
-    AUTHORING_INSTRUCTIONS, DRAFT_VERSION, SOL_PATCH_NAME, git, is_instruction, is_repository_path,
+    ASTRA_PATCH_NAME, AUTHORING_INSTRUCTIONS, DRAFT_VERSION, git, is_instruction, is_repository_path,
 )
 
 
@@ -159,7 +159,7 @@ def draft_commit(path, tree, parent, message):
                git_dir=path).strip()
 
 
-def apply_draft(repo, patch, revision, directory, *, incremental=False, sol_patch=None):
+def apply_draft(repo, patch, revision, directory, *, incremental=False, astra_patch=None):
     path = directory / "draft.git"
     git("init", "--bare", "--quiet", str(path))
     git("fetch", "--quiet", "--no-tags", "--depth=1", f"https://github.com/{repo}.git",
@@ -167,10 +167,10 @@ def apply_draft(repo, patch, revision, directory, *, incremental=False, sol_patc
     if git("rev-parse", "--verify", "FETCH_HEAD^{commit}", git_dir=path).strip() != revision:
         raise DataError("The fetched commit does not match the draft revision")
     selected = draft_tree(path, patch, revision, incremental=incremental)
-    if sol_patch is None:
+    if astra_patch is None:
         return path, draft_commit(path, selected, revision, "Generate Copilot review instructions")
-    proposed = draft_tree(path, sol_patch, revision, incremental=incremental)
-    parent = draft_commit(path, proposed, revision, "Record Sol's last instruction proposal")
+    proposed = draft_tree(path, astra_patch, revision, incremental=incremental)
+    parent = draft_commit(path, proposed, revision, "Record Astra's last instruction proposal")
     return path, draft_commit(path, selected, parent, "Apply Opus's final instruction selection")
 
 
@@ -279,18 +279,18 @@ def publish(name, directory, *, dry_run, incremental=False):
     resolution = data.get("resolution")
     if resolution not in ("agreement", "opus", "no findings") or (patch and resolution == "no findings"):
         raise DataError("The artifact has an invalid draft resolution")
-    sol_path = directory / SOL_PATCH_NAME
-    sol_patch = None
+    astra_path = directory / ASTRA_PATCH_NAME
+    astra_patch = None
     if resolution == "opus" and patch:
-        if not sol_path.is_file():
-            raise DataError("The artifact is missing Sol's last proposal")
-        sol_patch = sol_path.read_bytes()
-        if data.get("sol_patch_sha256") != hashlib.sha256(sol_patch).hexdigest():
-            raise DataError("The patch does not match Sol's last proposal")
-    elif sol_path.exists() or "sol_patch_sha256" in data:
-        raise DataError("The artifact has an unexpected Sol proposal")
+        if not astra_path.is_file():
+            raise DataError("The artifact is missing Astra's last proposal")
+        astra_patch = astra_path.read_bytes()
+        if data.get("astra_patch_sha256") != hashlib.sha256(astra_patch).hexdigest():
+            raise DataError("The patch does not match Astra's last proposal")
+    elif astra_path.exists() or "astra_patch_sha256" in data:
+        raise DataError("The artifact has an unexpected Astra proposal")
     if not isinstance(data.get("edits"), list) or not safe_payload(
-        [data, patch.decode("utf-8"), sol_patch.decode("utf-8") if sol_patch is not None else ""],
+        [data, patch.decode("utf-8"), astra_patch.decode("utf-8") if astra_patch is not None else ""],
         credentials=copilot_credentials(),
     ):
         raise DataError("The draft artifact failed the public-data check")
@@ -306,7 +306,7 @@ def publish(name, directory, *, dry_run, incremental=False):
     branch = f"{BRANCH}-{mode}-{uuid4().hex}"
     with TemporaryDirectory() as work:
         path, commit = apply_draft(repo, patch, data["revision"], Path(work),
-                                   incremental=incremental, sol_patch=sol_patch)
+                                   incremental=incremental, astra_patch=astra_patch)
         if incremental:
             validate_incremental_destinations(path, data["revision"], commit, data["edits"])
         url = push_fork(repo, github)

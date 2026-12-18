@@ -436,21 +436,21 @@ class Author:
             await asyncio.wait_for(self.session.disconnect(), CLEANUP_TIMEOUT)
 
 
-async def negotiate(sol, opus, repo, revision, finding_count):
+async def negotiate(astra, opus, repo, revision, finding_count):
     turns = []
     first = f"Draft independently for {repo} at pinned revision {revision}."
     if finding_count:
         first += f" Update has {finding_count} verified findings."
     first += "\n\n" + REPLY.format(action="propose")
-    results = await asyncio.gather(sol.turn("draft", first), opus.turn("draft", first), return_exceptions=True)
+    results = await asyncio.gather(astra.turn("draft", first), opus.turn("draft", first), return_exceptions=True)
     for result in results:
         if isinstance(result, BaseException):
             raise result
-    (left, sol_turn), (right, opus_turn) = results
-    turns.extend((sol_turn, opus_turn))
+    (left, astra_turn), (right, opus_turn) = results
+    turns.extend((astra_turn, opus_turn))
 
     for round_number in range(2, MAX_ROUNDS + 1):
-        left, turn = await sol.turn("peer review", PEER + REPLY.format(action="propose"), peer=right, previous=left)
+        left, turn = await astra.turn("peer review", PEER + REPLY.format(action="propose"), peer=right, previous=left)
         turns.append(turn)
         if turn["action"] == "accept":
             return left, "agreement", turns, None

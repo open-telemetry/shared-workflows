@@ -55,7 +55,7 @@ def main(command):
         response = worker_response("review")
         with tempfile.TemporaryDirectory(prefix="instruction-audit-review-") as directory:
             result = review.finalize(result, response, Path(directory))
-        decision = "Sol and Opus accepted the same staged diff" if response["decision"] == "agreement" else (
+        decision = "Astra and Opus accepted the same staged diff" if response["decision"] == "agreement" else (
             "Opus selected the final diff after three rounds")
         audit.summary(f"{decision}. Moderator `{response['session']}`, selected tree `{response['tree']}`.")
         for turn in response["turns"]:
