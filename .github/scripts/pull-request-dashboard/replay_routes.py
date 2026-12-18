@@ -26,6 +26,7 @@ from dashboard import DEFAULT_MODEL
 from dashboard_contracts import EvaluationSuccess
 from github_cli import DEFAULT_OWNER, GhNotFoundError, load_reviewer_set, run_gh_json
 from pre_handoff_review import REVIEW_STATE_FILE, load_review_dispatches
+from pull_request_author import effective_author
 from pull_request_evaluation import PullRequestEvaluationConfig, PullRequestEvaluationInput, evaluate_pull_request
 import pull_request_source
 from routing_snapshot import build_routing_snapshot
@@ -39,6 +40,7 @@ from state import (
     load_copilot_review_cycles_from,
 )
 from state_branch import STATE_BRANCH_PREFIX, delivery_state_branch
+from utils import GATE_HOLD_LIMIT, parse_ts
 
 
 def collect_delivery(name: str):
@@ -130,10 +132,27 @@ async def compare(case, service, model: str) -> str:
     if (
         not pr.head_sha or pr.head_sha != recorded.facts.head_sha
         or source.commits[-1].sha != pr.head_sha
+        or effective_author(pr, source.commits) != recorded.facts.author
         or build_routing_snapshot(source).routing_input_fingerprint
         != recorded.facts.routing_input_fingerprint
     ):
         return "changed_inputs"
+
+    # Stored results have no evaluation timestamp. Exclude holds that
+    # expired between the recorded decision and collection.
+    now = datetime.fromisoformat(case["captured_at"])
+    baseline = recorded.facts
+    gate = parse_ts(baseline.route_held_since)
+    review = parse_ts(baseline.pre_handoff_review_since)
+    if review is None and baseline.pre_handoff_review_pending:
+        review = parse_ts(case["dispatches"].get("auto"))
+        if review is None:
+            return "incomplete"
+    if (
+        (gate is not None and not baseline.route_hold_expired and now - gate >= GATE_HOLD_LIMIT)
+        or (review is not None and now - review >= GATE_HOLD_LIMIT)
+    ):
+        return "timer_elapsed"
 
     config = case["config"]
     name = config["name"]
@@ -154,7 +173,6 @@ async def compare(case, service, model: str) -> str:
         automatic_review_started_at=case["dispatches"].get("auto", ""),
         dispatched_review_commands=frozenset(case["dispatches"]),
     )
-    now = datetime.fromisoformat(case["captured_at"])
     with (
         patch("pull_request_evaluation.fetch_pull_request_source", return_value=source),
         patch("pull_request_evaluation.utc_now", return_value=now),
@@ -171,6 +189,12 @@ async def compare(case, service, model: str) -> str:
         *diagnostics.top_level_author_comment_classifications,
     )):
         return "failed"
+    # The cycle evaluator chooses the applicable request window.
+    if (
+        result.facts.copilot_review_request_limit_reason == "timeout"
+        and baseline.copilot_review_request_limit_reason != "timeout"
+    ):
+        return "timer_elapsed"
     return "unchanged" if result.route == recorded.route else result.route.value
 
 

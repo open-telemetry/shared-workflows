@@ -26,11 +26,11 @@ from state import (
 )
 
 
-def sample(*, checks=(), comments=(), reviews=()):
+def sample(*, checks=(), comments=(), reviews=(), author="author"):
     raw = {
         "pr": {
             "number": 7, "state": "OPEN", "headRefOid": "abc",
-            "author": {"login": "author"}, "baseRefName": "main",
+            "author": {"login": author}, "baseRefName": "main",
             "mergeable": "MERGEABLE", "createdAt": "2026-07-01T00:00:00Z",
             "url": "https://github.com/open-telemetry/shared-workflows/pull/7",
         },
@@ -42,7 +42,7 @@ def sample(*, checks=(), comments=(), reviews=()):
     snapshot = build_routing_snapshot(normalize_pull_request_source(raw))
     recorded = stored_dashboard_result(
         7, "approver", facts=dashboard_facts(
-            head_sha="abc", routing_input_fingerprint=snapshot.routing_input_fingerprint,
+            author=author, head_sha="abc", routing_input_fingerprint=snapshot.routing_input_fingerprint,
         ),
     )
     return {
@@ -88,6 +88,7 @@ class RouteReplayTest(unittest.IsolatedAsyncioTestCase):
             row, = collect("shared-workflows")
         self.assertTrue(row["handed_off"])
         self.assertEqual(case["source"], row["source"])
+        row["captured_at"] = "2026-07-01T03:00:00Z"
         with patch("replay_routes.evaluate_pull_request", wraps=evaluate_pull_request) as evaluate:
             result = await compare(json.loads(json.dumps(row)), FakeClassificationOperation(), "test")
         settings, inputs, _ = evaluate.await_args.args
@@ -99,6 +100,47 @@ class RouteReplayTest(unittest.IsolatedAsyncioTestCase):
     async def test_failing_required_check_changes_the_route_to_author(self):
         case = sample(checks=[{"name": "CI", "state": "FAILURE", "bucket": "fail"}])
         self.assertEqual("author", await compare(case, FakeClassificationOperation(), "test"))
+
+    async def test_new_human_assignee_changes_effective_author(self):
+        case = sample(author="Copilot", checks=[{"name": "CI", "state": "FAILURE", "bucket": "fail"}])
+        case["source"]["pr"]["assignees"] = [{"login": "alice"}]
+        snapshot = build_routing_snapshot(normalize_pull_request_source(case["source"]))
+        self.assertEqual(
+            case["recorded"]["facts"]["routing_input_fingerprint"],
+            snapshot.routing_input_fingerprint,
+        )
+        self.assertEqual("changed_inputs", await compare(case, FakeClassificationOperation(), "test"))
+
+    async def test_pending_ci_hold_crosses_deadline(self):
+        case = sample(checks=[{"name": "CI", "state": "PENDING", "bucket": "pending"}])
+        case["recorded"]["route"] = "author"
+        facts = case["recorded"]["facts"]
+        facts.update(route_held_since="2026-07-01T02:00:00Z", route_held_for_gates=True)
+        case["captured_at"] = "2026-07-01T05:59:59Z"
+        self.assertEqual("unchanged", await compare(case, FakeClassificationOperation(), "test"))
+        case["captured_at"] = "2026-07-01T06:00:00Z"
+        self.assertEqual("timer_elapsed", await compare(case, FakeClassificationOperation(), "test"))
+        facts.update(route_hold_expired=True, route_held_for_gates=False)
+        case["recorded"]["route"] = "approver"
+        self.assertEqual("unchanged", await compare(case, FakeClassificationOperation(), "test"))
+
+    async def test_pre_handoff_review_hold_expires(self):
+        case = sample()
+        case["config"]["pre_handoff_review_branches"] = ["main"]
+        case["recorded"]["route"] = "author"
+        case["recorded"]["facts"].update(
+            pre_handoff_review_since="2026-07-01T02:00:00Z", pre_handoff_review_pending=True,
+        )
+        self.assertEqual("timer_elapsed", await compare(case, FakeClassificationOperation(), "test"))
+
+    async def test_in_flight_review_times_out(self):
+        case = sample()
+        started = "2026-07-01T02:00:00Z"
+        case["review_cycle"] = _encode_copilot_review_cycle(CopilotReviewCycle(
+            head_sha="abc", phase="accepted", request_count=1,
+            dispatch_id="request", started_at=started, sent_at=started,
+        ))
+        self.assertEqual("timer_elapsed", await compare(case, FakeClassificationOperation(), "test"))
 
     async def test_missing_and_changed_inputs_are_not_route_differences(self):
         for key, value, expected in (
@@ -115,6 +157,10 @@ class RouteReplayTest(unittest.IsolatedAsyncioTestCase):
     async def test_report_counts_only_comparable_routes(self):
         cases = [sample(), sample(checks=[{"name": "CI", "bucket": "fail", "state": "FAILURE"}]), sample()]
         cases[-1]["source"]["commits"] = []
+        expired = sample()
+        expired["recorded"]["facts"]["pre_handoff_review_pending"] = True
+        expired["dispatches"]["auto"] = "2026-07-01T02:00:00Z"
+        cases.append(expired)
         output = StringIO()
         with TemporaryDirectory() as tmp, redirect_stdout(output):
             path = Path(tmp) / "routes.jsonl"
@@ -123,7 +169,7 @@ class RouteReplayTest(unittest.IsolatedAsyncioTestCase):
         lines = output.getvalue().splitlines()
         self.assertIn("approver -> author", lines[0])
         self.assertEqual(
-            {"compared": 2, "unchanged": 1, "changed": 1, "incomplete": 1},
+            {"compared": 2, "unchanged": 1, "changed": 1, "incomplete": 1, "timer_elapsed": 1},
             json.loads(lines[-1]),
         )
 
