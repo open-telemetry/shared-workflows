@@ -98,7 +98,7 @@ class TestCollectHelpers(unittest.TestCase):
         self.assertEqual(people["bob"], {})
 
     def test_collect_all_end_to_end(self) -> None:
-        """Collect an active repo while skipping archived repos using stubbed HTTP."""
+        """Collect an active repo including main-branch review rules while skipping archived repos."""
         routes = {
             "https://api.github.com/orgs/open-telemetry/repos?type=public&sort=full_name&direction=asc&per_page=100&page=1": (
                 200,
@@ -140,6 +140,20 @@ class TestCollectHelpers(unittest.TestCase):
                 200,
                 {"enabled": True},
             ),
+            "https://api.github.com/repos/open-telemetry/demo-repo/rules/branches/main": (
+                200,
+                [
+                    {
+                        "type": "pull_request",
+                        "parameters": {
+                            "required_approving_review_count": 2,
+                            "require_code_owner_review": True,
+                            "dismiss_stale_reviews_on_push": True,
+                            "require_last_push_approval": False,
+                        },
+                    }
+                ],
+            ),
             "https://api.github.com/repos/open-telemetry/demo-repo/git/trees/main?recursive=1": (
                 200,
                 {
@@ -155,7 +169,7 @@ class TestCollectHelpers(unittest.TestCase):
             ),
             "https://raw.githubusercontent.com/open-telemetry/demo-repo/main/.github/otel-security.yaml": (
                 200,
-                "schema_version: 1\ncommitment_level: baseline\nscope:\n  description: Core SDK\n",
+                "schema_version: 1\ncommitment_level: baseline\n",
             ),
             "https://raw.githubusercontent.com/open-telemetry/demo-repo/main/README.md": (
                 200,
@@ -184,6 +198,10 @@ class TestCollectHelpers(unittest.TestCase):
         repo = snapshot["repositories"][0]
         self.assertEqual(repo["repository"], "demo-repo")
         self.assertTrue(repo["private_vulnerability_reporting_enabled"])
+        self.assertEqual(
+            repo["main_branch_reviews"]["required_approving_review_count"], 2
+        )
+        self.assertTrue(repo["main_branch_reviews"]["require_code_owner_review"])
         self.assertTrue(repo["threat_model"]["present"])
         self.assertEqual(repo["maintainers"]["missing_slack_member_id"], ["bob"])
         self.assertEqual(repo["scorecard"]["score"], 8.4)
@@ -194,6 +212,15 @@ class TestCollectHelpers(unittest.TestCase):
             "https://api.github.com/repos/open-telemetry/big-monorepo/private-vulnerability-reporting": (
                 200,
                 {"enabled": True},
+            ),
+            "https://api.github.com/repos/open-telemetry/big-monorepo/rules/branches/main": (
+                200,
+                [
+                    {
+                        "type": "pull_request",
+                        "parameters": {"required_approving_review_count": 1},
+                    }
+                ],
             ),
             # Simulates GitHub truncating a huge tree before .github/ and README.md.
             "https://api.github.com/repos/open-telemetry/big-monorepo/git/trees/main?recursive=1": (
@@ -211,8 +238,8 @@ class TestCollectHelpers(unittest.TestCase):
                 200,
                 [
                     {"type": "file", "path": ".github/otel-security.yaml"},
+                    {"type": "file", "path": ".github/security-insights.yml"},
                     {"type": "file", "path": ".github/dependabot.yml"},
-                    {"type": "file", "path": ".github/RELEASING.md"},
                 ],
             ),
             "https://api.github.com/repos/open-telemetry/big-monorepo/contents/.github/workflows?ref=main": (
@@ -221,25 +248,32 @@ class TestCollectHelpers(unittest.TestCase):
             ),
             "https://raw.githubusercontent.com/open-telemetry/big-monorepo/main/.github/otel-security.yaml": (
                 200,
+                "schema_version: 1\ncommitment_level: standard\n",
+            ),
+            "https://raw.githubusercontent.com/open-telemetry/big-monorepo/main/.github/security-insights.yml": (
+                200,
                 (
-                    "schema_version: 1\n"
-                    "commitment_level: standard\n"
-                    "scope:\n"
-                    "  description: Core collector\n"
-                    "threat_model: docs/THREAT_MODEL.md\n"
-                    "attestations:\n"
-                    "  attested_releases:\n"
-                    "    status: enabled\n"
-                    "    url: ./.github/RELEASING.md\n"
+                    "header:\n"
+                    "  schema-version: 2.2.0\n"
+                    "  last-reviewed: '2026-12-18'\n"
+                    "repository:\n"
+                    "  release:\n"
+                    "    automated-pipeline: true\n"
+                    "    distribution-points:\n"
+                    "      - uri: https://github.com/open-telemetry/big-monorepo/releases\n"
+                    "    attestations:\n"
+                    "      - name: SLSA Build Provenance\n"
+                    "        predicate-uri: https://slsa.dev/provenance/v1\n"
+                    "        location: https://github.com/open-telemetry/big-monorepo/attestations\n"
+                    "  security:\n"
+                    "    assessments:\n"
+                    "      self:\n"
+                    "        evidence: https://github.com/open-telemetry/big-monorepo/blob/main/docs/THREAT_MODEL.md\n"
                 ),
             ),
             "https://raw.githubusercontent.com/open-telemetry/big-monorepo/main/README.md": (
                 200,
                 "# Monorepo\n\n## Security\nSee SECURITY.md\n",
-            ),
-            "https://raw.githubusercontent.com/open-telemetry/big-monorepo/main/docs/THREAT_MODEL.md": (
-                200,
-                "# Threat Model\n",
             ),
             "https://raw.githubusercontent.com/open-telemetry/big-monorepo/main/.github/workflows/release.yml": (
                 200,
@@ -265,12 +299,16 @@ class TestCollectHelpers(unittest.TestCase):
         )
         self.assertTrue(record["otel_security"]["present"])
         self.assertTrue(record["otel_security"]["valid"])
+        self.assertTrue(record["security_insights"]["present"])
+        self.assertTrue(record["security_insights"]["automated_pipeline"])
+        self.assertEqual(record["security_insights"]["release_attestations_count"], 1)
+        self.assertEqual(
+            record["main_branch_reviews"]["required_approving_review_count"], 1
+        )
         self.assertTrue(record["readme"]["has_security_section"])
-        self.assertTrue(record["threat_model"]["present"])
         self.assertTrue(record["dependency_automation"]["has_dependabot"])
         self.assertEqual(record["workflows"]["workflow_count"], 1)
         self.assertTrue(record["workflows"]["has_release_attestation_workflow"])
-        self.assertTrue(record["attested_releases_url_exists"])
 
 
 if __name__ == "__main__":

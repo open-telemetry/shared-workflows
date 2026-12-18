@@ -55,6 +55,12 @@ def build_summary(evaluated: dict[str, Any]) -> dict[str, Any]:
     observed_counts = Counter(repo["observed_level"] for repo in repos)
     eligible_counts = Counter(repo["eligible_level"] for repo in repos)
     status_counts = Counter(repo["dashboard_status"] for repo in repos)
+    review_tier_counts = Counter(
+        (repo.get("informational") or {}).get(
+            "main_branch_required_reviews_status", "unknown"
+        )
+        for repo in repos
+    )
 
     informational_counts = {
         field: sum(
@@ -89,6 +95,12 @@ def build_summary(evaluated: dict[str, Any]) -> dict[str, Any]:
         "by_eligible_level": {
             level: eligible_counts.get(level, 0) for level in LEVELS
         },
+        "by_main_branch_reviews": {
+            "green": review_tier_counts.get("green", 0),
+            "yellow": review_tier_counts.get("yellow", 0),
+            "red": review_tier_counts.get("red", 0),
+            "unknown": review_tier_counts.get("unknown", 0),
+        },
         "informational": informational_counts,
     }
 
@@ -99,6 +111,19 @@ def _format_security_insights_cell(info: dict[str, Any]) -> str:
         return "no"
     version = info.get("security_insights_version")
     return f"v{version}" if version else "yes"
+
+
+def _format_main_reviews_cell(info: dict[str, Any]) -> str:
+    """Format the main-branch required approving reviews cell (0=red, 1=yellow, 2+=green)."""
+    count = info.get("main_branch_required_approving_review_count")
+    tier = info.get("main_branch_required_reviews_status")
+    if isinstance(count, int) and not isinstance(count, bool) and tier in (
+        "red",
+        "yellow",
+        "green",
+    ):
+        return f"`{count}` ({tier})"
+    return "-"
 
 
 def render_markdown_summary(
@@ -117,6 +142,7 @@ def render_markdown_summary(
     repos = evaluated.get("repositories") or []
     repo_count = summary["repository_count"]
     by_status = summary["by_status"]
+    by_reviews = summary.get("by_main_branch_reviews") or {}
     info_totals = summary["informational"]
 
     lines = [
@@ -127,18 +153,23 @@ def render_markdown_summary(
         f"- **Passing:** {by_status['passing']} | "
         f"**Failing (drift):** {by_status['failing']} | "
         f"**Undeclared:** {by_status['undeclared']}",
-        f"- **Threat models (`THREAT_MODEL.md`):** {info_totals['has_threat_model']}/{repo_count}",
+        f"- **Main branch required reviews:** "
+        f"{by_reviews.get('green', 0)} green (2+) | "
+        f"{by_reviews.get('yellow', 0)} yellow (1) | "
+        f"{by_reviews.get('red', 0)} red (0)",
+        f"- **Threat models (`THREAT_MODEL.md` / self-assessment):** {info_totals['has_threat_model']}/{repo_count}",
         f"- **OpenSSF Security Insights:** {info_totals['has_security_insights']}/{repo_count}",
         f"- **Vulnerability SLA tracking:** `{summary['vulnerability_sla_tracking']}`",
         "",
-        "| Repository | Declared | Status | Eligible (public checks) | Scorecard | Threat Model | Security Insights | Zizmor |",
-        "| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |",
+        "| Repository | Declared | Status | Eligible (public checks) | Scorecard | Main Reviews | Threat Model | Security Insights | Zizmor |",
+        "| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |",
     ]
 
     for repo in repos:
         info = repo.get("informational") or {}
         score = info.get("scorecard_rolling_median")
         score_str = f"{score:.1f}" if isinstance(score, (int, float)) else "-"
+        main_reviews = _format_main_reviews_cell(info)
         threat_model = "yes" if info.get("has_threat_model") else "no"
         security_insights = _format_security_insights_cell(info)
         zizmor = "yes" if info.get("has_zizmor") else "no"
@@ -150,6 +181,7 @@ def render_markdown_summary(
             f"| `{status}` "
             f"| `{repo['eligible_level']}` "
             f"| {score_str} "
+            f"| {main_reviews} "
             f"| {threat_model} "
             f"| {security_insights} "
             f"| {zizmor} |"

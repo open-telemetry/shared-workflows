@@ -29,6 +29,21 @@
     return '<span class="badge undeclared">&#10007; Undeclared</span>';
   }
 
+  function mainReviewsBadge(info) {
+    const count = info.main_branch_required_approving_review_count;
+    const tier = info.main_branch_required_reviews_status;
+    if (typeof count !== "number") {
+      return '<span class="badge neutral">-</span>';
+    }
+    if (tier === "green") {
+      return `<span class="badge passing">${escapeHtml(count)}</span>`;
+    }
+    if (tier === "yellow") {
+      return `<span class="badge failing">${escapeHtml(count)}</span>`;
+    }
+    return `<span class="badge undeclared">${escapeHtml(count)}</span>`;
+  }
+
   function boolBadge(flag, trueLabel = "Yes", falseLabel = "No") {
     return flag
       ? `<span class="badge passing">${escapeHtml(trueLabel)}</span>`
@@ -75,6 +90,15 @@
     if (filterInfo.value === "has-zizmor" && !info.has_zizmor) {
       return false;
     }
+    if (filterInfo.value === "reviews-red" && info.main_branch_required_reviews_status !== "red") {
+      return false;
+    }
+    if (filterInfo.value === "reviews-yellow" && info.main_branch_required_reviews_status !== "yellow") {
+      return false;
+    }
+    if (filterInfo.value === "reviews-green" && info.main_branch_required_reviews_status !== "green") {
+      return false;
+    }
     return true;
   }
 
@@ -87,7 +111,7 @@
 
     if (repos.length === 0) {
       tbody.innerHTML =
-        '<tr><td colspan="9">No repositories match the current filters.</td></tr>';
+        '<tr><td colspan="10">No repositories match the current filters.</td></tr>';
       return;
     }
 
@@ -110,6 +134,7 @@
           <td><code>${escapeHtml(repo.declared_level)}</code></td>
           <td><code>${escapeHtml(repo.observed_level)}</code></td>
           <td>${escapeHtml(score)}</td>
+          <td>${mainReviewsBadge(info)}</td>
           <td>${boolBadge(info.has_threat_model)}</td>
           <td>${boolBadge(info.has_security_insights, insightsLabel, "No")}</td>
           <td>${boolBadge(info.has_zizmor)}</td>

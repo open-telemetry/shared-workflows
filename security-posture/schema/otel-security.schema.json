@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/open-telemetry/shared-workflows/main/security-posture/schema/otel-security.schema.json",
   "title": "OpenTelemetry Repository Security Posture",
-  "description": "OpenTelemetry-specific security commitment metadata (.github/otel-security.yaml), complementary to OpenSSF .github/security-insights.yml.",
+  "description": "Lightweight OpenTelemetry commitment-level declaration (.github/otel-security.yaml). Repository scope, release attestations/SBOMs, threat model links, and governance/review policies live in OpenSSF .github/security-insights.yml (v2).",
   "type": "object",
   "required": ["schema_version", "commitment_level"],
   "additionalProperties": false,
@@ -16,92 +16,6 @@
       "type": "string",
       "enum": ["undeclared", "baseline", "standard", "elevated"],
       "description": "Declared security commitment level per open-telemetry/sig-security/docs/security-commitments-level.md."
-    },
-    "scope": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "description": {
-          "type": "string",
-          "minLength": 1,
-          "description": "Artifacts, services, or websites covered by this commitment."
-        },
-        "excluded_artifacts": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1
-          },
-          "description": "Optional list of experimental or out-of-scope artifacts excluded from this commitment."
-        }
-      }
-    },
-    "threat_model": {
-      "type": "string",
-      "minLength": 1,
-      "description": "Repository-relative path or URL to the artifact threat model (e.g. THREAT_MODEL.md)."
-    },
-    "attestations": {
-      "type": "object",
-      "additionalProperties": false,
-      "description": "Self-attested compliance items from security-commitments-level.md not verifiable from public APIs alone.",
-      "properties": {
-        "attested_releases": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["status"],
-          "description": "Whether consumer-facing release artifacts (binaries, packages, containers, and SBOMs where published) ship with verifiable provenance attestations (e.g., GitHub Artifact Attestations / gh attestation verify or Sigstore Cosign) and documented verification or reproducibility instructions.",
-          "properties": {
-            "status": {
-              "type": "string",
-              "enum": ["enabled", "not_applicable", "disabled"],
-              "description": "Use 'enabled' when release artifacts include verifiable attestations and verification docs, 'not_applicable' when the repository does not publish release artifacts, or 'disabled' otherwise."
-            },
-            "url": {
-              "type": "string",
-              "description": "Repo-relative path or URL explaining how users verify release attestations/SBOMs or reproduce builds (required when status is 'enabled')."
-            },
-            "notes": {
-              "type": "string",
-              "description": "Optional context (e.g., attestation/SBOM format or why status is 'not_applicable')."
-            }
-          }
-        },
-        "two_person_release_approval": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["enabled"],
-          "description": "Whether no single maintainer can publish a release without approval from at least one other maintainer or approver (required for 'elevated').",
-          "properties": {
-            "enabled": {
-              "type": "boolean"
-            },
-            "evidence": {
-              "type": "string",
-              "description": "Link or repo path to protected environment rules, release workflow, or governance doc (required when enabled is true)."
-            }
-          }
-        }
-      }
     }
-  },
-  "allOf": [
-    {
-      "if": {
-        "properties": {
-          "commitment_level": {
-            "enum": ["baseline", "standard", "elevated"]
-          }
-        }
-      },
-      "then": {
-        "required": ["scope"],
-        "properties": {
-          "scope": {
-            "required": ["description"]
-          }
-        }
-      }
-    }
-  ]
+  }
 }

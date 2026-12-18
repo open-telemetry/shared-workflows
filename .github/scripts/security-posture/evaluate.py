@@ -297,28 +297,25 @@ def _check_readme_security_section(readme: dict[str, Any]) -> dict[str, Any]:
     )
 
 
-def _check_scope_documented(
-    otel_sec: dict[str, Any],
-    insights: dict[str, Any],
-) -> dict[str, Any]:
-    """Verify covered artifacts are explained via otel-security.yaml or Security Insights."""
+def _check_scope_documented(insights: dict[str, Any]) -> dict[str, Any]:
+    """Verify covered artifacts are explained via ``.github/security-insights.yml``."""
     title = "Covered artifacts/services/websites explained"
-    has_scope_desc = bool(otel_sec.get("scope_description"))
     dist_points = insights.get("distribution_points_count", 0)
-    if has_scope_desc or dist_points > 0:
-        detail = (
-            "Covered scope documented in .github/otel-security.yaml."
-            if has_scope_desc
-            else f"{dist_points} distribution point(s) listed in security-insights.yml."
+    if dist_points > 0:
+        return _check(
+            "scope_documented",
+            "baseline",
+            title,
+            "pass",
+            f"{dist_points} distribution point(s) listed in {insights.get('path') or '.github/security-insights.yml'}.",
         )
-        return _check("scope_documented", "baseline", title, "pass", detail)
     return _check(
         "scope_documented",
         "baseline",
         title,
         "fail",
-        "No scope.description in .github/otel-security.yaml or distribution-points in security-insights.yml.",
-        "Add scope.description to .github/otel-security.yaml.",
+        "No distribution-points listed in .github/security-insights.yml.",
+        "Add repository.release.distribution-points in .github/security-insights.yml (v2).",
     )
 
 
@@ -402,70 +399,64 @@ def _check_scorecard_score(
 
 
 def _check_attested_releases(
-    record: dict[str, Any],
+    insights: dict[str, Any],
     workflows: dict[str, Any],
-    attestations: dict[str, Any],
 ) -> dict[str, Any]:
-    """Verify release artifacts are attested with verification docs (or ``not_applicable``).
+    """Verify automated attested releases in ``.github/security-insights.yml`` (v2).
 
-    Satisfied when ``attestations.attested_releases.status`` is:
-    - ``"enabled"`` with a valid ``url`` pointing to release verification /
-      reproducibility documentation (e.g., ``gh attestation verify``, Cosign,
-      and SBOM verification instructions), OR
-    - ``"not_applicable"`` for repositories that do not publish consumer-facing
-      release artifacts.
+    Satisfied when OpenSSF Security Insights v2 declares
+    ``repository.release.automated-pipeline: true`` and at least one entry in
+    ``repository.release.attestations`` (e.g., SLSA provenance, SBOM, or Cosign).
     """
-    title = "Attested releases with verification docs"
-    attested = attestations.get("attested_releases") or {}
-    status = attested.get("status")
-    doc_url = attested.get("url")
-    notes = attested.get("notes")
+    title = "Attested releases declared in security-insights.yml"
+    attestations = insights.get("release_attestations") or []
+    automated = insights.get("automated_pipeline")
 
-    if status == "not_applicable":
-        detail = "Attested as not_applicable (no consumer-facing release artifacts published)."
-        if notes:
-            detail = f"Attested as not_applicable ({notes})."
-        return _check("attested_releases", "standard", title, "pass", detail)
-
-    if status == "enabled":
-        if not doc_url:
-            return _check(
-                "attested_releases",
-                "standard",
-                title,
-                "fail",
-                "Attested releases enabled but missing verification/release documentation URL.",
-                "Add attestations.attested_releases.url in .github/otel-security.yaml pointing to verification/release instructions.",
-            )
-        if record.get("attested_releases_url_exists") is False:
-            return _check(
-                "attested_releases",
-                "standard",
-                title,
-                "fail",
-                f"Attested release documentation path does not exist in repo: {doc_url}.",
-                "Update attestations.attested_releases.url in .github/otel-security.yaml.",
-            )
-        workflow_hint = (
-            " (release attestation workflow detected)."
-            if workflows.get("has_release_attestation_workflow")
-            else "."
-        )
+    if not insights.get("present"):
         return _check(
             "attested_releases",
             "standard",
             title,
-            "pass",
-            f"Attested as enabled with documentation link ({doc_url}){workflow_hint}",
+            "fail",
+            "Missing .github/security-insights.yml.",
+            "Create .github/security-insights.yml (v2) with repository.release.automated-pipeline: true and repository.release.attestations.",
         )
 
+    if not attestations:
+        return _check(
+            "attested_releases",
+            "standard",
+            title,
+            "fail",
+            "No release attestations declared in .github/security-insights.yml.",
+            "Add repository.release.attestations (e.g., SLSA provenance and SBOM) and automated-pipeline: true in .github/security-insights.yml (v2).",
+        )
+
+    if automated is not True:
+        return _check(
+            "attested_releases",
+            "standard",
+            title,
+            "fail",
+            f"Declared {len(attestations)} release attestation(s), but repository.release.automated-pipeline is not true.",
+            "Set repository.release.automated-pipeline: true in .github/security-insights.yml (v2).",
+        )
+
+    names = ", ".join(
+        item["name"] for item in attestations[:3] if isinstance(item.get("name"), str)
+    )
+    extra = f" (+{len(attestations) - 3} more)" if len(attestations) > 3 else ""
+    workflow_hint = (
+        " (release attestation workflow detected)."
+        if workflows.get("has_release_attestation_workflow")
+        else "."
+    )
     return _check(
         "attested_releases",
         "standard",
         title,
-        "fail",
-        f"Attested releases status is {status or 'not attested'}.",
-        "Publish provenance/SBOM attestations with verification docs and set attestations.attested_releases.status to enabled (or not_applicable) in .github/otel-security.yaml.",
+        "pass",
+        f"Automated pipeline with {len(attestations)} attestation(s): {names}{extra}{workflow_hint}",
     )
 
 
@@ -486,35 +477,60 @@ def _check_vulnerability_slas() -> dict[str, Any]:
 
 
 def _check_two_person_release_approval(
-    attestations: dict[str, Any],
+    insights: dict[str, Any],
+    main_branch_reviews: dict[str, Any],
 ) -> dict[str, Any]:
-    """Verify two-person release approval is attested with supporting evidence."""
-    title = "Two-person release approval required"
-    two_person = attestations.get("two_person_release_approval") or {}
-    if two_person.get("enabled") and two_person.get("evidence"):
+    """Verify release governance / approval policy is documented in Security Insights v2.
+
+    Satisfied when ``.github/security-insights.yml`` supplies
+    ``repository.documentation.governance`` or
+    ``repository.documentation.review-policy`` (or an approval-related entry in
+    ``repository.release.attestations``). Also notes the live main-branch
+    ``required_approving_review_count`` when available.
+    """
+    title = "Two-person release approval / governance policy"
+    governance_url = insights.get("governance_url")
+    review_policy_url = insights.get("review_policy_url")
+    approval_attestation = next(
+        (
+            item
+            for item in (insights.get("release_attestations") or [])
+            if isinstance(item, dict)
+            and any(
+                token in f"{item.get('name', '')} {item.get('predicate_uri', '')}".lower()
+                for token in ("approval", "two-person", "two_person")
+            )
+        ),
+        None,
+    )
+
+    review_count = main_branch_reviews.get("required_approving_review_count")
+    review_suffix = (
+        f" (main branch requires {review_count} approving review(s))."
+        if isinstance(review_count, int)
+        else "."
+    )
+
+    if governance_url or review_policy_url or approval_attestation:
+        source = (
+            governance_url
+            or review_policy_url
+            or approval_attestation.get("location")
+        )
         return _check(
             "two_person_release_approval",
             "elevated",
             title,
             "pass",
-            f"Attested with evidence ({two_person.get('evidence')}).",
-        )
-    if two_person.get("enabled"):
-        return _check(
-            "two_person_release_approval",
-            "elevated",
-            title,
-            "fail",
-            "Attested enabled but missing evidence link.",
-            "Add attestations.two_person_release_approval.evidence in .github/otel-security.yaml.",
+            f"Release governance/approval documented in .github/security-insights.yml ({source}){review_suffix}",
         )
     return _check(
         "two_person_release_approval",
         "elevated",
         title,
         "fail",
-        "Two-person release approval not attested.",
-        "Require approval from another maintainer/approver to release and attest in .github/otel-security.yaml.",
+        f"No governance or review-policy link in .github/security-insights.yml{review_suffix}",
+        "Document release approval controls in repository.documentation.governance or repository.documentation.review-policy in .github/security-insights.yml (v2).",
     )
 
 
@@ -584,6 +600,23 @@ def _update_failing_streak(
     return consecutive_days, first_failing_date
 
 
+def _classify_required_reviews_tier(review_count: int | None) -> str:
+    """Classify main-branch ``required_approving_review_count`` into red/yellow/green.
+
+    - ``0`` -> ``"red"`` (no approving review required on main)
+    - ``1`` -> ``"yellow"`` (single approving review required)
+    - ``>= 2`` -> ``"green"`` (two or more approving reviews required)
+    - ``None`` -> ``"unknown"`` (branch rules could not be read)
+    """
+    if review_count is None:
+        return "unknown"
+    if review_count <= 0:
+        return "red"
+    if review_count == 1:
+        return "yellow"
+    return "green"
+
+
 def _build_informational_summary(
     *,
     threat_model: dict[str, Any],
@@ -592,15 +625,31 @@ def _build_informational_summary(
     dep_auto: dict[str, Any],
     scorecard: dict[str, Any],
     rolling_score: float | None,
+    main_branch_reviews: dict[str, Any],
 ) -> dict[str, Any]:
     """Assemble non-gating informational security posture indicators."""
+    self_evidence = insights.get("self_assessment_evidence")
+    has_threat_model = bool(threat_model.get("present")) or bool(self_evidence)
+    review_count = main_branch_reviews.get("required_approving_review_count")
+    if isinstance(review_count, bool) or not isinstance(review_count, int):
+        review_count = None
+
     return {
-        "has_threat_model": bool(threat_model.get("present")),
-        "threat_model_path": threat_model.get("path"),
+        "has_threat_model": has_threat_model,
+        "threat_model_path": (
+            threat_model.get("path")
+            if threat_model.get("present")
+            else (self_evidence or threat_model.get("path"))
+        ),
         "has_security_insights": bool(insights.get("present")),
         "security_insights_path": insights.get("path"),
         "security_insights_version": insights.get("schema_version"),
         "security_insights_last_reviewed": insights.get("last_reviewed"),
+        "security_insights_automated_pipeline": insights.get("automated_pipeline"),
+        "security_insights_release_attestations_count": insights.get(
+            "release_attestations_count", 0
+        ),
+        "security_insights_self_assessment_evidence": self_evidence,
         "has_zizmor": bool(workflows.get("has_zizmor")),
         "has_codeql": bool(workflows.get("has_codeql")),
         "has_scorecard_workflow": bool(workflows.get("has_scorecard_workflow")),
@@ -610,6 +659,19 @@ def _build_informational_summary(
         "scorecard_latest": scorecard.get("score"),
         "scorecard_rolling_median": rolling_score,
         "scorecard_status": scorecard.get("status"),
+        "main_branch_required_approving_review_count": review_count,
+        "main_branch_required_reviews_status": _classify_required_reviews_tier(
+            review_count
+        ),
+        "main_branch_require_code_owner_review": main_branch_reviews.get(
+            "require_code_owner_review"
+        ),
+        "main_branch_dismiss_stale_reviews": main_branch_reviews.get(
+            "dismiss_stale_reviews_on_push"
+        ),
+        "main_branch_require_last_push_approval": main_branch_reviews.get(
+            "require_last_push_approval"
+        ),
     }
 
 
@@ -643,7 +705,7 @@ def evaluate_repository(
     maintainers = record.get("maintainers") or {}
     threat_model = record.get("threat_model") or {}
     dep_auto = record.get("dependency_automation") or {}
-    attestations = otel_sec.get("attestations") or {}
+    main_branch_reviews = record.get("main_branch_reviews") or {}
 
     declared_level = (
         otel_sec.get("commitment_level")
@@ -667,14 +729,14 @@ def evaluate_repository(
         _check_private_vulnerability_reporting(record),
         _check_public_issues_enabled(record),
         _check_readme_security_section(readme),
-        _check_scope_documented(otel_sec, insights),
+        _check_scope_documented(insights),
         # Standard checks
         _check_pinned_actions(workflows),
         _check_scorecard_score(scorecard, rolling_score),
-        _check_attested_releases(record, workflows, attestations),
+        _check_attested_releases(insights, workflows),
         _check_vulnerability_slas(),
         # Elevated checks
-        _check_two_person_release_approval(attestations),
+        _check_two_person_release_approval(insights, main_branch_reviews),
     ]
 
     # observed_level requires declared_level to pass; eligible_level ignores it
@@ -716,6 +778,7 @@ def evaluate_repository(
         dep_auto=dep_auto,
         scorecard=scorecard,
         rolling_score=rolling_score,
+        main_branch_reviews=main_branch_reviews,
     )
 
     evaluated = {

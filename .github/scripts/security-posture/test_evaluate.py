@@ -22,25 +22,46 @@ def _base_record(**overrides: Any) -> dict[str, Any]:
         "default_branch": "main",
         "has_issues": True,
         "private_vulnerability_reporting_enabled": True,
+        "main_branch_reviews": {
+            "available": True,
+            "required_approving_review_count": 1,
+            "require_code_owner_review": True,
+            "dismiss_stale_reviews_on_push": False,
+            "require_last_push_approval": False,
+        },
         "otel_security": {
             "present": True,
             "valid": True,
             "schema_version": 1,
             "commitment_level": "standard",
-            "scope_description": "Covers core library.",
-            "excluded_artifacts": [],
-            "threat_model": "THREAT_MODEL.md",
-            "attestations": {
-                "attested_releases": {
-                    "status": "enabled",
-                    "url": "RELEASING.md",
-                    "notes": "SLSA provenance and SBOM attestations.",
-                },
-                "two_person_release_approval": {"enabled": False, "evidence": None},
-            },
             "errors": [],
         },
-        "security_insights": {"present": False, "distribution_points_count": 0},
+        "security_insights": {
+            "present": True,
+            "path": ".github/security-insights.yml",
+            "schema_version": "2.2.0",
+            "major_version": 2,
+            "last_reviewed": "2026-12-18",
+            "last_updated": "2026-12-18",
+            "distribution_points_count": 1,
+            "automated_pipeline": True,
+            "release_attestations": [
+                {
+                    "name": "SLSA Build Provenance",
+                    "predicate_uri": "https://slsa.dev/provenance/v1",
+                    "location": "https://github.com/open-telemetry/demo-repo/attestations",
+                    "comment": "gh attestation verify",
+                }
+            ],
+            "release_attestations_count": 1,
+            "security_policy": "https://github.com/open-telemetry/.github/blob/main/SECURITY.md",
+            "governance_url": None,
+            "review_policy_url": None,
+            "self_assessment_name": "Threat Model",
+            "self_assessment_date": "2026-12-01",
+            "self_assessment_evidence": "https://github.com/open-telemetry/demo-repo/blob/main/THREAT_MODEL.md",
+            "errors": [],
+        },
         "readme": {
             "present": True,
             "has_security_section": True,
@@ -58,7 +79,6 @@ def _base_record(**overrides: Any) -> dict[str, Any]:
             "has_release_attestation_workflow": True,
         },
         "dependency_automation": {"has_renovate": True, "has_dependabot": False},
-        "attested_releases_url_exists": True,
         "scorecard": {"status": "ok", "score": 8.5, "date": "2026-12-10", "checks": {}},
         "maintainers": {
             "teams_available": True,
@@ -85,68 +105,88 @@ class TestEvaluateReportAndPr(unittest.TestCase):
         self.assertTrue(evaluated["compliant"])
         self.assertEqual(streak["consecutive_failing_days"], 0)
 
-    def test_attested_releases_single_flag_semantics(self) -> None:
-        """Verify enabled+url, enabled without url, broken url, not_applicable, and disabled."""
-        # not_applicable passes Standard without requiring a documentation URL.
-        rec_na = _base_record()
-        rec_na["otel_security"] = dict(
-            rec_na["otel_security"],
-            attestations={
-                "attested_releases": {
-                    "status": "not_applicable",
-                    "url": None,
-                    "notes": "Docs-only repo",
+    def test_attested_releases_from_security_insights_v2(self) -> None:
+        """Standard attested_releases requires automated-pipeline=true and release.attestations."""
+        # Missing automated-pipeline: true -> fail.
+        rec_no_auto = _base_record()
+        rec_no_auto["security_insights"] = dict(
+            rec_no_auto["security_insights"],
+            automated_pipeline=False,
+        )
+        eval_no_auto, _ = evaluate_repository(rec_no_auto, snapshot_date="2026-12-11")
+        self.assertEqual(eval_no_auto["dashboard_status"], "failing")
+        self.assertIn("attested_releases", eval_no_auto["failing_check_ids"])
+
+        # Empty release_attestations -> fail.
+        rec_no_att = _base_record()
+        rec_no_att["security_insights"] = dict(
+            rec_no_att["security_insights"],
+            release_attestations=[],
+            release_attestations_count=0,
+        )
+        eval_no_att, _ = evaluate_repository(rec_no_att, snapshot_date="2026-12-11")
+        self.assertEqual(eval_no_att["dashboard_status"], "failing")
+        self.assertIn("attested_releases", eval_no_att["failing_check_ids"])
+
+    def test_self_assessment_evidence_counts_as_threat_model(self) -> None:
+        """security-insights self-assessment evidence satisfies informational has_threat_model."""
+        rec = _base_record(threat_model={"path": "THREAT_MODEL.md", "present": False})
+        evaluated, _ = evaluate_repository(rec, snapshot_date="2026-12-11")
+        self.assertTrue(evaluated["informational"]["has_threat_model"])
+        self.assertIn(
+            "THREAT_MODEL.md", evaluated["informational"]["threat_model_path"]
+        )
+
+    def test_main_branch_required_reviews_red_yellow_green_tiers(self) -> None:
+        """0 required reviews -> red, 1 -> yellow, 2+ -> green, missing -> unknown."""
+        for count, expected in ((0, "red"), (1, "yellow"), (2, "green"), (3, "green")):
+            rec = _base_record(
+                main_branch_reviews={
+                    "available": True,
+                    "required_approving_review_count": count,
                 }
-            },
-        )
-        eval_na, _ = evaluate_repository(rec_na, snapshot_date="2026-12-11")
-        self.assertEqual(eval_na["dashboard_status"], "passing")
+            )
+            evaluated, _ = evaluate_repository(rec, snapshot_date="2026-12-11")
+            self.assertEqual(
+                evaluated["informational"]["main_branch_required_approving_review_count"],
+                count,
+            )
+            self.assertEqual(
+                evaluated["informational"]["main_branch_required_reviews_status"],
+                expected,
+            )
 
-        # enabled without url fails Standard.
-        rec_no_url = _base_record()
-        rec_no_url["otel_security"] = dict(
-            rec_no_url["otel_security"],
-            attestations={"attested_releases": {"status": "enabled", "url": None}},
+        rec_unavail = _base_record(
+            main_branch_reviews={
+                "available": False,
+                "required_approving_review_count": None,
+            }
         )
-        eval_no_url, _ = evaluate_repository(rec_no_url, snapshot_date="2026-12-11")
-        self.assertEqual(eval_no_url["dashboard_status"], "failing")
-        self.assertIn("attested_releases", eval_no_url["failing_check_ids"])
-
-        # enabled with nonexistent repo doc path fails Standard.
-        rec_missing_doc = _base_record(attested_releases_url_exists=False)
-        eval_missing, _ = evaluate_repository(
-            rec_missing_doc, snapshot_date="2026-12-11"
+        eval_unavail, _ = evaluate_repository(rec_unavail, snapshot_date="2026-12-11")
+        self.assertEqual(
+            eval_unavail["informational"]["main_branch_required_reviews_status"],
+            "unknown",
         )
-        self.assertEqual(eval_missing["dashboard_status"], "failing")
-        self.assertIn("attested_releases", eval_missing["failing_check_ids"])
-
-        # disabled fails Standard.
-        rec_disabled = _base_record()
-        rec_disabled["otel_security"] = dict(
-            rec_disabled["otel_security"],
-            attestations={"attested_releases": {"status": "disabled"}},
-        )
-        eval_disabled, _ = evaluate_repository(rec_disabled, snapshot_date="2026-12-11")
-        self.assertEqual(eval_disabled["dashboard_status"], "failing")
-        self.assertIn("attested_releases", eval_disabled["failing_check_ids"])
 
     def test_undeclared_missing_file_shows_red_and_plans_onboarding(self) -> None:
         """Missing otel-security.yaml yields undeclared status and an onboarding PR."""
-        rec = _base_record(otel_security={"present": False, "valid": True})
+        rec = _base_record(
+            otel_security={"present": False, "valid": True},
+            security_insights={"present": False, "distribution_points_count": 0},
+        )
         evaluated, _ = evaluate_repository(rec, snapshot_date="2026-12-11")
         self.assertEqual(evaluated["dashboard_status"], "undeclared")
         self.assertEqual(evaluated["declared_level"], "undeclared")
         self.assertEqual(evaluated["eligible_level"], "undeclared")
 
-        # When security-insights.yml supplies distribution-points, repo is eligible for baseline.
+        # When security-insights.yml supplies distribution-points + attestations, repo is eligible for standard.
         rec_with_insights = _base_record(
             otel_security={"present": False, "valid": True},
-            security_insights={"present": True, "distribution_points_count": 2},
         )
         eval_with_insights, _ = evaluate_repository(
             rec_with_insights, snapshot_date="2026-12-11"
         )
-        self.assertEqual(eval_with_insights["eligible_level"], "baseline")
+        self.assertEqual(eval_with_insights["eligible_level"], "standard")
 
         actions = plan_actions(
             {"repositories": [evaluated]}, grace_days=14, include_onboarding=True
@@ -154,7 +194,7 @@ class TestEvaluateReportAndPr(unittest.TestCase):
         self.assertEqual(len(actions), 1)
         self.assertEqual(actions[0].action, "onboard")
         self.assertIn("commitment_level: undeclared", actions[0].file_content or "")
-        self.assertIn("#   attested_releases:", actions[0].file_content or "")
+        self.assertIn(".github/security-insights.yml", actions[0].file_content or "")
 
     def test_passing_repo_plans_close_if_open(self) -> None:
         """A compliant repository schedules close_if_open to clean up stale bot PRs."""
@@ -163,23 +203,15 @@ class TestEvaluateReportAndPr(unittest.TestCase):
         self.assertEqual(len(actions), 1)
         self.assertEqual(actions[0].action, "close_if_open")
 
-    def test_elevated_requires_two_person_release_approval_with_evidence(self) -> None:
-        """Elevated passes when two_person_release_approval has enabled=True and evidence."""
+    def test_elevated_requires_governance_or_review_policy_in_security_insights(
+        self,
+    ) -> None:
+        """Elevated passes when security-insights.yml documents governance or review-policy."""
         rec = _base_record()
-        rec["otel_security"] = dict(
-            rec["otel_security"],
-            commitment_level="elevated",
-            attestations={
-                "attested_releases": {
-                    "status": "enabled",
-                    "url": "RELEASING.md",
-                    "notes": "SLSA provenance and SBOMs",
-                },
-                "two_person_release_approval": {
-                    "enabled": True,
-                    "evidence": "RELEASING.md",
-                },
-            },
+        rec["otel_security"] = dict(rec["otel_security"], commitment_level="elevated")
+        rec["security_insights"] = dict(
+            rec["security_insights"],
+            governance_url="https://github.com/open-telemetry/demo-repo/blob/main/RELEASING.md",
         )
         evaluated, _ = evaluate_repository(rec, snapshot_date="2026-12-11")
         self.assertEqual(evaluated["observed_level"], "elevated")
@@ -238,12 +270,7 @@ class TestEvaluateReportAndPr(unittest.TestCase):
             "# Maintainer notes\n"
             "schema_version: 1\n"
             "commitment_level: standard  # target\n"
-            "scope:\n"
-            "  description: Core SDK\n"
-            "attestations:\n"
-            "  attested_releases:\n"
-            "    status: enabled\n"
-            "    url: RELEASING.md\n"
+            "# Keep this comment\n"
         )
         rec = _base_record(scorecard={"status": "ok", "score": 6.8, "checks": {}})
         prior = {
@@ -350,12 +377,11 @@ class TestEvaluateReportAndPr(unittest.TestCase):
                 for method, path, _ in calls
             )
         )
-        # Committed file must preserve comments, scope, and attestations.
+        # Committed file must preserve comments and update only commitment_level.
         self.assertEqual(len(committed_content), 1)
         self.assertIn("# Maintainer notes\n", committed_content[0])
         self.assertIn("commitment_level: baseline  # target\n", committed_content[0])
-        self.assertIn("description: Core SDK\n", committed_content[0])
-        self.assertIn("attested_releases:\n", committed_content[0])
+        self.assertIn("# Keep this comment\n", committed_content[0])
 
     def test_cooldown_detects_recent_unmerged_close(self) -> None:
         """Only recent unmerged closes trigger cooldown; merged or old closes do not."""
@@ -388,7 +414,7 @@ class TestEvaluateReportAndPr(unittest.TestCase):
         )
 
     def test_report_generation(self) -> None:
-        """build_report emits summary.json, latest.json, and summary.md."""
+        """build_report emits summary.json, latest.json, and summary.md including review tiers."""
         snapshot = {
             "version": 1,
             "org": "open-telemetry",
@@ -402,8 +428,10 @@ class TestEvaluateReportAndPr(unittest.TestCase):
             eval_file.write_text(json.dumps(evaluated), encoding="utf-8")
             summary = build_report(eval_file, tmp_path / "out")
             self.assertEqual(summary["by_status"]["passing"], 1)
+            self.assertEqual(summary["by_main_branch_reviews"]["yellow"], 1)
             self.assertTrue((tmp_path / "out" / "latest.json").exists())
-            self.assertTrue((tmp_path / "out" / "summary.md").exists())
+            summary_md = (tmp_path / "out" / "summary.md").read_text(encoding="utf-8")
+            self.assertIn("`1` (yellow)", summary_md)
 
     def test_prune_old_snapshots_enforces_30_day_retention(self) -> None:
         """Retention deletes date=YYYY-MM-DD.json older than 30 inclusive days only."""

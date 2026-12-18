@@ -687,6 +687,58 @@ class SecurityPostureCollector:
 
     # --- Per-repository signal helpers ---
 
+    def _fetch_default_branch_review_rules(
+        self,
+        repo_name: str,
+        default_branch: str,
+    ) -> dict[str, Any]:
+        """Fetch active PR review ruleset settings for ``default_branch``.
+
+        Uses ``GET /repos/{org}/{repo}/rules/branches/{default_branch}``, which
+        returns active repository and organization ruleset rules on public
+        repositories without requiring ``Administration: read`` permission.
+        """
+        status, rules = self._client.get_github_json(
+            f"/repos/{quote(self._org)}/{quote(repo_name)}/rules/branches/{quote(default_branch)}",
+            allow_statuses=(403, 404),
+        )
+        if status != 200 or not isinstance(rules, list):
+            return {
+                "available": False,
+                "required_approving_review_count": None,
+                "require_code_owner_review": None,
+                "dismiss_stale_reviews_on_push": None,
+                "require_last_push_approval": None,
+            }
+
+        pr_params = [
+            rule["parameters"]
+            for rule in rules
+            if isinstance(rule, dict)
+            and rule.get("type") == "pull_request"
+            and isinstance(rule.get("parameters"), dict)
+        ]
+        review_counts = [
+            int(params["required_approving_review_count"])
+            for params in pr_params
+            if isinstance(params.get("required_approving_review_count"), int)
+            and not isinstance(params.get("required_approving_review_count"), bool)
+        ]
+        return {
+            "available": True,
+            "required_approving_review_count": max(review_counts, default=0),
+            "require_code_owner_review": any(
+                bool(params.get("require_code_owner_review")) for params in pr_params
+            ),
+            "dismiss_stale_reviews_on_push": any(
+                bool(params.get("dismiss_stale_reviews_on_push"))
+                for params in pr_params
+            ),
+            "require_last_push_approval": any(
+                bool(params.get("require_last_push_approval")) for params in pr_params
+            ),
+        }
+
     def _fetch_private_vulnerability_reporting(self, repo_name: str) -> bool | None:
         """Query whether GitHub Private Vulnerability Reporting is enabled."""
         status, body = self._client.get_github_json(
@@ -866,29 +918,6 @@ class SecurityPostureCollector:
                 workflows[wf_path] = wf_content
         return inspect_workflows(workflows)
 
-    def _check_attested_releases_url(
-        self,
-        repo_name: str,
-        default_branch: str,
-        doc_url: str | None,
-        blob_paths: set[str],
-        *,
-        tree_truncated: bool = False,
-    ) -> bool | None:
-        """Verify an attested ``attested_releases.url`` exists when repo-relative."""
-        if not doc_url:
-            return None
-        if doc_url.startswith(("http://", "https://")):
-            return True
-        normalized_path = _normalize_repo_relative_path(doc_url)
-        return self._repo_file_exists(
-            repo_name,
-            default_branch,
-            normalized_path,
-            blob_paths,
-            tree_truncated=tree_truncated,
-        )
-
     @staticmethod
     def _find_missing_slack_ids(
         maintainers: list[str],
@@ -931,6 +960,9 @@ class SecurityPostureCollector:
         default_branch = repo_meta.get("default_branch") or "main"
 
         pvr_enabled = self._fetch_private_vulnerability_reporting(name)
+        main_branch_reviews = self._fetch_default_branch_review_rules(
+            name, default_branch
+        )
         blob_paths, tree_truncated = self._fetch_default_branch_blobs(
             name, default_branch
         )
@@ -951,11 +983,11 @@ class SecurityPostureCollector:
             name, default_branch, blob_paths, tree_truncated=tree_truncated
         )
 
-        threat_model_path = otel_security.threat_model or "THREAT_MODEL.md"
+        threat_model_path = "THREAT_MODEL.md"
         threat_model_present = self._repo_file_exists(
             name,
             default_branch,
-            _normalize_repo_relative_path(threat_model_path),
+            threat_model_path,
             blob_paths,
             tree_truncated=tree_truncated,
         )
@@ -964,13 +996,6 @@ class SecurityPostureCollector:
         has_renovate = bool(blob_paths & RENOVATE_FILES)
         has_dependabot = bool(blob_paths & DEPENDABOT_FILES)
         scorecard = self.fetch_scorecard(name)
-        attested_url_exists = self._check_attested_releases_url(
-            name,
-            default_branch,
-            otel_security.attested_releases_url,
-            blob_paths,
-            tree_truncated=tree_truncated,
-        )
         missing_slack = self._find_missing_slack_ids(
             maintainers, people, teams_available=teams_available
         )
@@ -983,6 +1008,7 @@ class SecurityPostureCollector:
             "default_branch": default_branch,
             "has_issues": bool(repo_meta.get("has_issues", False)),
             "private_vulnerability_reporting_enabled": pvr_enabled,
+            "main_branch_reviews": main_branch_reviews,
             "otel_security": otel_security.to_dict(),
             "security_insights": security_insights,
             "readme": readme_info,
@@ -995,7 +1021,6 @@ class SecurityPostureCollector:
                 "has_renovate": has_renovate,
                 "has_dependabot": has_dependabot,
             },
-            "attested_releases_url_exists": attested_url_exists,
             "scorecard": scorecard,
             "maintainers": {
                 "teams_available": teams_available,

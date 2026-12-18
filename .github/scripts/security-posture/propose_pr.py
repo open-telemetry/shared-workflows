@@ -141,10 +141,10 @@ def build_onboarding_pr(repo: dict[str, Any]) -> PlannedAction:
     """Build an onboarding PR adding ``.github/otel-security.yaml``.
 
     The file is initialized to ``commitment_level: undeclared`` with
-    commented-out configuration explaining ``scope``, ``threat_model``,
-    ``attested_releases``, and ``two_person_release_approval``. The PR body
-    lists Baseline and Standard public check results so maintainers can either
-    merge as ``undeclared`` or opt in directly on the PR.
+    plain-language guidance and a copy-pasteable OpenSSF Security Insights v2
+    (``.github/security-insights.yml``) example. The PR body lists Baseline and
+    Standard public check results so maintainers can either merge as
+    ``undeclared`` or opt in directly on the PR.
     """
     name = repo["repository"]
     checklist = _format_check_checklist(repo.get("checks") or [], "standard")
@@ -155,13 +155,15 @@ def build_onboarding_pr(repo: dict[str, Any]) -> PlannedAction:
         f"enrolling `{name}` in OpenTelemetry's automated security posture tracking "
         f"([proposal]({PROPOSAL_URL}), [security commitment levels]({COMMITMENTS_DOC_URL})).\n\n"
         "Starting at `undeclared` is the default for every active repository and is not a "
-        "negative judgment on the repo's security practices. Commented-out examples in the file "
-        "explain each optional section (scope, threat model, attested releases/SBOMs, and "
-        "two-person release approval). You can:\n\n"
+        "negative judgment on the repo's security practices. `.github/otel-security.yaml` "
+        "only tracks your OpenTelemetry commitment level; comments inside the file include "
+        "a ready-to-use OpenSSF Security Insights v2 (`.github/security-insights.yml`) "
+        "example for scope, release/SBOM attestations, threat model links, and governance "
+        "policies. You can:\n\n"
         "- **Merge this PR as-is** to keep the repository explicitly marked `undeclared` "
         "(recommended for non-software/meta repositories or while preparing for `baseline`).\n"
         "- **Opt into `baseline`, `standard`, or `elevated`** by updating `commitment_level` "
-        "and uncommenting `scope` (and `attestations` for higher levels) before merging.\n\n"
+        "here and adding `.github/security-insights.yml` (v2) before merging.\n\n"
         "### Current public check status\n\n"
         f"{checklist}\n\n"
         "*(Vulnerability-handling SLA metrics are not yet included in this prototype.)*\n"

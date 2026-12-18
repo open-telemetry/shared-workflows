@@ -29,9 +29,16 @@ Each entry in `repositories` inside `latest.json` and daily snapshots includes:
 - `checks`: array of `{id, level, title, status, detail, remediation}` where
   `status` is `pass | fail | unavailable | deferred`
 - `informational`: `has_threat_model`, `has_security_insights`,
-  `security_insights_version`, `security_insights_last_reviewed`, `has_zizmor`,
+  `security_insights_version`, `security_insights_last_reviewed`,
+  `security_insights_automated_pipeline`,
+  `security_insights_release_attestations_count`,
+  `security_insights_self_assessment_evidence`, `has_zizmor`,
   `has_codeql`, `has_scorecard_workflow`, `has_renovate_or_dependabot`,
-  `scorecard_latest`, `scorecard_rolling_median`, `scorecard_status`
+  `scorecard_latest`, `scorecard_rolling_median`, `scorecard_status`,
+  `main_branch_required_approving_review_count`,
+  `main_branch_required_reviews_status` (`red` for 0, `yellow` for 1, `green`
+  for 2+, `unknown` when unavailable), `main_branch_require_code_owner_review`,
+  `main_branch_dismiss_stale_reviews`, `main_branch_require_last_push_approval`
 
 ## Prototype scope limits
 

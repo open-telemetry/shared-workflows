@@ -20,77 +20,39 @@ class TestConfigParsing(unittest.TestCase):
         self.assertTrue(cfg.valid)
         self.assertEqual(cfg.commitment_level, "undeclared")
 
-    def test_minimal_valid_yaml_includes_commented_guidance(self) -> None:
-        """Initial onboarding YAML parses as undeclared and documents all optional fields."""
+    def test_minimal_valid_yaml_includes_security_insights_v2_guidance(self) -> None:
+        """Initial onboarding YAML parses as undeclared and explains security-insights.yml v2."""
         raw = render_minimal_otel_security_yaml("undeclared")
         cfg = parse_otel_security_yaml(raw)
         self.assertTrue(cfg.present)
         self.assertTrue(cfg.valid, cfg.errors)
         self.assertEqual(cfg.schema_version, 1)
         self.assertEqual(cfg.commitment_level, "undeclared")
-        self.assertIsNone(cfg.scope_description)
-        self.assertIsNone(cfg.attested_releases_status)
 
-        # Commented-out guidance must explain key fields including attested releases & SBOMs.
-        self.assertIn("# scope:", raw)
-        self.assertIn("# threat_model:", raw)
-        self.assertIn("#   attested_releases:", raw)
+        # Plain-language Security Insights v2 instructions, caveat, and example.
+        self.assertIn("In addition to this file, create", raw)
+        self.assertIn(".github/security-insights.yml", raw)
+        self.assertIn("header.project-si-source", raw)
+        self.assertIn("Omit the top-level `project:` block", raw)
+        self.assertIn("repository.release.distribution-points", raw)
+        self.assertIn("repository.release.attestations", raw)
+        self.assertIn("repository.security.assessments.self.evidence", raw)
+        self.assertIn("repository.documentation.governance", raw)
         self.assertIn("SBOM", raw)
-        self.assertIn("#   two_person_release_approval:", raw)
+        self.assertNotIn("SECURITY-INSIGHTS.yml", raw)
 
         # Updating commitment_level must only touch the active key, not comments.
         bumped = update_commitment_level_yaml(raw, "baseline")
         self.assertIn("\ncommitment_level: baseline\n", bumped)
-        self.assertIn("#   attested_releases:", bumped)
+        self.assertIn("project-si-source:", bumped)
 
-    def test_full_standard_yaml(self) -> None:
-        """Full standard-level YAML populates scope, threat model, and attestations."""
-        raw = """
-schema_version: 1
-commitment_level: standard
-scope:
-  description: "Stable SDK and OTLP exporters."
-  excluded_artifacts:
-    - "Experimental 0.x packages"
-threat_model: "THREAT_MODEL.md"
-attestations:
-  attested_releases:
-    status: "enabled"
-    url: "RELEASING.md"
-    notes: "SLSA provenance and SBOM attestations via actions/attest."
-  two_person_release_approval:
-    enabled: false
-    evidence: ""
-"""
+    def test_valid_standard_declaration_yaml(self) -> None:
+        """Lightweight otel-security.yaml only requires schema_version and commitment_level."""
+        raw = "schema_version: 1\ncommitment_level: standard\n"
         cfg = parse_otel_security_yaml(raw)
         self.assertTrue(cfg.valid, cfg.errors)
+        self.assertEqual(cfg.schema_version, 1)
         self.assertEqual(cfg.commitment_level, "standard")
-        self.assertEqual(cfg.scope_description, "Stable SDK and OTLP exporters.")
-        self.assertEqual(cfg.excluded_artifacts, ["Experimental 0.x packages"])
-        self.assertEqual(cfg.threat_model, "THREAT_MODEL.md")
-        self.assertEqual(cfg.attested_releases_status, "enabled")
-        self.assertEqual(cfg.attested_releases_url, "RELEASING.md")
-        self.assertEqual(
-            cfg.attested_releases_notes,
-            "SLSA provenance and SBOM attestations via actions/attest.",
-        )
-        self.assertFalse(cfg.two_person_release_approval)
-
-    def test_invalid_attested_releases_status_rejected(self) -> None:
-        """Unsupported attested_releases.status values produce a validation error."""
-        raw = """
-schema_version: 1
-commitment_level: standard
-attestations:
-  attested_releases:
-    status: "partial"
-"""
-        cfg = parse_otel_security_yaml(raw)
-        self.assertFalse(cfg.valid)
-        self.assertTrue(
-            any("attested_releases.status" in err for err in cfg.errors),
-            cfg.errors,
-        )
 
     def test_invalid_level_and_unknown_key(self) -> None:
         """Unsupported schema version, unknown level, and extra top-level keys fail."""
@@ -104,40 +66,76 @@ extra_field: true
         self.assertEqual(len(cfg.errors), 3)
 
     def test_surgical_level_update_preserves_comments(self) -> None:
-        """Updating commitment_level preserves surrounding comments and indentation."""
+        """Updating commitment_level preserves surrounding comments and formatting."""
         original = (
             "# Header comment\n"
             "schema_version: 1\n"
             "commitment_level: standard  # inline note\n"
-            "scope:\n"
-            "  description: Demo\n"
+            "# Trailing note\n"
         )
         updated = update_commitment_level_yaml(original, "baseline")
         self.assertIn("# Header comment\n", updated)
         self.assertIn("commitment_level: baseline  # inline note\n", updated)
-        self.assertIn("  description: Demo\n", updated)
+        self.assertIn("# Trailing note\n", updated)
 
-    def test_security_insights_v2_and_v1(self) -> None:
-        """Both OpenSSF Security Insights v1 and v2 layouts extract key fields."""
+    def test_security_insights_v2_extracts_all_posture_fields(self) -> None:
+        """OpenSSF Security Insights v2 extracts release attestations, assessments, and docs."""
         v2 = """
 header:
-  schema-version: 2.0.0
-  last-reviewed: '2026-09-24'
+  schema-version: 2.2.0
+  last-reviewed: '2026-12-18'
+  last-updated: '2026-12-18'
+  project-si-source: https://raw.githubusercontent.com/open-telemetry/.github/main/security-insights.yml
 repository:
   documentation:
-    security-policy: https://opentelemetry.io/docs/security/security-response/
+    security-policy: https://github.com/open-telemetry/.github/blob/main/SECURITY.md
+    governance: https://github.com/open-telemetry/demo/blob/main/RELEASING.md
+    review-policy: https://github.com/open-telemetry/demo/blob/main/CONTRIBUTING.md
   release:
     automated-pipeline: true
     distribution-points:
       - uri: https://www.nuget.org/packages/OpenTelemetry
         comment: NuGet
+    attestations:
+      - name: SLSA Build Provenance
+        predicate-uri: https://slsa.dev/provenance/v1
+        location: https://github.com/open-telemetry/demo/attestations
+        comment: gh attestation verify
+      - name: Release SBOM
+        predicate-uri: https://spdx.dev/Document
+        location: https://github.com/open-telemetry/demo/releases
+  security:
+    assessments:
+      self:
+        name: Threat Model
+        date: '2026-12-01'
+        evidence: https://github.com/open-telemetry/demo/blob/main/THREAT_MODEL.md
+        comment: Repo threat model
 """
         parsed_v2 = parse_security_insights_yaml(v2, path=".github/security-insights.yml")
         self.assertTrue(parsed_v2.present)
         self.assertEqual(parsed_v2.major_version, 2)
         self.assertEqual(parsed_v2.distribution_points_count, 1)
         self.assertTrue(parsed_v2.automated_pipeline)
+        self.assertEqual(len(parsed_v2.release_attestations), 2)
+        self.assertEqual(
+            parsed_v2.release_attestations[0]["predicate_uri"],
+            "https://slsa.dev/provenance/v1",
+        )
+        self.assertEqual(
+            parsed_v2.governance_url,
+            "https://github.com/open-telemetry/demo/blob/main/RELEASING.md",
+        )
+        self.assertEqual(
+            parsed_v2.review_policy_url,
+            "https://github.com/open-telemetry/demo/blob/main/CONTRIBUTING.md",
+        )
+        self.assertEqual(
+            parsed_v2.self_assessment_evidence,
+            "https://github.com/open-telemetry/demo/blob/main/THREAT_MODEL.md",
+        )
 
+        # Legacy v1 remains readable as a fallback when already present in older repos.
         v1 = """
 header:
   schema-version: "1.0.0"
