@@ -1,0 +1,172 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "da668d34a132fddbaa6ee9055e007e8f32859c919ebc89b1f3dad9b0306fd1a5",
+  "input_digest": "3d12aece56234e11db7feb386a0be494c897e939480cbb0db1376146c6f27b59",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/b55424d5e8a9034f2f27876fa38c39e3df75d751/model/a2a/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/be91a29c007560828cf82358377c5cf9a6d4f1c9/model/a2a/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/be91a29c007560828cf82358377c5cf9a6d4f1c9/docs/a2a/README.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - ref: server.port\n        requirement_level:\n          conditionally_required: If `server.address` is set and the port is present in `:authority`.\n        examples: [50051]\n        note: >\n          See the [gRPC server span](https://opentelemetry.io/docs/specs/semconv/rpc/grpc/#server)\n          conventions for how to populate this attribute.",
+          "path": "model/a2a/spans.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/be91a29c007560828cf82358377c5cf9a6d4f1c9/model/a2a/spans.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      - ref: server.port\n        examples: [50051]\n        note: >\n          See the [gRPC server span](https://opentelemetry.io/docs/specs/semconv/rpc/grpc/#server)\n          conventions for how to populate this attribute.",
+          "path": "model/a2a/spans.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/b55424d5e8a9034f2f27876fa38c39e3df75d751/model/a2a/spans.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM7FYrV_",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/b55424d5e8a9034f2f27876fa38c39e3df75d751/model/a2a/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/be91a29c007560828cf82358377c5cf9a6d4f1c9/model/a2a/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/1873ce1b34359422a234c615f5d35d34333bc926"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - ref: error.type\n        examples: [\"UNKNOWN\", \"DEADLINE_EXCEEDED\", \"UNIMPLEMENTED\", \"INTERNAL\", \"UNAVAILABLE\", \"DATA_LOSS\"]\n      - ref: server.address",
+          "path": "model/a2a/spans.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/be91a29c007560828cf82358377c5cf9a6d4f1c9/model/a2a/spans.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      - ref: error.type\n        examples: [\"TASK_NOT_FOUND\", \"UNKNOWN\", \"DEADLINE_EXCEEDED\", \"UNIMPLEMENTED\", \"INTERNAL\", \"UNAVAILABLE\", \"DATA_LOSS\"]\n        note: |\n          Instrumentation SHOULD set `error.type` to:\n\n          - The [A2A error reason](https://a2a-protocol.org/latest/specification/#332-error-handling),\n            for example `TASK_NOT_FOUND`, when available.\n          - Otherwise, the gRPC status code if it represents an error:\n            - `UNKNOWN`\n            - `DEADLINE_EXCEEDED`\n            - `UNIMPLEMENTED`\n            - `INTERNAL`\n            - `UNAVAILABLE`\n            - `DATA_LOSS`\n          - Otherwise, the exception type if the call fails before a status code\n            is returned.\n      - ref: server.address",
+          "path": "model/a2a/spans.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/b55424d5e8a9034f2f27876fa38c39e3df75d751/model/a2a/spans.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM7FYrVi",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/5c9339db17a85e3fc5f1891f86ff65fea563b08f/model/a2a/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/be91a29c007560828cf82358377c5cf9a6d4f1c9/model/a2a/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/5c9339db17a85e3fc5f1891f86ff65fea563b08f/reference/scenarios/a2a-python",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/be91a29c007560828cf82358377c5cf9a6d4f1c9/reference/scenarios/a2a-python"
+      ],
+      "id": "PRRT_kwDOSUeMrM7Fscbr",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/5c9339db17a85e3fc5f1891f86ff65fea563b08f/model/a2a/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/be91a29c007560828cf82358377c5cf9a6d4f1c9/model/a2a/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/be91a29c007560828cf82358377c5cf9a6d4f1c9/model/a2a/common.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/be91a29c007560828cf82358377c5cf9a6d4f1c9/docs/a2a/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/1873ce1b34359422a234c615f5d35d34333bc926"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      A2A protocol errors SHOULD set the span status to `ERROR` and SHOULD set\n      `error.type` according to the [A2A error guidance](/docs/a2a/README.md#server),\n      preferring an available A2A error reason over its mapped gRPC status code.\n\n      Instrumentation coordinating A2A and gRPC telemetry SHOULD preserve the\n      A2A error classification when gRPC processing succeeds or the gRPC status\n      represents the same A2A error. If an independent transport failure prevents\n      completion of the request, the transport error SHOULD take precedence in\n      `error.type`, following the gRPC server conventions. In that case, the\n      A2A error identifier is not retained separately on the span.",
+          "path": "model/a2a/spans.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/be91a29c007560828cf82358377c5cf9a6d4f1c9/model/a2a/spans.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      - ref: error.type\n        examples: [\"TASK_NOT_FOUND\", \"UNKNOWN\", \"DEADLINE_EXCEEDED\", \"UNIMPLEMENTED\", \"INTERNAL\", \"UNAVAILABLE\", \"DATA_LOSS\"]\n        note: |\n          Instrumentation SHOULD set `error.type` to:\n\n          - The [A2A error reason](https://a2a-protocol.org/latest/specification/#332-error-handling),\n            for example `TASK_NOT_FOUND`, when available.\n          - Otherwise, the gRPC status code if it represents an error:\n            - `UNKNOWN`\n            - `DEADLINE_EXCEEDED`\n            - `UNIMPLEMENTED`\n            - `INTERNAL`\n            - `UNAVAILABLE`\n            - `DATA_LOSS`\n          - Otherwise, the exception type if the call fails before a status code\n            is returned.",
+          "path": "model/a2a/spans.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/5c9339db17a85e3fc5f1891f86ff65fea563b08f/model/a2a/spans.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM7Fsccm",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM7Fscde",
+      "kind": null,
+      "original": "PRRT_kwDOSUeMrM7FYrV_",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/ef2d0bf0caa9bdb9b9415908ccb3c9bcad06026f/model/a2a/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/ef2d0bf0caa9bdb9b9415908ccb3c9bcad06026f/docs/a2a/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/be91a29c007560828cf82358377c5cf9a6d4f1c9/model/a2a/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/be91a29c007560828cf82358377c5cf9a6d4f1c9/docs/a2a/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/be91a29c007560828cf82358377c5cf9a6d4f1c9"
+      ],
+      "id": "PRRT_kwDOSUeMrM7FxENs",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/ef2d0bf0caa9bdb9b9415908ccb3c9bcad06026f/.github/config/lychee.toml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/be91a29c007560828cf82358377c5cf9a6d4f1c9/.github/config/lychee.toml"
+      ],
+      "id": "PRRT_kwDOSUeMrM7FyQiS",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e46836149118417666c9bfa1d009bae410e77b3a/model/a2a/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e46836149118417666c9bfa1d009bae410e77b3a/model/manifest.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/be91a29c007560828cf82358377c5cf9a6d4f1c9/model/a2a/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/be91a29c007560828cf82358377c5cf9a6d4f1c9/model/manifest.yaml"
+      ],
+      "id": "PRRT_kwDOSUeMrM7F8jAo",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e46836149118417666c9bfa1d009bae410e77b3a/changelog.d/867.clarification.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/be91a29c007560828cf82358377c5cf9a6d4f1c9/changelog.d/867.clarification.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/c70a1875f09abf6542adc585fc80659dc441c15f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Update the `a2a.grpc.server` span refinement to refine `rpc.server.call` directly instead of the gRPC server span refinement.",
+          "path": "changelog.d/867.clarification.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/be91a29c007560828cf82358377c5cf9a6d4f1c9/changelog.d/867.clarification.md"
+        },
+        "reviewed": {
+          "excerpt": "Update the `a2a.grpc.server` span refinement to refine `rpc.call.server` directly instead of `rpc.grpc.call.server`.",
+          "path": "changelog.d/867.clarification.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/e46836149118417666c9bfa1d009bae410e77b3a/changelog.d/867.clarification.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM7F8jA2",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

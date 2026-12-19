@@ -1,0 +1,72 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "c72ff19777d3352df76728f790f274f9dede4452d9ee9185b0b8004a1c528f62",
+  "input_digest": "0f9ffdf3f757956d5dd03416175a3ddc8aca52e2efda5594c76f897c172e9b41",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/6650b87340939ff43dc87e202e292a34cdb68e35/tools/gen-ai/runner/src/genai_conformance/weaver.toml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ded9a0f82b7cee1b9de4d9c2cd1fc449a512787b/tools/gen-ai/runner/src/genai_conformance/weaver.toml"
+      ],
+      "id": "PRRT_kwDOTuzK5c6Znpzr",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/6650b87340939ff43dc87e202e292a34cdb68e35/tools/gen-ai/runner/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ded9a0f82b7cee1b9de4d9c2cd1fc449a512787b/tools/gen-ai/runner/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/1b783e2de7650caeb38bc77a1636a01628a616d6"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "The package is a [`Domain`](../../runner/README.md#wrapping-it-for-your-repo)\nand four files:\n\n| | |\n| --- | --- |\n| [`versions.env`](src/genai_conformance/versions.env) | the pinned registry commit, managed by Renovate. The weaver pin is shared, in the runner |\n| [`policies/`](src/genai_conformance/policies) | advice policies weaver live-check runs on top of the registry's own checks |\n| [`weaver.toml`](src/genai_conformance/weaver.toml) | which findings a GenAI run doesn't own, appended to the runner's weaver defaults |\n| [`_coverage.py`](src/genai_conformance/_coverage.py) | how to recognise a GenAI span type |",
+          "path": "tools/gen-ai/runner/README.md",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ded9a0f82b7cee1b9de4d9c2cd1fc449a512787b/tools/gen-ai/runner/README.md"
+        },
+        "reviewed": {
+          "excerpt": "The package is a [`Domain`](../../runner/README.md#wrapping-it-for-your-repo)\nand three files:\n\n| | |\n| --- | --- |\n| [`versions.env`](src/genai_conformance/versions.env) | the pinned registry commit, managed by Renovate. The weaver pin is shared, in the runner |\n| [`policies/`](src/genai_conformance/policies) | advice policies weaver live-check runs on top of the registry's own checks |\n| [`_coverage.py`](src/genai_conformance/_coverage.py) | how to recognise a GenAI span type |",
+          "path": "tools/gen-ai/runner/README.md",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/6650b87340939ff43dc87e202e292a34cdb68e35/tools/gen-ai/runner/README.md"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6Znpzx",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/6650b87340939ff43dc87e202e292a34cdb68e35/scenarios/gen-ai/python/anthropic/opentelemetry-langchain-anthropic/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ded9a0f82b7cee1b9de4d9c2cd1fc449a512787b/scenarios/gen-ai/python/anthropic/opentelemetry-langchain-anthropic/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/1b783e2de7650caeb38bc77a1636a01628a616d6"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  \"findings\": [\n    {\n      \"id\": \"genai_expected_attribute_missing\",",
+          "path": "scenarios/gen-ai/python/anthropic/opentelemetry-langchain-anthropic/data.json",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ded9a0f82b7cee1b9de4d9c2cd1fc449a512787b/scenarios/gen-ai/python/anthropic/opentelemetry-langchain-anthropic/data.json"
+        },
+        "reviewed": {
+          "excerpt": "  \"advices\": [\n    {\n      \"id\": \"genai_expected_attribute_missing\",",
+          "path": "scenarios/gen-ai/python/anthropic/opentelemetry-langchain-anthropic/data.json",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/6650b87340939ff43dc87e202e292a34cdb68e35/scenarios/gen-ai/python/anthropic/opentelemetry-langchain-anthropic/data.json"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6ZovX1",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

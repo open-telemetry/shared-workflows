@@ -1,0 +1,160 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "c31d049834e07f972a3abdfc4a5d498624a645c5200f1b16a1a33b156575048b",
+  "input_digest": "baba76b5f58a2912c318dc14a3712024130e54b5c836148912ff6ab5c75514e7",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/167743f3ee2fe71298f75e03f48b023e9d4d95d9/testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/junit/http/AbstractHttpServerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/504b2af3478fa7c6e3b51da4850e7cf29f9a00f9/testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/junit/http/AbstractHttpServerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/167743f3ee2fe71298f75e03f48b023e9d4d95d9/testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/InstrumentationTestRunner.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/504b2af3478fa7c6e3b51da4850e7cf29f9a00f9/testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/InstrumentationTestRunner.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/167743f3ee2fe71298f75e03f48b023e9d4d95d9/instrumentation/spring/spring-rabbit-1.1/javaagent/src/version20Test/java/io/opentelemetry/javaagent/instrumentation/spring/rabbit/v1_1/SpringRabbit20DirectMessageListenerContainerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/504b2af3478fa7c6e3b51da4850e7cf29f9a00f9/instrumentation/spring/spring-rabbit-1.1/javaagent/src/version20Test/java/io/opentelemetry/javaagent/instrumentation/spring/rabbit/v1_1/SpringRabbit20DirectMessageListenerContainerTest.java"
+      ],
+      "id": "PRRT_kwDODJKVX87APvsC",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/227ac9bfcfd3fa41723a23fd8bd722431d0329c8/testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/InstrumentationTestRunner.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/504b2af3478fa7c6e3b51da4850e7cf29f9a00f9/testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/InstrumentationTestRunner.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "import static io.opentelemetry.sdk.testing.assertj.OpenTelemetryAssertions.assertThat;\nimport static java.util.Arrays.asList;\nimport static java.util.Collections.emptySet;\nimport static java.util.concurrent.TimeUnit.SECONDS;\nimport static java.util.stream.Collectors.toList;\nimport static org.awaitility.Awaitility.await;",
+          "path": "testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/InstrumentationTestRunner.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/504b2af3478fa7c6e3b51da4850e7cf29f9a00f9/testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/InstrumentationTestRunner.java"
+        },
+        "reviewed": {
+          "excerpt": "import static io.opentelemetry.sdk.testing.assertj.OpenTelemetryAssertions.assertThat;\nimport static java.util.Arrays.asList;\nimport static java.util.concurrent.TimeUnit.SECONDS;\nimport static java.util.stream.Collectors.toList;\nimport static org.assertj.core.api.Assertions.assertThat;\nimport static org.awaitility.Awaitility.await;",
+          "path": "testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/InstrumentationTestRunner.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/227ac9bfcfd3fa41723a23fd8bd722431d0329c8/testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/InstrumentationTestRunner.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87AP7HK",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/227ac9bfcfd3fa41723a23fd8bd722431d0329c8/testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/InstrumentationTestRunner.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/227ac9bfcfd3fa41723a23fd8bd722431d0329c8/.github/instructions/java-tests.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/227ac9bfcfd3fa41723a23fd8bd722431d0329c8/testing/testing-common/src/test/java/io/opentelemetry/instrumentation/testing/SpanScopeExpectationsTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/504b2af3478fa7c6e3b51da4850e7cf29f9a00f9/testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/InstrumentationTestRunner.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/504b2af3478fa7c6e3b51da4850e7cf29f9a00f9/testing/testing-common/src/test/java/io/opentelemetry/instrumentation/testing/SpanScopeExpectationsTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/504b2af3478fa7c6e3b51da4850e7cf29f9a00f9"
+      ],
+      "id": "PRRT_kwDODJKVX87AP7HW",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/227ac9bfcfd3fa41723a23fd8bd722431d0329c8/testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/InstrumentationTestRunner.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/227ac9bfcfd3fa41723a23fd8bd722431d0329c8/testing/testing-common/src/test/java/io/opentelemetry/instrumentation/testing/SpanScopeExpectationsTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/504b2af3478fa7c6e3b51da4850e7cf29f9a00f9/testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/InstrumentationTestRunner.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/504b2af3478fa7c6e3b51da4850e7cf29f9a00f9/testing/testing-common/src/test/java/io/opentelemetry/instrumentation/testing/SpanScopeExpectationsTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/504b2af3478fa7c6e3b51da4850e7cf29f9a00f9"
+      ],
+      "id": "PRRT_kwDODJKVX87AP8ze",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6bebac59e07139c174d1e8c315927e6688e5c7b2/testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/junit/InstrumentationExtension.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/504b2af3478fa7c6e3b51da4850e7cf29f9a00f9/testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/junit/InstrumentationExtension.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/504b2af3478fa7c6e3b51da4850e7cf29f9a00f9/testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/InstrumentationTestRunner.java"
+      ],
+      "id": "PRRT_kwDODJKVX87AcjSD",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5196047d00a635af0e11d85c031581ba2043733a/instrumentation/java-http-server/testing/src/main/java/io/opentelemetry/instrumentation/javahttpserver/AbstractJavaHttpServerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/504b2af3478fa7c6e3b51da4850e7cf29f9a00f9/instrumentation/java-http-server/testing/src/main/java/io/opentelemetry/instrumentation/javahttpserver/AbstractJavaHttpServerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5196047d00a635af0e11d85c031581ba2043733a/instrumentation/java-http-server/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/javahttpserver/JavaHttpServerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/504b2af3478fa7c6e3b51da4850e7cf29f9a00f9/instrumentation/java-http-server/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/javahttpserver/JavaHttpServerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5196047d00a635af0e11d85c031581ba2043733a/instrumentation/java-http-server/library/src/test/java/io/opentelemetry/instrumentation/javahttpserver/JavaHttpServerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/504b2af3478fa7c6e3b51da4850e7cf29f9a00f9/instrumentation/java-http-server/library/src/test/java/io/opentelemetry/instrumentation/javahttpserver/JavaHttpServerTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    options.setExpectedHttpRoute((endpoint, method) -> {\n      if (NOT_FOUND.equals(endpoint)) {\n        return \"/\";\n      }\n      return expectedHttpRoute(endpoint, method);\n    });\n  }\n}",
+          "path": "instrumentation/java-http-server/testing/src/main/java/io/opentelemetry/instrumentation/javahttpserver/AbstractJavaHttpServerTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/504b2af3478fa7c6e3b51da4850e7cf29f9a00f9/instrumentation/java-http-server/testing/src/main/java/io/opentelemetry/instrumentation/javahttpserver/AbstractJavaHttpServerTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    options.setExpectedHttpRoute((endpoint, method) -> {\n      if (NOT_FOUND.equals(endpoint)) {\n        return \"/\";\n      }\n      return expectedHttpRoute(endpoint, method);\n    });\n  }\n\n  public static boolean isTestSpan(SpanData span) {\n    return span.getKind() == SpanKind.INTERNAL\n        && (span.getName().equals(\"controller\")\n            || span.getName().equals(\"body-consumer\")\n            || span.getName().startsWith(\"client \"));\n  }\n\n  public static SpanScopeExpectation scopeExpectation() {\n    return SpanScopeExpectation.builder()\n        .useModuleScope()\n        .useTestScopeForSpans(AbstractJavaHttpServerTest::isTestSpan)\n        .build();\n  }\n}",
+          "path": "instrumentation/java-http-server/testing/src/main/java/io/opentelemetry/instrumentation/javahttpserver/AbstractJavaHttpServerTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5196047d00a635af0e11d85c031581ba2043733a/instrumentation/java-http-server/testing/src/main/java/io/opentelemetry/instrumentation/javahttpserver/AbstractJavaHttpServerTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87Ac193",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/836d3c293db55591f7a24eee9d76ee0e7938cad0/testing/testing-common/src/test/java/io/opentelemetry/instrumentation/testing/junit/LibraryInstrumentationExtensionTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/504b2af3478fa7c6e3b51da4850e7cf29f9a00f9/testing/testing-common/src/test/java/io/opentelemetry/instrumentation/testing/junit/LibraryInstrumentationExtensionTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/504b2af3478fa7c6e3b51da4850e7cf29f9a00f9/testing/testing-common/src/test/java/io/opentelemetry/instrumentation/testing/junit/LibraryInstrumentationExtensionTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    String expectedScope = \"io.opentelemetry.module\";\n    String actualScope = \"io.opentelemetry.other\";\n    String previousValue = System.setProperty(SCOPE_PROPERTY, expectedScope);\n    try {\n      LibraryInstrumentationExtension optedIn =\n          LibraryInstrumentationExtension.builder().useModuleScope().build();\n      TracerBuilder tracer = optedIn.getOpenTelemetry().tracerBuilder(actualScope);\n      if (verifyScopeVersion) {\n        tracer.setInstrumentationVersion(\"1\");\n      }\n      tracer.build().spanBuilder(\"other span\").startSpan().end();\n\n      Consumer<TraceAssert> assertion =\n          trace -> trace.hasSpansSatisfyingExactly(span -> span.hasName(\"other span\"));\n      assertThatThrownBy(\n              () -> {\n                if (verifyScopeVersion) {\n                  optedIn.waitAndAssertTraces(assertion);\n                } else {\n                  optedIn.waitAndAssertTracesWithoutScopeVersionVerification(assertion);\n                }\n              })\n          .isInstanceOf(AssertionError.class)\n          .hasMessageContaining(\"Instrumentation scope of span 'other span'\")\n          .hasMessageContaining(\"to be in:\")\n          .hasMessageContaining(\"\\\"\" + expectedScope + \"\\\"\")\n          .hasMessageContaining(\"\\\"\" + actualScope + \"\\\"\");\n    } finally {\n      restoreScopeProperty(previousValue);\n    }\n  }",
+          "path": "testing/testing-common/src/test/java/io/opentelemetry/instrumentation/testing/junit/LibraryInstrumentationExtensionTest.java",
+          "source": "merged-lookup-0-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/504b2af3478fa7c6e3b51da4850e7cf29f9a00f9/testing/testing-common/src/test/java/io/opentelemetry/instrumentation/testing/junit/LibraryInstrumentationExtensionTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Test\n  void doesNotCheckScopeByDefault() {\n    String previousValue = System.setProperty(SCOPE_PROPERTY, \"io.opentelemetry.module\");\n    try {\n      InstrumentationExtension unopted = LibraryInstrumentationExtension.create();\n      unopted\n          .getOpenTelemetry()\n          .tracerBuilder(\"io.opentelemetry.other\")\n          .setInstrumentationVersion(\"1\")\n          .build()\n          .spanBuilder(\"other span\")\n          .startSpan()\n          .end();\n\n      unopted.waitAndAssertTraces(\n          trace -> trace.hasSpansSatisfyingExactly(span -> span.hasName(\"other span\")));\n    } finally {\n      restoreScopeProperty(previousValue);\n    }\n  }\n\n  @ParameterizedTest\n  @NullSource\n  @ValueSource(strings = {\" \\t\"})\n  void moduleScopeRequiresGradleProperty(String value) {",
+          "path": "testing/testing-common/src/test/java/io/opentelemetry/instrumentation/testing/junit/LibraryInstrumentationExtensionTest.java",
+          "source": "reviewed-lookup-0-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/836d3c293db55591f7a24eee9d76ee0e7938cad0/testing/testing-common/src/test/java/io/opentelemetry/instrumentation/testing/junit/LibraryInstrumentationExtensionTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87EpUZb",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9594cdb10170e22fee30d8992d9d5cd065a96b13/testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/InstrumentationTestRunner.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/504b2af3478fa7c6e3b51da4850e7cf29f9a00f9/testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/InstrumentationTestRunner.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9594cdb10170e22fee30d8992d9d5cd065a96b13/testing/testing-common/src/test/java/io/opentelemetry/instrumentation/testing/SpanScopeNamesTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/504b2af3478fa7c6e3b51da4850e7cf29f9a00f9/testing/testing-common/src/test/java/io/opentelemetry/instrumentation/testing/SpanScopeNamesTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9594cdb10170e22fee30d8992d9d5cd065a96b13/testing/testing-common/src/test/java/io/opentelemetry/instrumentation/testing/junit/LibraryInstrumentationExtensionTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/504b2af3478fa7c6e3b51da4850e7cf29f9a00f9/testing/testing-common/src/test/java/io/opentelemetry/instrumentation/testing/junit/LibraryInstrumentationExtensionTest.java"
+      ],
+      "id": "PRRT_kwDODJKVX87Et9-p",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

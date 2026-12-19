@@ -1,0 +1,262 @@
+{
+  "head": "0f89794742958ab69957b6397ebd74e1d08f264d",
+  "merge": "d607f64bfb16284edaaf768fa2e3b1058c78e339",
+  "merged": "2026-12-05T04:14:39Z",
+  "missing_roots": 0,
+  "number": 531,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The committed GenAI snapshots still contain old span names; for example, `scenarios/gen-ai/python/openai/opentelemetry-openai/data.json` records `gen_ai.embeddings.client` instead of `gen_ai.client.embeddings`. Running against this pin rewrites the snapshots, causing the freshness check in `.github/workflows/runner.yml:782–785` to fail. Regenerate and commit the GenAI `data.json` files with this pin change.",
+      "created": "2026-12-04T23:12:41Z",
+      "hunk": "@@ -3,4 +3,4 @@\n \n # The genai semconv registry has no tagged releases yet, so we pin a SHA on `main`.\n # renovate: datasource=git-refs depName=open-telemetry/semantic-conventions-genai packageName=https://github.com/open-telemetry/semantic-conventions-genai.git versioning=git\n-SEMCONV_GENAI_REF=9ffc7e00c639be7712e544e3e54331e885dccf84\n+SEMCONV_GENAI_REF=366c18d5cae0644756042093a0b14061bfa47788",
+      "id": "PRRT_kwDOTuzK5c6_8-Y1",
+      "opened": "2026-12-04T23:12:42Z",
+      "path": "tools/gen-ai/runner/src/genai_conformance/versions.env",
+      "replies": [
+        {
+          "at": "2026-12-04T23:25:28Z",
+          "body": "addressed in https://github.com/open-telemetry/semantic-conventions-conformance/commit/0a37eaee5565c07ac84e3728bf0d81a2eae879a0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/531#discussion_r4807216071"
+        }
+      ],
+      "reviewed": "2c30bcc05f2bc768cabf80c8b21260e877292013",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/531#discussion_r4807112674"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The registry-backed assertions in `tools/gen-ai/runner/tests/test_genai_coverage.py:144` and `:166` still expect `gen_ai.execute_tool.internal` and `gen_ai.invoke_agent.client`. With this pin, the classifier returns `gen_ai.execute_tool` and `gen_ai.client.invoke_agent`, so those assertions fail once the model resolves. Update these expectations while retaining the synthetic-model compatibility tests for older names.",
+      "created": "2026-12-04T23:12:42Z",
+      "hunk": "@@ -3,4 +3,4 @@\n \n # The genai semconv registry has no tagged releases yet, so we pin a SHA on `main`.\n # renovate: datasource=git-refs depName=open-telemetry/semantic-conventions-genai packageName=https://github.com/open-telemetry/semantic-conventions-genai.git versioning=git\n-SEMCONV_GENAI_REF=9ffc7e00c639be7712e544e3e54331e885dccf84\n+SEMCONV_GENAI_REF=366c18d5cae0644756042093a0b14061bfa47788",
+      "id": "PRRT_kwDOTuzK5c6_8-ZQ",
+      "opened": "2026-12-04T23:12:42Z",
+      "path": "tools/gen-ai/runner/src/genai_conformance/versions.env",
+      "replies": [
+        {
+          "at": "2026-12-04T23:25:30Z",
+          "body": "addressed in https://github.com/open-telemetry/semantic-conventions-conformance/commit/0a37eaee5565c07ac84e3728bf0d81a2eae879a0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/531#discussion_r4807216320"
+        }
+      ],
+      "reviewed": "2c30bcc05f2bc768cabf80c8b21260e877292013",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/531#discussion_r4807112718"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "With this registry, `_coverage.py` still maps `invoke_workflow` to the removed `gen_ai.invoke_workflow.internal` type, so workflow spans disappear from coverage. It also lacks the new internal `gen_ai.retrieval` mapping, causing internal retrieval spans to count as client coverage. Update the classifier mappings for both operations and add regression tests alongside this pin.",
+      "created": "2026-12-04T23:12:42Z",
+      "hunk": "@@ -3,4 +3,4 @@\n \n # The genai semconv registry has no tagged releases yet, so we pin a SHA on `main`.\n # renovate: datasource=git-refs depName=open-telemetry/semantic-conventions-genai packageName=https://github.com/open-telemetry/semantic-conventions-genai.git versioning=git\n-SEMCONV_GENAI_REF=9ffc7e00c639be7712e544e3e54331e885dccf84\n+SEMCONV_GENAI_REF=366c18d5cae0644756042093a0b14061bfa47788",
+      "id": "PRRT_kwDOTuzK5c6_8-Zy",
+      "opened": "2026-12-04T23:12:42Z",
+      "path": "tools/gen-ai/runner/src/genai_conformance/versions.env",
+      "replies": [
+        {
+          "at": "2026-12-04T23:25:32Z",
+          "body": "addressed in https://github.com/open-telemetry/semantic-conventions-conformance/commit/59e009ca1ae0b3340020b25cc30f9208a93015c9",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/531#discussion_r4807216516"
+        }
+      ],
+      "reviewed": "2c30bcc05f2bc768cabf80c8b21260e877292013",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/531#discussion_r4807112766"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "For internal `invoke_agent` spans, this pin still [recommends finish reasons and input/output token counts](https://github.com/open-telemetry/semantic-conventions-genai/blob/366c18d5cae0644756042093a0b14061bfa47788/model/gen-ai/spans.yaml#L901-L909), but their levels now become `recommended_conditional`, which `_level_expected` in `policies/genai_span_validation.rego` ignores. The regenerated snapshots therefore lose missing-attribute checks even when the operation satisfies the condition. Handle these operation-specific recommendations in the policy and add regression coverage, without applying them to `invoke_runner` or `invoke_workflow`.",
+      "created": "2026-12-04T23:33:01Z",
+      "hunk": "@@ -3,4 +3,4 @@\n \n # The genai semconv registry has no tagged releases yet, so we pin a SHA on `main`.\n # renovate: datasource=git-refs depName=open-telemetry/semantic-conventions-genai packageName=https://github.com/open-telemetry/semantic-conventions-genai.git versioning=git\n-SEMCONV_GENAI_REF=9ffc7e00c639be7712e544e3e54331e885dccf84\n+SEMCONV_GENAI_REF=366c18d5cae0644756042093a0b14061bfa47788",
+      "id": "PRRT_kwDOTuzK5c6_9Ww-",
+      "opened": "2026-12-04T23:33:02Z",
+      "path": "tools/gen-ai/runner/src/genai_conformance/versions.env",
+      "replies": [
+        {
+          "at": "2026-12-04T23:58:05Z",
+          "body": "addressed in https://github.com/open-telemetry/semantic-conventions-conformance/commit/fa11bf39829f003fb719bdcb0f7ba27efa0e4ec3",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/531#discussion_r4807493339"
+        }
+      ],
+      "reviewed": "59e009ca1ae0b3340020b25cc30f9208a93015c9",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/531#discussion_r4807277813"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The workflow fallback changes coverage after the snapshot regeneration: `invoke_workflow RunnableSequence` now contributes to `gen_ai.invoke_agent.internal`, but `scenarios/gen-ai/python/openai/opentelemetry-langchain-openai/data.json` still contains only the inference span type. This leaves committed coverage stale and causes the freshness check in `.github/workflows/runner.yml:782–785` to fail. Regenerate the affected snapshots with the final classifier changes included.",
+      "created": "2026-12-04T23:33:01Z",
+      "hunk": "@@ -116,6 +124,9 @@ def classify_span(\n             if identifying & present\n         }\n \n+        matched = {\n+            t if t in spans else _FOLDED_INTO.get(t, t) for t in matched\n+        }",
+      "id": "PRRT_kwDOTuzK5c6_9Wwi",
+      "opened": "2026-12-04T23:33:02Z",
+      "path": "tools/gen-ai/runner/src/genai_conformance/_coverage.py",
+      "replies": [
+        {
+          "at": "2026-12-04T23:55:59Z",
+          "body": "addressed in https://github.com/open-telemetry/semantic-conventions-conformance/commit/3887e6a949f0969d83143d4865a38435e9d5a2e6",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/531#discussion_r4807475102"
+        }
+      ],
+      "reviewed": "59e009ca1ae0b3340020b25cc30f9208a93015c9",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/531#discussion_r4807277748"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This pin introduces `gen_ai.execute_tool` and internal `gen_ai.retrieval`, but `_matching_span_type` in `policies/genai_span_validation.rego` still requires these type names to end in `.{kind}`. Neither new name matches, so their per-operation expected-attribute checks silently stop running—for example, an internal retrieval missing the recommended `gen_ai.retrieval.top_k` produces no `genai_expected_attribute_missing` finding. Update the policy selector alongside the pin, using the model's kind and explicit operation mappings, and add regression coverage for these names.",
+      "created": "2026-12-04T23:33:01Z",
+      "hunk": "@@ -3,4 +3,4 @@\n \n # The genai semconv registry has no tagged releases yet, so we pin a SHA on `main`.\n # renovate: datasource=git-refs depName=open-telemetry/semantic-conventions-genai packageName=https://github.com/open-telemetry/semantic-conventions-genai.git versioning=git\n-SEMCONV_GENAI_REF=9ffc7e00c639be7712e544e3e54331e885dccf84\n+SEMCONV_GENAI_REF=366c18d5cae0644756042093a0b14061bfa47788",
+      "id": "PRRT_kwDOTuzK5c6_9WxZ",
+      "opened": "2026-12-04T23:33:02Z",
+      "path": "tools/gen-ai/runner/src/genai_conformance/versions.env",
+      "replies": [
+        {
+          "at": "2026-12-04T23:58:07Z",
+          "body": "addressed in https://github.com/open-telemetry/semantic-conventions-conformance/commit/fa11bf39829f003fb719bdcb0f7ba27efa0e4ec3",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/531#discussion_r4807493674"
+        }
+      ],
+      "reviewed": "59e009ca1ae0b3340020b25cc30f9208a93015c9",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/531#discussion_r4807277854"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The restored conditional checks make the committed snapshots stale: `scenarios/gen-ai/python/pydantic-ai/native/data.json` still omits missing-attribute findings for finish reasons and input/output tokens on its `invoke_agent` span. The final policy emits these findings again, causing the freshness check in `.github/workflows/runner.yml:782–785` to fail. Rerun the affected GenAI scenarios with the final policy and commit the regenerated snapshots.",
+      "created": "2026-12-05T00:06:21Z",
+      "hunk": "@@ -164,14 +171,31 @@ _level_expected(level, attr) if {\n \tnot _excluded_recommended[attr]\n }\n \n+# The in-process agent span recommends some attributes only \"when\n+# `gen_ai.operation.name` is `invoke_agent`\", not for `invoke_workflow` or\n+# `invoke_{framework_entrypoint}`. The model keeps only the level, so the\n+# condition is restated here.\n+_conditionally_expected(op, span_type, level, attr) if {\n+\top in _invoke_agent_ops\n+\tspan_type == \"gen_ai.invoke_agent.internal\"\n+\tlevel == \"recommended_conditional\"\n+\tnot _excluded_recommended[attr]\n+}\n+\n+_attr_expected(_, _, level, attr) if _level_expected(level, attr)\n+\n+_attr_expected(op, span_type, level, attr) if {\n+\t_conditionally_expected(op, span_type, level, attr)",
+      "id": "PRRT_kwDOTuzK5c6_-CTV",
+      "opened": "2026-12-05T00:06:22Z",
+      "path": "tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego",
+      "replies": [
+        {
+          "at": "2026-12-05T00:13:14Z",
+          "body": "addressed in https://github.com/open-telemetry/semantic-conventions-conformance/commit/4011cb349412d6d8f81bf6a6a6544e8170dc0d38",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/531#discussion_r4807646338"
+        }
+      ],
+      "reviewed": "fa11bf39829f003fb719bdcb0f7ba27efa0e4ec3",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/531#discussion_r4807576557"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This treats every conditional recommendation on an `invoke_agent` span as satisfied by the operation alone. However, the [pinned registry](https://github.com/open-telemetry/semantic-conventions-genai/blob/366c18d5cae0644756042093a0b14061bfa47788/model/gen-ai/spans.yaml#L864-L866) recommends `gen_ai.request.model` only when it is also applicable. Agent invocations without an applicable model now receive false missing-attribute violations. Limit this override to finish reasons and input/output token counts, whose only condition is the operation.",
+      "created": "2026-12-05T00:06:22Z",
+      "hunk": "@@ -164,14 +171,31 @@ _level_expected(level, attr) if {\n \tnot _excluded_recommended[attr]\n }\n \n+# The in-process agent span recommends some attributes only \"when\n+# `gen_ai.operation.name` is `invoke_agent`\", not for `invoke_workflow` or\n+# `invoke_{framework_entrypoint}`. The model keeps only the level, so the\n+# condition is restated here.\n+_conditionally_expected(op, span_type, level, attr) if {\n+\top in _invoke_agent_ops\n+\tspan_type == \"gen_ai.invoke_agent.internal\"\n+\tlevel == \"recommended_conditional\"\n+\tnot _excluded_recommended[attr]",
+      "id": "PRRT_kwDOTuzK5c6_-CUD",
+      "opened": "2026-12-05T00:06:22Z",
+      "path": "tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego",
+      "replies": [
+        {
+          "at": "2026-12-05T00:13:26Z",
+          "body": "addressed in https://github.com/open-telemetry/semantic-conventions-conformance/commit/4aa26daf6ae301386a75fad844be77b57ea4d810",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/531#discussion_r4807648810"
+        }
+      ],
+      "reviewed": "fa11bf39829f003fb719bdcb0f7ba27efa0e4ec3",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/531#discussion_r4807576632"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The snapshots still reflect the earlier, broader conditional override. For example, `scenarios/gen-ai/python/pydantic-ai/native/data.json:274` records a missing `gen_ai.request.model` on an internal agent span, but this final allowlist no longer emits that finding. Regenerate the affected GenAI snapshots after this narrowing; otherwise CI's committed-coverage freshness check fails.",
+      "created": "2026-12-05T00:19:39Z",
+      "hunk": "@@ -164,14 +171,38 @@ _level_expected(level, attr) if {\n \tnot _excluded_recommended[attr]\n }\n \n+# The in-process agent span recommends these only \"when\n+# `gen_ai.operation.name` is `invoke_agent`\", not for `invoke_workflow` or\n+# `invoke_{framework_entrypoint}`. The model keeps only the level, so the\n+# condition is restated here. Others, like `gen_ai.request.model`, carry\n+# extra conditions (\"if applicable\") the policy can't check.\n+_invoke_agent_conditionally_expected := {\n+\t\"gen_ai.response.finish_reasons\",\n+\t\"gen_ai.usage.input_tokens\",\n+\t\"gen_ai.usage.output_tokens\",\n+}",
+      "id": "PRRT_kwDOTuzK5c6_-T_S",
+      "opened": "2026-12-05T00:19:40Z",
+      "path": "tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego",
+      "replies": [
+        {
+          "at": "2026-12-05T00:36:26Z",
+          "body": "addressed in https://github.com/open-telemetry/semantic-conventions-conformance/commit/ac5951999ecdcd1a688a1476d14592cc20d00b95",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/531#discussion_r4807812891"
+        }
+      ],
+      "reviewed": "4aa26daf6ae301386a75fad844be77b57ea4d810",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/531#discussion_r4807699420"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new [internal retrieval definition](https://github.com/open-telemetry/semantic-conventions-genai/blob/366c18d5cae0644756042093a0b14061bfa47788/model/gen-ai/spans.yaml#L490-L495) names spans simply `{gen_ai.operation.name}`, but the existing name policy appends `gen_ai.data_source.id` whenever present. A correctly named internal `retrieval` span carrying that attribute therefore receives a false `genai_span_name_format` violation. Select the naming rule by registry type and span kind, keeping the data-source suffix for client retrieval, and add regression coverage.",
+      "created": "2026-12-05T00:19:40Z",
+      "hunk": "@@ -3,4 +3,4 @@\n \n # The genai semconv registry has no tagged releases yet, so we pin a SHA on `main`.\n # renovate: datasource=git-refs depName=open-telemetry/semantic-conventions-genai packageName=https://github.com/open-telemetry/semantic-conventions-genai.git versioning=git\n-SEMCONV_GENAI_REF=9ffc7e00c639be7712e544e3e54331e885dccf84\n+SEMCONV_GENAI_REF=366c18d5cae0644756042093a0b14061bfa47788",
+      "id": "PRRT_kwDOTuzK5c6_-T_l",
+      "opened": "2026-12-05T00:19:40Z",
+      "path": "tools/gen-ai/runner/src/genai_conformance/versions.env",
+      "replies": [
+        {
+          "at": "2026-12-05T00:36:28Z",
+          "body": "addressed in https://github.com/open-telemetry/semantic-conventions-conformance/commit/49c51802a7fda3d1f54df31e25dbb33c1888866f",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/531#discussion_r4807813141"
+        }
+      ],
+      "reviewed": "4aa26daf6ae301386a75fad844be77b57ea4d810",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/531#discussion_r4807699456"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The pinned registry now names workflow spans using `gen_ai.agent.name` through the [in-process invocation template](https://github.com/open-telemetry/semantic-conventions-genai/blob/366c18d5cae0644756042093a0b14061bfa47788/model/gen-ai/spans.yaml#L785-L795), but `_span_name_keyed_attr[\"invoke_workflow\"]` in `genai_span_validation.rego:83` still uses the removed `gen_ai.workflow.name`. Consequently, a valid `invoke_workflow pipeline` span with `gen_ai.agent.name=\"pipeline\"` receives a false `genai_span_name_format` violation expecting just `invoke_workflow`. Update the workflow naming rule for this registry shape and add a regression case.",
+      "created": "2026-12-05T00:19:40Z",
+      "hunk": "@@ -3,4 +3,4 @@\n \n # The genai semconv registry has no tagged releases yet, so we pin a SHA on `main`.\n # renovate: datasource=git-refs depName=open-telemetry/semantic-conventions-genai packageName=https://github.com/open-telemetry/semantic-conventions-genai.git versioning=git\n-SEMCONV_GENAI_REF=9ffc7e00c639be7712e544e3e54331e885dccf84\n+SEMCONV_GENAI_REF=366c18d5cae0644756042093a0b14061bfa47788",
+      "id": "PRRT_kwDOTuzK5c6_-T_x",
+      "opened": "2026-12-05T00:19:40Z",
+      "path": "tools/gen-ai/runner/src/genai_conformance/versions.env",
+      "replies": [
+        {
+          "at": "2026-12-05T00:36:30Z",
+          "body": "addressed in https://github.com/open-telemetry/semantic-conventions-conformance/commit/49c51802a7fda3d1f54df31e25dbb33c1888866f",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/531#discussion_r4807813346"
+        }
+      ],
+      "reviewed": "4aa26daf6ae301386a75fad844be77b57ea4d810",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/531#discussion_r4807699477"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The final naming change leaves workflow snapshots stale: `scenarios/gen-ai/python/openai/opentelemetry-langchain-openai/data.json` records `invoke_workflow RunnableSequence` without `gen_ai.agent.name`, but omits the resulting `genai_span_name_format` finding expecting `invoke_workflow`. Regenerate the affected GenAI snapshots with the final naming policy; otherwise the committed-coverage freshness check in `.github/workflows/runner.yml:782–785` fails.",
+      "created": "2026-12-05T00:43:51Z",
+      "hunk": "@@ -80,9 +80,22 @@ _span_name_keyed_attr[\"embeddings\"]        := \"gen_ai.request.model\"\n _span_name_keyed_attr[\"execute_tool\"]      := \"gen_ai.tool.name\"\n _span_name_keyed_attr[\"invoke_agent\"]      := \"gen_ai.agent.name\"\n _span_name_keyed_attr[\"create_agent\"]      := \"gen_ai.agent.name\"\n-_span_name_keyed_attr[\"invoke_workflow\"]   := \"gen_ai.workflow.name\"\n+_span_name_keyed_attr[\"invoke_workflow\"]   := \"gen_ai.agent.name\"",
+      "id": "PRRT_kwDOTuzK5c6_-soR",
+      "opened": "2026-12-05T00:43:52Z",
+      "path": "tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego",
+      "replies": [
+        {
+          "at": "2026-12-05T00:57:41Z",
+          "body": "addressed in https://github.com/open-telemetry/semantic-conventions-conformance/commit/324cb74be0b18789d338fdb5fdcbd7d16249b93c",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/531#discussion_r4807962445"
+        }
+      ],
+      "reviewed": "49c51802a7fda3d1f54df31e25dbb33c1888866f",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/531#discussion_r4807867532"
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "head": "86203dbce15567197546602c640754521b7a6c5d",
+  "merge": "9b467bede39ded6490ed9482cbf8f348777ae898",
+  "merged": "2026-12-14T07:48:07Z",
+  "missing_roots": 0,
+  "number": 21962,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Fold the async streaming context regression coverage in this PR into the existing OpenAI tests and remove the standalone `TracingAsyncStreamedResponseTest`. Keep this a test-only update under `instrumentation/openai/openai-java-1.1`; leave the production changes and PR metadata alone.\n\nExtend `ServiceErrorTest.asyncStreamTerminalError`, whose existing SSE fixture delivers a chunk and then an error. Verify that both `onNext` and `onComplete` see a custom context value captured when the Chat Completions stream was created, with subscription outside that scope. Preserve the existing exception and telemetry assertions. Use the existing `AbstractResponsesTest.stream` to check caller context on the async Responses API path, preserving its existing streaming and telemetry coverage. Avoid applying new assertions to unrelated cases in shared helpers.\n\nKeep a focused check in `TracingStreamedResponseTest` that a throwing callback restores the prior delivery context and propagates the same exception. Do not mix it into the existing close-failure tests, which check a different contract. Do not add a new test class. Run the relevant targeted tests and formatter.\n\nUpdate this PR directly at `open-telemetry/opentelemetry-java-instrumentation:copilot/instrumentationopenaiopenai-java-11library`. Do not request a follow-up PR as a workaround. Keep the GitHub-assigned branch, including any branch the platform assigns for follow-up execution; do not rename it or create a replacement branch.",
+      "created": "2026-12-11T20:59:22Z",
+      "hunk": "@@ -0,0 +1,241 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+\n+package io.opentelemetry.instrumentation.openai.v1_1;\n+\n+import static java.util.Collections.emptyList;\n+import static org.assertj.core.api.Assertions.assertThat;\n+import static org.assertj.core.api.Assertions.assertThatThrownBy;\n+import static org.mockito.ArgumentMatchers.any;\n+import static org.mockito.Mockito.mock;\n+import static org.mockito.Mockito.when;\n+\n+import com.openai.core.http.AsyncStreamResponse;\n+import com.openai.models.chat.completions.ChatCompletion;\n+import com.openai.models.chat.completions.ChatCompletionChunk;\n+import com.openai.models.chat.completions.ChatCompletionCreateParams;\n+import com.openai.models.responses.ResponseCreateParams;\n+import com.openai.models.responses.ResponseStreamEvent;\n+import com.openai.services.async.ResponseServiceAsync;\n+import com.openai.services.async.chat.ChatCompletionServiceAsync;\n+import io.opentelemetry.api.OpenTelemetry;\n+import io.opentelemetry.context.Context;\n+import io.opentelemetry.context.ContextKey;\n+import io.opentelemetry.context.Scope;\n+import io.opentelemetry.instrumentation.api.instrumenter.Instrumenter;\n+import java.util.ArrayList;\n+import java.util.List;\n+import java.util.Optional;\n+import java.util.concurrent.CompletableFuture;\n+import java.util.concurrent.Executor;\n+import org.junit.jupiter.api.Test;\n+import org.junit.jupiter.params.ParameterizedTest;\n+import org.junit.jupiter.params.provider.ValueSource;\n+\n+@SuppressWarnings(\"unchecked\")\n+class TracingAsyncStreamedResponseTest {",
+      "id": "PRRT_kwDODJKVX87DFoUD",
+      "opened": "2026-12-11T20:59:22Z",
+      "path": "instrumentation/openai/openai-java-1.1/library/src/test/java/io/opentelemetry/instrumentation/openai/v1_1/TracingAsyncStreamedResponseTest.java",
+      "replies": [
+        {
+          "at": "2026-12-11T21:10:17Z",
+          "body": "Addressed in 1a89000d. The targeted library and javaagent tests and formatter passed.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21962#discussion_r4893947056"
+        }
+      ],
+      "reviewed": "122af5fc995c19b2f06f21c06ab8e78c02d2f9e7",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21962#discussion_r4893830270"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new integration coverage checks a custom context value but not callback span parentage, so passing the outgoing span context at either service call site would still pass. Add coverage for both services that starts independent instrumented work in `onNext` and `onComplete`, asserting caller parentage with a caller span and root parentage without one.",
+      "created": "2026-12-11T21:18:28Z",
+      "hunk": "@@ -57,13 +62,17 @@ private TracingHandler(Handler<? super T> delegate) {\n     @Override\n     public void onNext(T chunk) {\n       listener.onChunk(chunk);\n-      delegate.onNext(chunk);\n+      try (Scope ignored = parentContext.makeCurrent()) {\n+        delegate.onNext(chunk);",
+      "id": "PRRT_kwDODJKVX87DGHps",
+      "opened": "2026-12-11T21:18:28Z",
+      "path": "instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/TracingAsyncStreamedResponse.java",
+      "replies": [
+        {
+          "at": "2026-12-12T00:19:14Z",
+          "body": "Deleted the tests, they don't seem worth it.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21962#discussion_r4895622190"
+        }
+      ],
+      "reviewed": "1a89000dbcd20b01e88fbf99000740e23afeeaa2",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21962#discussion_r4894044316"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot remove all tests in this PR",
+      "created": "2026-12-11T21:18:54Z",
+      "hunk": "",
+      "id": "PRRT_kwDODJKVX87DGIcD",
+      "opened": "2026-12-11T21:18:54Z",
+      "path": "instrumentation/openai/openai-java-1.1/library/src/test/java/io/opentelemetry/instrumentation/openai/v1_1/ServiceErrorTest.java",
+      "replies": [
+        {
+          "at": "2026-12-11T21:26:37Z",
+          "body": "Removed in 86203dbc; the existing test retains the constructor update needed to compile.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21962#discussion_r4894142715"
+        }
+      ],
+      "reviewed": "1a89000dbcd20b01e88fbf99000740e23afeeaa2",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21962#discussion_r4894049611"
+    }
+  ]
+}

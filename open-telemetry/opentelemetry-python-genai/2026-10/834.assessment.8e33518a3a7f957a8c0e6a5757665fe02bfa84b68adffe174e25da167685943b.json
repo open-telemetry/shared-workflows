@@ -1,0 +1,64 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "462f74f989db12f05cdc211f69c8fa6d3b02b2167156bc7d5bfdadff1344b11c",
+  "input_digest": "8e33518a3a7f957a8c0e6a5757665fe02bfa84b68adffe174e25da167685943b",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8430a6843c357447fea9d9b1907e12920ba0a3b3/instrumentation/opentelemetry-instrumentation-google-genai/tests/generate_content/test_tool_definitions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e4b39b9872e0f41944edab5941e25bf53feb6aff/instrumentation/opentelemetry-instrumentation-google-genai/tests/generate_content/test_tool_definitions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/8a6b38b1855f4ffd0df6d70455a12b97addf975c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "@pytest.mark.vcr\n@pytest.mark.parametrize(\n    \"parameter_fields,expected_parameters\",\n    [\n        pytest.param(\n            {\"parameters_json_schema\": _JSON_SCHEMA},\n            _JSON_SCHEMA,\n            id=\"json-schema\",\n        ),\n        pytest.param(\n            {\"parameters_json_schema\": {}}, {}, id=\"empty-json-schema\"\n        ),\n        pytest.param(\n            {\n                \"parameters\": _PARAMETERS,\n                \"parameters_json_schema\": _JSON_SCHEMA,\n            },\n            _PARAMETERS,\n            id=\"parameters-wins\",\n        ),\n    ],\n)\ndef test_tool_definition_parameters(",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/generate_content/test_tool_definitions.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e4b39b9872e0f41944edab5941e25bf53feb6aff/instrumentation/opentelemetry-instrumentation-google-genai/tests/generate_content/test_tool_definitions.py"
+        },
+        "reviewed": {
+          "excerpt": "@pytest.mark.parametrize(\"asynchronous\", [False, True])\n@pytest.mark.parametrize(\"streaming\", [False, True])\n@pytest.mark.parametrize(\"config_dict\", [False, True])\n@pytest.mark.parametrize(\"capture_content\", [False, True])\n@pytest.mark.parametrize(\n    \"parameter_fields,expected_parameters\",\n    [\n        pytest.param(\n            {\"parameters\": _PARAMETERS}, _PARAMETERS, id=\"parameters\"\n        ),\n        pytest.param(\n            {\"parameters_json_schema\": _JSON_SCHEMA},\n            _JSON_SCHEMA,\n            id=\"json-schema\",\n        ),\n        pytest.param(\n            {\"parameters_json_schema\": {}}, {}, id=\"empty-json-schema\"\n        ),\n        pytest.param({}, None, id=\"no-parameters\"),\n    ],\n)\n@pytest.mark.asyncio\nasync def test_tool_definition_parameters(",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/generate_content/test_tool_definitions.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8430a6843c357447fea9d9b1907e12920ba0a3b3/instrumentation/opentelemetry-instrumentation-google-genai/tests/generate_content/test_tool_definitions.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86ohA6q",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8430a6843c357447fea9d9b1907e12920ba0a3b3/instrumentation/opentelemetry-instrumentation-google-genai/tests/generate_content/test_tool_definitions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e4b39b9872e0f41944edab5941e25bf53feb6aff/instrumentation/opentelemetry-instrumentation-google-genai/tests/generate_content/test_tool_definitions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e4b39b9872e0f41944edab5941e25bf53feb6aff/instrumentation/opentelemetry-instrumentation-google-genai/tests/generate_content/cassettes/test_tool_definition_parameters%5Bempty-json-schema%5D.yaml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e4b39b9872e0f41944edab5941e25bf53feb6aff/instrumentation/opentelemetry-instrumentation-google-genai/tests/generate_content/cassettes/test_tool_definition_parameters%5Bjson-schema%5D.yaml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e4b39b9872e0f41944edab5941e25bf53feb6aff/instrumentation/opentelemetry-instrumentation-google-genai/tests/generate_content/cassettes/test_tool_definition_parameters%5Bparameters-wins%5D.yaml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/886273287357f319512d61367d3f5ceb750fcc82"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    with instrument(\n        GoogleGenAiSdkInstrumentor(),\n        tracer_provider=tracer_provider,\n        meter_provider=meter_provider,\n        logger_provider=logger_provider,\n        content_capture=\"SPAN_ONLY\",\n    ):\n        client = Client(\n            api_key=\"test-key\",\n            vertexai=False,\n        )",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/generate_content/test_tool_definitions.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e4b39b9872e0f41944edab5941e25bf53feb6aff/instrumentation/opentelemetry-instrumentation-google-genai/tests/generate_content/test_tool_definitions.py"
+        },
+        "reviewed": {
+          "excerpt": "    transport = httpx.MockTransport(respond)\n    with instrument(\n        GoogleGenAiSdkInstrumentor(),\n        tracer_provider=tracer_provider,\n        meter_provider=meter_provider,\n        logger_provider=logger_provider,\n        content_capture=\"SPAN_ONLY\" if capture_content else \"NO_CONTENT\",\n    ):\n        client = Client(\n            api_key=\"test-key\",\n            vertexai=False,\n            http_options=types.HttpOptions(\n                client_args={\"transport\": transport},\n                async_client_args={\"transport\": transport},\n            ),\n        )",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/generate_content/test_tool_definitions.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8430a6843c357447fea9d9b1907e12920ba0a3b3/instrumentation/opentelemetry-instrumentation-google-genai/tests/generate_content/test_tool_definitions.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86ohA6t",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

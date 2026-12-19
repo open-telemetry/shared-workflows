@@ -1,0 +1,157 @@
+{
+  "head": "cdc9e10543213102090d8d85f7be45e0ada31007",
+  "merge": "f67b2e727211d83c0d8a828083c030e70859c64a",
+  "merged": "2026-12-01T14:57:04Z",
+  "missing_roots": 0,
+  "number": 21705,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this existing draft PR directly on `open-telemetry/opentelemetry-java-instrumentation:copilot/fix-graphql-document-capture-default`. Keep the cloud-assigned branch; do not rename it or create a replacement branch or a follow-up PR as a workaround. Keep any platform-assigned follow-up branch if GitHub creates one.\n\nTest GraphQL document capture independently of operation-name-in-span-name. The new shared `AbstractGraphqlTest.documentCapture` assertion currently expects `query findBookById`, and the capture variants opt into the operation-name setting (including through inherited test setup). Make the focused document-capture coverage exercise default span naming (`query` for the named operation) without enabling that setting. Keep coverage for omission by default, sanitized text when explicitly enabled, and raw text only when sanitization is separately disabled, across the GraphQL Java 12.0 and 20.0 agent and library paths. Preserve existing tests that intentionally exercise operation names in span names and data fetcher behavior. Align the affected test task and metadata configuration with the settings the fixture actually uses; do not label the capture variants as opting into operation-name-in-span-name once they no longer do so. Do not change any production behavior, public setter names, configuration keys, or the document capture and sanitization defaults this PR establishes. Run the relevant focused Gradle test tasks.",
+      "created": "2026-12-01T01:20:42Z",
+      "hunk": "@@ -500,10 +493,47 @@ void successfulMutation() {\n                     .hasNoParent()\n                     .hasAttributesSatisfyingExactly(\n                         equalTo(GRAPHQL_OPERATION_NAME, \"addNewBook\"),\n-                        equalTo(GRAPHQL_OPERATION_TYPE, \"mutation\"),\n-                        normalizedQueryEqualsTo(\n-                            GRAPHQL_DOCUMENT,\n-                            \"mutation addNewBook { addBook(id: ?, name: ?, author: ?) { id } }\"))));\n+                        equalTo(GRAPHQL_OPERATION_TYPE, \"mutation\"))));\n+  }\n+\n+  @Test\n+  void documentCapture() {\n+    ExecutionResult result =\n+        graphql.execute(\"query findBookById { bookById(id: \\\"book-1\\\") { name } }\");\n+    assertThat(result.getErrors()).isEmpty();\n+\n+    boolean capture = Boolean.getBoolean(\"test.graphql.capture-document\");\n+    boolean disableSanitization = Boolean.getBoolean(\"test.graphql.disable-sanitization\");\n+    getTesting()\n+        .waitAndAssertTraces(trace -> {\n+          List<Consumer<SpanDataAssert>> assertions = new ArrayList<>();\n+          assertions.add(span ->\n+              span.hasName(\"query findBookById\")",
+      "id": "PRRT_kwDODJKVX8690g9L",
+      "opened": "2026-12-01T01:20:42Z",
+      "path": "instrumentation/graphql-java/graphql-java-common-12.0/testing/src/main/java/io/opentelemetry/instrumentation/graphql/common/v12_0/AbstractGraphqlTest.java",
+      "replies": [
+        {
+          "at": "2026-12-01T01:31:25Z",
+          "body": "Updated in bfbe583f. Focused agent and library tests pass for both versions, including default, sanitized, and unsanitized capture; existing operation-name and data-fetcher suites also pass. Verified the collected default and capture-only metadata profiles.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21705#discussion_r4747988470"
+        }
+      ],
+      "reviewed": "8523906948ee4b7d8c088fc15ed9a3683f7cec1e",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21705#discussion_r4747908461"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this existing draft upper PR directly on `open-telemetry/opentelemetry-java-instrumentation:copilot/fix-graphql-document-capture-default`. Keep the cloud-assigned branch; do not rename, force-push, or create a replacement branch or a follow-up PR as a workaround. Keep any platform-assigned follow-up branch if GitHub creates one. Do not edit the lower branch, change the pull request base, or register stack metadata; the coordinator will do the base change after delivery.\n\nBring in the verified test-only lower layer from `open-telemetry/opentelemetry-java-instrumentation:copilot/cloud-assigned-branch` at `9b74cacca389f00f73be0d5fed266c9c6a7059d0` using a merge on the existing upper branch. Start from the upper PR head, keep that head on the first-parent chain, and bring in the exact lower commit as an ancestor, not a cherry-pick or copy. Resolve the overlapping test and build changes so the diff against the lower commit contains only the GraphQL document-capture change. Preserve the lower layer's ordinary default-name tests, dedicated operation-name opt-in coverage, explicit GraphQL 20 library resolver coverage, and existing exception coverage. Avoid pulling in unrelated ref changes.\n\nRemove the upper PR's redundant `testDocumentCaptureDefault` executions, associated metadata collection entries, and `test.graphql.default-span-name` switch. Assert that `graphql.document` is absent in the normal test task with default span naming. Keep focused opt-in variants for sanitized and unsanitized capture across GraphQL Java 12.0 and 20.0 agent and library coverage; neither naming nor resolver instrumentation should be enabled in the capture variants. Preserve the lower layer's separate naming/resolver modes, don't delete meaningful coverage, and ensure the naming variant now expects the document to be absent as appropriate after the capture-default change. Make test/task metadata labels describe actual independent settings. Keep the existing capture-default-off production change, default sanitization, public API and configuration names, changelog, and docs. Run the relevant focused Gradle test tasks as feasible and inspect the resulting diff against the pinned lower commit.",
+      "created": "2026-12-01T02:30:48Z",
+      "hunk": "@@ -31,8 +31,26 @@ dependencies {\n \n testing.suites {\n   executions(\"test\") {\n-    configureEach {\n-      jvmArgs(\"-Dotel.instrumentation.graphql.operation-name-in-span-name.enabled=true\")\n+    configureDefault {\n+      telemetryConfig(\"otel.instrumentation.graphql.operation-name-in-span-name.enabled\", \"true\")\n+    }\n+    register(\"DocumentCaptureDefault\") {",
+      "id": "PRRT_kwDODJKVX8691vIN",
+      "opened": "2026-12-01T02:30:48Z",
+      "path": "instrumentation/graphql-java/graphql-java-12.0/javaagent/build.gradle.kts",
+      "replies": [
+        {
+          "at": "2026-12-01T02:42:14Z",
+          "body": "Merged the pinned lower commit with `bfbe583f` retained as first parent. Removed the redundant default-capture variants and naming switch, kept capture variants independent, and preserved naming/resolver/exception coverage. Focused GraphQL 12.0/20.0 agent and library tests passed. Merge commit: `be4d9fea`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21705#discussion_r4748517832"
+        }
+      ],
+      "reviewed": "bfbe583f91687a2c7e27b2c5e5d931d693a53e36",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21705#discussion_r4748438343"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Sync this existing draft upper PR directly on `open-telemetry/opentelemetry-java-instrumentation:copilot/fix-graphql-document-capture-default`. Keep the cloud-assigned branch; do not rename, force-push, or create a replacement branch or a follow-up PR as a workaround. Keep any platform-assigned follow-up branch if GitHub creates one. Do not edit the lower branch, change the PR base, or change native stack membership.\n\nStarting from the existing upper head `be4d9fea457e6c8579d24cf791542f177bf3815b`, merge the reviewed lower head `1e1a6adae7c41d33d7ad38075b6dffa4b5f291f9` from `open-telemetry/opentelemetry-java-instrumentation:copilot/cloud-assigned-branch` into this upper branch. Keep the existing upper head on the first-parent chain and include the exact lower commit as an ancestor; do not cherry-pick or copy it. Do not pull in unrelated changes or overwrite a head that moved.\n\nPreserve the lower layer's removal of the agent `DataFetcherExceptionLogs` execution and its metadata collection entry, and keep the library `ExceptionLogs` profile with resolver spans off and its logs-only label. Preserve the separate `DataFetcher` profiles and the existing GraphQL error coverage. Reconcile any overlaps in `.github/scripts/instrumentations.sh` and the GraphQL 20 agent and library Gradle files so the diff against the updated lower head still contains only the existing document-capture change. Keep the upper production default of capture off, sanitization on, documentation and migration, the normal tests asserting capture absence, and the independent sanitized and unsanitized capture variants. Leave naming and resolver opt-ins off in the capture variants. Do not add a combined profile or make unrelated test, production, or documentation changes. Compare the resulting diff against the pinned lower head and run the focused GraphQL 20 capture, standalone resolver, and exception-log variants in agent and library as feasible.",
+      "created": "2026-12-01T03:25:08Z",
+      "hunk": "@@ -39,6 +39,17 @@ testing.suites {\n         includeTestsMatching(\"*.GraphqlTest.dataFetcherError\")\n       }\n     }\n+    register(\"CaptureDocument\") {",
+      "id": "PRRT_kwDODJKVX8692rGn",
+      "opened": "2026-12-01T03:25:08Z",
+      "path": "instrumentation/graphql-java/graphql-java-20.0/library/build.gradle.kts",
+      "replies": [
+        {
+          "at": "2026-12-01T03:33:38Z",
+          "body": "Merged in `aa2ff12d`. The focused GraphQL 20 agent and library default, capture, resolver, and exception-log tasks passed; the diff against the pinned lower head was checked.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21705#discussion_r4748900429"
+        }
+      ],
+      "reviewed": "be4d9fea457e6c8579d24cf791542f177bf3815b",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21705#discussion_r4748845504"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update draft PR #21705 directly on `open-telemetry/opentelemetry-java-instrumentation:copilot/fix-graphql-document-capture-default`. Keep the cloud-assigned branch; do not rename, force-push, or create a replacement branch or a follow-up PR as a workaround. Keep any platform-assigned follow-up branch if GitHub creates one. Do not edit the lower PR, retarget this PR, or change stack membership.\n\nRemove only the newly added unsanitized capture tests: drop `CaptureDocumentUnsanitized` from the GraphQL Java 12.0 and 20.0 agent and library Gradle files and remove both `testCaptureDocumentUnsanitized` entries from `.github/scripts/instrumentations.sh`. Remove the now-unused `test.graphql.disable-sanitization` switch, library fixture builder calls using it, and the unsanitized expectation in shared `AbstractGraphqlTest.documentCapture`. Keep the normal test asserting `graphql.document` is absent and the existing `CaptureDocument` executions asserting sanitized capture with literal `?` in both versions, agent and library. Keep those tests independent of span naming and resolver opt-ins. Do not replace the removed variants with other raw capture coverage.\n\nThis is test-only cleanup within the existing document-capture PR. Do not change production behavior, the supported sanitization opt-out, production defaults, APIs, docs, or config bridge coverage. Preserve the lower naming, resolver, and exception test separation. Verify there are no references to the deleted tasks or test-only switch, and run relevant default and sanitized capture executions as feasible.",
+      "created": "2026-12-01T03:50:04Z",
+      "hunk": "@@ -37,6 +37,18 @@ testing.suites {\n         includeTestsMatching(\"*.GraphqlTest.successfulMutation\")\n       }\n     }\n+    register(\"CaptureDocument\") {\n+      telemetryConfig(\"otel.instrumentation.graphql.capture-document\", \"true\")\n+      systemProperty(\"test.graphql.capture-document\", \"true\")\n+      filter { includeTestsMatching(\"*.GraphqlTest.documentCapture\") }\n+    }\n+    register(\"CaptureDocumentUnsanitized\") {",
+      "id": "PRRT_kwDODJKVX8693CXG",
+      "opened": "2026-12-01T03:50:04Z",
+      "path": "instrumentation/graphql-java/graphql-java-12.0/javaagent/build.gradle.kts",
+      "replies": [
+        {
+          "at": "2026-12-01T03:59:24Z",
+          "body": "Updated in b33564c2. The default and sanitized capture tests passed for both versions, agent and library; Spotless checks passed as well.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21705#discussion_r4749064610"
+        }
+      ],
+      "reviewed": "aa2ff12d9be9c55fcce0a7ef922b50830ffb58ac",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21705#discussion_r4749003976"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update draft PR #21705 directly on `open-telemetry/opentelemetry-java-instrumentation:copilot/fix-graphql-document-capture-default`. Keep the cloud-assigned branch; do not rename, force-push, or create a replacement branch or a follow-up PR as a workaround. Keep any platform-assigned follow-up branch if GitHub creates one. Do not edit the lower PR, retarget this PR, or change stack membership.\n\nFold the document-capture assertion into the existing `successfulQuery()` in `instrumentation/graphql-java/graphql-java-common-12.0/testing/src/main/java/io/opentelemetry/instrumentation/graphql/common/v12_0/AbstractGraphqlTest.java` and delete the duplicate `documentCapture()` method. The existing query already includes the same `\"book-1\"` literal and asserts the same trace shape. Keep its existing assertions, including schema URL and resolver span assertions. Assert that `graphql.document` is absent by default and equals the sanitized query with `?` replacing that literal in the existing capture opt-in profile.\n\nMake each existing `CaptureDocument` execution select `*.GraphqlTest.successfulQuery` instead, in the GraphQL Java 12.0 and 20.0 agent and library Gradle files. Keep the existing capture opt-in wiring and the normal run on defaults. Leave `OperationNameInSpanName` on `successfulMutation()` and keep the independent resolver and exception-log profiles unchanged, with capture off there. Do not add any new tests or Gradle variants or restore the removed unsanitized test cases. Do not change production code, sanitization configuration, docs, or metadata. Run the relevant default and sanitized opt-in executions as feasible.",
+      "created": "2026-12-01T04:13:30Z",
+      "hunk": "@@ -512,10 +505,43 @@ void successfulMutation() {\n                     .hasNoParent()\n                     .hasAttributesSatisfyingExactly(\n                         equalTo(GRAPHQL_OPERATION_NAME, \"addNewBook\"),\n-                        equalTo(GRAPHQL_OPERATION_TYPE, \"mutation\"),\n-                        normalizedQueryEqualsTo(\n-                            GRAPHQL_DOCUMENT,\n-                            \"mutation addNewBook { addBook(id: ?, name: ?, author: ?) { id } }\"))));\n+                        equalTo(GRAPHQL_OPERATION_TYPE, \"mutation\"))));\n+  }\n+\n+  @Test\n+  void documentCapture() {",
+      "id": "PRRT_kwDODJKVX8693Yut",
+      "opened": "2026-12-01T04:13:30Z",
+      "path": "instrumentation/graphql-java/graphql-java-common-12.0/testing/src/main/java/io/opentelemetry/instrumentation/graphql/common/v12_0/AbstractGraphqlTest.java",
+      "replies": [
+        {
+          "at": "2026-12-01T04:22:59Z",
+          "body": "Updated in 7676db95. Default and sanitized capture tests passed for both versions, agent and library; GraphQL 20 resolver profiles and targeted Spotless checks also passed.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21705#discussion_r4749219708"
+        }
+      ],
+      "reviewed": "b33564c2de54863818cf21706618a44faada542d",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21705#discussion_r4749156379"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update draft PR #21705 directly on `open-telemetry/opentelemetry-java-instrumentation:copilot/fix-graphql-document-capture-default`. Keep the cloud-assigned branch; do not rename, force-push, or create a replacement branch or a follow-up PR as a workaround. Keep any platform-assigned follow-up branch if GitHub creates one. Do not edit the lower PR, retarget this PR, or change stack membership.\n\nRestore focused sanitized document capture coverage that was removed in the current stacked diff. In `instrumentation/graphql-java/graphql-java-common-12.0/testing/src/main/java/io/opentelemetry/instrumentation/graphql/common/v12_0/AbstractGraphqlTest.java`, keep `successfulQuery` and restore the old sanitized document expectations for `successfulQueryWithoutName` (anonymous query), `successfulMutation` (all three literals replaced with `?`), and a representative resolver failure via `dataFetcherError` (reuse the shared failure assertion in `assertDataFetcherFailure`). These existing tests should assert that `graphql.document` is absent with capture off and matches the normalized sanitized document with capture on. Preserve their existing trace, schema, naming and error assertions. Do not restore duplicate capture assertions in the GraphQL 20 library resolver-span tests or create another test method.\n\nMake each existing `CaptureDocument` Gradle execution select `successfulQuery`, `successfulQueryWithoutName`, `successfulMutation`, and `dataFetcherError` in the GraphQL Java 12.0 and 20.0 agent and library projects. Keep capture as the only option enabled in this execution. Leave the existing span-naming, resolver-span, and exception-log executions and their settings separate and unchanged; sharing a test method across executions must not enable capture in those profiles. Do not add a Gradle variant or restore unsanitized test coverage.\n\nSimplify the document assertion at the same time: add a shared `captureDocumentEnabled()` fixture accessor like `operationNameInSpanNameEnabled()`. For the agent, read the actual `otel.instrumentation.graphql.capture-document` system property from the existing `telemetryConfig` setup, and remove the redundant `test.graphql.capture-document` system property from both agent Gradle files. For the libraries, keep the test-only property and use the accessor in both builder fixtures. Let `normalizedQueryEqualsTo` accept a nullable expected value: use `equalTo(key, null)` when the attribute should be absent, otherwise keep whitespace-tolerant normalized comparison. Keep the sanitized expected strings inline at their assertion sites. No production, metadata, or documentation changes. Run the affected default and sanitized opt-in executions as feasible, including the existing naming and exception-log executions for the shared methods.",
+      "created": "2026-12-01T04:29:24Z",
+      "hunk": "@@ -213,8 +213,10 @@ void successfulQuery() {\n                   .hasAttributesSatisfyingExactly(\n                       equalTo(GRAPHQL_OPERATION_NAME, \"findBookById\"),\n                       equalTo(GRAPHQL_OPERATION_TYPE, \"query\"),\n-                      normalizedQueryEqualsTo(\n-                          GRAPHQL_DOCUMENT, \"query findBookById { bookById(id: ?) { name } }\")));\n+                      Boolean.getBoolean(\"test.graphql.capture-document\")",
+      "id": "PRRT_kwDODJKVX8693oRn",
+      "opened": "2026-12-01T04:29:24Z",
+      "path": "instrumentation/graphql-java/graphql-java-common-12.0/testing/src/main/java/io/opentelemetry/instrumentation/graphql/common/v12_0/AbstractGraphqlTest.java",
+      "replies": [
+        {
+          "at": "2026-12-01T04:37:55Z",
+          "body": "Updated in 74db1d87. The focused default, sanitized capture, naming, resolver, and exception-log executions passed for both versions; targeted Spotless checks passed.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21705#discussion_r4749319961"
+        }
+      ],
+      "reviewed": "7676db95f3a4b7b1e2a59e6e269d8a31d22c3c8b",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21705#discussion_r4749261240"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update draft PR #21705 directly on `open-telemetry/opentelemetry-java-instrumentation:copilot/fix-graphql-document-capture-default`. Keep the cloud-assigned branch; do not rename, force-push, or create a replacement branch or a follow-up PR as a workaround. Keep any platform-assigned follow-up branch if GitHub creates one. Do not edit the lower PR, retarget this PR, or change stack membership.\n\nIn `instrumentation/graphql-java/graphql-java-common-12.0/testing/src/main/java/io/opentelemetry/instrumentation/graphql/common/v12_0/AbstractGraphqlTest.java`, rename the test helper to `normalizedDocumentEqualsTo` and specialize it to `GRAPHQL_DOCUMENT`, dropping the key argument. Each of the four existing call sites should still show `normalizedDocumentEqualsTo(captureDocumentEnabled() ? \"<existing sanitized document>\" : null)` with its real expected string inline, using normal project formatting. Keep the `captureDocumentEnabled()` name and leave the mode check at the call sites, not in the helper. The helper should still assert `equalTo(GRAPHQL_DOCUMENT, null)` for a null expectation and normalize both actual and expected documents for a non-null expectation. Keep it private if there are no external callers and drop any import that becomes unused.\n\nThis is a test-only refactor. Preserve all four existing expectations and coverage, fixture configuration, Gradle profiles, and production behavior. Do not add tests or cases. Run the relevant default and sanitized capture tests as feasible.",
+      "created": "2026-12-01T04:50:05Z",
+      "hunk": "@@ -254,7 +264,9 @@ void successfulQueryWithoutName() {\n                   .hasNoParent()\n                   .hasAttributesSatisfyingExactly(\n                       equalTo(GRAPHQL_OPERATION_TYPE, \"query\"),\n-                      normalizedQueryEqualsTo(GRAPHQL_DOCUMENT, \"{ bookById(id: ?) { name } }\")));\n+                      normalizedQueryEqualsTo(",
+      "id": "PRRT_kwDODJKVX8694AYx",
+      "opened": "2026-12-01T04:50:05Z",
+      "path": "instrumentation/graphql-java/graphql-java-common-12.0/testing/src/main/java/io/opentelemetry/instrumentation/graphql/common/v12_0/AbstractGraphqlTest.java",
+      "replies": [
+        {
+          "at": "2026-12-01T04:56:59Z",
+          "body": "Updated in cdc9e105. Default and sanitized capture tests passed for both versions, agent and library; the targeted Spotless check passed.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21705#discussion_r4749480589"
+        }
+      ],
+      "reviewed": "74db1d879131f1b56251a770ecbe19a8c89c1eff",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21705#discussion_r4749424620"
+    }
+  ]
+}

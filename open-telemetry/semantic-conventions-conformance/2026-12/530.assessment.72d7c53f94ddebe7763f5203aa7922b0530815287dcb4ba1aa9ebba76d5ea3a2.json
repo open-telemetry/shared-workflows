@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "4375e262c873f9c299bf894fcb7817794d0f7e7796e664e25d6214a69cb08309",
+  "input_digest": "72d7c53f94ddebe7763f5203aa7922b0530815287dcb4ba1aa9ebba76d5ea3a2",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b6cad9435c939d8df6c17b70e0ac41cb31ad2081/tools/runner/src/opentelemetry/conformance/_session.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d128e503d11034ca2b2f0510f21c140f9471742a/tools/runner/src/opentelemetry/conformance/_session.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/a00ce8da20d5cfdff15c3616c2d782161c78edbc"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            for index, source in enumerate(declared):\n                conflicts = (\n                    (source / _SCOPE_POLICY_NAME).exists()\n                    if source.is_dir()\n                    else source.name == _SCOPE_POLICY_NAME\n                )\n                if conflicts:\n                    raise SpecError(\n                        \"declared advice policy conflicts with generated \"\n                        f\"policy: {_SCOPE_POLICY_NAME}\"\n                    )\n                if source.is_dir():\n                    policies.append(str(source))\n                else:\n                    # Prefixed so files sharing a basename don't overwrite\n                    # each other.\n                    shutil.copy(source, extra / f\"{index}_{source.name}\")\n            generated = extra / _SCOPE_POLICY_NAME",
+          "path": "tools/runner/src/opentelemetry/conformance/_session.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d128e503d11034ca2b2f0510f21c140f9471742a/tools/runner/src/opentelemetry/conformance/_session.py"
+        },
+        "reviewed": {
+          "excerpt": "            for source in declared:\n                if source.is_dir():\n                    policies.append(str(source))\n                    if (source / _SCOPE_POLICY_NAME).exists():\n                        raise SpecError(\n                            \"declared advice policy conflicts with generated \"\n                            f\"policy: {_SCOPE_POLICY_NAME}\"\n                        )\n                else:\n                    shutil.copy(source, extra / source.name)\n            generated = extra / _SCOPE_POLICY_NAME\n            if generated.exists():\n                raise SpecError(\n                    f\"declared advice policy conflicts with generated policy: \"\n                    f\"{_SCOPE_POLICY_NAME}\"\n                )",
+          "path": "tools/runner/src/opentelemetry/conformance/_session.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b6cad9435c939d8df6c17b70e0ac41cb31ad2081/tools/runner/src/opentelemetry/conformance/_session.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7ABg7W",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

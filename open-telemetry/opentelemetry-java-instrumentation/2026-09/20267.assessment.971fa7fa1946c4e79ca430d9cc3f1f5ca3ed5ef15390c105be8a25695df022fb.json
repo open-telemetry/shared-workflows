@@ -1,0 +1,145 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "8fc5eedeff78566a919b766ab530157e3abffdef40cb5ad6a45ed5c0c6d9c5cf",
+  "input_digest": "971fa7fa1946c4e79ca430d9cc3f1f5ca3ed5ef15390c105be8a25695df022fb",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/343ece8f2f0db3705a941691958b23a189d73e8f/instrumentation/kotlinx-coroutines/kotlinx-coroutines-1.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2217269480960d9cae7f70fbfeb3850741b9f388/instrumentation/kotlinx-coroutines/kotlinx-coroutines-1.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/86629b8d7049b8585c82e9c53283527b69a49bba"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  testLibrary(\"org.jetbrains.kotlinx:kotlinx-coroutines-core:1.0.0\")",
+          "path": "instrumentation/kotlinx-coroutines/kotlinx-coroutines-1.0/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2217269480960d9cae7f70fbfeb3850741b9f388/instrumentation/kotlinx-coroutines/kotlinx-coroutines-1.0/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "  testLibrary(\"org.jetbrains.kotlinx:kotlinx-coroutines-core:1.0.0\") {\n    if (!otelProps.testLatestDeps) {\n      version {\n        strictly(\"1.0.0\")\n      }\n    }\n  }",
+          "path": "instrumentation/kotlinx-coroutines/kotlinx-coroutines-1.0/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/343ece8f2f0db3705a941691958b23a189d73e8f/instrumentation/kotlinx-coroutines/kotlinx-coroutines-1.0/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86nPWZV",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/86629b8d7049b8585c82e9c53283527b69a49bba/instrumentation/kotlinx-coroutines/kotlinx-coroutines-1.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2217269480960d9cae7f70fbfeb3850741b9f388/instrumentation/kotlinx-coroutines/kotlinx-coroutines-1.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/68e24a4f5b6df9e7ee88075e523bff217362f197"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    register<JvmTestSuite>(\"version13Test\") {\n      dependencies {\n        implementation(\"io.opentelemetry:opentelemetry-extension-kotlin\")\n        implementation(\"org.jetbrains.kotlin:kotlin-stdlib-jdk8\")",
+          "path": "instrumentation/kotlinx-coroutines/kotlinx-coroutines-1.0/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2217269480960d9cae7f70fbfeb3850741b9f388/instrumentation/kotlinx-coroutines/kotlinx-coroutines-1.0/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "    register<JvmTestSuite>(\"version13Test\") {\n      dependencies {\n        implementation(project())\n        implementation(\"io.opentelemetry:opentelemetry-extension-kotlin\")\n        implementation(\"org.jetbrains.kotlin:kotlin-stdlib-jdk8\")",
+          "path": "instrumentation/kotlinx-coroutines/kotlinx-coroutines-1.0/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/86629b8d7049b8585c82e9c53283527b69a49bba/instrumentation/kotlinx-coroutines/kotlinx-coroutines-1.0/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86nPh8r",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/68e24a4f5b6df9e7ee88075e523bff217362f197/instrumentation/kotlinx-coroutines/kotlinx-coroutines-1.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2217269480960d9cae7f70fbfeb3850741b9f388/instrumentation/kotlinx-coroutines/kotlinx-coroutines-1.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/a20d9adcf37e29ff7aff666d68ae0dcebd741747"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        implementation(\n          \"org.jetbrains.kotlinx:kotlinx-coroutines-core:${baseVersion(\"1.3.0\").orLatest()}\",\n        )\n        implementation(\n          \"org.jetbrains.kotlinx:kotlinx-coroutines-reactor:${baseVersion(\"1.3.0\").orLatest()}\",\n        )",
+          "path": "instrumentation/kotlinx-coroutines/kotlinx-coroutines-1.0/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2217269480960d9cae7f70fbfeb3850741b9f388/instrumentation/kotlinx-coroutines/kotlinx-coroutines-1.0/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "        implementation(\n          \"org.jetbrains.kotlinx:kotlinx-coroutines-core:${baseVersion(\"1.3.0\").orLatest(\"+\")}\",\n        )\n        implementation(\n          \"org.jetbrains.kotlinx:kotlinx-coroutines-reactor:${baseVersion(\"1.3.0\").orLatest(\"+\")}\",\n        )",
+          "path": "instrumentation/kotlinx-coroutines/kotlinx-coroutines-1.0/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/68e24a4f5b6df9e7ee88075e523bff217362f197/instrumentation/kotlinx-coroutines/kotlinx-coroutines-1.0/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86ngGKn",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/68e24a4f5b6df9e7ee88075e523bff217362f197/instrumentation/kotlinx-coroutines/kotlinx-coroutines-1.0/javaagent-kotlin/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2217269480960d9cae7f70fbfeb3850741b9f388/instrumentation/kotlinx-coroutines/kotlinx-coroutines-1.0/javaagent-kotlin/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/68e24a4f5b6df9e7ee88075e523bff217362f197/instrumentation/kotlinx-coroutines/kotlinx-coroutines-1.0/javaagent-kotlin/gradle.properties",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2217269480960d9cae7f70fbfeb3850741b9f388/instrumentation/kotlinx-coroutines/kotlinx-coroutines-1.0/javaagent-kotlin/gradle.properties",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2217269480960d9cae7f70fbfeb3850741b9f388/instrumentation/kotlinx-coroutines/kotlinx-coroutines-1.0/javaagent-kotlin/src/main/kotlin/io/opentelemetry/javaagent/instrumentation/kotlinxcoroutines/v1_0/flow/FlowUtil.kt",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/68e24a4f5b6df9e7ee88075e523bff217362f197/instrumentation/kotlinx-coroutines/kotlinx-coroutines-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/kotlinxcoroutines/v1_0/flow/FlowInstrumentationHelper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2217269480960d9cae7f70fbfeb3850741b9f388/instrumentation/kotlinx-coroutines/kotlinx-coroutines-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/kotlinxcoroutines/v1_0/flow/FlowInstrumentationHelper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/2ee73ce6daa1a6902aaaad6209052c6da21c6e47"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "instrumentation/kotlinx-coroutines/kotlinx-coroutines-1.0/javaagent-kotlin/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2217269480960d9cae7f70fbfeb3850741b9f388/instrumentation/kotlinx-coroutines/kotlinx-coroutines-1.0/javaagent-kotlin/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "// Keep this Kotlin helper separate because the muzzle generation plugin does not configure Kotlin\n// compile task outputs correctly.\nplugins {\n  id(\"org.jetbrains.kotlin.jvm\")\n  id(\"otel.java-conventions\")\n}",
+          "path": "instrumentation/kotlinx-coroutines/kotlinx-coroutines-1.0/javaagent-kotlin/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/68e24a4f5b6df9e7ee88075e523bff217362f197/instrumentation/kotlinx-coroutines/kotlinx-coroutines-1.0/javaagent-kotlin/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86ngJHT",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/68e24a4f5b6df9e7ee88075e523bff217362f197/instrumentation/kotlinx-coroutines/kotlinx-coroutines-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/kotlinxcoroutines/v1_0/flow/FlowInstrumentationHelper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2217269480960d9cae7f70fbfeb3850741b9f388/instrumentation/kotlinx-coroutines/kotlinx-coroutines-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/kotlinxcoroutines/v1_0/flow/FlowInstrumentationHelper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2217269480960d9cae7f70fbfeb3850741b9f388/instrumentation/kotlinx-coroutines/kotlinx-coroutines-1.0/javaagent/src/main/kotlin/io/opentelemetry/javaagent/instrumentation/kotlinxcoroutines/v1_0/flow/FlowUtil.kt",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/988fe122a90c3a476da4626ae501d20f0812deab"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "import io.opentelemetry.instrumentation.api.instrumenter.Instrumenter;\nimport kotlinx.coroutines.flow.Flow;",
+          "path": "instrumentation/kotlinx-coroutines/kotlinx-coroutines-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/kotlinxcoroutines/v1_0/flow/FlowInstrumentationHelper.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2217269480960d9cae7f70fbfeb3850741b9f388/instrumentation/kotlinx-coroutines/kotlinx-coroutines-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/kotlinxcoroutines/v1_0/flow/FlowInstrumentationHelper.java"
+        },
+        "reviewed": {
+          "excerpt": "import io.opentelemetry.instrumentation.api.instrumenter.Instrumenter;\nimport io.opentelemetry.javaagent.instrumentation.kotlinx.coroutines.flow.v1_3.FlowUtilKt;\nimport kotlinx.coroutines.flow.Flow;",
+          "path": "instrumentation/kotlinx-coroutines/kotlinx-coroutines-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/kotlinxcoroutines/v1_0/flow/FlowInstrumentationHelper.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/68e24a4f5b6df9e7ee88075e523bff217362f197/instrumentation/kotlinx-coroutines/kotlinx-coroutines-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/kotlinxcoroutines/v1_0/flow/FlowInstrumentationHelper.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86ngJbF",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

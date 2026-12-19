@@ -1,0 +1,63 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "1b5d952720ba2a3954d3969dfea00983c1f40c8171b8a493c95ec6e6f188b6c5",
+  "input_digest": "e1c0adc68b49074e308f5dbc1b72ac6e22c640cbf5612bbf5575207a0d87c168",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/99da7b6af421115e9c5777938cd1f9c672966af1/util/opentelemetry-util-genai/.changelog/274.fixed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/99da7b6af421115e9c5777938cd1f9c672966af1/util/opentelemetry-util-genai/.changelog/%2Btool-span-internal-kind.fixed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/dc2ee00a1173ee7db9800489b9dff7e8a4db1518/util/opentelemetry-util-genai/.changelog/274.fixed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/dc2ee00a1173ee7db9800489b9dff7e8a4db1518/util/opentelemetry-util-genai/.changelog/%2Btool-span-internal-kind.fixed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/7533c3cb6d5a3f1bc294daeeb17a1d2dada586f1"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Emit ``execute_tool`` spans with ``INTERNAL`` span kind instead of ``CLIENT``.",
+          "path": "util/opentelemetry-util-genai/.changelog/274.fixed",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/dc2ee00a1173ee7db9800489b9dff7e8a4db1518/util/opentelemetry-util-genai/.changelog/274.fixed"
+        },
+        "reviewed": {
+          "excerpt": null,
+          "path": "util/opentelemetry-util-genai/.changelog/274.fixed",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/99da7b6af421115e9c5777938cd1f9c672966af1/util/opentelemetry-util-genai/.changelog/274.fixed"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86RTY_4",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/99da7b6af421115e9c5777938cd1f9c672966af1/policies/genai_span_validation.rego",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/dc2ee00a1173ee7db9800489b9dff7e8a4db1518/policies/genai_span_validation.rego",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/e84328dd6caa94b8624654c2b3a9d240eb068e40"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "\tsprintf(\n\t\t\"Span '%v' (operation '%v') has kind '%v'; semconv expects one of %v\",\n\t\t[input.sample.span.name, op, input.sample.span.kind, sort([k | expected_kinds[k]])],\n\t),",
+          "path": "policies/genai_span_validation.rego",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/dc2ee00a1173ee7db9800489b9dff7e8a4db1518/policies/genai_span_validation.rego"
+        },
+        "reviewed": {
+          "excerpt": "\tsprintf(\n\t\t\"Span '%v' (operation '%v') has kind '%v'; semconv expects one of %v\",\n\t\t[input.sample.span.name, op, input.sample.span.kind, sort(expected_kinds)],\n\t),",
+          "path": "policies/genai_span_validation.rego",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/99da7b6af421115e9c5777938cd1f9c672966af1/policies/genai_span_validation.rego"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86RTZAE",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

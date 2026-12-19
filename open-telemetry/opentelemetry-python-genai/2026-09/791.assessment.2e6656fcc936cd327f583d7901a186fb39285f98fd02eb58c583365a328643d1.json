@@ -1,0 +1,66 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "71be92ffd20068df34bee7f13850d6428a0b011ec61ec39776f5be62eea3b544",
+  "input_digest": "2e6656fcc936cd327f583d7901a186fb39285f98fd02eb58c583365a328643d1",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d8cdbe59e7bb10fbaf96fbbe4412bac0974244ad/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/tool_call_wrapper.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/99ef6bca7be312b80172cc51bcc328c220f8fdcb/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/tool_call_wrapper.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/7f8b2b46c8bcb4f9162c229835ca6ae403c7bca0"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def _snapshot_tool_arguments(\n    tool_function: ToolFunction,\n    args: tuple[object, ...],\n    kwargs: dict[str, object],\n) -> dict[str, AnyValue] | None:\n    # ToolInvocation serializes at span end, after the tool may mutate its inputs.\n    try:\n        bound = deepcopy(\n            bind_arguments(tool_function, args, kwargs, apply_defaults=False)\n        )\n        return {\n            name: _normalize_tool_argument(value)\n            for name, value in bound.items()\n        }\n    except Exception:\n        _logger.warning(\"Failed to snapshot tool arguments\", exc_info=True)\n        return None",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/tool_call_wrapper.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/99ef6bca7be312b80172cc51bcc328c220f8fdcb/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/tool_call_wrapper.py"
+        },
+        "reviewed": {
+          "excerpt": "def _snapshot_tool_arguments(\n    tool_function: ToolFunction,\n    args: tuple[AnyValue, ...],\n    kwargs: dict[str, AnyValue],\n) -> dict[str, AnyValue] | None:\n    # ToolInvocation serializes at span end, after the tool may mutate its inputs.\n    try:\n        return cast(\n            dict[str, AnyValue],\n            deepcopy(\n                bind_arguments(\n                    tool_function, args, kwargs, apply_defaults=False\n                )\n            ),\n        )\n    except Exception:\n        _logger.warning(\"Failed to snapshot tool arguments\", exc_info=True)\n        return None",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/tool_call_wrapper.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d8cdbe59e7bb10fbaf96fbbe4412bac0974244ad/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/tool_call_wrapper.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86m07n4",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7f8b2b46c8bcb4f9162c229835ca6ae403c7bca0/docs/conf.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/99ef6bca7be312b80172cc51bcc328c220f8fdcb/docs/conf.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/60f8094f7f9776be98dbc1076d13559785731697"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "autodoc_default_options = {\n    \"members\": True,\n    \"undoc-members\": True,\n    \"show-inheritance\": True,\n    \"member-order\": \"bysource\",\n}\nautodoc_type_aliases = {\n    # opentelemetry.util.types.AttributeValue in opentelemetry-api >= 1.45.0\n    # references AnyValue via a string forward ref (`Sequence[\"AnyValue\"]`).\n    \"AnyValue\": \"opentelemetry.util.types.AnyValue\",\n}",
+          "path": "docs/conf.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/99ef6bca7be312b80172cc51bcc328c220f8fdcb/docs/conf.py"
+        },
+        "reviewed": {
+          "excerpt": "autodoc_default_options = {\n    \"members\": True,\n    \"undoc-members\": True,\n    \"show-inheritance\": True,\n    \"member-order\": \"bysource\",\n}\n\n# OTel's recursive aliases must resolve in their defining module, not in\n# each documented function's globals.\nautodoc_type_aliases = {\n    \"AttributeValue\": \"opentelemetry.util.types.AttributeValue\",\n    \"AnyValue\": \"opentelemetry.util.types.AnyValue\",\n}",
+          "path": "docs/conf.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7f8b2b46c8bcb4f9162c229835ca6ae403c7bca0/docs/conf.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86m79Ep",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSbspP86m7_Iw",
+      "kind": null,
+      "status": "other"
+    }
+  ]
+}

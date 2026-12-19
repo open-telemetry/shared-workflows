@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "8f6f546640f19ef209e338f6de3d720121e00f4bc213f1d466a2f20e11bcbcdc",
+  "input_digest": "41941a5ec2a703ed119b7f639c2b7ce7c064937738be37a98abcb2cb0ecc847e",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fd50b24c4fac853b5124c9bfca2fcca3e4ff8421/AGENTS.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d2a0c3e34de1aa135f809c8f3ee83ebca19de7dd/AGENTS.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/9ebf2770d481be578077562a357ff3f72b3442a8"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "## Pull request descriptions\n\n- Skip `Summary`, `Details`, and `Testing` headings, validation lists, and checklists unless requested or\n  template-required. Open directly with what changes and why.",
+          "path": "AGENTS.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d2a0c3e34de1aa135f809c8f3ee83ebca19de7dd/AGENTS.md"
+        },
+        "reviewed": {
+          "excerpt": "## Pull request titles and descriptions\n\n- Skip `Summary`, `Details`, and `Testing` headings, validation lists, and checklists unless requested or\n  template-required. Open directly with what changes and why.",
+          "path": "AGENTS.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fd50b24c4fac853b5124c9bfca2fcca3e4ff8421/AGENTS.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86rRoAU",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

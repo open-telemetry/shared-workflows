@@ -1,0 +1,61 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "a74b4f0d7f739e08d6388e826447fc052ecdefeecdc7527c282d27bdce9f5cdc",
+  "input_digest": "c90639d384a9efb6b0f76948ca42719273dc4889d6a2871bc8e5b520a3e6b8e6",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f70e8808063bcf86aea0384b0792bbdc1fb3921d/instrumentation/jdbc/library/src/test/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcConnectionUrlParserTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bb6468a068d00c446b2730fe2d186b26c7986fb/instrumentation/jdbc/library/src/test/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcConnectionUrlParserTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/a95ac2782966b9bb50b2d07cc7f66f91713a6c0f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            .setSystem(POSTGRESQL)\n            .setHost(\"your-cluster.dsql.us-east-1.on.aws\")\n            .setPort(5432)\n            .setName(\"postgres\")\n            .build(),",
+          "path": "instrumentation/jdbc/library/src/test/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcConnectionUrlParserTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bb6468a068d00c446b2730fe2d186b26c7986fb/instrumentation/jdbc/library/src/test/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcConnectionUrlParserTest.java"
+        },
+        "reviewed": {
+          "excerpt": "            .setSystem(POSTGRESQL)\n            .setHost(\"your-cluster.dsql.us-east-1.on.aws\")\n            .setPort(5432)\n            .setNamespace(\"postgres\")\n            .build(),",
+          "path": "instrumentation/jdbc/library/src/test/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcConnectionUrlParserTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f70e8808063bcf86aea0384b0792bbdc1fb3921d/instrumentation/jdbc/library/src/test/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcConnectionUrlParserTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86EE-GP",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f70e8808063bcf86aea0384b0792bbdc1fb3921d/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcConnectionUrlParser.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bb6468a068d00c446b2730fe2d186b26c7986fb/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcConnectionUrlParser.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/a95ac2782966b9bb50b2d07cc7f66f91713a6c0f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    } else if (connectionUrl.startsWith(\"jdbc:aws-dsql:\")) {\n      // Amazon Aurora DSQL uses jdbc:aws-dsql: prefix, see\n      // https://docs.aws.amazon.com/aurora-dsql/latest/userguide/SECTION_program-with-jdbc-connector.html\n      return connectionUrl.substring(\"jdbc:aws-dsql:\".length());",
+          "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcConnectionUrlParser.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bb6468a068d00c446b2730fe2d186b26c7986fb/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcConnectionUrlParser.java"
+        },
+        "reviewed": {
+          "excerpt": "    } else if (connectionUrl.startsWith(\"jdbc:aws-dsql:\")) {\n      return connectionUrl.substring(\"jdbc:aws-dsql:\".length());",
+          "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcConnectionUrlParser.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f70e8808063bcf86aea0384b0792bbdc1fb3921d/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcConnectionUrlParser.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86EE-Gz",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

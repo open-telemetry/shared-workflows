@@ -1,0 +1,146 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "20b93fc377d6623c066c1bdf6e4340e7acdd43d9b7fc024b4fe4602a04990336",
+  "input_digest": "d0d0a77428e6af3f648420a28b5413e55566bfc87a0e2b0e2d44d0c6ec6320c1",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "id": "PRRT_kwDODJKVX8636fv5",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDODJKVX8636k3t",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86365D3",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ee662171d4934cc7b429deffe9f0cc9ddb6bd844/instrumentation/jmx-metrics/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5e9b7d77f1c2e2e2eaf4f3274d3d022c552027a2/instrumentation/jmx-metrics/metadata.yaml"
+      ],
+      "id": "PRRT_kwDODJKVX8637B6I",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "id": "PRRT_kwDODJKVX865biZY",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ee662171d4934cc7b429deffe9f0cc9ddb6bd844/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/JmxTelemetryBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5e9b7d77f1c2e2e2eaf4f3274d3d022c552027a2/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/JmxTelemetryBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/f8206624c61565950587064be3e0ed2242de2730"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private void addRule(Map<String, Object> rule) {\n    if (rule == null) {\n      throw new IllegalArgumentException(\"missing JMX rule\");\n    }\n    MetricDef metricDef = RuleParser.get().createMetricDef(rule);\n    userMetricDefs.add(metricDef);\n    registeredMetrics.addAll(metricDef.getMetricNames());\n    registeredHandlers.addAll(metricDef.getHandlerNames());\n  }",
+          "path": "instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/JmxTelemetryBuilder.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5e9b7d77f1c2e2e2eaf4f3274d3d022c552027a2/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/JmxTelemetryBuilder.java"
+        },
+        "reviewed": {
+          "excerpt": "  public JmxTelemetryBuilder addRules(List<Map<String, Object>> rules) {\n    if (rules == null) {\n      throw new IllegalArgumentException(\"missing JMX rules\");\n    }\n    List<MetricDef> metricDefs = RuleParser.get().createMetricDefs(rules);\n\n    for (MetricDef metricDef : metricDefs) {\n      userMetricDefs.add(metricDef);\n      registeredMetrics.addAll(metricDef.getMetricNames());\n      registeredHandlers.addAll(metricDef.getHandlerNames());\n    }\n    return this;\n  }",
+          "path": "instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/JmxTelemetryBuilder.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ee662171d4934cc7b429deffe9f0cc9ddb6bd844/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/JmxTelemetryBuilder.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX865btWr",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f4ccf46a2251c07df945ec026c6907c8ac8e1ff0/instrumentation/jmx-metrics/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jmx/JmxMetricInsightInstaller.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5e9b7d77f1c2e2e2eaf4f3274d3d022c552027a2/instrumentation/jmx-metrics/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jmx/JmxMetricInsightInstaller.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5e9b7d77f1c2e2e2eaf4f3274d3d022c552027a2/instrumentation/jmx-metrics/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/jmx/JmxMetricInsightInstallerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5e9b7d77f1c2e2e2eaf4f3274d3d022c552027a2/instrumentation/jmx-metrics/javaagent/src/unitTests/resources/jmx-declarative-invalid-rule.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/32a19f57b500cc153ebe660bc3511840c09e4e68"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static void addInlineRules(DeclarativeConfigProperties config, JmxTelemetryBuilder jmx) {\n    for (DeclarativeConfigProperties rule : config.getStructuredList(\"rules\", emptyList())) {\n      try {\n        Internal.addRule(jmx, DeclarativeConfigProperties.toMap(rule));\n      } catch (RuntimeException e) {\n        logger.log(SEVERE, \"Error while loading an inline JMX rule\", e);\n      }\n    }\n  }",
+          "path": "instrumentation/jmx-metrics/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jmx/JmxMetricInsightInstaller.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5e9b7d77f1c2e2e2eaf4f3274d3d022c552027a2/instrumentation/jmx-metrics/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jmx/JmxMetricInsightInstaller.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static void addInlineRules(DeclarativeConfigProperties config, JmxTelemetryBuilder jmx) {\n    try {\n      config.getStructuredList(\"rules\", emptyList()).stream()\n          .map(DeclarativeConfigProperties::toMap)\n          .forEach(rule -> Internal.addRule(jmx, rule));\n    } catch (RuntimeException e) {\n      logger.log(SEVERE, \"Error while loading inline JMX rules\", e);\n    }\n  }",
+          "path": "instrumentation/jmx-metrics/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jmx/JmxMetricInsightInstaller.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f4ccf46a2251c07df945ec026c6907c8ac8e1ff0/instrumentation/jmx-metrics/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jmx/JmxMetricInsightInstaller.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX867S1D7",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3763b4a9586cfdf4c717148fdf6f6b525ad41d51/instrumentation/jmx-metrics/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/jmx/JmxMetricInsightInstallerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5e9b7d77f1c2e2e2eaf4f3274d3d022c552027a2/instrumentation/jmx-metrics/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/jmx/JmxMetricInsightInstallerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/624f5a715051e8114d63b0603646dfba9c2dc2be"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                .hasName(\"custom.test.embedded\")\n                .hasUnit(\"{thread}\")\n                .hasDescription(\"Current number of threads.\")\n                .hasLongGaugePointsSatisfying(point ->\n                    point.hasAttributes(Attributes.of(stringKey(\"test.source\"), \"declarative\"))));",
+          "path": "instrumentation/jmx-metrics/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/jmx/JmxMetricInsightInstallerTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5e9b7d77f1c2e2e2eaf4f3274d3d022c552027a2/instrumentation/jmx-metrics/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/jmx/JmxMetricInsightInstallerTest.java"
+        },
+        "reviewed": {
+          "excerpt": "                .hasName(\"custom.test.embedded\")\n                .hasUnit(\"{thread}\")\n                .hasDescription(\"Current number of threads.\")\n                .hasLongGaugeSatisfying(gauge ->\n                    gauge.hasPointsSatisfying(point ->\n                        point.hasAttributes(\n                            Attributes.of(stringKey(\"test.source\"), \"declarative\")))));",
+          "path": "instrumentation/jmx-metrics/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/jmx/JmxMetricInsightInstallerTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3763b4a9586cfdf4c717148fdf6f6b525ad41d51/instrumentation/jmx-metrics/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/jmx/JmxMetricInsightInstallerTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX868C5qv",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3763b4a9586cfdf4c717148fdf6f6b525ad41d51/instrumentation/jmx-metrics/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/jmx/JmxMetricInsightInstallerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5e9b7d77f1c2e2e2eaf4f3274d3d022c552027a2/instrumentation/jmx-metrics/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/jmx/JmxMetricInsightInstallerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/624f5a715051e8114d63b0603646dfba9c2dc2be"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    DeclarativeConfigProperties config = DeclarativeConfiguration.toConfigProperties(properties);",
+          "path": "instrumentation/jmx-metrics/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/jmx/JmxMetricInsightInstallerTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5e9b7d77f1c2e2e2eaf4f3274d3d022c552027a2/instrumentation/jmx-metrics/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/jmx/JmxMetricInsightInstallerTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    DeclarativeConfigProperties config =\n        YamlDeclarativeConfigProperties.create(\n            properties, ComponentLoader.forClassLoader(getClass().getClassLoader()));",
+          "path": "instrumentation/jmx-metrics/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/jmx/JmxMetricInsightInstallerTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3763b4a9586cfdf4c717148fdf6f6b525ad41d51/instrumentation/jmx-metrics/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/jmx/JmxMetricInsightInstallerTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX868C5q8",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

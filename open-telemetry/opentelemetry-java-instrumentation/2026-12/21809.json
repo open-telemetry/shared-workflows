@@ -1,0 +1,61 @@
+{
+  "head": "5b172fa7b49feff6cbd84355898db86c1e430fac",
+  "merge": "fbb7e07e6d329d4f7b488c7feda87f9a4c3b017a",
+  "merged": "2026-12-02T22:24:18Z",
+  "missing_roots": 0,
+  "number": 21809,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot revert changes to this file",
+      "created": "2026-12-02T05:49:03Z",
+      "hunk": "",
+      "id": "PRRT_kwDODJKVX86-cu0B",
+      "opened": "2026-12-02T05:49:03Z",
+      "path": "instrumentation/runtime-telemetry/library/src/testJava17/java/io/opentelemetry/instrumentation/runtimetelemetry/BufferMetricTest.java",
+      "replies": [],
+      "reviewed": "046956ccb8b980468976d51453af6f1befb2a643",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21809#discussion_r4765313382"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot revert changes to this file",
+      "created": "2026-12-02T21:45:45Z",
+      "hunk": "",
+      "id": "PRRT_kwDODJKVX86-2mkR",
+      "opened": "2026-12-02T21:45:45Z",
+      "path": "instrumentation/runtime-telemetry/library/src/testJava17/java/io/opentelemetry/instrumentation/runtimetelemetry/BufferMetricTest.java",
+      "replies": [
+        {
+          "at": "2026-12-02T21:52:54Z",
+          "body": "Reverted the test file to its original state in `5b172fa7`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21809#discussion_r4776606233"
+        }
+      ],
+      "reviewed": "483f036e57507e4e7965803f340aff4546ba6ba7",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21809#discussion_r4776519326"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Please include the regression test described in the PR. `BufferMetricTest.shouldHaveJfrBufferMetrics()` still only asserts that the limit is positive, so it also passes with the incorrect `maxCapacity` implementation. Assert the emitted value against the direct pool's `BufferPoolMXBean.getTotalCapacity()` and keep the allocated buffer reachable through the assertion with `Reference.reachabilityFence` in a `finally` block.",
+      "created": "2026-12-02T21:55:45Z",
+      "hunk": "@@ -96,8 +96,8 @@ public void accept(RecordedEvent ev) {\n     if (countSelected && ev.hasField(COUNT)) {\n       count = ev.getLong(COUNT);\n     }\n-    if (limitSelected && ev.hasField(MAX_CAPACITY)) {\n-      limit = ev.getLong(MAX_CAPACITY);\n+    if (limitSelected && ev.hasField(TOTAL_CAPACITY)) {\n+      limit = ev.getLong(TOTAL_CAPACITY);",
+      "id": "PRRT_kwDODJKVX86-24YQ",
+      "opened": "2026-12-02T21:55:46Z",
+      "path": "instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/buffer/DirectBufferStatisticsHandler.java",
+      "replies": [],
+      "reviewed": "5b172fa7b49feff6cbd84355898db86c1e430fac",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21809#discussion_r4776640561"
+    }
+  ]
+}

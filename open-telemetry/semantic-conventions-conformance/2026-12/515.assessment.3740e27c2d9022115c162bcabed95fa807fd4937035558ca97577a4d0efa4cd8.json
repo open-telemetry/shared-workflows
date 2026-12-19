@@ -1,0 +1,239 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "9804de81745da06e9b43b12a52b12d33088befb7ad71ae7f57a1e350412b87d6",
+  "input_digest": "3740e27c2d9022115c162bcabed95fa807fd4937035558ca97577a4d0efa4cd8",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/2741a23b2e773c5e653c2ce5c0cbd28cc233072e/.github/instructions/docs-assets.instructions.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/97c421bfe23ac351181b4d24be3daadfcb441957/.github/instructions/docs-assets.instructions.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/1455fcbb6d12ca31e8a55838128e81fed7019eef"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": ".github/instructions/docs-assets.instructions.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/97c421bfe23ac351181b4d24be3daadfcb441957/.github/instructions/docs-assets.instructions.md"
+        },
+        "reviewed": {
+          "excerpt": "- The dashboard indexes signals by both type (`span`, `metric`, or `event`) and name, not by name alone or by span kind. Conflicting declarations from different runners for the same type and name cause loading to fail rather than using one declaration to compare both targets.",
+          "path": ".github/instructions/docs-assets.instructions.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/2741a23b2e773c5e653c2ce5c0cbd28cc233072e/.github/instructions/docs-assets.instructions.md"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c68I64j",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/2741a23b2e773c5e653c2ce5c0cbd28cc233072e/.github/instructions/github-workflows-tools-database-runner-tests.instructions.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/2741a23b2e773c5e653c2ce5c0cbd28cc233072e/.github/instructions/instruction-authoring.instructions.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/97c421bfe23ac351181b4d24be3daadfcb441957/.github/instructions/github-workflows-tools-database-runner-tests.instructions.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/97c421bfe23ac351181b4d24be3daadfcb441957/.github/instructions/conformance-scenarios.instructions.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/compare/2741a23b2e773c5e653c2ce5c0cbd28cc233072e...6092d9741678dfe890b1925ee9e8cc105a9d5f49",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/a141746e6628da1d401aae88d1a31a6ff8407d51"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": ".github/instructions/github-workflows-tools-database-runner-tests.instructions.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/97c421bfe23ac351181b4d24be3daadfcb441957/.github/instructions/github-workflows-tools-database-runner-tests.instructions.md"
+        },
+        "reviewed": {
+          "excerpt": "- Database project-discovery tests that invoke real Gradle builds run separately from the default Python unit suite under `OTEL_CONFORMANCE_TEST_JAVA_DISCOVERY=1`. CI enables them in the Linux integration step after setting up Java and Gradle.",
+          "path": ".github/instructions/github-workflows-tools-database-runner-tests.instructions.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/2741a23b2e773c5e653c2ce5c0cbd28cc233072e/.github/instructions/github-workflows-tools-database-runner-tests.instructions.md"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c68I65F",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/2741a23b2e773c5e653c2ce5c0cbd28cc233072e/.github/instructions/tools-gen-ai-mock-server.instructions.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/97c421bfe23ac351181b4d24be3daadfcb441957/.github/instructions/tools-gen-ai-mock-server.instructions.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/97c421bfe23ac351181b4d24be3daadfcb441957/.github/instructions/scenarios-gen-ai-tools-gen-ai-mock-server.instructions.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/97c421bfe23ac351181b4d24be3daadfcb441957/.github/instructions/conformance-scenarios.instructions.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/dbc2e682f3f661132896c4a386d0bdad2049907a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": ".github/instructions/tools-gen-ai-mock-server.instructions.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/97c421bfe23ac351181b4d24be3daadfcb441957/.github/instructions/tools-gen-ai-mock-server.instructions.md"
+        },
+        "reviewed": {
+          "excerpt": "- Mock provider responses are byte-identical for identical stateless requests. Stored OpenAI responses may depend on an earlier create, but replaying the same sequence from the same state produces the same bytes; a non-streaming `background` create gets its own ID, and only that ID's first `GET` reports `in_progress`.",
+          "path": ".github/instructions/tools-gen-ai-mock-server.instructions.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/2741a23b2e773c5e653c2ce5c0cbd28cc233072e/.github/instructions/tools-gen-ai-mock-server.instructions.md"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c68I65a",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dbc2e682f3f661132896c4a386d0bdad2049907a/.github/instructions/tools-gen-ai-mock-server.instructions.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/97c421bfe23ac351181b4d24be3daadfcb441957/.github/instructions/tools-gen-ai-mock-server.instructions.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/97c421bfe23ac351181b4d24be3daadfcb441957/.github/instructions/scenarios-gen-ai-tools-gen-ai-mock-server.instructions.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/97c421bfe23ac351181b4d24be3daadfcb441957/.github/instructions/conformance-scenarios.instructions.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/46e039cc2ef06c659a5e47c292bc910bb9cb4eef"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": ".github/instructions/tools-gen-ai-mock-server.instructions.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/97c421bfe23ac351181b4d24be3daadfcb441957/.github/instructions/tools-gen-ai-mock-server.instructions.md"
+        },
+        "reviewed": {
+          "excerpt": "- Each non-streaming OpenAI `background` create returns a distinct response ID, even when the request body is identical.\n\n- Polling a non-streaming OpenAI background response returns `in_progress` on the first `GET` for its ID and `completed` on subsequent `GET` requests for that ID.",
+          "path": ".github/instructions/tools-gen-ai-mock-server.instructions.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dbc2e682f3f661132896c4a386d0bdad2049907a/.github/instructions/tools-gen-ai-mock-server.instructions.md"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c68JXbG",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/27827b0140ddfc1dccd2c6a2bd1e0c0083cbd2a1/.github/instructions/gen-ai-mock-server.instructions.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/27827b0140ddfc1dccd2c6a2bd1e0c0083cbd2a1/tools/gen-ai/mock-server/tests/test_mock_server.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/97c421bfe23ac351181b4d24be3daadfcb441957/.github/instructions/gen-ai-mock-server.instructions.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/97c421bfe23ac351181b4d24be3daadfcb441957/tools/gen-ai/mock-server/tests/test_mock_server.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/fc89924f5f5aa6f8751a98d83ec28fd714a89ef9"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- Mock provider responses are byte-identical for identical stateless requests. Stored OpenAI responses may depend on an earlier create, but replaying the same sequence from the same starting state produces the same bytes.",
+          "path": ".github/instructions/gen-ai-mock-server.instructions.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/97c421bfe23ac351181b4d24be3daadfcb441957/.github/instructions/gen-ai-mock-server.instructions.md"
+        },
+        "reviewed": {
+          "excerpt": "- Mock provider responses are byte-identical for identical stateless requests. Stored OpenAI responses may depend on an earlier create, but replaying the same sequence from the same starting state produces the same bytes.\n\n- Each OpenAI Responses API create that returns `queued` gets a distinct response ID, even when the request body is identical.\n\n- If an OpenAI Responses API create returns `queued`, the first `GET` for that response ID returns `in_progress` and subsequent `GET` requests return `completed`.",
+          "path": ".github/instructions/gen-ai-mock-server.instructions.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/27827b0140ddfc1dccd2c6a2bd1e0c0083cbd2a1/.github/instructions/gen-ai-mock-server.instructions.md"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c68Mxs7",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/27827b0140ddfc1dccd2c6a2bd1e0c0083cbd2a1/.github/instructions/coverage-scoring.instructions.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/97c421bfe23ac351181b4d24be3daadfcb441957/.github/instructions/coverage-scoring.instructions.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/6383209f5efc3c058b425ac0c877a8ed0daaafb1"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": ".github/instructions/coverage-scoring.instructions.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/97c421bfe23ac351181b4d24be3daadfcb441957/.github/instructions/coverage-scoring.instructions.md"
+        },
+        "reviewed": {
+          "excerpt": "- Coverage scores use only `required` and unconditional `recommended` attributes, scored separately. `conditionally_required_conditional`, `recommended_conditional`, and `opt_in` remain visible as per-signal counts but do not enter either score.",
+          "path": ".github/instructions/coverage-scoring.instructions.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/27827b0140ddfc1dccd2c6a2bd1e0c0083cbd2a1/.github/instructions/coverage-scoring.instructions.md"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c68MxsV",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/27827b0140ddfc1dccd2c6a2bd1e0c0083cbd2a1/.github/instructions/gen-ai-scenarios.instructions.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/97c421bfe23ac351181b4d24be3daadfcb441957/.github/instructions/gen-ai-scenarios.instructions.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/c695a296e1a3b89b5d94cdabcca11edf8aba731a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- Each GenAI scenario class has its own workload file.\n\n- Each GenAI workload file is named after its scenario class.\n\n- Every implemented GenAI scenario class is listed in `scenarios/gen-ai/README.md`.",
+          "path": ".github/instructions/gen-ai-scenarios.instructions.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/97c421bfe23ac351181b4d24be3daadfcb441957/.github/instructions/gen-ai-scenarios.instructions.md"
+        },
+        "reviewed": {
+          "excerpt": "- Each GenAI scenario class has its own workload file named after the class, and every implemented class is listed in `scenarios/gen-ai/README.md`.",
+          "path": ".github/instructions/gen-ai-scenarios.instructions.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/27827b0140ddfc1dccd2c6a2bd1e0c0083cbd2a1/.github/instructions/gen-ai-scenarios.instructions.md"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c68Mxtf",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/be3ab662f16a2e1fce2e45e11240c426516b205e/.github/instructions/dashboard-signals.instructions.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/be3ab662f16a2e1fce2e45e11240c426516b205e/docs/assets/data.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/97c421bfe23ac351181b4d24be3daadfcb441957/.github/instructions/dashboard-signals.instructions.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/97c421bfe23ac351181b4d24be3daadfcb441957/docs/assets/data.js"
+      ],
+      "id": "PRRT_kwDOTuzK5c6_dBR6",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/be3ab662f16a2e1fce2e45e11240c426516b205e/.github/instructions/gen-ai-scenarios.instructions.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/97c421bfe23ac351181b4d24be3daadfcb441957/.github/instructions/gen-ai-scenarios.instructions.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/b0ffa39e8a0e4a01fecfc7e49e8fc9fdd7fdf01a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- For each GenAI span `match` used only for classification, add a nearby YAML comment explaining why reduction cannot classify the span without it.",
+          "path": ".github/instructions/gen-ai-scenarios.instructions.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/97c421bfe23ac351181b4d24be3daadfcb441957/.github/instructions/gen-ai-scenarios.instructions.md"
+        },
+        "reviewed": {
+          "excerpt": "- Document why reduction needs each GenAI span classification hint.",
+          "path": ".github/instructions/gen-ai-scenarios.instructions.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/be3ab662f16a2e1fce2e45e11240c426516b205e/.github/instructions/gen-ai-scenarios.instructions.md"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6_dBSG",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

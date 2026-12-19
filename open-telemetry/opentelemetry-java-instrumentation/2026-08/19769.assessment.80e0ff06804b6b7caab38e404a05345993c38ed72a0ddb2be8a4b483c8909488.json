@@ -1,0 +1,63 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "dd22468bfda21fe224585a81e7aad3ee9bd4a04771ba5c7fbd08603b2a975cf8",
+  "input_digest": "80e0ff06804b6b7caab38e404a05345993c38ed72a0ddb2be8a4b483c8909488",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2c57bb7e80d48b06a3de6d5ccc2b0cd7649ce5f5/instrumentation/apache-commons-pool-2.0/library/src/main/java/io/opentelemetry/instrumentation/apachecommonspool/v2_0/CommonsPoolMetrics.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5233c7f7ee051f073a1882c2afcfe7e6d3227504/instrumentation/apache-commons-pool-2.0/library/src/main/java/io/opentelemetry/instrumentation/apachecommonspool/v2_0/CommonsPoolMetrics.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/9324bce197c376bccee944ac0013fce5f4450cae"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  static void unregisterMetrics(Object pool) {\n    BatchCallback callback = poolMetrics.remove(new IdentityPoolKey(pool));\n    if (callback != null) {\n      callback.close();\n    }\n  }\n\n  private static final class IdentityPoolKey {\n    private final Object pool;\n\n    private IdentityPoolKey(Object pool) {\n      this.pool = pool;\n    }\n\n    @Override\n    @SuppressWarnings(\"ReferenceEquality\")\n    public boolean equals(@Nullable Object other) {\n      return other instanceof IdentityPoolKey && pool == ((IdentityPoolKey) other).pool;\n    }\n\n    @Override\n    public int hashCode() {\n      return System.identityHashCode(pool);\n    }\n  }",
+          "path": "instrumentation/apache-commons-pool-2.0/library/src/main/java/io/opentelemetry/instrumentation/apachecommonspool/v2_0/CommonsPoolMetrics.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5233c7f7ee051f073a1882c2afcfe7e6d3227504/instrumentation/apache-commons-pool-2.0/library/src/main/java/io/opentelemetry/instrumentation/apachecommonspool/v2_0/CommonsPoolMetrics.java"
+        },
+        "reviewed": {
+          "excerpt": "  static void unregisterMetrics(Object pool) {\n    BatchCallback callback = poolMetrics.remove(pool);\n    if (callback != null) {\n      callback.close();\n    }\n  }",
+          "path": "instrumentation/apache-commons-pool-2.0/library/src/main/java/io/opentelemetry/instrumentation/apachecommonspool/v2_0/CommonsPoolMetrics.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2c57bb7e80d48b06a3de6d5ccc2b0cd7649ce5f5/instrumentation/apache-commons-pool-2.0/library/src/main/java/io/opentelemetry/instrumentation/apachecommonspool/v2_0/CommonsPoolMetrics.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86bkkTG",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2c57bb7e80d48b06a3de6d5ccc2b0cd7649ce5f5/instrumentation/apache-commons-pool-2.0/testing/src/main/java/io/opentelemetry/instrumentation/apachecommonspool/AbstractCommonsPoolInstrumentationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2c57bb7e80d48b06a3de6d5ccc2b0cd7649ce5f5/instrumentation/apache-commons-pool-2.0/testing/src/main/java/io/opentelemetry/instrumentation/apachecommonspool/AbstractCommonsPoolInstrumentationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5233c7f7ee051f073a1882c2afcfe7e6d3227504/instrumentation/apache-commons-pool-2.0/library/src/test/java/io/opentelemetry/instrumentation/apachecommonspool/v2_0/CommonsPoolInstrumentationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5233c7f7ee051f073a1882c2afcfe7e6d3227504/instrumentation/apache-commons-pool-2.0/testing/src/main/java/io/opentelemetry/instrumentation/apachecommonspool/AbstractCommonsPoolInstrumentationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/ab8dfbe3fb7fd550ff9ba27eadfee8824c2f5a41"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Test\n  void shouldRegisterSamePoolInstanceIdempotently() throws Exception {\n    String poolName = \"duplicateRegistrationPool\";\n    String ignoredPoolName = \"ignoredDuplicateRegistrationPool\";\n    GenericObjectPool<Object> pool = createGenericObjectPool(poolName, false);\n    Object borrowed = null;\n    try {\n      configure(pool, poolName);\n      configure(pool, ignoredPoolName);\n\n      borrowed = pool.borrowObject();\n\n      assertGenericObjectPoolMetrics(poolName);\n      verifyPoolNameNotReported(ignoredPoolName);",
+          "path": "instrumentation/apache-commons-pool-2.0/library/src/test/java/io/opentelemetry/instrumentation/apachecommonspool/v2_0/CommonsPoolInstrumentationTest.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5233c7f7ee051f073a1882c2afcfe7e6d3227504/instrumentation/apache-commons-pool-2.0/library/src/test/java/io/opentelemetry/instrumentation/apachecommonspool/v2_0/CommonsPoolInstrumentationTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Test\n  void shouldRegisterSamePoolInstanceIdempotently() throws Exception {\n    String poolName = \"duplicateRegistrationPool\";\n    GenericObjectPool<Object> pool = createGenericObjectPool(poolName, false);\n    Object borrowed = null;\n    try {\n      // registering the same pool instance twice must not create a second callback: otherwise\n      // the metrics below would be reported twice (once per callback) and fail the assertion\n      configure(pool, poolName);\n      configure(pool, poolName);\n\n      borrowed = pool.borrowObject();\n\n      assertGenericObjectPoolMetrics(poolName);",
+          "path": "instrumentation/apache-commons-pool-2.0/testing/src/main/java/io/opentelemetry/instrumentation/apachecommonspool/AbstractCommonsPoolInstrumentationTest.java",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2c57bb7e80d48b06a3de6d5ccc2b0cd7649ce5f5/instrumentation/apache-commons-pool-2.0/testing/src/main/java/io/opentelemetry/instrumentation/apachecommonspool/AbstractCommonsPoolInstrumentationTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86bkkTV",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

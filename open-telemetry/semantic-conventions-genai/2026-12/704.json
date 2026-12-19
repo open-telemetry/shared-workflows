@@ -1,0 +1,413 @@
+{
+  "head": "b7c7eb1a81f9111f4f770338d77874422e3fb3a5",
+  "merge": "7e6570c0313ea70dd4c09b1c7d1cd39b2f8ae4b3",
+  "merged": "2026-12-19T01:50:28Z",
+  "missing_roots": 0,
+  "number": 704,
+  "repo": "open-telemetry/semantic-conventions-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The four references added to realtime inference have no realtime reference coverage. `openai-realtime` and `gemini-live` only emit inline messages, and the existing Anthropic upload example covers ordinary inference, not realtime generation boundaries. Extend a realtime library scenario to demonstrate these references from the SDK's session configuration and generation inputs/results, or defer the fields that cannot be demonstrated.",
+      "created": "2026-11-10T21:25:04Z",
+      "hunk": "@@ -429,6 +429,14 @@ spans:\n           in [#633](https://github.com/open-telemetry/semantic-conventions-genai/issues/633).\n       - ref: gen_ai.tool.definitions\n         requirement_level: opt_in\n+      - ref: gen_ai.system_instructions_ref",
+      "id": "PRRT_kwDOSUeMrM616F2c",
+      "opened": "2026-11-10T21:25:07Z",
+      "path": "model/gen-ai/spans.yaml",
+      "replies": [
+        {
+          "at": "2026-11-17T13:44:54Z",
+          "body": "Addressed in 7409b323: extended `reference/scenarios/openai-realtime` to configure session instructions and tools via `conn.session.update(...)`, upload the session instructions, tool definitions, input messages, and output messages, and record all four `*_ref` attributes on `realtime_inference` spans.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/704#discussion_r4600407955"
+        }
+      ],
+      "reviewed": "3317f2682eb4bfef71239d754881f50c9ee459cc",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/704#discussion_r4530722819"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new `gen_ai.retrieval.query.text_ref` and `gen_ai.retrieval.documents_ref` attributes have no reference implementation. The Haystack, LangChain, and LlamaIndex scenarios already capture the query supplied to the retriever and its returned documents, but none uploads that content or emits either reference. Extend an affected library scenario to demonstrate both URI values and regenerate its results before adding these conventions.",
+      "created": "2026-11-10T21:25:05Z",
+      "hunk": "@@ -611,10 +623,14 @@ spans:\n         sampling_relevant: true\n       - ref: gen_ai.retrieval.query.text\n         requirement_level: opt_in\n+      - ref: gen_ai.retrieval.query.text_ref",
+      "id": "PRRT_kwDOSUeMrM616F3S",
+      "opened": "2026-11-10T21:25:07Z",
+      "path": "model/gen-ai/spans.yaml",
+      "replies": [
+        {
+          "at": "2026-11-17T13:44:57Z",
+          "body": "Addressed in 7409b323: extended `run_retrieval_reference` in `reference/scenarios/langchain/scenario.py` to upload the retrieval query and returned documents and record `gen_ai.retrieval.query.text_ref` and `gen_ai.retrieval.documents_ref`.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/704#discussion_r4600408377"
+        }
+      ],
+      "reviewed": "3317f2682eb4bfef71239d754881f50c9ee459cc",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/704#discussion_r4530722885"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The OpenAI fetch-response scenario never emits any of these three references. `_emit_fetch_response_span` reads instructions and output from `client.responses.retrieve`, but has no upload step or reference emission, so the regenerated report still lists no supporting library. Extend that scenario to upload content from the fetched response and record the resulting URIs, including tool definitions if this field is retained.",
+      "created": "2026-11-10T21:25:05Z",
+      "hunk": "@@ -670,6 +686,12 @@ spans:\n         requirement_level: opt_in\n       - ref: gen_ai.tool.definitions\n         requirement_level: opt_in\n+      - ref: gen_ai.system_instructions_ref",
+      "id": "PRRT_kwDOSUeMrM616F3s",
+      "opened": "2026-11-10T21:25:07Z",
+      "path": "model/gen-ai/spans.yaml",
+      "replies": [
+        {
+          "at": "2026-11-17T13:44:58Z",
+          "body": "Addressed in 7409b323: extended `_emit_fetch_response_span` and `run_fetch_response_reference` in `reference/scenarios/openai/scenario.py` to read `instructions`, `output`, and `tools` from `client.responses.retrieve(...)`, upload them, and record `gen_ai.system_instructions_ref`, `gen_ai.output.messages_ref`, `gen_ai.tool.definitions`, and `gen_ai.tool.definitions_ref`.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/704#discussion_r4600408671"
+        }
+      ],
+      "reviewed": "3317f2682eb4bfef71239d754881f50c9ee459cc",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/704#discussion_r4530722922"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "No memory scenario emits `gen_ai.memory.query.text_ref` or `gen_ai.memory.records_ref`. The Bedrock AgentCore scenario reads `searchCriteria.searchQuery` and the returned `memoryRecordSummaries`, while Google ADK reads `search_memory` inputs and results, but both stop at inline capture. Add a scenario that uploads those library-visible values and records the resulting references, with updated scenario results and reports.",
+      "created": "2026-11-10T21:25:05Z",
+      "hunk": "@@ -735,8 +757,12 @@ spans:\n           recommended: If the operation involves memory records and the count is available.\n       - ref: gen_ai.memory.query.text\n         requirement_level: opt_in\n+      - ref: gen_ai.memory.query.text_ref",
+      "id": "PRRT_kwDOSUeMrM616F4U",
+      "opened": "2026-11-10T21:25:07Z",
+      "path": "model/gen-ai/spans.yaml",
+      "replies": [
+        {
+          "at": "2026-11-17T13:45:00Z",
+          "body": "Addressed in 7409b323: extended `reference/scenarios/aws-bedrock-agentcore/scenario.py` to upload `searchCriteria.searchQuery` and memory records and record `gen_ai.memory.query.text_ref` and `gen_ai.memory.records_ref`.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/704#discussion_r4600409021"
+        }
+      ],
+      "reviewed": "3317f2682eb4bfef71239d754881f50c9ee459cc",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/704#discussion_r4530722978"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The existing upload example does not demonstrate this reference on `create_agent`. Anthropic's `run_create_agent` uses a manual span, passes `agent_system` to `client.beta.agents.create`, and only records inline instructions; its upload hook is used by the inference handler instead. Extend a create-agent scenario to upload the SDK-visible instructions and emit `gen_ai.system_instructions_ref`, then refresh its results.",
+      "created": "2026-11-10T21:25:06Z",
+      "hunk": "@@ -789,6 +815,8 @@ spans:\n       - ref: gen_ai.system_instructions\n         requirement_level: opt_in\n         note: \"\"  # note is not needed here\n+      - ref: gen_ai.system_instructions_ref",
+      "id": "PRRT_kwDOSUeMrM616F49",
+      "opened": "2026-11-10T21:25:07Z",
+      "path": "model/gen-ai/spans.yaml",
+      "replies": [
+        {
+          "at": "2026-11-17T13:45:02Z",
+          "body": "Addressed in 7409b323: updated `run_create_agent` in `reference/scenarios/anthropic/scenario.py` to invoke the upload completion hook with the agent's system instructions and record `gen_ai.system_instructions_ref`.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/704#discussion_r4600409420"
+        }
+      ],
+      "reviewed": "3317f2682eb4bfef71239d754881f50c9ee459cc",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/704#discussion_r4530723036"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Neither reference is demonstrated on an MCP client span, and there is no MCP library scenario in the repository. GenAI framework tool scenarios do not establish upload behavior at the MCP client API boundary. Add a runnable MCP SDK scenario that obtains arguments and results from a tool call, uploads them, and records the resulting references on `mcp.client`, or defer these additions.",
+      "created": "2026-11-10T21:25:06Z",
+      "hunk": "@@ -55,8 +55,12 @@ spans:\n       - ref_group: mcp.client.status.attributes\n       - ref: gen_ai.tool.call.arguments\n         requirement_level: opt_in\n+      - ref: gen_ai.tool.call.arguments_ref",
+      "id": "PRRT_kwDOSUeMrM616F59",
+      "opened": "2026-11-10T21:25:07Z",
+      "path": "model/mcp/spans.yaml",
+      "replies": [
+        {
+          "at": "2026-11-17T13:45:06Z",
+          "body": "Addressed in 7409b323: added a runnable MCP Python SDK scenario in `reference/scenarios/mcp/scenario.py` that exercises `ClientSession.call_tool`, uploads tool arguments and results, and records `gen_ai.tool.call.arguments_ref` and `gen_ai.tool.call.result_ref` on `mcp.client`.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/704#discussion_r4600410184"
+        }
+      ],
+      "reviewed": "3317f2682eb4bfef71239d754881f50c9ee459cc",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/704#discussion_r4530723133"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Neither `gen_ai.tool.call.arguments_ref` nor `gen_ai.tool.call.result_ref` is emitted by any reference scenario. For example, `reference/scenarios/langchain/scenario.py` records the arguments passed to `get_weather.invoke` and the returned `ToolMessage.content`, but never uploads either value or records a returned URI. Add library-backed upload coverage for both references and refresh the scenario results, or defer these additions until they can be demonstrated.",
+      "created": "2026-11-10T21:25:06Z",
+      "hunk": "@@ -1004,8 +1032,12 @@ spans:\n           conditionally_required: If available.\n       - ref: gen_ai.tool.call.arguments\n         requirement_level: opt_in\n+      - ref: gen_ai.tool.call.arguments_ref",
+      "id": "PRRT_kwDOSUeMrM616F5d",
+      "opened": "2026-11-10T21:25:07Z",
+      "path": "model/gen-ai/spans.yaml",
+      "replies": [
+        {
+          "at": "2026-11-17T13:45:04Z",
+          "body": "Addressed in 7409b323: extended `run_execute_tool_reference` in `reference/scenarios/langchain/scenario.py` to upload tool call arguments and results and record `gen_ai.tool.call.arguments_ref` and `gen_ai.tool.call.result_ref`.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/704#discussion_r4600409849"
+        }
+      ],
+      "reviewed": "3317f2682eb4bfef71239d754881f50c9ee459cc",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/704#discussion_r4530723084"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The MCP server additions also lack a library-backed scenario. No scenario emits these references on `mcp.server`, so the changes do not demonstrate how server instrumentation captures and uploads the incoming tool arguments and outgoing result. Add MCP server SDK coverage for both references with committed results, or leave these fields out until that boundary can be demonstrated.",
+      "created": "2026-11-10T21:25:06Z",
+      "hunk": "@@ -115,8 +119,12 @@ spans:\n \n       - ref: gen_ai.tool.call.arguments\n         requirement_level: opt_in\n+      - ref: gen_ai.tool.call.arguments_ref",
+      "id": "PRRT_kwDOSUeMrM616F6j",
+      "opened": "2026-11-10T21:25:07Z",
+      "path": "model/mcp/spans.yaml",
+      "replies": [
+        {
+          "at": "2026-11-17T13:45:08Z",
+          "body": "Addressed in 7409b323: added MCP server coverage in `reference/scenarios/mcp/scenario.py` (`ReferenceMCPServerMiddleware`) that captures and uploads incoming tool arguments and outgoing results and records `gen_ai.tool.call.arguments_ref` and `gen_ai.tool.call.result_ref` on `mcp.server`.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/704#discussion_r4600410553"
+        }
+      ],
+      "reviewed": "3317f2682eb4bfef71239d754881f50c9ee459cc",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/704#discussion_r4530723188"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This checks the registry definition rather than the resolved signal attribute. A span or event that sets `annotations.value.unbounded_size: true` only on its attribute reference can therefore omit its `_ref` without a violation. Use `is_unbounded(attr)` here so the check follows the signal's resolved annotations, as the pinned upstream unbounded-attribute policy does.",
+      "created": "2026-11-10T21:25:07Z",
+      "hunk": "@@ -0,0 +1,114 @@\n+package after_resolution\n+\n+import rego.v1\n+\n+is_unbounded(attr) if {\n+    annotations := object.get(attr, \"annotations\", {})\n+    val_annotations := object.get(annotations, \"value\", {})\n+    object.get(val_annotations, \"unbounded_size\", false) == true\n+}\n+\n+is_unbounded_key(key) if {\n+    some attr in input.registry.attributes\n+    attr.key == key\n+    is_unbounded(attr)\n+}\n+\n+attribute_exists(key) if {\n+    some attr in input.registry.attributes\n+    attr.key == key\n+}\n+\n+# Every attribute marked unbounded_size: true must have a corresponding *_ref attribute in the registry.\n+deny contains finding if {\n+    some attr in input.registry.attributes\n+    is_unbounded(attr)\n+    ref_key := concat(\"\", [attr.key, \"_ref\"])\n+    not attribute_exists(ref_key)\n+\n+    finding := {\n+        \"id\": \"unbounded_attribute_missing_ref\",\n+        \"context\": {\n+            \"attribute_key\": attr.key,\n+            \"expected_ref_key\": ref_key,\n+        },\n+        \"message\": sprintf(\"Attribute '%s' has annotations.value.unbounded_size: true and must have a corresponding '%s' attribute in the registry.\", [attr.key, ref_key]),\n+        \"level\": \"violation\",\n+    }\n+}\n+\n+# Every *_ref attribute must have a base attribute marked unbounded_size: true.\n+deny contains finding if {\n+    some attr in input.registry.attributes\n+    endswith(attr.key, \"_ref\")\n+    base_key := substring(attr.key, 0, count(attr.key) - 4)\n+    attribute_exists(base_key)\n+    not is_unbounded_key(base_key)\n+\n+    finding := {\n+        \"id\": \"reference_attribute_counterpart_not_unbounded\",\n+        \"context\": {\n+            \"attribute_key\": attr.key,\n+            \"base_key\": base_key,\n+        },\n+        \"message\": sprintf(\"Reference attribute '%s' requires counterpart attribute '%s' to set annotations.value.unbounded_size: true.\", [attr.key, base_key]),\n+        \"level\": \"violation\",\n+    }\n+}\n+\n+# Every span or event that includes an unbounded attribute must also include its *_ref attribute.\n+deny contains finding if {\n+    some signal in signals\n+    some attr in signal.attributes\n+    is_unbounded_key(attr.key)",
+      "id": "PRRT_kwDOSUeMrM616F7A",
+      "opened": "2026-11-10T21:25:07Z",
+      "path": "policies/check/unbounded-reference-attributes/unbounded_reference_attributes.rego",
+      "replies": [
+        {
+          "at": "2026-11-17T13:45:11Z",
+          "body": "Addressed in 7409b323: updated `signal_unbounded_attribute_missing_ref` to use `is_unbounded(attr)` so it checks resolved signal attribute annotations.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/704#discussion_r4600411065"
+        }
+      ],
+      "reviewed": "3317f2682eb4bfef71239d754881f50c9ee459cc",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/704#discussion_r4530723233"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The realtime mock reuses `resp_mock_realtime_001` for every generation, so these response-ID-based paths overwrite earlier uploads. Earlier spans' references then point to later generations' input or output instead of their own content. Give each upload a unique path, or make the mock return unique response IDs.",
+      "created": "2026-11-18T05:54:44Z",
+      "hunk": "@@ -54,9 +56,17 @@\n from websockets.exceptions import ConnectionClosedError\n \n MOCK_BASE_URL = os.environ[\"MOCK_LLM_URL\"] + \"/v1\"\n+_UPLOAD_DIR = Path(mkdtemp())\n \n _reference_tracer = reference_tracer()\n \n+\n+def _upload_text(filename: str, payload: str) -> str:\n+    path = _UPLOAD_DIR / filename",
+      "id": "PRRT_kwDOSUeMrM64zFBX",
+      "opened": "2026-11-18T05:54:45Z",
+      "path": "reference/scenarios/openai-realtime/scenario.py",
+      "replies": [
+        {
+          "at": "2026-11-20T20:25:45Z",
+          "body": "Addressed in b4f037d2: updated `reference/scenarios/openai-realtime/mock_server.py` to generate a unique response ID per generation (`resp_mock_realtime_001`, `002`, ...) and added a monotonic upload counter prefix in `_upload_json` so earlier uploads are never overwritten.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/704#discussion_r4647296478"
+        }
+      ],
+      "reviewed": "7409b3237c9b79dc1dd9baca1c3a46d4c2e003da",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/704#discussion_r4609738928"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "`json.dumps` turns the new inline system instructions into a string, but their schema requires an AnyValue array. The same issue affects `gen_ai.tool.definitions` at line 289, so both new inline attributes are nonconforming. Pass native lists to `set_attribute` and serialize them only when writing the upload files.",
+      "created": "2026-11-18T05:54:44Z",
+      "hunk": "@@ -248,10 +261,39 @@ def _on_response_created(self, event):\n         span = _reference_tracer.start_span(\n             f\"realtime_inference {self.request_model}\", kind=SpanKind.CLIENT, attributes=attributes\n         )\n+        response_id = event.response.id\n         span.set_attribute(\"gen_ai.input.messages\", self._gen[\"input_messages\"])\n+        span.set_attribute(\n+            \"gen_ai.input.messages_ref\",\n+            _upload_text(f\"{response_id}_input.messages.json\", self._gen[\"input_messages\"]),\n+        )\n+        if self.session and getattr(self.session, \"instructions\", None):\n+            system_instructions = json.dumps([{\"type\": \"text\", \"content\": self.session.instructions}])\n+            span.set_attribute(\"gen_ai.system_instructions\", system_instructions)\n+            span.set_attribute(\n+                \"gen_ai.system_instructions_ref\",\n+                _upload_text(f\"{response_id}_system_instructions.json\", system_instructions),\n+            )\n+        if self.session and getattr(self.session, \"tools\", None):\n+            tool_definitions = json.dumps(\n+                [\n+                    {\n+                        \"type\": tool.type,\n+                        \"name\": tool.name,\n+                        **({\"description\": tool.description} if getattr(tool, \"description\", None) else {}),\n+                        **({\"parameters\": tool.parameters} if getattr(tool, \"parameters\", None) else {}),\n+                    }\n+                    for tool in self.session.tools\n+                ]\n+            )\n+            span.set_attribute(\"gen_ai.tool.definitions\", tool_definitions)\n+            span.set_attribute(\n+                \"gen_ai.tool.definitions_ref\",\n+                _upload_text(f\"{response_id}_tool.definitions.json\", tool_definitions),",
+      "id": "PRRT_kwDOSUeMrM64zFBz",
+      "opened": "2026-11-18T05:54:45Z",
+      "path": "reference/scenarios/openai-realtime/scenario.py",
+      "replies": [
+        {
+          "at": "2026-11-20T20:25:47Z",
+          "body": "Addressed in b4f037d2: passed native Python lists to `span.set_attribute` for `gen_ai.system_instructions`, `gen_ai.tool.definitions`, `gen_ai.input.messages`, and `gen_ai.output.messages` in `reference/scenarios/openai-realtime/scenario.py`, serializing to JSON only inside `_upload_json` when writing the upload files.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/704#discussion_r4647296735"
+        }
+      ],
+      "reviewed": "7409b3237c9b79dc1dd9baca1c3a46d4c2e003da",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/704#discussion_r4609738970"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The `--v2` input stores provider refinements separately in `input.refinements.spans` and `input.refinements.events`, so neither signal-level rule checks them. For example, an inference refinement can add `gen_ai.tool.call.arguments` without `gen_ai.tool.call.arguments_ref` and still pass, even though both registry definitions exist. Include resolved refinements in `signals` as well. This separation was verified against the pinned Weaver v0.28.0; the [default-branch schema at df0746e](https://github.com/open-telemetry/weaver/blob/df0746e9858d7c3aa45a8baf782f39928ad00ece/crates/weaver_forge/src/v2/registry.rs#L38-L44) also shows the separate collections.",
+      "created": "2026-11-20T20:32:16Z",
+      "hunk": "@@ -0,0 +1,114 @@\n+package after_resolution\n+\n+import rego.v1\n+\n+is_unbounded(attr) if {\n+    annotations := object.get(attr, \"annotations\", {})\n+    val_annotations := object.get(annotations, \"value\", {})\n+    object.get(val_annotations, \"unbounded_size\", false) == true\n+}\n+\n+is_unbounded_key(key) if {\n+    some attr in input.registry.attributes\n+    attr.key == key\n+    is_unbounded(attr)\n+}\n+\n+attribute_exists(key) if {\n+    some attr in input.registry.attributes\n+    attr.key == key\n+}\n+\n+# Every attribute marked unbounded_size: true must have a corresponding *_ref attribute in the registry.\n+deny contains finding if {\n+    some attr in input.registry.attributes\n+    is_unbounded(attr)\n+    ref_key := concat(\"\", [attr.key, \"_ref\"])\n+    not attribute_exists(ref_key)\n+\n+    finding := {\n+        \"id\": \"unbounded_attribute_missing_ref\",\n+        \"context\": {\n+            \"attribute_key\": attr.key,\n+            \"expected_ref_key\": ref_key,\n+        },\n+        \"message\": sprintf(\"Attribute '%s' has annotations.value.unbounded_size: true and must have a corresponding '%s' attribute in the registry.\", [attr.key, ref_key]),\n+        \"level\": \"violation\",\n+    }\n+}\n+\n+# Every *_ref attribute must have a base attribute marked unbounded_size: true.\n+deny contains finding if {\n+    some attr in input.registry.attributes\n+    endswith(attr.key, \"_ref\")\n+    base_key := substring(attr.key, 0, count(attr.key) - 4)\n+    attribute_exists(base_key)\n+    not is_unbounded_key(base_key)\n+\n+    finding := {\n+        \"id\": \"reference_attribute_counterpart_not_unbounded\",\n+        \"context\": {\n+            \"attribute_key\": attr.key,\n+            \"base_key\": base_key,\n+        },\n+        \"message\": sprintf(\"Reference attribute '%s' requires counterpart attribute '%s' to set annotations.value.unbounded_size: true.\", [attr.key, base_key]),\n+        \"level\": \"violation\",\n+    }\n+}\n+\n+# Every span or event that includes an unbounded attribute must also include its *_ref attribute.\n+deny contains finding if {\n+    some signal in signals\n+    some attr in signal.attributes\n+    is_unbounded(attr)\n+    ref_key := concat(\"\", [attr.key, \"_ref\"])\n+    not signal_has_attribute(signal, ref_key)\n+\n+    finding := {\n+        \"id\": \"signal_unbounded_attribute_missing_ref\",\n+        \"context\": {\n+            \"signal_type\": signal.signal_type,\n+            \"signal_name\": signal.signal_name,\n+            \"attribute_key\": attr.key,\n+            \"expected_ref_key\": ref_key,\n+        },\n+        \"message\": sprintf(\"%s '%s' includes unbounded attribute '%s' and must also include '%s'.\", [signal.signal_type, signal.signal_name, attr.key, ref_key]),\n+        \"level\": \"violation\",\n+    }\n+}\n+\n+# Every span or event that includes a *_ref attribute must also include its base attribute.\n+deny contains finding if {\n+    some signal in signals\n+    some attr in signal.attributes\n+    endswith(attr.key, \"_ref\")\n+    base_key := substring(attr.key, 0, count(attr.key) - 4)\n+    not signal_has_attribute(signal, base_key)\n+\n+    finding := {\n+        \"id\": \"signal_reference_attribute_missing_base\",\n+        \"context\": {\n+            \"signal_type\": signal.signal_type,\n+            \"signal_name\": signal.signal_name,\n+            \"attribute_key\": attr.key,\n+            \"expected_base_key\": base_key,\n+        },\n+        \"message\": sprintf(\"%s '%s' includes reference attribute '%s' and must also include '%s'.\", [signal.signal_type, signal.signal_name, attr.key, base_key]),\n+        \"level\": \"violation\",\n+    }\n+}\n+\n+signal_has_attribute(signal, key) if {\n+    some a in signal.attributes\n+    a.key == key\n+}\n+\n+signals contains entry if {\n+    some span in input.registry.spans\n+    entry := {\"signal_type\": \"Span\", \"signal_name\": span.type, \"attributes\": span.attributes}\n+}\n+\n+signals contains entry if {\n+    some event in input.registry.events\n+    entry := {\"signal_type\": \"Event\", \"signal_name\": event.name, \"attributes\": event.attributes}\n+}",
+      "id": "PRRT_kwDOSUeMrM66KTkw",
+      "opened": "2026-11-20T20:32:17Z",
+      "path": "policies/check/unbounded-reference-attributes/unbounded_reference_attributes.rego",
+      "replies": [
+        {
+          "at": "2026-11-20T20:49:25Z",
+          "body": "Addressed in 246b839c: included non-deprecated `input.refinements.spans` (`span.id != span.type`) and `input.refinements.events` (`event.id != event.name`) in `signals` so provider/signal refinements are also validated without duplicating base-signal findings.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/704#discussion_r4647541495"
+        }
+      ],
+      "reviewed": "b4f037d23a11d67a0b415d87f4e0a22f7721b7a7",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/704#discussion_r4647362301"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "The `_ref`-side checks (counterpart must be unbounded, a signal with `_ref` must also include its base) aren't GenAI-specific. Could you send a PR to add them to the existing https://github.com/open-telemetry/opentelemetry-weaver-packages/blob/main/policies/check/naming_conventions/reference_attributes.rego and keep only the \"unbounded attribute must have a `_ref`\" rules here?\n",
+      "created": "2026-11-21T00:21:45Z",
+      "hunk": "@@ -0,0 +1,141 @@\n+package after_resolution",
+      "id": "PRRT_kwDOSUeMrM66OmwO",
+      "opened": "2026-11-21T00:25:19Z",
+      "path": "policies/check/unbounded-reference-attributes/unbounded_reference_attributes.rego",
+      "replies": [
+        {
+          "at": "2026-11-23T13:43:10Z",
+          "body": "Done! Opened https://github.com/open-telemetry/opentelemetry-weaver-packages/pull/87 to add the `_ref`-side checks (unbounded counterpart + signal base attribute) to `naming_conventions/reference_attributes.rego`, and narrowed the local policy in 4ea150dc to keep only the \"unbounded attribute must have a `_ref`\" rules.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/704#discussion_r4666617567"
+        },
+        {
+          "at": "2026-11-25T03:33:41Z",
+          "body": "merged! can you please update pinned version in https://github.com/open-telemetry/semantic-conventions-genai/blob/43c136bbee1b0d2d738823bbb8eaef8dbd8fc800/versions.env#L6 \n\nand add policy to\n\nhttps://github.com/open-telemetry/semantic-conventions-genai/blob/43c136bbee1b0d2d738823bbb8eaef8dbd8fc800/Makefile#L76\n\n(can be a follow up or this pr) ",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/704#discussion_r4690048090"
+        },
+        {
+          "at": "2026-11-25T15:17:58Z",
+          "body": "Updated POLICY_REPO_REF in versions.env to c50111bcabc084786ee37aa51caf7bfdb840a9c4 in dc457ccb. ",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/704#discussion_r4697017199"
+        }
+      ],
+      "reviewed": "246b839c05bfed633487ab419651f510bfa25949",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/704#discussion_r4649232885"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Both tool scenarios start fresh chats and receive `call_mock_001` from the pinned mock, whose [ID generation also appears on the default branch](https://github.com/open-telemetry/semantic-conventions-conformance/blob/25ed2864a4abfbae916fc9d020eb3c0140c1bd82/tools/gen-ai/mock-server/src/genai_mock_server/openai.py#L486-L495). The `get_forecast` upload therefore overwrites `get_weather`'s result, leaving the earlier span's reference pointing to the forecast error. Give each upload a unique path.",
+      "created": "2026-12-08T18:57:05Z",
+      "hunk": "@@ -19,6 +22,14 @@\n )\n \n MOCK_BASE_URL = os.environ[\"MOCK_LLM_URL\"] + \"/v1\"\n+_UPLOAD_DIR = Path(mkdtemp())\n+\n+\n+def _upload_json(filename: str, payload: object) -> str:\n+    path = _UPLOAD_DIR / filename",
+      "id": "PRRT_kwDOSUeMrM7BXrXS",
+      "opened": "2026-12-08T18:57:05Z",
+      "path": "reference/scenarios/langchain/scenario.py",
+      "replies": [],
+      "reviewed": "ce3461ac8a8895c3e7319853c74437a6262d680c",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/704#discussion_r4846040610"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Finding:** Extend the content-upload guidance to cover the seven new reference attributes. Its hook inputs, reference names, and independent upload opt-in discussion still enumerate only instructions, messages, and tool definitions, leaving tool-call, retrieval, memory, and prompt-variable uploads outside the documented hook contract.\n\n**Why:** The normative [upload section](https://github.com/open-telemetry/semantic-conventions-genai/blob/f47c6e79f585ad53a1a25dc53e3f67ccfd944d05/docs/README.md#L253-L300) does not describe passing these additional payloads to upload hooks or enabling their uploads independently of inline capture. The pinned `opentelemetry-util-genai` hook likewise accepts and stamps only the original four content types, while the scenarios handle the new references through separate `_upload_json` calls. Please update the README section to document the additional payloads, reference attributes, and upload enablement.",
+      "created": "2026-12-15T03:13:06Z",
+      "hunk": "@@ -686,6 +686,22 @@ attributes:\n             \"date\": \"2025-10-01\"\n         }\n     stability: development\n+  - key: gen_ai.tool.call.arguments_ref",
+      "id": "PRRT_kwDOSUeMrM7ELcd4",
+      "opened": "2026-12-15T03:13:05Z",
+      "path": "model/gen-ai/registry.yaml",
+      "replies": [
+        {
+          "at": "2026-12-16T19:58:42Z",
+          "body": "Done in d0befb05 — updated `docs/README.md` under \"Uploading content to external storage\" to cover all seven new unbounded content payloads, their `*_ref` attributes, independent upload opt-in, and pipeline-based uploading.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/704#discussion_r4952318081"
+        }
+      ],
+      "reviewed": "f47c6e79f585ad53a1a25dc53e3f67ccfd944d05",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/704#discussion_r4923709213"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Finding:** The changelog fragment lists the seven newly defined reference attributes but omits the existing content-reference attributes newly added to `gen_ai.realtime_inference.client`, `gen_ai.fetch_response.client`, and `gen_ai.create_agent.client`. Please include these signal-level additions as well.\n\n**Why:** `model/gen-ai/spans.yaml` adds all four existing content references to realtime inference at lines 337-344; system-instructions, output-messages, and tool-definitions references to fetch response at lines 595-600; and `gen_ai.system_instructions_ref` to create agent at lines 743-744. These expand the attributes available on those signals but are not covered by the fragment's list of new registry attributes.",
+      "created": "2026-12-15T03:13:06Z",
+      "hunk": "@@ -0,0 +1 @@\n+Mark `gen_ai.retrieval.query.text` and `gen_ai.memory.query.text` as `unbounded_size: true` and add `gen_ai.tool.call.arguments_ref`, `gen_ai.tool.call.result_ref`, `gen_ai.retrieval.query.text_ref`, `gen_ai.retrieval.documents_ref`, `gen_ai.memory.query.text_ref`, `gen_ai.memory.records_ref`, and `gen_ai.prompt.variables_ref` reference attributes across all corresponding spans and events.",
+      "id": "PRRT_kwDOSUeMrM7ELcd8",
+      "opened": "2026-12-15T03:13:05Z",
+      "path": "changelog.d/704.enhancement.md",
+      "replies": [
+        {
+          "at": "2026-12-16T19:58:45Z",
+          "body": "Done in d0befb05 — updated `changelog.d/704.enhancement.md` to include the existing content-reference attribute additions to `gen_ai.realtime_inference.client`, `gen_ai.fetch_response.client`, and `gen_ai.create_agent.client`.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/704#discussion_r4952318636"
+        }
+      ],
+      "reviewed": "f47c6e79f585ad53a1a25dc53e3f67ccfd944d05",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/704#discussion_r4923709218"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Simplification:** Reuse `attributes.gen_ai.content` before the three realtime-specific input/output/tool overrides instead of listing the shared content attributes separately. This separates the common content set from the generation-specific semantics without changing the resolved convention.\n\n**Why:** The existing [content group](https://github.com/open-telemetry/semantic-conventions-genai/blob/f47c6e79f585ad53a1a25dc53e3f67ccfd944d05/model/gen-ai/common.yaml#L168-L187) supplies exactly these eight attributes at `opt_in`. Replace the standalone system-instructions declaration with that group, retain the input/output/tool overrides unchanged, and remove these four reference declarations. The [inference span](https://github.com/open-telemetry/semantic-conventions-genai/blob/f47c6e79f585ad53a1a25dc53e3f67ccfd944d05/model/gen-ai/spans.yaml#L241-L250) already uses this group-plus-overrides pattern.",
+      "created": "2026-12-15T03:13:06Z",
+      "hunk": "@@ -332,6 +334,14 @@ spans:\n \n           See [Recording content on attributes](/docs/README.md#recording-content-on-attributes)\n           section for more details.\n+      - ref: gen_ai.system_instructions_ref\n+        requirement_level: opt_in\n+      - ref: gen_ai.input.messages_ref\n+        requirement_level: opt_in\n+      - ref: gen_ai.output.messages_ref\n+        requirement_level: opt_in\n+      - ref: gen_ai.tool.definitions_ref\n+        requirement_level: opt_in",
+      "id": "PRRT_kwDOSUeMrM7ELcdv",
+      "opened": "2026-12-15T03:13:05Z",
+      "path": "model/gen-ai/spans.yaml",
+      "replies": [
+        {
+          "at": "2026-12-16T19:58:40Z",
+          "body": "Done in d0befb05 — `gen_ai.realtime_inference.client` now reuses `attributes.gen_ai.content` before the realtime-specific input/output/tool overrides.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/704#discussion_r4952317569"
+        }
+      ],
+      "reviewed": "f47c6e79f585ad53a1a25dc53e3f67ccfd944d05",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/704#discussion_r4923709196"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Simplification:** Pass `agent_system` directly. The uploaded reference then holds the same content as `gen_ai.system_instructions`, which this span already sets from `agent_system`, and the `getattr(...) or` fallback goes away.\n\n**Why:** [scenario.py#L941-L947](https://github.com/open-telemetry/semantic-conventions-genai/blob/f47c6e79f585ad53a1a25dc53e3f67ccfd944d05/reference/scenarios/anthropic/scenario.py#L941-L947) records and sends the same request value. The pinned conformance mock's [create-agent endpoint](https://github.com/open-telemetry/semantic-conventions-conformance/blob/dc10a47c9db7d90aa76ceb89bae2db27c042bbb0/tools/gen-ai/mock-server/src/genai_mock_server/anthropic_agents.py) echoes the request's `system` unchanged, so using `agent_system` preserves this scenario's uploaded content while removing an unnecessary response lookup and fallback.\n\n```suggestion\n                system_instruction=[Text(content=agent_system)],\n```",
+      "created": "2026-12-15T03:13:06Z",
+      "hunk": "@@ -948,6 +948,12 @@ def run_create_agent():\n             )\n             span.set_attribute(\"gen_ai.agent.id\", agent.id)\n             span.set_attribute(\"gen_ai.agent.version\", str(agent.version))\n+            completion_hook.on_completion(\n+                inputs=[],\n+                outputs=[],\n+                system_instruction=[Text(content=getattr(agent, \"system\", None) or agent_system)],",
+      "id": "PRRT_kwDOSUeMrM7ELceA",
+      "opened": "2026-12-15T03:13:05Z",
+      "path": "reference/scenarios/anthropic/scenario.py",
+      "replies": [
+        {
+          "at": "2026-12-16T19:58:47Z",
+          "body": "Done in d0befb05 — passed `agent_system` directly in `run_create_agent`.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/704#discussion_r4952319030"
+        }
+      ],
+      "reviewed": "f47c6e79f585ad53a1a25dc53e3f67ccfd944d05",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/704#discussion_r4923709224"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "All four new memory uploads are inside the inline-content guards, so disabling inline span capture also suppresses both memory reference attributes. Separate upload enablement from inline capture here and in the update and search paths at lines 179–181, 210–212, and 235–237. Add an upload-only conformance case that emits both memory references without the inline attributes, as required by the independent configuration described in `docs/README.md:255–261`.",
+      "created": "2026-12-16T20:06:03Z",
+      "hunk": "@@ -114,15 +125,17 @@ def run_create_and_update_memory_reference(client, memory_id):\n         memory_record_id = response[\"successfulRecords\"][0][\"memoryRecordId\"]\n         span.set_attribute(\"gen_ai.memory.record.count\", len(create_records))\n         if should_capture_content_on_spans():\n+            created_records = [\n+                {\n+                    \"content\": create_records[0][\"content\"][\"text\"],\n+                    \"id\": memory_record_id,\n+                    \"metadata\": {\"author\": create_records[0][\"metadata\"][\"author\"][\"stringValue\"]},\n+                }\n+            ]\n+            span.set_attribute(\"gen_ai.memory.records\", created_records)\n             span.set_attribute(\n-                \"gen_ai.memory.records\",\n-                [\n-                    {\n-                        \"content\": create_records[0][\"content\"][\"text\"],\n-                        \"id\": memory_record_id,\n-                        \"metadata\": {\"author\": create_records[0][\"metadata\"][\"author\"][\"stringValue\"]},\n-                    }\n-                ],\n+                \"gen_ai.memory.records_ref\",\n+                _upload_json(\"create_memory.records.json\", created_records),",
+      "id": "PRRT_kwDOSUeMrM7FNiO8",
+      "opened": "2026-12-16T20:06:03Z",
+      "path": "reference/scenarios/aws-bedrock-agentcore/scenario.py",
+      "replies": [
+        {
+          "at": "2026-12-16T21:40:53Z",
+          "body": "Fixed in 9c1e506e: separated upload enablement (`OTEL_INSTRUMENTATION_GENAI_CONTENT_HOOK=upload`) from inline span capture (`OTEL_INSTRUMENTATION_GENAI_CAPTURE_CONTENT`) across all four memory upload paths and added an `upload_only` conformance scenario verifying both memory reference attributes are emitted without the inline attributes.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/704#discussion_r4953657737"
+        }
+      ],
+      "reviewed": "d0befb05d68d8821980fd8f0c72a917fabea581b",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/704#discussion_r4952419066"
+    }
+  ]
+}

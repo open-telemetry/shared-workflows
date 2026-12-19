@@ -1,0 +1,81 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "708e703b2311c47a75b9641d9e0c9fe9663d8d31af5f6656bcfc8f79519727ad",
+  "input_digest": "20d2734c466874d2557d94090dc8295c7c7c08ce1cad157a47e9f65cdeb7b7e9",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/251d274a45de8bb1923d5e9bf431940bbf4700bb/.github/scripts/pull-request-dashboard/notifications.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/5a8b63f30efdc08be62f12fa6f3672de8207b983/.github/scripts/pull-request-dashboard/notifications.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def is_notification_weekday(now: datetime) -> bool:\n    return now.astimezone(NOTIFICATION_TIME_ZONE).weekday() < 5",
+          "path": ".github/scripts/pull-request-dashboard/notifications.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/5a8b63f30efdc08be62f12fa6f3672de8207b983/.github/scripts/pull-request-dashboard/notifications.py"
+        },
+        "reviewed": {
+          "excerpt": "def notification_time_zone() -> ZoneInfo:\n    return ZoneInfo(os.environ.get(\"SLACK_NOTIFICATION_TIME_ZONE\") or DEFAULT_NOTIFICATION_TIME_ZONE)\n\n\ndef is_notification_weekday(now: datetime) -> bool:\n    return now.astimezone(notification_time_zone()).weekday() < 5",
+          "path": ".github/scripts/pull-request-dashboard/notifications.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/251d274a45de8bb1923d5e9bf431940bbf4700bb/.github/scripts/pull-request-dashboard/notifications.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6Ht0ih",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/251d274a45de8bb1923d5e9bf431940bbf4700bb/.github/scripts/pull-request-dashboard/notifications.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/5a8b63f30efdc08be62f12fa6f3672de8207b983/.github/scripts/pull-request-dashboard/notifications.py"
+      ],
+      "id": "PRRT_kwDOSUeMrM6Ht0iv",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/251d274a45de8bb1923d5e9bf431940bbf4700bb/.github/scripts/pull-request-dashboard/notifications.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/5a8b63f30efdc08be62f12fa6f3672de8207b983/.github/scripts/pull-request-dashboard/notifications.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if is_notification_weekday(now) and elapsed_seconds >= REVIEWER_FOLLOW_UP_SECONDS:\n        return \"follow-up\"\n    return None",
+          "path": ".github/scripts/pull-request-dashboard/notifications.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/5a8b63f30efdc08be62f12fa6f3672de8207b983/.github/scripts/pull-request-dashboard/notifications.py"
+        },
+        "reviewed": {
+          "excerpt": "    if now.weekday() < 5 and (now - last_notified).total_seconds() >= REVIEWER_FOLLOW_UP_SECONDS:\n        return \"follow-up\"\n    return None",
+          "path": ".github/scripts/pull-request-dashboard/notifications.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/251d274a45de8bb1923d5e9bf431940bbf4700bb/.github/scripts/pull-request-dashboard/notifications.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6Ht0iz",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/5c14f76f59adb8044d101507759c20f4eba43de7/.github/scripts/pull-request-dashboard/notifications.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/5a8b63f30efdc08be62f12fa6f3672de8207b983/.github/scripts/pull-request-dashboard/notifications.py"
+      ],
+      "id": "PRRT_kwDOSUeMrM6Ht60l",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

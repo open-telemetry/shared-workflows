@@ -1,0 +1,61 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "141425ccfbd8fd2113c650b602ae140985e4889d646c00c126cf4903102208de",
+  "input_digest": "8b2c649e5fc5718c645aeef69608f67fe4d25b36ef67f2cea00f4d43039b1ad0",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dc7316d247c3138b5754972d8ea9733702928fcf/tools/js/browser-runner/test/tracing.test.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fb3e1a0cb2003376afe0326704fdaa93f9c5e009/tools/js/browser-runner/test/tracing.test.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/eba3465482b68404dd297c9790e8106f11e97524"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "test(\"custom registration cleans up once when the first export fails\", async (t) => {\n  const failure = new Error(\"first OTLP failure\");\n  const { run, register, events } = setup(t, [{ code: 1, error: failure }]);\n  await assert.rejects(run({ register }), failure);\n  assert.deepEqual(events, [\"cleanup\"]);\n});",
+          "path": "tools/js/browser-runner/test/tracing.test.js",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fb3e1a0cb2003376afe0326704fdaa93f9c5e009/tools/js/browser-runner/test/tracing.test.js"
+        },
+        "reviewed": {
+          "excerpt": "test(\"rejects a failure before the expected count was reached\", async () => {\n  const failure = new Error(\"first OTLP failure\");\n  await assert.rejects(run([{ code: 1, error: failure }]), failure);\n});",
+          "path": "tools/js/browser-runner/test/tracing.test.js",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dc7316d247c3138b5754972d8ea9733702928fcf/tools/js/browser-runner/test/tracing.test.js"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6-0ax9",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/eba3465482b68404dd297c9790e8106f11e97524/scenarios/http/js/fetch/opentelemetry-browser-instrumentation/browser.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fb3e1a0cb2003376afe0326704fdaa93f9c5e009/scenarios/http/js/fetch/opentelemetry-browser-instrumentation/browser.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/b7a1d5f6539e2c22329405da2ba753eeffac8ded"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    register(provider) {\n      const instrumentation = new FetchInstrumentation({\n        ignoreUrls: [new RegExp(`${BRIDGE_PATH}/`)],\n      });\n      instrumentation.enable({ tracerProvider: provider });\n      return () => {\n        instrumentation.disable();\n      };\n    },",
+          "path": "scenarios/http/js/fetch/opentelemetry-browser-instrumentation/browser.js",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fb3e1a0cb2003376afe0326704fdaa93f9c5e009/scenarios/http/js/fetch/opentelemetry-browser-instrumentation/browser.js"
+        },
+        "reviewed": {
+          "excerpt": "    register(provider) {\n      trace.setGlobalTracerProvider(provider);\n      const instrumentation = new FetchInstrumentation({\n        ignoreUrls: [new RegExp(`${BRIDGE_PATH}/`)],\n      });\n      instrumentation.enable();\n      return () => {\n        instrumentation.disable();\n        trace.disable();\n      };\n    },",
+          "path": "scenarios/http/js/fetch/opentelemetry-browser-instrumentation/browser.js",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/eba3465482b68404dd297c9790e8106f11e97524/scenarios/http/js/fetch/opentelemetry-browser-instrumentation/browser.js"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7AL0sR",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

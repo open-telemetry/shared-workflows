@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "be0a3c1551f216ee634a54c95653dd5c1dae59fe373505f876968d661d719372",
+  "input_digest": "3338494c1b6e9662abe9c33475dd7d338363f0facf63d763a7c861574d1b714d",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/580bc3fb117bd3e3e7e52f8edd3488d5b159e55d/instrumentation/rxjava/rxjava-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rxjava/v3_0/TracingAssembly.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/11a78e454c971f06346de6c7c274ffb0444944e5/instrumentation/rxjava/rxjava-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rxjava/v3_0/TracingAssembly.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/3068a680677eebfd4c8633e92aa9b36da8a3387f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static void enableWithSpanStrategy(boolean captureExperimentalSpanAttributes) {\n    asyncOperationEndStrategy =\n        RxJava3AsyncOperationEndStrategy.builder()\n            .setCaptureExperimentalSpanAttributes(captureExperimentalSpanAttributes)\n            .build();\n    AsyncOperationEndStrategies.instance().registerStrategy(asyncOperationEndStrategy);\n  }",
+          "path": "instrumentation/rxjava/rxjava-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rxjava/v3_0/TracingAssembly.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/11a78e454c971f06346de6c7c274ffb0444944e5/instrumentation/rxjava/rxjava-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rxjava/v3_0/TracingAssembly.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static void enableWithSpanStrategy(boolean captureExperimentalSpanAttributes) {\n    AsyncOperationEndStrategies.instance()\n        .registerStrategy(\n            RxJava3AsyncOperationEndStrategy.builder()\n                .setCaptureExperimentalSpanAttributes(captureExperimentalSpanAttributes)\n                .build());\n  }",
+          "path": "instrumentation/rxjava/rxjava-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rxjava/v3_0/TracingAssembly.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/580bc3fb117bd3e3e7e52f8edd3488d5b159e55d/instrumentation/rxjava/rxjava-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rxjava/v3_0/TracingAssembly.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87EjnTZ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

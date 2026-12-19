@@ -1,0 +1,71 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "1c35b0b8d8199c80345e993e142909f7a6e9377dad17a885eaccd6591b2f599c",
+  "input_digest": "12fb4ec4c208fa9b4013f25c2a0af23b9cfb557441087039ebf8b3ed9d6a4916",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b3ff56cbafa386b1deab8263fb781ddebb81ab80/instrumentation/rocketmq/rocketmq-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rocketmqclient/v5_0/RocketMqReceiveRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b3ff56cbafa386b1deab8263fb781ddebb81ab80/instrumentation/rocketmq/rocketmq-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rocketmqclient/v5_0/RocketMqConsumerReceiveAttributeGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b3ff56cbafa386b1deab8263fb781ddebb81ab80/instrumentation/rocketmq/rocketmq-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rocketmqclient/v5_0/RocketMqInstrumenterFactory.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9d915c010b439f6b8f0afa411ad89dd380d190a2/instrumentation/rocketmq/rocketmq-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rocketmqclient/v5_0/RocketMqReceiveRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9d915c010b439f6b8f0afa411ad89dd380d190a2/instrumentation/rocketmq/rocketmq-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rocketmqclient/v5_0/RocketMqConsumerReceiveAttributeGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9d915c010b439f6b8f0afa411ad89dd380d190a2/instrumentation/rocketmq/rocketmq-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rocketmqclient/v5_0/RocketMqInstrumenterFactory.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/858f7a8b986a5bd713fb4d9dabe9daa148d00aa1"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private RocketMqReceiveRequest(ReceiveMessageRequest request, List<MessageView> messages) {\n    this.request = request;\n    this.destination = null;\n    this.namespace = null;\n    this.consumerGroup = null;\n    this.messages = messages;\n  }",
+          "path": "instrumentation/rocketmq/rocketmq-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rocketmqclient/v5_0/RocketMqReceiveRequest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9d915c010b439f6b8f0afa411ad89dd380d190a2/instrumentation/rocketmq/rocketmq-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rocketmqclient/v5_0/RocketMqReceiveRequest.java"
+        },
+        "reviewed": {
+          "excerpt": "  private RocketMqReceiveRequest(ReceiveMessageRequest request, List<MessageView> messages) {\n    this.request = request;\n    this.messages = messages;\n    this.destination =\n        messages.isEmpty()\n            ? request.getMessageQueue().getTopic().getName()\n            : commonValue(messages, MessageView::getTopic);\n    this.messageId =\n        commonValue(messages, message -> Objects.toString(message.getMessageId(), null));\n    this.messageTag = commonValue(messages, message -> message.getTag().orElse(null));\n    this.messageGroup = commonValue(messages, message -> message.getMessageGroup().orElse(null));\n    this.messageDeliveryTimestamp =\n        commonValue(messages, message -> message.getDeliveryTimestamp().orElse(null));\n    this.messageKeys = commonKeys(messages);\n  }",
+          "path": "instrumentation/rocketmq/rocketmq-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rocketmqclient/v5_0/RocketMqReceiveRequest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b3ff56cbafa386b1deab8263fb781ddebb81ab80/instrumentation/rocketmq/rocketmq-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rocketmqclient/v5_0/RocketMqReceiveRequest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86YEUt_",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b3ff56cbafa386b1deab8263fb781ddebb81ab80/instrumentation/rocketmq/rocketmq-client-4.8/library/src/main/java/io/opentelemetry/instrumentation/rocketmqclient/v4_8/RocketMqConsumerRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9d915c010b439f6b8f0afa411ad89dd380d190a2/instrumentation/rocketmq/rocketmq-client-4.8/library/src/main/java/io/opentelemetry/instrumentation/rocketmqclient/v4_8/RocketMqConsumerRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9d915c010b439f6b8f0afa411ad89dd380d190a2/instrumentation/rocketmq/rocketmq-client-4.8/library/src/main/java/io/opentelemetry/instrumentation/rocketmqclient/v4_8/RocketMqBatchProcessSpanLinksExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/858f7a8b986a5bd713fb4d9dabe9daa148d00aa1"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    this.batchSize = batchSize;\n    this.namespace = namespace == null ? \"\" : namespace;\n  }",
+          "path": "instrumentation/rocketmq/rocketmq-client-4.8/library/src/main/java/io/opentelemetry/instrumentation/rocketmqclient/v4_8/RocketMqConsumerRequest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9d915c010b439f6b8f0afa411ad89dd380d190a2/instrumentation/rocketmq/rocketmq-client-4.8/library/src/main/java/io/opentelemetry/instrumentation/rocketmqclient/v4_8/RocketMqConsumerRequest.java"
+        },
+        "reviewed": {
+          "excerpt": "    this.batchSize = batchSize;\n    this.namespace = namespace == null ? \"\" : namespace;\n    this.destination = commonValue(messages, MessageExt::getTopic);\n    this.messageId = commonValue(messages, MessageExt::getMsgId);\n    this.messageTag = commonValue(messages, MessageExt::getTags);\n  }",
+          "path": "instrumentation/rocketmq/rocketmq-client-4.8/library/src/main/java/io/opentelemetry/instrumentation/rocketmqclient/v4_8/RocketMqConsumerRequest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b3ff56cbafa386b1deab8263fb781ddebb81ab80/instrumentation/rocketmq/rocketmq-client-4.8/library/src/main/java/io/opentelemetry/instrumentation/rocketmqclient/v4_8/RocketMqConsumerRequest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86YEUuT",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86ZTskm",
+      "kind": null,
+      "status": "other"
+    }
+  ]
+}

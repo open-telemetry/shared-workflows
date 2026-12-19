@@ -1,0 +1,25 @@
+{
+  "head": "0e97fdf4aed379aa06ae5053fdae81b639bab579",
+  "merge": "7824318480bc7f2c71ea818f43c8cb5b4eb79167",
+  "merged": "2026-12-14T12:38:21Z",
+  "missing_roots": 0,
+  "number": 21954,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "laurit"
+      },
+      "body": "```suggestion\n    optionsBuilder.setMaxRedirects(testLatestDeps() ? 1 : 100);\n```",
+      "created": "2026-12-14T09:01:02Z",
+      "hunk": "@@ -90,7 +92,11 @@ protected void configure(HttpClientTestOptions.Builder optionsBuilder) {\n     optionsBuilder\n         .disableTestCallback()\n         .disableTestReusedRequest()\n-        .disableTestNonStandardHttpMethod()\n-        .disableTestCircularRedirects();\n+        .disableTestNonStandardHttpMethod();\n+    if (!testLatestDeps()) {\n+      optionsBuilder.setMaxRedirects(100);\n+    } else {\n+      optionsBuilder.setMaxRedirects(1);\n+    }",
+      "id": "PRRT_kwDODJKVX87DsvQ3",
+      "opened": "2026-12-14T09:01:01Z",
+      "path": "instrumentation/apache-httpclient/apache-httpclient-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachehttpclient/v2_0/AbstractCommonsHttpClientTest.java",
+      "replies": [],
+      "reviewed": "06334e11b02b4a1bdac06620e8936a44177214be",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21954#discussion_r4910429608"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "head": "f12c944f1bcb62fa7460002d0de29b2bce223fe7",
+  "merge": "20b7b2f9b20627ca3f38ea09973738e2b94dea08",
+  "merged": "2026-12-17T22:21:50Z",
+  "missing_roots": 0,
+  "number": 703,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "`tools/database/runner/tests/test_redis_clients.py` still imports `java_command` (line 19) and calls it (line 112). Removing that symbol causes an `ImportError` during test collection, before its Docker/runtime skip fixtures can run. Migrate that caller to `java_launch`, unpack the result, and preserve the test's injected connection environment.",
+      "created": "2026-12-17T21:33:23Z",
+      "hunk": "@@ -87,19 +95,20 @@ def gradle_command(root: Path, task: str) -> list[str]:\n     ]\n \n \n-def java_command(\n+def java_launch(",
+      "id": "PRRT_kwDOTuzK5c7F0tFL",
+      "opened": "2026-12-17T21:33:23Z",
+      "path": "tools/java/src/otel_conformance_java/__init__.py",
+      "replies": [
+        {
+          "at": "2026-12-17T21:57:46Z",
+          "body": "Fixed in `f12c944`. The Redis tests now use `java_launch` and layer their injected connection settings over the launcher defaults. All 18 Redis cases collected and passed locally.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/703#discussion_r4969781399"
+        }
+      ],
+      "reviewed": "3cc2671fec743d82bdc354aa9a5c3c5553afe90c",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/703#discussion_r4969496284"
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "bf5079c51958b4d5ff92dd77a9ba027e128e7239d194682a143a77b210ef7eae",
+  "input_digest": "563592659d1ec295c8a6956cc794fee68b26d5127d083f3f24471e44307e7aa7",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cdb76e17273b52126cdb6e464d9407899ba47ed6/smoke-tests-otel-starter/spring-boot-4/src/test/java/io/opentelemetry/spring/smoketest/OtelSpringStarterSmokeTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a405c9ea43ced6caa6bcd1a5d7d1532ed018a9aa/smoke-tests-otel-starter/spring-boot-4/src/test/java/io/opentelemetry/spring/smoketest/OtelSpringStarterSmokeTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Override\n  void httpClientCall(String path) {\n    RestClient restClient = restClientBuilder.baseUrl(\"http://localhost:\" + port).build();\n    restClient.get().uri(path).retrieve().body(String.class);\n  }",
+          "path": "smoke-tests-otel-starter/spring-boot-4/src/test/java/io/opentelemetry/spring/smoketest/OtelSpringStarterSmokeTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a405c9ea43ced6caa6bcd1a5d7d1532ed018a9aa/smoke-tests-otel-starter/spring-boot-4/src/test/java/io/opentelemetry/spring/smoketest/OtelSpringStarterSmokeTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Override\n  @SuppressWarnings({\"deprecation\", \"removal\"}) // exercises RestTemplate instrumentation\n  void restTemplateCall(String path) {\n    RestTemplate restTemplate = restTemplateBuilder.baseUri(\"http://localhost:\" + port).build();\n    restTemplate.getForObject(path, String.class);\n  }",
+          "path": "smoke-tests-otel-starter/spring-boot-4/src/test/java/io/opentelemetry/spring/smoketest/OtelSpringStarterSmokeTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cdb76e17273b52126cdb6e464d9407899ba47ed6/smoke-tests-otel-starter/spring-boot-4/src/test/java/io/opentelemetry/spring/smoketest/OtelSpringStarterSmokeTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX8686ZCn",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dd8651ebe6a58b255cd0985c8d8afede073cb522/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a405c9ea43ced6caa6bcd1a5d7d1532ed018a9aa/build.gradle.kts"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      val partitionTasks = ArrayList<String>()\n      var testPartitionCounter = 0\n      subprojects {\n        // relying on predictable ordering of subprojects\n        // (see https://docs.gradle.org/current/dsl/org.gradle.api.Project.html#N14CB4)\n        // since we are splitting these tasks across different github action jobs\n        val enabled = testPartitionCounter++ % 4 == testPartition\n        if (enabled) {",
+          "path": "build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a405c9ea43ced6caa6bcd1a5d7d1532ed018a9aa/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "      val partitionTasks = ArrayList<String>()\n      val testLatestDeps = providers.gradleProperty(\"testLatestDeps\").orNull == \"true\"\n      val smokeTestProjects = listOf(\":smoke-tests\", \":smoke-tests-osgi\", \":smoke-tests-otel-starter\")\n      var testPartitionCounter = 0\n      subprojects {\n        // relying on predictable ordering of subprojects\n        // (see https://docs.gradle.org/current/dsl/org.gradle.api.Project.html#N14CB4)\n        // since we are splitting these tasks across different github action jobs\n        val enabled = testPartitionCounter++ % 4 == testPartition\n        val projectPath = path\n        val skipSmokeTests = testLatestDeps && smokeTestProjects.any {\n          projectPath == it || projectPath.startsWith(\"$it:\")\n        }\n        if (enabled && !skipSmokeTests) {",
+          "path": "build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dd8651ebe6a58b255cd0985c8d8afede073cb522/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX8686wgf",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fee5461b06f029c5f67da3439ba754ac4ed5d338/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a405c9ea43ced6caa6bcd1a5d7d1532ed018a9aa/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fee5461b06f029c5f67da3439ba754ac4ed5d338/smoke-tests-otel-starter/spring-boot-2/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a405c9ea43ced6caa6bcd1a5d7d1532ed018a9aa/smoke-tests-otel-starter/spring-boot-2/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fee5461b06f029c5f67da3439ba754ac4ed5d338/smoke-tests-otel-starter/spring-boot-3.2/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a405c9ea43ced6caa6bcd1a5d7d1532ed018a9aa/smoke-tests-otel-starter/spring-boot-3.2/build.gradle.kts"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      doLast {\n        File(\"test-tasks.txt\").printWriter().use { writer ->\n          partitionTasks.forEach { taskPath ->\n            // smoke tests are run separately\n            // :instrumentation:test runs all instrumentation tests\n            if (taskPath != \":smoke-tests:test\" && taskPath != \":instrumentation:test\") {\n              writer.println(taskPath)\n            }\n          }\n        }\n      }",
+          "path": "build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a405c9ea43ced6caa6bcd1a5d7d1532ed018a9aa/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "      val testLatestDeps = otelProps.testLatestDeps\n      val smokeTestProjects = setOf(\"smoke-tests\", \"smoke-tests-osgi\", \"smoke-tests-otel-starter\")\n      doLast {\n        File(\"test-tasks.txt\").printWriter().use { writer ->\n          partitionTasks.forEach { taskPath ->\n            val skipSmokeTest = testLatestDeps &&\n              taskPath.removePrefix(\":\").substringBefore(':') in smokeTestProjects\n            // :smoke-tests:test runs separately\n            // :instrumentation:test runs all instrumentation tests\n            if (taskPath != \":smoke-tests:test\" && taskPath != \":instrumentation:test\" && !skipSmokeTest) {\n              writer.println(taskPath)\n            }\n          }\n        }\n      }",
+          "path": "build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fee5461b06f029c5f67da3439ba754ac4ed5d338/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86-aYGD",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bef793aa76403d745e85c656ddde54741e8621df/smoke-tests-otel-starter/spring-boot-4/src/test/java/io/opentelemetry/spring/smoketest/OtelSpringStarterSmokeTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a405c9ea43ced6caa6bcd1a5d7d1532ed018a9aa/smoke-tests-otel-starter/spring-boot-4/src/test/java/io/opentelemetry/spring/smoketest/OtelSpringStarterSmokeTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bef793aa76403d745e85c656ddde54741e8621df/smoke-tests-otel-starter/spring-boot-common/src/main/java/io/opentelemetry/spring/smoketest/AbstractOtelSpringStarterSmokeTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a405c9ea43ced6caa6bcd1a5d7d1532ed018a9aa/smoke-tests-otel-starter/spring-boot-common/src/main/java/io/opentelemetry/spring/smoketest/AbstractOtelSpringStarterSmokeTest.java"
+      ],
+      "id": "PRRT_kwDODJKVX86-aouF",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86-aukl",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX86-aouF",
+      "status": "duplicate"
+    }
+  ]
+}

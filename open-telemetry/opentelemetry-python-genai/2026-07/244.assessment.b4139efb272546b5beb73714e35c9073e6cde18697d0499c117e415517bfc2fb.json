@@ -1,0 +1,86 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "30158cde3d8f58976345c9d021416eebef1c1b4a5d5686327bc9437c09a9ffae",
+  "input_digest": "b4139efb272546b5beb73714e35c9073e6cde18697d0499c117e415517bfc2fb",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/175759d807aec2b2b85c56275e393f011156d77d/instrumentation/opentelemetry-instrumentation-google-genai/pyproject.toml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/48ed2219b024e1dddea291cefc4c3240968f3a3c/instrumentation/opentelemetry-instrumentation-google-genai/pyproject.toml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/10d0fe05f84d610c4f718aa9c3843e266a260f27"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  \"opentelemetry-util-genai >= 1.0b0, <2\",",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/pyproject.toml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/48ed2219b024e1dddea291cefc4c3240968f3a3c/instrumentation/opentelemetry-instrumentation-google-genai/pyproject.toml"
+        },
+        "reviewed": {
+          "excerpt": "  \"opentelemetry-util-genai >= 1.0b0\",",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/pyproject.toml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/175759d807aec2b2b85c56275e393f011156d77d/instrumentation/opentelemetry-instrumentation-google-genai/pyproject.toml"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86Pvn5A",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/175759d807aec2b2b85c56275e393f011156d77d/instrumentation/opentelemetry-instrumentation-google-genai/examples/manual/requirements.txt",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/48ed2219b024e1dddea291cefc4c3240968f3a3c/instrumentation/opentelemetry-instrumentation-google-genai/examples/manual/requirements.txt"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "opentelemetry-api~=1.43.0\nopentelemetry-sdk~=1.43.0\nopentelemetry-exporter-otlp-proto-grpc~=1.43.0\nopentelemetry-instrumentation-requests~=0.64b0",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/examples/manual/requirements.txt",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/48ed2219b024e1dddea291cefc4c3240968f3a3c/instrumentation/opentelemetry-instrumentation-google-genai/examples/manual/requirements.txt"
+        },
+        "reviewed": {
+          "excerpt": "opentelemetry-api~=1.43.0\nopentelemetry-sdk~=1.43.0\nopentelemetry-exporter-otlp-proto-grpc~=1.43.0\nopentelemetry-instrumentation-requests~=0.51b0",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/examples/manual/requirements.txt",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/175759d807aec2b2b85c56275e393f011156d77d/instrumentation/opentelemetry-instrumentation-google-genai/examples/manual/requirements.txt"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86Pvn5Y",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/175759d807aec2b2b85c56275e393f011156d77d/.github/instructions/instrumentation.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/48ed2219b024e1dddea291cefc4c3240968f3a3c/.github/instructions/instrumentation.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/78e88789947dc144b417e016f265c8eef0c3bc4b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- Prefer ranges that allow minor updates (e.g., `~= x.y` or `>= x.y.z, < (x+1)`).\n- For OpenTelemetry-owned beta/pre-release packages (e.g., `opentelemetry-instrumentation`, `opentelemetry-semantic-conventions`, `opentelemetry-util-genai`), enforce the use of `>=` specifiers while pinning the upper boundary to the next major version (e.g., `>= 0.64b0, <1` for `0.x` packages, or `>= 1.0b0, <2` for `1.x` packages) instead of `~=`.",
+          "path": ".github/instructions/instrumentation.instructions.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/48ed2219b024e1dddea291cefc4c3240968f3a3c/.github/instructions/instrumentation.instructions.md"
+        },
+        "reviewed": {
+          "excerpt": "- Prefer ranges that allow minor updates (e.g., `~= x.y` or `>= x.y.z, < (x+1)`).`\n- For OpenTelemetry-owned beta/pre-release packages (e.g., `opentelemetry-instrumentation`, `opentelemetry-semantic-conventions`, `opentelemetry-util-genai`), enforce the use of `>=` specifiers while pinning the upper boundary to the next major version (e.g., `>= 0.64b0, <1` for `0.x` packages, or `>= 1.0b0, <2` for `1.x` packages) instead of `~=`.`",
+          "path": ".github/instructions/instrumentation.instructions.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/175759d807aec2b2b85c56275e393f011156d77d/.github/instructions/instrumentation.instructions.md"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86Pvn5r",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,363 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "b20cde792a16d906da25c029b684fd16a58195034ef41c5e8686c224a943bc87",
+  "input_digest": "b8d18d14cd564ee997784bca24978e75adb4c9893090b6826efe452f09967ab0",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a0f12e44ca01e976f93ee457817f68232412bbd4/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d4961a7ad083f9f46e31f18ea9b7da9a7965824b/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d4961a7ad083f9f46e31f18ea9b7da9a7965824b/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/conformance/tool_calling.py"
+      ],
+      "id": "PRRT_kwDOSbspP87A4rXD",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a0f12e44ca01e976f93ee457817f68232412bbd4/instrumentation/opentelemetry-instrumentation-genai-llama-index/src/opentelemetry/instrumentation/genai/llama_index/_handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d4961a7ad083f9f46e31f18ea9b7da9a7965824b/instrumentation/opentelemetry-instrumentation-genai-llama-index/src/opentelemetry/instrumentation/genai/llama_index/_handler.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def _tool_call_result(tool_output: ToolOutput) -> AnyValue | None:\n    if tool_output.raw_output is not None:\n        return object_to_any_value(tool_output.raw_output)\n    # Unknown-tool and error ToolOutputs set raw_output=None and put the\n    # message in TextBlocks; successful None-returning FunctionTools set\n    # content=\"None\", so only fall back on error outputs.\n    if tool_output.is_error and any(\n        isinstance(block, TextBlock) for block in tool_output.blocks\n    ):\n        return tool_output.content\n    return None",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-llama-index/src/opentelemetry/instrumentation/genai/llama_index/_handler.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d4961a7ad083f9f46e31f18ea9b7da9a7965824b/instrumentation/opentelemetry-instrumentation-genai-llama-index/src/opentelemetry/instrumentation/genai/llama_index/_handler.py"
+        },
+        "reviewed": {
+          "excerpt": "                if span._invocation.should_capture_content:\n                    raw_result = (\n                        tool_output.raw_output\n                        if tool_output.raw_output is not None\n                        else (\n                            tool_output.content or None\n                            if tool_output.is_error\n                            else None\n                        )\n                    )\n                    span._invocation.tool_result = object_to_any_value(\n                        raw_result\n                    )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-llama-index/src/opentelemetry/instrumentation/genai/llama_index/_handler.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a0f12e44ca01e976f93ee457817f68232412bbd4/instrumentation/opentelemetry-instrumentation-genai-llama-index/src/opentelemetry/instrumentation/genai/llama_index/_handler.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87A4rY5",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a0f12e44ca01e976f93ee457817f68232412bbd4/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d4961a7ad083f9f46e31f18ea9b7da9a7965824b/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        if isinstance(output, ToolMessage) and output.status == \"error\":\n            # ToolMessage carries no structured error code; keep message=None\n            # so tool result content is not leaked when content capture is off.\n            tool_invocation.fail(\n                Error(type=ErrorTypeValues.OTHER.value, message=None)\n            )\n        else:\n            tool_invocation.stop()",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d4961a7ad083f9f46e31f18ea9b7da9a7965824b/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py"
+        },
+        "reviewed": {
+          "excerpt": "        if _tool_output_is_error(output, tool_invocation.tool_call_id):\n            # ToolMessage carries no structured error code; keep message=None\n            # so tool result content is not leaked when content capture is off.\n            tool_invocation.fail(\n                Error(type=ErrorTypeValues.OTHER.value, message=None)\n            )\n        else:\n            tool_invocation.stop()",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a0f12e44ca01e976f93ee457817f68232412bbd4/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87A4rYJ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a0f12e44ca01e976f93ee457817f68232412bbd4/instrumentation/opentelemetry-instrumentation-genai-llama-index/src/opentelemetry/instrumentation/genai/llama_index/_handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d4961a7ad083f9f46e31f18ea9b7da9a7965824b/instrumentation/opentelemetry-instrumentation-genai-llama-index/src/opentelemetry/instrumentation/genai/llama_index/_handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a0f12e44ca01e976f93ee457817f68232412bbd4/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d4961a7ad083f9f46e31f18ea9b7da9a7965824b/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py"
+      ],
+      "id": "PRRT_kwDOSbspP87A4rZs",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a0f12e44ca01e976f93ee457817f68232412bbd4/instrumentation/opentelemetry-instrumentation-genai-llama-index/tests/test_conformance.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d4961a7ad083f9f46e31f18ea9b7da9a7965824b/instrumentation/opentelemetry-instrumentation-genai-llama-index/tests/test_conformance.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a0f12e44ca01e976f93ee457817f68232412bbd4/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_conformance.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d4961a7ad083f9f46e31f18ea9b7da9a7965824b/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_conformance.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d4961a7ad083f9f46e31f18ea9b7da9a7965824b/util/opentelemetry-test-util-genai/src/opentelemetry/test_util_genai/conformance.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d4961a7ad083f9f46e31f18ea9b7da9a7965824b/instrumentation/opentelemetry-instrumentation-genai-llama-index/tests/conformance/agent.py"
+      ],
+      "id": "PRRT_kwDOSbspP87A4rak",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a42650726d167999725494e495b008c3e4c9b8fc/instrumentation/opentelemetry-instrumentation-genai-llama-index/src/opentelemetry/instrumentation/genai/llama_index/_handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d4961a7ad083f9f46e31f18ea9b7da9a7965824b/instrumentation/opentelemetry-instrumentation-genai-llama-index/src/opentelemetry/instrumentation/genai/llama_index/_handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a42650726d167999725494e495b008c3e4c9b8fc/instrumentation/opentelemetry-instrumentation-genai-llama-index/.changelog/1200.fixed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d4961a7ad083f9f46e31f18ea9b7da9a7965824b/instrumentation/opentelemetry-instrumentation-genai-llama-index/.changelog/1200.fixed"
+      ],
+      "id": "PRRT_kwDOSbspP87Bh00r",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a42650726d167999725494e495b008c3e4c9b8fc/instrumentation/opentelemetry-instrumentation-genai-llama-index/src/opentelemetry/instrumentation/genai/llama_index/_handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d4961a7ad083f9f46e31f18ea9b7da9a7965824b/instrumentation/opentelemetry-instrumentation-genai-llama-index/src/opentelemetry/instrumentation/genai/llama_index/_handler.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def _tool_call_result(tool_output: ToolOutput) -> AnyValue | None:\n    if tool_output.raw_output is not None:\n        return object_to_any_value(tool_output.raw_output)\n    # Unknown-tool and error ToolOutputs set raw_output=None and put the\n    # message in TextBlocks; successful None-returning FunctionTools set\n    # content=\"None\", so only fall back on error outputs.\n    if tool_output.is_error and any(\n        isinstance(block, TextBlock) for block in tool_output.blocks\n    ):\n        return tool_output.content\n    return None",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-llama-index/src/opentelemetry/instrumentation/genai/llama_index/_handler.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d4961a7ad083f9f46e31f18ea9b7da9a7965824b/instrumentation/opentelemetry-instrumentation-genai-llama-index/src/opentelemetry/instrumentation/genai/llama_index/_handler.py"
+        },
+        "reviewed": {
+          "excerpt": "                    raw_result = (\n                        tool_output.raw_output\n                        if tool_output.raw_output is not None\n                        else (\n                            tool_output.content\n                            if tool_output.is_error\n                            else None\n                        )\n                    )\n                    span._invocation.tool_result = object_to_any_value(\n                        raw_result\n                    )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-llama-index/src/opentelemetry/instrumentation/genai/llama_index/_handler.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a42650726d167999725494e495b008c3e4c9b8fc/instrumentation/opentelemetry-instrumentation-genai-llama-index/src/opentelemetry/instrumentation/genai/llama_index/_handler.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87CEyIl",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a42650726d167999725494e495b008c3e4c9b8fc/util/opentelemetry-util-genai/tests/test_toolcall.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d4961a7ad083f9f46e31f18ea9b7da9a7965824b/util/opentelemetry-util-genai/tests/test_toolcall.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        inv = handler.tool(\"get_forecast\", tool_type=\"function\")\n        inv.tool_result = \"Forecast unavailable\"\n        inv.fail(",
+          "path": "util/opentelemetry-util-genai/tests/test_toolcall.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d4961a7ad083f9f46e31f18ea9b7da9a7965824b/util/opentelemetry-util-genai/tests/test_toolcall.py"
+        },
+        "reviewed": {
+          "excerpt": "        inv = handler.tool(\"get_forecast\", tool_type=\"function\")\n        if inv.should_capture_content:\n            inv.tool_result = \"Forecast unavailable\"\n        inv.fail(",
+          "path": "util/opentelemetry-util-genai/tests/test_toolcall.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a42650726d167999725494e495b008c3e4c9b8fc/util/opentelemetry-util-genai/tests/test_toolcall.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87CSU1J",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a42650726d167999725494e495b008c3e4c9b8fc/instrumentation/opentelemetry-instrumentation-genai-llama-index/tests/test_agent.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d4961a7ad083f9f46e31f18ea9b7da9a7965824b/instrumentation/opentelemetry-instrumentation-genai-llama-index/tests/test_tools.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    def _fetch_weather(city: str) -> dict[str, str]:\n        \"\"\"Fetch weather.\"\"\"\n        return {\"error\": \"service_unavailable\"}\n\n    async def amake_error_output(raw: Any) -> ToolOutput:\n        return ToolOutput(\n            content=\"Service unavailable\",\n            tool_name=\"get_weather\",\n            raw_input={\"city\": \"Paris\"},\n            raw_output=raw,\n            is_error=True,\n        )\n\n    error_tool = FunctionTool.from_defaults(\n        _fetch_weather,\n        name=\"get_weather\",\n        async_callback=amake_error_output,\n    )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-llama-index/tests/test_tools.py",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d4961a7ad083f9f46e31f18ea9b7da9a7965824b/instrumentation/opentelemetry-instrumentation-genai-llama-index/tests/test_tools.py"
+        },
+        "reviewed": {
+          "excerpt": "    class _ErrorResultTool(FunctionTool):\n        async def acall(self, *args: Any, **kwargs: Any) -> ToolOutput:\n            return ToolOutput(\n                content=\"Service unavailable\",\n                tool_name=self.metadata.get_name(),\n                raw_input=dict(kwargs),\n                raw_output={\"error\": \"service_unavailable\"},\n                is_error=True,\n            )\n\n    def _placeholder(city: str) -> str:\n        \"\"\"Fetch weather.\"\"\"\n        return city\n\n    base = FunctionTool.from_defaults(_placeholder, name=\"get_weather\")\n    error_tool = _ErrorResultTool(\n        fn=base.fn,\n        metadata=base.metadata,\n        async_fn=base.async_fn,\n    )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-llama-index/tests/test_agent.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a42650726d167999725494e495b008c3e4c9b8fc/instrumentation/opentelemetry-instrumentation-genai-llama-index/tests/test_agent.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87CSaMb",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a42650726d167999725494e495b008c3e4c9b8fc/instrumentation/opentelemetry-instrumentation-genai-llama-index/tests/test_agent.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d4961a7ad083f9f46e31f18ea9b7da9a7965824b/instrumentation/opentelemetry-instrumentation-genai-llama-index/tests/test_tools.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if content_capture is ContentCapturingMode.SPAN_ONLY and (\n        expected_result is not _OMITTED\n        or expected_result_substring is not None\n    ):\n        actual_result = attrs[GenAIAttributes.GEN_AI_TOOL_CALL_RESULT]\n        if expected_result is not _OMITTED:\n            assert actual_result == expected_result\n            assert type(actual_result) is type(expected_result)\n        if expected_result_substring is not None:\n            assert isinstance(actual_result, str)\n            assert expected_result_substring in actual_result\n    else:\n        assert GenAIAttributes.GEN_AI_TOOL_CALL_RESULT not in attrs\n\n    if metric_reader is not None:\n        metrics_data = metric_reader.get_metrics_data()\n        tool_metric = next(\n            metric\n            for rm in metrics_data.resource_metrics\n            for sm in rm.scope_metrics\n            for metric in sm.metrics\n            if metric.name == \"gen_ai.execute_tool.duration\"\n        )\n        assert (\n            tool_metric.data.data_points[0].attributes[\n                ErrorAttributes.ERROR_TYPE\n            ]\n            == ErrorAttributes.ErrorTypeValues.OTHER.value\n        )\n\n    assert [\n        log\n        for log in log_exporter.get_finished_logs()\n        if log.log_record.event_name == \"gen_ai.execute_tool.exception\"\n    ] == []\n    return tool_span\n\n\n@pytest.mark.asyncio\nasync def test_unknown_tool_output_marks_tool_span_as_error(\n    span_exporter,\n    metric_reader,\n    log_exporter,\n    instrument_content_capture: ContentCapturingMode,\n) -> None:\n    def response_generator(messages, **kwargs):\n        if any(message.role.value == \"tool\" for message in messages):\n            return ChatMessage(role=\"assistant\", content=\"done\")",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-llama-index/tests/test_tools.py",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d4961a7ad083f9f46e31f18ea9b7da9a7965824b/instrumentation/opentelemetry-instrumentation-genai-llama-index/tests/test_tools.py"
+        },
+        "reviewed": {
+          "excerpt": "@pytest.mark.asyncio\nasync def test_unknown_tool_output_marks_tool_span_as_error(\n    span_exporter,\n    metric_reader,\n    log_exporter,\n    instrument_llama_index_with_content,\n) -> None:\n    def response_generator(messages, **kwargs):\n        if any(message.role.value == \"tool\" for message in messages):\n            return ChatMessage(role=\"assistant\", content=\"done\")",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-llama-index/tests/test_agent.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a42650726d167999725494e495b008c3e4c9b8fc/instrumentation/opentelemetry-instrumentation-genai-llama-index/tests/test_agent.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87CSc-T",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4f2dc6cbde194f9531188063e9c31993c6e7dad3/instrumentation/opentelemetry-instrumentation-genai-llama-index/tests/conformance/agent.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4f2dc6cbde194f9531188063e9c31993c6e7dad3/instrumentation/opentelemetry-instrumentation-genai-llama-index/tests/test_tools.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d4961a7ad083f9f46e31f18ea9b7da9a7965824b/instrumentation/opentelemetry-instrumentation-genai-llama-index/tests/test_tools.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "async def test_standalone_function_tool_returning_none_omits_result(\n    asynchronous: bool,\n    span_exporter,\n    log_exporter,\n    instrument_content_capture: ContentCapturingMode,\n) -> None:\n    def notify(city: str) -> None:\n        \"\"\"Record a notification without returning a value.\"\"\"\n        return\n\n    async def anotify(city: str) -> None:\n        \"\"\"Record a notification without returning a value.\"\"\"\n        return\n\n    tool = FunctionTool.from_defaults(\n        fn=notify,\n        async_fn=anotify,\n        name=\"notify\",\n    )\n    output = (\n        await tool.acall(city=\"Paris\")\n        if asynchronous\n        else tool.call(city=\"Paris\")\n    )\n    assert output.is_error is False\n    assert output.raw_output is None\n    assert output.content == \"None\"\n\n    span = _tool_span(span_exporter, \"notify\")\n    attrs = span.attributes or {}\n    assert span.status.status_code == StatusCode.UNSET\n    assert ErrorAttributes.ERROR_TYPE not in attrs\n    assert GenAIAttributes.GEN_AI_TOOL_CALL_RESULT not in attrs\n    assert not log_exporter.get_finished_logs()",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-llama-index/tests/test_tools.py",
+          "source": "merged-lookup-1-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d4961a7ad083f9f46e31f18ea9b7da9a7965824b/instrumentation/opentelemetry-instrumentation-genai-llama-index/tests/test_tools.py"
+        },
+        "reviewed": {
+          "excerpt": "        async def amake_error_output(_raw: Any) -> ToolOutput:\n            return ToolOutput(\n                content=\"Service unavailable\",\n                tool_name=\"fetch_weather\",\n                raw_input={\"city\": \"Paris\"},\n                raw_output=None,\n                is_error=True,\n            )\n\n        error_tool = FunctionTool.from_defaults(\n            lambda city: city,\n            name=\"fetch_weather\",\n            description=\"Fetch weather for a city.\",\n            async_callback=amake_error_output,\n        )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-llama-index/tests/conformance/agent.py",
+          "source": "reviewed-3",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4f2dc6cbde194f9531188063e9c31993c6e7dad3/instrumentation/opentelemetry-instrumentation-genai-llama-index/tests/conformance/agent.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87D7Fpm",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4f2dc6cbde194f9531188063e9c31993c6e7dad3/instrumentation/opentelemetry-instrumentation-genai-langchain/.changelog/1200.added",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d4961a7ad083f9f46e31f18ea9b7da9a7965824b/instrumentation/opentelemetry-instrumentation-genai-langchain/.changelog/1200.added"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Record `error.type = \"_OTHER\"` and error span status on `execute_tool` when a tool completes with an error `ToolMessage` without emitting a synthetic exception event.",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/.changelog/1200.added",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d4961a7ad083f9f46e31f18ea9b7da9a7965824b/instrumentation/opentelemetry-instrumentation-genai-langchain/.changelog/1200.added"
+        },
+        "reviewed": {
+          "excerpt": null,
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/.changelog/1200.added",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4f2dc6cbde194f9531188063e9c31993c6e7dad3/instrumentation/opentelemetry-instrumentation-genai-langchain/.changelog/1200.added"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87D7FrF",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4f2dc6cbde194f9531188063e9c31993c6e7dad3/instrumentation/opentelemetry-instrumentation-genai-llama-index/tests/conformance/agent.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d4961a7ad083f9f46e31f18ea9b7da9a7965824b/instrumentation/opentelemetry-instrumentation-genai-llama-index/tests/conformance/agent.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    def validate(self, report: LiveCheckReport) -> None:\n        super().validate(report)\n        assert_tool_result_error(report, expected_result=\"Service unavailable\")",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-llama-index/tests/conformance/agent.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d4961a7ad083f9f46e31f18ea9b7da9a7965824b/instrumentation/opentelemetry-instrumentation-genai-llama-index/tests/conformance/agent.py"
+        },
+        "reviewed": {
+          "excerpt": "    def validate(self, report: LiveCheckReport) -> None:\n        super().validate(report)\n        tool_spans = [\n            entry[\"span\"]\n            for entry in report[\"samples\"]\n            if \"span\" in entry\n            and any(\n                attr[\"name\"] == \"gen_ai.operation.name\"\n                and attr[\"value\"] == \"execute_tool\"\n                for attr in entry[\"span\"][\"attributes\"]\n            )\n        ]\n        assert len(tool_spans) == 1\n        tool_attrs = {\n            attr[\"name\"]: attr[\"value\"] for attr in tool_spans[0][\"attributes\"]\n        }\n        assert tool_attrs[\"error.type\"] == \"_OTHER\"\n        assert tool_attrs[\"gen_ai.tool.call.result\"] == \"Service unavailable\"\n\n        metrics = {\n            entry[\"metric\"][\"name\"]: entry[\"metric\"]\n            for entry in report[\"samples\"]\n            if \"metric\" in entry\n        }\n        (point,) = metrics[\"gen_ai.execute_tool.duration\"][\"data_points\"]\n        metric_attrs = {\n            attr[\"name\"]: attr[\"value\"] for attr in point[\"attributes\"]\n        }\n        assert metric_attrs[\"error.type\"] == \"_OTHER\"\n\n        exception_logs = [\n            entry[\"log\"]\n            for entry in report[\"samples\"]\n            if \"log\" in entry\n            and entry[\"log\"].get(\"event_name\")\n            == \"gen_ai.execute_tool.exception\"\n        ]\n        assert exception_logs == []",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-llama-index/tests/conformance/agent.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4f2dc6cbde194f9531188063e9c31993c6e7dad3/instrumentation/opentelemetry-instrumentation-genai-llama-index/tests/conformance/agent.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87D7FsS",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e738538f1ef879d2bf4ac26167fe6ec333760796/instrumentation/opentelemetry-instrumentation-genai-llama-index/tests/test_tools.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d4961a7ad083f9f46e31f18ea9b7da9a7965824b/instrumentation/opentelemetry-instrumentation-genai-llama-index/tests/test_tools.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "from opentelemetry.util.genai.types import ContentCapturingMode\nfrom opentelemetry.util.types import AnyValue\n\n\nclass _Omitted:\n    pass\n\n\n_OMITTED = _Omitted()\n\n\n@pytest.fixture\ndef instrument_content_capture(\n    tracer_provider,\n    logger_provider,\n    meter_provider,\n    content_capture: ContentCapturingMode,\n) -> Iterator[ContentCapturingMode]:\n    with instrument(\n        LlamaIndexInstrumentor(),\n        tracer_provider=tracer_provider,\n        logger_provider=logger_provider,\n        meter_provider=meter_provider,\n        content_capture=content_capture.name,\n    ):\n        yield content_capture\n\n\ndef _tool_span(span_exporter, name: str) -> ReadableSpan:\n    spans = [\n        span\n        for span in span_exporter.get_finished_spans()\n        if span.name == f\"execute_tool {name}\"\n    ]\n    assert len(spans) == 1\n    return spans[0]\n\n\ndef _assert_tool_result_error(\n    span_exporter,\n    log_exporter,\n    name: str,\n    content_capture: ContentCapturingMode,\n    *,\n    expected_result: AnyValue | _Omitted = _OMITTED,\n    expected_result_substring: str | None = None,\n    metric_reader=None,\n) -> ReadableSpan:",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-llama-index/tests/test_tools.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d4961a7ad083f9f46e31f18ea9b7da9a7965824b/instrumentation/opentelemetry-instrumentation-genai-llama-index/tests/test_tools.py"
+        },
+        "reviewed": {
+          "excerpt": "from opentelemetry.util.genai.types import ContentCapturingMode\n\n_OMITTED = object()\n\n\n@pytest.fixture\ndef instrument_content_capture(\n    tracer_provider,\n    logger_provider,\n    meter_provider,\n    content_capture: ContentCapturingMode,\n) -> Iterator[ContentCapturingMode]:\n    with instrument(\n        LlamaIndexInstrumentor(),\n        tracer_provider=tracer_provider,\n        logger_provider=logger_provider,\n        meter_provider=meter_provider,\n        content_capture=content_capture.name,\n    ):\n        yield content_capture\n\n\ndef _tool_span(span_exporter, name: str) -> ReadableSpan:\n    spans = [\n        span\n        for span in span_exporter.get_finished_spans()\n        if span.name == f\"execute_tool {name}\"\n    ]\n    assert len(spans) == 1\n    return spans[0]\n\n\ndef _assert_tool_result_error(\n    span_exporter,\n    log_exporter,\n    name: str,\n    content_capture: ContentCapturingMode,\n    *,\n    expected_result: Any = _OMITTED,\n    expected_result_substring: str | None = None,\n    metric_reader=None,\n) -> ReadableSpan:",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-llama-index/tests/test_tools.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e738538f1ef879d2bf4ac26167fe6ec333760796/instrumentation/opentelemetry-instrumentation-genai-llama-index/tests/test_tools.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87EkGjb",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e738538f1ef879d2bf4ac26167fe6ec333760796/instrumentation/opentelemetry-instrumentation-genai-llama-index/tests/test_tools.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d4961a7ad083f9f46e31f18ea9b7da9a7965824b/instrumentation/opentelemetry-instrumentation-genai-llama-index/tests/test_tools.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "@pytest.mark.asyncio\n@pytest.mark.parametrize(\"asynchronous\", [False, True], ids=[\"sync\", \"async\"])\n@pytest.mark.parametrize(\n    (\"blocks\", \"expected_result\"),\n    [\n        pytest.param([], _OMITTED, id=\"bare-error-omits-result\"),\n        pytest.param(\n            [TextBlock(text=\"\")],\n            \"\",\n            id=\"empty-text-block-preserves-empty-string\",\n        ),\n    ],\n)\nasync def test_standalone_function_tool_error_output_without_raw_output(\n    asynchronous: bool,\n    blocks: list[TextBlock],\n    expected_result: AnyValue | _Omitted,\n    span_exporter,\n    log_exporter,\n    instrument_content_capture: ContentCapturingMode,\n) -> None:\n    def fetch(city: str) -> str:\n        \"\"\"Fetch weather.\"\"\"\n        return city\n\n    def make_error_output(_raw: Any) -> ToolOutput:\n        return ToolOutput(\n            blocks=list(blocks),\n            tool_name=\"fetch\",\n            raw_input={\"city\": \"Paris\"},\n            raw_output=None,\n            is_error=True,\n        )\n\n    async def amake_error_output(raw: Any) -> ToolOutput:\n        return make_error_output(raw)\n\n    tool = FunctionTool.from_defaults(\n        fetch,\n        name=\"fetch\",\n        callback=make_error_output,\n        async_callback=amake_error_output,\n    )\n    output = (\n        await tool.acall(city=\"Paris\")\n        if asynchronous\n        else tool.call(city=\"Paris\")\n    )\n    assert output.is_error is True\n    assert output.blocks == blocks\n    assert output.content == \"\"\n\n    _assert_tool_result_error(\n        span_exporter,\n        log_exporter,\n        \"fetch\",\n        instrument_content_capture,\n        expected_result=expected_result,\n    )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-llama-index/tests/test_tools.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d4961a7ad083f9f46e31f18ea9b7da9a7965824b/instrumentation/opentelemetry-instrumentation-genai-llama-index/tests/test_tools.py"
+        },
+        "reviewed": {
+          "excerpt": "    tool = FunctionTool.from_defaults(\n        fetch,\n        name=\"fetch\",\n        callback=make_bare_error,\n        async_callback=amake_bare_error,\n    )\n    output = (\n        await tool.acall(city=\"Paris\")\n        if asynchronous\n        else tool.call(city=\"Paris\")\n    )\n    assert output.is_error is True\n    assert output.blocks == []\n\n    _assert_tool_result_error(\n        span_exporter,\n        log_exporter,\n        \"fetch\",\n        instrument_content_capture,\n        expected_result=_OMITTED,\n    )\n\n\n@pytest.mark.asyncio\n@pytest.mark.parametrize(\"asynchronous\", [False, True], ids=[\"sync\", \"async\"])\nasync def test_standalone_function_tool_empty_text_block_error_preserves_empty_string(\n    asynchronous: bool,\n    span_exporter,\n    log_exporter,\n    instrument_content_capture: ContentCapturingMode,\n) -> None:\n    def fetch(city: str) -> str:\n        \"\"\"Fetch weather.\"\"\"\n        return city\n\n    def make_empty_text_error(_raw: Any) -> ToolOutput:\n        return ToolOutput(\n            blocks=[TextBlock(text=\"\")],\n            tool_name=\"fetch\",\n            raw_input={\"city\": \"Paris\"},\n            raw_output=None,\n            is_error=True,\n        )\n\n    async def amake_empty_text_error(raw: Any) -> ToolOutput:\n        return make_empty_text_error(raw)\n\n    tool = FunctionTool.from_defaults(\n        fetch,\n        name=\"fetch\",\n        callback=make_empty_text_error,\n        async_callback=amake_empty_text_error,\n    )\n    output = (\n        await tool.acall(city=\"Paris\")\n        if asynchronous\n        else tool.call(city=\"Paris\")\n    )\n    assert output.is_error is True\n    assert output.content == \"\"\n\n    _assert_tool_result_error(\n        span_exporter,\n        log_exporter,\n        \"fetch\",\n        instrument_content_capture,\n        expected_result=\"\",\n    )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-llama-index/tests/test_tools.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e738538f1ef879d2bf4ac26167fe6ec333760796/instrumentation/opentelemetry-instrumentation-genai-llama-index/tests/test_tools.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87EkGko",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/56cc70b4ea581ea682a215620ee0f95a96b31a80/instrumentation/opentelemetry-instrumentation-genai-llama-index/src/opentelemetry/instrumentation/genai/llama_index/_handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d4961a7ad083f9f46e31f18ea9b7da9a7965824b/instrumentation/opentelemetry-instrumentation-genai-llama-index/src/opentelemetry/instrumentation/genai/llama_index/_handler.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                    exc = (\n                        tool_output.exception\n                        if isinstance(tool_output.exception, BaseException)\n                        else None\n                    )\n                    error: Error | BaseException = (\n                        exc\n                        if exc is not None\n                        else Error(\n                            type=ErrorTypeValues.OTHER.value,\n                            message=None,\n                        )\n                    )\n                    span._invocation.fail(error)\n                    self._finish_workflow_tool(\n                        span,\n                        handoff_succeeded=False,\n                        error=exc,\n                    )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-llama-index/src/opentelemetry/instrumentation/genai/llama_index/_handler.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d4961a7ad083f9f46e31f18ea9b7da9a7965824b/instrumentation/opentelemetry-instrumentation-genai-llama-index/src/opentelemetry/instrumentation/genai/llama_index/_handler.py"
+        },
+        "reviewed": {
+          "excerpt": "                    error: Error | BaseException = (\n                        tool_output.exception\n                        if isinstance(tool_output.exception, BaseException)\n                        else Error(\n                            type=ErrorTypeValues.OTHER.value,\n                            message=None,\n                        )\n                    )\n                    span._invocation.fail(error)\n                    self._finish_workflow_tool(\n                        span,\n                        handoff_succeeded=False,\n                    )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-llama-index/src/opentelemetry/instrumentation/genai/llama_index/_handler.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/56cc70b4ea581ea682a215620ee0f95a96b31a80/instrumentation/opentelemetry-instrumentation-genai-llama-index/src/opentelemetry/instrumentation/genai/llama_index/_handler.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87ElKl3",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

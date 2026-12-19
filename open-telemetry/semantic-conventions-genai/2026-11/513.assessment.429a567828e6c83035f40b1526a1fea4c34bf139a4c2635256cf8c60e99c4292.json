@@ -1,0 +1,119 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "158588fb28b3637b75875de218174d9f7d242523e224cc3141e34a30c7f780df",
+  "input_digest": "429a567828e6c83035f40b1526a1fea4c34bf139a4c2635256cf8c60e99c4292",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/7823ba758430eb962bd1c79b34aaa9cf9592030e/reference/scenarios/aws-bedrock-agent/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/7823ba758430eb962bd1c79b34aaa9cf9592030e/reference/reports/invoke-agent-client-span.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/7823ba758430eb962bd1c79b34aaa9cf9592030e/reference/scenarios/google-genai/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/af28cec3dc071d5df2ffaf310773b5d73a0320b5/reference/scenarios/aws-bedrock-agent/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/af28cec3dc071d5df2ffaf310773b5d73a0320b5/reference/reports/invoke-agent-client-span.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/af28cec3dc071d5df2ffaf310773b5d73a0320b5/reference/scenarios/google-genai/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/bc6503dd8418ed9cfec3630cfb75c4047ad8fea5"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "| gen_ai.request.choice.count | (none) |\n| gen_ai.request.seed | (none) |\n| gen_ai.request.stream | [google-genai], [openai-assistants] |",
+          "path": "reference/reports/invoke-agent-client-span.md",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/af28cec3dc071d5df2ffaf310773b5d73a0320b5/reference/reports/invoke-agent-client-span.md"
+        },
+        "reviewed": {
+          "excerpt": "| gen_ai.request.choice.count | (none) |\n| gen_ai.request.seed | (none) |\n| gen_ai.request.stream | (none) |",
+          "path": "reference/reports/invoke-agent-client-span.md",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/7823ba758430eb962bd1c79b34aaa9cf9592030e/reference/reports/invoke-agent-client-span.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6h8aHi",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/98ee0d7037034567ce63a0ef80dbd72bbbd2666c/reference/scenarios/google-genai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/af28cec3dc071d5df2ffaf310773b5d73a0320b5/reference/scenarios/google-genai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/af28cec3dc071d5df2ffaf310773b5d73a0320b5",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/af28cec3dc071d5df2ffaf310773b5d73a0320b5/reference/scenarios/google-genai/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/6f70660709ea256c67b36dada0afefd90ba83fee"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    agent = \"deep-research-pro-preview-12-2025\"\n    span_attributes = {\n        \"gen_ai.operation.name\": \"invoke_agent\",\n        \"gen_ai.provider.name\": \"gcp.gemini\",\n        \"gen_ai.agent.name\": agent,\n        \"server.address\": _SERVER_ADDRESS,\n        \"server.port\": _SERVER_PORT,\n    }\n    metric_attributes = dict(span_attributes)\n    if stream:\n        span_attributes[\"gen_ai.request.stream\"] = True\n    start_time = time.perf_counter()\n    with _reference_tracer.start_as_current_span(\n        f\"invoke_agent {agent}\", kind=SpanKind.CLIENT, attributes=span_attributes, record_exception=False\n    ) as span:",
+          "path": "reference/scenarios/google-genai/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/af28cec3dc071d5df2ffaf310773b5d73a0320b5/reference/scenarios/google-genai/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "    request_model = \"gemini-2.0-flash\"\n    prompt_text = \"Tell me a joke.\"\n    span_attributes = {\n        \"gen_ai.operation.name\": \"invoke_agent\",\n        \"gen_ai.provider.name\": \"gcp.gemini\",\n        \"gen_ai.request.model\": request_model,\n        \"gen_ai.agent.name\": \"interactions_agent\",\n        \"gen_ai.request.stream\": True,\n    }\n    with _reference_tracer.start_as_current_span(\n        \"invoke_agent interactions_agent\", kind=SpanKind.CLIENT, attributes=span_attributes\n    ) as span:\n        interaction_stream = client.interactions.create(\n            model=request_model,\n            input=prompt_text,\n            stream=True,\n        )",
+          "path": "reference/scenarios/google-genai/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/98ee0d7037034567ce63a0ef80dbd72bbbd2666c/reference/scenarios/google-genai/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6yEvFC",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/98ee0d7037034567ce63a0ef80dbd72bbbd2666c/reference/scenarios/openai-assistants/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/af28cec3dc071d5df2ffaf310773b5d73a0320b5/reference/scenarios/openai-assistants/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/6f70660709ea256c67b36dada0afefd90ba83fee"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            output_messages = []\n            for event in stream:\n                if event.event == \"thread.message.completed\" and event.data.role == \"assistant\":\n                    parts = [{\"type\": \"text\", \"content\": c.text.value} for c in event.data.content if c.type == \"text\"]\n                    output_messages.append({\"role\": \"assistant\", \"parts\": parts})\n                elif event.event == \"thread.run.completed\":\n                    span.set_attribute(\"gen_ai.response.id\", event.data.id)\n                    if event.data.usage:\n                        span.set_attribute(\"gen_ai.usage.input_tokens\", event.data.usage.prompt_tokens)\n                        span.set_attribute(\"gen_ai.usage.output_tokens\", event.data.usage.completion_tokens)",
+          "path": "reference/scenarios/openai-assistants/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/af28cec3dc071d5df2ffaf310773b5d73a0320b5/reference/scenarios/openai-assistants/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "        for _event in stream:\n            pass\n\n        # In the Assistants API, usage and completion state are retrieved from the run\n        run = client.beta.threads.runs.retrieve(thread_id=thread.id, run_id=\"run-mock-001\")\n        if run.usage:\n            span.set_attribute(\"gen_ai.usage.input_tokens\", run.usage.prompt_tokens)\n            span.set_attribute(\"gen_ai.usage.output_tokens\", run.usage.completion_tokens)\n\n        messages = client.beta.threads.messages.list(thread_id=thread.id)",
+          "path": "reference/scenarios/openai-assistants/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/98ee0d7037034567ce63a0ef80dbd72bbbd2666c/reference/scenarios/openai-assistants/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6yEvFs",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/98ee0d7037034567ce63a0ef80dbd72bbbd2666c/reference/scenarios/openai-assistants/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/af28cec3dc071d5df2ffaf310773b5d73a0320b5/reference/scenarios/openai-assistants/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/6f70660709ea256c67b36dada0afefd90ba83fee"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            for event in stream:\n                if event.event == \"thread.message.completed\" and event.data.role == \"assistant\":\n                    parts = [{\"type\": \"text\", \"content\": c.text.value} for c in event.data.content if c.type == \"text\"]\n                    output_messages.append({\"role\": \"assistant\", \"parts\": parts})\n                elif event.event == \"thread.run.completed\":\n                    span.set_attribute(\"gen_ai.response.id\", event.data.id)\n                    if event.data.usage:\n                        span.set_attribute(\"gen_ai.usage.input_tokens\", event.data.usage.prompt_tokens)\n                        span.set_attribute(\"gen_ai.usage.output_tokens\", event.data.usage.completion_tokens)",
+          "path": "reference/scenarios/openai-assistants/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/af28cec3dc071d5df2ffaf310773b5d73a0320b5/reference/scenarios/openai-assistants/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "        for _event in stream:\n            pass\n\n        # In the Assistants API, usage and completion state are retrieved from the run\n        run = client.beta.threads.runs.retrieve(thread_id=thread.id, run_id=\"run-mock-001\")\n        if run.usage:\n            span.set_attribute(\"gen_ai.usage.input_tokens\", run.usage.prompt_tokens)\n            span.set_attribute(\"gen_ai.usage.output_tokens\", run.usage.completion_tokens)",
+          "path": "reference/scenarios/openai-assistants/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/98ee0d7037034567ce63a0ef80dbd72bbbd2666c/reference/scenarios/openai-assistants/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6yEvGJ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

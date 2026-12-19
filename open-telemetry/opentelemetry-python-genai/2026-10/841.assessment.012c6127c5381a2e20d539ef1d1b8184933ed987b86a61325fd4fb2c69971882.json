@@ -1,0 +1,37 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "2eb02d9fab8b9edd2a90819ba36acc819f76999f65f649e19658953056272801",
+  "input_digest": "012c6127c5381a2e20d539ef1d1b8184933ed987b86a61325fd4fb2c69971882",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/cbfba35d47bac7430fd916c2616e079380ecf612/tox.ini",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e09c6bfe7ef9ec32cab974dfcc32a66815940a15/tox.ini",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/cbfba35d47bac7430fd916c2616e079380ecf612/.github/workflows/misc.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e09c6bfe7ef9ec32cab974dfcc32a66815940a15/.github/workflows/misc.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/763f83fe5539ee50f547991f45484f328bedf9c7"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "[testenv:check-util-api]\ndescription = Fail on breaking changes to the opentelemetry-util-genai public API vs the PR base branch (main locally).\ndeps =\n  -c {toxinidir}/dev-requirements.txt\n  griffe\ncommands =\n  griffe check opentelemetry.util.genai -s util/opentelemetry-util-genai/src -a origin/{env:GITHUB_BASE_REF:main}",
+          "path": "tox.ini",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e09c6bfe7ef9ec32cab974dfcc32a66815940a15/tox.ini"
+        },
+        "reviewed": {
+          "excerpt": "[testenv:check-util-api]\ndescription = Fail on breaking changes to the opentelemetry-util-genai public API vs main.\ndeps =\n  -c {toxinidir}/dev-requirements.txt\n  griffe\ncommands =\n  griffe check opentelemetry.util.genai -s util/opentelemetry-util-genai/src -a origin/main",
+          "path": "tox.ini",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/cbfba35d47bac7430fd916c2616e079380ecf612/tox.ini"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86oiEFa",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "head": "d94984c00fa56dfca8884d50b4ca0a4512490367",
+  "merge": "88b77cbd14e7f661af220de40f9c656e3e7d94dd",
+  "merged": "2026-12-18T04:14:07Z",
+  "missing_roots": 0,
+  "number": 22092,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The span assertions here and at line 75 silently accept unexpected attributes, contrary to the exact span-attribute assertions preferred in `.github/instructions/java-tests.instructions.md:296-298`. Use `hasAttributesSatisfyingExactly` with the complete database and server attributes for both spans so these URL cases also detect unintended telemetry additions.",
+      "created": "2026-12-17T18:05:47Z",
+      "hunk": "@@ -0,0 +1,99 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+\n+package io.opentelemetry.javaagent.instrumentation.influxdb.v2_4;\n+\n+import static io.opentelemetry.sdk.testing.assertj.OpenTelemetryAssertions.equalTo;\n+import static io.opentelemetry.semconv.DbAttributes.DB_OPERATION_NAME;\n+import static io.opentelemetry.semconv.DbAttributes.DB_QUERY_SUMMARY;\n+import static io.opentelemetry.semconv.ServerAttributes.SERVER_ADDRESS;\n+import static io.opentelemetry.semconv.ServerAttributes.SERVER_PORT;\n+\n+import io.opentelemetry.api.trace.SpanKind;\n+import io.opentelemetry.instrumentation.testing.junit.AgentInstrumentationExtension;\n+import io.opentelemetry.instrumentation.testing.junit.InstrumentationExtension;\n+import okhttp3.MediaType;\n+import okhttp3.OkHttpClient;\n+import okhttp3.Protocol;\n+import okhttp3.Response;\n+import okhttp3.ResponseBody;\n+import org.influxdb.InfluxDB;\n+import org.influxdb.InfluxDBFactory;\n+import org.influxdb.dto.Query;\n+import org.junit.jupiter.api.extension.RegisterExtension;\n+import org.junit.jupiter.params.ParameterizedTest;\n+import org.junit.jupiter.params.provider.CsvSource;\n+\n+@SuppressWarnings(\"deprecation\") // createDatabase exercises the legacy client's non-query advice.\n+class InfluxDbServerPortTest {\n+  @RegisterExtension\n+  private static final InstrumentationExtension testing = AgentInstrumentationExtension.create();\n+\n+  @ParameterizedTest\n+  @CsvSource({\n+    \"http://localhost,\",\n+    \"http://localhost:80,\",\n+    \"https://localhost,\",\n+    \"https://localhost:443,\",\n+    \"http://localhost:443,443\",\n+    \"https://localhost:80,80\",\n+    \"http://localhost:8086,8086\"\n+  })\n+  void reportsOnlyNonDefaultPorts(String url, Long port) {\n+    OkHttpClient.Builder builder =\n+        new OkHttpClient.Builder()\n+            .addInterceptor(chain ->\n+                new Response.Builder()\n+                    .request(chain.request())\n+                    .protocol(Protocol.HTTP_1_1)\n+                    .code(200)\n+                    .message(\"OK\")\n+                    .body(\n+                        ResponseBody.create(\n+                            MediaType.parse(\"application/json\"),\n+                            \"{\\\"results\\\":[{\\\"statement_id\\\":0}]}\"))\n+                    .build());\n+\n+    try (InfluxDB client = InfluxDBFactory.connect(url, builder)) {\n+      client.query(new Query(\"SELECT * FROM cpu\", \"mydb\"));\n+      client.createDatabase(\"mydb\");\n+    }\n+\n+    testing.waitAndAssertTraces(\n+        trace ->\n+            trace.hasSpansSatisfyingExactly(span ->\n+                span.hasName(\"SELECT cpu\")\n+                    .hasKind(SpanKind.CLIENT)\n+                    .hasAttributesSatisfying(\n+                        equalTo(SERVER_ADDRESS, \"localhost\"), equalTo(SERVER_PORT, port))),\n+        trace ->\n+            trace.hasSpansSatisfyingExactly(span ->\n+                span.hasName(\"CREATE DATABASE mydb\")\n+                    .hasKind(SpanKind.CLIENT)\n+                    .hasAttributesSatisfying(\n+                        equalTo(SERVER_ADDRESS, \"localhost\"), equalTo(SERVER_PORT, port))));",
+      "id": "PRRT_kwDODJKVX87Fukh0",
+      "opened": "2026-12-17T18:05:47Z",
+      "path": "instrumentation/influxdb-2.4/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/influxdb/v2_4/InfluxDbServerPortTest.java",
+      "replies": [
+        {
+          "at": "2026-12-17T18:27:57Z",
+          "body": "Updated both span assertions to check the complete database and server attributes exactly in aac527447c729f36befd97588a6d2b2088e3045d.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22092#discussion_r4967110309"
+        }
+      ],
+      "reviewed": "5d81bc0e2f0da1623eb2cde7517024f790df802a",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22092#discussion_r4966807572"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "These histogram-point assertions use `hasAttributesSatisfying`, so additional emitted attributes would still pass; the CREATE DATABASE point has the same gap at `InfluxDbServerPortTest.java:94`. Please assert the complete point attributes exactly, including the other emitted DB attributes as in `InfluxDbLegacyQueryLifecycleTest.java:182-188`.",
+      "created": "2026-12-17T18:05:47Z",
+      "hunk": "@@ -0,0 +1,99 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+\n+package io.opentelemetry.javaagent.instrumentation.influxdb.v2_4;\n+\n+import static io.opentelemetry.sdk.testing.assertj.OpenTelemetryAssertions.equalTo;\n+import static io.opentelemetry.semconv.DbAttributes.DB_OPERATION_NAME;\n+import static io.opentelemetry.semconv.DbAttributes.DB_QUERY_SUMMARY;\n+import static io.opentelemetry.semconv.ServerAttributes.SERVER_ADDRESS;\n+import static io.opentelemetry.semconv.ServerAttributes.SERVER_PORT;\n+\n+import io.opentelemetry.api.trace.SpanKind;\n+import io.opentelemetry.instrumentation.testing.junit.AgentInstrumentationExtension;\n+import io.opentelemetry.instrumentation.testing.junit.InstrumentationExtension;\n+import okhttp3.MediaType;\n+import okhttp3.OkHttpClient;\n+import okhttp3.Protocol;\n+import okhttp3.Response;\n+import okhttp3.ResponseBody;\n+import org.influxdb.InfluxDB;\n+import org.influxdb.InfluxDBFactory;\n+import org.influxdb.dto.Query;\n+import org.junit.jupiter.api.extension.RegisterExtension;\n+import org.junit.jupiter.params.ParameterizedTest;\n+import org.junit.jupiter.params.provider.CsvSource;\n+\n+@SuppressWarnings(\"deprecation\") // createDatabase exercises the legacy client's non-query advice.\n+class InfluxDbServerPortTest {\n+  @RegisterExtension\n+  private static final InstrumentationExtension testing = AgentInstrumentationExtension.create();\n+\n+  @ParameterizedTest\n+  @CsvSource({\n+    \"http://localhost,\",\n+    \"http://localhost:80,\",\n+    \"https://localhost,\",\n+    \"https://localhost:443,\",\n+    \"http://localhost:443,443\",\n+    \"https://localhost:80,80\",\n+    \"http://localhost:8086,8086\"\n+  })\n+  void reportsOnlyNonDefaultPorts(String url, Long port) {\n+    OkHttpClient.Builder builder =\n+        new OkHttpClient.Builder()\n+            .addInterceptor(chain ->\n+                new Response.Builder()\n+                    .request(chain.request())\n+                    .protocol(Protocol.HTTP_1_1)\n+                    .code(200)\n+                    .message(\"OK\")\n+                    .body(\n+                        ResponseBody.create(\n+                            MediaType.parse(\"application/json\"),\n+                            \"{\\\"results\\\":[{\\\"statement_id\\\":0}]}\"))\n+                    .build());\n+\n+    try (InfluxDB client = InfluxDBFactory.connect(url, builder)) {\n+      client.query(new Query(\"SELECT * FROM cpu\", \"mydb\"));\n+      client.createDatabase(\"mydb\");\n+    }\n+\n+    testing.waitAndAssertTraces(\n+        trace ->\n+            trace.hasSpansSatisfyingExactly(span ->\n+                span.hasName(\"SELECT cpu\")\n+                    .hasKind(SpanKind.CLIENT)\n+                    .hasAttributesSatisfying(\n+                        equalTo(SERVER_ADDRESS, \"localhost\"), equalTo(SERVER_PORT, port))),\n+        trace ->\n+            trace.hasSpansSatisfyingExactly(span ->\n+                span.hasName(\"CREATE DATABASE mydb\")\n+                    .hasKind(SpanKind.CLIENT)\n+                    .hasAttributesSatisfying(\n+                        equalTo(SERVER_ADDRESS, \"localhost\"), equalTo(SERVER_PORT, port))));\n+\n+    testing.waitAndAssertMetrics(\n+        \"io.opentelemetry.influxdb-2.4\",\n+        metric ->\n+            metric\n+                .hasName(\"db.client.operation.duration\")\n+                .hasHistogramPointsSatisfying(\n+                    point ->\n+                        point\n+                            .hasCount(1)\n+                            .hasAttributesSatisfying(\n+                                equalTo(DB_QUERY_SUMMARY, \"SELECT cpu\"),\n+                                equalTo(SERVER_ADDRESS, \"localhost\"),\n+                                equalTo(SERVER_PORT, port)),\n+                    point ->\n+                        point\n+                            .hasCount(1)\n+                            .hasAttributesSatisfying(\n+                                equalTo(DB_OPERATION_NAME, \"CREATE DATABASE\"),\n+                                equalTo(SERVER_ADDRESS, \"localhost\"),\n+                                equalTo(SERVER_PORT, port))));",
+      "id": "PRRT_kwDODJKVX87Fukii",
+      "opened": "2026-12-17T18:05:47Z",
+      "path": "instrumentation/influxdb-2.4/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/influxdb/v2_4/InfluxDbServerPortTest.java",
+      "replies": [
+        {
+          "at": "2026-12-17T18:28:04Z",
+          "body": "Updated both histogram points to assert the complete database and server attributes exactly in aac527447c729f36befd97588a6d2b2088e3045d.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22092#discussion_r4967111845"
+        }
+      ],
+      "reviewed": "5d81bc0e2f0da1623eb2cde7517024f790df802a",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22092#discussion_r4966807648"
+    }
+  ]
+}

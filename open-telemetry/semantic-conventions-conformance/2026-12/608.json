@@ -1,0 +1,31 @@
+{
+  "head": "7022119f45574c6a7e6facc4062243e78d9d9d89",
+  "merge": "2c9cd624ecf07ff10c805d77a95f8237cbf35887",
+  "merged": "2026-12-11T23:56:46Z",
+  "missing_roots": 0,
+  "number": 608,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: On a fresh checkout without Chrome, running this before `npm --prefix tools/js test` downloads an unpinned `playwright-core` instead of using the lockfile.\n\n```suggestion\nnpm ci --ignore-scripts --prefix tools/js/browser-runner\nnpm --prefix tools/js/browser-runner exec playwright-core install chromium\n```",
+      "created": "2026-12-11T23:23:48Z",
+      "hunk": "@@ -13,6 +13,22 @@ tools/js/src/               `otel-conformance-js`, the launcher\n tools/js/tests/             the launcher's tests\n ```\n \n+## Testing the shared helpers\n+\n+Run the HTTP test client, scenario SDK, and browser runner suites from the\n+repository root:\n+\n+```sh\n+npm --prefix tools/js test\n+```\n+\n+The command installs the locked dependencies and tests the source packages.\n+Use an installed Google Chrome, or install the browser runner's Chromium fallback:\n+\n+```sh\n+npm --prefix tools/js/browser-runner exec playwright-core install chromium",
+      "id": "PRRT_kwDOTuzK5c7DIy7X",
+      "opened": "2026-12-11T23:25:02Z",
+      "path": "tools/js/README.md",
+      "replies": [
+        {
+          "at": "2026-12-11T23:31:09Z",
+          "body": "bae989fca6bdfc2c2596e4d8a5cf0f359040ae8a 7022119f45574c6a7e6facc4062243e78d9d9d89",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/608#discussion_r4895285723"
+        }
+      ],
+      "reviewed": "08febdae922157c37ed23f57fdd8ada618243189",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/608#discussion_r4895220916"
+    }
+  ]
+}

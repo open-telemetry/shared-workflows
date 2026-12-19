@@ -1,0 +1,37 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "4909ac0d0e593d05dbee732207c85145e1a76e34f61fcf831a9b029ac451c320",
+  "input_digest": "e4a2dcb1b4e73fc469841a657a979cb2e694d80d8529b674f2df8e055ae960aa",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/31c3e16f4efc4199069aaa8466a0d8779221f1d6/scenarios/http/dotnet/http-dotnet-conformance.slnx",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7055f29d5e1f5f99806c387b027ebac1b958a330/scenarios/http/dotnet/http-dotnet-conformance.slnx",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7055f29d5e1f5f99806c387b027ebac1b958a330/scenarios/http/dotnet/aspnetcore/native/server/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7055f29d5e1f5f99806c387b027ebac1b958a330/scenarios/http/dotnet/aspnetcore/native/OpenTelemetryAspNetCoreServer.csproj",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/2f880435b5906f93c58372ec80c3989318ee8fd0"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    <Project Path=\"aspnetcore/native/OpenTelemetryAspNetCoreServer.csproj\" />",
+          "path": "scenarios/http/dotnet/http-dotnet-conformance.slnx",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7055f29d5e1f5f99806c387b027ebac1b958a330/scenarios/http/dotnet/http-dotnet-conformance.slnx"
+        },
+        "reviewed": {
+          "excerpt": "    <Project Path=\"aspnetcore/opentelemetry-aspnetcore/OpenTelemetryAspNetCoreServer.csproj\" />",
+          "path": "scenarios/http/dotnet/http-dotnet-conformance.slnx",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/31c3e16f4efc4199069aaa8466a0d8779221f1d6/scenarios/http/dotnet/http-dotnet-conformance.slnx"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c66bKQH",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

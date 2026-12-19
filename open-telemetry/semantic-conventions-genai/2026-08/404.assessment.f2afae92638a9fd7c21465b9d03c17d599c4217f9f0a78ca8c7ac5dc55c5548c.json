@@ -1,0 +1,350 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "4e8e4c4561f0b2fa47d95f05e2b0b019704faf6866dfe3e37010b67984be41b1",
+  "input_digest": "f2afae92638a9fd7c21465b9d03c17d599c4217f9f0a78ca8c7ac5dc55c5548c",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f7c7f23c19f1339db7fb1f3b2c064a9955f60433/model/mcp/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/683c74506292a4c0ad1c772982e7d51e6128ba5d/model/mcp/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/92d9edced6d7cc7167ed57666f2f3d60bafe9aa2"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      If the span status is set to `ERROR`, the status description SHOULD match the `JSONRPCError.message` if the message is available.\n    stability: development",
+          "path": "model/mcp/spans.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/683c74506292a4c0ad1c772982e7d51e6128ba5d/model/mcp/spans.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      The status description SHOULD match the `JSONRPCError.message` if the message is available.\n    stability: development",
+          "path": "model/mcp/spans.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/f7c7f23c19f1339db7fb1f3b2c064a9955f60433/model/mcp/spans.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6UQ2gN",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f7c7f23c19f1339db7fb1f3b2c064a9955f60433/model/mcp/common.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/683c74506292a4c0ad1c772982e7d51e6128ba5d/model/mcp/common.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/92d9edced6d7cc7167ed57666f2f3d60bafe9aa2"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - ref: error.type\n        requirement_level:\n          conditionally_required: If and only if the operation fails.\n        note: |\n          When the response carries a JSON-RPC error code that classifies as an error,\n          `error.type` SHOULD be set to the string representation of that code. See\n          `rpc.response.status_code` for which codes classify as errors. Otherwise\n          (for example on timeouts or transport errors) it SHOULD be set following the\n          [`error.type`](https://github.com/open-telemetry/semantic-conventions/blob/v1.43.0/docs/registry/attributes/error.md)\n          guidance.",
+          "path": "model/mcp/common.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/683c74506292a4c0ad1c772982e7d51e6128ba5d/model/mcp/common.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      - ref: error.type\n        requirement_level:\n          conditionally_required: If and only if the operation fails.\n        note: |\n          This attribute SHOULD be set to the string representation of the JSON-RPC\n          error code, if one is returned.\n\n          For client spans, `error.type` SHOULD be set for any failed request or error response\n          (including both client-side and server-side errors).\n\n          For server spans, `error.type` SHOULD only be set if the response status code indicates an\n          error, or for timeouts or transport errors. `error.type` SHOULD NOT be set on server spans\n          for client-side errors.",
+          "path": "model/mcp/common.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/f7c7f23c19f1339db7fb1f3b2c064a9955f60433/model/mcp/common.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6UQ2gW",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f7c7f23c19f1339db7fb1f3b2c064a9955f60433/changelog.d/389.bugfix.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/683c74506292a4c0ad1c772982e7d51e6128ba5d/changelog.d/389.bugfix.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/92d9edced6d7cc7167ed57666f2f3d60bafe9aa2"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Clarify MCP error reporting: MCP server telemetry no longer reports client-side errors as failures, while MCP client telemetry reports all JSON-RPC error codes as errors.",
+          "path": "changelog.d/389.bugfix.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/683c74506292a4c0ad1c772982e7d51e6128ba5d/changelog.d/389.bugfix.md"
+        },
+        "reviewed": {
+          "excerpt": "Fix MCP server span status and `error.type` conventions to not mark client-side errors (such as parse errors, \ninvalid requests, method not found, and invalid parameters) as server-side failures.",
+          "path": "changelog.d/389.bugfix.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/f7c7f23c19f1339db7fb1f3b2c064a9955f60433/changelog.d/389.bugfix.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6UQ2gi",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f7c7f23c19f1339db7fb1f3b2c064a9955f60433/model/mcp/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/683c74506292a4c0ad1c772982e7d51e6128ba5d/model/mcp/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f7c7f23c19f1339db7fb1f3b2c064a9955f60433/reference/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/683c74506292a4c0ad1c772982e7d51e6128ba5d/reference/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f7c7f23c19f1339db7fb1f3b2c064a9955f60433/reference/scenarios/mcp/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/683c74506292a4c0ad1c772982e7d51e6128ba5d/reference/scenarios/mcp/scenario.py"
+      ],
+      "id": "PRRT_kwDOSUeMrM6UQ2gt",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/92d9edced6d7cc7167ed57666f2f3d60bafe9aa2/model/mcp/common.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/683c74506292a4c0ad1c772982e7d51e6128ba5d/model/mcp/common.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/f819db45f18617e37d75e09e2343d4739fff6501"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - ref: error.type\n        requirement_level:\n          conditionally_required: If and only if the operation fails.\n        note: |\n          When the response carries a JSON-RPC error code that classifies as an error,\n          `error.type` SHOULD be set to the string representation of that code. See\n          `rpc.response.status_code` for which codes classify as errors. Otherwise\n          (for example on timeouts or transport errors) it SHOULD be set following the\n          [`error.type`](https://github.com/open-telemetry/semantic-conventions/blob/v1.43.0/docs/registry/attributes/error.md)\n          guidance.",
+          "path": "model/mcp/common.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/683c74506292a4c0ad1c772982e7d51e6128ba5d/model/mcp/common.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      - ref: error.type\n        requirement_level:\n          conditionally_required: If and only if the operation fails.\n        note: |\n          This attribute SHOULD be set to the string representation of the JSON-RPC\n          error code, if one is returned.\n\n          For client spans, `error.type` SHOULD be set for any failed request or error response\n          (including both client-side and server-side errors).\n\n          For server spans, `error.type` SHOULD only be set if the response status code indicates a\n          server-side error, or for timeouts or transport errors. `error.type` SHOULD NOT be set on server spans\n          for client-side errors.",
+          "path": "model/mcp/common.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/92d9edced6d7cc7167ed57666f2f3d60bafe9aa2/model/mcp/common.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6URSo6",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/92d9edced6d7cc7167ed57666f2f3d60bafe9aa2/docs/gen-ai/mcp.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/683c74506292a4c0ad1c772982e7d51e6128ba5d/docs/gen-ai/mcp.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/compare/92d9edced6d7cc7167ed57666f2f3d60bafe9aa2...c308e236801bc5c5e7100411d90cd8e7c3abc109",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/92d9edced6d7cc7167ed57666f2f3d60bafe9aa2/docs/gen-ai/anthropic.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/683c74506292a4c0ad1c772982e7d51e6128ba5d/docs/gen-ai/anthropic.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "| [`server.address`](https://github.com/open-telemetry/semantic-conventions/blob/v1.43.0/docs/registry/attributes/server.md) | ![Stable](https://img.shields.io/badge/-stable-lightgreen) | `Recommended` | string | GenAI server address. [22] | `example.com`; `10.1.2.80`; `/tmp/my.sock` |",
+          "path": "docs/gen-ai/anthropic.md",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/683c74506292a4c0ad1c772982e7d51e6128ba5d/docs/gen-ai/anthropic.md"
+        },
+        "reviewed": {
+          "excerpt": "| [`server.address`](/docs/registry/attributes/server.md) | ![Stable](https://img.shields.io/badge/-stable-lightgreen) | `Recommended` | string | GenAI server address. [22] | `example.com`; `10.1.2.80`; `/tmp/my.sock` |",
+          "path": "docs/gen-ai/anthropic.md",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/92d9edced6d7cc7167ed57666f2f3d60bafe9aa2/docs/gen-ai/anthropic.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6URSoq",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM6UhiMh",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/379e2aed67c88404e2f500b45878e1c6c041b840/model/mcp/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/683c74506292a4c0ad1c772982e7d51e6128ba5d/model/mcp/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/683c74506292a4c0ad1c772982e7d51e6128ba5d/model/mcp/common.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/379e2aed67c88404e2f500b45878e1c6c041b840/changelog.d/389.bugfix.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/683c74506292a4c0ad1c772982e7d51e6128ba5d/changelog.d/389.bugfix.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/ce7dd80d615763896ddbfa637b6e2781432a8cf7"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "          The following error codes indicate that the caller sent a request the\n          receiver could not serve and SHOULD NOT be considered errors:\n\n          - `-32700` (`Parse error`)\n          - `-32600` (`Invalid Request`)\n          - `-32601` (`Method not found`)\n          - `-32602` (`Invalid params`) - also returned when the requested tool\n            does not exist\n          - `-32002` ([`Resource not found`](https://modelcontextprotocol.io/specification/2025-11-25/server/resources#error-handling))\n\n          Any other error code SHOULD be considered an error.",
+          "path": "model/mcp/common.yaml",
+          "source": "merged-3",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/683c74506292a4c0ad1c772982e7d51e6128ba5d/model/mcp/common.yaml"
+        },
+        "reviewed": {
+          "excerpt": "          The following status codes SHOULD be considered errors:\n\n          - `-32603` (`Internal error`)\n          - Any error code in the range `-32000` to `-32099` (`Server error`)",
+          "path": "model/mcp/spans.yaml",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/379e2aed67c88404e2f500b45878e1c6c041b840/model/mcp/spans.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6VTfim",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/379e2aed67c88404e2f500b45878e1c6c041b840/model/mcp/common.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/379e2aed67c88404e2f500b45878e1c6c041b840/model/mcp/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/683c74506292a4c0ad1c772982e7d51e6128ba5d/model/mcp/common.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/683c74506292a4c0ad1c772982e7d51e6128ba5d/model/mcp/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/ce7dd80d615763896ddbfa637b6e2781432a8cf7"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - ref: error.type\n        requirement_level:\n          conditionally_required: If and only if the operation fails.",
+          "path": "model/mcp/common.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/683c74506292a4c0ad1c772982e7d51e6128ba5d/model/mcp/common.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      - ref: error.type\n        requirement_level:\n          conditionally_required: >\n            On client spans, if and only if the operation fails. On server spans,\n            if and only if the operation fails with a server-side error, timeout, or transport error.",
+          "path": "model/mcp/common.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/379e2aed67c88404e2f500b45878e1c6c041b840/model/mcp/common.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6VTfir",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/379e2aed67c88404e2f500b45878e1c6c041b840/model/mcp/common.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/379e2aed67c88404e2f500b45878e1c6c041b840/model/mcp/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/683c74506292a4c0ad1c772982e7d51e6128ba5d/model/mcp/common.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/683c74506292a4c0ad1c772982e7d51e6128ba5d/model/mcp/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/ce7dd80d615763896ddbfa637b6e2781432a8cf7"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - ref: error.type\n        requirement_level:\n          conditionally_required: If and only if the operation fails.\n        note: |\n          When the response carries a JSON-RPC error code that classifies as an error,\n          `error.type` SHOULD be set to the string representation of that code. See\n          `rpc.response.status_code` for which codes classify as errors. Otherwise\n          (for example on timeouts or transport errors) it SHOULD be set following the\n          [`error.type`](https://github.com/open-telemetry/semantic-conventions/blob/v1.43.0/docs/registry/attributes/error.md)\n          guidance.",
+          "path": "model/mcp/common.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/683c74506292a4c0ad1c772982e7d51e6128ba5d/model/mcp/common.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      - ref: error.type\n        requirement_level:\n          conditionally_required: >\n            On client spans, if and only if the operation fails. On server spans,\n            if and only if the operation fails with a server-side error, timeout, or transport error.\n        note: |\n          On client spans, `error.type` SHOULD be set for any failed request or error response,\n          including both client-side and server-side errors.\n\n          On server spans, `error.type` SHOULD NOT be set for client-side errors. See\n          `rpc.response.status_code` for which error codes are considered server-side.",
+          "path": "model/mcp/common.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/379e2aed67c88404e2f500b45878e1c6c041b840/model/mcp/common.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6VTfis",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/379e2aed67c88404e2f500b45878e1c6c041b840/model/mcp/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/683c74506292a4c0ad1c772982e7d51e6128ba5d/model/mcp/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/379e2aed67c88404e2f500b45878e1c6c041b840/model/mcp/common.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/683c74506292a4c0ad1c772982e7d51e6128ba5d/model/mcp/common.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/ce7dd80d615763896ddbfa637b6e2781432a8cf7"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      **Span status**: refer to the [Recording Errors](https://github.com/open-telemetry/semantic-conventions/blob/v1.43.0/docs/general/recording-errors.md)\n      document for details on how to record span status. See also `rpc.response.status_code` attribute\n      for the details on which values classify as errors.",
+          "path": "model/mcp/spans.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/683c74506292a4c0ad1c772982e7d51e6128ba5d/model/mcp/spans.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      **Span status**: refer to the [Recording Errors](https://github.com/open-telemetry/semantic-conventions/blob/v1.41.0/docs/general/recording-errors.md)\n      document for details on how to record span status. See also `rpc.response.status_code` attribute\n      for the details on which values classify as errors.",
+          "path": "model/mcp/spans.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/379e2aed67c88404e2f500b45878e1c6c041b840/model/mcp/spans.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6VTfiu",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/379e2aed67c88404e2f500b45878e1c6c041b840/model/mcp/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/379e2aed67c88404e2f500b45878e1c6c041b840/model/mcp/common.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/379e2aed67c88404e2f500b45878e1c6c041b840/model/mcp/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/683c74506292a4c0ad1c772982e7d51e6128ba5d/model/mcp/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/683c74506292a4c0ad1c772982e7d51e6128ba5d/model/mcp/common.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/683c74506292a4c0ad1c772982e7d51e6128ba5d/model/mcp/metrics.yaml"
+      ],
+      "id": "PRRT_kwDOSUeMrM6VTfiv",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/379e2aed67c88404e2f500b45878e1c6c041b840/model/mcp/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/683c74506292a4c0ad1c772982e7d51e6128ba5d/model/mcp/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/683c74506292a4c0ad1c772982e7d51e6128ba5d/model/mcp/common.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/683c74506292a4c0ad1c772982e7d51e6128ba5d/model/mcp/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/ce7dd80d615763896ddbfa637b6e2781432a8cf7"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "          The following error codes indicate that the caller sent a request the\n          receiver could not serve and SHOULD NOT be considered errors:\n\n          - `-32700` (`Parse error`)\n          - `-32600` (`Invalid Request`)\n          - `-32601` (`Method not found`)\n          - `-32602` (`Invalid params`) - also returned when the requested tool\n            does not exist\n          - `-32002` ([`Resource not found`](https://modelcontextprotocol.io/specification/2025-11-25/server/resources#error-handling))\n\n          Any other error code SHOULD be considered an error.",
+          "path": "model/mcp/common.yaml",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/683c74506292a4c0ad1c772982e7d51e6128ba5d/model/mcp/common.yaml"
+        },
+        "reviewed": {
+          "excerpt": "          The following status codes SHOULD be considered errors:\n\n          - `-32603` (`Internal error`)\n          - Any error code in the range `-32000` to `-32099` (`Server error`)",
+          "path": "model/mcp/spans.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/379e2aed67c88404e2f500b45878e1c6c041b840/model/mcp/spans.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6VTfiy",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/fe39ebb274afead9aed288bbbf08a00ba85a4ec0/model/mcp/common.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/683c74506292a4c0ad1c772982e7d51e6128ba5d/model/mcp/common.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/fe39ebb274afead9aed288bbbf08a00ba85a4ec0/model/mcp/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/683c74506292a4c0ad1c772982e7d51e6128ba5d/model/mcp/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/0e5e6a8d59d38c9c19556a5164a83cc11a7d53ff"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "          The following error codes indicate that the caller sent a request the\n          receiver could not serve and SHOULD NOT be considered errors:",
+          "path": "model/mcp/common.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/683c74506292a4c0ad1c772982e7d51e6128ba5d/model/mcp/common.yaml"
+        },
+        "reviewed": {
+          "excerpt": "          The following error codes indicate that the caller sent a request the\n          server could not serve and SHOULD NOT be considered errors:",
+          "path": "model/mcp/common.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/fe39ebb274afead9aed288bbbf08a00ba85a4ec0/model/mcp/common.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6Vr5gX",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM6WJQcn",
+      "kind": null,
+      "status": "other"
+    }
+  ]
+}

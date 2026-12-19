@@ -1,0 +1,304 @@
+{
+  "head": "744ab90f629ce5c0875b28083292abf6263fd615",
+  "merge": "6447c3c9983582e562cc60ffc8afdb8467a07b0e",
+  "merged": "2026-12-15T07:50:47Z",
+  "missing_roots": 0,
+  "number": 21993,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Please remove the new `.as(...)` description. `.github/instructions/java-tests.instructions.md:58-60` explicitly disallows adding AssertJ descriptions; keep the direct equality assertion instead.",
+      "created": "2026-12-14T02:38:37Z",
+      "hunk": "@@ -145,4 +147,75 @@ void idsGeneratedWhenSpanProvided() throws ReflectiveOperationException {\n       logger.removeHandler(handler);\n     }\n   }\n+\n+  @Test\n+  void partialCorrelationValues() throws ReflectiveOperationException {\n+    Logger logger = LogContext.getLogContext().getLogger(\"partialCorrelationValues\");\n+    logger.setLevel(Level.INFO);\n+    Method getMdcCopy = null;\n+    try {\n+      getMdcCopy = ExtLogRecord.class.getMethod(\"getMdcCopy\");\n+    } catch (NoSuchMethodException ignored) {\n+      // ignored\n+    }\n+\n+    String[] keys = {\"trace_id\", \"span_id\", \"trace_flags\"};\n+    for (boolean withSpan : new boolean[] {false, true}) {\n+      for (boolean snapshot : new boolean[] {false, true}) {\n+        for (int mask = 0; mask < 8; mask++) {\n+          MDC.clear();\n+          try {\n+            Map<String, String> expected = new HashMap<>();\n+            expected.put(\"unrelated\", \"application\");\n+            for (int i = 0; i < keys.length; i++) {\n+              if ((mask & (1 << i)) != 0) {\n+                expected.put(keys[i], \"application-\" + keys[i]);\n+              }\n+            }\n+            expected.forEach(MDC::put);\n+            ExtLogRecord record = new ExtLogRecord(Level.INFO, \"message\", getClass().getName());\n+            if (snapshot) {\n+              record.copyMdc();\n+            }\n+            Span span = null;\n+            if (withSpan) {\n+              span =\n+                  testing.runWithSpan(\n+                      \"test\",\n+                      () -> {\n+                        logger.logRaw(record);\n+                        return Span.current();\n+                      });\n+            } else {\n+              logger.logRaw(record);\n+            }\n+            if (snapshot) {\n+              MDC.clear();\n+            }\n+            if (span != null && !expected.containsKey(\"trace_id\")) {\n+              expected.put(\"trace_id\", span.getSpanContext().getTraceId());\n+              expected.put(\"span_id\", span.getSpanContext().getSpanId());\n+              expected.put(\"trace_flags\", span.getSpanContext().getTraceFlags().asHex());\n+            }\n+            for (String key : keys) {\n+              assertThat(record.getMdc(key))\n+                  .as(\"mask=%s key=%s\", mask, key)\n+                  .isEqualTo(expected.get(key));",
+      "id": "PRRT_kwDODJKVX87DmY3v",
+      "opened": "2026-12-14T02:38:38Z",
+      "path": "instrumentation/jboss-logmanager/jboss-logmanager-mdc-1.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/jbosslogmanager/mdc/v1_1/JbossLogmanagerMdcTest.java",
+      "replies": [
+        {
+          "at": "2026-12-14T02:54:27Z",
+          "body": "Removed the description in `1570478ddab8` and kept the equality assertion and its coverage.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21993#discussion_r4907838771"
+        }
+      ],
+      "reviewed": "919fa56fa3d94482b1cb74b46f7fbc9b80c40e07",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21993#discussion_r4907751370"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Remove the new AssertJ `.as(\"mask=%s key=%s\", mask, key)` description from `partialCorrelationValues` in `JbossLogmanagerMdcTest`. Keep the equality assertion, its coverage, and the production behavior unchanged. The Java test instructions disallow new AssertJ descriptions. Run the targeted JBoss MDC tests and formatting.\n\nUpdate this PR directly on `open-telemetry/opentelemetry-java-instrumentation:copilot/open-telemetryopentelemetry-java-instrumentation`. Keep the GitHub-assigned branch and the existing draft state and base. Do not rename the branch or create a replacement branch or PR. If GitHub creates a follow-up branch itself, keep its assigned name.",
+      "created": "2026-12-14T02:42:38Z",
+      "hunk": "@@ -145,4 +147,75 @@ void idsGeneratedWhenSpanProvided() throws ReflectiveOperationException {\n       logger.removeHandler(handler);\n     }\n   }\n+\n+  @Test\n+  void partialCorrelationValues() throws ReflectiveOperationException {\n+    Logger logger = LogContext.getLogContext().getLogger(\"partialCorrelationValues\");\n+    logger.setLevel(Level.INFO);\n+    Method getMdcCopy = null;\n+    try {\n+      getMdcCopy = ExtLogRecord.class.getMethod(\"getMdcCopy\");\n+    } catch (NoSuchMethodException ignored) {\n+      // ignored\n+    }\n+\n+    String[] keys = {\"trace_id\", \"span_id\", \"trace_flags\"};\n+    for (boolean withSpan : new boolean[] {false, true}) {\n+      for (boolean snapshot : new boolean[] {false, true}) {\n+        for (int mask = 0; mask < 8; mask++) {\n+          MDC.clear();\n+          try {\n+            Map<String, String> expected = new HashMap<>();\n+            expected.put(\"unrelated\", \"application\");\n+            for (int i = 0; i < keys.length; i++) {\n+              if ((mask & (1 << i)) != 0) {\n+                expected.put(keys[i], \"application-\" + keys[i]);\n+              }\n+            }\n+            expected.forEach(MDC::put);\n+            ExtLogRecord record = new ExtLogRecord(Level.INFO, \"message\", getClass().getName());\n+            if (snapshot) {\n+              record.copyMdc();\n+            }\n+            Span span = null;\n+            if (withSpan) {\n+              span =\n+                  testing.runWithSpan(\n+                      \"test\",\n+                      () -> {\n+                        logger.logRaw(record);\n+                        return Span.current();\n+                      });\n+            } else {\n+              logger.logRaw(record);\n+            }\n+            if (snapshot) {\n+              MDC.clear();\n+            }\n+            if (span != null && !expected.containsKey(\"trace_id\")) {\n+              expected.put(\"trace_id\", span.getSpanContext().getTraceId());\n+              expected.put(\"span_id\", span.getSpanContext().getSpanId());\n+              expected.put(\"trace_flags\", span.getSpanContext().getTraceFlags().asHex());\n+            }\n+            for (String key : keys) {\n+              assertThat(record.getMdc(key))\n+                  .as(\"mask=%s key=%s\", mask, key)",
+      "id": "PRRT_kwDODJKVX87Dmchc",
+      "opened": "2026-12-14T02:42:38Z",
+      "path": "instrumentation/jboss-logmanager/jboss-logmanager-mdc-1.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/jbosslogmanager/mdc/v1_1/JbossLogmanagerMdcTest.java",
+      "replies": [
+        {
+          "at": "2026-12-14T02:49:00Z",
+          "body": "Addressed in 1570478d. The targeted JBoss MDC tests and formatting check passed.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21993#discussion_r4907809573"
+        }
+      ],
+      "reviewed": "919fa56fa3d94482b1cb74b46f7fbc9b80c40e07",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21993#discussion_r4907774243"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Please make this matrix a `@ParameterizedTest` with `withSpan`, `snapshot`, and `mask` arguments, following `.github/instructions/java-tests.instructions.md` (Parameterized cases). A failure inside these loops reports none of those inputs and prevents the remaining combinations from running; separate invocations make the failing correlation/snapshot scenario identifiable while preserving the same coverage.",
+      "created": "2026-12-14T02:58:19Z",
+      "hunk": "@@ -145,4 +147,73 @@ void idsGeneratedWhenSpanProvided() throws ReflectiveOperationException {\n       logger.removeHandler(handler);\n     }\n   }\n+\n+  @Test\n+  void partialCorrelationValues() throws ReflectiveOperationException {\n+    Logger logger = LogContext.getLogContext().getLogger(\"partialCorrelationValues\");\n+    logger.setLevel(Level.INFO);\n+    Method getMdcCopy = null;\n+    try {\n+      getMdcCopy = ExtLogRecord.class.getMethod(\"getMdcCopy\");\n+    } catch (NoSuchMethodException ignored) {\n+      // ignored\n+    }\n+\n+    String[] keys = {\"trace_id\", \"span_id\", \"trace_flags\"};\n+    for (boolean withSpan : new boolean[] {false, true}) {\n+      for (boolean snapshot : new boolean[] {false, true}) {\n+        for (int mask = 0; mask < 8; mask++) {",
+      "id": "PRRT_kwDODJKVX87Dmpx3",
+      "opened": "2026-12-14T02:58:19Z",
+      "path": "instrumentation/jboss-logmanager/jboss-logmanager-mdc-1.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/jbosslogmanager/mdc/v1_1/JbossLogmanagerMdcTest.java",
+      "replies": [
+        {
+          "at": "2026-12-14T03:17:40Z",
+          "body": "Fixed in `c372926b3193`. All 32 combinations now run as separate test cases, and the invocation name identifies `withSpan`, `snapshot`, and `mask`. The assertions are unchanged.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21993#discussion_r4907957373"
+        }
+      ],
+      "reviewed": "1570478ddab8d418f5d9457546a65809ebcb44e2",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21993#discussion_r4907860676"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Turn `partialCorrelationValues` in `JbossLogmanagerMdcTest` into a parameterized test with separate invocations for `withSpan`, `snapshot`, and `mask`. Preserve the existing two-by-two-by-eight matrix and assertions, including the optional `getMdcCopy` check for supported versions. Use a nearby method source so failure output identifies the inputs without AssertJ descriptions. Keep the scope test-only, do not change production behavior, and run targeted formatting and JBoss MDC tests.\n\nUpdate this PR directly on `open-telemetry/opentelemetry-java-instrumentation:copilot/open-telemetryopentelemetry-java-instrumentation`. Preserve the draft state and base. Keep the GitHub-assigned branch without renaming it or creating a replacement branch or PR. If GitHub creates a follow-up branch itself, keep its assigned name.",
+      "created": "2026-12-14T03:01:05Z",
+      "hunk": "@@ -145,4 +147,73 @@ void idsGeneratedWhenSpanProvided() throws ReflectiveOperationException {\n       logger.removeHandler(handler);\n     }\n   }\n+\n+  @Test\n+  void partialCorrelationValues() throws ReflectiveOperationException {\n+    Logger logger = LogContext.getLogContext().getLogger(\"partialCorrelationValues\");\n+    logger.setLevel(Level.INFO);\n+    Method getMdcCopy = null;\n+    try {\n+      getMdcCopy = ExtLogRecord.class.getMethod(\"getMdcCopy\");\n+    } catch (NoSuchMethodException ignored) {\n+      // ignored\n+    }\n+\n+    String[] keys = {\"trace_id\", \"span_id\", \"trace_flags\"};\n+    for (boolean withSpan : new boolean[] {false, true}) {",
+      "id": "PRRT_kwDODJKVX87Dmrth",
+      "opened": "2026-12-14T03:01:05Z",
+      "path": "instrumentation/jboss-logmanager/jboss-logmanager-mdc-1.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/jbosslogmanager/mdc/v1_1/JbossLogmanagerMdcTest.java",
+      "replies": [
+        {
+          "at": "2026-12-14T03:10:59Z",
+          "body": "Addressed in c372926b. Targeted formatting and JBoss MDC tests passed with baseline and latest dependencies.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21993#discussion_r4907923948"
+        }
+      ],
+      "reviewed": "1570478ddab8d418f5d9457546a65809ebcb44e2",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21993#discussion_r4907874018"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this existing draft PR directly on `open-telemetry/opentelemetry-java-instrumentation:copilot/open-telemetryopentelemetry-java-instrumentation`. Keep the cloud-assigned branch and any platform-assigned follow-up branch; do not rename, create a replacement branch or open a separate PR. Preserve the target base and draft state. Do not edit the PR title or description.\n\nKeep this PR focused on JBoss correlation and leave production behavior unchanged. The new partialCorrelationValues matrix covers default names. Add focused installed-agent regression coverage using the supported non-default configured trace ID, span ID, and trace flags keys. Verify the application trace ID preserves the entire application tuple, including missing members, and that absent application trace ID lets a valid captured span supply all three fields together rather than mixing orphan values. Check the single-key and map accessors wherever the library exposes them, and retain the existing default-key matrix. Reuse fixture or execution wiring where practical; do not duplicate the full combinations matrix just for renamed keys. Do not add resource or baggage enrichment. Run the relevant focused suites.",
+      "created": "2026-12-14T18:39:59Z",
+      "hunk": "@@ -145,4 +152,78 @@ void idsGeneratedWhenSpanProvided() throws ReflectiveOperationException {\n       logger.removeHandler(handler);\n     }\n   }\n+\n+  @ParameterizedTest(name = \"[{index}] withSpan={0}, snapshot={1}, mask={2}\")\n+  @MethodSource(\"partialCorrelationValuesArguments\")\n+  void partialCorrelationValues(boolean withSpan, boolean snapshot, int mask)",
+      "id": "PRRT_kwDODJKVX87D--hn",
+      "opened": "2026-12-14T18:39:59Z",
+      "path": "instrumentation/jboss-logmanager/jboss-logmanager-mdc-1.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/jbosslogmanager/mdc/v1_1/JbossLogmanagerMdcTest.java",
+      "replies": [
+        {
+          "at": "2026-12-14T18:50:02Z",
+          "body": "Added configured-key installed-agent regression coverage in 3df57d0f. Baseline and latest-dependency JBoss MDC tests and formatting passed.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21993#discussion_r4918410253"
+        }
+      ],
+      "reviewed": "c372926b319363ca7d5ed65b65a2fc97764955df",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21993#discussion_r4918275158"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Simplify the JBoss MDC regression tests on #21993 without changing production code. Update this pull request directly on open-telemetry/opentelemetry-java-instrumentation:copilot/open-telemetryopentelemetry-java-instrumentation. Keep the assigned branch. Do not rename it or create a replacement branch or a follow-up PR. If GitHub creates a follow-up branch itself, keep its assigned name.\n\nReplace `JbossLogmanagerMdcTest.partialCorrelationValues`'s 32-case bitmask and the separate `JbossLogmanagerMdcLoggingKeysTest` fixture with one small named scenario table in the existing test class. Use the actual configured correlation key names and run that table in the default-key agent test JVM and the existing custom-key execution, without duplicating test code. Cover an application trace ID preserving supplied span/flags and leaving absent members absent despite a valid captured span, a valid captured span replacing orphaned values when there is no application trace ID, and no captured span preserving orphaned fields. Continue to verify both live and copied MDC and check `getMdc` plus `getMdcCopy` on versions exposing it; keep the minimum supported version working where `getMdcCopy` is absent. Preserve the existing baseline/latest dependency coverage and keep the custom-key assertion that the agent doesn't also inject default keys. Keep the cases explicit instead of enumerating all subsets. Update the Gradle filter to match the reused test in the custom execution, not a removed class. Run scoped Spotless apply and the relevant default/custom-key agent test executions, and report any checks you could not run.",
+      "created": "2026-12-14T21:31:50Z",
+      "hunk": "@@ -145,4 +152,78 @@ void idsGeneratedWhenSpanProvided() throws ReflectiveOperationException {\n       logger.removeHandler(handler);\n     }\n   }\n+\n+  @ParameterizedTest(name = \"[{index}] withSpan={0}, snapshot={1}, mask={2}\")\n+  @MethodSource(\"partialCorrelationValuesArguments\")\n+  void partialCorrelationValues(boolean withSpan, boolean snapshot, int mask)\n+      throws ReflectiveOperationException {\n+    Logger logger = LogContext.getLogContext().getLogger(\"partialCorrelationValues\");\n+    logger.setLevel(Level.INFO);\n+    Method getMdcCopy = null;\n+    try {\n+      getMdcCopy = ExtLogRecord.class.getMethod(\"getMdcCopy\");\n+    } catch (NoSuchMethodException ignored) {\n+      // ignored\n+    }\n+\n+    String[] keys = {\"trace_id\", \"span_id\", \"trace_flags\"};\n+    MDC.clear();\n+    try {\n+      Map<String, String> expected = new HashMap<>();\n+      expected.put(\"unrelated\", \"application\");\n+      for (int i = 0; i < keys.length; i++) {\n+        if ((mask & (1 << i)) != 0) {\n+          expected.put(keys[i], \"application-\" + keys[i]);\n+        }\n+      }\n+      expected.forEach(MDC::put);\n+      ExtLogRecord record = new ExtLogRecord(Level.INFO, \"message\", getClass().getName());\n+      if (snapshot) {\n+        record.copyMdc();\n+      }\n+      Span span = null;\n+      if (withSpan) {\n+        span =\n+            testing.runWithSpan(\n+                \"test\",\n+                () -> {\n+                  logger.logRaw(record);\n+                  return Span.current();\n+                });\n+      } else {\n+        logger.logRaw(record);\n+      }\n+      if (snapshot) {\n+        MDC.clear();\n+      }\n+      if (span != null && !expected.containsKey(\"trace_id\")) {\n+        expected.put(\"trace_id\", span.getSpanContext().getTraceId());\n+        expected.put(\"span_id\", span.getSpanContext().getSpanId());\n+        expected.put(\"trace_flags\", span.getSpanContext().getTraceFlags().asHex());\n+      }\n+      for (String key : keys) {\n+        assertThat(record.getMdc(key)).isEqualTo(expected.get(key));\n+      }\n+      assertThat(record.getMdc(\"unrelated\")).isEqualTo(\"application\");\n+      if (getMdcCopy != null) {\n+        @SuppressWarnings(\"unchecked\")\n+        Map<String, String> copiedMdc = (Map<String, String>) getMdcCopy.invoke(record);\n+        assertThat(copiedMdc).containsExactlyInAnyOrderEntriesOf(expected);\n+        for (String key : keys) {\n+          assertThat(record.getMdc(key)).isEqualTo(expected.get(key));\n+        }\n+      }\n+    } finally {\n+      MDC.clear();\n+    }\n+  }\n+\n+  private static Stream<Arguments> partialCorrelationValuesArguments() {\n+    return Stream.of(false, true)\n+        .flatMap(withSpan ->\n+            Stream.of(false, true)\n+                .flatMap(snapshot ->\n+                    IntStream.range(0, 8)",
+      "id": "PRRT_kwDODJKVX87EELEH",
+      "opened": "2026-12-14T21:31:49Z",
+      "path": "instrumentation/jboss-logmanager/jboss-logmanager-mdc-1.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/jbosslogmanager/mdc/v1_1/JbossLogmanagerMdcTest.java",
+      "replies": [
+        {
+          "at": "2026-12-14T21:43:18Z",
+          "body": "Consolidated the correlation cases into one named scenario table shared by the default-key and custom-key executions; removed the separate fixture and updated the custom execution filter. Baseline and latest-dependency test runs passed. Commit: `3062cc77`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21993#discussion_r4920679746"
+        }
+      ],
+      "reviewed": "3df57d0f387126c87a692dd71e8dc9c4b397ee23",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21993#discussion_r4920537617"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Both application-trace fixtures include `span_id`, so these tests do not check that a missing span ID stays absent when a valid span is captured. Remove the span-ID entry from `partialApplicationTuple` to cover this central correlation case for live and snapshot MDC, with both default and custom keys.",
+      "created": "2026-12-14T21:52:59Z",
+      "hunk": "@@ -145,4 +152,128 @@ void idsGeneratedWhenSpanProvided() throws ReflectiveOperationException {\n       logger.removeHandler(handler);\n     }\n   }\n+\n+  @ParameterizedTest\n+  @MethodSource(\"partialCorrelationValuesArguments\")\n+  void partialCorrelationValues(\n+      Map<String, String> applicationValues, boolean withSpan, boolean snapshot)\n+      throws ReflectiveOperationException {\n+    Logger logger = LogContext.getLogContext().getLogger(\"partialCorrelationValues\");\n+    logger.setLevel(Level.INFO);\n+    String traceIdKey =\n+        System.getProperty(\"otel.instrumentation.common.logging.trace-id-key\", \"trace_id\");\n+    String spanIdKey =\n+        System.getProperty(\"otel.instrumentation.common.logging.span-id-key\", \"span_id\");\n+    String traceFlagsKey =\n+        System.getProperty(\"otel.instrumentation.common.logging.trace-flags-key\", \"trace_flags\");\n+    Method getMdcCopy = null;\n+    try {\n+      getMdcCopy = ExtLogRecord.class.getMethod(\"getMdcCopy\");\n+    } catch (NoSuchMethodException ignored) {\n+      // ignored\n+    }\n+\n+    MDC.clear();\n+    try {\n+      Map<String, String> expected = new HashMap<>(applicationValues);\n+      expected.put(\"unrelated\", \"application\");\n+      applicationValues.forEach(MDC::put);\n+      MDC.put(\"unrelated\", \"application\");\n+      ExtLogRecord record = new ExtLogRecord(Level.INFO, \"message\", getClass().getName());\n+      if (snapshot) {\n+        record.copyMdc();\n+      }\n+      Span span = null;\n+      if (withSpan) {\n+        span =\n+            testing.runWithSpan(\n+                \"test\",\n+                () -> {\n+                  logger.logRaw(record);\n+                  return Span.current();\n+                });\n+      } else {\n+        logger.logRaw(record);\n+      }\n+      if (snapshot) {\n+        MDC.clear();\n+      }\n+      if (span != null && !applicationValues.containsKey(traceIdKey)) {\n+        expected.put(traceIdKey, span.getSpanContext().getTraceId());\n+        expected.put(spanIdKey, span.getSpanContext().getSpanId());\n+        expected.put(traceFlagsKey, span.getSpanContext().getTraceFlags().asHex());\n+      }\n+      assertThat(record.getMdc(traceIdKey)).isEqualTo(expected.get(traceIdKey));\n+      assertThat(record.getMdc(spanIdKey)).isEqualTo(expected.get(spanIdKey));\n+      assertThat(record.getMdc(traceFlagsKey)).isEqualTo(expected.get(traceFlagsKey));\n+      assertThat(record.getMdc(\"unrelated\")).isEqualTo(\"application\");\n+      if (!\"trace_id\".equals(traceIdKey)) {\n+        assertThat(record.getMdc(\"trace_id\")).isNull();\n+      }\n+      if (!\"span_id\".equals(spanIdKey)) {\n+        assertThat(record.getMdc(\"span_id\")).isNull();\n+      }\n+      if (!\"trace_flags\".equals(traceFlagsKey)) {\n+        assertThat(record.getMdc(\"trace_flags\")).isNull();\n+      }\n+      if (getMdcCopy != null) {\n+        @SuppressWarnings(\"unchecked\")\n+        Map<String, String> copiedMdc = (Map<String, String>) getMdcCopy.invoke(record);\n+        assertThat(copiedMdc).containsExactlyInAnyOrderEntriesOf(expected);\n+        if (!\"trace_id\".equals(traceIdKey)) {\n+          assertThat(copiedMdc).doesNotContainKey(\"trace_id\");\n+        }\n+        if (!\"span_id\".equals(spanIdKey)) {\n+          assertThat(copiedMdc).doesNotContainKey(\"span_id\");\n+        }\n+        if (!\"trace_flags\".equals(traceFlagsKey)) {\n+          assertThat(copiedMdc).doesNotContainKey(\"trace_flags\");\n+        }\n+      }\n+    } finally {\n+      MDC.clear();\n+    }\n+  }\n+\n+  private static Stream<Arguments> partialCorrelationValuesArguments() {\n+    String traceIdKey =\n+        System.getProperty(\"otel.instrumentation.common.logging.trace-id-key\", \"trace_id\");\n+    String spanIdKey =\n+        System.getProperty(\"otel.instrumentation.common.logging.span-id-key\", \"span_id\");\n+    String traceFlagsKey =\n+        System.getProperty(\"otel.instrumentation.common.logging.trace-flags-key\", \"trace_flags\");\n+    Map<String, String> completeApplicationTuple = new HashMap<>();\n+    completeApplicationTuple.put(traceIdKey, \"application-trace\");\n+    completeApplicationTuple.put(spanIdKey, \"application-span\");\n+    completeApplicationTuple.put(traceFlagsKey, \"application-flags\");\n+    Map<String, String> partialApplicationTuple = new HashMap<>();\n+    partialApplicationTuple.put(traceIdKey, \"application-trace\");\n+    partialApplicationTuple.put(spanIdKey, \"application-span\");",
+      "id": "PRRT_kwDODJKVX87EEx-U",
+      "opened": "2026-12-14T21:52:59Z",
+      "path": "instrumentation/jboss-logmanager/jboss-logmanager-mdc-1.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/jbosslogmanager/mdc/v1_1/JbossLogmanagerMdcTest.java",
+      "replies": [
+        {
+          "at": "2026-12-14T22:07:10Z",
+          "body": "Addressed in ac84a7eb, with coverage for both live and snapshot MDC.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21993#discussion_r4920969693"
+        }
+      ],
+      "reviewed": "3062cc7757358a4631c02abb9e739c646050cc0f",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21993#discussion_r4920801741"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Fix the missing-span-ID test coverage on #21993. Update this pull request directly on open-telemetry/opentelemetry-java-instrumentation:copilot/open-telemetryopentelemetry-java-instrumentation. Keep the assigned branch. Do not rename it or create a replacement branch or a follow-up PR. If GitHub creates a follow-up branch itself, keep its assigned name.\n\nThe review at https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21993#discussion_r4920801741 is right that both application-trace fixtures currently include the configured span-ID key. In `JbossLogmanagerMdcTest.partialCorrelationValues`, cover an application trace ID plus application trace flags with no application span ID. With a valid captured span, require the application trace ID and flags to stay unchanged and the span ID to stay absent. Keep the existing complementary case for a missing trace-flags entry, the named scenario table, its live and snapshot MDC cases, and its checks of both accessors when supported. Run the same table with default and custom keys. No production, Gradle, or unrelated test changes. Run scoped Spotless apply and the existing relevant default/custom-key tests, and report any checks you could not run.",
+      "created": "2026-12-14T21:56:21Z",
+      "hunk": "@@ -145,4 +152,128 @@ void idsGeneratedWhenSpanProvided() throws ReflectiveOperationException {\n       logger.removeHandler(handler);\n     }\n   }\n+\n+  @ParameterizedTest\n+  @MethodSource(\"partialCorrelationValuesArguments\")\n+  void partialCorrelationValues(\n+      Map<String, String> applicationValues, boolean withSpan, boolean snapshot)\n+      throws ReflectiveOperationException {\n+    Logger logger = LogContext.getLogContext().getLogger(\"partialCorrelationValues\");\n+    logger.setLevel(Level.INFO);\n+    String traceIdKey =\n+        System.getProperty(\"otel.instrumentation.common.logging.trace-id-key\", \"trace_id\");\n+    String spanIdKey =\n+        System.getProperty(\"otel.instrumentation.common.logging.span-id-key\", \"span_id\");\n+    String traceFlagsKey =\n+        System.getProperty(\"otel.instrumentation.common.logging.trace-flags-key\", \"trace_flags\");\n+    Method getMdcCopy = null;\n+    try {\n+      getMdcCopy = ExtLogRecord.class.getMethod(\"getMdcCopy\");\n+    } catch (NoSuchMethodException ignored) {\n+      // ignored\n+    }\n+\n+    MDC.clear();\n+    try {\n+      Map<String, String> expected = new HashMap<>(applicationValues);\n+      expected.put(\"unrelated\", \"application\");\n+      applicationValues.forEach(MDC::put);\n+      MDC.put(\"unrelated\", \"application\");\n+      ExtLogRecord record = new ExtLogRecord(Level.INFO, \"message\", getClass().getName());\n+      if (snapshot) {\n+        record.copyMdc();\n+      }\n+      Span span = null;\n+      if (withSpan) {\n+        span =\n+            testing.runWithSpan(\n+                \"test\",\n+                () -> {\n+                  logger.logRaw(record);\n+                  return Span.current();\n+                });\n+      } else {\n+        logger.logRaw(record);\n+      }\n+      if (snapshot) {\n+        MDC.clear();\n+      }\n+      if (span != null && !applicationValues.containsKey(traceIdKey)) {\n+        expected.put(traceIdKey, span.getSpanContext().getTraceId());\n+        expected.put(spanIdKey, span.getSpanContext().getSpanId());\n+        expected.put(traceFlagsKey, span.getSpanContext().getTraceFlags().asHex());\n+      }\n+      assertThat(record.getMdc(traceIdKey)).isEqualTo(expected.get(traceIdKey));\n+      assertThat(record.getMdc(spanIdKey)).isEqualTo(expected.get(spanIdKey));\n+      assertThat(record.getMdc(traceFlagsKey)).isEqualTo(expected.get(traceFlagsKey));\n+      assertThat(record.getMdc(\"unrelated\")).isEqualTo(\"application\");\n+      if (!\"trace_id\".equals(traceIdKey)) {\n+        assertThat(record.getMdc(\"trace_id\")).isNull();\n+      }\n+      if (!\"span_id\".equals(spanIdKey)) {\n+        assertThat(record.getMdc(\"span_id\")).isNull();\n+      }\n+      if (!\"trace_flags\".equals(traceFlagsKey)) {\n+        assertThat(record.getMdc(\"trace_flags\")).isNull();\n+      }\n+      if (getMdcCopy != null) {\n+        @SuppressWarnings(\"unchecked\")\n+        Map<String, String> copiedMdc = (Map<String, String>) getMdcCopy.invoke(record);\n+        assertThat(copiedMdc).containsExactlyInAnyOrderEntriesOf(expected);\n+        if (!\"trace_id\".equals(traceIdKey)) {\n+          assertThat(copiedMdc).doesNotContainKey(\"trace_id\");\n+        }\n+        if (!\"span_id\".equals(spanIdKey)) {\n+          assertThat(copiedMdc).doesNotContainKey(\"span_id\");\n+        }\n+        if (!\"trace_flags\".equals(traceFlagsKey)) {\n+          assertThat(copiedMdc).doesNotContainKey(\"trace_flags\");\n+        }\n+      }\n+    } finally {\n+      MDC.clear();\n+    }\n+  }\n+\n+  private static Stream<Arguments> partialCorrelationValuesArguments() {\n+    String traceIdKey =\n+        System.getProperty(\"otel.instrumentation.common.logging.trace-id-key\", \"trace_id\");\n+    String spanIdKey =\n+        System.getProperty(\"otel.instrumentation.common.logging.span-id-key\", \"span_id\");\n+    String traceFlagsKey =\n+        System.getProperty(\"otel.instrumentation.common.logging.trace-flags-key\", \"trace_flags\");\n+    Map<String, String> completeApplicationTuple = new HashMap<>();\n+    completeApplicationTuple.put(traceIdKey, \"application-trace\");\n+    completeApplicationTuple.put(spanIdKey, \"application-span\");\n+    completeApplicationTuple.put(traceFlagsKey, \"application-flags\");\n+    Map<String, String> partialApplicationTuple = new HashMap<>();\n+    partialApplicationTuple.put(traceIdKey, \"application-trace\");\n+    partialApplicationTuple.put(spanIdKey, \"application-span\");",
+      "id": "PRRT_kwDODJKVX87EE3w9",
+      "opened": "2026-12-14T21:56:21Z",
+      "path": "instrumentation/jboss-logmanager/jboss-logmanager-mdc-1.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/jbosslogmanager/mdc/v1_1/JbossLogmanagerMdcTest.java",
+      "replies": [
+        {
+          "at": "2026-12-14T22:07:10Z",
+          "body": "Addressed in ac84a7eb. Scoped Spotless and default/custom-key tests passed with baseline and latest dependencies.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21993#discussion_r4920969754"
+        }
+      ],
+      "reviewed": "3062cc7757358a4631c02abb9e739c646050cc0f",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21993#discussion_r4920840962"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Apply the following trace-correlation readability change directly to #21993 on open-telemetry/opentelemetry-java-instrumentation:copilot/open-telemetryopentelemetry-java-instrumentation. Keep the assigned branch. Do not rename it or create a replacement branch or a follow-up PR. If GitHub creates a follow-up branch itself, keep its assigned name.\n\nIn `JbossExtLogRecordInstrumentation`, name the application trace-ID presence decision `hasExistingTraceCorrelation` in both `GetMdcAdvice` and `GetMdcCopyAdvice`. Add the exact comment below at the `GetMdcAdvice` decision. Retain the explanation that the nested `getMdc` must return the original, not instrumented, trace ID. Keep the single-key check inside the existing call-depth guard and preserve its short circuits and `finally` cleanup. Keep the copied-MDC check in its existing order and do not add lookups. No other behavior, production, or test changes.\n\n```java\n// Without a trace ID, the other correlation fields don't identify a trace.\n// Check only the trace ID to avoid extra lookups on the logging hot path.\n```\n\nRun scoped Spotless apply and the relevant existing tests, and report any checks you could not run.",
+      "created": "2026-12-14T22:28:27Z",
+      "hunk": "@@ -59,24 +60,33 @@ public static String onExit(\n       if (!traceId && !spanId && !traceFlags) {\n         return value;\n       }\n-      if (value != null) {\n-        // Assume already instrumented event if traceId/spanId/sampled is present.\n-        return value;\n-      }\n-\n       SpanContext spanContext = JbossLogManagerHelper.getSpanContext(record);\n       if (!spanContext.isValid()) {\n         return value;\n       }\n \n-      if (traceId) {\n-        return spanContext.getTraceId();\n+      CallDepth callDepth = CallDepth.forClass(JbossLogManagerHelper.class);\n+      if (callDepth.getAndIncrement() > 0) {\n+        callDepth.decrementAndGet();\n+        return value;\n       }\n-      if (spanId) {\n-        return spanContext.getSpanId();\n+      try {\n+        // The nested getMdc call must return the original value, not an instrumented trace ID.\n+        if (traceId",
+      "id": "PRRT_kwDODJKVX87EFu5L",
+      "opened": "2026-12-14T22:28:27Z",
+      "path": "instrumentation/jboss-logmanager/jboss-logmanager-mdc-1.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jbosslogmanager/mdc/v1_1/JbossExtLogRecordInstrumentation.java",
+      "replies": [
+        {
+          "at": "2026-12-14T22:36:04Z",
+          "body": "Applied as requested in `5faedcb4`. Scoped Spotless and the default-key and `LoggingKeys` tests passed.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21993#discussion_r4921300899"
+        }
+      ],
+      "reviewed": "ac84a7eb720419cb11f38bfce9689c3417671999",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21993#discussion_r4921216656"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Apply the following test-name cleanup directly to #21993 on open-telemetry/opentelemetry-java-instrumentation:copilot/open-telemetryopentelemetry-java-instrumentation. Keep the assigned branch. Do not rename it or create a replacement branch or follow-up PR. If GitHub creates a follow-up branch itself, keep its assigned name.\n\n- In `JbossLogmanagerMdcTest`, rename `partialCorrelationValues` to `traceCorrelationInLiveAndSnapshotMdc`.\n\nRename the directly associated `partialCorrelationValuesArguments` provider to `traceCorrelationScenarios` and update `@MethodSource` to match. Keep the existing named cases.\n\nMake name changes only. Keep assertions, fixtures, scenario data, test configuration and production behavior unchanged. Run scoped Spotless apply and the relevant existing tests; report checks you could not run.",
+      "created": "2026-12-14T23:42:12Z",
+      "hunk": "@@ -145,4 +152,141 @@ void idsGeneratedWhenSpanProvided() throws ReflectiveOperationException {\n       logger.removeHandler(handler);\n     }\n   }\n+\n+  @ParameterizedTest\n+  @MethodSource(\"partialCorrelationValuesArguments\")\n+  void partialCorrelationValues(",
+      "id": "PRRT_kwDODJKVX87EHeEH",
+      "opened": "2026-12-14T23:42:11Z",
+      "path": "instrumentation/jboss-logmanager/jboss-logmanager-mdc-1.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/jbosslogmanager/mdc/v1_1/JbossLogmanagerMdcTest.java",
+      "replies": [
+        {
+          "at": "2026-12-14T23:52:07Z",
+          "body": "Renamed the test and provider, updated the @MethodSource and custom-key test filter, and kept the scenarios unchanged. Commit: `180a3b89`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21993#discussion_r4922067807"
+        }
+      ],
+      "reviewed": "8cf4303168a179088c867897123bf7766ba3e3e1",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21993#discussion_r4921976596"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Simplification:** Remove the three `doesNotContainKey` checks on `copiedMdc`. The earlier `containsExactlyInAnyOrderEntriesOf(expected)` check already fails if the copied MDC has any key that `expected` lacks.\n\n**Why:** With custom keys, `expected` contains only the custom trace keys, the application values under those same custom keys, and `unrelated`. Any `trace_id`, `span_id` or `trace_flags` entry would already fail the exact-entries assertion.\n\n```suggestion\n      if (getMdcCopy != null) {\n        @SuppressWarnings(\"unchecked\")\n        Map<String, String> copiedMdc = (Map<String, String>) getMdcCopy.invoke(record);\n        assertThat(copiedMdc).containsExactlyInAnyOrderEntriesOf(expected);\n      }\n```",
+      "created": "2026-12-15T00:11:59Z",
+      "hunk": "@@ -145,4 +152,141 @@ void idsGeneratedWhenSpanProvided() throws ReflectiveOperationException {\n       logger.removeHandler(handler);\n     }\n   }\n+\n+  @ParameterizedTest\n+  @MethodSource(\"partialCorrelationValuesArguments\")\n+  void partialCorrelationValues(\n+      Map<String, String> applicationValues, boolean withSpan, boolean snapshot)\n+      throws ReflectiveOperationException {\n+    Logger logger = LogContext.getLogContext().getLogger(\"partialCorrelationValues\");\n+    logger.setLevel(Level.INFO);\n+    String traceIdKey =\n+        System.getProperty(\"otel.instrumentation.common.logging.trace-id-key\", \"trace_id\");\n+    String spanIdKey =\n+        System.getProperty(\"otel.instrumentation.common.logging.span-id-key\", \"span_id\");\n+    String traceFlagsKey =\n+        System.getProperty(\"otel.instrumentation.common.logging.trace-flags-key\", \"trace_flags\");\n+    Method getMdcCopy = null;\n+    try {\n+      getMdcCopy = ExtLogRecord.class.getMethod(\"getMdcCopy\");\n+    } catch (NoSuchMethodException ignored) {\n+      // ignored\n+    }\n+\n+    MDC.clear();\n+    try {\n+      Map<String, String> expected = new HashMap<>(applicationValues);\n+      expected.put(\"unrelated\", \"application\");\n+      applicationValues.forEach(MDC::put);\n+      MDC.put(\"unrelated\", \"application\");\n+      ExtLogRecord record = new ExtLogRecord(Level.INFO, \"message\", getClass().getName());\n+      if (snapshot) {\n+        record.copyMdc();\n+      }\n+      Span span = null;\n+      if (withSpan) {\n+        span =\n+            testing.runWithSpan(\n+                \"test\",\n+                () -> {\n+                  logger.logRaw(record);\n+                  return Span.current();\n+                });\n+      } else {\n+        logger.logRaw(record);\n+      }\n+      if (snapshot) {\n+        MDC.clear();\n+      }\n+      if (span != null && !applicationValues.containsKey(traceIdKey)) {\n+        expected.put(traceIdKey, span.getSpanContext().getTraceId());\n+        expected.put(spanIdKey, span.getSpanContext().getSpanId());\n+        expected.put(traceFlagsKey, span.getSpanContext().getTraceFlags().asHex());\n+      }\n+      assertThat(record.getMdc(traceIdKey)).isEqualTo(expected.get(traceIdKey));\n+      assertThat(record.getMdc(spanIdKey)).isEqualTo(expected.get(spanIdKey));\n+      assertThat(record.getMdc(traceFlagsKey)).isEqualTo(expected.get(traceFlagsKey));\n+      assertThat(record.getMdc(\"unrelated\")).isEqualTo(\"application\");\n+      if (!\"trace_id\".equals(traceIdKey)) {\n+        assertThat(record.getMdc(\"trace_id\")).isNull();\n+      }\n+      if (!\"span_id\".equals(spanIdKey)) {\n+        assertThat(record.getMdc(\"span_id\")).isNull();\n+      }\n+      if (!\"trace_flags\".equals(traceFlagsKey)) {\n+        assertThat(record.getMdc(\"trace_flags\")).isNull();\n+      }\n+      if (getMdcCopy != null) {\n+        @SuppressWarnings(\"unchecked\")\n+        Map<String, String> copiedMdc = (Map<String, String>) getMdcCopy.invoke(record);\n+        assertThat(copiedMdc).containsExactlyInAnyOrderEntriesOf(expected);\n+        if (!\"trace_id\".equals(traceIdKey)) {\n+          assertThat(copiedMdc).doesNotContainKey(\"trace_id\");\n+        }\n+        if (!\"span_id\".equals(spanIdKey)) {\n+          assertThat(copiedMdc).doesNotContainKey(\"span_id\");\n+        }\n+        if (!\"trace_flags\".equals(traceFlagsKey)) {\n+          assertThat(copiedMdc).doesNotContainKey(\"trace_flags\");\n+        }\n+      }",
+      "id": "PRRT_kwDODJKVX87EIJcd",
+      "opened": "2026-12-15T00:11:59Z",
+      "path": "instrumentation/jboss-logmanager/jboss-logmanager-mdc-1.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/jbosslogmanager/mdc/v1_1/JbossLogmanagerMdcTest.java",
+      "replies": [
+        {
+          "at": "2026-12-15T01:47:22Z",
+          "body": "Removed the three redundant copied-map checks in `717428bf`. The exact-entries assertion still rejects unexpected keys.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21993#discussion_r4923047669"
+        }
+      ],
+      "reviewed": "8cf4303168a179088c867897123bf7766ba3e3e1",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21993#discussion_r4922270511"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Simplification:** Delete the three `doesNotContainKey` checks on `copiedMdc`. `containsExactlyInAnyOrderEntriesOf(expected)` already fails if the map has any key that `expected` lacks.\n\n**Why:** `expected` holds only the configured correlation keys from `applicationValues` and the captured span, plus `unrelated`. In the `LoggingKeys` run, the configured keys are `custom_*`, so `expected` never contains `trace_id`, `span_id` or `trace_flags`. If the agent injected a default key, the exact-entries assertion would already fail. The `record.getMdc(\"trace_id\")` checks above are still needed because jboss-logmanager 1.1 has no `getMdcCopy`.\n\n```suggestion\n        assertThat(copiedMdc).containsExactlyInAnyOrderEntriesOf(expected);\n```",
+      "created": "2026-12-15T00:27:23Z",
+      "hunk": "@@ -145,4 +152,141 @@ void idsGeneratedWhenSpanProvided() throws ReflectiveOperationException {\n       logger.removeHandler(handler);\n     }\n   }\n+\n+  @ParameterizedTest\n+  @MethodSource(\"traceCorrelationScenarios\")\n+  void traceCorrelationInLiveAndSnapshotMdc(\n+      Map<String, String> applicationValues, boolean withSpan, boolean snapshot)\n+      throws ReflectiveOperationException {\n+    Logger logger = LogContext.getLogContext().getLogger(\"partialCorrelationValues\");\n+    logger.setLevel(Level.INFO);\n+    String traceIdKey =\n+        System.getProperty(\"otel.instrumentation.common.logging.trace-id-key\", \"trace_id\");\n+    String spanIdKey =\n+        System.getProperty(\"otel.instrumentation.common.logging.span-id-key\", \"span_id\");\n+    String traceFlagsKey =\n+        System.getProperty(\"otel.instrumentation.common.logging.trace-flags-key\", \"trace_flags\");\n+    Method getMdcCopy = null;\n+    try {\n+      getMdcCopy = ExtLogRecord.class.getMethod(\"getMdcCopy\");\n+    } catch (NoSuchMethodException ignored) {\n+      // ignored\n+    }\n+\n+    MDC.clear();\n+    try {\n+      Map<String, String> expected = new HashMap<>(applicationValues);\n+      expected.put(\"unrelated\", \"application\");\n+      applicationValues.forEach(MDC::put);\n+      MDC.put(\"unrelated\", \"application\");\n+      ExtLogRecord record = new ExtLogRecord(Level.INFO, \"message\", getClass().getName());\n+      if (snapshot) {\n+        record.copyMdc();\n+      }\n+      Span span = null;\n+      if (withSpan) {\n+        span =\n+            testing.runWithSpan(\n+                \"test\",\n+                () -> {\n+                  logger.logRaw(record);\n+                  return Span.current();\n+                });\n+      } else {\n+        logger.logRaw(record);\n+      }\n+      if (snapshot) {\n+        MDC.clear();\n+      }\n+      if (span != null && !applicationValues.containsKey(traceIdKey)) {\n+        expected.put(traceIdKey, span.getSpanContext().getTraceId());\n+        expected.put(spanIdKey, span.getSpanContext().getSpanId());\n+        expected.put(traceFlagsKey, span.getSpanContext().getTraceFlags().asHex());\n+      }\n+      assertThat(record.getMdc(traceIdKey)).isEqualTo(expected.get(traceIdKey));\n+      assertThat(record.getMdc(spanIdKey)).isEqualTo(expected.get(spanIdKey));\n+      assertThat(record.getMdc(traceFlagsKey)).isEqualTo(expected.get(traceFlagsKey));\n+      assertThat(record.getMdc(\"unrelated\")).isEqualTo(\"application\");\n+      if (!\"trace_id\".equals(traceIdKey)) {\n+        assertThat(record.getMdc(\"trace_id\")).isNull();\n+      }\n+      if (!\"span_id\".equals(spanIdKey)) {\n+        assertThat(record.getMdc(\"span_id\")).isNull();\n+      }\n+      if (!\"trace_flags\".equals(traceFlagsKey)) {\n+        assertThat(record.getMdc(\"trace_flags\")).isNull();\n+      }\n+      if (getMdcCopy != null) {\n+        @SuppressWarnings(\"unchecked\")\n+        Map<String, String> copiedMdc = (Map<String, String>) getMdcCopy.invoke(record);\n+        assertThat(copiedMdc).containsExactlyInAnyOrderEntriesOf(expected);\n+        if (!\"trace_id\".equals(traceIdKey)) {\n+          assertThat(copiedMdc).doesNotContainKey(\"trace_id\");\n+        }\n+        if (!\"span_id\".equals(spanIdKey)) {\n+          assertThat(copiedMdc).doesNotContainKey(\"span_id\");\n+        }\n+        if (!\"trace_flags\".equals(traceFlagsKey)) {\n+          assertThat(copiedMdc).doesNotContainKey(\"trace_flags\");\n+        }",
+      "id": "PRRT_kwDODJKVX87EIc7J",
+      "opened": "2026-12-15T00:27:23Z",
+      "path": "instrumentation/jboss-logmanager/jboss-logmanager-mdc-1.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/jbosslogmanager/mdc/v1_1/JbossLogmanagerMdcTest.java",
+      "replies": [
+        {
+          "at": "2026-12-15T01:47:22Z",
+          "body": "Removed the redundant copied-map checks in `717428bf` and kept the direct `record.getMdc(...)` checks for versions without `getMdcCopy()`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21993#discussion_r4923047686"
+        }
+      ],
+      "reviewed": "180a3b896f181df56be5fbd47a4bf74e4359ec2c",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21993#discussion_r4922402917"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update PR #21993 directly on `open-telemetry/opentelemetry-java-instrumentation:copilot/open-telemetryopentelemetry-java-instrumentation`. Keep the cloud-assigned branch; do not rename or replace it. Do not create a follow-up PR as a workaround. If GitHub assigns a follow-up branch, keep it.\n\nMake one test-only cleanup for the duplicate dashboard findings at https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21993#discussion_r4922270511 and https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21993#discussion_r4922402917. In `instrumentation/jboss-logmanager/jboss-logmanager-mdc-1.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/jbosslogmanager/mdc/v1_1/JbossLogmanagerMdcTest.java`, remove only the three `copiedMdc.doesNotContainKey` assertions for `trace_id`, `span_id`, and `trace_flags` and their now-empty conditionals. Leave `assertThat(copiedMdc).containsExactlyInAnyOrderEntriesOf(expected)` in the existing `getMdcCopy != null` block; it already rejects extra keys. Keep every direct `record.getMdc(...)` assertion, including absence checks, because JBoss LogManager 1.1 does not expose `getMdcCopy()`.\n\nPreserve test scenarios, default/custom-key executions, and production behavior. Do not edit or resolve the dashboard threads. Run scoped Spotless apply and the relevant JBoss MDC test executions when feasible.",
+      "created": "2026-12-15T01:26:44Z",
+      "hunk": "@@ -145,4 +152,141 @@ void idsGeneratedWhenSpanProvided() throws ReflectiveOperationException {\n       logger.removeHandler(handler);\n     }\n   }\n+\n+  @ParameterizedTest\n+  @MethodSource(\"traceCorrelationScenarios\")\n+  void traceCorrelationInLiveAndSnapshotMdc(\n+      Map<String, String> applicationValues, boolean withSpan, boolean snapshot)\n+      throws ReflectiveOperationException {\n+    Logger logger = LogContext.getLogContext().getLogger(\"partialCorrelationValues\");\n+    logger.setLevel(Level.INFO);\n+    String traceIdKey =\n+        System.getProperty(\"otel.instrumentation.common.logging.trace-id-key\", \"trace_id\");\n+    String spanIdKey =\n+        System.getProperty(\"otel.instrumentation.common.logging.span-id-key\", \"span_id\");\n+    String traceFlagsKey =\n+        System.getProperty(\"otel.instrumentation.common.logging.trace-flags-key\", \"trace_flags\");\n+    Method getMdcCopy = null;\n+    try {\n+      getMdcCopy = ExtLogRecord.class.getMethod(\"getMdcCopy\");\n+    } catch (NoSuchMethodException ignored) {\n+      // ignored\n+    }\n+\n+    MDC.clear();\n+    try {\n+      Map<String, String> expected = new HashMap<>(applicationValues);\n+      expected.put(\"unrelated\", \"application\");\n+      applicationValues.forEach(MDC::put);\n+      MDC.put(\"unrelated\", \"application\");\n+      ExtLogRecord record = new ExtLogRecord(Level.INFO, \"message\", getClass().getName());\n+      if (snapshot) {\n+        record.copyMdc();\n+      }\n+      Span span = null;\n+      if (withSpan) {\n+        span =\n+            testing.runWithSpan(\n+                \"test\",\n+                () -> {\n+                  logger.logRaw(record);\n+                  return Span.current();\n+                });\n+      } else {\n+        logger.logRaw(record);\n+      }\n+      if (snapshot) {\n+        MDC.clear();\n+      }\n+      if (span != null && !applicationValues.containsKey(traceIdKey)) {\n+        expected.put(traceIdKey, span.getSpanContext().getTraceId());\n+        expected.put(spanIdKey, span.getSpanContext().getSpanId());\n+        expected.put(traceFlagsKey, span.getSpanContext().getTraceFlags().asHex());\n+      }\n+      assertThat(record.getMdc(traceIdKey)).isEqualTo(expected.get(traceIdKey));\n+      assertThat(record.getMdc(spanIdKey)).isEqualTo(expected.get(spanIdKey));\n+      assertThat(record.getMdc(traceFlagsKey)).isEqualTo(expected.get(traceFlagsKey));\n+      assertThat(record.getMdc(\"unrelated\")).isEqualTo(\"application\");\n+      if (!\"trace_id\".equals(traceIdKey)) {\n+        assertThat(record.getMdc(\"trace_id\")).isNull();\n+      }\n+      if (!\"span_id\".equals(spanIdKey)) {\n+        assertThat(record.getMdc(\"span_id\")).isNull();\n+      }\n+      if (!\"trace_flags\".equals(traceFlagsKey)) {\n+        assertThat(record.getMdc(\"trace_flags\")).isNull();\n+      }\n+      if (getMdcCopy != null) {\n+        @SuppressWarnings(\"unchecked\")\n+        Map<String, String> copiedMdc = (Map<String, String>) getMdcCopy.invoke(record);\n+        assertThat(copiedMdc).containsExactlyInAnyOrderEntriesOf(expected);\n+        if (!\"trace_id\".equals(traceIdKey)) {\n+          assertThat(copiedMdc).doesNotContainKey(\"trace_id\");",
+      "id": "PRRT_kwDODJKVX87EJjC4",
+      "opened": "2026-12-15T01:26:44Z",
+      "path": "instrumentation/jboss-logmanager/jboss-logmanager-mdc-1.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/jbosslogmanager/mdc/v1_1/JbossLogmanagerMdcTest.java",
+      "replies": [
+        {
+          "at": "2026-12-15T01:35:14Z",
+          "body": "Removed the three redundant copied-MDC absence assertions and their conditionals, retaining the exact-map assertion and all direct `record.getMdc(...)` checks. Default/custom-key tests and scoped formatting passed. Commit: `717428bf`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21993#discussion_r4922950223"
+        }
+      ],
+      "reviewed": "180a3b896f181df56be5fbd47a4bf74e4359ec2c",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21993#discussion_r4922885804"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Fix the null-valued trace ID key edge case directly on this PR at `open-telemetry/opentelemetry-java-instrumentation:copilot/open-telemetryopentelemetry-java-instrumentation`. Preserve the existing PR state and base. Keep the cloud-assigned branch and any platform-assigned follow-up branch. Do not rename or replace the branch or open a separate PR. Do not edit the PR title or description.\n\nApply the key-presence rule from #22000 to both JBoss MDC accessors in `JbossExtLogRecordInstrumentation`. Supported JBoss versions can retain `ExtLogRecord.putMdc(traceIdKey, null)` in the record's MDC snapshot. A present configured trace ID key must suppress all correlation writes even when its value is null. Use `containsKey(traceIdKey)` in `GetMdcCopyAdvice`. For `GetMdcAdvice`, check membership in the existing raw record snapshot when available, using a field binding compatible with the supported JBoss versions if appropriate. When no snapshot exists, preserve the current live MDC lookup and recursion protection. Do not call `getMdcCopy()` or `copyMdc()` from `getMdc` advice, since that would change future live reads. Keep minimum-version compatibility and preserve the behavior for absent keys, orphaned fields, and invalid or missing captured spans.\n\nIn `JbossLogmanagerMdcTest`, add a focused installed-agent regression that places a null value under the configured trace ID key on the record, sets an application span ID, and logs with a valid captured span. Verify that `getMdc` leaves those values alone and that `getMdcCopy`, where available, retains the null-valued key and original span ID without filling missing correlation fields. Use the record-level API, not thread-local `MDC.put`, and keep the baseline working where the necessary record APIs are absent. Cover the configured custom keys through the existing test wiring where practical. Run scoped Spotless apply and the relevant JBoss MDC tests, including a supported version that exposes the record-level API, and report checks you could not run. No baggage, resource, or unrelated changes.",
+      "created": "2026-12-15T02:07:41Z",
+      "hunk": "@@ -87,9 +101,9 @@ public static class GetMdcCopyAdvice {\n     public static void onExit(\n         @Advice.This ExtLogRecord record, @Advice.Return Map<String, String> value) {\n \n-      if (value.containsKey(AgentCommonConfig.get().getTraceIdKey())\n-          && value.containsKey(AgentCommonConfig.get().getSpanIdKey())\n-          && value.containsKey(AgentCommonConfig.get().getTraceFlagsKey())) {\n+      boolean hasExistingTraceCorrelation =\n+          value.get(AgentCommonConfig.get().getTraceIdKey()) != null;",
+      "id": "PRRT_kwDODJKVX87EKSQP",
+      "opened": "2026-12-15T02:07:41Z",
+      "path": "instrumentation/jboss-logmanager/jboss-logmanager-mdc-1.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jbosslogmanager/mdc/v1_1/JbossExtLogRecordInstrumentation.java",
+      "replies": [
+        {
+          "at": "2026-12-15T02:22:35Z",
+          "body": "Implemented in `334bba7d`, with follow-up compatibility and test-isolation commits `6ad70c44` and `744ab90f`. Baseline/default and custom-key tests passed (the record-level API case skips on JBoss 1.1); latest-dependency default and custom-key tests passed with that case exercised.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21993#discussion_r4923323610"
+        }
+      ],
+      "reviewed": "717428bfcf514008f372565ce27bb8490322b15c",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21993#discussion_r4923205894"
+    }
+  ]
+}

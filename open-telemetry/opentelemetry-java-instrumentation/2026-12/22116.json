@@ -1,0 +1,67 @@
+{
+  "head": "7e1cda36a2f6e52baff2ad67708a96d7c6867cc2",
+  "merge": "d9420a6e3e18e178b85d64532408dd2bc7703bed",
+  "merged": "2026-12-18T08:44:09Z",
+  "missing_roots": 0,
+  "number": 22116,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The updated tests only exercise lowercase built-in commands, so they would also pass if this code normalized every command to lowercase instead of preserving its casing. Please add integration coverage using a custom mixed-case command (for example, `sEt`) for both `send` and a same-command batch, asserting the exact span name, `db.operation.name`, and sanitized `db.query.text`, including value redaction.",
+      "created": "2026-12-18T01:31:28Z",
+      "hunk": "@@ -53,7 +52,7 @@ private VertxRedisClientRequest(\n       @Nullable Long operationBatchSize,\n       @Nullable RedisURI redisUri,\n       NetSocket netSocket) {\n-    this.operationName = operationName == null ? null : operationName.toUpperCase(Locale.ROOT);\n+    this.operationName = operationName;",
+      "id": "PRRT_kwDODJKVX87F5r8M",
+      "opened": "2026-12-18T01:31:28Z",
+      "path": "instrumentation/vertx/vertx-redis-client/vertx-redis-client-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/redisclient/v4_0/VertxRedisClientRequest.java",
+      "replies": [
+        {
+          "at": "2026-12-18T02:17:26Z",
+          "body": "Following pattern from SQL",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22116#discussion_r4972024377"
+        }
+      ],
+      "reviewed": "558ad912fb3a1a39edf29865442d2becb6861759",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22116#discussion_r4971676856"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Finding:** This changes released Vert.x Redis telemetry, but the PR does not add a `CHANGELOG.md` entry. Built-in commands now emit `set`, `get` and `PIPELINE get` instead of `SET`, `GET` and `PIPELINE GET` in span names, `db.operation.name`, `db.query.text`, and the `db.client.operation.duration` metric's operation attribute. Existing queries, dashboards and alerts that match the uppercase values will stop matching.\n\n**Why:** Release v2.32.0 uppercased the values with `command.toUpperCase(Locale.ROOT)` and `operationName.toUpperCase(Locale.ROOT)`: https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/v2.32.0/instrumentation/vertx/vertx-redis-client/vertx-redis-client-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/redisclient/v4_0/VertxRedisClientRequest.java#L46-L58. Vert.x defines its built-in commands in lowercase, for example `Command.create(\"get\", ...)`: https://github.com/vert-x3/vertx-redis-client/blob/4.0.0/src/main/java/io/vertx/redis/client/Command.java#L74. This PR now keeps that spelling, and the updated test expectations confirm the change. Dropping the normalization follows semantic conventions, which say not to normalize case. However, CONTRIBUTING.md treats behavioral changes that may affect existing users as breaking changes that need an `Unreleased` entry. The changelog already has a similar entry for Kafka: \"Request type values are now lowercase.\" Add a short entry under the non-stable/experimental telemetry breaking-changes heading saying that Vert.x Redis operation names and query text now keep the client's command casing, for example `get` instead of `GET`.",
+      "created": "2026-12-18T02:33:16Z",
+      "hunk": "@@ -53,7 +52,7 @@ private VertxRedisClientRequest(\n       @Nullable Long operationBatchSize,\n       @Nullable RedisURI redisUri,\n       NetSocket netSocket) {\n-    this.operationName = operationName == null ? null : operationName.toUpperCase(Locale.ROOT);\n+    this.operationName = operationName;",
+      "id": "PRRT_kwDODJKVX87F6uSy",
+      "opened": "2026-12-18T02:33:16Z",
+      "path": "instrumentation/vertx/vertx-redis-client/vertx-redis-client-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/redisclient/v4_0/VertxRedisClientRequest.java",
+      "replies": [
+        {
+          "at": "2026-12-18T03:47:46Z",
+          "body": "Added an Unreleased changelog entry in 7e1cda36a2f6e52baff2ad67708a96d7c6867cc2 and updated the PR description with migration guidance for case-sensitive filters on span names, operation names, and sanitized query text.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22116#discussion_r4972642293"
+        }
+      ],
+      "reviewed": "558ad912fb3a1a39edf29865442d2becb6861759",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22116#discussion_r4972130563"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "laurit"
+      },
+      "body": "should we also lowercase the synthetic `PIPELINE` command name?",
+      "created": "2026-12-18T08:43:49Z",
+      "hunk": "@@ -239,8 +239,8 @@ void batchCommandServerError() throws Exception {\n     assertErrorTypeTelemetry(\n         testLatestDeps() ? ErrorType.class.getName() : \"WRONGTYPE\",\n         testLatestDeps() ? null : \"WRONGTYPE\",\n-        \"PIPELINE GET\",\n-        \"GET batch-wrong-type; GET batch-wrong-type\",\n+        \"PIPELINE get\",",
+      "id": "PRRT_kwDODJKVX87GBhpE",
+      "opened": "2026-12-18T08:43:49Z",
+      "path": "instrumentation/vertx/vertx-redis-client/vertx-redis-client-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/redisclient/v4_0/VertxRedisClientTest.java",
+      "replies": [],
+      "reviewed": "7e1cda36a2f6e52baff2ad67708a96d7c6867cc2",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22116#discussion_r4975050565"
+    }
+  ]
+}

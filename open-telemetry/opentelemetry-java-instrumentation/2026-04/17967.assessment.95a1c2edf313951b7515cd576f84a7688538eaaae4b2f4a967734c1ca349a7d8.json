@@ -1,0 +1,87 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "adcf7474e01e56fcea03637ef4a97ff9098721edc6640b4c404d44b01b5bb096",
+  "input_digest": "95a1c2edf313951b7515cd576f84a7688538eaaae4b2f4a967734c1ca349a7d8",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/822ec72d1fd4186883ed41e286275bff85826ea9/instrumentation/aws-sdk/aws-sdk-1.11/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/awssdk/v1_11/AbstractAwsSdkInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e666b17299037b0ce9f470209d9009d6b2bcf6c2/instrumentation/aws-sdk/aws-sdk-1.11/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/awssdk/v1_11/AbstractAwsSdkInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/ac61193096a0f8a7fcd829255884ef8bfb41fc21"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public ElementMatcher.Junction<ClassLoader> classLoaderMatcher() {\n    // added in 1.10.33\n    return hasClassesNamed(\"com.amazonaws.AmazonWebServiceClient\");\n  }",
+          "path": "instrumentation/aws-sdk/aws-sdk-1.11/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/awssdk/v1_11/AbstractAwsSdkInstrumentationModule.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e666b17299037b0ce9f470209d9009d6b2bcf6c2/instrumentation/aws-sdk/aws-sdk-1.11/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/awssdk/v1_11/AbstractAwsSdkInstrumentationModule.java"
+        },
+        "reviewed": {
+          "excerpt": "  public ElementMatcher.Junction<ClassLoader> classLoaderMatcher() {\n    // added in com.amazonaws:aws-java-sdk-core 1.10.33\n    return hasClassesNamed(\"com.amazonaws.AmazonWebServiceClient\");\n  }",
+          "path": "instrumentation/aws-sdk/aws-sdk-1.11/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/awssdk/v1_11/AbstractAwsSdkInstrumentationModule.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/822ec72d1fd4186883ed41e286275bff85826ea9/instrumentation/aws-sdk/aws-sdk-1.11/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/awssdk/v1_11/AbstractAwsSdkInstrumentationModule.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX857-5MW",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d7189beecd3fd255e60cf322e3881a311220fbbc/instrumentation/akka/akka-http-10.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/akkahttp/server/AkkaHttpServerInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e666b17299037b0ce9f470209d9009d6b2bcf6c2/instrumentation/akka/akka-http-10.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/akkahttp/server/AkkaHttpServerInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/08ee8f99240fb67ef055c33c489fc7c95d2ce17d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Override\n  public ElementMatcher.Junction<ClassLoader> classLoaderMatcher() {\n    // in GraphInterpreterInstrumentation we instrument a class that belongs to akka-streams, make\n    // sure this runs only when akka-http is present to avoid muzzle failures\n    // added in 10.0.0\n    return hasClassesNamed(\"akka.http.scaladsl.HttpExt\");\n  }",
+          "path": "instrumentation/akka/akka-http-10.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/akkahttp/server/AkkaHttpServerInstrumentationModule.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e666b17299037b0ce9f470209d9009d6b2bcf6c2/instrumentation/akka/akka-http-10.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/akkahttp/server/AkkaHttpServerInstrumentationModule.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Override\n  public ElementMatcher.Junction<ClassLoader> classLoaderMatcher() {\n    // added in 10.0.0\n    return hasClassesNamed(\"akka.http.scaladsl.HttpExt\");\n  }",
+          "path": "instrumentation/akka/akka-http-10.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/akkahttp/server/AkkaHttpServerInstrumentationModule.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d7189beecd3fd255e60cf322e3881a311220fbbc/instrumentation/akka/akka-http-10.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/akkahttp/server/AkkaHttpServerInstrumentationModule.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX858Njza",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d7189beecd3fd255e60cf322e3881a311220fbbc/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpServerInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e666b17299037b0ce9f470209d9009d6b2bcf6c2/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpServerInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/08ee8f99240fb67ef055c33c489fc7c95d2ce17d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Override\n  public ElementMatcher.Junction<ClassLoader> classLoaderMatcher() {\n    // in GraphInterpreterInstrumentation we instrument a class that belongs to pekko-streams, make\n    // sure this runs only when pekko-http is present to avoid muzzle failures\n    // added in 1.0.0\n    return hasClassesNamed(\"org.apache.pekko.http.scaladsl.HttpExt\");\n  }",
+          "path": "instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpServerInstrumentationModule.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e666b17299037b0ce9f470209d9009d6b2bcf6c2/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpServerInstrumentationModule.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Override\n  public ElementMatcher.Junction<ClassLoader> classLoaderMatcher() {\n    // added in 1.0.0\n    return hasClassesNamed(\"org.apache.pekko.http.scaladsl.HttpExt\");\n  }",
+          "path": "instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpServerInstrumentationModule.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d7189beecd3fd255e60cf322e3881a311220fbbc/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpServerInstrumentationModule.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX858No1M",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

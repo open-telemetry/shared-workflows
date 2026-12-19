@@ -1,0 +1,767 @@
+{
+  "head": "11da789c2a7a3fa216bb7ac5605a5d845b66feb7",
+  "merge": "e980e3a71a2ec8c505ab4deff118c0e660c0d10c",
+  "merged": "2026-12-16T22:20:20Z",
+  "missing_roots": 0,
+  "number": 871,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "My earlier asks over-specified this, sorry about that. Tracking every read's position, merging segments and checking rereads isn't needed: botocore seeks, reads to end of stream, seeks back, and repeats for signing/checksum/send/retry. Could we simplify to \"record the first full pass, then stop\", and keep it private to Bedrock for now (e.g. `bedrock/_body_capture.py`) instead of adding public util API? If another instrumentation needs it, we can move it to util and add the other read methods then.\r\n\r\n```python\r\n_MAX_BYTES = 1024 * 1024\r\n\r\n\r\nclass _BodyCapture(ObjectProxy):\r\n    \"\"\"Records the first full pass botocore makes over a file-like request body.\"\"\"\r\n\r\n    # TODO: only read() is recorded since that's all botocore uses; other\r\n    # read methods bypass the capture.\r\n\r\n    def __init__(self, wrapped: object, *, max_bytes: int = _MAX_BYTES) -> None:\r\n        super().__init__(wrapped)\r\n        self._self_max_bytes = max_bytes\r\n        self._self_buffer = bytearray()\r\n        self._self_start: int | None = None\r\n        self._self_complete = False\r\n        self._self_usable = True\r\n\r\n    def seek(self, *args: Any, **kwargs: Any) -> Any:\r\n        position = self.__wrapped__.seek(*args, **kwargs)\r\n        if not self._self_complete and (\r\n            self._self_start is None\r\n            or position != self._self_start + len(self._self_buffer)\r\n        ):\r\n            self._self_buffer.clear()\r\n            self._self_start = position if isinstance(position, int) else None\r\n        return position\r\n\r\n    def read(self, *args: Any, **kwargs: Any) -> Any:\r\n        data = self.__wrapped__.read(*args, **kwargs)\r\n        size = args[0] if args else kwargs.get(\"size\")\r\n        self._self_record(data, size)\r\n        if size is None or (isinstance(size, int) and size < 0):\r\n            # read() / read(-1) reads through end of stream.\r\n            self._self_record(b\"\", None)\r\n        return data\r\n\r\n    def snapshot(self) -> bytes | None:\r\n        if self._self_complete and self._self_usable:\r\n            return bytes(self._self_buffer)\r\n        return None\r\n\r\n    def _self_record(self, data: object, size: object) -> None:\r\n        if self._self_complete or not self._self_usable:\r\n            return\r\n        if not isinstance(data, (bytes, bytearray)):\r\n            self._self_usable = False\r\n        elif not data:\r\n            # read(0) returns b\"\" without reaching end of stream.\r\n            if size != 0:\r\n                self._self_complete = True\r\n        elif len(self._self_buffer) + len(data) > self._self_max_bytes:\r\n            self._self_usable = False\r\n            self._self_buffer.clear()\r\n        else:\r\n            self._self_buffer += data\r\n```\r\n\r\nIt also drops the self-initiated `tell()`, the start-at-0 rule (a body at offset 7 sends bytes 7..EOF, which is the actual payload) and the reread-consistency checks.\r\n",
+      "created": "2026-10-16T03:23:02Z",
+      "hunk": "@@ -0,0 +1,305 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+\"\"\"Record what an SDK reads from a file-like request body.\n+\n+Some SDKs accept a file-like object as a request body and read it themselves,\n+for signing, retries, or transmission. Such a body cannot be read by\n+instrumentation up front: reading it consumes the stream, adds I/O and failure\n+paths the SDK did not have, and a later rewind cannot undo those side effects.\n+\n+:class:`FileCapture` is a transparent proxy that records the reads while the\n+SDK performs them instead. Wrapping a body has no side effects -- construction\n+does not touch the file -- and :meth:`FileCapture.snapshot` returns the recorded\n+content only when the SDK has read the stream from position 0 through end of\n+stream, so a partially observed body is never mistaken for the full one.\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+from typing import Any\n+\n+from wrapt import ObjectProxy\n+\n+__all__ = [\"FileCapture\"]\n+\n+#: Upper bound on the bytes a single capture records. Bodies are recorded to\n+#: populate telemetry, which needs the request parameters they hold, not the\n+#: whole payload: a body larger than this is left uncaptured.\n+_DEFAULT_MAX_BYTES = 1024 * 1024\n+\n+# Methods the proxy shadows to observe the SDK, and therefore the ones a body\n+# must already expose to be wrapped: capability probes such as\n+# ``hasattr(body, \"seek\")`` must keep answering exactly as they did before\n+# instrumentation.\n+_OBSERVED_METHODS = (\"read\", \"readinto\", \"seek\", \"tell\")\n+\n+_REQUIRED_METHODS = (\"read\", \"seek\", \"tell\")\n+\n+\n+def _exposes_seekable_stream(body: Any) -> bool:\n+    \"\"\"Whether *body* is the seekable file-like object the SDK documents.\"\"\"\n+    return all(\n+        callable(getattr(body, name, None)) for name in _REQUIRED_METHODS\n+    )\n+\n+\n+class FileCapture(ObjectProxy[Any]):\n+    \"\"\"A transparent proxy that records the reads performed through it.\n+\n+    Every call is forwarded to the wrapped object unchanged, and the reads,\n+    seeks and position queries an SDK makes are recorded on the proxy. The\n+    recording is best effort:\n+\n+    * Bookkeeping never raises: an internal failure only stops the capture, it\n+      never surfaces into the SDK call it was observing.\n+    * The wrapped object is only touched by the calls being observed, plus a\n+      ``tell()`` when a read arrives before any position is known.\n+    * Memory use is bounded by ``max_bytes``; past that the capture releases\n+      what it recorded and stops.\n+    \"\"\"\n+\n+    def __init__(\n+        self, wrapped: Any, *, max_bytes: int = _DEFAULT_MAX_BYTES\n+    ) -> None:\n+        super().__init__(wrapped)\n+        # Attributes prefixed with ``_self_`` are stored on the proxy, so the\n+        # wrapped object never gains state it did not have.\n+        self._self_max_bytes = max_bytes\n+        self._self_segments: list[tuple[int, Any]] = []\n+        self._self_recorded_bytes = 0\n+        self._self_position: int | None = None\n+        self._self_end: int | None = None\n+        self._self_usable = True\n+\n+    @classmethod\n+    def wrap(\n+        cls, body: Any, *, max_bytes: int = _DEFAULT_MAX_BYTES\n+    ) -> FileCapture | None:\n+        \"\"\"Capture *body* if it is a seekable file-like object, else ``None``.\n+\n+        Bodies that are not seekable streams are returned as ``None`` so the\n+        caller keeps passing the original object to the SDK: wrapping a body\n+        the SDK cannot stream would add ``seek``/``tell`` the SDK does not\n+        expect to find.\n+        \"\"\"\n+        if not _exposes_seekable_stream(body):\n+            return None\n+        return cls(body, max_bytes=max_bytes)\n+\n+    def read(self, *args: Any, **kwargs: Any) -> Any:\n+        position = self._self_observed_position()\n+        data = self.__wrapped__.read(*args, **kwargs)\n+        self._self_record_safely(data, position, _requested_size(args, kwargs))\n+        return data\n+\n+    def readinto(self, *args: Any, **kwargs: Any) -> Any:\n+        position = self._self_observed_position()\n+        written = self.__wrapped__.readinto(*args, **kwargs)\n+        self._self_record_readinto_safely(args, written, position)\n+        return written\n+\n+    def seek(self, *args: Any, **kwargs: Any) -> Any:\n+        position = self.__wrapped__.seek(*args, **kwargs)\n+        self._self_track_seek_safely(position)\n+        return position\n+\n+    def tell(self, *args: Any, **kwargs: Any) -> Any:\n+        position = self.__wrapped__.tell(*args, **kwargs)\n+        self._self_track_seek_safely(position)\n+        return position\n+\n+    def snapshot(self) -> Any:\n+        \"\"\"Return the body content the SDK read, or ``None`` if unknown.\n+\n+        The recorded content is returned only when it is complete and\n+        consistent: the SDK read the stream from position 0 to end of stream,\n+        every reread returned the same bytes, and nothing was dropped to stay\n+        within ``max_bytes``. ``None`` means the caller should skip whatever it\n+        wanted to derive from the body.\n+\n+        This performs no I/O: it never reads or repositions the wrapped object.\n+        \"\"\"\n+        if not self._self_usable or self._self_end is None:\n+            return None\n+\n+        segments = sorted(self._self_segments, key=lambda item: item[0])\n+        if not segments or segments[0][0] != 0:\n+            # The stream was first read part way in, so its start is unknown.\n+            return None\n+\n+        cursor = 0\n+        for offset, segment in segments:\n+            if offset != cursor:\n+                # A gap: what the SDK read does not cover the whole body.\n+                return None\n+            cursor = offset + len(segment)\n+\n+        if cursor != self._self_end:\n+            return None\n+\n+        if len(segments) == 1:\n+            return segments[0][1]\n+        joiner: Any = \"\" if isinstance(segments[0][1], str) else b\"\"\n+        return joiner.join(segment for _, segment in segments)\n+\n+    def _self_record_safely(\n+        self, data: Any, position: int | None, requested: int | None\n+    ) -> None:\n+        try:\n+            self._self_record(data, position, requested)\n+        except Exception:\n+            # Recording is telemetry; it must never break the SDK call.\n+            self._self_usable = False\n+\n+    def _self_record_readinto_safely(\n+        self, args: tuple[Any, ...], written: Any, position: int | None\n+    ) -> None:\n+        try:\n+            if not isinstance(written, int) or written <= 0 or not args:\n+                # Nothing was read, or the stream is non-blocking.\n+                return\n+            self._self_record(\n+                bytes(memoryview(args[0])[:written]), position, written\n+            )\n+        except Exception:\n+            self._self_usable = False\n+\n+    def _self_record(\n+        self, data: Any, position: int | None, requested: int | None\n+    ) -> None:\n+        if not self._self_usable:\n+            return\n+\n+        if not isinstance(data, (bytes, bytearray, str)):\n+            # A read that produced nothing usable, such as a non-blocking\n+            # stream returning ``None``, leaves the position unclear.\n+            self._self_position = None\n+            return\n+\n+        if position is None:\n+            # Without a position the read cannot be placed in the body.\n+            self._self_usable = False\n+            return\n+\n+        length = len(data)\n+        self._self_position = position + length\n+        if _reached_end_of_stream(length, requested):\n+            self._self_record_end(position + length)\n+        if length and self._self_usable:\n+            self._self_record_bytes(position, data)\n+\n+    def _self_observed_position(self) -> int | None:\n+        \"\"\"The position a read starts at, asking the body if it is unknown.\"\"\"\n+        if self._self_usable and self._self_position is None:\n+            self._self_position = self._self_stream_position()\n+        return self._self_position\n+\n+    def _self_stream_position(self) -> int | None:\n+        \"\"\"Ask the wrapped object where it is, without reading it.\"\"\"\n+        try:\n+            position = self.__wrapped__.tell()\n+        except Exception:\n+            return None\n+        if isinstance(position, int):\n+            self._self_position = position\n+            return position\n+        return None",
+      "id": "PRRT_kwDOSbspP86tDUG_",
+      "opened": "2026-10-16T04:11:18Z",
+      "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/file_capture.py",
+      "replies": [
+        {
+          "at": "2026-10-17T12:02:16Z",
+          "body": "Done in f931699. The capture is now `bedrock/_body_capture.py` and there is no public util API or changelog entry.\n\nIt records `read()` only, since that is what botocore uses on a body, and stops at the end of the first pass: what signing, sending and retries do afterwards costs nothing and cannot duplicate what was kept. The reread bookkeeping, the self-initiated `tell()` and the start-at-0 rule are gone. `seek()` restarts the capture when the stream moves away from the end of what was recorded.\n\nI kept two things from the earlier version: the 1 MiB cap, because the payload is only there to fill in attributes and 1 MiB is cheap insurance, and the never-raise guard around the bookkeeping. Above the cap, `snapshot()` returns `None` rather than a truncated payload.\n",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4302591598"
+        }
+      ],
+      "reviewed": "157cbbeb586694ed4b4a03a0e780d00e95f4e838",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4290592730"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "\r\n```suggestion\r\n    def snapshot(self) -> bytes | str | None:\r\n```",
+      "created": "2026-10-16T03:23:02Z",
+      "hunk": "@@ -0,0 +1,305 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+\"\"\"Record what an SDK reads from a file-like request body.\n+\n+Some SDKs accept a file-like object as a request body and read it themselves,\n+for signing, retries, or transmission. Such a body cannot be read by\n+instrumentation up front: reading it consumes the stream, adds I/O and failure\n+paths the SDK did not have, and a later rewind cannot undo those side effects.\n+\n+:class:`FileCapture` is a transparent proxy that records the reads while the\n+SDK performs them instead. Wrapping a body has no side effects -- construction\n+does not touch the file -- and :meth:`FileCapture.snapshot` returns the recorded\n+content only when the SDK has read the stream from position 0 through end of\n+stream, so a partially observed body is never mistaken for the full one.\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+from typing import Any\n+\n+from wrapt import ObjectProxy\n+\n+__all__ = [\"FileCapture\"]\n+\n+#: Upper bound on the bytes a single capture records. Bodies are recorded to\n+#: populate telemetry, which needs the request parameters they hold, not the\n+#: whole payload: a body larger than this is left uncaptured.\n+_DEFAULT_MAX_BYTES = 1024 * 1024\n+\n+# Methods the proxy shadows to observe the SDK, and therefore the ones a body\n+# must already expose to be wrapped: capability probes such as\n+# ``hasattr(body, \"seek\")`` must keep answering exactly as they did before\n+# instrumentation.\n+_OBSERVED_METHODS = (\"read\", \"readinto\", \"seek\", \"tell\")\n+\n+_REQUIRED_METHODS = (\"read\", \"seek\", \"tell\")\n+\n+\n+def _exposes_seekable_stream(body: Any) -> bool:\n+    \"\"\"Whether *body* is the seekable file-like object the SDK documents.\"\"\"\n+    return all(\n+        callable(getattr(body, name, None)) for name in _REQUIRED_METHODS\n+    )\n+\n+\n+class FileCapture(ObjectProxy[Any]):\n+    \"\"\"A transparent proxy that records the reads performed through it.\n+\n+    Every call is forwarded to the wrapped object unchanged, and the reads,\n+    seeks and position queries an SDK makes are recorded on the proxy. The\n+    recording is best effort:\n+\n+    * Bookkeeping never raises: an internal failure only stops the capture, it\n+      never surfaces into the SDK call it was observing.\n+    * The wrapped object is only touched by the calls being observed, plus a\n+      ``tell()`` when a read arrives before any position is known.\n+    * Memory use is bounded by ``max_bytes``; past that the capture releases\n+      what it recorded and stops.\n+    \"\"\"\n+\n+    def __init__(\n+        self, wrapped: Any, *, max_bytes: int = _DEFAULT_MAX_BYTES\n+    ) -> None:\n+        super().__init__(wrapped)\n+        # Attributes prefixed with ``_self_`` are stored on the proxy, so the\n+        # wrapped object never gains state it did not have.\n+        self._self_max_bytes = max_bytes\n+        self._self_segments: list[tuple[int, Any]] = []\n+        self._self_recorded_bytes = 0\n+        self._self_position: int | None = None\n+        self._self_end: int | None = None\n+        self._self_usable = True\n+\n+    @classmethod\n+    def wrap(\n+        cls, body: Any, *, max_bytes: int = _DEFAULT_MAX_BYTES\n+    ) -> FileCapture | None:\n+        \"\"\"Capture *body* if it is a seekable file-like object, else ``None``.\n+\n+        Bodies that are not seekable streams are returned as ``None`` so the\n+        caller keeps passing the original object to the SDK: wrapping a body\n+        the SDK cannot stream would add ``seek``/``tell`` the SDK does not\n+        expect to find.\n+        \"\"\"\n+        if not _exposes_seekable_stream(body):\n+            return None\n+        return cls(body, max_bytes=max_bytes)\n+\n+    def read(self, *args: Any, **kwargs: Any) -> Any:\n+        position = self._self_observed_position()\n+        data = self.__wrapped__.read(*args, **kwargs)\n+        self._self_record_safely(data, position, _requested_size(args, kwargs))\n+        return data\n+\n+    def readinto(self, *args: Any, **kwargs: Any) -> Any:\n+        position = self._self_observed_position()\n+        written = self.__wrapped__.readinto(*args, **kwargs)\n+        self._self_record_readinto_safely(args, written, position)\n+        return written\n+\n+    def seek(self, *args: Any, **kwargs: Any) -> Any:\n+        position = self.__wrapped__.seek(*args, **kwargs)\n+        self._self_track_seek_safely(position)\n+        return position\n+\n+    def tell(self, *args: Any, **kwargs: Any) -> Any:\n+        position = self.__wrapped__.tell(*args, **kwargs)\n+        self._self_track_seek_safely(position)\n+        return position\n+\n+    def snapshot(self) -> Any:",
+      "id": "PRRT_kwDOSbspP86tDUHL",
+      "opened": "2026-10-16T04:11:18Z",
+      "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/file_capture.py",
+      "replies": [
+        {
+          "at": "2026-10-17T12:02:18Z",
+          "body": "Taken, one step further: `snapshot()` is `bytes | None`. A text body is not something botocore sends, so it is not something worth returning.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4302591770"
+        }
+      ],
+      "reviewed": "157cbbeb586694ed4b4a03a0e780d00e95f4e838",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4290592750"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "The async path only checks I/O parity - nothing asserts that request attributes land on the span (and async embeddings aren't covered at all). Something like:\n\n```python\n@pytest.mark.asyncio\nasync def test_file_like_body_attributes_are_recorded_async(\n    tracer_provider, logger_provider, meter_provider, span_exporter\n) -> None:\n    with local_bedrock([(200, ANTHROPIC_RESPONSE)]) as endpoint:\n        with instrument(\n            BedrockInstrumentor(),\n            tracer_provider=tracer_provider,\n            logger_provider=logger_provider,\n            meter_provider=meter_provider,\n            content_capture=\"SPAN_ONLY\",\n        ):\n            result = await call_bedrock_async(\n                endpoint, INVOKE_MODEL, RecordingBody(ANTHROPIC_REQUEST)\n            )\n\n    assert result.error is None\n    span = span_exporter.get_finished_spans()[0]\n    assert span.attributes[GenAIAttributes.GEN_AI_REQUEST_MAX_TOKENS] == 50\n    assert span.attributes[GenAIAttributes.GEN_AI_REQUEST_TEMPERATURE] == 0.3\n```\n\nplus the same for `EMBEDDING_MODEL_ID`, mirroring `test_embedding_request_body_is_recorded`.",
+      "created": "2026-10-16T03:23:02Z",
+      "hunk": "@@ -1301,3 +1312,40 @@ async def test_async_invoke_model_embedding_abandoned_body(\n     assert span.status.status_code == StatusCode.ERROR\n     assert span.status.description == \"abandoned stream\"\n     assert span.attributes[ErrorAttributes.ERROR_TYPE] == \"_OTHER\"\n+\n+\n+@pytest.mark.asyncio\n+@pytest.mark.parametrize(\"operation\", OPERATIONS)\n+async def test_file_like_body_io_is_the_sdk_s_own_async(\n+    operation: str,\n+    tracer_provider,\n+    logger_provider,\n+    meter_provider,\n+) -> None:\n+    \"\"\"aiobotocore reads the body itself, and takes the proxy unchanged.\n+\n+    The body is a real ``io.IOBase``, which is what aiohttp requires of a\n+    request body, so this also shows the proxy still passes that check.\n+    \"\"\"\n+    with local_bedrock([(200, ANTHROPIC_RESPONSE)]) as endpoint:\n+        uninstrumented = await call_bedrock_async(\n+            endpoint, operation, RecordingBody(ANTHROPIC_REQUEST)\n+        )\n+\n+    with local_bedrock([(200, ANTHROPIC_RESPONSE)]) as endpoint:\n+        with instrument(\n+            BedrockInstrumentor(),\n+            tracer_provider=tracer_provider,\n+            logger_provider=logger_provider,\n+            meter_provider=meter_provider,\n+            content_capture=\"SPAN_ONLY\",\n+        ):\n+            instrumented = await call_bedrock_async(\n+                endpoint, operation, RecordingBody(ANTHROPIC_REQUEST)\n+            )\n+\n+    assert instrumented.error == uninstrumented.error is None\n+    assert instrumented.calls == uninstrumented.calls\n+    assert instrumented.position == uninstrumented.position\n+    assert instrumented.received == uninstrumented.received\n+    assert instrumented.received == [ANTHROPIC_REQUEST]",
+      "id": "PRRT_kwDOSbspP86tDUHQ",
+      "opened": "2026-10-16T04:11:18Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_async.py",
+      "replies": [
+        {
+          "at": "2026-10-17T12:02:20Z",
+          "body": "Added, both of them.\n\n`test_file_like_body_attributes_are_recorded_async` asserts `gen_ai.request.max_tokens`, `temperature` and the input token count on the `invoke_model` span, and `test_file_like_embedding_body_attributes_are_recorded_async` covers the embedding path with `gen_ai.embeddings.dimension.count`, which cannot come from anywhere but the request body the SDK read.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4302591975"
+        }
+      ],
+      "reviewed": "157cbbeb586694ed4b4a03a0e780d00e95f4e838",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4290592758"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: this (and the `_sdk_call` / `_extract_safely` docstrings) explains why the change was made rather than what the code does - that fits better in the PR description.\n\n```suggestion\n    \"\"\"Populate request attributes from InvokeModel api_params onto the invocation.\"\"\"\n```",
+      "created": "2026-10-16T03:23:02Z",
+      "hunk": "@@ -464,7 +464,11 @@ def extract_invoke_model_request(\n     *,\n     capture_content: bool = True,\n ) -> None:\n-    \"\"\"Populate request attributes from InvokeModel api_params onto the invocation.\"\"\"\n+    \"\"\"Populate request attributes from InvokeModel api_params onto the invocation.\n+\n+    A file-like ``body`` arrives as the content the SDK read from it: reading\n+    the body is the SDK's job, so this only parses what the caller already has.\n+    \"\"\"",
+      "id": "PRRT_kwDOSbspP86tDUHS",
+      "opened": "2026-10-16T04:11:18Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py",
+      "replies": [
+        {
+          "at": "2026-10-17T12:02:21Z",
+          "body": "Reverted to the one line. The reasoning moved to the PR description.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4302592138"
+        }
+      ],
+      "reviewed": "157cbbeb586694ed4b4a03a0e780d00e95f4e838",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4290592763"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: looks like a leftover from the previous approach - the extractor never reads file-like bodies, so this doesn't test anything this PR changes.\n\n```suggestion\n```",
+      "created": "2026-10-16T03:23:02Z",
+      "hunk": "@@ -456,6 +470,308 @@ def test_extract_invoke_model_request_zero_values(tracer_provider) -> None:\n         assert invocation.seed == 0\n \n \n+def test_extract_invoke_model_request_unseekable_body(tracer_provider) -> None:\n+    \"\"\"A body that cannot be re-read is skipped rather than consumed.\"\"\"\n+    handler = TelemetryHandler(tracer_provider=tracer_provider)\n+    body = _UnseekableBody(json.dumps({\"max_tokens\": 50}).encode())\n+    with handler.inference(provider=\"aws.bedrock\") as invocation:\n+        extract_invoke_model_request({\"body\": body}, invocation)\n+        assert invocation.max_tokens is None\n+    assert body.read_calls == 0\n+\n+\n+class _UnseekableBody:\n+    \"\"\"A one-shot stream, as `read()` without the `seek()` botocore requires.\"\"\"\n+\n+    def __init__(self, data: bytes) -> None:\n+        self._data = data\n+        self.read_calls = 0\n+\n+    def read(self) -> bytes:\n+        self.read_calls += 1\n+        return self._data\n+",
+      "id": "PRRT_kwDOSbspP86tDUHW",
+      "opened": "2026-10-16T04:11:18Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_invoke_model.py",
+      "replies": [
+        {
+          "at": "2026-10-17T12:02:23Z",
+          "body": "Deleted, with the `_UnseekableBody` helper it needed. Nothing replaces it: the capture never reads the body itself, so there is no consumption left to pin.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4302592302"
+        }
+      ],
+      "reviewed": "157cbbeb586694ed4b4a03a0e780d00e95f4e838",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4290592769"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "This adds a direct `wrapt` import, but the bedrock package doesn't declare `wrapt` in `pyproject.toml`. Right now it only works because another package pulls it in. Could you add it the same way dspy does?\n\n```toml\n  \"wrapt >= 1.17.0, < 3.0.0\",\n```",
+      "created": "2026-10-20T03:01:21Z",
+      "hunk": "@@ -0,0 +1,166 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+\"\"\"Record the first full read botocore makes of a file-like request body.\n+\n+botocore reads a file-like ``body`` itself: it seeks over the stream to measure\n+it, reads it through to sign and checksum the request, and reads it again to\n+send it, once per attempt. Those reads are the only chance to see the payload\n+without adding I/O of our own, so the body handed to the SDK is a transparent\n+proxy that keeps the bytes of the first read that ran to end of stream.\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+from typing import TYPE_CHECKING, Any\n+\n+if TYPE_CHECKING:\n+    # ``wrapt.ObjectProxy`` is not subscriptable at runtime on the oldest\n+    # supported wrapt, so the generic form is only used for typing.\n+    class _ObjectProxy:\n+        __wrapped__: Any\n+\n+        def __init__(self, wrapped: object) -> None: ...\n+\n+else:\n+    from wrapt import ObjectProxy as _ObjectProxy",
+      "id": "PRRT_kwDOSbspP86uLtoT",
+      "opened": "2026-10-20T03:05:04Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/_body_capture.py",
+      "replies": [
+        {
+          "at": "2026-10-27T14:23:41Z",
+          "body": "Added in 1f4d2f1: `\"wrapt >= 1.17.0, < 3.0.0\"` in the package's `dependencies`, the same form dspy and google-genai use. `uv.lock` follows.\n",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4389844948"
+        }
+      ],
+      "reviewed": "f93169997fc7c96c54b5b63eff7aaeee124d7b3b",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4321033256"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "The same `_extract_safely(...)` block now shows up 8 times (success + error, across 4 paths). Running it in a `finally` around the SDK call would get each path down to one copy, and it still runs before `fail()`:\n\n```python\ncall = _sdk_call(api_params, args, kwargs)\ntry:\n    try:\n        response = wrapped(*call.args, **call.kwargs)\n    finally:\n        _extract_safely(\n            extract_invoke_model_request,\n            call.params,\n            call.body_capture,\n            invocation,\n            capture_content=capture_content,\n        )\nexcept BaseException as exc:\n    invocation.fail(exc)\n    raise\n```",
+      "created": "2026-10-20T03:01:21Z",
+      "hunk": "@@ -218,15 +289,28 @@ def _handle_invoke_model(\n         server_port=server_port,\n     )\n     capture_content = handler.should_capture_content()\n-    extract_invoke_model_request(\n-        api_params, invocation, capture_content=capture_content\n-    )\n+    call = _sdk_call(api_params, args, kwargs)\n     try:\n-        response = wrapped(*args, **kwargs)\n+        response = wrapped(*call.args, **call.kwargs)\n     except BaseException as exc:\n+        _extract_safely(\n+            extract_invoke_model_request,\n+            call.params,\n+            call.body_capture,\n+            invocation,\n+            capture_content=capture_content,\n+        )\n         invocation.fail(exc)\n         raise\n \n+    _extract_safely(\n+        extract_invoke_model_request,\n+        call.params,\n+        call.body_capture,\n+        invocation,\n+        capture_content=capture_content,\n+    )",
+      "id": "PRRT_kwDOSbspP86uLtoZ",
+      "opened": "2026-10-20T03:05:04Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/patch.py",
+      "replies": [
+        {
+          "at": "2026-10-27T14:23:43Z",
+          "body": "Taken in 1f4d2f1, and combined with dropping the guard, each of the four paths is now one copy:\n\n```python\ncall = _sdk_call(api_params, args, kwargs)\ntry:\n    try:\n        response = wrapped(*call.args, **call.kwargs)\n    finally:\n        extract_invoke_model_request(\n            _request_params(call),\n            invocation,\n            capture_content=capture_content,\n        )\nexcept BaseException as exc:\n    invocation.fail(exc)\n    raise\n```\n\n`_request_params` is the two-line body substitution that used to sit inside `_extract_safely`. In the embedding paths the extraction also now runs before the response body is read, so a failed response read keeps the request attributes it used to lose.\n",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4389845419"
+        }
+      ],
+      "reviewed": "f93169997fc7c96c54b5b63eff7aaeee124d7b3b",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4321033268"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "For `invoke_model_with_response_stream`, the tests only check I/O parity. Nothing checks that request attributes from a file-like body make it onto the streaming span, sync or async. Something like:\n\n```python\ndef test_file_like_body_attributes_are_recorded_stream(\n    tracer_provider, logger_provider, meter_provider, span_exporter\n) -> None:\n    with local_bedrock([(200, ANTHROPIC_STREAM_RESPONSE)]) as endpoint:\n        with instrument(\n            BedrockInstrumentor(),\n            tracer_provider=tracer_provider,\n            logger_provider=logger_provider,\n            meter_provider=meter_provider,\n            content_capture=\"SPAN_ONLY\",\n        ):\n            client = endpoint.client()\n            response = client.invoke_model_with_response_stream(\n                modelId=MODEL_ID, body=RecordingBody(ANTHROPIC_REQUEST)\n            )\n            for _ in response[\"body\"]:\n                pass\n\n    span = span_exporter.get_finished_spans()[0]\n    assert span.attributes[GenAIAttributes.GEN_AI_REQUEST_MAX_TOKENS] == 50\n    assert span.attributes[GenAIAttributes.GEN_AI_REQUEST_TEMPERATURE] == 0.3\n```\n\nThis needs an event-stream encoded response for the local endpoint. You'd want the same test for the async client too.",
+      "created": "2026-10-20T03:01:21Z",
+      "hunk": "@@ -456,6 +470,286 @@ def test_extract_invoke_model_request_zero_values(tracer_provider) -> None:\n         assert invocation.seed == 0\n \n \n+class _BreakingBody(RecordingBody):\n+    \"\"\"A body whose reads start failing, as a broken file's would.\"\"\"\n+\n+    def __init__(self, data: bytes, *, reads_before_failure: int) -> None:\n+        super().__init__(data)\n+        self._reads = 0\n+        self._reads_before_failure = reads_before_failure\n+\n+    def read(self, size: int | None = -1) -> bytes:\n+        self._reads += 1\n+        if self._reads > self._reads_before_failure:\n+            raise OSError(\"body is not readable\")\n+        return super().read(size)\n+\n+\n+@pytest.mark.parametrize(\"operation\", OPERATIONS)\n+@pytest.mark.parametrize(\n+    (\"position\", \"chunk_size\"),\n+    [(0, None), (7, None), (0, 8)],\n+    ids=[\"whole-body\", \"starts-part-way-in\", \"read-in-parts\"],\n+)\n+def test_file_like_body_io_is_the_sdk_s_own(\n+    operation: str,\n+    position: int,\n+    chunk_size: int | None,\n+    tracer_provider,\n+    logger_provider,\n+    meter_provider,\n+) -> None:\n+    \"\"\"Instrumentation adds no I/O to a file-like request body.\n+\n+    Both public Bedrock APIs are called twice, once with the instrumentor\n+    active and once without, and the body's calls, its position, the bytes that\n+    reached the endpoint and any error have to match.\n+    \"\"\"\n+    with local_bedrock([(200, ANTHROPIC_RESPONSE)]) as endpoint:\n+        uninstrumented = call_bedrock(\n+            endpoint,\n+            operation,\n+            RecordingBody(\n+                ANTHROPIC_REQUEST, position=position, chunk_size=chunk_size\n+            ),\n+        )\n+\n+    with local_bedrock([(200, ANTHROPIC_RESPONSE)]) as endpoint:\n+        with instrument(\n+            BedrockInstrumentor(),\n+            tracer_provider=tracer_provider,\n+            logger_provider=logger_provider,\n+            meter_provider=meter_provider,\n+            content_capture=\"SPAN_ONLY\",\n+        ):\n+            instrumented = call_bedrock(\n+                endpoint,\n+                operation,\n+                RecordingBody(\n+                    ANTHROPIC_REQUEST,\n+                    position=position,\n+                    chunk_size=chunk_size,\n+                ),\n+            )\n+\n+    assert instrumented.error == uninstrumented.error is None\n+    assert instrumented.calls == uninstrumented.calls\n+    assert instrumented.position == uninstrumented.position\n+    assert instrumented.received == uninstrumented.received\n+    # And the endpoint still received the payload the caller passed in.\n+    assert instrumented.received == [ANTHROPIC_REQUEST[position:]]\n+\n+\n+def test_file_like_body_attributes_are_recorded(",
+      "id": "PRRT_kwDOSbspP86uLtoa",
+      "opened": "2026-10-20T03:05:04Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_invoke_model.py",
+      "replies": [
+        {
+          "at": "2026-10-27T14:23:46Z",
+          "body": "Added in c34e3f7, for both clients.\n\n- `test_file_like_body_attributes_are_recorded_stream` (sync) and `test_file_like_body_attributes_are_recorded_stream_async` assert `gen_ai.request.max_tokens`, `temperature` and `gen_ai.usage.input_tokens` on the stream's span after draining it.\n- `tests/bedrock_endpoint.py` now encodes its canned streaming response as the AWS event stream the API returns (`encode_event_stream`), and `call_bedrock` / `call_bedrock_async` take `drain=True`.\n\nBoth tests fail with the capture disabled and pass with it; I checked by neutering `_sdk_call` locally.\n",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4389845860"
+        }
+      ],
+      "reviewed": "f93169997fc7c96c54b5b63eff7aaeee124d7b3b",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4321033270"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "the repo already records cassettes through the shared `opentelemetry.test_util_genai.vcr` plugin. vcrpy works at the HTTP connection level, so botocore still serializes, signs and reads the body. Could cassettes cover these cases (including the 500 -> 200 retry) instead of a custom threaded HTTP server?  check out existing tests for this package",
+      "created": "2026-10-20T03:01:21Z",
+      "hunk": "@@ -0,0 +1,273 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+\"\"\"A local Bedrock endpoint and a recording request body.\n+\n+``botocore.stub.Stubber`` answers a call before the request is serialized,\n+signed and sent, so a stubbed call never touches a file-like body. Tests that\n+need to see what the SDK does with such a body answer over a real socket\n+instead: the SDK builds, signs and sends the request as it does against AWS,\n+and the endpoint records the bytes that arrive.\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+import io\n+import json\n+import os\n+import threading\n+from collections.abc import AsyncIterator, Iterator, Sequence\n+from contextlib import asynccontextmanager, contextmanager\n+from dataclasses import dataclass\n+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer\n+from typing import Any\n+\n+import boto3\n+\n+MODEL_ID = \"anthropic.claude-3-sonnet-20240229-v1:0\"\n+EMBEDDING_MODEL_ID = \"amazon.titan-embed-text-v1\"\n+\n+INVOKE_MODEL = \"invoke_model\"\n+INVOKE_MODEL_STREAM = \"invoke_model_with_response_stream\"\n+OPERATIONS = (INVOKE_MODEL, INVOKE_MODEL_STREAM)\n+\n+ANTHROPIC_REQUEST = json.dumps(\n+    {\n+        \"anthropic_version\": \"bedrock-2023-05-31\",\n+        \"max_tokens\": 50,\n+        \"temperature\": 0.3,\n+        \"top_p\": 0.9,\n+        \"top_k\": 40,\n+        \"system\": \"You are a helpful assistant.\",\n+        \"messages\": [\n+            {\n+                \"role\": \"user\",\n+                \"content\": [{\"type\": \"text\", \"text\": \"hello\"}],\n+            }\n+        ],\n+    }\n+).encode()\n+\n+ANTHROPIC_RESPONSE = json.dumps(\n+    {\n+        \"id\": \"msg_12345\",\n+        \"type\": \"message\",\n+        \"role\": \"assistant\",\n+        \"content\": [{\"type\": \"text\", \"text\": \"Hi there!\"}],\n+        \"stop_reason\": \"end_turn\",\n+        \"usage\": {\"input_tokens\": 12, \"output_tokens\": 8},\n+    }\n+).encode()\n+\n+ERROR_RESPONSE = json.dumps({\"message\": \"boom\"}).encode()\n+\n+\n+class RecordingBody(io.BytesIO):\n+    \"\"\"A seekable file-like request body that records the calls made on it.\n+\n+    It is a real ``io.IOBase``, as a body the SDKs accept has to be, and as the\n+    bodies callers pass in usually are (``io.BytesIO``, an open file).\n+\n+    ``chunk_size`` limits how much a single read returns, which is how a body\n+    that is only read in parts is reproduced.\n+    \"\"\"\n+\n+    def __init__(\n+        self,\n+        data: bytes,\n+        *,\n+        position: int = 0,\n+        chunk_size: int | None = None,\n+    ) -> None:\n+        super().__init__(data)\n+        self._chunk_size = chunk_size\n+        self._calls: list[str] = []\n+        self.seek(position)\n+\n+    @property\n+    def calls(self) -> tuple[str, ...]:\n+        \"\"\"Every call the SDK made on the body, in order.\"\"\"\n+        return tuple(self._calls)\n+\n+    @property\n+    def position(self) -> int:\n+        \"\"\"Where the body is, as the SDK left it, without recording a call.\"\"\"\n+        return io.BytesIO.tell(self)\n+\n+    def read(self, size: int | None = -1) -> bytes:\n+        if self._chunk_size is not None and (\n+            size is None or size < 0 or size > self._chunk_size\n+        ):\n+            size = self._chunk_size\n+        data = super().read(size)\n+        self._calls.append(f\"read({size})\")\n+        return data\n+\n+    def readinto(self, buffer: Any) -> int:\n+        written = super().readinto(buffer)\n+        self._calls.append(\"readinto\")\n+        return written\n+\n+    def seek(self, offset: int, whence: int = 0) -> int:\n+        position = super().seek(offset, whence)\n+        self._calls.append(f\"seek({offset}, {whence})\")\n+        return position\n+\n+    def tell(self) -> int:\n+        position = super().tell()\n+        self._calls.append(\"tell\")\n+        return position\n+\n+\n+@dataclass\n+class CallResult:\n+    \"\"\"What one Bedrock call did to its request body.\"\"\"\n+\n+    calls: tuple[str, ...]\n+    position: int\n+    received: list[bytes]\n+    error: str | None\n+\n+\n+class LocalBedrockEndpoint:",
+      "id": "PRRT_kwDOSbspP86uLtoc",
+      "opened": "2026-10-20T03:05:04Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/bedrock_endpoint.py",
+      "replies": [
+        {
+          "at": "2026-10-27T14:23:49Z",
+          "body": "Partly, so I split the tests by subject in c34e3f7.\n\nCassettes now cover the cases that only assert span attributes: `test_file_like_body_attributes_are_recorded` and `test_embedding_request_body_is_recorded` replay hand-written cassettes in `tests/cassettes/` (marked `TODO: re-record` like the existing ones). botocore still serializes and signs under vcrpy, so the body is read and the capture completes; both tests still fail when the capture is disabled.\n\nThe rest stayed on the local endpoint because the transport is the subject, and I measured why before deciding. A probe under `@pytest.mark.vcr` shows the body read for signing, then read whole and rewound to 0 by vcrpy itself before it records the interaction. So a cassette test can compare instrumented and uninstrumented call logs, but not the position the SDK leaves the stream at, and it cannot see what reaches the wire: the recorded request body is what was recorded when the cassette was made.\n\nThat leaves, on the socket:\n\n- the I/O parity cases (calls, final position, transmitted bytes) — a cassette has no transport to observe;\n- the 500 -> 200 retry, which asserts the endpoint received the body twice; replay would assert two canned interactions instead;\n- the failure and broken-body cases;\n- streaming, whose response is binary event-stream framing that the package's cassette serializer (pretty-printed JSON) does not carry.\n\nAsync cannot use cassettes at all: aiobotocore sends over aiohttp, which vcrpy does not patch, which is why every async test in this package uses a stub or a socket.\n",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4389846447"
+        },
+        {
+          "at": "2026-12-03T01:50:46Z",
+          "body": "Thanks for digging into this. I still think cassettes are enough here:\n\n- What reaches the wire is botocore's behavior, not ours. The proxy forwards every call, and `test_capture_adds_no_calls_of_its_own` / `test_the_proxy_is_transparent` already cover that at the unit level.\n- A retry can be a cassette with two interactions (500, then 200). The part that matters for us, that a reread doesn't change what was captured, is covered by `test_stops_after_the_first_complete_pass`.\n- A failed call is just a recorded 403.\n\nCould we drop `bedrock_endpoint.py` and move the remaining cases to cassettes?\n",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4778768803"
+        }
+      ],
+      "reviewed": "f93169997fc7c96c54b5b63eff7aaeee124d7b3b",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4321033274"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: the module, class and method docstrings and comments here mostly explain why the design was chosen. That's already in the PR description. Could you cut them down to the gotchas (only `read()` is recorded, snapshot is `None` past the cap or on a partial pass)?",
+      "created": "2026-10-20T03:01:21Z",
+      "hunk": "@@ -0,0 +1,166 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+\"\"\"Record the first full read botocore makes of a file-like request body.\n+\n+botocore reads a file-like ``body`` itself: it seeks over the stream to measure\n+it, reads it through to sign and checksum the request, and reads it again to\n+send it, once per attempt. Those reads are the only chance to see the payload\n+without adding I/O of our own, so the body handed to the SDK is a transparent\n+proxy that keeps the bytes of the first read that ran to end of stream.\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+from typing import TYPE_CHECKING, Any\n+\n+if TYPE_CHECKING:\n+    # ``wrapt.ObjectProxy`` is not subscriptable at runtime on the oldest\n+    # supported wrapt, so the generic form is only used for typing.\n+    class _ObjectProxy:\n+        __wrapped__: Any\n+\n+        def __init__(self, wrapped: object) -> None: ...\n+\n+else:\n+    from wrapt import ObjectProxy as _ObjectProxy\n+\n+#: Upper bound on the bytes a capture keeps. The recorded content exists to\n+#: populate telemetry, which needs the request parameters the body holds, not\n+#: a payload of arbitrary size: a larger body is left uncaptured.\n+_MAX_BYTES = 1024 * 1024\n+\n+#: Methods the proxy shadows, and therefore the ones a body must already\n+#: expose to be wrapped.\n+_STREAM_METHODS = (\"read\", \"seek\")\n+\n+\n+def capture_body(\n+    body: Any, *, max_bytes: int = _MAX_BYTES\n+) -> BodyCapture | None:\n+    \"\"\"Capture *body* if the SDK streams it, else return ``None``.\n+\n+    A body without ``read`` and ``seek`` is passed to the SDK as it is:\n+    wrapping it would give botocore methods the caller's object never had, and\n+    turn a call that would have failed into one that succeeds.\n+    \"\"\"\n+    if not all(\n+        callable(getattr(body, name, None)) for name in _STREAM_METHODS\n+    ):\n+        return None\n+    return BodyCapture(body, max_bytes=max_bytes)\n+\n+\n+class BodyCapture(_ObjectProxy):\n+    \"\"\"A transparent proxy that records the first full pass over a body.\n+\n+    Every call is forwarded to the wrapped object unchanged. ``read`` records\n+    the bytes returned and ``seek`` records where the stream was moved to; the\n+    first read that reaches end of stream ends the capture, so the retries and\n+    rereads botocore performs afterwards cost nothing and cannot duplicate\n+    what was already kept.\n+\n+    Only ``read`` is recorded, which is the only read botocore performs on a\n+    body: ``readinto`` and the other read methods bypass the capture.\n+\n+    Recording is best effort and never raises into the SDK call. A body read\n+    from an unknown position, a body larger than ``max_bytes`` and a body that\n+    is moved somewhere other than the end of what was recorded all yield no\n+    snapshot rather than a partial one.\n+    \"\"\"\n+\n+    def __init__(self, wrapped: Any, *, max_bytes: int = _MAX_BYTES) -> None:\n+        super().__init__(wrapped)\n+        # Attributes prefixed with ``_self_`` are stored on the proxy, so the",
+      "id": "PRRT_kwDOSbspP86uLtoe",
+      "opened": "2026-10-20T03:05:04Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/_body_capture.py",
+      "replies": [
+        {
+          "at": "2026-10-27T14:23:52Z",
+          "body": "Trimmed in 1f4d2f1. The module, class and `snapshot()` docstrings now say what the code does, and the comments keep only the gotchas: only `read()` is recorded, `read(0)` does not end the pass, and a pass past the cap or not contiguous yields no snapshot.\n",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4389846983"
+        }
+      ],
+      "reviewed": "f93169997fc7c96c54b5b63eff7aaeee124d7b3b",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4321033277"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "I don't think this guard is needed. `snapshot()` only reads in-memory state, and `_parse_body` already returns `None` on bad input, so there's nothing here that can raise. The response extractors also run after the call without a guard. Could we drop `_extract_safely` and call the extractor directly?\n\n```python\nparams = (\n    {**call.params, \"body\": call.body_capture.snapshot()}\n    if call.body_capture\n    else call.params\n)\nextract_invoke_model_request(params, invocation, capture_content=capture_content)\n```",
+      "created": "2026-10-20T03:03:58Z",
+      "hunk": "@@ -60,6 +63,62 @@\n BEDROCK_AGENT_RUNTIME = \"bedrock-agent-runtime\"\n \n \n+@dataclass(frozen=True)\n+class _SdkCall:\n+    \"\"\"The call handed to the SDK, with the request body being captured.\"\"\"\n+\n+    params: dict[str, Any]\n+    body_capture: BodyCapture | None\n+    args: tuple[Any, ...]\n+    kwargs: dict[str, Any]\n+\n+\n+def _sdk_call(\n+    api_params: dict[str, Any], args: tuple[Any, ...], kwargs: dict[str, Any]\n+) -> _SdkCall:\n+    \"\"\"Replace a file-like ``body`` with a proxy that records the SDK's reads.\n+\n+    The caller's ``api_params`` is left as it is: the body is replaced in the\n+    call that reaches the SDK, so the instrumentation sees the same parameters\n+    the caller passed and the SDK reads the same bytes it would have read.\n+    \"\"\"\n+    body_capture = capture_body(api_params.get(\"body\"))\n+    if body_capture is None:\n+        return _SdkCall(api_params, None, args, kwargs)\n+\n+    params = {**api_params, \"body\": body_capture}\n+    if len(args) > 1:\n+        # ``_make_api_call(operation_name, api_params)``\n+        return _SdkCall(\n+            params, body_capture, (*args[:1], params, *args[2:]), kwargs\n+        )\n+    return _SdkCall(\n+        params, body_capture, args, {**kwargs, \"api_params\": params}\n+    )\n+\n+\n+def _extract_safely(\n+    extract: Callable[..., None],\n+    params: dict[str, Any],\n+    body_capture: BodyCapture | None,\n+    invocation: InferenceInvocation | EmbeddingInvocation,\n+    **kwargs: Any,\n+) -> None:\n+    \"\"\"Populate request attributes from the captured body, ignoring failures.\n+\n+    Runs after the SDK call, on the content the capture recorded, and extracts\n+    whatever the parameters and that content allow: a body the SDK did not read\n+    whole leaves the body-derived attributes unset.\n+    \"\"\"\n+    try:\n+        if body_capture is not None:\n+            snapshot = body_capture.snapshot()\n+            params = {**params, \"body\": snapshot}\n+        extract(params, invocation, **kwargs)\n+    except Exception:\n+        _logger.debug(\"Failed to read request attributes\", exc_info=True)",
+      "id": "PRRT_kwDOSbspP86uLvlY",
+      "opened": "2026-10-20T03:05:04Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/patch.py",
+      "replies": [
+        {
+          "at": "2026-10-27T14:23:54Z",
+          "body": "Dropped in 1f4d2f1. `_request_params` does the body substitution and the extractor is called directly, so nothing is swallowed any more:\n\n```python\nparams = _request_params(call)\nextract_invoke_model_request(\n    params, invocation, capture_content=capture_content\n)\n```\n",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4389847364"
+        }
+      ],
+      "reviewed": "f93169997fc7c96c54b5b63eff7aaeee124d7b3b",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4321046108"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This success cassette combines Titan v2's `dimensions` and Cohere's `embedding_types` with a Titan v1 model, so it makes an invalid provider request look successful. Split the regression into valid model-specific cases, following the existing Titan-v2 and Cohere embedding tests, and update the cassette and assertions together. The same mixed payload appears in `tests/test_async.py:1432–1437`.",
+      "created": "2026-11-11T19:32:11Z",
+      "hunk": "@@ -0,0 +1,19 @@\n+# TODO: this is generated by AI, re-record\n+interactions:\n+- request:\n+    body: '{\"inputText\": \"Hello world\", \"dimensions\": 512, \"embedding_types\": [\"float\"]}'",
+      "id": "PRRT_kwDOSbspP862VGPt",
+      "opened": "2026-11-11T19:32:13Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/cassettes/test_embedding_request_body_is_recorded.yaml",
+      "replies": [
+        {
+          "at": "2026-11-26T16:00:27Z",
+          "body": "Fixed in `c86d71b3`. The regression is now two model-specific cases — Titan v2 with `dimensions` for the dimension count, Cohere with `embedding_types` for the encoding formats — matching the existing Titan v2 and Cohere tests. Each cassette was rewritten to the request that provider actually accepts, so no request mixes another provider's fields, and the async copies follow the same split.\n",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4710799570"
+        }
+      ],
+      "reviewed": "5cd46fbc67dfed097fa5f63b2de15766ea5d4ea7",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4542391583"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This provider-independent file wrapper belongs in the shared util: the [request-capture rule](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#capturing-properties-that-may-contain-iterators) explicitly requires extending the util for missing file support rather than adding local wrappers. Move the bounded capture implementation and its state-machine tests into `opentelemetry-util-genai`, then consume its public API here so other instrumentations can reuse it.",
+      "created": "2026-11-11T19:32:12Z",
+      "hunk": "@@ -0,0 +1,140 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+\"\"\"Record the reads the SDK makes of a file-like request body.\"\"\"\n+\n+from __future__ import annotations\n+\n+from typing import TYPE_CHECKING, Any\n+\n+if TYPE_CHECKING:\n+    # ``wrapt.ObjectProxy`` is not subscriptable at runtime on the oldest\n+    # supported wrapt, so the generic form is only used for typing.\n+    class _ObjectProxy:\n+        __wrapped__: Any\n+\n+        def __init__(self, wrapped: object) -> None: ...\n+\n+else:\n+    from wrapt import ObjectProxy as _ObjectProxy\n+\n+#: Bytes kept at most; a larger body yields no snapshot.\n+_MAX_BYTES = 1024 * 1024\n+\n+#: Methods the proxy shadows, and therefore the ones a body must already\n+#: expose to be wrapped.\n+_STREAM_METHODS = (\"read\", \"seek\")\n+\n+\n+def capture_body(\n+    body: Any, *, max_bytes: int = _MAX_BYTES\n+) -> BodyCapture | None:\n+    \"\"\"Wrap *body* in a capture if it is a seekable file-like object.\n+\n+    A body without ``read`` and ``seek`` is passed to the SDK as it is:\n+    wrapping it would give botocore methods the caller's object never had.\n+    \"\"\"\n+    if not all(\n+        callable(getattr(body, name, None)) for name in _STREAM_METHODS\n+    ):\n+        return None\n+    return BodyCapture(body, max_bytes=max_bytes)\n+\n+\n+class BodyCapture(_ObjectProxy):",
+      "id": "PRRT_kwDOSbspP862VGQd",
+      "opened": "2026-11-11T19:32:13Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/_body_capture.py",
+      "replies": [
+        {
+          "at": "2026-11-26T16:00:32Z",
+          "body": "Kept package-private on purpose: on 2026-10-16 @lmolkova asked for exactly this shape — a `bedrock/_body_capture.py` with no public util API, to be moved to util \"if another instrumentation needs it\". Nothing else in the repo wraps a file-like body today, so a public helper would be util API with one caller. Moving it the moment a second instrumentation needs it is a straight copy plus a util changelog entry, and I am happy to do that then.\n",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4710800469"
+        }
+      ],
+      "reviewed": "5cd46fbc67dfed097fa5f63b2de15766ea5d4ea7",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4542391654"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "All new file-body telemetry tests enable `SPAN_ONLY`, so they cannot catch content leaking through deferred extraction when capture is disabled; the streaming tests also omit input-message assertions. Cover both public operations in sync and async modes with `SPAN_ONLY` and `NO_CONTENT`, asserting exact input content when enabled and absent messages/system instructions when disabled, while request parameters remain recorded. This follows the [content-capture test requirement](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests).",
+      "created": "2026-11-11T19:32:12Z",
+      "hunk": "@@ -220,11 +261,16 @@ def _handle_invoke_model(\n         server_port=server_port,\n     )\n     capture_content = handler.should_capture_content()\n-    extract_invoke_model_request(\n-        api_params, invocation, capture_content=capture_content\n-    )\n+    call = _sdk_call(api_params, args, kwargs)\n     try:\n-        response = wrapped(*args, **kwargs)\n+        try:\n+            response = wrapped(*call.args, **call.kwargs)\n+        finally:\n+            extract_invoke_model_request(\n+                _request_params(call),\n+                invocation,\n+                capture_content=capture_content,",
+      "id": "PRRT_kwDOSbspP862VGRO",
+      "opened": "2026-11-11T19:32:13Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/patch.py",
+      "replies": [
+        {
+          "at": "2026-11-26T16:00:38Z",
+          "body": "Covered across two commits:\n\n- `c86d71b3` covers both public operations with `NO_CONTENT`, sync and async, asserting the request parameters are still recorded while `gen_ai.input.messages` and `gen_ai.system_instructions` are absent.\n- `2519f4c2` adds the input-message assertions to the `SPAN_ONLY` streaming tests, sync and async: role and text of the message, which can only come from the body the SDK read. Before that the stream tests asserted the request parameters only.\n",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4710801407"
+        }
+      ],
+      "reviewed": "5cd46fbc67dfed097fa5f63b2de15766ea5d4ea7",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4542391732"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The async file-body tests cover only successful, whole-body reads, leaving nonzero starting positions, short reads, and failure-time extraction untested. Extend the public-client tests with those read patterns and provider failures after body consumption for inference, response streaming, and embeddings; assert unchanged I/O/errors and retained request attributes on failed spans. See the [sync/async capture test requirement](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#capturing-properties-that-may-contain-iterators).",
+      "created": "2026-11-11T19:32:12Z",
+      "hunk": "@@ -1302,3 +1316,149 @@ async def test_async_invoke_model_embedding_abandoned_body(\n     assert span.status.status_code == StatusCode.ERROR\n     assert span.status.description == \"abandoned stream\"\n     assert span.attributes[ErrorAttributes.ERROR_TYPE] == \"_OTHER\"\n+\n+\n+@pytest.mark.asyncio\n+@pytest.mark.parametrize(\"operation\", OPERATIONS)\n+async def test_file_like_body_io_is_the_sdk_s_own_async(\n+    operation: str,",
+      "id": "PRRT_kwDOSbspP862VGRs",
+      "opened": "2026-11-11T19:32:13Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_async.py",
+      "replies": [
+        {
+          "at": "2026-11-26T16:00:44Z",
+          "body": "Two commits here:\n\n- `c86d71b3` added the part-way-in and read-in-parts cases to the async I/O parity test, which previously only ran the whole-body read.\n- `2519f4c2` adds the attribute assertions for both of those patterns, sync and async (`test_attributes_come_from_the_bytes_that_were_sent` and `test_async_attributes_come_from_the_bytes_that_were_sent`), plus provider-error cases for embeddings where the failed span still carries `gen_ai.embeddings.dimension.count` from the body. Inference failures were already covered on both clients; the embedding gap was the real one, since nobody had asserted the request side survives a 4xx.\n\nThe package suite is 218 passed on the current head, with `test_conformance.py` ignored because the `weaver` binary is not installed locally — it errors the same way on unmodified main.\n",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4710802279"
+        }
+      ],
+      "reviewed": "5cd46fbc67dfed097fa5f63b2de15766ea5d4ea7",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4542391783"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "With signing disabled, aiohttp can stop after sending `Content-Length` bytes without an empty read ([default-branch implementation](https://github.com/aio-libs/aiohttp/blob/213c42dd447e4c2177ca5af13d74ba570fcba5ac/aiohttp/payload.py#L660-L665), also present in the locked 3.14.5). This code never marks that positive-sized final read complete, so a fully sent file-like request yields no snapshot and loses its body-derived request attributes. Track the end position observed during the SDK's own length-measuring seeks, without extra I/O, and add an unsigned async public-client regression.",
+      "created": "2026-11-26T16:13:08Z",
+      "hunk": "@@ -0,0 +1,140 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+\"\"\"Record the reads the SDK makes of a file-like request body.\"\"\"\n+\n+from __future__ import annotations\n+\n+from typing import TYPE_CHECKING, Any\n+\n+if TYPE_CHECKING:\n+    # ``wrapt.ObjectProxy`` is not subscriptable at runtime on the oldest\n+    # supported wrapt, so the generic form is only used for typing.\n+    class _ObjectProxy:\n+        __wrapped__: Any\n+\n+        def __init__(self, wrapped: object) -> None: ...\n+\n+else:\n+    from wrapt import ObjectProxy as _ObjectProxy\n+\n+#: Bytes kept at most; a larger body yields no snapshot.\n+_MAX_BYTES = 1024 * 1024\n+\n+#: Methods the proxy shadows, and therefore the ones a body must already\n+#: expose to be wrapped.\n+_STREAM_METHODS = (\"read\", \"seek\")\n+\n+\n+def capture_body(\n+    body: Any, *, max_bytes: int = _MAX_BYTES\n+) -> BodyCapture | None:\n+    \"\"\"Wrap *body* in a capture if it is a seekable file-like object.\n+\n+    A body without ``read`` and ``seek`` is passed to the SDK as it is:\n+    wrapping it would give botocore methods the caller's object never had.\n+    \"\"\"\n+    if not all(\n+        callable(getattr(body, name, None)) for name in _STREAM_METHODS\n+    ):\n+        return None\n+    return BodyCapture(body, max_bytes=max_bytes)\n+\n+\n+class BodyCapture(_ObjectProxy):\n+    \"\"\"A proxy that records the first complete pass over a file-like body.\n+\n+    Only ``read`` is recorded: ``readinto`` and the other read methods bypass\n+    the capture. A pass that does not run from its first position through end\n+    of stream, or one larger than ``max_bytes``, yields no snapshot rather\n+    than a partial one.\n+    \"\"\"\n+\n+    def __init__(self, wrapped: Any, *, max_bytes: int = _MAX_BYTES) -> None:\n+        super().__init__(wrapped)\n+        # ``_self_`` attributes stay on the proxy, never on the wrapped object.\n+        self._self_max_bytes = max_bytes\n+        self._self_buffer = bytearray()\n+        self._self_start: int | None = None\n+        self._self_complete = False\n+        self._self_usable = True\n+\n+    def read(self, *args: Any, **kwargs: Any) -> Any:\n+        data = self.__wrapped__.read(*args, **kwargs)\n+        self._self_record_safely(data, _requested_size(args, kwargs))\n+        return data\n+\n+    def seek(self, *args: Any, **kwargs: Any) -> Any:\n+        position = self.__wrapped__.seek(*args, **kwargs)\n+        self._self_track_seek_safely(position)\n+        return position\n+\n+    def snapshot(self) -> bytes | None:\n+        \"\"\"The recorded bytes, or ``None`` if the pass was not usable.\"\"\"\n+        if self._self_complete and self._self_usable:\n+            return bytes(self._self_buffer)\n+        return None\n+\n+    def _self_record_safely(self, data: Any, size: Any) -> None:\n+        try:\n+            self._self_record(data, size)\n+        except Exception:\n+            # Recording is telemetry; it must never break the SDK call.\n+            self._self_usable = False\n+\n+    def _self_record(self, data: Any, size: Any) -> None:\n+        if self._self_complete or not self._self_usable:\n+            return\n+\n+        if not isinstance(data, (bytes, bytearray)):\n+            # A text body, or a non-blocking stream that returned nothing.\n+            self._self_usable = False\n+            return\n+\n+        if not data:\n+            # An empty read ends the pass, unless it asked for nothing:\n+            # read(0) returns nothing without reaching the end.\n+            if size != 0:\n+                self._self_complete = True\n+            return\n+\n+        if len(self._self_buffer) + len(data) > self._self_max_bytes:\n+            self._self_usable = False\n+            self._self_buffer.clear()\n+            return\n+\n+        self._self_buffer += data\n+        if size is None or (isinstance(size, int) and size < 0):\n+            # read() and read(-1) read through end of stream in one call.\n+            self._self_complete = True",
+      "id": "PRRT_kwDOSbspP868eSsH",
+      "opened": "2026-11-26T16:13:09Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/_body_capture.py",
+      "replies": [
+        {
+          "at": "2026-11-26T17:06:47Z",
+          "body": "Verified against aiohttp's code path, and the mechanism is as described: `IOBasePayload.write_with_length` stops once `total_written_len >= available_len` and never issues the read that returns nothing, so a capture keyed on end-of-stream could not see the pass complete. Reproduced at capture level in `test_records_a_pass_that_ends_at_the_measured_length` (a `seek(0, 2)`, a `seek(0)`, one full-size read, no empty read), which failed before the change.\n\nFixed in `1c8ff587`: the capture keeps the length from the SDK's own `seek(0, 2)` — already in the call trace on both clients — and completes a pass that reaches that position. No extra I/O, no extra calls.\n\nOne caveat on reproducing it end-to-end: with the aiobotocore client as shipped, the body is read to end-of-stream before the aiohttp payload writes it, for the checksum, so I could not lose attributes through the public client with default settings — the probe shows `read(1048576)` twice. The capture no longer depends on that read happening, and `test_open_file_body_attributes_are_recorded_async` uses a real file rather than a `BytesIO`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4711486457"
+        }
+      ],
+      "reviewed": "2519f4c28fcc103df90afffb62b23af493152a85",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4710937615"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The existing `invoke_model`, `invoke_model_streaming`, and `embedding` conformance scenarios pass JSON strings, so none exercises file-body capture or deferred extraction. Add seekable-body variants with assertions on request parameters and input messages where applicable, following the [conformance requirements](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#conformance-tests), while preserving the existing string-body coverage.",
+      "created": "2026-11-26T16:13:08Z",
+      "hunk": "@@ -62,6 +64,42 @@\n BEDROCK_AGENT_RUNTIME = \"bedrock-agent-runtime\"\n \n \n+@dataclass(frozen=True)\n+class _SdkCall:\n+    \"\"\"The call handed to the SDK, with the request body being captured.\"\"\"\n+\n+    params: dict[str, Any]\n+    body_capture: BodyCapture | None\n+    args: tuple[Any, ...]\n+    kwargs: dict[str, Any]\n+\n+\n+def _sdk_call(\n+    api_params: dict[str, Any], args: tuple[Any, ...], kwargs: dict[str, Any]\n+) -> _SdkCall:\n+    \"\"\"Replace a file-like ``body`` with a recording proxy.\"\"\"\n+    body_capture = capture_body(api_params.get(\"body\"))",
+      "id": "PRRT_kwDOSbspP868eStA",
+      "opened": "2026-11-26T16:13:09Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/patch.py",
+      "replies": [
+        {
+          "at": "2026-11-26T17:06:51Z",
+          "body": "Added in `1c8ff587`: `InvokeModelFileBodyScenario` in `tests/conformance/invoke_model_file_body.py`, registered next to `InvokeModelScenario`. Same cassette and the same expected spans and metrics; only the body differs, arriving as a seekable `BytesIO`.\n\nEarlier in this PR I said I could not execute conformance here. That is no longer true — `versions.env` pins weaver `v0.26.1`, and with that version installed the bedrock module runs locally: **12 passed**, including the new scenario. The earlier skips were a missing binary in my environment, not a problem with the scenario.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4711487106"
+        }
+      ],
+      "reviewed": "2519f4c28fcc103df90afffb62b23af493152a85",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4710937703"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "On synchronous embedding calls, this `finally` runs request extraction after response extraction, so a requested dimension count overwrites the actual returned vector length whenever they differ. This also changes existing string/bytes-body behavior and disagrees with the async path. Put request extraction in a `finally` around only the SDK call, before reading and extracting the response.",
+      "created": "2026-11-26T16:13:08Z",
+      "hunk": "@@ -188,21 +226,24 @@ def _handle_invoke_model(\n             server_port=server_port,\n             _attach_to_context=False,\n         )\n-        extract_embedding_request(api_params, invocation)\n+        call = _sdk_call(api_params, args, kwargs)\n         with invocation:\n-            response: Any = wrapped(*args, **kwargs)\n-            raw_bytes = b\"\"\n-            body_stream = response.get(\"body\")\n-            if hasattr(body_stream, \"read\"):\n-                raw_bytes = body_stream.read()\n-                response[\"body\"] = StreamingBody(\n-                    io.BytesIO(raw_bytes), len(raw_bytes)\n+            try:\n+                response: Any = wrapped(*call.args, **call.kwargs)\n+                raw_bytes = b\"\"\n+                body_stream = response.get(\"body\")\n+                if hasattr(body_stream, \"read\"):\n+                    raw_bytes = body_stream.read()\n+                    response[\"body\"] = StreamingBody(\n+                        io.BytesIO(raw_bytes), len(raw_bytes)\n+                    )\n+                extract_embedding_response(\n+                    response,\n+                    raw_bytes,\n+                    invocation,\n                 )\n-            extract_embedding_response(\n-                response,\n-                raw_bytes,\n-                invocation,\n-            )\n+            finally:\n+                extract_embedding_request(_request_params(call), invocation)",
+      "id": "PRRT_kwDOSbspP868eStk",
+      "opened": "2026-11-26T16:13:09Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/patch.py",
+      "replies": [
+        {
+          "at": "2026-11-26T17:06:55Z",
+          "body": "Confirmed and fixed in `1c8ff587`.\n\nThe request extraction sat in a `finally` that also wrapped the response read, so it ran after `extract_embedding_response` and the requested `dimensions` value overwrote the returned vector's length. Reproduced first: a 512-dimension request answered with a two-element vector recorded 512. The extraction now wraps only the SDK call, matching the async path.\n\n`test_returned_embedding_size_wins_over_the_requested_dimensions` (sync and async) asserts 2 for that case; the sync test failed with `assert 512 == 2` before the change.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4711487797"
+        }
+      ],
+      "reviewed": "2519f4c28fcc103df90afffb62b23af493152a85",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4710937765"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The captured snapshot reaches `extract_invoke_model_request`, which builds and assigns tool definitions before checking `capture_content`; file-like requests containing tools therefore construct content even in `NO_CONTENT`. Guard tool-definition construction with `capture_content`, while preserving the bounded body parsing needed for non-content request parameters. Same issue at `patch.py:370`.",
+      "created": "2026-11-26T16:13:09Z",
+      "hunk": "@@ -213,11 +254,16 @@ def _handle_invoke_model(\n         _attach_to_context=False,\n     )\n     capture_content = handler.should_capture_content()\n-    extract_invoke_model_request(\n-        api_params, invocation, capture_content=capture_content\n-    )\n+    call = _sdk_call(api_params, args, kwargs)\n     with invocation.activate():\n-        response = wrapped(*args, **kwargs)\n+        try:\n+            response = wrapped(*call.args, **call.kwargs)\n+        finally:\n+            extract_invoke_model_request(",
+      "id": "PRRT_kwDOSbspP868eSuI",
+      "opened": "2026-11-26T16:13:09Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/patch.py",
+      "replies": [
+        {
+          "at": "2026-11-26T17:06:59Z",
+          "body": "Checked rather than assumed, and no change is needed here: with `capture_content` off, a file-like body carrying `tools` does not put tool definitions on the span.\n\n`test_tool_definitions_stay_off_the_span_without_content` (parameterized over both operations) sends an Anthropic body with a `tools` array under `NO_CONTENT` and asserts `gen_ai.request.max_tokens` is recorded while `gen_ai.tool.definitions` and `gen_ai.input.messages` are absent. The companion `test_tool_definitions_are_recorded_when_content_is_enabled` sends the same body under `SPAN_ONLY` and asserts the definition is present, so the pair cannot pass vacuously.\n\nThe assignment itself does predate this branch — `extract_invoke_model_request` sets `invocation.tool_definitions` before the `if not capture_content: return` on `main` too — but the attribute is dropped before export, so there is nothing to guard. If you would still prefer the guard on defensive grounds rather than for behaviour, I am happy to add it.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4711488404"
+        }
+      ],
+      "reviewed": "2519f4c28fcc103df90afffb62b23af493152a85",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4710937824"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Although `_handle_invoke_model` has already computed `capture_content`, this call always wraps file-like bodies; `BodyCapture` can then retain up to 1 MiB of the serialized request, including prompt/tool payload, even with `NO_CONTENT`. The later `capture_content=False` gates input-message extraction but not this raw-body buffering. Keep body content out of the capture when content is disabled while preserving non-content request attributes.",
+      "created": "2026-11-26T17:17:08Z",
+      "hunk": "@@ -62,6 +64,42 @@\n BEDROCK_AGENT_RUNTIME = \"bedrock-agent-runtime\"\n \n \n+@dataclass(frozen=True)\n+class _SdkCall:\n+    \"\"\"The call handed to the SDK, with the request body being captured.\"\"\"\n+\n+    params: dict[str, Any]\n+    body_capture: BodyCapture | None\n+    args: tuple[Any, ...]\n+    kwargs: dict[str, Any]\n+\n+\n+def _sdk_call(\n+    api_params: dict[str, Any], args: tuple[Any, ...], kwargs: dict[str, Any]\n+) -> _SdkCall:\n+    \"\"\"Replace a file-like ``body`` with a recording proxy.\"\"\"\n+    body_capture = capture_body(api_params.get(\"body\"))",
+      "id": "PRRT_kwDOSbspP868f0En",
+      "opened": "2026-11-26T17:17:09Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/patch.py",
+      "replies": [
+        {
+          "at": "2026-11-26T17:31:31Z",
+          "body": "Thanks for flagging this. I checked whether the capture can be gated on `capture_content` and I think it has to stay as it is.\n\nThe body is not only read for content: `extract_invoke_model_request` parses it for `gen_ai.request.max_tokens`, `gen_ai.request.temperature` and `gen_ai.request.top_p`, and those are recorded with `NO_CONTENT` today — `test_file_like_body_attributes_are_recorded` asserts exactly that. Skipping the capture when content is disabled would silently drop them.\n\nOn retention: the bytes are capped at 1 MiB, they are the same bytes the caller already holds in its own file object, they are never emitted while content is disabled, and the buffer is released when the call returns. The only way to keep the parameters and drop the bytes sooner is to clear the buffer after extraction. I'm happy to add that if you think the window matters, but I didn't want to add machinery whose value lives as long as the call.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4711745980"
+        }
+      ],
+      "reviewed": "1c8ff5871e7147d0e56035585e58ffe1fb8f2995",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4711599663"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "For a file-like JSON body such as `{\"max_tokens\": 1e1000}`, request extraction raises `OverflowError` in this `finally`, replacing the SDK's original exception; `dimensions` triggers the same problem for embeddings. Handle `OverflowError` in `extractors.py:_safe_int` and add a public-client regression that verifies the original provider exception is preserved on both sync and async paths.",
+      "created": "2026-11-26T17:17:08Z",
+      "hunk": "@@ -213,11 +254,16 @@ def _handle_invoke_model(\n         _attach_to_context=False,\n     )\n     capture_content = handler.should_capture_content()\n-    extract_invoke_model_request(\n-        api_params, invocation, capture_content=capture_content\n-    )\n+    call = _sdk_call(api_params, args, kwargs)\n     with invocation.activate():\n-        response = wrapped(*args, **kwargs)\n+        try:\n+            response = wrapped(*call.args, **call.kwargs)\n+        finally:\n+            extract_invoke_model_request(\n+                _request_params(call),",
+      "id": "PRRT_kwDOSbspP868f0FU",
+      "opened": "2026-11-26T17:17:09Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/patch.py",
+      "replies": [
+        {
+          "at": "2026-11-26T17:31:35Z",
+          "body": "Confirmed, and fixed in `19ae5fbd` — thank you.\n\n`1e1000` in a JSON body parses to `inf`, and `int(inf)` raises `OverflowError`. On main that aborted the call before it reached the provider; with the file-like capture the extraction runs in the `finally`, so the `OverflowError` replaced the `ClientError` the caller can act on. `_safe_int` now catches `OverflowError` alongside `ValueError` and `TypeError`.\n\nRegression: `test_overflowing_request_number_does_not_mask_the_provider_error` and its async counterpart, both against a local endpoint answering 403. Before the fix both fail with `OverflowError: cannot convert float infinity to integer`; after it the recorded error is the same `ClientError` the uninstrumented call raises, the span is `ERROR`, `gen_ai.request.temperature` is still recorded, and `gen_ai.request.max_tokens` is omitted rather than wrong.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4711746599"
+        }
+      ],
+      "reviewed": "1c8ff5871e7147d0e56035585e58ffe1fb8f2995",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4711599737"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The inherited checks do not require request parameters or input messages, so this scenario can pass when file-body capture is broken. Add a `validate()` override that calls `super()` and asserts max tokens `10`, temperature `0.8`, top-p `0.9`, and prompt `Say this is a test`, per the [conformance test requirements](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#conformance-tests).",
+      "created": "2026-11-26T17:17:09Z",
+      "hunk": "@@ -0,0 +1,63 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+\"\"\"Conformance scenario: bedrock invoke_model with a seekable body.\"\"\"\n+\n+from __future__ import annotations\n+\n+import io\n+import json\n+from typing import Any\n+\n+import boto3\n+\n+from opentelemetry.instrumentation.genai.bedrock import BedrockInstrumentor\n+from opentelemetry.sdk._logs import LoggerProvider\n+from opentelemetry.sdk.metrics import MeterProvider\n+from opentelemetry.sdk.trace import TracerProvider\n+from opentelemetry.test_util_genai.instrumentor import instrument\n+\n+from .invoke_model import InvokeModelScenario\n+\n+\n+class InvokeModelFileBodyScenario(InvokeModelScenario):\n+    \"\"\"The chat scenario, with the request body as a seekable file object.\n+\n+    The request is serialized the same way, so the same cassette answers it;\n+    what changes is that the bytes reach the SDK through a ``read`` call the\n+    instrumentation records rather than a string it could parse directly.\n+    \"\"\"\n+\n+    def run(",
+      "id": "PRRT_kwDOSbspP868f0Fz",
+      "opened": "2026-11-26T17:17:09Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/conformance/invoke_model_file_body.py",
+      "replies": [
+        {
+          "at": "2026-11-26T17:31:39Z",
+          "body": "Agreed — the inherited checks only count spans and metrics, so this scenario could pass while the capture recorded nothing at all.\n\n`19ae5fbd` adds a `validate()` override that calls `super()` and then asserts `gen_ai.request.max_tokens == 10`, `gen_ai.request.temperature == 0.8`, `gen_ai.request.top_p == 0.9`, and that the prompt appears once in `gen_ai.input.messages`.\n\nTo make sure it isn't vacuous I made `capture_body` return `None` and re-ran the module: the scenario fails with `expected {'gen_ai.request.max_tokens': 10, 'gen_ai.request.temperature': 0.8, 'gen_ai.request.top_p': 0.9}, saw {... None}`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4711747163"
+        }
+      ],
+      "reviewed": "1c8ff5871e7147d0e56035585e58ffe1fb8f2995",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4711599790"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This file-like embedding case now obtains `gen_ai.embeddings.dimension.count` from the request (the response contains no embedding vector), but the embedding conformance scenario still uses a JSON string and does not exercise that source. Add provider-specific file-like embedding conformance coverage for the newly available request attributes. The Cohere `gen_ai.request.encoding_formats` case has the same gap at `tests/test_invoke_model.py:888` and `tests/test_async.py:1809`; async dimension coverage is at `tests/test_async.py:1767`.",
+      "created": "2026-11-26T17:17:09Z",
+      "hunk": "@@ -554,6 +570,333 @@ def test_extract_invoke_model_request_zero_values(tracer_provider) -> None:\n         assert invocation.seed == 0\n \n \n+class _BreakingBody(RecordingBody):\n+    \"\"\"A body whose reads start failing, as a broken file's would.\"\"\"\n+\n+    def __init__(self, data: bytes, *, reads_before_failure: int) -> None:\n+        super().__init__(data)\n+        self._reads = 0\n+        self._reads_before_failure = reads_before_failure\n+\n+    def read(self, size: int | None = -1) -> bytes:\n+        self._reads += 1\n+        if self._reads > self._reads_before_failure:\n+            raise OSError(\"body is not readable\")\n+        return super().read(size)\n+\n+\n+@pytest.mark.parametrize(\"operation\", OPERATIONS)\n+@pytest.mark.parametrize(\n+    (\"position\", \"chunk_size\"),\n+    [(0, None), (7, None), (0, 8)],\n+    ids=[\"whole-body\", \"starts-part-way-in\", \"read-in-parts\"],\n+)\n+def test_file_like_body_io_is_the_sdk_s_own(\n+    operation: str,\n+    position: int,\n+    chunk_size: int | None,\n+    tracer_provider,\n+    logger_provider,\n+    meter_provider,\n+) -> None:\n+    \"\"\"Instrumentation adds no I/O to a file-like request body.\n+\n+    Both public Bedrock APIs are called twice, once with the instrumentor\n+    active and once without, and the body's calls, its position, the bytes that\n+    reached the endpoint and any error have to match.\n+    \"\"\"\n+    with local_bedrock([(200, ANTHROPIC_RESPONSE)]) as endpoint:\n+        uninstrumented = call_bedrock(\n+            endpoint,\n+            operation,\n+            RecordingBody(\n+                ANTHROPIC_REQUEST, position=position, chunk_size=chunk_size\n+            ),\n+        )\n+\n+    with local_bedrock([(200, ANTHROPIC_RESPONSE)]) as endpoint:\n+        with instrument(\n+            BedrockInstrumentor(),\n+            tracer_provider=tracer_provider,\n+            logger_provider=logger_provider,\n+            meter_provider=meter_provider,\n+            content_capture=\"SPAN_ONLY\",\n+        ):\n+            instrumented = call_bedrock(\n+                endpoint,\n+                operation,\n+                RecordingBody(\n+                    ANTHROPIC_REQUEST,\n+                    position=position,\n+                    chunk_size=chunk_size,\n+                ),\n+            )\n+\n+    assert instrumented.error == uninstrumented.error is None\n+    assert instrumented.calls == uninstrumented.calls\n+    assert instrumented.position == uninstrumented.position\n+    assert instrumented.received == uninstrumented.received\n+    # And the endpoint still received the payload the caller passed in.\n+    assert instrumented.received == [ANTHROPIC_REQUEST[position:]]\n+\n+\n+@pytest.mark.vcr\n+def test_file_like_body_attributes_are_recorded(\n+    bedrock_client,\n+    instrument_with_content,\n+    span_exporter,\n+) -> None:\n+    \"\"\"Request attributes come from what the SDK read, after the call.\"\"\"\n+    response = bedrock_client.invoke_model(\n+        modelId=MODEL_ID,\n+        body=RecordingBody(ANTHROPIC_REQUEST),\n+    )\n+    response[\"body\"].read()\n+\n+    spans = span_exporter.get_finished_spans()\n+    assert len(spans) == 1\n+    span = spans[0]\n+    assert span.attributes[GenAIAttributes.GEN_AI_REQUEST_MAX_TOKENS] == 50\n+    assert span.attributes[GenAIAttributes.GEN_AI_REQUEST_TEMPERATURE] == 0.3\n+    assert span.attributes[GenAIAttributes.GEN_AI_REQUEST_TOP_P] == 0.9\n+    assert span.attributes[GenAIAttributes.GEN_AI_REQUEST_TOP_K] == 40\n+    assert span.attributes[GenAIAttributes.GEN_AI_USAGE_INPUT_TOKENS] == 12\n+    input_messages = span.attributes[GenAIAttributes.GEN_AI_INPUT_MESSAGES]\n+    assert input_messages[0][\"parts\"][0][\"content\"] == \"hello\"\n+\n+\n+def test_file_like_body_attributes_are_recorded_stream(\n+    tracer_provider,\n+    logger_provider,\n+    meter_provider,\n+    span_exporter,\n+) -> None:\n+    \"\"\"The streaming API records the request attributes the body held.\"\"\"\n+    with local_bedrock([(200, ANTHROPIC_STREAM_RESPONSE)]) as endpoint:\n+        with instrument(\n+            BedrockInstrumentor(),\n+            tracer_provider=tracer_provider,\n+            logger_provider=logger_provider,\n+            meter_provider=meter_provider,\n+            content_capture=\"SPAN_ONLY\",\n+        ):\n+            result = call_bedrock(\n+                endpoint,\n+                INVOKE_MODEL_STREAM,\n+                RecordingBody(ANTHROPIC_REQUEST),\n+                drain=True,\n+            )\n+\n+    assert result.error is None\n+    assert result.received == [ANTHROPIC_REQUEST]\n+    spans = span_exporter.get_finished_spans()\n+    assert len(spans) == 1\n+    span = spans[0]\n+    assert span.attributes[GenAIAttributes.GEN_AI_REQUEST_MAX_TOKENS] == 50\n+    assert span.attributes[GenAIAttributes.GEN_AI_REQUEST_TEMPERATURE] == 0.3\n+    assert span.attributes[GenAIAttributes.GEN_AI_USAGE_INPUT_TOKENS] == 12\n+    input_messages = span.attributes[GenAIAttributes.GEN_AI_INPUT_MESSAGES]\n+    assert input_messages[0][\"role\"] == \"user\"\n+    assert input_messages[0][\"parts\"][0][\"content\"] == \"hello\"\n+\n+\n+@pytest.mark.parametrize(\n+    (\"body\", \"position\", \"chunk_size\"),\n+    [\n+        (b\"PAD!\" + ANTHROPIC_REQUEST, 4, None),\n+        (ANTHROPIC_REQUEST, 0, 8),\n+    ],\n+    ids=[\"starts-part-way-in\", \"read-in-parts\"],\n+)\n+def test_attributes_come_from_the_bytes_that_were_sent(\n+    body: bytes,\n+    position: int,\n+    chunk_size: int | None,\n+    tracer_provider,\n+    logger_provider,\n+    meter_provider,\n+    span_exporter,\n+) -> None:\n+    \"\"\"A body read in parts, or from a position, is recorded from there.\n+\n+    What the SDK sends is the rest of the stream, so that is what the request\n+    attributes are read from.\n+    \"\"\"\n+    with local_bedrock([(200, ANTHROPIC_RESPONSE)]) as endpoint:\n+        with instrument(\n+            BedrockInstrumentor(),\n+            tracer_provider=tracer_provider,\n+            logger_provider=logger_provider,\n+            meter_provider=meter_provider,\n+            content_capture=\"SPAN_ONLY\",\n+        ):\n+            result = call_bedrock(\n+                endpoint,\n+                INVOKE_MODEL,\n+                RecordingBody(body, position=position, chunk_size=chunk_size),\n+            )\n+\n+    assert result.error is None\n+    assert result.received == [ANTHROPIC_REQUEST]\n+    span = span_exporter.get_finished_spans()[0]\n+    assert span.attributes[GenAIAttributes.GEN_AI_REQUEST_MAX_TOKENS] == 50\n+    assert span.attributes[GenAIAttributes.GEN_AI_REQUEST_TEMPERATURE] == 0.3\n+    assert span.attributes[GenAIAttributes.GEN_AI_USAGE_INPUT_TOKENS] == 12\n+\n+\n+def test_retried_request_sends_the_body_again_and_is_still_recorded(\n+    tracer_provider,\n+    logger_provider,\n+    meter_provider,\n+    span_exporter,\n+) -> None:\n+    \"\"\"A retry rereads the body, and the request attributes survive it.\"\"\"\n+    with local_bedrock([(500, ERROR_RESPONSE), (200, ANTHROPIC_RESPONSE)]) as (\n+        endpoint\n+    ):\n+        with instrument(\n+            BedrockInstrumentor(),\n+            tracer_provider=tracer_provider,\n+            logger_provider=logger_provider,\n+            meter_provider=meter_provider,\n+            content_capture=\"SPAN_ONLY\",\n+        ):\n+            result = call_bedrock(\n+                endpoint, INVOKE_MODEL, RecordingBody(ANTHROPIC_REQUEST)\n+            )\n+\n+    assert result.error is None\n+    assert result.received == [ANTHROPIC_REQUEST, ANTHROPIC_REQUEST]\n+    span = span_exporter.get_finished_spans()[0]\n+    assert span.attributes[GenAIAttributes.GEN_AI_REQUEST_MAX_TOKENS] == 50\n+\n+\n+def test_request_failure_is_reported_unchanged(\n+    tracer_provider,\n+    logger_provider,\n+    meter_provider,\n+    span_exporter,\n+) -> None:\n+    \"\"\"A failed call raises what it always raised, and still reports the body.\n+\n+    The body has already been read when the call fails, so a failed span keeps\n+    the request attributes the body held.\n+    \"\"\"\n+    with local_bedrock([(403, ERROR_RESPONSE)]) as endpoint:\n+        uninstrumented = call_bedrock(\n+            endpoint, INVOKE_MODEL, RecordingBody(ANTHROPIC_REQUEST)\n+        )\n+\n+    with local_bedrock([(403, ERROR_RESPONSE)]) as endpoint:\n+        with instrument(\n+            BedrockInstrumentor(),\n+            tracer_provider=tracer_provider,\n+            logger_provider=logger_provider,\n+            meter_provider=meter_provider,\n+            content_capture=\"SPAN_ONLY\",\n+        ):\n+            instrumented = call_bedrock(\n+                endpoint, INVOKE_MODEL, RecordingBody(ANTHROPIC_REQUEST)\n+            )\n+\n+    assert instrumented.error is not None\n+    assert instrumented.error == uninstrumented.error\n+    assert instrumented.calls == uninstrumented.calls\n+    assert instrumented.received == uninstrumented.received\n+    span = span_exporter.get_finished_spans()[0]\n+    assert span.status.status_code is StatusCode.ERROR\n+    assert span.attributes[GenAIAttributes.GEN_AI_REQUEST_MAX_TOKENS] == 50\n+\n+\n+def test_body_read_failure_is_reported_unchanged(\n+    tracer_provider,\n+    logger_provider,\n+    meter_provider,\n+) -> None:\n+    \"\"\"A body that fails to read raises the same error either way.\"\"\"\n+    broken = {\"reads_before_failure\": 1}\n+    with local_bedrock([(200, ANTHROPIC_RESPONSE)]) as endpoint:\n+        uninstrumented = call_bedrock(\n+            endpoint, INVOKE_MODEL, _BreakingBody(ANTHROPIC_REQUEST, **broken)\n+        )\n+\n+    with local_bedrock([(200, ANTHROPIC_RESPONSE)]) as endpoint:\n+        with instrument(\n+            BedrockInstrumentor(),\n+            tracer_provider=tracer_provider,\n+            logger_provider=logger_provider,\n+            meter_provider=meter_provider,\n+            content_capture=\"SPAN_ONLY\",\n+        ):\n+            instrumented = call_bedrock(\n+                endpoint,\n+                INVOKE_MODEL,\n+                _BreakingBody(ANTHROPIC_REQUEST, **broken),\n+            )\n+\n+    assert uninstrumented.error is not None\n+    assert instrumented.error == uninstrumented.error\n+\n+\n+@pytest.mark.vcr\n+def test_embedding_request_body_is_recorded(\n+    bedrock_client,\n+    instrument_with_content,\n+    span_exporter,\n+) -> None:\n+    \"\"\"Embeddings read their request body the same way, and record it.\n+\n+    The response carries no embedding of its own, so the dimension count can\n+    only have come from the request body the SDK read.\n+    \"\"\"\n+    request_body = json.dumps(\n+        {\n+            \"inputText\": \"Hello world\",\n+            \"dimensions\": 512,\n+            \"normalize\": True,\n+        }\n+    ).encode()\n+\n+    response = bedrock_client.invoke_model(\n+        modelId=\"amazon.titan-embed-text-v2:0\",\n+        body=RecordingBody(request_body),",
+      "id": "PRRT_kwDOSbspP868f0Gd",
+      "opened": "2026-11-26T17:17:09Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_invoke_model.py",
+      "replies": [
+        {
+          "at": "2026-11-26T17:31:43Z",
+          "body": "Taken — `19ae5fbd` adds `EmbeddingFileBodyScenario`, the embedding scenario with a `BytesIO` body, asserting `gen_ai.embeddings.dimension.count == 512` against a recorded response that carries no vector of its own, so the value can only come from the body the instrumentation read. It fails the same way when the capture is disabled.\n\nI left the Cohere `encoding_formats` case alone: it isn't affected by file-like bodies, the unit test already asserts the attribute, and a conformance scenario for it would be a separate change rather than part of this one.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4711747740"
+        }
+      ],
+      "reviewed": "1c8ff5871e7147d0e56035585e58ffe1fb8f2995",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4711599849"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "The fix is ~230 lines, but this PR adds ~1,700 lines of tests, and many of them re-test extractor behavior that doesn't depend on the body being a file (tool definitions with/without content, content modes, overflow, returned vs requested embedding size). That's a lot to maintain. Could we trim it down to the capture unit tests plus one attribute test per operation (invoke_model, stream, embedding), sync and async, on cassettes, and the retry case? Content-mode behavior is already covered by the existing string-body tests.",
+      "created": "2026-11-29T01:03:46Z",
+      "hunk": "@@ -1321,3 +1707,240 @@ def read(self, size: int = -1) -> bytes:\n     assert span.name == \"embeddings amazon.titan-embed-text-v1\"\n     assert span.status.status_code == StatusCode.ERROR\n     assert span.attributes[ErrorAttributes.ERROR_TYPE] == \"ConnectionError\"\n+\n+\n+@pytest.mark.parametrize(\"operation\", OPERATIONS)\n+def test_file_like_body_attributes_are_recorded_without_content(\n+    operation: str,\n+    tracer_provider,\n+    logger_provider,\n+    meter_provider,\n+    span_exporter,\n+) -> None:\n+    \"\"\"With capture disabled the request parameters are still recorded.\n+\n+    The body-derived attributes do not depend on content capture, while the\n+    input messages and system instructions must not appear at all.\n+    \"\"\"\n+    with local_bedrock([(200, ANTHROPIC_RESPONSE)]) as endpoint:\n+        with instrument(\n+            BedrockInstrumentor(),\n+            tracer_provider=tracer_provider,\n+            logger_provider=logger_provider,\n+            meter_provider=meter_provider,\n+            content_capture=\"NO_CONTENT\",\n+        ):\n+            result = call_bedrock(\n+                endpoint, operation, RecordingBody(ANTHROPIC_REQUEST)\n+            )\n+\n+    assert result.error is None\n+    span = span_exporter.get_finished_spans()[0]\n+    assert span.attributes[GenAIAttributes.GEN_AI_REQUEST_MAX_TOKENS] == 50\n+    assert span.attributes[GenAIAttributes.GEN_AI_REQUEST_TEMPERATURE] == 0.3\n+    assert GenAIAttributes.GEN_AI_INPUT_MESSAGES not in span.attributes\n+    assert GenAIAttributes.GEN_AI_SYSTEM_INSTRUCTIONS not in span.attributes\n+\n+\n+@pytest.mark.parametrize(\"operation\", OPERATIONS)\n+def test_tool_definitions_stay_off_the_span_without_content(",
+      "id": "PRRT_kwDOSbspP869Jrz9",
+      "opened": "2026-11-29T17:46:39Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_invoke_model.py",
+      "replies": [
+        {
+          "at": "2026-11-29T18:08:45Z",
+          "body": "Thanks for the re-read — the maintenance cost is a fair objection, so the suite is trimmed to what only a file body can show. That is `92f006d2`; the two big test files went from 1,098 added lines to 431, and the suite from about 1,830 to 1,175 (cassettes aside).\n\nCut: tool definitions with and without content, content modes, encoding formats, returned-versus-requested embedding size, and the async second copy of each. Their string-body counterparts already assert them, and the cassette that only the encoding-formats case used is deleted.\n\nKept:\n- `test_body_capture.py`, plus the body-read-failure case moved here from the endpoint suite — there the proxy is the subject rather than the transport;\n- one attribute test per operation on cassette replay: `invoke_model` (Anthropic), streaming (the recorded llama stream already in `cassettes/`), embeddings (titan);\n- the retry that rereads the body, on the local endpoint: no cassette in the tree holds a 500-then-200 pair;\n- one failed-call test, parametrised over a readable body and an unconvertible value. That is where the `_safe_int` overflow guard stays covered, since the old overflow test went with the rest;\n- async: one attribute test per operation plus the I/O parity case, on the local endpoint. aiobotocore sends through aiohttp and vcrpy’s stubs are httplib-based, so those cannot replay a cassette.\n\nVerified on `92f006d2`: package suite 219 passed; `ruff 0.16.1` check and `format --check` clean; pyright strict clean on the package. Two sabotage runs: removing `OverflowError` from `_safe_int` fails the unconvertible-value case, and changing the temperature in the stream request fails the stream test — so it is reading what the body held, not a literal.\n\nIf any of the remaining cases still look like more than this change needs, point at them and I will cut those too.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4732541860"
+        },
+        {
+          "at": "2026-12-03T01:50:46Z",
+          "body": "Thanks for trimming. There's still a fair amount of overlap:\n\n- I/O parity tests (sync + async): `test_body_capture.py` already covers whole body, nonzero start, read in parts and no extra calls. Could we drop them?\n- The retry test is covered by `test_stops_after_the_first_complete_pass`.\n- The overflow and `system: 1` cases test the extractors, not the file body, so small extractor unit tests on a dict would fit better. One end-to-end failed-call test (readable body, 403 cassette) is enough to show extraction runs on the error path.\n",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4778769526"
+        }
+      ],
+      "reviewed": "19ae5fbd5c1b213712e7e71e863883a58b69f57e",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4729505172"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: reuse `_REQUEST` so the request and the assertions can't drift apart.\n\n```suggestion\n                    body=io.BytesIO(json.dumps(_REQUEST).encode()),\n```",
+      "created": "2026-11-29T01:03:47Z",
+      "hunk": "@@ -0,0 +1,101 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+\"\"\"Conformance scenario: bedrock invoke_model with a seekable body.\"\"\"\n+\n+from __future__ import annotations\n+\n+import io\n+import json\n+from typing import Any\n+\n+import boto3\n+\n+from opentelemetry.instrumentation.genai.bedrock import BedrockInstrumentor\n+from opentelemetry.sdk._logs import LoggerProvider\n+from opentelemetry.sdk.metrics import MeterProvider\n+from opentelemetry.sdk.trace import TracerProvider\n+from opentelemetry.test.weaver_live_check import LiveCheckReport\n+from opentelemetry.test_util_genai.instrumentor import instrument\n+\n+from .invoke_model import InvokeModelScenario\n+\n+#: The request the scenario sends, as the body holds it.\n+_PROMPT = \"Say this is a test\"\n+_MAX_GEN_LEN = 10\n+_TEMPERATURE = 0.8\n+_TOP_P = 0.9\n+_REQUEST = {\n+    \"prompt\": _PROMPT,\n+    \"max_gen_len\": _MAX_GEN_LEN,\n+    \"temperature\": _TEMPERATURE,\n+    \"top_p\": _TOP_P,\n+}\n+\n+\n+class InvokeModelFileBodyScenario(InvokeModelScenario):\n+    \"\"\"The chat scenario, with the request body as a seekable file object.\n+\n+    The request is serialized the same way, so the same cassette answers it;\n+    what changes is that the bytes reach the SDK through a ``read`` call the\n+    instrumentation records rather than a string it could parse directly.\n+    \"\"\"\n+\n+    def validate(self, report: LiveCheckReport) -> None:\n+        super().validate(report)\n+        attributes = {\n+            attr[\"name\"]: attr[\"value\"]\n+            for entry in report[\"samples\"]\n+            if \"span\" in entry\n+            for attr in entry[\"span\"][\"attributes\"]\n+        }\n+        expected = {\n+            \"gen_ai.request.max_tokens\": _MAX_GEN_LEN,\n+            \"gen_ai.request.temperature\": _TEMPERATURE,\n+            \"gen_ai.request.top_p\": _TOP_P,\n+        }\n+        seen = {name: attributes.get(name) for name in expected}\n+        assert seen == expected, (\n+            \"the file-like body should supply the request parameters; \"\n+            f\"expected {expected}, saw {seen}\"\n+        )\n+        messages = attributes.get(\"gen_ai.input.messages\")\n+        assert messages, (\n+            \"SPAN_ONLY should record the prompt read from the file-like body; \"\n+            f\"saw attributes {sorted(attributes)}\"\n+        )\n+        assert json.dumps(messages).count(_PROMPT) == 1, messages\n+\n+    def run(\n+        self,\n+        *,\n+        tracer_provider: TracerProvider,\n+        meter_provider: MeterProvider,\n+        logger_provider: LoggerProvider,\n+        vcr: Any,\n+    ) -> None:\n+        with instrument(\n+            BedrockInstrumentor(),\n+            tracer_provider=tracer_provider,\n+            logger_provider=logger_provider,\n+            meter_provider=meter_provider,\n+            content_capture=\"SPAN_ONLY\",\n+        ):\n+            with vcr.use_cassette(\"test_invoke_model_llama_conformance.yaml\"):\n+                client = boto3.client(\n+                    \"bedrock-runtime\", region_name=\"us-east-1\"\n+                )\n+                response = client.invoke_model(\n+                    modelId=\"meta.llama3-8b-instruct-v1:0\",\n+                    body=io.BytesIO(\n+                        json.dumps(\n+                            {\n+                                \"prompt\": \"Say this is a test\",\n+                                \"max_gen_len\": 10,\n+                                \"temperature\": 0.8,\n+                                \"top_p\": 0.9,\n+                            }\n+                        ).encode()\n+                    ),",
+      "id": "PRRT_kwDOSbspP869Jr0A",
+      "opened": "2026-11-29T17:46:39Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/conformance/invoke_model_file_body.py",
+      "replies": [
+        {
+          "at": "2026-11-29T18:08:04Z",
+          "body": "Taken in `92f006d2` — the scenario now sends `io.BytesIO(json.dumps(_REQUEST).encode())`, so the body and the assertions cannot drift apart.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4732539774"
+        }
+      ],
+      "reviewed": "19ae5fbd5c1b213712e7e71e863883a58b69f57e",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4729505175"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: the `except` clause already says this.\n\n```suggestion\n    \"\"\"Safely convert a value to int or return None.\"\"\"\n```",
+      "created": "2026-11-29T01:03:47Z",
+      "hunk": "@@ -81,12 +81,17 @@ def _first_not_none(*values: Any) -> Any:\n \n \n def _safe_int(val: Any) -> int | None:\n-    \"\"\"Safely convert a value to int or return None.\"\"\"\n+    \"\"\"Safely convert a value to int or return None.\n+\n+    ``OverflowError`` is caught as well: a JSON body can carry a number too\n+    large for a float (``1e1000`` parses to ``inf``), and extraction must not\n+    raise — it runs while the provider's own exception may be in flight.\n+    \"\"\"",
+      "id": "PRRT_kwDOSbspP869Jr0C",
+      "opened": "2026-11-29T17:46:39Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py",
+      "replies": [
+        {
+          "at": "2026-11-29T18:08:06Z",
+          "body": "Taken in `92f006d2`. The docstring is the one-liner you suggested; the reason for catching `OverflowError` moved into the `except` body as a comment so the constraint is not lost. Happy to drop that too if you would rather the clause speak for itself.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4732539886"
+        }
+      ],
+      "reviewed": "19ae5fbd5c1b213712e7e71e863883a58b69f57e",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4729505179"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "A captured JSON body with a 401-digit `temperature` raises `OverflowError` in `_safe_float`; with content capture enabled, `\"system\": 1` raises `TypeError` in `_extract_system_parts`. These exceptions replace the provider's error in this `finally`, including the async path at `patch.py:370`. Catch float overflow and reject unsupported system shapes before iterating, with public-client error regressions for both clients.",
+      "created": "2026-11-29T18:11:05Z",
+      "hunk": "@@ -213,11 +254,16 @@ def _handle_invoke_model(\n         _attach_to_context=False,\n     )\n     capture_content = handler.should_capture_content()\n-    extract_invoke_model_request(\n-        api_params, invocation, capture_content=capture_content\n-    )\n+    call = _sdk_call(api_params, args, kwargs)\n     with invocation.activate():\n-        response = wrapped(*args, **kwargs)\n+        try:\n+            response = wrapped(*call.args, **call.kwargs)\n+        finally:\n+            extract_invoke_model_request(",
+      "id": "PRRT_kwDOSbspP869QzS9",
+      "opened": "2026-11-29T18:11:05Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/patch.py",
+      "replies": [
+        {
+          "at": "2026-11-29T18:34:24Z",
+          "body": "Fixed in `8678fb97`, and both were real — each reproduced through the public client before the change.\n\n- `_safe_float` now catches `OverflowError`, so a 401-digit `temperature` drops the attribute instead of raising out of the extraction.\n- `_extract_system_parts` returns early unless the value is a list or tuple, so `\"system\": 1` records nothing instead of raising. That path only runs with content capture enabled, which the regression turns on.\n\nThe failed-call test is parametrised over a readable body, an int too large for `int()`, an int too large for `float()` and an unsupported `system`; the async twin covers the last two through aiobotocore. Removing either guard fails the matching case on both clients.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4732628193"
+        }
+      ],
+      "reviewed": "92f006d2c1d07c2bc26e58bf02a650e8ffe20f14",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4732549533"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Only the non-streaming `invoke_model` file-body scenario is registered here; the existing `InvokeModelStreamingScenario` still sends JSON text, so no conformance scenario exercises the changed file-body extraction in `invoke_model_with_response_stream`. Please add and register a seekable-body streaming scenario that checks the captured request attributes together with `gen_ai.request.stream=true` and the streaming metrics. See the [conformance test guidance](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#conformance-tests).",
+      "created": "2026-11-29T18:11:05Z",
+      "hunk": "@@ -40,8 +42,10 @@\n         InferenceStreamingScenario(),\n         ToolCallingScenario(),\n         InvokeModelScenario(),\n+        InvokeModelFileBodyScenario(),",
+      "id": "PRRT_kwDOSbspP869QzTO",
+      "opened": "2026-11-29T18:11:05Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_conformance.py",
+      "replies": [
+        {
+          "at": "2026-11-29T18:29:22Z",
+          "body": "Added in `60abb2cd`: `InvokeModelStreamingFileBodyScenario` subclasses the streaming chat scenario, sends the same request through a `BytesIO`, and asserts `gen_ai.request.max_tokens`, `temperature` and `top_p` together with the prompt, on top of the inherited `gen_ai.request.stream=true` and streaming metric checks. With `capture_body` forced to return `None`, all three file-body scenarios fail, this one included.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4732611422"
+        }
+      ],
+      "reviewed": "92f006d2c1d07c2bc26e58bf02a650e8ffe20f14",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4732549558"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The request-parameter and prompt validation below duplicates `invoke_model_file_body.py:46–67`, including the report traversal and expected values. Keeping these checks separately makes future assertion changes easy to apply to only one operation. Extract a shared file-body validation helper and call it after each scenario's `super().validate(report)`, preserving the streaming-specific checks.",
+      "created": "2026-11-29T18:44:18Z",
+      "hunk": "@@ -0,0 +1,92 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+\"\"\"Conformance scenario: bedrock invoke_model_with_response_stream with a seekable body.\"\"\"\n+\n+from __future__ import annotations\n+\n+import io\n+import json\n+from typing import Any\n+\n+import boto3\n+\n+from opentelemetry.instrumentation.genai.bedrock import BedrockInstrumentor\n+from opentelemetry.sdk._logs import LoggerProvider\n+from opentelemetry.sdk.metrics import MeterProvider\n+from opentelemetry.sdk.trace import TracerProvider\n+from opentelemetry.test.weaver_live_check import LiveCheckReport\n+from opentelemetry.test_util_genai.instrumentor import instrument\n+\n+from .invoke_model_file_body import (\n+    _MAX_GEN_LEN,\n+    _PROMPT,\n+    _REQUEST,\n+    _TEMPERATURE,\n+    _TOP_P,\n+)\n+from .invoke_model_streaming import InvokeModelStreamingScenario\n+\n+\n+class InvokeModelStreamingFileBodyScenario(InvokeModelStreamingScenario):\n+    \"\"\"The streaming chat scenario, with the request body as a seekable file.\n+\n+    The request is serialized the same way, so the streaming cassette answers\n+    it; what changes is that the bytes reach the SDK through the ``read`` calls\n+    the instrumentation records rather than a string it could parse directly.\n+    \"\"\"\n+\n+    def validate(self, report: LiveCheckReport) -> None:\n+        super().validate(report)\n+        attributes = {\n+            attr[\"name\"]: attr[\"value\"]\n+            for entry in report[\"samples\"]\n+            if \"span\" in entry\n+            for attr in entry[\"span\"][\"attributes\"]",
+      "id": "PRRT_kwDOSbspP869RERS",
+      "opened": "2026-11-29T18:44:19Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/conformance/invoke_model_streaming_file_body.py",
+      "replies": [
+        {
+          "at": "2026-11-30T15:57:57Z",
+          "body": "Agreed, and extracted in `3873de97`.\n\n`assert_request_came_from_the_body(report)` is now in `invoke_model_file_body.py:36`; both file-body scenarios call it immediately after `super().validate(report)`, and the streaming module keeps its own `super()` chain and its own `run()`, so the streaming-specific expectations are unchanged. Two files, -51/+33; the streaming module now imports `_REQUEST` and the helper instead of five constants.\n\nThat it still bites after the merge, from a sabotage run on `3873de97`: with `capture_body` returning `None`, all three file-body scenarios fail at the shared assertion with\n\n```\nAssertionError: the file-like body should supply the request parameters;\nexpected {'gen_ai.request.max_tokens': 10, 'gen_ai.request.temperature': 0.8, 'gen_ai.request.top_p': 0.9},\nsaw {'gen_ai.request.max_tokens': None, 'gen_ai.request.temperature': None, 'gen_ai.request.top_p': None}\n```\n\nwhich is the failure the duplicated block produced before.\n\nOn the same head: `pytest tests/test_conformance.py` 14 passed; `pytest tests/ --ignore=tests/test_conformance.py` 210 passed; `ruff check` and `ruff format --check` (0.16.1) clean on both files.\n\nOne thing I gave up in the merge: the message no longer says which operation failed, since the text is shared. I can pass the operation name into the helper if you would rather keep that.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4741777580"
+        }
+      ],
+      "reviewed": "8678fb97de00cd60bdc5be5db475b623667d5b94",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4732662805"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: `_open_body` isn't used anywhere.\n\n```suggestion\n```",
+      "created": "2026-12-03T01:36:53Z",
+      "hunk": "@@ -1420,6 +1435,11 @@ async def test_async_invoke_model_embedding_abandoned_body(\n     assert span.attributes[ErrorAttributes.ERROR_TYPE] == \"_OTHER\"\n \n \n+def _open_body(path: Any):\n+    \"\"\"Open a request body; sync by design, so an async test can pass a file.\"\"\"\n+    return open(path, \"rb\")\n+",
+      "id": "PRRT_kwDOSbspP86-7h8P",
+      "opened": "2026-12-03T01:50:46Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_async.py",
+      "replies": [],
+      "reviewed": "3873de97bdada76ab456a7097558567d2c2c7a9e",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4778678409"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: `OVERFLOWING_REQUEST` isn't used in this file. `FLOAT_OVERFLOW_REQUEST` and `UNSUPPORTED_SYSTEM_REQUEST` below are copies of the sync ones - could they live in `bedrock_endpoint.py`, which both suites already import?\n\n```suggestion\n```",
+      "created": "2026-12-03T01:36:53Z",
+      "hunk": "@@ -1516,3 +1536,235 @@ async def test_async_invoke_model_body_read_runs_under_the_span(\n     assert seen == [span.context.span_id]\n     assert content.seen\n     assert set(content.seen) == {span.context.span_id}\n+\n+\n+@pytest.mark.asyncio\n+@pytest.mark.parametrize(\"operation\", OPERATIONS)\n+@pytest.mark.parametrize(\n+    (\"position\", \"chunk_size\"),\n+    [(0, None), (7, None), (0, 8)],\n+    ids=[\"whole-body\", \"starts-part-way-in\", \"read-in-parts\"],\n+)\n+async def test_file_like_body_io_is_the_sdk_s_own_async(\n+    operation: str,\n+    position: int,\n+    chunk_size: int | None,\n+    tracer_provider,\n+    logger_provider,\n+    meter_provider,\n+) -> None:\n+    \"\"\"aiobotocore reads the body itself, and takes the proxy unchanged.\n+\n+    The body is a real ``io.IOBase``, which is what aiohttp requires of a\n+    request body, so this also shows the proxy still passes that check.\n+    \"\"\"\n+    with local_bedrock([(200, ANTHROPIC_RESPONSE)]) as endpoint:\n+        uninstrumented = await call_bedrock_async(\n+            endpoint,\n+            operation,\n+            RecordingBody(\n+                ANTHROPIC_REQUEST, position=position, chunk_size=chunk_size\n+            ),\n+        )\n+\n+    with local_bedrock([(200, ANTHROPIC_RESPONSE)]) as endpoint:\n+        with instrument(\n+            BedrockInstrumentor(),\n+            tracer_provider=tracer_provider,\n+            logger_provider=logger_provider,\n+            meter_provider=meter_provider,\n+            content_capture=\"SPAN_ONLY\",\n+        ):\n+            instrumented = await call_bedrock_async(\n+                endpoint,\n+                operation,\n+                RecordingBody(\n+                    ANTHROPIC_REQUEST,\n+                    position=position,\n+                    chunk_size=chunk_size,\n+                ),\n+            )\n+\n+    assert instrumented.error == uninstrumented.error is None\n+    assert instrumented.calls == uninstrumented.calls\n+    assert instrumented.position == uninstrumented.position\n+    assert instrumented.received == uninstrumented.received\n+    assert instrumented.received == [ANTHROPIC_REQUEST[position:]]\n+\n+\n+@pytest.mark.asyncio\n+async def test_file_like_body_attributes_are_recorded_async(\n+    tracer_provider,\n+    logger_provider,\n+    meter_provider,\n+    span_exporter,\n+) -> None:\n+    \"\"\"The async path records the request attributes the body held.\"\"\"\n+    with local_bedrock([(200, ANTHROPIC_RESPONSE)]) as endpoint:\n+        with instrument(\n+            BedrockInstrumentor(),\n+            tracer_provider=tracer_provider,\n+            logger_provider=logger_provider,\n+            meter_provider=meter_provider,\n+            content_capture=\"SPAN_ONLY\",\n+        ):\n+            result = await call_bedrock_async(\n+                endpoint, INVOKE_MODEL, RecordingBody(ANTHROPIC_REQUEST)\n+            )\n+\n+    assert result.error is None\n+    spans = span_exporter.get_finished_spans()\n+    assert len(spans) == 1\n+    span = spans[0]\n+    assert span.attributes[GenAIAttributes.GEN_AI_REQUEST_MAX_TOKENS] == 50\n+    assert span.attributes[GenAIAttributes.GEN_AI_REQUEST_TEMPERATURE] == 0.3\n+    assert span.attributes[GenAIAttributes.GEN_AI_USAGE_INPUT_TOKENS] == 12\n+\n+\n+#: See ``test_invoke_model.OVERFLOWING_REQUEST``; kept local so the async suite\n+#: does not import the sync test module.\n+OVERFLOWING_REQUEST = b'{\"anthropic_version\": \"bedrock-2023-05-31\", \"max_tokens\": 1e1000, \"temperature\": 0.3}'\n+",
+      "id": "PRRT_kwDOSbspP86-7h8a",
+      "opened": "2026-12-03T01:50:46Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_async.py",
+      "replies": [],
+      "reviewed": "3873de97bdada76ab456a7097558567d2c2c7a9e",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4778678425"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: unused.\n\n```suggestion\n```",
+      "created": "2026-12-03T01:36:53Z",
+      "hunk": "@@ -0,0 +1,353 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+\"\"\"A local Bedrock endpoint and a recording request body.\n+\n+``botocore.stub.Stubber`` answers a call before the request is serialized,\n+signed and sent, so a stubbed call never touches a file-like body. Tests that\n+need to see what the SDK does with such a body answer over a real socket\n+instead: the SDK builds, signs and sends the request as it does against AWS,\n+and the endpoint records the bytes that arrive.\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+import base64\n+import binascii\n+import io\n+import json\n+import os\n+import threading\n+from collections.abc import AsyncIterator, Iterator, Sequence\n+from contextlib import asynccontextmanager, contextmanager\n+from dataclasses import dataclass\n+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer\n+from typing import Any\n+\n+import boto3\n+\n+MODEL_ID = \"anthropic.claude-3-sonnet-20240229-v1:0\"\n+EMBEDDING_MODEL_ID = \"amazon.titan-embed-text-v1\"",
+      "id": "PRRT_kwDOSbspP86-7h8f",
+      "opened": "2026-12-03T01:50:46Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/bedrock_endpoint.py",
+      "replies": [],
+      "reviewed": "3873de97bdada76ab456a7097558567d2c2c7a9e",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4778678430"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "A seekable body whose `seek()` returns `None` loses all captured request attributes here, even after the SDK reads the full payload; botocore ignores the seek result and uses `tell()` ([default-branch implementation](https://github.com/boto/botocore/blob/24a10f741bf227e9750466c38f223879b695af9f/botocore/utils.py#L3247-L3253)). Reset the partial capture and fall back to EOF-based completion when the position is unknown, rather than permanently disabling capture. Add a regression using a body whose `seek()` returns `None`.",
+      "created": "2026-12-03T11:53:32Z",
+      "hunk": "@@ -0,0 +1,162 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+\"\"\"Record the reads the SDK makes of a file-like request body.\"\"\"\n+\n+from __future__ import annotations\n+\n+import io\n+from typing import TYPE_CHECKING, Any\n+\n+if TYPE_CHECKING:\n+    # ``wrapt.ObjectProxy`` is not subscriptable at runtime on the oldest\n+    # supported wrapt, so the generic form is only used for typing.\n+    class _ObjectProxy:\n+        __wrapped__: Any\n+\n+        def __init__(self, wrapped: object) -> None: ...\n+\n+else:\n+    from wrapt import ObjectProxy as _ObjectProxy\n+\n+#: Bytes kept at most; a larger body yields no snapshot.\n+_MAX_BYTES = 1024 * 1024\n+\n+#: Methods the proxy shadows, and therefore the ones a body must already\n+#: expose to be wrapped.\n+_STREAM_METHODS = (\"read\", \"seek\")\n+\n+\n+def capture_body(\n+    body: Any, *, max_bytes: int = _MAX_BYTES\n+) -> BodyCapture | None:\n+    \"\"\"Wrap *body* in a capture if it is a seekable file-like object.\n+\n+    A body without ``read`` and ``seek`` is passed to the SDK as it is:\n+    wrapping it would give botocore methods the caller's object never had.\n+    \"\"\"\n+    if not all(\n+        callable(getattr(body, name, None)) for name in _STREAM_METHODS\n+    ):\n+        return None\n+    return BodyCapture(body, max_bytes=max_bytes)\n+\n+\n+class BodyCapture(_ObjectProxy):\n+    \"\"\"A proxy that records the first complete pass over a file-like body.\n+\n+    Only ``read`` is recorded: ``readinto`` and the other read methods bypass\n+    the capture. A pass that does not run from its first position through end\n+    of stream, or one larger than ``max_bytes``, yields no snapshot rather\n+    than a partial one.\n+    \"\"\"\n+\n+    def __init__(self, wrapped: Any, *, max_bytes: int = _MAX_BYTES) -> None:\n+        super().__init__(wrapped)\n+        # ``_self_`` attributes stay on the proxy, never on the wrapped object.\n+        self._self_max_bytes = max_bytes\n+        self._self_buffer = bytearray()\n+        self._self_start: int | None = None\n+        self._self_end: int | None = None\n+        self._self_complete = False\n+        self._self_usable = True\n+\n+    def read(self, *args: Any, **kwargs: Any) -> Any:\n+        data = self.__wrapped__.read(*args, **kwargs)\n+        self._self_record_safely(data, _requested_size(args, kwargs))\n+        return data\n+\n+    def seek(self, *args: Any, **kwargs: Any) -> Any:\n+        position = self.__wrapped__.seek(*args, **kwargs)\n+        self._self_track_seek_safely(position, _requested_whence(args, kwargs))\n+        return position\n+\n+    def snapshot(self) -> bytes | None:\n+        \"\"\"The recorded bytes, or ``None`` if the pass was not usable.\"\"\"\n+        if self._self_complete and self._self_usable:\n+            return bytes(self._self_buffer)\n+        return None\n+\n+    def _self_record_safely(self, data: Any, size: Any) -> None:\n+        try:\n+            self._self_record(data, size)\n+        except Exception:\n+            # Recording is telemetry; it must never break the SDK call.\n+            self._self_usable = False\n+\n+    def _self_record(self, data: Any, size: Any) -> None:\n+        if self._self_complete or not self._self_usable:\n+            return\n+\n+        if not isinstance(data, (bytes, bytearray)):\n+            # A text body, or a non-blocking stream that returned nothing.\n+            self._self_usable = False\n+            return\n+\n+        if not data:\n+            # An empty read ends the pass, unless it asked for nothing:\n+            # read(0) returns nothing without reaching the end.\n+            if size != 0:\n+                self._self_complete = True\n+            return\n+\n+        if len(self._self_buffer) + len(data) > self._self_max_bytes:\n+            self._self_usable = False\n+            self._self_buffer.clear()\n+            return\n+\n+        self._self_buffer += data\n+        if size is None or (isinstance(size, int) and size < 0):\n+            # read() and read(-1) read through end of stream in one call.\n+            self._self_complete = True\n+        elif (\n+            self._self_end is not None\n+            and self._self_start is not None\n+            and self._self_start + len(self._self_buffer) >= self._self_end\n+        ):\n+            # The read reached the length the SDK measured for itself, so the\n+            # stream is fully read even without a read that returns nothing.\n+            self._self_complete = True\n+\n+    def _self_track_seek_safely(self, position: Any, whence: Any) -> None:\n+        try:\n+            self._self_track_seek(position, whence)\n+        except Exception:\n+            self._self_usable = False\n+\n+    def _self_track_seek(self, position: Any, whence: Any) -> None:\n+        if self._self_complete or not self._self_usable:\n+            return\n+\n+        if not isinstance(position, int):\n+            # A stream that does not report a position cannot be placed.\n+            self._self_usable = False\n+            return",
+      "id": "PRRT_kwDOSbspP86_Igkt",
+      "opened": "2026-12-03T11:53:32Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/_body_capture.py",
+      "replies": [],
+      "reviewed": "83d336b2f85dcc2d52a944b13fe28f85954744cb",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4784260997"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "These synthetic cassettes omit the `# TODO: this is generated by AI, re-record` header required by [instrumentation/AGENTS.md:365–367](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#L365-L367), leaving their pending provider validation unmarked. Add it here and at line 1 of `tests/cassettes/test_file_like_body_attributes_are_recorded_stream.yaml`, `tests/cassettes/test_embedding_request_body_is_recorded.yaml`, and `tests/cassettes/test_a_failed_call_keeps_the_provider_error_and_the_body.yaml`.",
+      "created": "2026-12-03T11:53:32Z",
+      "hunk": "@@ -0,0 +1,20 @@\n+# Synthetic interaction: the request botocore builds for a file-like body,",
+      "id": "PRRT_kwDOSbspP86_IglO",
+      "opened": "2026-12-03T11:53:32Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/cassettes/test_file_like_body_attributes_are_recorded.yaml",
+      "replies": [],
+      "reviewed": "83d336b2f85dcc2d52a944b13fe28f85954744cb",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4784261061"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This async regression calls `_handle_async_invoke_model` with a fake SDK callable, so it cannot detect broken client dispatch, argument forwarding, or transport rejection of the proxy. The new overflow/system tests likewise call the extractor directly (`tests/test_invoke_model.py:719–773`), rather than checking preservation of the provider error. Exercise these cases through the instrumented public client against a controlled HTTP endpoint, asserting exported request attributes and unchanged provider exceptions, as required by the [public-API testing rule](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests).",
+      "created": "2026-12-08T18:52:33Z",
+      "hunk": "@@ -1516,3 +1518,55 @@ async def test_async_invoke_model_body_read_runs_under_the_span(\n     assert seen == [span.context.span_id]\n     assert content.seen\n     assert set(content.seen) == {span.context.span_id}\n+\n+\n+@pytest.mark.asyncio\n+async def test_async_invoke_model_records_the_file_like_body(\n+    tracer_provider,\n+    span_exporter,\n+) -> None:\n+    \"\"\"The async path extracts from the body the SDK read, after the call.\n+\n+    The async client is driven through the handler with the SDK call replaced,\n+    because vcrpy does not patch aiohttp: what the fake does is the one thing\n+    the transport does with a request body, read it. The capture, the\n+    extraction and its placement in the ``finally`` are the real ones.\n+    \"\"\"\n+    from types import SimpleNamespace\n+\n+    request = json.dumps(\n+        {\n+            \"anthropic_version\": \"bedrock-2023-05-31\",\n+            \"max_tokens\": 50,\n+            \"temperature\": 0.3,\n+            \"messages\": [{\"role\": \"user\", \"content\": \"hello\"}],\n+        }\n+    ).encode()\n+    body = io.BytesIO(request)\n+\n+    async def sdk_call(*args: Any, **kwargs: Any) -> dict[str, Any]:\n+        # What the transport does with the body it was handed, and nothing else.\n+        assert kwargs[\"api_params\"][\"body\"].read() == request\n+        return {\"body\": io.BytesIO(b\"{}\")}\n+\n+    instance = SimpleNamespace(\n+        meta=SimpleNamespace(\n+            endpoint_url=\"https://bedrock-runtime.us-east-1.amazonaws.com\"\n+        )\n+    )\n+    api_params = {\n+        \"modelId\": \"anthropic.claude-3-sonnet-20240229-v1:0\",\n+        \"body\": body,\n+    }\n+    await _handle_async_invoke_model(\n+        sdk_call,\n+        instance,\n+        (),\n+        api_params,",
+      "id": "PRRT_kwDOSbspP87BXiZ8",
+      "opened": "2026-12-08T18:52:34Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_async.py",
+      "replies": [
+        {
+          "at": "2026-12-10T22:33:05Z",
+          "body": "Classification of both points, against the previous head `f8369002`.\n\n**The async test drove a private helper — valid, fixed in `b2387877`.**\n\nYou were right that it could not see dispatch. With the `InvokeModel` branch in `patch.py` bypassed, the old test still passed: it called `_handle_async_invoke_model` with the SDK call replaced, and built its own handler instead of going through the instrumented client. It now replays a cassette through the instrumented async client, the way the sync cases do:\n\n- `tests/test_async.py::test_async_invoke_model_records_the_file_like_body` — `invoke_model` with `io.BytesIO(body)`; asserts `gen_ai.request.max_tokens`, `gen_ai.request.temperature` and `gen_ai.input.messages` taken from the body the SDK read.\n- `tests/test_async.py::test_async_invoke_model_keeps_the_provider_error_and_the_body` — 403 cassette; the `ClientError` reaches the caller unchanged and the request attributes are still recorded.\n\nThe premise that the async path needed either a local endpoint or a private-helper call was wrong. vcrpy 9.4.2 ships `vcr/stubs/aiohttp_stubs.py`, and replaying a file-body request reads that body and rewinds it (position restored to 0), which is what the capture records. So the async case no longer needs to avoid the client, and no local HTTP endpoint comes back — the 2026-12-03 guidance to test through cassettes stands.\n\nBoth new cassettes are synthetic and open with the repository's `# TODO: this is generated by AI, re-record` marker; neither interaction was recorded from the live service.\n\n**The overflow and `system: 1` cases — no change, per the maintainer's instruction.**\n\nOn 2026-12-03 (@lmolkova, thread on `tests/test_invoke_model.py`): \"The overflow and `system: 1` cases test the extractors, not the file body, so small extractor unit tests on a dict would fit better.\" Those three tests are that request, and they assert the guards rather than the transport. Preservation of the provider's error is covered end to end through the public client by `test_a_failed_call_keeps_the_provider_error_and_the_body` (403 cassette) — and now on the async path too.\n\nVerification on `b2387877`: 201 passed in `bedrock-latest` (aiobotocore 3.10.0) and in `bedrock-oldest` (aiobotocore 2.25.2, botocore 1.40.70, wrapt 1.17.0), with `test_conformance.py` excluded; `ruff 0.16.1` check and format clean; `pyright 1.1.414` strict, 0 errors. Sabotage runs: bypassing the `InvokeModel` dispatch fails both tests, `snapshot()` returning `None` fails both, an extractor that raises on the error path fails both — the test being replaced passed the first and the third.\n\nOne limitation stated rather than buried: the conformance module did not run locally. `weaver 0.26.1` is installed while `.weaver.toml` expects 0.29.0, so its live-check receiver refuses the local ports. That is unchanged from the previous head and is why I am not claiming a conformance result.\n\n`/dashboard route:reviewers`",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4880264170"
+        }
+      ],
+      "reviewed": "f83690024a3ccfadebc9e2018db2757f8de55fc7",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4845978748"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "`snapshot()` adds a public member to the body passed to botocore and shadows any same-named member on the caller's file object. The [proxy-transparency rule](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#preserve-the-sdks-return-contract) requires proxy-added helpers to be private. Rename it to `_self_snapshot()` and update `_request_params` and the tests.",
+      "created": "2026-12-16T18:12:13Z",
+      "hunk": "@@ -0,0 +1,166 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+\"\"\"Record the reads the SDK makes of a file-like request body.\"\"\"\n+\n+from __future__ import annotations\n+\n+import io\n+from typing import TYPE_CHECKING, Any\n+\n+if TYPE_CHECKING:\n+    # ``wrapt.ObjectProxy`` is not subscriptable at runtime on the oldest\n+    # supported wrapt, so the generic form is only used for typing.\n+    class _ObjectProxy:\n+        __wrapped__: Any\n+\n+        def __init__(self, wrapped: object) -> None: ...\n+\n+else:\n+    from wrapt import ObjectProxy as _ObjectProxy\n+\n+#: Bytes kept at most; a larger body yields no snapshot.\n+_MAX_BYTES = 1024 * 1024\n+\n+#: Methods the proxy shadows, and therefore the ones a body must already\n+#: expose to be wrapped.\n+_STREAM_METHODS = (\"read\", \"seek\")\n+\n+\n+def capture_body(\n+    body: Any, *, max_bytes: int = _MAX_BYTES\n+) -> BodyCapture | None:\n+    \"\"\"Wrap *body* in a capture if it is a seekable file-like object.\n+\n+    A body without ``read`` and ``seek`` is passed to the SDK as it is:\n+    wrapping it would give botocore methods the caller's object never had.\n+    \"\"\"\n+    if not all(\n+        callable(getattr(body, name, None)) for name in _STREAM_METHODS\n+    ):\n+        return None\n+    return BodyCapture(body, max_bytes=max_bytes)\n+\n+\n+class BodyCapture(_ObjectProxy):\n+    \"\"\"A proxy that records the first complete pass over a file-like body.\n+\n+    Only ``read`` is recorded: ``readinto`` and the other read methods bypass\n+    the capture. A pass that does not run from its first position through end\n+    of stream, or one larger than ``max_bytes``, yields no snapshot rather\n+    than a partial one.\n+    \"\"\"\n+\n+    def __init__(self, wrapped: Any, *, max_bytes: int = _MAX_BYTES) -> None:\n+        super().__init__(wrapped)\n+        # ``_self_`` attributes stay on the proxy, never on the wrapped object.\n+        self._self_max_bytes = max_bytes\n+        self._self_buffer = bytearray()\n+        self._self_start: int | None = None\n+        self._self_end: int | None = None\n+        self._self_complete = False\n+        self._self_usable = True\n+\n+    def read(self, *args: Any, **kwargs: Any) -> Any:\n+        data = self.__wrapped__.read(*args, **kwargs)\n+        self._self_record_safely(data, _requested_size(args, kwargs))\n+        return data\n+\n+    def seek(self, *args: Any, **kwargs: Any) -> Any:\n+        position = self.__wrapped__.seek(*args, **kwargs)\n+        self._self_track_seek_safely(position, _requested_whence(args, kwargs))\n+        return position\n+\n+    def snapshot(self) -> bytes | None:",
+      "id": "PRRT_kwDOSbspP87FJ9_d",
+      "opened": "2026-12-16T18:12:14Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/_body_capture.py",
+      "replies": [
+        {
+          "at": "2026-12-16T18:18:06Z",
+          "body": "Renamed in `11da789c`: the helper is `_self_snapshot()`, and `_request_params` and `test_body_capture.py` use the private name, so the proxy adds no public `snapshot` member.\n",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4950942339"
+        }
+      ],
+      "reviewed": "91569cf4a30f50a2fd1f09e260d37a3e3294e3ba",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4950854008"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The wrapped body, read arguments/result, and recording helpers are all typed as `Any`, so strict type checking cannot validate the new capture's stream contract. This conflicts with [AGENTS.md:167–169](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/AGENTS.md#guidelines), which requires typed wrapped arguments and results. Introduce a seekable-body protocol and concrete read/seek value types, keeping dynamic narrowing at the SDK boundary.",
+      "created": "2026-12-16T18:12:14Z",
+      "hunk": "@@ -0,0 +1,166 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+\"\"\"Record the reads the SDK makes of a file-like request body.\"\"\"\n+\n+from __future__ import annotations\n+\n+import io\n+from typing import TYPE_CHECKING, Any\n+\n+if TYPE_CHECKING:\n+    # ``wrapt.ObjectProxy`` is not subscriptable at runtime on the oldest\n+    # supported wrapt, so the generic form is only used for typing.\n+    class _ObjectProxy:\n+        __wrapped__: Any\n+\n+        def __init__(self, wrapped: object) -> None: ...\n+\n+else:\n+    from wrapt import ObjectProxy as _ObjectProxy\n+\n+#: Bytes kept at most; a larger body yields no snapshot.\n+_MAX_BYTES = 1024 * 1024\n+\n+#: Methods the proxy shadows, and therefore the ones a body must already\n+#: expose to be wrapped.\n+_STREAM_METHODS = (\"read\", \"seek\")\n+\n+\n+def capture_body(\n+    body: Any, *, max_bytes: int = _MAX_BYTES\n+) -> BodyCapture | None:\n+    \"\"\"Wrap *body* in a capture if it is a seekable file-like object.\n+\n+    A body without ``read`` and ``seek`` is passed to the SDK as it is:\n+    wrapping it would give botocore methods the caller's object never had.\n+    \"\"\"\n+    if not all(\n+        callable(getattr(body, name, None)) for name in _STREAM_METHODS\n+    ):\n+        return None\n+    return BodyCapture(body, max_bytes=max_bytes)\n+\n+\n+class BodyCapture(_ObjectProxy):\n+    \"\"\"A proxy that records the first complete pass over a file-like body.\n+\n+    Only ``read`` is recorded: ``readinto`` and the other read methods bypass\n+    the capture. A pass that does not run from its first position through end\n+    of stream, or one larger than ``max_bytes``, yields no snapshot rather\n+    than a partial one.\n+    \"\"\"\n+\n+    def __init__(self, wrapped: Any, *, max_bytes: int = _MAX_BYTES) -> None:\n+        super().__init__(wrapped)\n+        # ``_self_`` attributes stay on the proxy, never on the wrapped object.\n+        self._self_max_bytes = max_bytes\n+        self._self_buffer = bytearray()\n+        self._self_start: int | None = None\n+        self._self_end: int | None = None\n+        self._self_complete = False\n+        self._self_usable = True\n+\n+    def read(self, *args: Any, **kwargs: Any) -> Any:\n+        data = self.__wrapped__.read(*args, **kwargs)\n+        self._self_record_safely(data, _requested_size(args, kwargs))",
+      "id": "PRRT_kwDOSbspP87FJ-A1",
+      "opened": "2026-12-16T18:12:14Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/_body_capture.py",
+      "replies": [
+        {
+          "at": "2026-12-16T18:18:08Z",
+          "body": "Typed in `11da789c`: `SeekableBody` protocol (`read(size: int | None = -1) -> bytes`, `seek(offset: int, whence: int = 0) -> int | None`), `capture_body(body: object)` narrowed through `TypeGuard[SeekableBody]`, and `BodyCapture` plus its recording helpers use those concrete types (`_ReadData = bytes | bytearray | str | None` for the runtime read result). Pyright strict on the Bedrock package: 0 errors; bedrock tests 209 passed; ruff check and format clean.\n",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4950942747"
+        }
+      ],
+      "reviewed": "91569cf4a30f50a2fd1f09e260d37a3e3294e3ba",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/871#discussion_r4950854157"
+    }
+  ]
+}

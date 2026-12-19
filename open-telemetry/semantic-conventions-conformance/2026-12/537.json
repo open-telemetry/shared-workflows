@@ -1,0 +1,31 @@
+{
+  "head": "71c3047e24ce0989a468f8b1d6e1af00961896e6",
+  "merge": "4f45f082f4ddd0521007ccce492c36035af2e089",
+  "merged": "2026-12-05T19:33:35Z",
+  "missing_roots": 0,
+  "number": 537,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The existing gate tests do not assert that `LinkedList` initialization completes before the FIFO opens, so removing or moving this call would leave the deadlock prevention unprotected. Add a fresh-JVM regression test that observes class initialization before the launcher can open the FIFO for writing, and fails if initialization is removed or moved after the gate opens.",
+      "created": "2026-12-05T18:07:55Z",
+      "hunk": "@@ -26,6 +28,15 @@ static void waitAtGate(String gate) {\n     if (gate == null || gate.isEmpty()) {\n       return;\n     }\n+\n+    // OBI's transformer and the application can deadlock if both first load LinkedList during\n+    // dynamic attachment. OBI starts attaching as soon as the pipe is opened.\n+    try {\n+      MethodHandles.lookup().ensureInitialized(LinkedList.class);",
+      "id": "PRRT_kwDOTuzK5c7AJr9M",
+      "opened": "2026-12-05T18:07:55Z",
+      "path": "tools/java/scenario-support/src/main/java/io/opentelemetry/conformance/scenario/ScenarioGate.java",
+      "replies": [
+        {
+          "at": "2026-12-05T18:18:20Z",
+          "body": "Added a Linux-only test that starts a fresh JVM and checks for `LinkedList` initialization while the FIFO has no writer. I verified that it fails both when the preload is removed and when it's moved after the FIFO open.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/537#discussion_r4812599296"
+        }
+      ],
+      "reviewed": "b16591372973a5a0572d6c52796603aa47a66a30",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/537#discussion_r4812537930"
+    }
+  ]
+}

@@ -1,0 +1,352 @@
+{
+  "head": "cb61445bf07dd0edbc54dca5cdef64e0b174d8ea",
+  "merge": "dce64c3238801a5cc027264dfb08dce2ac383b9a",
+  "merged": "2026-12-15T18:06:44Z",
+  "missing_roots": 0,
+  "number": 1198,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The inline-agent success assertion would still pass without this argument because the stream wrapper now marks remote-agent invocations automatically. Add `gen_ai.request.stream is True` assertions to both `test_invoke_inline_agent_sync_error` and `test_async_invoke_inline_agent_error` to protect requests that fail before returning a stream, per the [behavior-change test rule](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/.github/instructions/instrumentation.instructions.md#top-checks).",
+      "created": "2026-12-07T21:23:38Z",
+      "hunk": "@@ -498,10 +501,13 @@ def _start_invoke_inline_agent(\n     raw_session_id = api_params.get(\"sessionId\")\n     conversation_id = str(raw_session_id) if raw_session_id else None\n \n+    # Bedrock InvokeInlineAgent always returns an EventStream in response[\"completion\"],\n+    # regardless of streamingConfigurations.streamFinalResponse.\n     invocation = handler.invoke_remote_agent(\n         provider=GenAiProviderNameValues.AWS_BEDROCK.value,\n         request_model=request_model,\n         agent_name=agent_name,\n+        request_stream=True,",
+      "id": "PRRT_kwDOSbspP87A36Z_",
+      "opened": "2026-12-07T21:23:40Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/patch.py",
+      "replies": [],
+      "reviewed": "cc6dfbefc69d9d674230d4113bf43345484d5f56",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1198#discussion_r4832238509"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The successful streaming-retrieve tests would still pass if this argument were removed, because the updated stream wrapper sets the flag itself. The sync/async provider-error tests call `retrieve` without `stream=True`, so they do not protect the pre-response path this argument enables. Please cover streaming provider failures and assert the error span retains boolean `True`, per the [behavior-change test rule](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/.github/instructions/instrumentation.instructions.md#top-checks).",
+      "created": "2026-12-07T21:23:39Z",
+      "hunk": "@@ -213,6 +213,7 @@ def _start_fetch_response_invocation(\n ) -> FetchResponseInvocation:\n     invocation = handler.fetch_response(\n         **get_fetch_response_creation_kwargs(response_id, instance),\n+        request_stream=True if is_streaming(kwargs) else None,",
+      "id": "PRRT_kwDOSbspP87A36as",
+      "opened": "2026-12-07T21:23:40Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/patch_responses.py",
+      "replies": [],
+      "reviewed": "cc6dfbefc69d9d674230d4113bf43345484d5f56",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1198#discussion_r4832238601"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Conformance coverage misses the new streaming attributes: Google has no managed-agent scenario, and the OpenAI and Google fetch scenarios are non-streaming; Bedrock's agent scenarios consume streams without asserting the flag. Add registered, cassette-backed streaming scenarios for Google agent creation and both fetch APIs, plus sync/async replay assertions for Bedrock `invoke_agent` and `invoke_inline_agent`, following the [conformance rule](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/.github/instructions/instrumentation.instructions.md#top-checks). Assert boolean `True` on spans, its absence from operation-duration metric attributes, and no inference-only chunk metrics.",
+      "created": "2026-12-07T21:23:39Z",
+      "hunk": "@@ -1607,13 +1607,15 @@ def _start_interactions_invocation(\n         if is_vertex\n         else GenAIAttributes.GenAiSystemValues.GEMINI.value\n     )\n+    streaming = _requests_stream(_get_field(request, \"stream\"))\n     if agent := _get_field(request, \"agent\"):\n         invocation: InferenceInvocation | RemoteAgentInvocation = (\n             telemetry_handler.invoke_remote_agent(\n                 provider=provider,\n                 request_model=_get_field(request, \"model\"),\n                 server_address=server_address,\n                 agent_name=agent,\n+                request_stream=True if streaming else None,",
+      "id": "PRRT_kwDOSbspP87A36bP",
+      "opened": "2026-12-07T21:23:40Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+      "replies": [],
+      "reviewed": "cc6dfbefc69d9d674230d4113bf43345484d5f56",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1198#discussion_r4832238668"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "`gen_ai.request.stream` is conditionally required on the completed `invoke_agent` span, but it is not in this operation's semconv sampling-relevant attribute list. Adding it to `start_attributes` exposes a non-sampling field to the sampler; keep it in the final request attributes without passing it to `start_span`. Update `test_request_stream_set_at_creation` to retain the invocation-value and finished-span assertions without requiring the attribute on the newly created span.",
+      "created": "2026-12-07T21:23:39Z",
+      "hunk": "@@ -530,6 +535,10 @@ def __init__(\n             for k, v in (\n                 (GenAI.GEN_AI_REQUEST_MODEL, request_model),\n                 (GenAI.GEN_AI_AGENT_NAME, agent_name),\n+                (\n+                    GenAI.GEN_AI_REQUEST_STREAM,\n+                    True if request_stream else None,\n+                ),",
+      "id": "PRRT_kwDOSbspP87A36cC",
+      "opened": "2026-12-07T21:23:40Z",
+      "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_agent_invocation.py",
+      "replies": [],
+      "reviewed": "cc6dfbefc69d9d674230d4113bf43345484d5f56",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1198#discussion_r4832238744"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Neither `invoke_agent` nor `invoke_inline_agent` has an explicit early-close test without an exception; existing tests drain the stream or terminate through errors. Add sync/async public-client cases that partially consume and close `completion`, asserting exactly one finished span with `gen_ai.request.stream=True`, as required by the [streaming test requirements](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests). The same gap applies to the assignment at line 510.",
+      "created": "2026-12-08T21:39:01Z",
+      "hunk": "@@ -377,8 +377,11 @@ def _start_invoke_agent(\n ) -> RemoteAgentInvocation:\n     server_address, server_port = _server_address_and_port(instance)\n \n+    # Bedrock InvokeAgent always returns an EventStream in response[\"completion\"],\n+    # regardless of streamingConfigurations.streamFinalResponse.\n     invocation = handler.invoke_remote_agent(\n         provider=GenAiProviderNameValues.AWS_BEDROCK.value,\n+        request_stream=True,",
+      "id": "PRRT_kwDOSbspP87BcYi3",
+      "opened": "2026-12-08T21:39:03Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/patch.py",
+      "replies": [],
+      "reviewed": "d362af2a0f2b0242614a678360a3daef7bbc3fb2",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1198#discussion_r4848113631"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new streaming-retrieve assertions cover full consumption and a pre-stream HTTP error, but not raw accessors closed without parsing, mid-stream failure, early close, caller exceptions, or successful streaming with content capture disabled. Add sync/async public-client cases asserting `gen_ai.request.stream is True` after finalization, with content absent when disabled and raw bodies left unread by instrumentation. See the [streaming test requirements](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests).",
+      "created": "2026-12-08T21:39:02Z",
+      "hunk": "@@ -213,6 +213,7 @@ def _start_fetch_response_invocation(\n ) -> FetchResponseInvocation:\n     invocation = handler.fetch_response(\n         **get_fetch_response_creation_kwargs(response_id, instance),\n+        request_stream=True if is_streaming(kwargs) else None,",
+      "id": "PRRT_kwDOSbspP87BcYjy",
+      "opened": "2026-12-08T21:39:03Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/patch_responses.py",
+      "replies": [],
+      "reviewed": "d362af2a0f2b0242614a678360a3daef7bbc3fb2",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1198#discussion_r4848113729"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The managed-agent streaming tests complete normally; the existing request-error and early/exceptional stream-termination tests use `model=...`, exercising inference rather than this remote-agent branch. Please cover provider failure before a stream is returned, mid-stream failure, early close, and caller exceptions with `agent=...`, for sync and async clients, asserting the finished span retains `gen_ai.request.stream=True`. See the [streaming test requirements](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests).",
+      "created": "2026-12-08T21:39:02Z",
+      "hunk": "@@ -1607,13 +1607,15 @@ def _start_interactions_invocation(\n         if is_vertex\n         else GenAIAttributes.GenAiSystemValues.GEMINI.value\n     )\n+    streaming = _requests_stream(_get_field(request, \"stream\"))\n     if agent := _get_field(request, \"agent\"):\n         invocation: InferenceInvocation | RemoteAgentInvocation = (\n             telemetry_handler.invoke_remote_agent(\n                 provider=provider,\n                 request_model=_get_field(request, \"model\"),\n                 server_address=server_address,\n                 agent_name=agent,\n+                request_stream=True if streaming else None,",
+      "id": "PRRT_kwDOSbspP87BcYkf",
+      "opened": "2026-12-08T21:39:03Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+      "replies": [],
+      "reviewed": "d362af2a0f2b0242614a678360a3daef7bbc3fb2",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1198#discussion_r4848113800"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Re-recording this scenario creates a new interaction ID in `run()`, but validation compares it with the ID from the old cassette. A fresh recording therefore fails even when the fetch telemetry is correct. Save `created.id` on the scenario and validate against that value instead.",
+      "created": "2026-12-08T21:39:03Z",
+      "hunk": "@@ -96,3 +107,94 @@ def run(\n                     vertexai=False,\n                 )\n                 client.interactions.get(_INTERACTION_ID)\n+\n+\n+class FetchResponseStreamingScenario(Scenario):\n+    \"\"\"Streaming fetch emits ``gen_ai.request.stream=true`` on the span only.\"\"\"\n+\n+    expected_spans = {\"fetch_response\": 1}\n+    expected_metrics = (\"gen_ai.client.operation.duration\",)\n+\n+    def validate(self, report: LiveCheckReport) -> None:\n+        super().validate(report)\n+\n+        spans = [\n+            entry[\"span\"]\n+            for entry in report[\"samples\"]\n+            if \"span\" in entry\n+            and _attr(entry[\"span\"], \"gen_ai.operation.name\")\n+            == \"fetch_response\"\n+        ]\n+        assert len(spans) == 1, \"expected exactly one fetch_response span\"\n+        span = spans[0]\n+\n+        stream_value = _attr(span, \"gen_ai.request.stream\")\n+        assert stream_value is True and type(stream_value) is bool, (\n+            \"streaming fetch_response should set gen_ai.request.stream=true \"\n+            f\"on the span; saw {stream_value!r}\"\n+        )\n+        assert _attr(span, \"gen_ai.response.id\") == _STREAM_INTERACTION_ID",
+      "id": "PRRT_kwDOSbspP87BcYk_",
+      "opened": "2026-12-08T21:39:03Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/conformance/fetch_response.py",
+      "replies": [],
+      "reviewed": "d362af2a0f2b0242614a678360a3daef7bbc3fb2",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1198#discussion_r4848113869"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The completion cassette contains input/output token usage, so this agent invocation also emits `gen_ai.client.token.usage`. Checking only duration leaves the span-only streaming contract untested on that metric. Add token usage to `expected_metrics` and check its data points for absence of `gen_ai.request.stream` too, as required by the [telemetry test rules](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests).",
+      "created": "2026-12-08T21:39:03Z",
+      "hunk": "@@ -0,0 +1,110 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+\"\"\"Conformance scenario: Google GenAI streaming managed-agent interaction.\"\"\"\n+\n+from __future__ import annotations\n+\n+import os\n+from typing import Any\n+\n+from google.genai import Client\n+\n+from opentelemetry.instrumentation.google_genai import (\n+    GoogleGenAiSdkInstrumentor,\n+)\n+from opentelemetry.sdk.logs import LoggerProvider\n+from opentelemetry.sdk.metrics import MeterProvider\n+from opentelemetry.sdk.trace import TracerProvider\n+from opentelemetry.test.weaver_live_check import LiveCheckReport\n+from opentelemetry.test_util_genai.conformance import Scenario\n+from opentelemetry.test_util_genai.instrumentor import instrument\n+\n+_AGENT = \"deep-research-preview-04-2026\"\n+_CASSETTE = \"interactions_agent_streaming_conformance.yaml\"\n+\n+\n+def _attr(span: dict[str, Any], name: str) -> Any:\n+    for attr in span[\"attributes\"]:\n+        if attr[\"name\"] == name:\n+            return attr[\"value\"]\n+    return None\n+\n+\n+class InteractionsAgentStreamingScenario(Scenario):\n+    \"\"\"Streaming managed-agent interaction sets ``gen_ai.request.stream=true`` on the span only.\"\"\"\n+\n+    expected_spans = {\"invoke_agent\": 1}\n+    expected_metrics = (\"gen_ai.client.operation.duration\",)\n+\n+    def validate(self, report: LiveCheckReport) -> None:\n+        super().validate(report)\n+\n+        spans = [\n+            entry[\"span\"]\n+            for entry in report[\"samples\"]\n+            if \"span\" in entry\n+            and _attr(entry[\"span\"], \"gen_ai.operation.name\") == \"invoke_agent\"\n+        ]\n+        assert len(spans) == 1, \"expected exactly one invoke_agent span\"\n+        span = spans[0]\n+\n+        assert _attr(span, \"gen_ai.agent.name\") == _AGENT\n+        stream_value = _attr(span, \"gen_ai.request.stream\")\n+        assert stream_value is True and type(stream_value) is bool, (\n+            \"streaming invoke_agent should set gen_ai.request.stream=true \"\n+            f\"on the span; saw {stream_value!r}\"\n+        )\n+\n+        metric_entries = [\n+            entry[\"metric\"] for entry in report[\"samples\"] if \"metric\" in entry\n+        ]\n+        metric_names = {metric[\"name\"] for metric in metric_entries}\n+        duration_metrics = [\n+            metric\n+            for metric in metric_entries\n+            if metric[\"name\"] == \"gen_ai.client.operation.duration\"\n+        ]\n+        assert duration_metrics, \"expected gen_ai.client.operation.duration\"\n+        for duration_metric in duration_metrics:\n+            assert duration_metric[\"data_points\"]\n+            for point in duration_metric[\"data_points\"]:\n+                attr_names = {attr[\"name\"] for attr in point[\"attributes\"]}\n+                assert \"gen_ai.request.stream\" not in attr_names",
+      "id": "PRRT_kwDOSbspP87BcYls",
+      "opened": "2026-12-08T21:39:03Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/conformance/interactions_agent.py",
+      "replies": [],
+      "reviewed": "d362af2a0f2b0242614a678360a3daef7bbc3fb2",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1198#discussion_r4848113939"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This hand-built EventStream, combined with disabling Stubber's response validation, bypasses the SDK's parsing and stream lifecycle. The new early-close tests therefore verify the substitute rather than the supported SDK stream. Please use recorded HTTP or mock below the real EventStream implementation, following the [testing rules](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests).",
+      "created": "2026-12-09T17:08:02Z",
+      "hunk": "@@ -47,9 +51,30 @@ async def async_agent_client():\n         yield client\n \n \n+class _MockEventStream:\n+    def __init__(self, events: list[dict[str, Any]]) -> None:\n+        self._events = events\n+        self._iter = iter(events)\n+        self.closed = False",
+      "id": "PRRT_kwDOSbspP87B46xi",
+      "opened": "2026-12-09T17:08:03Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_agent.py",
+      "replies": [],
+      "reviewed": "092320af749ad80d81327952ac37a466dffef60e",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1198#discussion_r4860502520"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new lifecycle tests use handwritten streams whose cleanup interface differs from the SDK: the async early-close test awaits `aclose()`, while the real-client test uses `await stream.close()` (`test_automatic_continuation.py:849`). This leaves the supported SDK cleanup path untested. Exercise these cases through the real client with a mocked HTTP transport, as required by the [testing rules](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests).",
+      "created": "2026-12-09T17:08:03Z",
+      "hunk": "@@ -114,18 +124,18 @@ def _default_impl(*args: Any, **kwargs: Any) -> Any:\n     def _install_mocks(self) -> None:\n         def _sync_create_wrapped(*args: Any, **kwargs: Any) -> Any:\n             assert self._create_mock is not None\n-            return self._create_mock(*args, **kwargs)\n+            res = self._create_mock(*args, **kwargs)\n+            if kwargs.get(\"stream\"):\n+                self._last_stream = FakeStream(res, self._stream_error)\n+                return self._last_stream",
+      "id": "PRRT_kwDOSbspP87B46yS",
+      "opened": "2026-12-09T17:08:03Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/base.py",
+      "replies": [],
+      "reviewed": "092320af749ad80d81327952ac37a466dffef60e",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1198#discussion_r4860502613"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Passing `request_stream=True` here puts `gen_ai.request.stream` in `FetchResponseInvocation.start_attributes`, but this attribute is not sampling-relevant for `fetch_response`. Set it after invocation creation so it is recorded when the span ends. The same issue is at `instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py:1848`.",
+      "created": "2026-12-09T17:35:40Z",
+      "hunk": "@@ -213,6 +213,7 @@ def _start_fetch_response_invocation(\n ) -> FetchResponseInvocation:\n     invocation = handler.fetch_response(\n         **get_fetch_response_creation_kwargs(response_id, instance),\n+        request_stream=True if is_streaming(kwargs) else None,\n         _attach_to_context=False,\n     )",
+      "id": "PRRT_kwDOSbspP87B5x41",
+      "opened": "2026-12-09T17:35:41Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/patch_responses.py",
+      "replies": [
+        {
+          "at": "2026-12-10T15:11:36Z",
+          "body": "Fixed at the source in 673463fd by removing `gen_ai.request.stream` from `FetchResponseInvocation.start_attributes` (matching `RemoteAgentInvocation` in 34f03075), so passing `request_stream=True` in `patch_responses.py` and `interactions.py` records it only on span finish.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1198#discussion_r4874523128"
+        }
+      ],
+      "reviewed": "3df6490e7f1d2926bc6cd810cc3ba3b6881eed94",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1198#discussion_r4860878658"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The sync/async tests in `tests/test_agent.py` for disabled content capture, mid-stream failure, and caller exceptions do not assert the new stream flag for either `invoke_agent` or `invoke_inline_agent` (also changed at line 510). These cases would not detect loss of the attribute on those paths. Add `assert span.attributes[GenAIAttributes.GEN_AI_REQUEST_STREAM] is True` to each case, as required by the [instrumentation test rules](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests).",
+      "created": "2026-12-10T15:22:56Z",
+      "hunk": "@@ -377,8 +377,11 @@ def _start_invoke_agent(\n ) -> RemoteAgentInvocation:\n     server_address, server_port = _server_address_and_port(instance)\n \n+    # Bedrock InvokeAgent always returns an EventStream in response[\"completion\"],\n+    # regardless of streamingConfigurations.streamFinalResponse.\n     invocation = handler.invoke_remote_agent(\n         provider=GenAiProviderNameValues.AWS_BEDROCK.value,\n+        request_stream=True,",
+      "id": "PRRT_kwDOSbspP87CZjhO",
+      "opened": "2026-12-10T15:22:58Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/patch.py",
+      "replies": [
+        {
+          "at": "2026-12-10T17:26:01Z",
+          "body": "Added `assert span.attributes.get(GenAIAttributes.GEN_AI_REQUEST_STREAM) is True` (matching the rest of `test_agent.py`) to all 12 sync/async `no_content`, `stream_error`, and `caller_error_during_stream` tests for both `invoke_agent` and `invoke_inline_agent` in 14d47e1c.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1198#discussion_r4876324194"
+        }
+      ],
+      "reviewed": "673463fd722003dd53197f52168f72176ba3e09f",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1198#discussion_r4874696752"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This validator duplicates the span-only streaming and metric checks in Bedrock's `tests/conformance/invoke_agent.py:25–48` and `invoke_inline_agent.py:25–48`, making future contract changes easy to apply inconsistently. Extract these provider-independent assertions into `opentelemetry-test-util-genai` and reuse them in all three scenarios, following the [helper-reuse guidance](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/AGENTS.md#guidelines).",
+      "created": "2026-12-10T15:22:57Z",
+      "hunk": "@@ -46,3 +49,61 @@ def run(\n         ):\n             with vcr.use_cassette(\"responses_fetch_conformance.yaml\"):\n                 OpenAI().responses.retrieve(RESPONSE_ID)\n+\n+\n+class ResponsesFetchStreamingScenario(Scenario):\n+    \"\"\"Streaming fetch emits ``gen_ai.request.stream=true`` on the span only.\"\"\"\n+\n+    expected_spans = {\"fetch_response\": 1}\n+    expected_metrics = (\"gen_ai.client.operation.duration\",)\n+\n+    def validate(self, report: LiveCheckReport) -> None:\n+        super().validate(report)\n+        stream_values = [\n+            attr[\"value\"]\n+            for entry in report[\"samples\"]\n+            if \"span\" in entry\n+            for attr in entry[\"span\"][\"attributes\"]",
+      "id": "PRRT_kwDOSbspP87CZjjY",
+      "opened": "2026-12-10T15:22:58Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/conformance/responses_fetch.py",
+      "replies": [
+        {
+          "at": "2026-12-10T17:26:03Z",
+          "body": "Extracted `assert_span_only_streaming(report, operation)` into `opentelemetry.test_util_genai.conformance` and reused it in `responses_fetch.py`, `invoke_agent.py`, and `invoke_inline_agent.py` in 14d47e1c.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1198#discussion_r4876324554"
+        }
+      ],
+      "reviewed": "673463fd722003dd53197f52168f72176ba3e09f",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1198#discussion_r4874696978"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The shared fetch tests cover early close, mid-stream errors, caller exceptions, and disabled content capture, but none asserts the new stream attribute on those paths. Add `self.assertIs(span.attributes[GenAIAttributes.GEN_AI_REQUEST_STREAM], True)` in those `fetch_base.py` cases so both sync and async variants detect regressions, as required by the [instrumentation test rules](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests).",
+      "created": "2026-12-10T15:22:58Z",
+      "hunk": "@@ -1841,12 +1841,11 @@ def _start_fetch_invocation(\n         if is_vertex\n         else GenAIAttributes.GenAiSystemValues.GEMINI.value\n     )\n-    streaming = bool(kwargs.get(\"stream\"))\n-    # gen_ai.request.stream is not part of the fetch_response span's attributes;\n-    # a resumed fetch is identified by gen_ai.request.stream_cursor instead.\n+    streaming = _requests_stream(kwargs.get(\"stream\"))\n     invocation = telemetry_handler.fetch_response(\n         provider=provider,\n         response_id=interaction_id,\n+        request_stream=True if streaming else None,",
+      "id": "PRRT_kwDOSbspP87CZjkW",
+      "opened": "2026-12-10T15:22:58Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+      "replies": [
+        {
+          "at": "2026-12-10T17:26:04Z",
+          "body": "Added `self.assertIs(span.attributes[GenAIAttributes.GEN_AI_REQUEST_STREAM], True)` to the 6 shared streaming fetch error/early-close/no-content-capture tests in `fetch_base.py` in 14d47e1c.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1198#discussion_r4876324910"
+        }
+      ],
+      "reviewed": "673463fd722003dd53197f52168f72176ba3e09f",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1198#discussion_r4874697086"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "These streaming-attribute and metric checks duplicate `assert_span_only_streaming()` from the shared conformance utility, so future contract updates can leave Google's scenarios inconsistent with OpenAI and Bedrock. Reuse that helper here and in `tests/conformance/interactions_agent.py:56–83`, retaining the Google-specific response assertions and the agent scenario's token-usage-metric exclusion check. See the [helper-reuse guidance](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/AGENTS.md#guidelines).",
+      "created": "2026-12-10T17:33:35Z",
+      "hunk": "@@ -96,3 +104,100 @@ def run(\n                     vertexai=False,\n                 )\n                 client.interactions.get(_INTERACTION_ID)\n+\n+\n+class FetchResponseStreamingScenario(Scenario):\n+    \"\"\"Streaming fetch emits ``gen_ai.request.stream=true`` on the span only.\"\"\"\n+\n+    expected_spans = {\"fetch_response\": 1}\n+    expected_metrics = (\"gen_ai.client.operation.duration\",)\n+\n+    def __init__(self) -> None:\n+        self._interaction_id: str | None = None\n+\n+    def validate(self, report: LiveCheckReport) -> None:\n+        super().validate(report)\n+\n+        spans = [\n+            entry[\"span\"]\n+            for entry in report[\"samples\"]\n+            if \"span\" in entry\n+            and _attr(entry[\"span\"], \"gen_ai.operation.name\")\n+            == \"fetch_response\"\n+        ]\n+        assert len(spans) == 1, \"expected exactly one fetch_response span\"\n+        span = spans[0]\n+\n+        stream_value = _attr(span, \"gen_ai.request.stream\")\n+        assert stream_value is True and type(stream_value) is bool, (\n+            \"streaming fetch_response should set gen_ai.request.stream=true \"\n+            f\"on the span; saw {stream_value!r}\"\n+        )\n+        assert self._interaction_id is not None\n+        assert _attr(span, \"gen_ai.response.id\") == self._interaction_id\n+        assert _attr(span, \"gen_ai.response.status\") == \"completed\"\n+        assert _part_types(_attr(span, \"gen_ai.output.messages\")) == [\"text\"]\n+        for name in (\n+            \"gen_ai.usage.input_tokens\",\n+            \"gen_ai.usage.output_tokens\",\n+        ):\n+            assert _attr(span, name) is None, f\"{name} must not be recorded\"\n+        assert _attr(span, \"gen_ai.input.messages\") is None\n+\n+        metric_entries = [\n+            entry[\"metric\"] for entry in report[\"samples\"] if \"metric\" in entry\n+        ]\n+        metric_names = {metric[\"name\"] for metric in metric_entries}",
+      "id": "PRRT_kwDOSbspP87CdjIE",
+      "opened": "2026-12-10T17:33:36Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/conformance/fetch_response.py",
+      "replies": [],
+      "reviewed": "14d47e1c99612015696327b7d3f6c682438a6347",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1198#discussion_r4876440423"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: `RemoteAgentInvocation` never replaces or merges `_data` (unlike fetch/inference, which publish to context), so `_request_stream` always mirrors `_data.request_stream`. Could keep just `_data` here and drop `self._request_stream` in `__init__`:\n\n```suggestion\n    @property\n    def request_stream(self) -> bool | None:\n        \"\"\"Whether the remote agent request was made in streaming mode.\n\n        Recorded as ``gen_ai.request.stream`` on the span only when ``True``.\n        \"\"\"\n        return self._data.request_stream\n\n    @request_stream.setter\n    def request_stream(self, value: bool | None) -> None:\n        self._data.request_stream = value\n```",
+      "created": "2026-12-12T00:02:31Z",
+      "hunk": "@@ -596,6 +603,23 @@ def previous_response_id(self) -> str | None:\n     def previous_response_id(self, value: str | None) -> None:\n         self._data.request_previous_response_id = value\n \n+    @property\n+    def request_stream(self) -> bool | None:\n+        \"\"\"Whether the remote agent request was made in streaming mode.\n+\n+        Recorded as ``gen_ai.request.stream`` on the span only when ``True``.\n+        \"\"\"\n+        return (\n+            self._request_stream\n+            if self._request_stream is not None\n+            else self._data.request_stream\n+        )\n+\n+    @request_stream.setter\n+    def request_stream(self, value: bool | None) -> None:\n+        self._request_stream = value\n+        self._data.request_stream = value",
+      "id": "PRRT_kwDOSbspP87DJcyB",
+      "opened": "2026-12-12T00:23:23Z",
+      "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_agent_invocation.py",
+      "replies": [
+        {
+          "at": "2026-12-14T19:06:07Z",
+          "body": "Yes. done",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1198#discussion_r4918629163"
+        }
+      ],
+      "reviewed": "6ca6ed7b4ec9a5d82d26a4a677a0b00b823aeb34",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1198#discussion_r4895516231"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: could the error-injecting stream move to a shared helper? It's now copy-pasted in 4 places:\n\n- [test_responses.py#L829](https://github.com/open-telemetry/opentelemetry-python-genai/blob/6ca6ed7b4ec9a5d82d26a4a677a0b00b823aeb34/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_responses.py#L829)\n- [test_responses.py#L1700](https://github.com/open-telemetry/opentelemetry-python-genai/blob/6ca6ed7b4ec9a5d82d26a4a677a0b00b823aeb34/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_responses.py#L1700)\n- [test_async_responses.py#L739](https://github.com/open-telemetry/opentelemetry-python-genai/blob/6ca6ed7b4ec9a5d82d26a4a677a0b00b823aeb34/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_async_responses.py#L739)\n- [test_async_responses.py#L1669](https://github.com/open-telemetry/opentelemetry-python-genai/blob/6ca6ed7b4ec9a5d82d26a4a677a0b00b823aeb34/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_async_responses.py#L1669)\n",
+      "created": "2026-12-12T00:02:31Z",
+      "hunk": "@@ -706,6 +712,199 @@ def test_responses_retrieve_streaming(\n     )\n \n \n+RETRIEVE_STREAM_CASSETTE = (\n+    \"test_responses_retrieve_streaming[content_mode0].yaml\"\n+)\n+\n+\n+def test_responses_retrieve_streaming_no_content(",
+      "id": "PRRT_kwDOSbspP87DJcyO",
+      "opened": "2026-12-12T00:23:23Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_responses.py",
+      "replies": [
+        {
+          "at": "2026-12-14T19:07:25Z",
+          "body": "Ack.. added a helper",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1198#discussion_r4918647220"
+        }
+      ],
+      "reviewed": "6ca6ed7b4ec9a5d82d26a4a677a0b00b823aeb34",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1198#discussion_r4895516255"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "Could the streaming agent tests below use [`_stub_agent_eventstream`](https://github.com/open-telemetry/opentelemetry-python-genai/blob/6ca6ed7b4ec9a5d82d26a4a677a0b00b823aeb34/instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_agent.py#L137) instead of Stubber with fake streams, and [`_MockAsyncEventStream`](https://github.com/open-telemetry/opentelemetry-python-genai/blob/6ca6ed7b4ec9a5d82d26a4a677a0b00b823aeb34/instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_agent.py#L171), [`_FailingAsyncEventStream`](https://github.com/open-telemetry/opentelemetry-python-genai/blob/6ca6ed7b4ec9a5d82d26a4a677a0b00b823aeb34/instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_agent.py#L186) and the inline `FailingEventStream` be removed? The fakes skip the real `EventStream`, so SDK parsing and `close()` aren't exercised.\n\n- invoke_agent with content: [sync](https://github.com/open-telemetry/opentelemetry-python-genai/blob/6ca6ed7b4ec9a5d82d26a4a677a0b00b823aeb34/instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_agent.py#L207), [async](https://github.com/open-telemetry/opentelemetry-python-genai/blob/6ca6ed7b4ec9a5d82d26a4a677a0b00b823aeb34/instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_agent.py#L1239)\n- invoke_agent no content: [sync](https://github.com/open-telemetry/opentelemetry-python-genai/blob/6ca6ed7b4ec9a5d82d26a4a677a0b00b823aeb34/instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_agent.py#L283), [async](https://github.com/open-telemetry/opentelemetry-python-genai/blob/6ca6ed7b4ec9a5d82d26a4a677a0b00b823aeb34/instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_agent.py#L1313)\n- invoke_agent stream error: [sync](https://github.com/open-telemetry/opentelemetry-python-genai/blob/6ca6ed7b4ec9a5d82d26a4a677a0b00b823aeb34/instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_agent.py#L369), [async](https://github.com/open-telemetry/opentelemetry-python-genai/blob/6ca6ed7b4ec9a5d82d26a4a677a0b00b823aeb34/instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_agent.py#L1397)\n- invoke_agent caller error during stream: [sync](https://github.com/open-telemetry/opentelemetry-python-genai/blob/6ca6ed7b4ec9a5d82d26a4a677a0b00b823aeb34/instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_agent.py#L414), [async](https://github.com/open-telemetry/opentelemetry-python-genai/blob/6ca6ed7b4ec9a5d82d26a4a677a0b00b823aeb34/instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_agent.py#L1441)\n- invoke_inline_agent with content: [sync](https://github.com/open-telemetry/opentelemetry-python-genai/blob/6ca6ed7b4ec9a5d82d26a4a677a0b00b823aeb34/instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_agent.py#L503), [async](https://github.com/open-telemetry/opentelemetry-python-genai/blob/6ca6ed7b4ec9a5d82d26a4a677a0b00b823aeb34/instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_agent.py#L1532)\n- invoke_inline_agent no content: [sync](https://github.com/open-telemetry/opentelemetry-python-genai/blob/6ca6ed7b4ec9a5d82d26a4a677a0b00b823aeb34/instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_agent.py#L675), [async](https://github.com/open-telemetry/opentelemetry-python-genai/blob/6ca6ed7b4ec9a5d82d26a4a677a0b00b823aeb34/instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_agent.py#L1719)\n- invoke_inline_agent stream error: [sync](https://github.com/open-telemetry/opentelemetry-python-genai/blob/6ca6ed7b4ec9a5d82d26a4a677a0b00b823aeb34/instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_agent.py#L770), [async](https://github.com/open-telemetry/opentelemetry-python-genai/blob/6ca6ed7b4ec9a5d82d26a4a677a0b00b823aeb34/instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_agent.py#L1819)\n- invoke_inline_agent caller error during stream: [sync](https://github.com/open-telemetry/opentelemetry-python-genai/blob/6ca6ed7b4ec9a5d82d26a4a677a0b00b823aeb34/instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_agent.py#L821), [async](https://github.com/open-telemetry/opentelemetry-python-genai/blob/6ca6ed7b4ec9a5d82d26a4a677a0b00b823aeb34/instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_agent.py#L1867)\n- invoke_inline_agent call between reads: [sync](https://github.com/open-telemetry/opentelemetry-python-genai/blob/6ca6ed7b4ec9a5d82d26a4a677a0b00b823aeb34/instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_agent.py#L910), [async](https://github.com/open-telemetry/opentelemetry-python-genai/blob/6ca6ed7b4ec9a5d82d26a4a677a0b00b823aeb34/instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_agent.py#L1961)\n",
+      "created": "2026-12-12T00:13:38Z",
+      "hunk": "@@ -47,6 +61,113 @@ async def async_agent_client():\n         yield client\n \n \n+def _encode_eventstream_header(name: str, value: str) -> bytes:\n+    name_bytes = name.encode(\"utf-8\")\n+    value_bytes = value.encode(\"utf-8\")\n+    # Header value type 7 is UTF-8 string in the AWS event stream wire format.\n+    return (\n+        struct.pack(\"!B\", len(name_bytes))\n+        + name_bytes\n+        + struct.pack(\"!BH\", 7, len(value_bytes))\n+        + value_bytes\n+    )\n+\n+\n+def _encode_eventstream_chunk(data: bytes) -> bytes:\n+    headers = (\n+        _encode_eventstream_header(\":event-type\", \"chunk\")\n+        + _encode_eventstream_header(\":content-type\", \"application/json\")\n+        + _encode_eventstream_header(\":message-type\", \"event\")\n+    )\n+    payload = json.dumps(\n+        {\"bytes\": base64.b64encode(data).decode(\"ascii\")}\n+    ).encode(\"utf-8\")\n+    total_len = 12 + len(headers) + len(payload) + 4\n+    prelude = struct.pack(\"!II\", total_len, len(headers))\n+    prelude_crc = struct.pack(\"!I\", zlib.crc32(prelude) & 0xFFFFFFFF)\n+    body = prelude + prelude_crc + headers + payload\n+    message_crc = struct.pack(\"!I\", zlib.crc32(body) & 0xFFFFFFFF)\n+    return body + message_crc\n+\n+\n+class _RawEventStreamBody:\n+    \"\"\"HTTP-body stand-in backing a real ``botocore.eventstream.EventStream``.\"\"\"\n+\n+    def __init__(self, frames: list[bytes]) -> None:\n+        self._frames = frames\n+        self.frames_yielded = 0\n+        self.closed = False\n+\n+    def stream(self) -> Iterator[bytes]:\n+        for frame in self._frames:\n+            self.frames_yielded += 1\n+            yield frame\n+\n+    def close(self) -> None:\n+        self.closed = True\n+\n+\n+class _AsyncRawEventStreamContent:\n+    def __init__(self, frames: list[bytes]) -> None:\n+        self._frames = frames\n+        self.frames_yielded = 0\n+\n+    async def iter_chunks(self) -> AsyncIterator[tuple[bytes, bool]]:\n+        for frame in self._frames:\n+            self.frames_yielded += 1\n+            yield frame, True\n+\n+\n+class _AsyncRawEventStreamBody:\n+    \"\"\"HTTP-body stand-in backing a real ``aiobotocore.eventstream.AioEventStream``.\"\"\"\n+\n+    def __init__(self, frames: list[bytes]) -> None:\n+        self.content = _AsyncRawEventStreamContent(frames)\n+        self.closed = False\n+\n+    @property\n+    def frames_yielded(self) -> int:\n+        return self.content.frames_yielded\n+\n+    def close(self) -> None:\n+        self.closed = True\n+\n+\n+@contextmanager\n+def _stub_agent_eventstream(",
+      "id": "PRRT_kwDOSbspP87DJnLn",
+      "opened": "2026-12-12T00:23:23Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_agent.py",
+      "replies": [
+        {
+          "at": "2026-12-14T19:11:18Z",
+          "body": "Nice that shaved off like 500 lines of code !",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1198#discussion_r4918697923"
+        }
+      ],
+      "reviewed": "6ca6ed7b4ec9a5d82d26a4a677a0b00b823aeb34",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1198#discussion_r4895587435"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This repeats the fetch-response validation in `FetchResponseScenario.validate()` (lines 60–80), including the status, content, and token-usage checks. Keeping two copies makes that contract easy to update inconsistently. Extract a shared validator accepting the expected response ID, leaving the streaming-specific assertion here, per the [helper-reuse guidance](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/AGENTS.md#guidelines).",
+      "created": "2026-12-14T19:37:49Z",
+      "hunk": "@@ -96,3 +107,74 @@ def run(\n                     vertexai=False,\n                 )\n                 client.interactions.get(_INTERACTION_ID)\n+\n+\n+class FetchResponseStreamingScenario(Scenario):\n+    \"\"\"Streaming fetch emits ``gen_ai.request.stream=true`` on the span only.\"\"\"\n+\n+    expected_spans = {\"fetch_response\": 1}\n+    expected_metrics = (\"gen_ai.client.operation.duration\",)\n+\n+    def __init__(self) -> None:\n+        self._interaction_id: str | None = None\n+\n+    def validate(self, report: LiveCheckReport) -> None:\n+        super().validate(report)\n+        assert_span_only_streaming(report, \"streaming fetch_response\")\n+\n+        spans = [\n+            entry[\"span\"]\n+            for entry in report[\"samples\"]\n+            if \"span\" in entry\n+            and _attr(entry[\"span\"], \"gen_ai.operation.name\")\n+            == \"fetch_response\"\n+        ]\n+        assert len(spans) == 1, \"expected exactly one fetch_response span\"\n+        span = spans[0]\n+\n+        assert self._interaction_id is not None\n+        assert _attr(span, \"gen_ai.response.id\") == self._interaction_id\n+        assert _attr(span, \"gen_ai.response.status\") == \"completed\"\n+        assert _part_types(_attr(span, \"gen_ai.output.messages\")) == [\"text\"]\n+        for name in (\n+            \"gen_ai.usage.input_tokens\",\n+            \"gen_ai.usage.output_tokens\",",
+      "id": "PRRT_kwDOSbspP87EAvom",
+      "opened": "2026-12-14T19:37:49Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/conformance/fetch_response.py",
+      "replies": [],
+      "reviewed": "09a85f5a5f498b1c219c66717142834c0651a10f",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1198#discussion_r4919044589"
+    }
+  ]
+}

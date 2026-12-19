@@ -1,0 +1,272 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "fca695e9893e769afbee7ad1a445725c734596745477939defa27373a2132d83",
+  "input_digest": "454c340dca2209f2e67bbb557505536b9e7b73f557e2bc04694f8abc03af4fff",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/75c2569c16299212e3be841a90d806631c214c29/reference/scenarios/openai/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/20259355b9631e3f032dcc099d1b5a2666818c42/reference/scenarios/openai/data.json"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  \"metrics\": {\n    \"gen_ai.client.embeddings.duration\": [\n      \"error.type\",\n      \"gen_ai.operation.name\",\n      \"gen_ai.provider.name\",\n      \"gen_ai.request.model\",\n      \"gen_ai.response.model\",\n      \"server.address\",\n      \"server.port\"\n    ],",
+          "path": "reference/scenarios/openai/data.json",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/20259355b9631e3f032dcc099d1b5a2666818c42/reference/scenarios/openai/data.json"
+        },
+        "reviewed": {
+          "excerpt": "  \"metrics\": {\n    \"gen_ai.client.embeddings.duration\": [\n      \"gen_ai.operation.name\",\n      \"gen_ai.provider.name\",\n      \"gen_ai.request.model\",\n      \"gen_ai.response.model\",\n      \"server.address\",\n      \"server.port\"\n    ],",
+          "path": "reference/scenarios/openai/data.json",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/75c2569c16299212e3be841a90d806631c214c29/reference/scenarios/openai/data.json"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6pq8M7",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/75c2569c16299212e3be841a90d806631c214c29/reference/scenarios/aws-bedrock/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/20259355b9631e3f032dcc099d1b5a2666818c42/reference/scenarios/aws-bedrock/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/20259355b9631e3f032dcc099d1b5a2666818c42/reference/scenarios/aws-bedrock/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/654ea26f790a078c246c97800c57241b8bf9b8be"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            result = _json.loads(response[\"body\"].read())\n            if result.get(\"inputTextTokenCount\") is not None:\n                span.set_attribute(\"gen_ai.usage.input_tokens\", result[\"inputTextTokenCount\"])\n                input_token_count = result[\"inputTextTokenCount\"]\n            if result.get(\"embedding\"):\n                span.set_attribute(\"gen_ai.embeddings.dimension.count\", len(result[\"embedding\"]))\n            print(f\"    -> embedding dim: {len(result['embedding'])}\")\n        except Exception as e:\n            span.set_status(StatusCode.ERROR, str(e))\n            span.set_attribute(\"error.type\", type(e).__qualname__)\n            metric_attributes[\"error.type\"] = type(e).__qualname__\n            raise\n        finally:\n            _embeddings_duration.record(time.perf_counter() - start_time, metric_attributes)",
+          "path": "reference/scenarios/aws-bedrock/scenario.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/20259355b9631e3f032dcc099d1b5a2666818c42/reference/scenarios/aws-bedrock/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "        response = client.invoke_model(\n            modelId=request_model,\n            contentType=\"application/json\",\n            accept=\"application/json\",\n            body=_json.dumps({\"inputText\": \"Hello, world!\"}),\n        )\n        result = _json.loads(response[\"body\"].read())\n        if result.get(\"inputTextTokenCount\") is not None:\n            span.set_attribute(\"gen_ai.usage.input_tokens\", result[\"inputTextTokenCount\"])\n        metric_attributes = dict(span_attributes_3)\n        _embeddings_duration.record(time.perf_counter() - start_time, metric_attributes)",
+          "path": "reference/scenarios/aws-bedrock/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/75c2569c16299212e3be841a90d806631c214c29/reference/scenarios/aws-bedrock/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6pq8NX",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/75c2569c16299212e3be841a90d806631c214c29/reference/scenarios/azure-ai-inference/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/20259355b9631e3f032dcc099d1b5a2666818c42/reference/scenarios/azure-ai-inference/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/654ea26f790a078c246c97800c57241b8bf9b8be"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            if resp.usage:\n                span.set_attribute(\"gen_ai.usage.input_tokens\", resp.usage.prompt_tokens)\n                input_token_count = resp.usage.prompt_tokens\n            print(f\"    -> embedding dim: {len(resp.data[0].embedding)}\")\n        except Exception as e:\n            span.set_status(StatusCode.ERROR, str(e))\n            span.set_attribute(\"error.type\", type(e).__qualname__)\n            metric_attributes[\"error.type\"] = type(e).__qualname__\n            raise\n        finally:\n            _embeddings_duration.record(time.perf_counter() - start_time, metric_attributes)",
+          "path": "reference/scenarios/azure-ai-inference/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/20259355b9631e3f032dcc099d1b5a2666818c42/reference/scenarios/azure-ai-inference/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "        resp = client.embed(\n            model=request_model,\n            input=[\"Hello, world!\"],\n        )\n        if resp.model:\n            span.set_attribute(\"gen_ai.response.model\", resp.model)\n        if resp.usage:\n            span.set_attribute(\"gen_ai.usage.input_tokens\", resp.usage.prompt_tokens)\n        metric_attributes = dict(span_attributes_4)\n        if resp.model:\n            metric_attributes[\"gen_ai.response.model\"] = resp.model\n        _embeddings_duration.record(time.perf_counter() - start_time, metric_attributes)",
+          "path": "reference/scenarios/azure-ai-inference/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/75c2569c16299212e3be841a90d806631c214c29/reference/scenarios/azure-ai-inference/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6pq8Nw",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/75c2569c16299212e3be841a90d806631c214c29/reference/scenarios/azure-openai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/20259355b9631e3f032dcc099d1b5a2666818c42/reference/scenarios/azure-openai/scenario.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            if resp.data and resp.data[0].embedding is not None:\n                span.set_attribute(\"gen_ai.embeddings.dimension.count\", len(resp.data[0].embedding))\n            if resp.usage:\n                span.set_attribute(\"gen_ai.usage.input_tokens\", resp.usage.prompt_tokens)\n                input_token_count = resp.usage.prompt_tokens\n            print(f\"    -> embedding dim: {len(resp.data[0].embedding)}\")\n        except Exception as e:\n            span.set_status(StatusCode.ERROR, str(e))\n            span.set_attribute(\"error.type\", type(e).__qualname__)\n            metric_attributes[\"error.type\"] = type(e).__qualname__\n            raise\n        finally:\n            _embeddings_duration.record(time.perf_counter() - start_time, metric_attributes)",
+          "path": "reference/scenarios/azure-openai/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/20259355b9631e3f032dcc099d1b5a2666818c42/reference/scenarios/azure-openai/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "        resp = client.embeddings.create(\n            model=request_model,\n            input=\"Hello, world!\",\n            encoding_format=request_encoding_format,\n        )\n        span.set_attribute(\"gen_ai.response.model\", resp.model)\n        if resp.data and resp.data[0].embedding is not None:\n            span.set_attribute(\"gen_ai.embeddings.dimension.count\", len(resp.data[0].embedding))\n        if resp.usage:\n            span.set_attribute(\"gen_ai.usage.input_tokens\", resp.usage.prompt_tokens)\n        metric_attributes = dict(span_attributes_2)\n        metric_attributes[\"gen_ai.response.model\"] = resp.model\n        _embeddings_duration.record(time.perf_counter() - start_time, metric_attributes)",
+          "path": "reference/scenarios/azure-openai/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/75c2569c16299212e3be841a90d806631c214c29/reference/scenarios/azure-openai/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6pq8OH",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/75c2569c16299212e3be841a90d806631c214c29/reference/scenarios/cohere/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/20259355b9631e3f032dcc099d1b5a2666818c42/reference/scenarios/cohere/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/654ea26f790a078c246c97800c57241b8bf9b8be"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            if resp.embeddings and resp.embeddings.float_ and resp.embeddings.float_[0]:\n                span.set_attribute(\"gen_ai.embeddings.dimension.count\", len(resp.embeddings.float_[0]))\n            print(f\"    -> embedding dim: {len(resp.embeddings.float_[0])}\")\n        except Exception as e:\n            span.set_status(StatusCode.ERROR, str(e))\n            span.set_attribute(\"error.type\", type(e).__qualname__)\n            metric_attributes[\"error.type\"] = type(e).__qualname__\n            raise\n        finally:\n            _embeddings_duration.record(time.perf_counter() - start_time, metric_attributes)\n            _embeddings_input_tokens.record(input_token_count, metric_attributes)",
+          "path": "reference/scenarios/cohere/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/20259355b9631e3f032dcc099d1b5a2666818c42/reference/scenarios/cohere/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "        resp = client.embed(\n            model=request_model,\n            texts=[\"Hello, world!\"],\n            input_type=\"search_document\",\n            embedding_types=[\"float\"],\n        )\n        metric_attributes = dict(span_attributes_3)\n        _embeddings_duration.record(time.perf_counter() - start_time, metric_attributes)\n        if hasattr(resp, \"meta\") and resp.meta and hasattr(resp.meta, \"billed_units\") and resp.meta.billed_units:\n            input_tokens = getattr(resp.meta.billed_units, \"input_tokens\", None)\n            if input_tokens is not None:\n                span.set_attribute(\"gen_ai.usage.input_tokens\", int(input_tokens))\n                _embeddings_input_tokens.record(int(input_tokens), metric_attributes)\n        print(f\"    -> embedding dim: {len(resp.embeddings.float_[0])}\")",
+          "path": "reference/scenarios/cohere/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/75c2569c16299212e3be841a90d806631c214c29/reference/scenarios/cohere/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6pq8Oi",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/75c2569c16299212e3be841a90d806631c214c29/reference/scenarios/google-genai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/20259355b9631e3f032dcc099d1b5a2666818c42/reference/scenarios/google-genai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/654ea26f790a078c246c97800c57241b8bf9b8be"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            response = client.models.embed_content(\n                model=request_model,\n                contents=\"Hello, world!\",\n            )\n            if response.embeddings and response.embeddings[0].values is not None:\n                span.set_attribute(\"gen_ai.embeddings.dimension.count\", len(response.embeddings[0].values))\n            print(f\"    -> embedding dim: {len(response.embeddings[0].values)}\")\n        except Exception as e:\n            span.set_status(StatusCode.ERROR, str(e))\n            span.set_attribute(\"error.type\", type(e).__qualname__)\n            metric_attributes[\"error.type\"] = type(e).__qualname__\n            raise\n        finally:\n            _embeddings_duration.record(time.perf_counter() - start_time, metric_attributes)",
+          "path": "reference/scenarios/google-genai/scenario.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/20259355b9631e3f032dcc099d1b5a2666818c42/reference/scenarios/google-genai/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "        response = client.models.embed_content(\n            model=request_model,\n            contents=\"Hello, world!\",\n        )\n        if response.embeddings and response.embeddings[0].values is not None:\n            span.set_attribute(\"gen_ai.embeddings.dimension.count\", len(response.embeddings[0].values))\n        metric_attributes = dict(span_attributes_4)\n        # The SDK drops the Gemini API `usageMetadata`, so input tokens are not available.\n        _embeddings_duration.record(time.perf_counter() - start_time, metric_attributes)",
+          "path": "reference/scenarios/google-genai/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/75c2569c16299212e3be841a90d806631c214c29/reference/scenarios/google-genai/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6pq8O_",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/75c2569c16299212e3be841a90d806631c214c29/reference/scenarios/litellm/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/20259355b9631e3f032dcc099d1b5a2666818c42/reference/scenarios/litellm/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/654ea26f790a078c246c97800c57241b8bf9b8be"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            if resp.usage:\n                span.set_attribute(\"gen_ai.usage.input_tokens\", resp.usage.prompt_tokens)\n                input_token_count = resp.usage.prompt_tokens\n            print(f\"    -> embedding dim: {len(resp.data[0]['embedding'])}\")\n        except Exception as e:\n            span.set_status(StatusCode.ERROR, str(e))\n            span.set_attribute(\"error.type\", type(e).__qualname__)\n            metric_attributes[\"error.type\"] = type(e).__qualname__\n            raise\n        finally:\n            _embeddings_duration.record(time.perf_counter() - start_time, metric_attributes)",
+          "path": "reference/scenarios/litellm/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/20259355b9631e3f032dcc099d1b5a2666818c42/reference/scenarios/litellm/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "        if resp.usage:\n            span.set_attribute(\"gen_ai.usage.input_tokens\", resp.usage.prompt_tokens)\n        metric_attributes = dict(span_attributes_4)\n        if resp.model:\n            metric_attributes[\"gen_ai.response.model\"] = resp.model\n        _embeddings_duration.record(time.perf_counter() - start_time, metric_attributes)",
+          "path": "reference/scenarios/litellm/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/75c2569c16299212e3be841a90d806631c214c29/reference/scenarios/litellm/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6pq8Ph",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/75c2569c16299212e3be841a90d806631c214c29/reference/scenarios/mistralai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/20259355b9631e3f032dcc099d1b5a2666818c42/reference/scenarios/mistralai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/654ea26f790a078c246c97800c57241b8bf9b8be"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            if resp.usage:\n                span.set_attribute(\"gen_ai.usage.input_tokens\", resp.usage.prompt_tokens)\n                input_token_count = resp.usage.prompt_tokens\n            print(f\"    -> embedding dim: {len(resp.data[0].embedding)}\")\n        except Exception as e:\n            span.set_status(StatusCode.ERROR, str(e))\n            span.set_attribute(\"error.type\", type(e).__qualname__)\n            metric_attributes[\"error.type\"] = type(e).__qualname__\n            raise\n        finally:\n            _embeddings_duration.record(time.perf_counter() - start_time, metric_attributes)",
+          "path": "reference/scenarios/mistralai/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/20259355b9631e3f032dcc099d1b5a2666818c42/reference/scenarios/mistralai/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "        resp = client.embeddings.create(\n            model=request_model,\n            inputs=[\"Hello, world!\"],\n        )\n        if getattr(resp, \"model\", None):\n            span.set_attribute(\"gen_ai.response.model\", resp.model)\n        if resp.usage:\n            span.set_attribute(\"gen_ai.usage.input_tokens\", resp.usage.prompt_tokens)\n        metric_attributes = dict(span_attributes_4)\n        if getattr(resp, \"model\", None):\n            metric_attributes[\"gen_ai.response.model\"] = resp.model\n        _embeddings_duration.record(time.perf_counter() - start_time, metric_attributes)",
+          "path": "reference/scenarios/mistralai/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/75c2569c16299212e3be841a90d806631c214c29/reference/scenarios/mistralai/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6pq8Pz",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM6p_wdr",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/654ea26f790a078c246c97800c57241b8bf9b8be/docs/gen-ai/client-embeddings.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/20259355b9631e3f032dcc099d1b5a2666818c42/docs/gen-ai/client-embeddings.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/ecf6bcfc4263d7f966588a2fb8fa66eb7b6e48ed"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "## Metrics\n\nThe following metric instruments describe Generative AI embeddings operations.\n\n### Metric: `gen_ai.client.embeddings.duration`",
+          "path": "docs/gen-ai/client-embeddings.md",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/20259355b9631e3f032dcc099d1b5a2666818c42/docs/gen-ai/client-embeddings.md"
+        },
+        "reviewed": {
+          "excerpt": "## Metrics\n\nThe following metric instruments describe Generative AI embeddings operations.\n\nEmbeddings operations do not have token usage counters. Use the\n`gen_ai.client.embeddings.operation.input_tokens` histogram sum for total\ninput token consumption.\n\n### Metric: `gen_ai.client.embeddings.duration`",
+          "path": "docs/gen-ai/client-embeddings.md",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/654ea26f790a078c246c97800c57241b8bf9b8be/docs/gen-ai/client-embeddings.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6p_zMI",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/ab5cc21b27ba98ee803990e13c53c3cb7e4e1b2a/model/gen-ai/token-metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/20259355b9631e3f032dcc099d1b5a2666818c42/model/gen-ai/token-metrics.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    note: >\n      This metric SHOULD be reported when the count is readily available.\n\n      When systems report both used tokens and billable tokens, instrumentation MUST report billable tokens.\n\n      Instrumentations SHOULD record this metric for each embeddings operation,\n      including failed ones. The recorded value SHOULD match the token count\n      returned by the provider, or `0` if the response was not received or\n      did not contain token usage.\n    stability: development\n    annotations:\n      code_generation:\n        metric_value_type: int\n    attributes:\n      - ref_group: metric_attributes.gen_ai\n      - ref_group: attributes.gen_ai.error\n      - ref: gen_ai.operation.name",
+          "path": "model/gen-ai/token-metrics.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/20259355b9631e3f032dcc099d1b5a2666818c42/model/gen-ai/token-metrics.yaml"
+        },
+        "reviewed": {
+          "excerpt": "    note: >\n      This metric SHOULD be reported when the count is readily available.\n\n      When systems report both used tokens and billable tokens, instrumentation MUST report billable tokens.\n    stability: development\n    annotations:\n      code_generation:\n        metric_value_type: int\n    attributes:\n      - ref_group: metric_attributes.gen_ai\n      - ref: gen_ai.operation.name",
+          "path": "model/gen-ai/token-metrics.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/ab5cc21b27ba98ee803990e13c53c3cb7e4e1b2a/model/gen-ai/token-metrics.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6sfOOQ",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

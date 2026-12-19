@@ -1,0 +1,198 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "6db4b5202ac5a336e3020da6c335af2f821e54a9808129eed3b60df0f50ce80d",
+  "input_digest": "5cfb35f6cb1c6a5c15847b2598fb2be8e3b65ab4bfb4740b8414ddcc7ce3d1ab",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dd5c4c3973d463462d3801dbc4e2c21bf420760b/tools/runner/src/opentelemetry/conformance/_spec.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17629a457be68922a4af2260792c48e14e914a75/tools/runner/src/opentelemetry/conformance/_spec.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    count: int | None = None\n    if \"count\" in expect:\n        value = expect[\"count\"]\n        if not isinstance(value, int) or isinstance(value, bool):\n            raise SpecError(\n                f\"{where}.expect: count is required and must be an integer\"\n            )\n        count = value\n    elif not expect.get(\"semantic_conventions\"):\n        raise SpecError(\n            f\"{where}.expect: count is required and must be an integer\"\n        )",
+          "path": "tools/runner/src/opentelemetry/conformance/_spec.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17629a457be68922a4af2260792c48e14e914a75/tools/runner/src/opentelemetry/conformance/_spec.py"
+        },
+        "reviewed": {
+          "excerpt": "    count = expect.get(\"count\")\n    if (\"count\" in expect or not expect.get(\"semantic_conventions\")) and (\n        not isinstance(count, int) or isinstance(count, bool)\n    ):\n        raise SpecError(\n            f\"{where}.expect: count is required and must be an integer\"\n        )",
+          "path": "tools/runner/src/opentelemetry/conformance/_spec.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dd5c4c3973d463462d3801dbc4e2c21bf420760b/tools/runner/src/opentelemetry/conformance/_spec.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7Bi9A9",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dd5c4c3973d463462d3801dbc4e2c21bf420760b/scenarios/database/java/oracle/jdbc/oracle-observability/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17629a457be68922a4af2260792c48e14e914a75/scenarios/database/java/oracle/jdbc/oracle-observability/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dd5c4c3973d463462d3801dbc4e2c21bf420760b/scenarios/database/java/oracle/jdbc/oracle-observability/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17629a457be68922a4af2260792c48e14e914a75/scenarios/database/java/oracle/jdbc/oracle-observability/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/16d6a02f2eacbbd1f3f990a882b0bb7885247a23"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            db.query.summary: SELECT conformance.items\n            db.query.text: {present: true}\n    events: []\n  \"0001\":\n    metrics: null\n    spans:\n      - match:\n          attributes: {db.system.name: oracle.db}\n        expect:\n          semantic_conventions:\n            db.namespace: {if_present: FREE}\n      - match:\n          attributes: {db.system.name: oracle.db, db.operation.name: Execute query}\n        expect:\n          count: 1\n          semantic_conventions:\n            db.query.summary: SELECT conformance.items\n            db.query.text: {present: true}\n    events: []\n  \"0002\":\n    metrics: null\n    spans:\n      - match:\n          attributes: {db.system.name: oracle.db}\n        expect:\n          semantic_conventions:\n            db.namespace: {if_present: FREE}\n      - match:\n          attributes: {db.system.name: oracle.db, db.operation.name: Execute query}\n        expect:\n          count: 2\n          semantic_conventions:\n            db.query.summary: INSERT conformance.items\n            db.query.text: {present: true}\n    events: []",
+          "path": "scenarios/database/java/oracle/jdbc/oracle-observability/conformance.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17629a457be68922a4af2260792c48e14e914a75/scenarios/database/java/oracle/jdbc/oracle-observability/conformance.yaml"
+        },
+        "reviewed": {
+          "excerpt": "            db.query.summary: SELECT conformance.items\n            db.query.text: SELECT CASE WHEN count(*) >= ? THEN ? ELSE ? END FROM conformance.items\n    events: []\n  \"0001\":\n    spans:\n      - *namespace\n      - match: *query\n        expect:\n          count: 1\n          semantic_conventions:\n            db.query.summary: SELECT conformance.items\n            db.query.text: SELECT name FROM conformance.items WHERE id = ?\n    events: []\n  \"0002\":\n    spans:\n      - *namespace\n      - match: *query\n        expect:\n          count: 2\n          semantic_conventions:\n            db.operation.batch.size: 2\n            db.query.summary: BATCH INSERT conformance.items\n            db.query.text: INSERT INTO conformance.items (id, name) VALUES (?, ?)\n    events: []",
+          "path": "scenarios/database/java/oracle/jdbc/oracle-observability/conformance.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dd5c4c3973d463462d3801dbc4e2c21bf420760b/scenarios/database/java/oracle/jdbc/oracle-observability/conformance.yaml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7Bi9BP",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dd5c4c3973d463462d3801dbc4e2c21bf420760b/scenarios/database/java/oracle/jdbc/oracle-observability/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dd5c4c3973d463462d3801dbc4e2c21bf420760b/scenarios/database/java/oracle/jdbc/oracle-observability/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17629a457be68922a4af2260792c48e14e914a75/scenarios/database/java/oracle/jdbc/oracle-observability/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17629a457be68922a4af2260792c48e14e914a75/scenarios/database/java/oracle/jdbc/oracle-observability/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/16d6a02f2eacbbd1f3f990a882b0bb7885247a23"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        expect:\n          count: 1\n          semantic_conventions:\n            db.query.summary: SELECT conformance.items\n            db.query.text: {present: true}",
+          "path": "scenarios/database/java/oracle/jdbc/oracle-observability/conformance.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17629a457be68922a4af2260792c48e14e914a75/scenarios/database/java/oracle/jdbc/oracle-observability/conformance.yaml"
+        },
+        "reviewed": {
+          "excerpt": "        expect:\n          count: 1\n          semantic_conventions:\n            db.query.summary: SELECT conformance.items\n            db.query.text: SELECT name FROM conformance.items WHERE id = ?",
+          "path": "scenarios/database/java/oracle/jdbc/oracle-observability/conformance.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dd5c4c3973d463462d3801dbc4e2c21bf420760b/scenarios/database/java/oracle/jdbc/oracle-observability/conformance.yaml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7Bi9Bi",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dd5c4c3973d463462d3801dbc4e2c21bf420760b/scenarios/database/java/oracle/jdbc/oracle-observability/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17629a457be68922a4af2260792c48e14e914a75/scenarios/database/java/oracle/jdbc/oracle-observability/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/16d6a02f2eacbbd1f3f990a882b0bb7885247a23"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "scenarios:\n  \"0000\":\n    metrics: null\n    spans:\n      - match:\n          attributes: {db.system.name: oracle.db}\n        expect:\n          semantic_conventions:\n            db.namespace: {if_present: FREE}\n      - match:\n          attributes: {db.system.name: oracle.db, db.operation.name: Execute query}\n        expect:\n          count: 1\n          semantic_conventions:\n            db.query.summary: SELECT conformance.items\n            db.query.text: {present: true}\n    events: []",
+          "path": "scenarios/database/java/oracle/jdbc/oracle-observability/conformance.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17629a457be68922a4af2260792c48e14e914a75/scenarios/database/java/oracle/jdbc/oracle-observability/conformance.yaml"
+        },
+        "reviewed": {
+          "excerpt": "scenario_overrides:\n  \"0000\":\n    spans:\n      - &namespace\n        match:\n          attributes: {db.system.name: oracle.db}\n        expect:\n          semantic_conventions:\n            db.namespace: {if_present: FREE}\n      - match: &query\n          attributes: {db.system.name: oracle.db, db.operation.name: Execute query}\n        expect:\n          count: 1\n          semantic_conventions:\n            db.query.summary: SELECT conformance.items\n            db.query.text: SELECT CASE WHEN count(*) >= ? THEN ? ELSE ? END FROM conformance.items\n    events: []",
+          "path": "scenarios/database/java/oracle/jdbc/oracle-observability/conformance.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dd5c4c3973d463462d3801dbc4e2c21bf420760b/scenarios/database/java/oracle/jdbc/oracle-observability/conformance.yaml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7Bi_CA",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/da7f55cab9ad2daeac55cfaec3f28ffbc896ea54/scenarios/database/java/oracle/jdbc/oracle-observability/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17629a457be68922a4af2260792c48e14e914a75/scenarios/database/java/oracle/jdbc/oracle-observability/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/da7f55cab9ad2daeac55cfaec3f28ffbc896ea54/scenarios/database/java/oracle/jdbc/oracle-observability/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17629a457be68922a4af2260792c48e14e914a75/scenarios/database/java/oracle/jdbc/oracle-observability/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/da7f55cab9ad2daeac55cfaec3f28ffbc896ea54/tools/database/runner/tests/test_sql_contract.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17629a457be68922a4af2260792c48e14e914a75/tools/database/runner/tests/test_sql_contract.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/645e0222ab1c9ca8b73c8a0266698319a25fc7bf"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        expect:\n          count: 2\n          semantic_conventions:\n            db.query.summary: INSERT conformance.items\n            db.query.text: {present: true}",
+          "path": "scenarios/database/java/oracle/jdbc/oracle-observability/conformance.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17629a457be68922a4af2260792c48e14e914a75/scenarios/database/java/oracle/jdbc/oracle-observability/conformance.yaml"
+        },
+        "reviewed": {
+          "excerpt": "        expect:\n          count: 2\n          semantic_conventions:\n            db.operation.batch.size: 2\n            db.query.summary: BATCH INSERT conformance.items\n            db.query.text: {present: true}",
+          "path": "scenarios/database/java/oracle/jdbc/oracle-observability/conformance.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/da7f55cab9ad2daeac55cfaec3f28ffbc896ea54/scenarios/database/java/oracle/jdbc/oracle-observability/conformance.yaml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7BjY76",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/645e0222ab1c9ca8b73c8a0266698319a25fc7bf/scenarios/database/java/oracle/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17629a457be68922a4af2260792c48e14e914a75/scenarios/database/java/oracle/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/57285f1c151823a4dfd6c0398f4febbe891b5649"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Run the package with `--report-only` to collect semantic findings:\n\n```sh\notel-conformance scenarios/database/java/oracle/jdbc/oracle-observability --report-only\n```\n\nThe [Oracle contract](../../../../tools/database/sql-test-client/contracts/oracle.yaml)\ndefines direct and prepared queries, a two-insert batch, and a stored-procedure\ncall. The direct query uses `CASE` to return a number rather than a SQL boolean,\nand the procedure uses native SQL, `CALL conformance.noop()`.\n\nThe [pinned Oracle semantic conventions][oracle-semconv] define `db.namespace`\nas `DB_UNIQUE_NAME`, which is `FREE` in this fixture, not the PDB or service name\n`FREEPDB1`. Instrumentation may omit it if obtaining it requires an additional\nnetwork call. Both the shared contract and the provider's expectations use\n`{if_present: FREE}` to allow omission without requiring an extra lookup. A\ndifferent value produces a warning with `--report-only` and fails a strict run.",
+          "path": "scenarios/database/java/oracle/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17629a457be68922a4af2260792c48e14e914a75/scenarios/database/java/oracle/README.md"
+        },
+        "reviewed": {
+          "excerpt": "The provider traces database roundtrips, including authentication and logoff;\nthe batch issues two query roundtrips. It does not emit the JDBC duration metric\nin this workload. Run the package with `--report-only` to collect the observed\nsemantic findings:\n\n```sh\notel-conformance scenarios/database/java/oracle/jdbc/oracle-observability --report-only\n```\n\nThe [Oracle contract](../../../../tools/database/sql-test-client/contracts/oracle.yaml)\ndefines direct and prepared queries, a two-insert batch, and a stored-procedure\ncall. The direct query uses `CASE` to return a number rather than a SQL boolean,\nand the procedure uses native SQL, `CALL conformance.noop()`.\nExpected telemetry uses `db.system.name=oracle.db`.\n\nThe [pinned Oracle semantic conventions][oracle-semconv] define `db.namespace`\nas `DB_UNIQUE_NAME`, which is `FREE` in this fixture, not the PDB or service name\n`FREEPDB1`. Instrumentation may omit it if obtaining it requires an additional\nnetwork call. The Java agent and JDBC library emit the lowercase service name\n`freepdb1`, which does not satisfy this definition. The Oracle provider does\nnot emit `db.namespace` in this workload. Both the shared contract and the\nprovider's expectations use `{if_present: FREE}` so an incorrect value is\nrecorded as a semantic finding without requiring an extra lookup.",
+          "path": "scenarios/database/java/oracle/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/645e0222ab1c9ca8b73c8a0266698319a25fc7bf/scenarios/database/java/oracle/README.md"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7BjpXl",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/57285f1c151823a4dfd6c0398f4febbe891b5649/scenarios/database/java/oracle/jdbc/oracle-observability/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17629a457be68922a4af2260792c48e14e914a75/scenarios/database/java/oracle/jdbc/oracle-observability/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/c5f69e28dbb083638633b71d9abb61ce39e45083"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  \"0000\":\n    metrics: null\n    spans:\n      - match:\n          attributes: {db.system.name: oracle.db}\n        expect:\n          semantic_conventions:\n            db.namespace: {if_present: FREE}\n      - match:\n          attributes: {db.system.name: oracle.db, db.operation.name: Execute query}\n        expect:\n          count: 1\n          semantic_conventions:\n            db.query.summary: SELECT conformance.items\n            db.query.text: {present: true}\n    events: []\n  \"0001\":\n    metrics: null\n    spans:\n      - match:\n          attributes: {db.system.name: oracle.db}\n        expect:\n          semantic_conventions:\n            db.namespace: {if_present: FREE}\n      - match:\n          attributes: {db.system.name: oracle.db, db.operation.name: Execute query}\n        expect:\n          count: 1\n          semantic_conventions:\n            db.query.summary: SELECT conformance.items\n            db.query.text: {present: true}\n    events: []",
+          "path": "scenarios/database/java/oracle/jdbc/oracle-observability/conformance.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/17629a457be68922a4af2260792c48e14e914a75/scenarios/database/java/oracle/jdbc/oracle-observability/conformance.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  \"0000\":\n    metrics: null\n    spans:\n      - &namespace\n        match:\n          attributes: {db.system.name: oracle.db}\n        expect:\n          semantic_conventions:\n            db.namespace: {if_present: FREE}\n      - match: &query\n          attributes: {db.system.name: oracle.db, db.operation.name: Execute query}\n        expect:\n          count: 1\n          semantic_conventions:\n            db.query.summary: SELECT conformance.items\n            db.query.text: {present: true}\n    events: []\n  \"0001\":\n    metrics: null\n    spans:\n      - *namespace\n      - match: *query\n        expect:\n          count: 1\n          semantic_conventions:\n            db.query.summary: SELECT conformance.items\n            db.query.text: {present: true}\n    events: []",
+          "path": "scenarios/database/java/oracle/jdbc/oracle-observability/conformance.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/57285f1c151823a4dfd6c0398f4febbe891b5649/scenarios/database/java/oracle/jdbc/oracle-observability/conformance.yaml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7Bj9Zn",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,120 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "2675e97fea2d25ad87fbb236ddb8a4572f05b5693471306435ffcd180c23ba59",
+  "input_digest": "835591d73dbb6980479ec8ea15cc2f1a9b3f5bf3a9163ebc1645611f5641dd8f",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bfd0b17092726c54667914efe84efd744dfb2c7d/scenarios/gen-ai/python/ollama/scenarios/embeddings.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/59717d74daa12ce8baf723d2928fbb9c0f4d33b3/scenarios/gen-ai/python/ollama/scenarios/embeddings.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/2568d7cd98c49f7f4f3d31b1e74767d224d90895"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "embed(\n    model=\"nomic-embed-text\",\n    input=[\"Say this is a test\", \"And this is another one\"],\n    dimensions=256,\n)",
+          "path": "scenarios/gen-ai/python/ollama/scenarios/embeddings.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/59717d74daa12ce8baf723d2928fbb9c0f4d33b3/scenarios/gen-ai/python/ollama/scenarios/embeddings.py"
+        },
+        "reviewed": {
+          "excerpt": "embed(\n    model=\"nomic-embed-text\",\n    input=[\"Say this is a test\", \"And this is another one\"],\n)",
+          "path": "scenarios/gen-ai/python/ollama/scenarios/embeddings.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bfd0b17092726c54667914efe84efd744dfb2c7d/scenarios/gen-ai/python/ollama/scenarios/embeddings.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6dVYWF",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bfd0b17092726c54667914efe84efd744dfb2c7d/tools/gen-ai/mock-server/src/genai_mock_server/ollama.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/59717d74daa12ce8baf723d2928fbb9c0f4d33b3/tools/gen-ai/mock-server/src/genai_mock_server/ollama.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/2568d7cd98c49f7f4f3d31b1e74767d224d90895"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    # Ollama streams unless it is told not to, so an omitted field means yes.\n    if body.get(\"stream\", True):\n        return Response(_stream(resp), mimetype=\"application/x-ndjson\")\n    return resp",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/ollama.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/59717d74daa12ce8baf723d2928fbb9c0f4d33b3/tools/gen-ai/mock-server/src/genai_mock_server/ollama.py"
+        },
+        "reviewed": {
+          "excerpt": "    if body.get(\"stream\"):\n        return Response(_stream(resp), mimetype=\"application/x-ndjson\")\n    return resp",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/ollama.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bfd0b17092726c54667914efe84efd744dfb2c7d/tools/gen-ai/mock-server/src/genai_mock_server/ollama.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6dVYWX",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bfd0b17092726c54667914efe84efd744dfb2c7d/scenarios/gen-ai/python/ollama/openllmetry/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/59717d74daa12ce8baf723d2928fbb9c0f4d33b3/scenarios/gen-ai/python/ollama/openllmetry/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bfd0b17092726c54667914efe84efd744dfb2c7d/scenarios/gen-ai/python/ollama/openllmetry/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/59717d74daa12ce8baf723d2928fbb9c0f4d33b3/scenarios/gen-ai/python/ollama/openllmetry/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/3ce2dea16093ce24c5b95b73c4666d9116166d0e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  \"spans\": {\n    \"gen_ai.inference.client\": [\n      \"gen_ai.request.model\",\n      \"gen_ai.response.model\",\n      \"gen_ai.usage.input_tokens\",\n      \"gen_ai.usage.output_tokens\"\n    ]\n  },\n  \"events\": {},\n  \"metrics\": {",
+          "path": "scenarios/gen-ai/python/ollama/openllmetry/data.json",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/59717d74daa12ce8baf723d2928fbb9c0f4d33b3/scenarios/gen-ai/python/ollama/openllmetry/data.json"
+        },
+        "reviewed": {
+          "excerpt": "  \"spans\": {},\n  \"events\": {},\n  \"metrics\": {",
+          "path": "scenarios/gen-ai/python/ollama/openllmetry/data.json",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bfd0b17092726c54667914efe84efd744dfb2c7d/scenarios/gen-ai/python/ollama/openllmetry/data.json"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6dVg0L",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOTuzK5c6dVzdy",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3ce2dea16093ce24c5b95b73c4666d9116166d0e/.github/instructions/gen-ai-scenarios.instructions.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/59717d74daa12ce8baf723d2928fbb9c0f4d33b3/.github/instructions/gen-ai-scenarios.instructions.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/98e3fd622365b0df6fef220356461de83e5386f0"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- **No expectations declared.** No `expected_violations`, and no `spans`,\n  `metrics` or `events` blocks. Scenarios here measure; a finding is a result\n  this repo exists to record, so anything that quiets one is a defect.",
+          "path": ".github/instructions/gen-ai-scenarios.instructions.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/59717d74daa12ce8baf723d2928fbb9c0f4d33b3/.github/instructions/gen-ai-scenarios.instructions.md"
+        },
+        "reviewed": {
+          "excerpt": "- **No expectations declared.** No `expected_violations`, and no `spans`,\n  `metrics` or `events` blocks. Scenarios here measure; a finding is a result\n  this repo exists to record, so anything that quiets one is a defect. One\n  exception: a `match` with `type` and no `expect` places a span the reduction\n  cannot recognise, and quiets nothing. Check it is commented, that the span\n  really carries nothing identifying, and that no `expect` crept in beside it.",
+          "path": ".github/instructions/gen-ai-scenarios.instructions.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3ce2dea16093ce24c5b95b73c4666d9116166d0e/.github/instructions/gen-ai-scenarios.instructions.md"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6dWAq4",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

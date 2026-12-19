@@ -1,0 +1,36 @@
+{
+  "head": "0e16324ac73c86ed7a8f0aff4ef13059018d295f",
+  "merge": "d678f0d9bb3b6b76c0de91b932766873fab22b48",
+  "merged": "2026-12-13T23:27:20Z",
+  "missing_roots": 0,
+  "number": 1231,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The lifecycle matrix omits streamed legacy completions and Responses calls through `with_streaming_response` (including `retrieve`), leaving their provider routing after re-instrumentation untested. Add sync/async lifecycle cases that cache these accessors, consume their results, and assert that only the new provider receives spans, following the [test requirements](instrumentation/AGENTS.md#tests).",
+      "created": "2026-12-10T20:01:57Z",
+      "hunk": "@@ -100,3 +201,222 @@ async def create(client):\n     span_exporter.clear()\n     asyncio.run(create(client))\n     assert len(span_exporter.get_finished_spans()) == 0\n+\n+\n+class Greeting(BaseModel):\n+    greeting: str\n+\n+\n+_CHAT = {\"model\": \"m\", \"messages\": _MESSAGES}\n+_RESPONSES = {\"model\": \"m\", \"input\": \"hi\"}\n+_HAS_RESPONSES = Responses is not None\n+\n+\n+def _case(name, supported=True):\n+    return pytest.param(\n+        name,\n+        id=name,\n+        marks=pytest.mark.skipif(\n+            not supported, reason=\"openai SDK has no such method\"\n+        ),\n+    )\n+\n+\n+_CASES = [\n+    _case(\"chat\"),\n+    _case(\"chat-stream\"),\n+    _case(\"chat-streaming-response\"),\n+    _case(\"chat-streaming-response-stream\"),\n+    _case(\"chat-parse\", hasattr(Completions, \"parse\")),\n+    _case(\"completions\"),\n+    _case(\"embeddings\"),\n+    _case(\"responses\", _HAS_RESPONSES),\n+    _case(\"responses-stream\", _HAS_RESPONSES),\n+    _case(\"responses-stream-helper\", _HAS_RESPONSES),",
+      "id": "PRRT_kwDOSbspP87CiGTR",
+      "opened": "2026-12-10T20:01:57Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_uninstrument.py",
+      "replies": [
+        {
+          "at": "2026-12-10T21:22:41Z",
+          "body": "Could we extend the existing sync/async matrix to cover streamed legacy completions and cached `with_streaming_response` calls for Responses `create` and `retrieve`? Let’s reuse the same assertions: no span while uninstrumented, then exactly one span on the new provider and none on the old one.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1231#discussion_r4879422360"
+        },
+        {
+          "at": "2026-12-13T15:11:27Z",
+          "body": "Yes, thank you for the feedback, I have added streamed legacy completions, and Responses create (plain and streamed) and retrieve through with_streaming_response, covering uninstrument and re-instrument, sync and async, with the same assertions you suggested (no span while uninstrumented, then one span on the new provider and none on the old one), in commit 0e16324.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1231#discussion_r4904735624"
+        }
+      ],
+      "reviewed": "f28fad4fd75f326e863a3904b51b5a08a5d369c1",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1231#discussion_r4878414647"
+    }
+  ]
+}

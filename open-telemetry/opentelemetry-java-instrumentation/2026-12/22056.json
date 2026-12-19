@@ -1,0 +1,52 @@
+{
+  "head": "22f6dba4116dc796dfc018febde656bfc7c3eea4",
+  "merge": "bd7296ea64df4d32c83fb1c14a60a992adec72c8",
+  "merged": "2026-12-17T05:25:45Z",
+  "missing_roots": 0,
+  "number": 22056,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Finding:** Preserve SQLSTATE when HyperSQL supplies a placeholder vendor code. A stored procedure executing `SIGNAL SQLSTATE '45001'` now records `-1` for both `db.response.status_code` and `error.type`, collapsing distinct application-defined failures; these cases should retain SQLSTATE or the combined fallback.\n\n**Why:** The tests explicitly support [HyperSQL 2.0.0](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d8076738746c021b8751066d011dabcfe4da1b64/instrumentation/jdbc/library/build.gradle.kts#L19-L22). That release's [SIGNAL implementation](https://github.com/ryenus/hsqldb/blob/2.0.0/src/org/hsqldb/StatementSimple.java#L137-L143) pairs the supplied SQLSTATE with a fixed vendor code of `-1`, and its [JDBC conversion](https://github.com/ryenus/hsqldb/blob/2.0.0/src/org/hsqldb/jdbc/Util.java#L197-L201) preserves both values. The previous [shared fallback](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d8076738746c021b8751066d011dabcfe4da1b64/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/internal/SqlResponseStatusCodeUtil.java#L42-L45) retained the distinguishing SQLSTATE as `45001/-1`.",
+      "created": "2026-12-16T22:25:19Z",
+      "hunk": "@@ -83,8 +89,19 @@ public String getDbResponseStatusCode(\n   private String getSqlResponseStatusCode(DbRequest request, SQLException sqlException) {\n     String dbSystemName = getDbSystemName(request);\n     String sqlState = sqlException.getSQLState();\n+    // Derby's embedded driver reports severity in getErrorCode().\n+    if (DERBY.equals(dbSystemName) && sqlState != null && !sqlState.isEmpty()) {\n+      return sqlState;\n+    }\n+\n     int errorCode = sqlException.getErrorCode();\n     String vendorCode = errorCode == 0 ? null : Integer.toString(errorCode);\n+    if (vendorCode != null\n+        && (CLICKHOUSE.equals(dbSystemName)\n+            || HSQLDB.equals(dbSystemName)",
+      "id": "PRRT_kwDODJKVX87FRgz5",
+      "opened": "2026-12-16T22:25:19Z",
+      "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcAttributesGetter.java",
+      "replies": [
+        {
+          "at": "2026-12-17T04:22:32Z",
+          "body": "Fixed in 6abd2077360de755f0343e9a7dd9eb5635a0a360. HyperSQL's `-1` now uses the combined SQLSTATE/vendor fallback, while other signed vendor codes remain unchanged. Added coverage for two real HyperSQL 2.0.0 SIGNAL failures and both emitted attributes, plus the missing-SQLSTATE fallback.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22056#discussion_r4957215684"
+        }
+      ],
+      "reviewed": "d8076738746c021b8751066d011dabcfe4da1b64",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22056#discussion_r4954169802"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "In HyperSQL 2.7.4, SIGNAL states `45001` and `45002` both use vendor code `5800`; the [same fallback exists on the default branch](https://github.com/ryenus/hsqldb/blob/f1d5ecdc4880bf10cb9896afc92b5edf64a38563/src/org/hsqldb/error/Error.java#L194-L200). This guard misses that placeholder and collapses both `db.response.status_code` and `error.type` to `5800`. Handle `5800` alongside `-1` and exercise `JdbcInstrumentationTest.signalPreservesSqlState` with newer dependencies instead of skipping it.",
+      "created": "2026-12-17T04:33:06Z",
+      "hunk": "@@ -83,8 +89,23 @@ public String getDbResponseStatusCode(\n   private String getSqlResponseStatusCode(DbRequest request, SQLException sqlException) {\n     String dbSystemName = getDbSystemName(request);\n     String sqlState = sqlException.getSQLState();\n+    // Derby's embedded driver reports severity in getErrorCode().\n+    if (DERBY.equals(dbSystemName) && sqlState != null && !sqlState.isEmpty()) {\n+      return sqlState;\n+    }\n+\n     int errorCode = sqlException.getErrorCode();\n     String vendorCode = errorCode == 0 ? null : Integer.toString(errorCode);\n+    // HyperSQL 2.0.0 uses -1 for SIGNAL and RESIGNAL regardless of the SQLSTATE.\n+    if (HSQLDB.equals(dbSystemName) && errorCode == -1) {",
+      "id": "PRRT_kwDODJKVX87FYm4x",
+      "opened": "2026-12-17T04:33:06Z",
+      "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcAttributesGetter.java",
+      "replies": [
+        {
+          "at": "2026-12-17T04:33:26Z",
+          "body": "Fixed in 22f6dba4. HyperSQL now keeps the SQLSTATE for both `-1` and `5800`, while `-5800` remains a native code. `signalPreservesSqlState` passed for `45001` and `45002` with both 2.0.0 and 2.7.4.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22056#discussion_r4957294323"
+        }
+      ],
+      "reviewed": "6abd2077360de755f0343e9a7dd9eb5635a0a360",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22056#discussion_r4957292073"
+    }
+  ]
+}

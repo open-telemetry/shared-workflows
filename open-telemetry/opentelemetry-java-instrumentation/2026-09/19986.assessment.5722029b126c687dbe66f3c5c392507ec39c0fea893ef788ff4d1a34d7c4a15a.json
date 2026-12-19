@@ -1,0 +1,128 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "4345adf4628441e13dfb172cd1dea8e12f52332c4777bc25866ebf3783729b3d",
+  "input_digest": "5722029b126c687dbe66f3c5c392507ec39c0fea893ef788ff4d1a34d7c4a15a",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/27f45da952e24388dad30b7c4e5fc3228bff1766/instrumentation/vertx/vertx-sql-client/vertx-sql-client-common-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/common/v4_0/VertxSqlClientData.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f24c7cfde6b82f0392c134a5f65dd4ef80a0f10d/instrumentation/vertx/vertx-sql-client/vertx-sql-client-common-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/common/v4_0/VertxSqlClientData.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f24c7cfde6b82f0392c134a5f65dd4ef80a0f10d/instrumentation/vertx/vertx-sql-client/vertx-sql-client-common-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/common/v4_0/VertxSqlClientInfo.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f24c7cfde6b82f0392c134a5f65dd4ef80a0f10d/instrumentation/vertx/vertx-sql-client/vertx-sql-client-common-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/common/v4_0/VertxServerTarget.java"
+      ],
+      "id": "PRRT_kwDODJKVX86fT2Gn",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/27f45da952e24388dad30b7c4e5fc3228bff1766/instrumentation/vertx/vertx-sql-client/vertx-sql-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/v5_0/VertxSqlClientSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f24c7cfde6b82f0392c134a5f65dd4ef80a0f10d/instrumentation/vertx/vertx-sql-client/vertx-sql-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/v5_0/VertxSqlClientSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/27f45da952e24388dad30b7c4e5fc3228bff1766/instrumentation/vertx/vertx-sql-client/vertx-sql-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/v5_0/DriverInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f24c7cfde6b82f0392c134a5f65dd4ef80a0f10d/instrumentation/vertx/vertx-sql-client/vertx-sql-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/v5_0/DriverInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/27f45da952e24388dad30b7c4e5fc3228bff1766/instrumentation/vertx/vertx-sql-client/vertx-sql-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/v5_0/PoolInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f24c7cfde6b82f0392c134a5f65dd4ef80a0f10d/instrumentation/vertx/vertx-sql-client/vertx-sql-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/v5_0/PoolInstrumentation.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static final VirtualField<Pool, VertxSqlClientInfo> POOL_CLIENT_INFO =\n      VirtualField.find(Pool.class, VertxSqlClientInfo.class);\n  private static final VirtualField<SqlClientBase, VertxSqlClientInfo> CLIENT_INFO =\n      VirtualField.find(SqlClientBase.class, VertxSqlClientInfo.class);\n  private static final VirtualField<ClientBuilderBase<?>, List<SqlConnectOptions>>\n      BUILDER_DATABASES = VirtualField.find(ClientBuilderBase.class, List.class);",
+          "path": "instrumentation/vertx/vertx-sql-client/vertx-sql-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/v5_0/VertxSqlClientSingletons.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f24c7cfde6b82f0392c134a5f65dd4ef80a0f10d/instrumentation/vertx/vertx-sql-client/vertx-sql-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/v5_0/VertxSqlClientSingletons.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static final Cache<Object, VertxSqlClientData> connectionDataCache = Cache.weak();\n  private static final Cache<Object, ConnectionDataListener> commandDataListenerCache =\n      Cache.weak();\n  private static final Cache<Future<?>, VertxSqlClientDataCapture> supplierFutureDataCaptureCache =\n      Cache.weak();\n\n  private static final VirtualField<Pool, VertxSqlClientDataCapture> POOL_DATA_CAPTURE =\n      VirtualField.find(Pool.class, VertxSqlClientDataCapture.class);\n\n  private static final VirtualField<ClientBuilderBase<?>, List<SqlConnectOptions>>\n      BUILDER_DATABASES = VirtualField.find(ClientBuilderBase.class, List.class);",
+          "path": "instrumentation/vertx/vertx-sql-client/vertx-sql-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/v5_0/VertxSqlClientSingletons.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/27f45da952e24388dad30b7c4e5fc3228bff1766/instrumentation/vertx/vertx-sql-client/vertx-sql-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/v5_0/VertxSqlClientSingletons.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86fT2HE",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2248ee5cf3935931a2b685f740bf5330d0474485/instrumentation/vertx/vertx-sql-client/vertx-sql-client-5.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f24c7cfde6b82f0392c134a5f65dd4ef80a0f10d/instrumentation/vertx/vertx-sql-client/vertx-sql-client-5.0/javaagent/build.gradle.kts"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  check {\n    dependsOn(testStableSemconv)\n  }",
+          "path": "instrumentation/vertx/vertx-sql-client/vertx-sql-client-5.0/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f24c7cfde6b82f0392c134a5f65dd4ef80a0f10d/instrumentation/vertx/vertx-sql-client/vertx-sql-client-5.0/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "  check {\n    dependsOn(testStableSemconv, testBothSemconv)\n  }",
+          "path": "instrumentation/vertx/vertx-sql-client/vertx-sql-client-5.0/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2248ee5cf3935931a2b685f740bf5330d0474485/instrumentation/vertx/vertx-sql-client/vertx-sql-client-5.0/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86ges9J",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2248ee5cf3935931a2b685f740bf5330d0474485/instrumentation/vertx/vertx-sql-client/vertx-sql-client-5.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/v5_0/VertxSqlClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f24c7cfde6b82f0392c134a5f65dd4ef80a0f10d/instrumentation/vertx/vertx-sql-client/vertx-sql-client-5.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/v5_0/VertxSqlClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2248ee5cf3935931a2b685f740bf5330d0474485/instrumentation/vertx/vertx-sql-client/vertx-sql-client-5.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f24c7cfde6b82f0392c134a5f65dd4ef80a0f10d/instrumentation/vertx/vertx-sql-client/vertx-sql-client-5.0/javaagent/build.gradle.kts"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  check {\n    dependsOn(testStableSemconv)\n  }",
+          "path": "instrumentation/vertx/vertx-sql-client/vertx-sql-client-5.0/javaagent/build.gradle.kts",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f24c7cfde6b82f0392c134a5f65dd4ef80a0f10d/instrumentation/vertx/vertx-sql-client/vertx-sql-client-5.0/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "  check {\n    dependsOn(testStableSemconv, testBothSemconv)\n  }",
+          "path": "instrumentation/vertx/vertx-sql-client/vertx-sql-client-5.0/javaagent/build.gradle.kts",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2248ee5cf3935931a2b685f740bf5330d0474485/instrumentation/vertx/vertx-sql-client/vertx-sql-client-5.0/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86ges9l",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b0c8245fd192f9be1d6de732b22f76f8113333a8/instrumentation/vertx/vertx-sql-client/vertx-sql-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/v5_0/ClientBuilderInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f24c7cfde6b82f0392c134a5f65dd4ef80a0f10d/instrumentation/vertx/vertx-sql-client/vertx-sql-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/v5_0/ClientBuilderInstrumentation.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      BuildState state = (BuildState) enterState[1];\n      state.constructionState.complete(client);\n      // Restore the original connect handler after onEnter temporarily replaced it.\n      return new Object[] {state.connectHandler};",
+          "path": "instrumentation/vertx/vertx-sql-client/vertx-sql-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/v5_0/ClientBuilderInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f24c7cfde6b82f0392c134a5f65dd4ef80a0f10d/instrumentation/vertx/vertx-sql-client/vertx-sql-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/v5_0/ClientBuilderInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "      BuildState state = (BuildState) enterState[1];\n      state.constructionState.complete(client);\n      return new Object[] {state.connectHandler};",
+          "path": "instrumentation/vertx/vertx-sql-client/vertx-sql-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/v5_0/ClientBuilderInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b0c8245fd192f9be1d6de732b22f76f8113333a8/instrumentation/vertx/vertx-sql-client/vertx-sql-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/v5_0/ClientBuilderInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86hEFkf",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,150 @@
+{
+  "head": "87be4c2b2dbfa81932bbe542df7bec09cda58ae3",
+  "merge": "10e557eac1032730c6fd20a6f9a98e174b979b08",
+  "merged": "2026-12-09T16:40:17Z",
+  "missing_roots": 0,
+  "number": 764,
+  "repo": "open-telemetry/semantic-conventions-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "we probably have it covered in the attribute notes generated below",
+      "created": "2026-11-25T20:29:45Z",
+      "hunk": "@@ -99,6 +99,10 @@ histogram, and total token usage can be computed from it.\n > For the full reasoning behind this design, see\n > [Token metrics design](/docs/gen-ai/non-normative/token-metrics-design.md).\n \n+[`gen_ai.agent.name`](/docs/registry/attributes/gen-ai.md#gen-ai-agent-name) on inference token\n+metrics identifies the agent that makes the inference request. Tokens used by agents it delegates\n+to are reported under those agents' names.",
+      "id": "PRRT_kwDOSUeMrM68GGMQ",
+      "opened": "2026-11-25T20:29:45Z",
+      "path": "docs/gen-ai/gen-ai-token-metrics.md",
+      "replies": [
+        {
+          "at": "2026-11-26T16:29:16Z",
+          "body": "You're right, dropped.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/764#discussion_r4711123355"
+        }
+      ],
+      "reviewed": "000f99d2d6180386da527bebcc3399d0b0f9ff31",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/764#discussion_r4700493638"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "consider dropping (unless there is something that looks wrong without it)",
+      "created": "2026-11-25T20:35:18Z",
+      "hunk": "@@ -544,6 +544,12 @@ attributes:\n       instrumentation-time constants, framework defaults, or type names such as \"StateGraph\". When no meaningful,\n       low-cardinality name is available, this attribute MUST NOT be captured by default.\n \n+      On operations that invoke or create an agent or workflow (such as `invoke_agent`,\n+      `invoke_workflow`, or `create_agent`), the value is the name of the agent or workflow being\n+      invoked or created. On other operations (such as inference or tool execution), it is the name\n+      of the agent that performs the operation; it SHOULD NOT be set when no agent performs the\n+      operation.",
+      "id": "PRRT_kwDOSUeMrM68GO0_",
+      "opened": "2026-11-25T20:35:18Z",
+      "path": "model/gen-ai/registry.yaml",
+      "replies": [
+        {
+          "at": "2026-11-26T16:29:19Z",
+          "body": "Dropped. Checked the signals referencing `gen_ai.agent.name` and the non-target ones (`inference`, `execute_tool`, `plan`, `create_agent`) already override `brief`, so nothing reads wrong without it.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/764#discussion_r4711123720"
+        }
+      ],
+      "reviewed": "000f99d2d6180386da527bebcc3399d0b0f9ff31",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/764#discussion_r4700554514"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: this applies to any agent instrumentation, not just nested ones - the top-level agent also needs to set it for its own inference calls to be attributed.\n\n```suggestion\nouter context. Agent instrumentations SHOULD set the propagated\n`gen_ai.agent.name` to the agent's name, or clear it when the agent has no\nname, for operations performed by that agent.\n```",
+      "created": "2026-11-26T20:25:44Z",
+      "hunk": "@@ -37,15 +37,22 @@ See also:\n \n Instrumentations MAY propagate context containing attributes listed below to nested\n instrumentations within the same process. This allows queries to select related\n-spans without traversing the hierarchy.\n+telemetry without traversing the hierarchy.\n \n When an attribute is available both from the instrumented library and from outer\n context, instrumentation SHOULD prefer the library's value.\n \n+On operations where `gen_ai.agent.name` identifies the target (`invoke_agent`,\n+`create_agent`, or A2A client spans), instrumentations MUST NOT populate it from\n+outer context. Instrumentation of a nested agent SHOULD replace the propagated\n+`gen_ai.agent.name` with that agent's name, or clear it when the agent has no\n+name, for operations it performs.",
+      "id": "PRRT_kwDOSUeMrM68jNww",
+      "opened": "2026-11-26T20:28:33Z",
+      "path": "docs/gen-ai/README.md",
+      "replies": [
+        {
+          "at": "2026-11-30T15:32:44Z",
+          "body": "applied, thanks!",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/764#discussion_r4741416647"
+        }
+      ],
+      "reviewed": "9a9ef49c7fdba4d0dab8e64b7702b1cf2c465818",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/764#discussion_r4713082953"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "```suggestion\n        brief: |\n          The human-readable name of the agent that makes the inference request.\n          When agents are nested, this is the name of the innermost agent active\n          for that request. If that agent is unnamed, leave the attribute unset.\n```",
+      "created": "2026-12-04T03:03:52Z",
+      "hunk": "@@ -11,12 +11,20 @@ attribute_groups:\n   - id: metric_attributes.gen_ai.inference\n     visibility: internal\n     attributes:\n+      - ref: gen_ai.agent.name\n+        brief: The human-readable name of the agent that makes the inference request.",
+      "id": "PRRT_kwDOSUeMrM6_gTDB",
+      "opened": "2026-12-04T03:33:44Z",
+      "path": "model/gen-ai/metrics.yaml",
+      "replies": [
+        {
+          "at": "2026-12-04T18:50:09Z",
+          "body": "Applied, and expanded brief under streaming metrics too.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/764#discussion_r4804379610"
+        }
+      ],
+      "reviewed": "c1da07c37b5a6cafb63f5723df98a78e50754ff9",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/764#discussion_r4794649327"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "My thought is to avoid describing the propagation mechanism, and document the semantics (nearest agent) in the attribute definition.\n\n```suggestion\nouter context.\n```",
+      "created": "2026-12-04T03:32:05Z",
+      "hunk": "@@ -37,15 +37,22 @@ See also:\n \n Instrumentations MAY propagate context containing attributes listed below to nested\n instrumentations within the same process. This allows queries to select related\n-spans without traversing the hierarchy.\n+telemetry without traversing the hierarchy.\n \n When an attribute is available both from the instrumented library and from outer\n context, instrumentation SHOULD prefer the library's value.\n \n+On operations where `gen_ai.agent.name` identifies the target (`invoke_agent`,\n+`create_agent`, or A2A client spans), instrumentations MUST NOT populate it from\n+outer context. Agent instrumentations SHOULD set the propagated\n+`gen_ai.agent.name` to the agent's name, or clear it when the agent has no\n+name, for operations performed by that agent.",
+      "id": "PRRT_kwDOSUeMrM6_gwRA",
+      "opened": "2026-12-04T03:33:44Z",
+      "path": "docs/gen-ai/README.md",
+      "replies": [
+        {
+          "at": "2026-12-04T04:51:54Z",
+          "body": "I think I've changed my mind on avoiding propagation guidance here. Similar to https://github.com/open-telemetry/semantic-conventions-genai/pull/689#discussion_r4795293267, how about defining a shared API so different instrumentations can interoperate?\n\nEach language ecosystem SHOULD provide a shared API with two operations on OpenTelemetry Context:\n\n- Given a Context, return the current agent name, if any.\n- Given a Context and an optional agent name, return a Context with that name set or cleared, preserving all other values.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/764#discussion_r4795465657"
+        },
+        {
+          "at": "2026-12-04T18:59:06Z",
+          "body": "sgtm, applied using [your suggestion from #689](https://github.com/open-telemetry/semantic-conventions-genai/pull/689#discussion_r4795293267)",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/764#discussion_r4804502820"
+        }
+      ],
+      "reviewed": "c1da07c37b5a6cafb63f5723df98a78e50754ff9",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/764#discussion_r4794847034"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Both token histograms omit the bucket boundaries prescribed by `model/gen-ai/token-metrics.yaml:152,169`, leaving their layout to SDK defaults. Supply the token boundaries for both input and output histograms so the reference follows the metric conventions.",
+      "created": "2026-12-07T14:48:06Z",
+      "hunk": "@@ -35,6 +42,310 @@\n SANDBOX_SHELL = \"/bin/bash\"\n \n _reference_tracer = reference_tracer()\n+_reference_meter = reference_meter()\n+\n+_AGENT_NAME_KEY = otel_context.create_key(\"gen_ai.agent.name\")\n+_CLIENT_DURATION_BUCKETS = [0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30, 60]\n+\n+_inference_duration = _reference_meter.create_histogram(\n+    \"gen_ai.client.inference.duration\",\n+    unit=\"s\",\n+    description=\"GenAI client inference operation duration.\",\n+    explicit_bucket_boundaries_advisory=_CLIENT_DURATION_BUCKETS,\n+)\n+_time_to_first_chunk = _reference_meter.create_histogram(\n+    \"gen_ai.client.inference.time_to_first_chunk\",\n+    unit=\"s\",\n+    description=\"Time to receive the first output chunk of a streaming inference operation.\",\n+    explicit_bucket_boundaries_advisory=_CLIENT_DURATION_BUCKETS,\n+)\n+_time_per_output_chunk = _reference_meter.create_histogram(\n+    \"gen_ai.client.inference.time_per_output_chunk\",\n+    unit=\"s\",\n+    description=\"Time between successive output chunks of a streaming inference operation.\",\n+    explicit_bucket_boundaries_advisory=_CLIENT_DURATION_BUCKETS,\n+)\n+_operation_input_tokens = _reference_meter.create_histogram(\n+    \"gen_ai.client.inference.operation.input_tokens\",\n+    unit=\"{token}\",\n+    description=\"The number of input (prompt) tokens used per inference operation.\",\n+)\n+_operation_output_tokens = _reference_meter.create_histogram(\n+    \"gen_ai.client.inference.operation.output_tokens\",\n+    unit=\"{token}\",\n+    description=\"The number of output (completion) tokens used per inference operation.\",\n+)",
+      "id": "PRRT_kwDOSUeMrM7Ar4lV",
+      "opened": "2026-12-07T14:48:06Z",
+      "path": "reference/scenarios/openai-agents/scenario.py",
+      "replies": [],
+      "reviewed": "5ead2d45d35a8ffce89013ec01cd1896c0fa306a",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/764#discussion_r4827015796"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new streaming and Responses runs both omit `gen_ai.response.finish_reasons`: streaming never fills `captured_responses`, and the non-streaming capture only wraps Chat Completions. Record the terminal stream finish reason and map the Responses terminal status before ending each agent span, as recommended by `model/gen-ai/spans.yaml:901-903`. The Responses capture gap is at `scenario.py:436-447`.",
+      "created": "2026-12-07T14:48:06Z",
+      "hunk": "@@ -114,18 +428,23 @@ async def _emit_agent_span(client, agent, input_text, **run_kwargs):\n                         if isinstance(t, FunctionTool)\n                     ],\n                 )\n-            original_create = client.chat.completions.create\n-\n-            async def _capture_create(*args, **kwargs):\n-                response = await original_create(*args, **kwargs)\n-                captured_responses.append(response)\n-                return response\n-\n-            client.chat.completions.create = _capture_create\n-            try:\n-                result = await Runner.run(agent, input_text, **run_kwargs)\n-            finally:\n-                client.chat.completions.create = original_create\n+            if stream:\n+                result = Runner.run_streamed(agent, input_text, **run_kwargs)\n+                async for _ in result.stream_events():\n+                    pass",
+      "id": "PRRT_kwDOSUeMrM7Ar4mP",
+      "opened": "2026-12-07T14:48:06Z",
+      "path": "reference/scenarios/openai-agents/scenario.py",
+      "replies": [],
+      "reviewed": "5ead2d45d35a8ffce89013ec01cd1896c0fa306a",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/764#discussion_r4827015887"
+    }
+  ]
+}

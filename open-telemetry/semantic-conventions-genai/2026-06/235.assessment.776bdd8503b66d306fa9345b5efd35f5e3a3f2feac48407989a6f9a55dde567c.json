@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "2e723dabf4d42bad7cf3801ca989f44f62eca43bf971813164c964ee5604f55b",
+  "input_digest": "776bdd8503b66d306fa9345b5efd35f5e3a3f2feac48407989a6f9a55dde567c",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/0bfa6d3be1c9562d2c2f5f657e22b746696ea11d/.github/renovate.json5",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/24cdda01560f0ce547a4a394d6ec9e6ac5e17bcf/.github/renovate.json5",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/d7e49b8a1dfbc3432e4ac4f2ba72dd5d699275dc"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      \"schedule\": [\n        \"* 0-3 2 * *\" // 2nd of the month, 00:00–03:59 America/Los_Angeles\n      ],\n      \"timezone\": \"America/Los_Angeles\"",
+          "path": ".github/renovate.json5",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/24cdda01560f0ce547a4a394d6ec9e6ac5e17bcf/.github/renovate.json5"
+        },
+        "reviewed": {
+          "excerpt": "      \"schedule\": [\n        \"* 0-3 2 * *\" // 2nd of the month, midnight–4am\n      ],\n      \"timezone\": \"America/Los_Angeles\"",
+          "path": ".github/renovate.json5",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/0bfa6d3be1c9562d2c2f5f657e22b746696ea11d/.github/renovate.json5"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6GiovM",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

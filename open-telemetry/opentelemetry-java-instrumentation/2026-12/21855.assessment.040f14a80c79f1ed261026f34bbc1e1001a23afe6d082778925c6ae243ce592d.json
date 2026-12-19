@@ -1,0 +1,89 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "a9e1dfc6edbe40ae0b24f7e627e615590ec3eaa62d02fc019462676fe18993bd",
+  "input_digest": "040f14a80c79f1ed261026f34bbc1e1001a23afe6d082778925c6ae243ce592d",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c93b1ec1b16a10f46901b76201d0cf799c469d2e/conventions/src/main/kotlin/io/opentelemetry/instrumentation/gradle/OtelJavaExtension.kt",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/576d63138861c2632497ca79cd60c5f1c43b6bcd/conventions/src/main/kotlin/io/opentelemetry/instrumentation/gradle/OtelJavaExtension.kt",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c93b1ec1b16a10f46901b76201d0cf799c469d2e/instrumentation/executors/jdk21-testing/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/576d63138861c2632497ca79cd60c5f1c43b6bcd/instrumentation/executors/structured-concurrency-testing/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/576d63138861c2632497ca79cd60c5f1c43b6bcd/conventions/src/main/kotlin/otel.java-conventions.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/b0b06c8b1d7e32cee332c0070a5379343b026314"
+      ],
+      "id": "PRRT_kwDODJKVX86_ZyLV",
+      "kind": "improvement",
+      "regressed": true,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b0b06c8b1d7e32cee332c0070a5379343b026314/instrumentation/grails-3.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/576d63138861c2632497ca79cd60c5f1c43b6bcd/instrumentation/grails-3.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/4cae97f00ab8004e911e4856a7407ad3d9e27058"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "tasks {\n  // Grails 3 uses a Groovy compiler that cannot run on JDK 25.\n  named<GroovyCompile>(\"compileTestGroovy\") {\n    javaLauncher.set(project.javaToolchains.launcherFor {\n      languageVersion.set(JavaLanguageVersion.of(21))\n    })\n  }\n\n  test {\n    systemProperty(\"testLatestDeps\", otelProps.testLatestDeps)",
+          "path": "instrumentation/grails-3.0/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/576d63138861c2632497ca79cd60c5f1c43b6bcd/instrumentation/grails-3.0/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "tasks {\n  // Grails 3 uses a Groovy compiler that cannot run on JDK 25.\n  named<GroovyCompile>(\"compileTestGroovy\") {\n    javaLauncher.set(project.javaToolchains.launcherFor {\n      languageVersion.set(JavaLanguageVersion.of(21))\n    })\n  }\n\n  if (otelProps.testJavaVersion == null) {\n    withType<Test>().configureEach {\n      javaLauncher.set(project.javaToolchains.launcherFor {\n        languageVersion.set(JavaLanguageVersion.of(21))\n      })\n    }\n  }\n\n  test {\n    systemProperty(\"testLatestDeps\", otelProps.testLatestDeps)",
+          "path": "instrumentation/grails-3.0/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b0b06c8b1d7e32cee332c0070a5379343b026314/instrumentation/grails-3.0/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86_ayh3",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4cae97f00ab8004e911e4856a7407ad3d9e27058/instrumentation/grails-3.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/576d63138861c2632497ca79cd60c5f1c43b6bcd/instrumentation/grails-3.0/javaagent/build.gradle.kts"
+      ],
+      "id": "PRRT_kwDODJKVX86_bRNd",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4cae97f00ab8004e911e4856a7407ad3d9e27058/instrumentation/executors/jdk21-testing/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4cae97f00ab8004e911e4856a7407ad3d9e27058/settings.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/576d63138861c2632497ca79cd60c5f1c43b6bcd/settings.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/576d63138861c2632497ca79cd60c5f1c43b6bcd/instrumentation/executors/structured-concurrency-testing/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/576d63138861c2632497ca79cd60c5f1c43b6bcd/instrumentation/executors/virtual-thread-testing/build.gradle.kts"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "val previewJavaVersion = JavaVersion.toVersion(\n  providers.fileContents(rootProject.layout.projectDirectory.file(\".java-version\")).asText.get().trim()\n)\n\notelJava {\n  minJavaVersionSupported.set(previewJavaVersion)\n  maxJavaVersionForTests.set(previewJavaVersion)\n}\n\ntasks.named<JavaCompile>(\"compileTestJava\") {\n  options.compilerArgs.add(\"--enable-preview\")\n}\n\ntasks.test {\n  jvmArgs(\"-XX:+IgnoreUnrecognizedVMOptions\")\n  jvmArgs(\"--enable-preview\")\n}",
+          "path": "instrumentation/executors/structured-concurrency-testing/build.gradle.kts",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/576d63138861c2632497ca79cd60c5f1c43b6bcd/instrumentation/executors/structured-concurrency-testing/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "val testJavaVersion = otelProps.testJavaVersion ?: JavaVersion.current()\nval previewJavaVersion = JavaVersion.toVersion(\n  max(\n    testJavaVersion.majorVersion.toInt(),\n    JavaVersion.VERSION_21.majorVersion.toInt(),\n  )\n)\n\notelJava {\n  minJavaVersionSupported.set(previewJavaVersion)\n}\n\ntasks.named<JavaCompile>(\"compileTestJava\") {\n  javaCompiler.set(javaToolchains.compilerFor {\n    languageVersion.set(JavaLanguageVersion.of(previewJavaVersion.majorVersion))\n  })\n}\n\ntasks.withType<JavaCompile>().configureEach {\n  with(options) {\n    compilerArgs.add(\"--enable-preview\")\n  }\n}",
+          "path": "instrumentation/executors/jdk21-testing/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4cae97f00ab8004e911e4856a7407ad3d9e27058/instrumentation/executors/jdk21-testing/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86_bg2c",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

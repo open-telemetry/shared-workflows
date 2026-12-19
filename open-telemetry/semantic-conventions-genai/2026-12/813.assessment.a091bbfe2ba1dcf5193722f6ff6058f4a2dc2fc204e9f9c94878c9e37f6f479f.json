@@ -1,0 +1,36 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "c93fb339eab34761354f901ea54a9ea6c7d9de02a0ce3326157400202e8e4d2b",
+  "input_digest": "a091bbfe2ba1dcf5193722f6ff6058f4a2dc2fc204e9f9c94878c9e37f6f479f",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e1c0fd66968063b351280103cab6a7ec53b8745e/CONTRIBUTING.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/91e1470be65fa9829a2a9f9094ddd30f543ac244/CONTRIBUTING.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/91e1470be65fa9829a2a9f9094ddd30f543ac244/changelog.d/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/b79fce11d1b585a277fe5bd3af3cc3c7b517cb38"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "See [changelog.d/README.md](changelog.d/README.md) for filenames and\nsupported types.",
+          "path": "CONTRIBUTING.md",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/91e1470be65fa9829a2a9f9094ddd30f543ac244/CONTRIBUTING.md"
+        },
+        "reviewed": {
+          "excerpt": "Use a filename of `<pr-number>.<type>.md` once the pull request number is\nknown, or `+.<type>.md` before then. Add a numeric counter before `.md` when\none pull request needs multiple fragments of the same type. See\n[changelog.d/README.md](changelog.d/README.md) for the supported types.",
+          "path": "CONTRIBUTING.md",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/e1c0fd66968063b351280103cab6a7ec53b8745e/CONTRIBUTING.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM7CBCl_",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

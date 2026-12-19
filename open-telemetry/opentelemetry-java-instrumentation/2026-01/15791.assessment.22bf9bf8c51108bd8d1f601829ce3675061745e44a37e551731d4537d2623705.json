@@ -1,0 +1,114 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "92acff0805d56717860718d7d65fc21763cb53bdf6d0500dfa7c8fbf9455301b",
+  "input_digest": "22bf9bf8c51108bd8d1f601829ce3675061745e44a37e551731d4537d2623705",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b7a99d6d4934bdd6336853ab7596423d30fbe0bc/declarative-config-bridge/src/main/java/io/opentelemetry/instrumentation/config/bridge/ConfigPropertiesBackedDeclarativeConfigProperties.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3434fe9b617f148a5b1a5f120da9d322f5f46030/declarative-config-bridge/src/main/java/io/opentelemetry/instrumentation/config/bridge/ConfigPropertiesBackedDeclarativeConfigProperties.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      if (duration != null) {\n        return duration.toMillis();\n      }\n      // If discovery delay has not been configured, have a peek at the metric export interval.\n      // It makes sense for both of these values to be similar.\n      Duration fallback = configProperties.getDuration(\"otel.metric.export.interval\");",
+          "path": "declarative-config-bridge/src/main/java/io/opentelemetry/instrumentation/config/bridge/ConfigPropertiesBackedDeclarativeConfigProperties.java",
+          "source": "merged-lookup-0-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3434fe9b617f148a5b1a5f120da9d322f5f46030/declarative-config-bridge/src/main/java/io/opentelemetry/instrumentation/config/bridge/ConfigPropertiesBackedDeclarativeConfigProperties.java"
+        },
+        "reviewed": {
+          "excerpt": "      if (duration != null) {\n        return duration.toMillis();\n      }\n      Duration fallback = configProperties.getDuration(\"otel.metric.export.interval\");",
+          "path": "declarative-config-bridge/src/main/java/io/opentelemetry/instrumentation/config/bridge/ConfigPropertiesBackedDeclarativeConfigProperties.java",
+          "source": "reviewed-lookup-0-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b7a99d6d4934bdd6336853ab7596423d30fbe0bc/declarative-config-bridge/src/main/java/io/opentelemetry/instrumentation/config/bridge/ConfigPropertiesBackedDeclarativeConfigProperties.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85ojvGa",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b7a99d6d4934bdd6336853ab7596423d30fbe0bc/instrumentation/runtime-telemetry/runtime-telemetry-java8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/runtimemetrics/java8/JarAnalyzerInstaller.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3434fe9b617f148a5b1a5f120da9d322f5f46030/instrumentation/runtime-telemetry/runtime-telemetry-java8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/runtimemetrics/java8/JarAnalyzerInstaller.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/03b055ea188c26261bb5e67817676e1e2ecdbe20"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public void beforeAgent(AutoConfiguredOpenTelemetrySdk autoConfiguredOpenTelemetrySdk) {\n    OpenTelemetry openTelemetry = GlobalOpenTelemetry.get();\n    ExtendedDeclarativeConfigProperties config =\n        DeclarativeConfigUtil.getInstrumentationConfig(openTelemetry, \"runtime_telemetry\");\n    if (!config.get(\"package_emitter\").getBoolean(\"enabled\", false)) {\n      return;\n    }\n    Instrumentation inst = InstrumentationHolder.getInstrumentation();\n    if (inst == null) {\n      return;\n    }\n    JarAnalyzer jarAnalyzer =\n        JarAnalyzer.create(\n            openTelemetry, config.get(\"package_emitter\").getInt(\"jars_per_second\", 10));\n    inst.addTransformer(jarAnalyzer);\n  }",
+          "path": "instrumentation/runtime-telemetry/runtime-telemetry-java8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/runtimemetrics/java8/JarAnalyzerInstaller.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3434fe9b617f148a5b1a5f120da9d322f5f46030/instrumentation/runtime-telemetry/runtime-telemetry-java8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/runtimemetrics/java8/JarAnalyzerInstaller.java"
+        },
+        "reviewed": {
+          "excerpt": "  public void beforeAgent(AutoConfiguredOpenTelemetrySdk autoConfiguredOpenTelemetrySdk) {\n    ExtendedDeclarativeConfigProperties config =\n        DeclarativeConfigUtil.getInstrumentationConfig(\n                autoConfiguredOpenTelemetrySdk.getOpenTelemetrySdk(), \"runtime_telemetry\")\n            .get(\"package_emitter\");\n    if (!config.getBoolean(\"enabled\", false)) {\n      return;\n    }\n    Instrumentation inst = InstrumentationHolder.getInstrumentation();\n    if (inst == null) {\n      return;\n    }\n    JarAnalyzer jarAnalyzer =\n        JarAnalyzer.create(\n            autoConfiguredOpenTelemetrySdk.getOpenTelemetrySdk(),\n            config.getInt(\"jars_per_second\", 10));\n    inst.addTransformer(jarAnalyzer);\n  }",
+          "path": "instrumentation/runtime-telemetry/runtime-telemetry-java8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/runtimemetrics/java8/JarAnalyzerInstaller.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b7a99d6d4934bdd6336853ab7596423d30fbe0bc/instrumentation/runtime-telemetry/runtime-telemetry-java8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/runtimemetrics/java8/JarAnalyzerInstaller.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85ojwiL",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b7a99d6d4934bdd6336853ab7596423d30fbe0bc/instrumentation/runtime-telemetry/runtime-telemetry-java8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/runtimemetrics/java8/JarAnalyzerInstaller.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3434fe9b617f148a5b1a5f120da9d322f5f46030/instrumentation/runtime-telemetry/runtime-telemetry-java8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/runtimemetrics/java8/JarAnalyzerInstaller.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/b2f739782e07a67c3ecb55459bf1b0ad7d81a22f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Override\n  public void beforeAgent(AutoConfiguredOpenTelemetrySdk autoConfiguredOpenTelemetrySdk) {\n    OpenTelemetry openTelemetry = GlobalOpenTelemetry.get();\n    ExtendedDeclarativeConfigProperties config =\n        DeclarativeConfigUtil.getInstrumentationConfig(openTelemetry, \"runtime_telemetry\");\n    if (!config.get(\"package_emitter\").getBoolean(\"enabled\", false)) {\n      return;\n    }",
+          "path": "instrumentation/runtime-telemetry/runtime-telemetry-java8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/runtimemetrics/java8/JarAnalyzerInstaller.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3434fe9b617f148a5b1a5f120da9d322f5f46030/instrumentation/runtime-telemetry/runtime-telemetry-java8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/runtimemetrics/java8/JarAnalyzerInstaller.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Override\n  public void beforeAgent(AutoConfiguredOpenTelemetrySdk autoConfiguredOpenTelemetrySdk) {\n    ExtendedDeclarativeConfigProperties config =\n        DeclarativeConfigUtil.getInstrumentationConfig(\n                autoConfiguredOpenTelemetrySdk.getOpenTelemetrySdk(), \"runtime_telemetry\")\n            .get(\"package_emitter\");\n    if (!config.getBoolean(\"enabled\", false)) {\n      return;\n    }",
+          "path": "instrumentation/runtime-telemetry/runtime-telemetry-java8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/runtimemetrics/java8/JarAnalyzerInstaller.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b7a99d6d4934bdd6336853ab7596423d30fbe0bc/instrumentation/runtime-telemetry/runtime-telemetry-java8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/runtimemetrics/java8/JarAnalyzerInstaller.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85ojxNM",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b7a99d6d4934bdd6336853ab7596423d30fbe0bc/javaagent-tooling/src/test/java/io/opentelemetry/javaagent/tooling/config/ConfigurationPropertiesSupplierTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b7a99d6d4934bdd6336853ab7596423d30fbe0bc/javaagent-tooling/src/test/java/io/opentelemetry/javaagent/tooling/config/OtlpProtocolPropertiesSupplierTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3434fe9b617f148a5b1a5f120da9d322f5f46030/javaagent-tooling/src/test/java/io/opentelemetry/javaagent/tooling/config/ConfigurationPropertiesSupplierTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3434fe9b617f148a5b1a5f120da9d322f5f46030/javaagent-tooling/src/test/java/io/opentelemetry/javaagent/tooling/config/OtlpProtocolPropertiesSupplierTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/32a40007c47d177dfc3e749d40075484d2226705"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    // then\n    assertThat(AutoConfigureUtil.getConfig(autoConfiguredSdk).getString(\"custom.key\"))\n        .isEqualTo(\"42\");",
+          "path": "javaagent-tooling/src/test/java/io/opentelemetry/javaagent/tooling/config/ConfigurationPropertiesSupplierTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3434fe9b617f148a5b1a5f120da9d322f5f46030/javaagent-tooling/src/test/java/io/opentelemetry/javaagent/tooling/config/ConfigurationPropertiesSupplierTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    // then\n    assertThat(\n            DeclarativeConfigUtil.getInstrumentationConfig(\n                    autoConfiguredSdk.getOpenTelemetrySdk(), \"custom\")\n                .getString(\"key\"))\n        .isEqualTo(\"42\");",
+          "path": "javaagent-tooling/src/test/java/io/opentelemetry/javaagent/tooling/config/ConfigurationPropertiesSupplierTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b7a99d6d4934bdd6336853ab7596423d30fbe0bc/javaagent-tooling/src/test/java/io/opentelemetry/javaagent/tooling/config/ConfigurationPropertiesSupplierTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85ojyqY",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

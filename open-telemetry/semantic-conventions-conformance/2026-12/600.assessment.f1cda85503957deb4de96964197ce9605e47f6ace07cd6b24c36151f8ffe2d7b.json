@@ -1,0 +1,111 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "9dba9ee585eafe0481eddd2cce6827f92e97951d960e6e8268e612ed2c6dd45c",
+  "input_digest": "f1cda85503957deb4de96964197ce9605e47f6ace07cd6b24c36151f8ffe2d7b",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/779062acb973d9bef9db2ebe9159354dc9d795fd/.github/workflows/rerun-failed-ci.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/71ef8ced8dafbe60cacf78c6b588b40f8ca722fa/.github/workflows/rerun-failed-ci.yml"
+      ],
+      "id": "PRRT_kwDOTuzK5c7CkOcB",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/779062acb973d9bef9db2ebe9159354dc9d795fd/.github/workflows/rerun-failed-ci.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/71ef8ced8dafbe60cacf78c6b588b40f8ca722fa/.github/workflows/rerun-failed-ci.yml"
+      ],
+      "id": "PRRT_kwDOTuzK5c7CkOcM",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/779062acb973d9bef9db2ebe9159354dc9d795fd/.github/workflows/rerun-failed-ci.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/71ef8ced8dafbe60cacf78c6b588b40f8ca722fa/.github/workflows/rerun-failed-ci.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/687151302e98b58fa121bc3817672c5cb07c9109"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "jobs:\n  rerun:\n    if: >-\n      github.event.workflow_run.event != 'pull_request' ||\n      github.event.workflow_run.actor.login != 'renovate[bot]'\n    permissions:\n      actions: write\n      contents: read\n      pull-requests: read\n    uses: open-telemetry/shared-workflows/.github/workflows/ci-rerun.yml@e08215a06572ffdd2d30a22f3a8117f863698371 # v0.28.0",
+          "path": ".github/workflows/rerun-failed-ci.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/71ef8ced8dafbe60cacf78c6b588b40f8ca722fa/.github/workflows/rerun-failed-ci.yml"
+        },
+        "reviewed": {
+          "excerpt": "jobs:\n  rerun:\n    permissions:\n      actions: write\n      contents: read\n    uses: open-telemetry/shared-workflows/.github/workflows/ci-rerun.yml@89ea087110383d4b1e002273954b84ee52724b54",
+          "path": ".github/workflows/rerun-failed-ci.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/779062acb973d9bef9db2ebe9159354dc9d795fd/.github/workflows/rerun-failed-ci.yml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7CkOcQ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/779062acb973d9bef9db2ebe9159354dc9d795fd/.github/workflows/rerun-failed-ci.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/71ef8ced8dafbe60cacf78c6b588b40f8ca722fa/.github/workflows/rerun-failed-ci.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/779062acb973d9bef9db2ebe9159354dc9d795fd/.github/workflows/ci-flake-report.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/71ef8ced8dafbe60cacf78c6b588b40f8ca722fa/.github/workflows/ci-flake-report.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/753bc383914868a91cd865aa88f707b28a2f6c45"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    uses: open-telemetry/shared-workflows/.github/workflows/ci-rerun.yml@e08215a06572ffdd2d30a22f3a8117f863698371 # v0.28.0",
+          "path": ".github/workflows/rerun-failed-ci.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/71ef8ced8dafbe60cacf78c6b588b40f8ca722fa/.github/workflows/rerun-failed-ci.yml"
+        },
+        "reviewed": {
+          "excerpt": "    uses: open-telemetry/shared-workflows/.github/workflows/ci-rerun.yml@89ea087110383d4b1e002273954b84ee52724b54",
+          "path": ".github/workflows/rerun-failed-ci.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/779062acb973d9bef9db2ebe9159354dc9d795fd/.github/workflows/rerun-failed-ci.yml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7CkOcW",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/779062acb973d9bef9db2ebe9159354dc9d795fd/.github/workflows/ci-flake-report.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/71ef8ced8dafbe60cacf78c6b588b40f8ca722fa/.github/workflows/ci-flake-report.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/753bc383914868a91cd865aa88f707b28a2f6c45"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    uses: open-telemetry/shared-workflows/.github/workflows/ci-rerun-report.yml@e08215a06572ffdd2d30a22f3a8117f863698371 # v0.28.0",
+          "path": ".github/workflows/ci-flake-report.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/71ef8ced8dafbe60cacf78c6b588b40f8ca722fa/.github/workflows/ci-flake-report.yml"
+        },
+        "reviewed": {
+          "excerpt": "    uses: open-telemetry/shared-workflows/.github/workflows/ci-rerun-report.yml@89ea087110383d4b1e002273954b84ee52724b54",
+          "path": ".github/workflows/ci-flake-report.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/779062acb973d9bef9db2ebe9159354dc9d795fd/.github/workflows/ci-flake-report.yml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7CkOcd",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

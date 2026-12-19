@@ -1,0 +1,166 @@
+{
+  "head": "76578e6fef1c2cce9bf8a35e8b52e117c18fcb46",
+  "merge": "8fbc6e78211c971c52dc14057eb195eeb33b24f1",
+  "merged": "2026-12-04T04:42:16Z",
+  "missing_roots": 0,
+  "number": 752,
+  "repo": "open-telemetry/semantic-conventions-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The existing realtime reference scenarios still contradict this new rule. `openai-realtime/scenario.py:430-445` and `gemini-live/scenario.py:154-169` assign `role: tool` to tool results, although the actual `function_call_output` item and `send_tool_response` call supply no role. OpenAI Realtime also assigns `assistant` to a role-less function call at lines 318-332. Please update these affected scenarios to omit the invented roles, so the runnable references follow the convention being introduced. `.github/instructions/evaluate-reference.instructions.md:7-9` explicitly requires reviewing affected scenarios even when the PR does not touch them.",
+      "created": "2026-11-26T20:37:55Z",
+      "hunk": "@@ -374,7 +374,13 @@ class Role(StrEnum):\n \n class ChatMessage(BaseModel):\n     role: Union[Role, str, None] = Field(\n-        default=None, description=\"Role of the entity that created the message.\"\n+        default=None,\n+        description=(\n+            \"Role of the entity that created the message. \"\n+            \"Instrumentations SHOULD record the role supplied by the application or provider API, \"\n+            \"including on messages that contain tool call responses, \"\n+            \"and SHOULD NOT set a role when the API does not supply one.\"",
+      "id": "PRRT_kwDOSUeMrM68jbMH",
+      "opened": "2026-11-26T20:37:56Z",
+      "path": "docs/gen-ai/non-normative/models.py",
+      "replies": [],
+      "reviewed": "7789aa5351f0d7e446eb6569e66ad8eaefaacd50",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/752#discussion_r4713178802"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "A response containing a compaction item and an assistant message still records the compaction part with `role: assistant`. The helper merges the item into the preceding message or queues it for the next one, so removing the fallback does not fix this case. Emit each compaction item as a separate role-less message.",
+      "created": "2026-11-26T20:37:56Z",
+      "hunk": "@@ -228,9 +228,12 @@ def responses_output_messages(response):\n             if text:\n                 parts.append({\"type\": \"text\", \"content\": text})\n         if parts:\n-            output_messages.append({\"role\": role or \"assistant\", \"parts\": parts})\n+            message = {\"parts\": parts}\n+            if role:\n+                message[\"role\"] = role",
+      "id": "PRRT_kwDOSUeMrM68jbMl",
+      "opened": "2026-11-26T20:37:56Z",
+      "path": "reference/scenarios/openai/scenario.py",
+      "replies": [],
+      "reviewed": "7789aa5351f0d7e446eb6569e66ad8eaefaacd50",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/752#discussion_r4713178852"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "aabmass"
+      },
+      "body": "Emitting `compaction` as its own output message means `run_responses_compaction_reference` now produces two `gen_ai.output.messages` entries for a single generation, which conflicts with the 1-message-per-choice rule in `model/gen-ai/registry.yaml`. Should we update that `gen_ai.output.messages` note for item-based APIs here, or defer splitting compaction items to #728?",
+      "created": "2026-12-04T03:43:23Z",
+      "hunk": "@@ -201,25 +201,20 @@ def response_has_compaction_item(response):\n def responses_output_messages(response):\n     \"\"\"Convert Responses API output items into OTel output messages.\"\"\"\n     output_messages = []\n-    pending_parts = []\n     for item in getattr(response, \"output\", []) or []:\n         item_type = item.get(\"type\") if isinstance(item, dict) else getattr(item, \"type\", None)\n         if item_type == \"compaction\":\n             compaction_part = {\"type\": \"compaction\"}\n             compaction_id = item.get(\"id\") if isinstance(item, dict) else getattr(item, \"id\", None)\n             if compaction_id:\n                 compaction_part[\"id\"] = compaction_id\n-            if output_messages and output_messages[-1].get(\"role\") == \"assistant\":\n-                output_messages[-1][\"parts\"].append(compaction_part)\n-            else:\n-                pending_parts.append(compaction_part)\n+            output_messages.append({\"parts\": [compaction_part]})",
+      "id": "PRRT_kwDOSUeMrM6_g7XU",
+      "opened": "2026-12-04T03:43:29Z",
+      "path": "reference/scenarios/openai/scenario.py",
+      "replies": [
+        {
+          "at": "2026-12-04T04:38:22Z",
+          "body": "Merged into the same message in https://github.com/open-telemetry/semantic-conventions-genai/pull/752/commits/76578e6fef1c2cce9bf8a35e8b52e117c18fcb46. Let's figure out if this is the final place in #728.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/752#discussion_r4795368170"
+        }
+      ],
+      "reviewed": "d81a290ec67a212cbd42107d858412f433c6534d",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/752#discussion_r4794924097"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "aabmass"
+      },
+      "body": "nit suggestion since this also closes #565 \n\nRight now none of the tool call response scenarios actually include role. Should we add a reference case for including role (for example an Anthropic or Bedrock `tool_result` turn with `role: \"user\"`)?\n",
+      "created": "2026-12-04T03:43:24Z",
+      "hunk": "@@ -374,7 +374,13 @@ class Role(StrEnum):\n \n class ChatMessage(BaseModel):\n     role: Union[Role, str, None] = Field(\n-        default=None, description=\"Role of the entity that created the message.\"\n+        default=None,\n+        description=(\n+            \"Role of the entity that created the message. \"\n+            \"Instrumentations SHOULD record the role supplied by the application or provider API, \"\n+            \"including on messages that contain tool call responses, \"",
+      "id": "PRRT_kwDOSUeMrM6_g7YV",
+      "opened": "2026-12-04T03:43:29Z",
+      "path": "docs/gen-ai/non-normative/models.py",
+      "replies": [
+        {
+          "at": "2026-12-04T04:38:12Z",
+          "body": "Addressed in https://github.com/open-telemetry/semantic-conventions-genai/pull/752/commits/76578e6fef1c2cce9bf8a35e8b52e117c18fcb46",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/752#discussion_r4795367019"
+        }
+      ],
+      "reviewed": "d81a290ec67a212cbd42107d858412f433c6534d",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/752#discussion_r4794924220"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "aabmass"
+      },
+      "body": "The `gpt-realtime` tool-call example in `docs/gen-ai/non-normative/examples-llm-calls.md` (lines 1253 and 1293) still has `\"role\": \"assistant\"` for `tool_call` and `\"role\": \"tool\"` for `tool_call_response`. Should we drop those roles there too so the example matches this scenario?",
+      "created": "2026-12-04T03:43:25Z",
+      "hunk": "@@ -319,7 +319,6 @@ def _finish_tool_call_generation(self, span, usage):\n         function_call = self._function_call\n         output_messages = [\n             {\n-                \"role\": \"assistant\",\n                 \"parts\": [",
+      "id": "PRRT_kwDOSUeMrM6_g7Zg",
+      "opened": "2026-12-04T03:43:29Z",
+      "path": "reference/scenarios/openai-realtime/scenario.py",
+      "replies": [
+        {
+          "at": "2026-12-04T04:38:15Z",
+          "body": "Addressed in https://github.com/open-telemetry/semantic-conventions-genai/pull/752/commits/76578e6fef1c2cce9bf8a35e8b52e117c18fcb46",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/752#discussion_r4795367294"
+        }
+      ],
+      "reviewed": "d81a290ec67a212cbd42107d858412f433c6534d",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/752#discussion_r4794924347"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "aabmass"
+      },
+      "body": "`_user_audio_message` (line 97) and `_user_transcription_message` (line 116) in this file also hardcode `\"role\": \"user\"`, even though Gemini Live's `send_realtime_input` and `inputTranscription` don't carry a `role` field. Should we omit `role` there too for consistency?",
+      "created": "2026-12-04T03:43:26Z",
+      "hunk": "@@ -156,7 +156,6 @@ def _tool_result_message(function_call, result):\n     return json.dumps(\n         [\n             {\n-                \"role\": \"tool\",\n                 \"parts\": [",
+      "id": "PRRT_kwDOSUeMrM6_g7av",
+      "opened": "2026-12-04T03:43:29Z",
+      "path": "reference/scenarios/gemini-live/scenario.py",
+      "replies": [
+        {
+          "at": "2026-12-04T04:38:17Z",
+          "body": "Addressed in https://github.com/open-telemetry/semantic-conventions-genai/pull/752/commits/76578e6fef1c2cce9bf8a35e8b52e117c18fcb46",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/752#discussion_r4795367532"
+        }
+      ],
+      "reviewed": "d81a290ec67a212cbd42107d858412f433c6534d",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/752#discussion_r4794924484"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "aabmass"
+      },
+      "body": "`gemini-live/scenario.py` (line 323), `google-genai`, and `vertexai` also hardcode `\"role\": \"assistant\"` even though Gemini returns `\"role\": \"model\"` (`model_turn.role` / `content.role`). Should we update those to record the API-supplied `\"model\"` role (here or in a follow-up)?",
+      "created": "2026-12-04T03:43:27Z",
+      "hunk": "@@ -306,7 +305,6 @@ def start_generation_span():\n         if function_call is not None:\n             output_messages = [\n                 {",
+      "id": "PRRT_kwDOSUeMrM6_g7b5",
+      "opened": "2026-12-04T03:43:29Z",
+      "path": "reference/scenarios/gemini-live/scenario.py",
+      "replies": [
+        {
+          "at": "2026-12-04T04:38:18Z",
+          "body": "Addressed in https://github.com/open-telemetry/semantic-conventions-genai/pull/752/commits/76578e6fef1c2cce9bf8a35e8b52e117c18fcb46",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/752#discussion_r4795367738"
+        }
+      ],
+      "reviewed": "d81a290ec67a212cbd42107d858412f433c6534d",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/752#discussion_r4794924601"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "aabmass"
+      },
+      "body": "Looks like `gen_ai.response.service_tier` got missed here in the merge with #718. Since `RESPONSES_RESPONSE` returns `service_tier`, we should record it on the span and `metric_attributes` like `run_responses_continuation_reference` above.",
+      "created": "2026-12-04T03:43:28Z",
+      "hunk": "@@ -704,6 +700,78 @@ def run_responses_continuation_reference(client):\n         print(f\"    -> previous_response_id: {previous_response_id}\")\n \n \n+def run_responses_roleless_tool_items_reference(client):\n+    \"\"\"Scenario: Responses API function_call and function_call_output input items have no role.\"\"\"\n+    print(\"  [responses_roleless_tool_items] responses with role-less tool items (reference implementation)\")\n+    request_model = \"gpt-4o-mini\"\n+    conversation = [\n+        {\"type\": \"message\", \"role\": \"user\", \"content\": \"What's the weather in Seattle?\"},\n+        {\n+            \"type\": \"function_call\",\n+            \"call_id\": \"call_weather_1\",\n+            \"name\": \"get_weather\",\n+            \"arguments\": json.dumps({\"location\": \"Seattle\"}),\n+        },\n+        {\"type\": \"function_call_output\", \"call_id\": \"call_weather_1\", \"output\": \"Rainy, 14 C\"},\n+    ]\n+    input_messages = []\n+    for item in conversation:\n+        if item[\"type\"] == \"message\":\n+            input_messages.append({\"role\": item[\"role\"], \"parts\": [{\"type\": \"text\", \"content\": item[\"content\"]}]})\n+        elif item[\"type\"] == \"function_call\":\n+            input_messages.append(\n+                {\n+                    \"parts\": [\n+                        {\n+                            \"type\": \"tool_call\",\n+                            \"id\": item[\"call_id\"],\n+                            \"name\": item[\"name\"],\n+                            \"arguments\": json.loads(item[\"arguments\"]),\n+                        }\n+                    ]\n+                }\n+            )\n+        elif item[\"type\"] == \"function_call_output\":\n+            input_messages.append(\n+                {\"parts\": [{\"type\": \"tool_call_response\", \"id\": item[\"call_id\"], \"response\": item[\"output\"]}]}\n+            )\n+\n+    host, port = mock_server_host_port(MOCK_BASE_URL)\n+    span_attributes = {\n+        \"gen_ai.operation.name\": \"chat\",\n+        \"gen_ai.provider.name\": \"openai\",\n+        \"gen_ai.request.model\": request_model,\n+        \"openai.api.type\": \"responses\",\n+    }\n+    if host:\n+        span_attributes[\"server.address\"] = host\n+    if port is not None:\n+        span_attributes[\"server.port\"] = port\n+\n+    with _reference_tracer.start_as_current_span(\n+        \"chat gpt-4o-mini\", kind=SpanKind.CLIENT, attributes=span_attributes\n+    ) as span:\n+        span.set_attribute(\"gen_ai.input.messages\", input_messages)\n+        response = client.responses.create(model=request_model, input=conversation)\n+\n+        span.set_attribute(\"gen_ai.response.model\", response.model)\n+        span.set_attribute(\"gen_ai.response.id\", response.id)\n+        finish_reason = responses_finish_reason(response)\n+        if finish_reason is not None:\n+            span.set_attribute(\"gen_ai.response.finish_reasons\", [finish_reason])\n+        output_messages = responses_output_messages(response)\n+        if output_messages:\n+            span.set_attribute(\"gen_ai.output.messages\", output_messages)\n+        usage = {}\n+        if response.usage:\n+            usage[\"gen_ai.usage.input_tokens\"] = response.usage.input_tokens\n+            usage[\"gen_ai.usage.output_tokens\"] = response.usage.output_tokens\n+        for attr, value in usage.items():\n+            span.set_attribute(attr, value)\n+        record_inference_usage(usage, usage_metric_attributes(request_model, response.model, host, port))",
+      "id": "PRRT_kwDOSUeMrM6_g7cu",
+      "opened": "2026-12-04T03:43:29Z",
+      "path": "reference/scenarios/openai/scenario.py",
+      "replies": [
+        {
+          "at": "2026-12-04T04:38:20Z",
+          "body": "Addressed in https://github.com/open-telemetry/semantic-conventions-genai/pull/752/commits/76578e6fef1c2cce9bf8a35e8b52e117c18fcb46",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/752#discussion_r4795367965"
+        }
+      ],
+      "reviewed": "d81a290ec67a212cbd42107d858412f433c6534d",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/752#discussion_r4794924707"
+    }
+  ]
+}

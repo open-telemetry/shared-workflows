@@ -1,0 +1,109 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "692a403a172135ab534bca99e5d1745e1e1aed39c777695afa48896e3edb7ba8",
+  "input_digest": "1a42a76f4ddc9fa420d6a3a352baa592e3a96509ecf0d2364cb7129abfb4070e",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/769511f3f335b0ddbcc464674d9ebd8916af6abf/.github/scripts/check-package-names.sh",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/632389e7ea78d3059cb74d6f7ef124773e4dbe53/.github/scripts/check-package-names.sh"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "#!/bin/bash -e\n\nset -o pipefail\n\nif command -v rg > /dev/null 2>&1; then\n  source_dirs=$(MSYS2_ARG_CONV_EXCL=\"/\" rg --files --path-separator \"/\" instrumentation -g '*.java' \\\n    | grep -E '/(library|javaagent)/src/main/java[0-9]*/' \\\n    | sed 's#/[^/]*$##' \\\n    | sort -u)",
+          "path": ".github/scripts/check-package-names.sh",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/632389e7ea78d3059cb74d6f7ef124773e4dbe53/.github/scripts/check-package-names.sh"
+        },
+        "reviewed": {
+          "excerpt": "#!/bin/bash -e\n\nif command -v rg > /dev/null 2>&1; then\n  case \"$(uname -s)\" in\n    CYGWIN* | MINGW* | MSYS*) path_separator=\"//\" ;;\n    *) path_separator=\"/\" ;;\n  esac\n\n  source_dirs=$(rg --files --path-separator \"$path_separator\" instrumentation -g '*.java' \\\n    | grep -E '/(library|javaagent)/src/main/java[0-9]*/' \\\n    | sed 's#/[^/]*$##' \\\n    | sort -u)",
+          "path": ".github/scripts/check-package-names.sh",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/769511f3f335b0ddbcc464674d9ebd8916af6abf/.github/scripts/check-package-names.sh"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86bgRu9",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/769511f3f335b0ddbcc464674d9ebd8916af6abf/package-name-exceptions-plan.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/632389e7ea78d3059cb74d6f7ef124773e4dbe53/package-name-exceptions-plan.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "package-name-exceptions-plan.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/632389e7ea78d3059cb74d6f7ef124773e4dbe53/package-name-exceptions-plan.md"
+        },
+        "reviewed": {
+          "excerpt": "Close #18747 once this lands on `next`.",
+          "path": "package-name-exceptions-plan.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/769511f3f335b0ddbcc464674d9ebd8916af6abf/package-name-exceptions-plan.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86bgRvI",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/769511f3f335b0ddbcc464674d9ebd8916af6abf/package-name-exceptions-plan.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/632389e7ea78d3059cb74d6f7ef124773e4dbe53/package-name-exceptions-plan.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "package-name-exceptions-plan.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/632389e7ea78d3059cb74d6f7ef124773e4dbe53/package-name-exceptions-plan.md"
+        },
+        "reviewed": {
+          "excerpt": "### PR 19: OpenTelemetry API package\n\nModule:\n\n- `opentelemetry-api-1.0`\n\nExpected package change:\n\n- `io.opentelemetry.javaagent.instrumentation.opentelemetryapi` -> `io.opentelemetry.javaagent.instrumentation.opentelemetry.api.v1_0`",
+          "path": "package-name-exceptions-plan.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/769511f3f335b0ddbcc464674d9ebd8916af6abf/package-name-exceptions-plan.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86bgRvU",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/769511f3f335b0ddbcc464674d9ebd8916af6abf/package-name-exceptions-plan.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/632389e7ea78d3059cb74d6f7ef124773e4dbe53/package-name-exceptions-plan.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "package-name-exceptions-plan.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/632389e7ea78d3059cb74d6f7ef124773e4dbe53/package-name-exceptions-plan.md"
+        },
+        "reviewed": {
+          "excerpt": "- OpenTelemetry API and Akka/Scala forkjoin package/module renames are planned above; AWS SDK remains deferred.",
+          "path": "package-name-exceptions-plan.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/769511f3f335b0ddbcc464674d9ebd8916af6abf/package-name-exceptions-plan.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86bgRvX",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

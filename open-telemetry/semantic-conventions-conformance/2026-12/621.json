@@ -1,0 +1,31 @@
+{
+  "head": "39186068c76d12fbd90fc21cdc8be239043aa825",
+  "merge": "c6088c517b17ad2a98a5ca0c9a60ccd68cc27927",
+  "merged": "2026-12-13T12:05:07Z",
+  "missing_roots": 0,
+  "number": 621,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Make this scenario measure what the Java agent emits for a Ktor server with default instrumentation enablement, regardless of which agent module emits the telemetry. In `scenarios/http/java/ktor/opentelemetry-javaagent/server/conformance.yaml`, remove the Netty opt-out and its rationale. Keep the usual JVM runtime-telemetry metric exclusion and the existing `otel-http-drive --serve` command. Use the same `scenarios.server.run` shape as existing Java-agent server packages, without custom span count, scope, metric, or event assertions.\n\nRerun the agent package and regenerate only its `data.json` from the actual output with Netty enabled. Preserve the existing Ktor 3.6.2 workload, direct `main()` launch, catalog and agent pins, Gradle wiring, and standalone and OBI scenarios. Report the measured behavior and any validation blocker rather than adding a filter to favor Ktor spans.\n\nUpdate this existing PR directly in `open-telemetry/semantic-conventions-conformance` on `copilot/add-ktor-3-6-2-http-server-coverage`. Preserve its draft/ready state and keep the cloud-assigned branch and any platform-assigned follow-up branch. Do not rename branches, create a replacement branch, or open a separate PR as a workaround.",
+      "created": "2026-12-12T16:52:00Z",
+      "hunk": "@@ -0,0 +1,30 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+runner: http-conformance\n+instrumented_library: ktor\n+instrumentation_library: io.opentelemetry.javaagent:opentelemetry-javaagent\n+\n+env:\n+  OTEL_INSTRUMENTATION_RUNTIME_TELEMETRY_ENABLED: \"false\"\n+  # Measure Ktor rather than the underlying Netty server.\n+  OTEL_INSTRUMENTATION_NETTY_ENABLED: \"false\"",
+      "id": "PRRT_kwDOTuzK5c7DS8hd",
+      "opened": "2026-12-12T16:52:00Z",
+      "path": "scenarios/http/java/ktor/opentelemetry-javaagent/server/conformance.yaml",
+      "replies": [
+        {
+          "at": "2026-12-12T16:56:13Z",
+          "body": "Updated and pushed in `3918606`: the scenario now leaves Netty instrumentation enabled by default, keeps only the runtime-telemetry exclusion, and uses the standard server run shape without custom assertions. The package run succeeded; measured coverage now also includes `network.peer.port`. Only this scenario's `conformance.yaml` and measured `data.json` changed.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/621#discussion_r4899546811"
+        }
+      ],
+      "reviewed": "90e2b470ad1c8ac44391bd2a51b8f14915f1eeb1",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/621#discussion_r4899526693"
+    }
+  ]
+}

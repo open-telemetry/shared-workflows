@@ -1,0 +1,242 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "e34857b34068f6b66e6b126b6e95d03615388a549d60ac39635b8db7f792ef6d",
+  "input_digest": "3e31b5909a9c3ed9abc5bbab5c5b33536961a4e334de1016e35529b29bc5e615",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/29e0c513d6d02e7e368e755006b00d02e7f22efa/instrumentation/micrometer/micrometer-1.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/micrometer/v1_5/MicrometerCallbackRegistrar.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/29e0c513d6d02e7e368e755006b00d02e7f22efa/instrumentation/micrometer/micrometer-1.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/micrometer/v1_5/MicrometerSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d56867428532dba7a47ac58c78e473e7eb71b137/instrumentation/micrometer/micrometer-1.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/micrometer/v1_5/ClassLoaderScopedCallbackRegistrar.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d56867428532dba7a47ac58c78e473e7eb71b137/instrumentation/micrometer/micrometer-1.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/micrometer/v1_5/MicrometerSingletons.java"
+      ],
+      "id": "PRRT_kwDODJKVX869AneP",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/29e0c513d6d02e7e368e755006b00d02e7f22efa/instrumentation/micrometer/micrometer-1.5/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/micrometer/v1_5/GaugeRegistrar.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/29e0c513d6d02e7e368e755006b00d02e7f22efa/instrumentation/micrometer/micrometer-1.5/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/micrometer/v1_5/MicrometerCallbackGcCloseTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d56867428532dba7a47ac58c78e473e7eb71b137/instrumentation/micrometer/micrometer-1.5/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/micrometer/v1_5/MicrometerCallbackGcCloseTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d56867428532dba7a47ac58c78e473e7eb71b137/instrumentation/micrometer/micrometer-1.5/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/micrometer/v1_5/MicrometerTestApp.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public static Object[] registerFunctionCounter(String metricName) {\n    MeterRegistry registry = Metrics.globalRegistry.getRegistries().iterator().next();\n    AtomicLong captured = new AtomicLong(42);\n    FunctionCounter counter =\n        FunctionCounter.builder(metricName, VALUE, ignored -> captured.get()).register(registry);\n    return new Object[] {counter, new WeakReference<>(captured)};\n  }\n\n  public static Object remove(Object meter) {\n    MeterRegistry registry = Metrics.globalRegistry.getRegistries().iterator().next();\n    return registry.remove((Meter) meter);\n  }",
+          "path": "instrumentation/micrometer/micrometer-1.5/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/micrometer/v1_5/MicrometerTestApp.java",
+          "source": "merged-lookup-1-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d56867428532dba7a47ac58c78e473e7eb71b137/instrumentation/micrometer/micrometer-1.5/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/micrometer/v1_5/MicrometerTestApp.java"
+        },
+        "reviewed": {
+          "excerpt": "  public static void register(String metricName, boolean useGlobalRegistry) {\n    // The global composite keeps its own strong reference to the gauge function.\n    MeterRegistry registry =\n        useGlobalRegistry\n            ? Metrics.globalRegistry\n            : Metrics.globalRegistry.getRegistries().iterator().next();\n    Gauge.builder(metricName, VALUE, AtomicLong::doubleValue).register(registry);\n  }\n\n  public static void registerTimeGauge(String metricName) {\n    MeterRegistry registry = Metrics.globalRegistry.getRegistries().iterator().next();\n    TimeGauge.builder(metricName, VALUE, MILLISECONDS, AtomicLong::doubleValue).register(registry);\n  }",
+          "path": "instrumentation/micrometer/micrometer-1.5/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/micrometer/v1_5/GaugeRegistrar.java",
+          "source": "reviewed-3",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/29e0c513d6d02e7e368e755006b00d02e7f22efa/instrumentation/micrometer/micrometer-1.5/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/micrometer/v1_5/GaugeRegistrar.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX869AneU",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX869Eo82",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX869AneP",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b7a007143f7388848271300674d9314d47b6cb63/instrumentation/micrometer/micrometer-1.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/micrometer/v1_5/MicrometerCallbackRegistrar.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d56867428532dba7a47ac58c78e473e7eb71b137/instrumentation/micrometer/micrometer-1.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/micrometer/v1_5/ClassLoaderScopedCallbackRegistrar.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d56867428532dba7a47ac58c78e473e7eb71b137/instrumentation/micrometer/micrometer-1.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/micrometer/v1_5/MicrometerSingletons.java"
+      ],
+      "id": "PRRT_kwDODJKVX869E36d",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a16a1008f856755dc9d17731492898e299bbc10c/instrumentation/micrometer/micrometer-1.5/library/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/internal/ObservableCallbackRegistrar.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a16a1008f856755dc9d17731492898e299bbc10c/instrumentation/micrometer/micrometer-1.5/library/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/OpenTelemetryMeter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d56867428532dba7a47ac58c78e473e7eb71b137/instrumentation/micrometer/micrometer-1.5/library/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/internal/ObservableCallbackRegistrar.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d56867428532dba7a47ac58c78e473e7eb71b137/instrumentation/micrometer/micrometer-1.5/library/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/OpenTelemetryMeter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d56867428532dba7a47ac58c78e473e7eb71b137/instrumentation/micrometer/micrometer-1.5/library/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/internal/MetricCallbackRegistrar.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private final List<AutoCloseable> observableInstruments;",
+          "path": "instrumentation/micrometer/micrometer-1.5/library/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/OpenTelemetryMeter.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d56867428532dba7a47ac58c78e473e7eb71b137/instrumentation/micrometer/micrometer-1.5/library/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/OpenTelemetryMeter.java"
+        },
+        "reviewed": {
+          "excerpt": "  private final List<ObservableCallbackRegistrar.Registration<? extends AutoCloseable>>\n      observableInstruments;",
+          "path": "instrumentation/micrometer/micrometer-1.5/library/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/OpenTelemetryMeter.java",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a16a1008f856755dc9d17731492898e299bbc10c/instrumentation/micrometer/micrometer-1.5/library/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/OpenTelemetryMeter.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86-5Efk",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a16a1008f856755dc9d17731492898e299bbc10c/instrumentation/micrometer/micrometer-1.5/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/micrometer/v1_5/MicrometerCallbackGcCloseTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a16a1008f856755dc9d17731492898e299bbc10c/instrumentation/micrometer/micrometer-1.5/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/micrometer/v1_5/GaugeRegistrar.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d56867428532dba7a47ac58c78e473e7eb71b137/instrumentation/micrometer/micrometer-1.5/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/micrometer/v1_5/MicrometerCallbackGcCloseTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d56867428532dba7a47ac58c78e473e7eb71b137/instrumentation/micrometer/micrometer-1.5/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/micrometer/v1_5/GaugeRegistrar.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d56867428532dba7a47ac58c78e473e7eb71b137/instrumentation/micrometer/micrometer-1.5/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/micrometer/v1_5/MicrometerTestApp.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static WeakReference<ClassLoader> registerGaugeInDisposableApp(String metricName)\n      throws Exception {\n    try (URLClassLoader appLoader = newAppClassLoader()) {\n      Class<?> registrar = appLoader.loadClass(MicrometerTestApp.class.getName());\n      assertThat(registrar.getClassLoader()).isSameAs(appLoader);\n      assertThat(\n              Class.forName(\"io.micrometer.core.instrument.Metrics\", false, appLoader)\n                  .getClassLoader())\n          .isSameAs(appLoader);\n\n      Thread thread = Thread.currentThread();\n      ClassLoader originalContextClassLoader = thread.getContextClassLoader();\n      try {\n        thread.setContextClassLoader(null);\n        registrar.getMethod(\"registerGlobalGauge\", String.class).invoke(null, metricName);\n      } finally {\n        thread.setContextClassLoader(originalContextClassLoader);\n      }\n\n      GcUtils.awaitGc(Duration.ofSeconds(10));\n      testing.clearData();\n      testing.waitAndAssertMetrics(\n          INSTRUMENTATION_NAME,\n          metric ->\n              metric\n                  .hasName(metricName)\n                  .hasDoubleGaugeSatisfying(\n                      gauge -> gauge.hasPointsSatisfying(point -> point.hasValue(42))));\n\n      return new WeakReference<>(appLoader);\n    }\n  }",
+          "path": "instrumentation/micrometer/micrometer-1.5/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/micrometer/v1_5/MicrometerCallbackGcCloseTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d56867428532dba7a47ac58c78e473e7eb71b137/instrumentation/micrometer/micrometer-1.5/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/micrometer/v1_5/MicrometerCallbackGcCloseTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static WeakReference<ClassLoader> registerGaugeAndAssert(\n      String metricName, ClassLoader micrometerLoader, boolean useGlobalRegistry) throws Exception {\n    URL testClasses = GaugeRegistrar.class.getProtectionDomain().getCodeSource().getLocation();\n    try (URLClassLoader pluginLoader =\n        new ChildFirstGaugeClassLoader(new URL[] {testClasses}, micrometerLoader)) {\n      Class<?> registrar = pluginLoader.loadClass(GaugeRegistrar.class.getName());\n      assertThat(registrar.getClassLoader()).isSameAs(pluginLoader);\n      assertThat(\n              Class.forName(\"io.micrometer.core.instrument.Metrics\", false, pluginLoader)\n                  .getClassLoader())\n          .isSameAs(micrometerLoader);\n\n      Thread thread = Thread.currentThread();\n      ClassLoader originalContextClassLoader = thread.getContextClassLoader();\n      try {\n        thread.setContextClassLoader(null);\n        registrar\n            .getMethod(\"register\", String.class, boolean.class)\n            .invoke(null, metricName, useGlobalRegistry);\n      } finally {\n        thread.setContextClassLoader(originalContextClassLoader);\n      }\n\n      testing.waitAndAssertMetrics(\n          INSTRUMENTATION_NAME,\n          metric ->\n              metric\n                  .hasName(metricName)\n                  .hasDoubleGaugeSatisfying(\n                      gauge -> gauge.hasPointsSatisfying(point -> point.hasValue(42))));\n\n      return new WeakReference<>(pluginLoader);\n    }\n  }",
+          "path": "instrumentation/micrometer/micrometer-1.5/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/micrometer/v1_5/MicrometerCallbackGcCloseTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a16a1008f856755dc9d17731492898e299bbc10c/instrumentation/micrometer/micrometer-1.5/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/micrometer/v1_5/MicrometerCallbackGcCloseTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86-5Efx",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/397f95413d1aefa63dff22c81709a333878d2e6b/instrumentation/micrometer/micrometer-1.5/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/micrometer/v1_5/GaugeRegistrar.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/397f95413d1aefa63dff22c81709a333878d2e6b/instrumentation/micrometer/micrometer-1.5/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/micrometer/v1_5/MicrometerCallbackGcCloseTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d56867428532dba7a47ac58c78e473e7eb71b137/instrumentation/micrometer/micrometer-1.5/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/micrometer/v1_5/GaugeRegistrar.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d56867428532dba7a47ac58c78e473e7eb71b137/instrumentation/micrometer/micrometer-1.5/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/micrometer/v1_5/MicrometerCallbackGcCloseTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d56867428532dba7a47ac58c78e473e7eb71b137/instrumentation/micrometer/micrometer-1.5/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/micrometer/v1_5/MicrometerTestApp.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "instrumentation/micrometer/micrometer-1.5/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/micrometer/v1_5/GaugeRegistrar.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d56867428532dba7a47ac58c78e473e7eb71b137/instrumentation/micrometer/micrometer-1.5/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/micrometer/v1_5/GaugeRegistrar.java"
+        },
+        "reviewed": {
+          "excerpt": "  public static void registerStrongTimeGauge(String metricName) throws Exception {\n    MeterRegistry registry = Metrics.globalRegistry.getRegistries().iterator().next();\n    TimeGauge.Builder<AtomicLong> builder =\n        TimeGauge.builder(metricName, VALUE, MILLISECONDS, AtomicLong::doubleValue);\n    // strongReference was added after the 1.5 compile-time baseline.\n    TimeGauge.Builder.class.getMethod(\"strongReference\", boolean.class).invoke(builder, true);\n    builder.register(registry);\n  }",
+          "path": "instrumentation/micrometer/micrometer-1.5/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/micrometer/v1_5/GaugeRegistrar.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/397f95413d1aefa63dff22c81709a333878d2e6b/instrumentation/micrometer/micrometer-1.5/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/micrometer/v1_5/GaugeRegistrar.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86-5q45",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/90eec25e15d7ccd754bb0b1b4193cb702034ecf2/instrumentation/micrometer/micrometer-1.5/library/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/internal/ObservableCallbackRegistrar.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/90eec25e15d7ccd754bb0b1b4193cb702034ecf2/instrumentation/micrometer/micrometer-1.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/micrometer/v1_5/MicrometerCallbackRegistrar.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d56867428532dba7a47ac58c78e473e7eb71b137/instrumentation/micrometer/micrometer-1.5/library/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/internal/MetricCallbackRegistrar.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d56867428532dba7a47ac58c78e473e7eb71b137/instrumentation/micrometer/micrometer-1.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/micrometer/v1_5/ClassLoaderScopedCallbackRegistrar.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Override\n  public <T> AutoCloseable register(\n      Consumer<T> callback, Function<Consumer<T>, AutoCloseable> buildWithCallback) {\n    WeakReference<Consumer<T>> callbackRef = new WeakReference<>(callback);\n    WeakRefConsumer<T> weakCallback = new WeakRefConsumer<>(callbackRef);\n    AutoCloseable sdkHandle = buildWithCallback.apply(weakCallback);\n    weakCallback.closeWhenCollected(sdkHandle);\n    retainedCallbacks.add(callback);\n    return () -> closeAndReleaseCallback(sdkHandle, callbackRef);\n  }\n\n  private static void closeAndReleaseCallback(\n      AutoCloseable sdkHandle, WeakReference<? extends Consumer<?>> callbackRef) throws Exception {\n    try {\n      sdkHandle.close();\n    } finally {\n      Consumer<?> callback = callbackRef.get();\n      if (callback != null) {\n        retainedCallbacks.remove(callback);\n      }\n    }\n  }",
+          "path": "instrumentation/micrometer/micrometer-1.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/micrometer/v1_5/ClassLoaderScopedCallbackRegistrar.java",
+          "source": "merged-lookup-1-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d56867428532dba7a47ac58c78e473e7eb71b137/instrumentation/micrometer/micrometer-1.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/micrometer/v1_5/ClassLoaderScopedCallbackRegistrar.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Override\n  public <T, H extends AutoCloseable> Registration<H> register(\n      Consumer<T> callback, Class<?> ownerClass, Function<Consumer<T>, H> buildWithCallback) {\n    callbacks.get(ownerClass).add(callback);\n\n    WeakRefConsumer<T> weakCallback = new WeakRefConsumer<>(new WeakReference<>(callback));\n    CallbackToken token = new CallbackToken(ownerClass, callback);\n    try {\n      H instrument = buildWithCallback.apply(weakCallback);\n      weakCallback.closeWhenCollected(instrument);\n      return new Registration<>(instrument, token::release);\n    } catch (RuntimeException | Error e) {\n      token.release();\n      throw e;\n    }\n  }",
+          "path": "instrumentation/micrometer/micrometer-1.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/micrometer/v1_5/MicrometerCallbackRegistrar.java",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/90eec25e15d7ccd754bb0b1b4193cb702034ecf2/instrumentation/micrometer/micrometer-1.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/micrometer/v1_5/MicrometerCallbackRegistrar.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86_XqOS",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/98f81a89ccd0881f923a73a6b76a45c81974cba2/instrumentation/micrometer/micrometer-1.5/library/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/OpenTelemetryMeterRegistry.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/98f81a89ccd0881f923a73a6b76a45c81974cba2/instrumentation/micrometer/micrometer-1.5/library/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/OpenTelemetryGauge.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/98f81a89ccd0881f923a73a6b76a45c81974cba2/instrumentation/micrometer/micrometer-1.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/micrometer/v1_5/MicrometerCallbackRegistrar.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d56867428532dba7a47ac58c78e473e7eb71b137/instrumentation/micrometer/micrometer-1.5/library/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/OpenTelemetryMeterRegistry.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d56867428532dba7a47ac58c78e473e7eb71b137/instrumentation/micrometer/micrometer-1.5/library/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/OpenTelemetryGauge.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d56867428532dba7a47ac58c78e473e7eb71b137/instrumentation/micrometer/micrometer-1.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/micrometer/v1_5/ClassLoaderScopedCallbackRegistrar.java"
+      ],
+      "id": "PRRT_kwDODJKVX86_YQuI",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86_Yo4k",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX86_YQuI",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bb9138bb60db6e7d6b42992b605dc8d6bf9f1432/instrumentation/micrometer/micrometer-1.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/micrometer/v1_5/MicrometerCallbackRegistrar.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d56867428532dba7a47ac58c78e473e7eb71b137/instrumentation/micrometer/micrometer-1.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/micrometer/v1_5/ClassLoaderScopedCallbackRegistrar.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bb9138bb60db6e7d6b42992b605dc8d6bf9f1432/instrumentation/micrometer/micrometer-1.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/micrometer/v1_5/MicrometerSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d56867428532dba7a47ac58c78e473e7eb71b137/instrumentation/micrometer/micrometer-1.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/micrometer/v1_5/MicrometerSingletons.java"
+      ],
+      "id": "PRRT_kwDODJKVX86_eh7t",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4f5fa457ce900af9b24de8de9307c7a166993bb5/instrumentation/micrometer/micrometer-1.5/library/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/internal/ObservableCallbackRegistrar.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d56867428532dba7a47ac58c78e473e7eb71b137/instrumentation/micrometer/micrometer-1.5/library/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/internal/ObservableCallbackRegistrar.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d56867428532dba7a47ac58c78e473e7eb71b137/instrumentation/micrometer/micrometer-1.5/library/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/internal/MetricCallbackRegistrar.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4f5fa457ce900af9b24de8de9307c7a166993bb5/instrumentation/micrometer/micrometer-1.5/library/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/internal/Internal.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d56867428532dba7a47ac58c78e473e7eb71b137/instrumentation/micrometer/micrometer-1.5/library/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/internal/Internal.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4f5fa457ce900af9b24de8de9307c7a166993bb5/instrumentation/micrometer/micrometer-1.5/library/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/OpenTelemetryFunctionTimer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d56867428532dba7a47ac58c78e473e7eb71b137/instrumentation/micrometer/micrometer-1.5/library/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/OpenTelemetryFunctionTimer.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "public interface MetricCallbackRegistrar {\n\n  <T> AutoCloseable register(\n      Consumer<T> callback, Function<Consumer<T>, AutoCloseable> buildWithCallback);\n\n  static MetricCallbackRegistrar direct() {\n    return Direct.INSTANCE;\n  }",
+          "path": "instrumentation/micrometer/micrometer-1.5/library/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/internal/MetricCallbackRegistrar.java",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d56867428532dba7a47ac58c78e473e7eb71b137/instrumentation/micrometer/micrometer-1.5/library/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/internal/MetricCallbackRegistrar.java"
+        },
+        "reviewed": {
+          "excerpt": "public interface ObservableCallbackRegistrar {\n\n  <T> AutoCloseable register(\n      Consumer<T> callback, Function<Consumer<T>, AutoCloseable> buildWithCallback);\n\n  static ObservableCallbackRegistrar direct() {\n    return Direct.INSTANCE;\n  }",
+          "path": "instrumentation/micrometer/micrometer-1.5/library/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/internal/ObservableCallbackRegistrar.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4f5fa457ce900af9b24de8de9307c7a166993bb5/instrumentation/micrometer/micrometer-1.5/library/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/internal/ObservableCallbackRegistrar.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86_fJ6a",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

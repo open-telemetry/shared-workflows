@@ -1,0 +1,38 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "9c8908ca701ebb28b25b84178c7849f28a9fefc7dbfa45fb2d817409cdcaf1d3",
+  "input_digest": "f2a4cc528aef01124242275779300e43d2a3eef072d827251bfa72643a9cdfbb",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/985522a19608ca9c4d8a1b3e3821bd59ec33344a/tox.ini",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/985522a19608ca9c4d8a1b3e3821bd59ec33344a/AGENTS.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c55a485b0fe47a980664c1f48060a6f43a64787e/tox.ini",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c55a485b0fe47a980664c1f48060a6f43a64787e/AGENTS.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/c55a485b0fe47a980664c1f48060a6f43a64787e",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/289a8f6e1f1c865fc85861ce0e2fd61d5f77c1f2"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "# Run a package's conformance scenarios (only *-conformance envs collect test_conformance.py)\nuv run tox -e py314-test-instrumentation-genai-openai-conformance",
+          "path": "AGENTS.md",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c55a485b0fe47a980664c1f48060a6f43a64787e/AGENTS.md"
+        },
+        "reviewed": {
+          "excerpt": "# Run a package's conformance scenarios (only *-conformance envs collect test_conformance.py)\nuv run tox -e py312-test-instrumentation-genai-openai-conformance",
+          "path": "AGENTS.md",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/985522a19608ca9c4d8a1b3e3821bd59ec33344a/AGENTS.md"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86PtIk8",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

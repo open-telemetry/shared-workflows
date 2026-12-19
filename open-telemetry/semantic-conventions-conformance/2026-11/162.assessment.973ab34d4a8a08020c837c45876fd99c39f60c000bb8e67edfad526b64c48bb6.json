@@ -1,0 +1,353 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "a4080bed40a3383e331f165e60cedaff0a809822d0069b9244fcc5bd2d2bed95",
+  "input_digest": "973ab34d4a8a08020c837c45876fd99c39f60c000bb8e67edfad526b64c48bb6",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/5921d581e3816dd9cff293f117b5f5da9fbbc747/scenarios/http/js/fetch/scenarios/client.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/559b4abff315fa2304a12a2dc59542ee9f684724/scenarios/http/js/fetch/scenarios/client.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/559b4abff315fa2304a12a2dc59542ee9f684724/tools/http/test-client/js/src/response.js"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  // Parsed, not compared as text: whitespace and key order are a language's\n  // choice of JSON writer, and neither is part of the contract.\n  const expected = JSON.parse(renderResponseBody(exchange, exchange.body));\n  let actual;\n  try {\n    actual = JSON.parse(response.body);\n  } catch (error) {\n    throw new Error(\n      `${where} answered ${JSON.stringify(String(response.body).slice(0, 60))}, ` +\n        \"which is not JSON\",\n      { cause: error },\n    );\n  }\n  if (!isJsonEqual(actual, expected)) {\n    throw new Error(\n      `${where} answered ${JSON.stringify(actual)}, but the contract's ` +\n        `request answers ${JSON.stringify(expected)}`,\n    );\n  }",
+          "path": "tools/http/test-client/js/src/response.js",
+          "source": "merged-3",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/559b4abff315fa2304a12a2dc59542ee9f684724/tools/http/test-client/js/src/response.js"
+        },
+        "reviewed": {
+          "excerpt": "    const expected = exchange.responseBody.replace(\n      \"${requestBody}\",\n      exchange.body ?? \"{}\",\n    );\n    if (\n      JSON.stringify(JSON.parse(body)) !== JSON.stringify(JSON.parse(expected))\n    ) {\n      throw new Error(\n        `${exchange.method} ${exchange.path} answered outside the contract`,\n      );\n    }",
+          "path": "scenarios/http/js/fetch/scenarios/client.js",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/5921d581e3816dd9cff293f117b5f5da9fbbc747/scenarios/http/js/fetch/scenarios/client.js"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6dptIj",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7c63349fc98b3022cb4d6bac86938bb2770eb593/scenarios/http/js/fetch/opentelemetry-fetch/client/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/559b4abff315fa2304a12a2dc59542ee9f684724/scenarios/http/js/fetch/opentelemetry-fetch/client/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/ca987440d56edda9256ffb999ce1395798d25dbd"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "instrumentation_library: \"@opentelemetry/instrumentation-fetch\"\nscenario_contract: ../../../../../../tools/http/test-client/contract.yaml\n\nsetup: otel-conformance-js install\n\n# A browser exports OTLP/HTTP only. The page posts to its own origin, which\n# relays to the runner's bridge.\notlp_protocol: http/protobuf\n\n# The mock server answers the same contract; the page reaches it through its\n# own origin, which proxies to ${MOCK_SERVER_URL}.\nserver:\n  run: http-mock-server --port ${PORT}\n\nscenario_run: node ../client.js",
+          "path": "scenarios/http/js/fetch/opentelemetry-fetch/client/conformance.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/559b4abff315fa2304a12a2dc59542ee9f684724/scenarios/http/js/fetch/opentelemetry-fetch/client/conformance.yaml"
+        },
+        "reviewed": {
+          "excerpt": "instrumentation_library: \"@opentelemetry/instrumentation-fetch\"\n\nsetup: otel-conformance-js install\n\nserver:\n  run: http-mock-server --port ${PORT}\n\nscenarios:\n  client:\n    run: node ../client.js",
+          "path": "scenarios/http/js/fetch/opentelemetry-fetch/client/conformance.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7c63349fc98b3022cb4d6bac86938bb2770eb593/scenarios/http/js/fetch/opentelemetry-fetch/client/conformance.yaml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6wRBBH",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3c447c514a63c1d5ad28a1f16f58eadf941912a3/scenarios/http/js/package-lock.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3c447c514a63c1d5ad28a1f16f58eadf941912a3/scenarios/http/js/package-lock.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/559b4abff315fa2304a12a2dc59542ee9f684724/scenarios/http/js/package-lock.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3c447c514a63c1d5ad28a1f16f58eadf941912a3/scenarios/http/js/package-lock.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/559b4abff315fa2304a12a2dc59542ee9f684724/scenarios/http/js/package-lock.json"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    \"node_modules/@otel-conformance/browser-runner\": {\n      \"version\": \"0.1.0\",\n      \"resolved\": \"file:../../../tools/js/browser-runner\",\n      \"license\": \"Apache-2.0\",\n      \"dependencies\": {\n        \"esbuild\": \"0.28.2\",\n        \"playwright-core\": \"1.64.1\"\n      }\n    },",
+          "path": "scenarios/http/js/package-lock.json",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/559b4abff315fa2304a12a2dc59542ee9f684724/scenarios/http/js/package-lock.json"
+        },
+        "reviewed": {
+          "excerpt": "    \"node_modules/@otel-conformance/browser-runner\": {\n      \"version\": \"0.1.0\",\n      \"resolved\": \"file:../../../tools/js/browser-runner\",\n      \"license\": \"Apache-2.0\",\n      \"dependencies\": {\n        \"@grpc/grpc-js\": \"1.14.4\",\n        \"@playwright/test\": \"1.62.1\",\n        \"esbuild\": \"0.28.2\"\n      }\n    },",
+          "path": "scenarios/http/js/package-lock.json",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3c447c514a63c1d5ad28a1f16f58eadf941912a3/scenarios/http/js/package-lock.json"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6yhpwJ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3c447c514a63c1d5ad28a1f16f58eadf941912a3/scenarios/http/js/fetch/scenarios/package.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/559b4abff315fa2304a12a2dc59542ee9f684724/scenarios/http/js/fetch/scenarios/package.json"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  \"dependencies\": {\n    \"@otel-conformance/http-test-client\": \"file:../../../../../tools/http/test-client/js\"\n  }",
+          "path": "scenarios/http/js/fetch/scenarios/package.json",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/559b4abff315fa2304a12a2dc59542ee9f684724/scenarios/http/js/fetch/scenarios/package.json"
+        },
+        "reviewed": {
+          "excerpt": "  \"dependencies\": {\n    \"@otel-conformance/http-test-client\": \"0.1.0\"\n  }",
+          "path": "scenarios/http/js/fetch/scenarios/package.json",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3c447c514a63c1d5ad28a1f16f58eadf941912a3/scenarios/http/js/fetch/scenarios/package.json"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6yhzmO",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3c447c514a63c1d5ad28a1f16f58eadf941912a3/scenarios/http/js/package.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/559b4abff315fa2304a12a2dc59542ee9f684724/scenarios/http/js/package.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/d3afc7e067ceb42fd9c7cb2de2526b5a297f2c07"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    \"test\": \"npm ci --ignore-scripts --prefix ../../../tools/http/test-client/js && npm --prefix ../../../tools/http/test-client/js test && npm --prefix ../../../tools/js/scenario-sdk test && npm ci --ignore-scripts --prefix ../../../tools/js/browser-runner && npm --prefix ../../../tools/js/browser-runner test && node --test fetch/opentelemetry-fetch/test/client.test.js\",",
+          "path": "scenarios/http/js/package.json",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/559b4abff315fa2304a12a2dc59542ee9f684724/scenarios/http/js/package.json"
+        },
+        "reviewed": {
+          "excerpt": "    \"test\": \"npm ci --ignore-scripts --prefix ../../../tools/http/test-client/js && npm --prefix ../../../tools/http/test-client/js test && npm --prefix ../../../tools/js/scenario-sdk test && node node_modules/@otel-conformance/browser-runner/test/index.test.js && node fetch/opentelemetry-fetch/test/client.test.js\",",
+          "path": "scenarios/http/js/package.json",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3c447c514a63c1d5ad28a1f16f58eadf941912a3/scenarios/http/js/package.json"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6yhzmX",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3c447c514a63c1d5ad28a1f16f58eadf941912a3/scenarios/http/js/fetch/scenarios/client.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3c447c514a63c1d5ad28a1f16f58eadf941912a3/tools/http/test-client/js/src/contract.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/559b4abff315fa2304a12a2dc59542ee9f684724/scenarios/http/js/fetch/scenarios/client.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/559b4abff315fa2304a12a2dc59542ee9f684724/tools/http/test-client/js/src/contract.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/d3afc7e067ceb42fd9c7cb2de2526b5a297f2c07"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    const response = await fetch(`${baseUrl}${exchange.path}`, {\n      method: exchange.method,\n      headers: exchange.body === null ? {} : { \"content-type\": CONTENT_TYPE },\n      body: exchange.body,\n    });\n    const body = await response.text();\n    answered.push(`${exchange.method} ${exchange.path} -> ${response.status}`);\n    verify(exchange, { status: response.status, body });",
+          "path": "scenarios/http/js/fetch/scenarios/client.js",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/559b4abff315fa2304a12a2dc59542ee9f684724/scenarios/http/js/fetch/scenarios/client.js"
+        },
+        "reviewed": {
+          "excerpt": "    const response = await fetch(`${baseUrl}${exchange.path}`, {\n      method: exchange.method,\n      headers:\n        exchange.body === null ? {} : { \"content-type\": \"application/json\" },\n      body: exchange.body,\n    });\n    const body = await response.text();\n    if (response.status !== exchange.status) {\n      throw new Error(\n        `${exchange.method} ${exchange.path} answered ${response.status}, expected ${exchange.status}`,\n      );\n    }\n    const expected = exchange.responseBody.replace(\n      \"${requestBody}\",\n      () => exchange.body ?? \"{}\",\n    );\n    if (!isJsonEqual(JSON.parse(body), JSON.parse(expected))) {\n      throw new Error(\n        `${exchange.method} ${exchange.path} answered outside the contract`,\n      );\n    }",
+          "path": "scenarios/http/js/fetch/scenarios/client.js",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3c447c514a63c1d5ad28a1f16f58eadf941912a3/scenarios/http/js/fetch/scenarios/client.js"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6yhzmZ",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3c447c514a63c1d5ad28a1f16f58eadf941912a3/tools/js/browser-runner/index.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/559b4abff315fa2304a12a2dc59542ee9f684724/tools/js/browser-runner/index.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/d3afc7e067ceb42fd9c7cb2de2526b5a297f2c07"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "async function launchBrowser(browserType) {\n  const channel = process.env[CHANNEL_VARIABLE] || \"chrome\";\n  try {\n    return await browserType.launch({ channel });\n  } catch (error) {\n    try {\n      return await browserType.launch();\n    } catch (fallback) {\n      throw new AggregateError(\n        [error, fallback],\n        `could not launch ${channel} or Playwright's Chromium`,\n      );\n    }\n  }\n}",
+          "path": "tools/js/browser-runner/index.js",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/559b4abff315fa2304a12a2dc59542ee9f684724/tools/js/browser-runner/index.js"
+        },
+        "reviewed": {
+          "excerpt": "async function launchBrowser(browserType = chromium) {\n  try {\n    return await browserType.launch({ channel: \"chrome\", headless: true });\n  } catch {\n    return browserType.launch({ headless: true });\n  }\n}",
+          "path": "tools/js/browser-runner/index.js",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3c447c514a63c1d5ad28a1f16f58eadf941912a3/tools/js/browser-runner/index.js"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6yhzmd",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3c447c514a63c1d5ad28a1f16f58eadf941912a3/tools/js/browser-runner/index.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/559b4abff315fa2304a12a2dc59542ee9f684724/tools/js/browser-runner/index.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/559b4abff315fa2304a12a2dc59542ee9f684724/tools/js/browser-runner/test/fixtures/throws.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/559b4abff315fa2304a12a2dc59542ee9f684724/tools/js/browser-runner/test/index.test.js"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    tab.on(\"pageerror\", (error) => console.error(\"browser page error:\", error));\n    let loaded = false;\n    const failedToLoad = new Promise((_, reject) =>\n      tab.once(\"pageerror\", (error) => {\n        if (!loaded) {\n          reject(new Error(\"the page threw while loading\", { cause: error }));\n        }\n      }),\n    );\n    const result = await within(\n      Promise.race([\n        (async () => {\n          await tab.goto(`http://127.0.0.1:${server.address().port}/`);\n          await tab.waitForFunction(\n            () => typeof globalThis.runScenario === \"function\",\n            null,\n            { timeout: 0 },\n          );\n          loaded = true;\n          return tab.evaluate((value) => globalThis.runScenario(value), data);\n        })(),\n        failedToLoad,\n      ]),",
+          "path": "tools/js/browser-runner/index.js",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/559b4abff315fa2304a12a2dc59542ee9f684724/tools/js/browser-runner/index.js"
+        },
+        "reviewed": {
+          "excerpt": "    const page = await browser.newPage();\n    await page.goto(bridgeUrl);\n    await page.waitForFunction(\n      () => window.__otelConformanceResult !== undefined,\n    );\n    const result = await page.evaluate(() => window.__otelConformanceResult);",
+          "path": "tools/js/browser-runner/index.js",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3c447c514a63c1d5ad28a1f16f58eadf941912a3/tools/js/browser-runner/index.js"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6yhzmg",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3c447c514a63c1d5ad28a1f16f58eadf941912a3/tools/http/test-client/js/src/client-workload.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/559b4abff315fa2304a12a2dc59542ee9f684724/tools/http/test-client/js/src/client-workload.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/559b4abff315fa2304a12a2dc59542ee9f684724/tools/http/test-client/js/src/response.js"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  const expected = JSON.parse(renderResponseBody(exchange, exchange.body));\n  let actual;\n  try {\n    actual = JSON.parse(response.body);\n  } catch (error) {\n    throw new Error(\n      `${where} answered ${JSON.stringify(String(response.body).slice(0, 60))}, ` +\n        \"which is not JSON\",\n      { cause: error },\n    );\n  }",
+          "path": "tools/http/test-client/js/src/response.js",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/559b4abff315fa2304a12a2dc59542ee9f684724/tools/http/test-client/js/src/response.js"
+        },
+        "reviewed": {
+          "excerpt": "  const expected = JSON.parse(renderResponseBody(exchange, exchange.body));\n  const actual = JSON.parse(response.body);",
+          "path": "tools/http/test-client/js/src/client-workload.js",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3c447c514a63c1d5ad28a1f16f58eadf941912a3/tools/http/test-client/js/src/client-workload.js"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6yhzmk",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3c447c514a63c1d5ad28a1f16f58eadf941912a3/tools/http/runner/tests/test_browser_contract.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/559b4abff315fa2304a12a2dc59542ee9f684724/tools/http/runner/tests/test_browser_contract.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/559b4abff315fa2304a12a2dc59542ee9f684724/tools/http/test-client/js/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/559b4abff315fa2304a12a2dc59542ee9f684724/tools/http/test-client/js/src/client-workload.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/d3afc7e067ceb42fd9c7cb2de2526b5a297f2c07"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "tools/http/runner/tests/test_browser_contract.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/559b4abff315fa2304a12a2dc59542ee9f684724/tools/http/runner/tests/test_browser_contract.py"
+        },
+        "reviewed": {
+          "excerpt": "    assert browser.scenarios.keys() == reference.scenarios.keys()\n    for name, scenario in browser.scenarios.items():\n        expected = reference.scenarios[name]\n        assert replace(scenario, directory=expected.directory) == expected",
+          "path": "tools/http/runner/tests/test_browser_contract.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3c447c514a63c1d5ad28a1f16f58eadf941912a3/tools/http/runner/tests/test_browser_contract.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6yhzml",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3c447c514a63c1d5ad28a1f16f58eadf941912a3/tools/js/browser-runner/index.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/559b4abff315fa2304a12a2dc59542ee9f684724/tools/js/browser-runner/index.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/d3afc7e067ceb42fd9c7cb2de2526b5a297f2c07"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    const exported = EXPORT_PATH.exec(request.url);\n    if (request.method === \"POST\" && exported) {\n      let body;\n      try {\n        body = await readBody(request);\n      } catch (error) {\n        refused.push(`${exported[1]} failed: ${error.message}`);\n        response.destroy();\n        return;\n      }\n      relay(otlpEndpoint, exported[1], request, body, response, refused);\n      return;\n    }",
+          "path": "tools/js/browser-runner/index.js",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/559b4abff315fa2304a12a2dc59542ee9f684724/tools/js/browser-runner/index.js"
+        },
+        "reviewed": {
+          "excerpt": "        if (\n          request.method === \"POST\" &&\n          request.url === `${BRIDGE_PATH}/v1/traces`\n        ) {\n          await forward(collector, await read(request));\n          response.writeHead(200);\n          response.end();\n          return;\n        }",
+          "path": "tools/js/browser-runner/index.js",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3c447c514a63c1d5ad28a1f16f58eadf941912a3/tools/js/browser-runner/index.js"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6yiNk8",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3c447c514a63c1d5ad28a1f16f58eadf941912a3/scenarios/http/js/fetch/opentelemetry-fetch/browser.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/559b4abff315fa2304a12a2dc59542ee9f684724/scenarios/http/js/fetch/opentelemetry-fetch/browser.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/d3afc7e067ceb42fd9c7cb2de2526b5a297f2c07"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    waitForExpectedSpans() {\n      return within(\n        complete,\n        SPANS_TIMEOUT_MILLIS,\n        () => `expected ${expected} Fetch spans, exported ${exported}`,\n      );\n    },",
+          "path": "scenarios/http/js/fetch/opentelemetry-fetch/browser.js",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/559b4abff315fa2304a12a2dc59542ee9f684724/scenarios/http/js/fetch/opentelemetry-fetch/browser.js"
+        },
+        "reviewed": {
+          "excerpt": "    waitForExpectedSpans() {\n      return complete;\n    },",
+          "path": "scenarios/http/js/fetch/opentelemetry-fetch/browser.js",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3c447c514a63c1d5ad28a1f16f58eadf941912a3/scenarios/http/js/fetch/opentelemetry-fetch/browser.js"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6yiNlC",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3c447c514a63c1d5ad28a1f16f58eadf941912a3/tools/js/browser-runner/test/index.test.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/559b4abff315fa2304a12a2dc59542ee9f684724/tools/js/browser-runner/test/index.test.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/d3afc7e067ceb42fd9c7cb2de2526b5a297f2c07"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  it(\"fails when the endpoint answers an export with an error\", async () => {\n    const otlp = await endpoint(500);\n    try {\n      await assert.rejects(\n        run(otlp, \"exports\", { data: { path: \"/\" } }),\n        /exports were not accepted: \\/v1\\/traces answered 500/,\n      );\n    } finally {\n      closeAll(otlp);\n    }\n  });\n\n  it(\"fails when the endpoint is unreachable\", async () => {\n    const closed = await endpoint();\n    const otlp = url(closed);\n    await new Promise((resolve) => closed.close(resolve));\n    await assert.rejects(\n      run(otlp, \"exports\", { data: { path: \"/\" } }),\n      /exports were not accepted: \\/v1\\/traces failed: /,\n    );\n  });",
+          "path": "tools/js/browser-runner/test/index.test.js",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/559b4abff315fa2304a12a2dc59542ee9f684724/tools/js/browser-runner/test/index.test.js"
+        },
+        "reviewed": {
+          "excerpt": "  try {\n    await runBrowserScenario({\n      entrypoint: path.join(__dirname, \"fixtures\", \"browser.js\"),\n      exchanges: [],\n    });\n  } finally {\n    process.env.MOCK_SERVER_URL = previous.mock;\n    process.env.OTEL_EXPORTER_OTLP_ENDPOINT = previous.endpoint;\n    await close(mock);\n    collector.forceShutdown();\n  }\n  assert.deepEqual(telemetry, Buffer.from([1, 2, 3]));\n});",
+          "path": "tools/js/browser-runner/test/index.test.js",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3c447c514a63c1d5ad28a1f16f58eadf941912a3/tools/js/browser-runner/test/index.test.js"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6yiNlF",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

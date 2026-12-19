@@ -1,0 +1,40 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "b0da10328a45620ae06f77f7f14f46f21eca929d9e426e5e92f0f963d5d663a5",
+  "input_digest": "19f61d275bea1e2a65cef9cbaa2524c24def38354c1ada72ad62d60fcec2a1b6",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/a1dd27e7b415b9711e2a4dc340f1127f98bd6237/Makefile",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/fdeed7657131e6f383b388161479421353534fbe/Makefile",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/65ee66fc50742e61cb1430b921e6c24882869038"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "# Build the release assets for the development registry, which includes\n# items at every stability level:\n#   manifest-dev.yaml  publication manifest, served at the schema URL\n#   registry-dev.yaml  resolved registry that the manifest points to\n# The -dev suffix keeps these names distinct from a future stable\n# registry's assets, which can be attached to the same GitHub release.\npackage-dev:",
+          "path": "Makefile",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/fdeed7657131e6f383b388161479421353534fbe/Makefile"
+        },
+        "reviewed": {
+          "excerpt": "# Build the release assets. The -dev suffix leaves room for stable assets in\n# the same release.\npackage-dev:",
+          "path": "Makefile",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/a1dd27e7b415b9711e2a4dc340f1127f98bd6237/Makefile"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM65ukKp",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM65vR8O",
+      "kind": null,
+      "status": "other"
+    }
+  ]
+}

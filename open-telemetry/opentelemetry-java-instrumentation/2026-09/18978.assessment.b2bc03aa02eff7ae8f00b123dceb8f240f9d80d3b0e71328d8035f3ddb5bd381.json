@@ -1,0 +1,1434 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "140085076cea3f6d38b3e830c4a32ba665dca7530e3679273e9cbbd17dabd661",
+  "input_digest": "b2bc03aa02eff7ae8f00b123dceb8f240f9d80d3b0e71328d8035f3ddb5bd381",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ebf6399209a74bec5fd1ac9428fe084c96838261/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/OpenTelemetryMetricsReporter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ebf6399209a74bec5fd1ac9428fe084c96838261/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaMetricRegistry.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/OpenTelemetryMetricsReporter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaMetricRegistry.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaMetricRegistry.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    Attributes staticAttributes = toAttributes(metricName.tags());\n    AutoCloseable observable =\n        createObservable(\n            meter, staticAttributes, instrumentDescriptor, kafkaMetric, clusterIdSupplier);\n    return RegisteredObservable.create(\n        metricName, instrumentDescriptor, staticAttributes, observable);",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaMetricRegistry.java",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaMetricRegistry.java"
+        },
+        "reviewed": {
+          "excerpt": "    Attributes attributes = toAttributes(metricName.tags(), clusterId);\n    AutoCloseable observable =\n        createObservable(meter, attributes, instrumentDescriptor, kafkaMetric);\n    return RegisteredObservable.create(metricName, instrumentDescriptor, attributes, observable);",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaMetricRegistry.java",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ebf6399209a74bec5fd1ac9428fe084c96838261/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaMetricRegistry.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86JLhy-",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ebf6399209a74bec5fd1ac9428fe084c96838261/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/OpenTelemetryMetricsReporter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ebf6399209a74bec5fd1ac9428fe084c96838261/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaMetricRegistry.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/OpenTelemetryMetricsReporter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaMetricRegistry.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaMetricRegistry.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    Attributes staticAttributes = toAttributes(metricName.tags());\n    AutoCloseable observable =\n        createObservable(\n            meter, staticAttributes, instrumentDescriptor, kafkaMetric, clusterIdSupplier);\n    return RegisteredObservable.create(\n        metricName, instrumentDescriptor, staticAttributes, observable);",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaMetricRegistry.java",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaMetricRegistry.java"
+        },
+        "reviewed": {
+          "excerpt": "    Attributes attributes = toAttributes(metricName.tags(), clusterId);\n    AutoCloseable observable =\n        createObservable(meter, attributes, instrumentDescriptor, kafkaMetric);\n    return RegisteredObservable.create(metricName, instrumentDescriptor, attributes, observable);",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaMetricRegistry.java",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ebf6399209a74bec5fd1ac9428fe084c96838261/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaMetricRegistry.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86JLhzr",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ebf6399209a74bec5fd1ac9428fe084c96838261/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static final VirtualField<Consumer<?, ?>, KafkaClusterId> CONSUMER_CLUSTER_ID_FIELD =\n      VirtualField.find(Consumer.class, KafkaClusterId.class);\n\n  private static final VirtualField<Producer<?, ?>, KafkaClusterId> PRODUCER_CLUSTER_ID_FIELD =\n      VirtualField.find(Producer.class, KafkaClusterId.class);",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static final VirtualField<Consumer<?, ?>, String> consumerClusterIdField =\n      VirtualField.find(Consumer.class, String.class);\n  private static final VirtualField<Producer<?, ?>, String> producerClusterIdField =\n      VirtualField.find(Producer.class, String.class);",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ebf6399209a74bec5fd1ac9428fe084c96838261/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86JLh0G",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ebf6399209a74bec5fd1ac9428fe084c96838261/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    try {\n      return (Metadata) field.get(holder);\n    } catch (IllegalAccessException | ClassCastException e) {\n      logReflectionFailureOnce(holder.getClass(), e.toString());\n      return null;\n    }",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java"
+        },
+        "reviewed": {
+          "excerpt": "    } catch (ReflectiveOperationException | RuntimeException ignored) {\n      return null;\n    }",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ebf6399209a74bec5fd1ac9428fe084c96838261/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86JLh0_",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ebf6399209a74bec5fd1ac9428fe084c96838261/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Nullable\n  public static String getClusterId(@Nullable Producer<?, ?> producer) {\n    if (producer == null || !(producer instanceof KafkaProducer)) {\n      return null;\n    }\n    KafkaClusterId cached = PRODUCER_CLUSTER_ID_FIELD.get(producer);\n    if (cached == null) {\n      return initializeClusterId(producer, PRODUCER_CLUSTER_ID_FIELD, producer);\n    }\n    return readClusterId(cached);\n  }",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Nullable\n  public static String getClusterId(@Nullable Producer<?, ?> producer) {\n    if (producer == null) {\n      return null;\n    }\n    String cached = producerClusterIdField.get(producer);\n    if (cached != null) {\n      return cached;\n    }\n    // KafkaProducer holds the `metadata` field directly across all supported versions.\n    String clusterId =\n        KafkaProducer.class.isInstance(producer) ? clusterIdFromMetadataHolder(producer) : null;\n    if (clusterId != null) {\n      producerClusterIdField.set(producer, clusterId);\n    }\n    return clusterId;\n  }",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ebf6399209a74bec5fd1ac9428fe084c96838261/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86JLh0d",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ebf6399209a74bec5fd1ac9428fe084c96838261/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Nullable\n  public static String getClusterId(@Nullable Consumer<?, ?> consumer) {\n    if (consumer == null || !(consumer instanceof KafkaConsumer)) {\n      return null;\n    }\n    KafkaClusterId cached = CONSUMER_CLUSTER_ID_FIELD.get(consumer);\n    if (cached == null) {\n      return initializeClusterId(\n          consumer, CONSUMER_CLUSTER_ID_FIELD, resolveMetadataHolder(consumer));\n    }\n    return readClusterId(cached);\n  }",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Nullable\n  public static String getClusterId(@Nullable Consumer<?, ?> consumer) {\n    if (consumer == null || !KafkaConsumer.class.isInstance(consumer)) {\n      return null;\n    }\n    String cached = consumerClusterIdField.get(consumer);\n    if (cached != null) {\n      return cached;\n    }\n    String clusterId = clusterIdFromMetadataHolder(resolveMetadataHolder(consumer));\n    if (clusterId != null) {\n      consumerClusterIdField.set(consumer, clusterId);\n    }\n    return clusterId;\n  }",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ebf6399209a74bec5fd1ac9428fe084c96838261/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86JLh0x",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ebf6399209a74bec5fd1ac9428fe084c96838261/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaProducerAttributesExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ebf6399209a74bec5fd1ac9428fe084c96838261/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaMetricRegistry.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaProducerAttributesExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaMetricRegistry.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if (request.getRecord().value() == null) {\n      attributes.put(MESSAGING_KAFKA_MESSAGE_TOMBSTONE, true);\n    }\n    attributes.put(KafkaClusterId.ATTRIBUTE_KEY, request.getClusterId());\n  }",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaProducerAttributesExtractor.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaProducerAttributesExtractor.java"
+        },
+        "reviewed": {
+          "excerpt": "    if (request.getRecord().value() == null) {\n      attributes.put(MESSAGING_KAFKA_MESSAGE_TOMBSTONE, true);\n    }\n    String clusterId = request.getClusterId();\n    if (clusterId != null) {\n      attributes.put(MESSAGING_KAFKA_CLUSTER_ID, clusterId);\n    }\n  }",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaProducerAttributesExtractor.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ebf6399209a74bec5fd1ac9428fe084c96838261/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaProducerAttributesExtractor.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86JLh1L",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86NkAf-",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86NkCfG",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/862832a52a3546dbb9996fab47581c8b165a1321/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static final ClassValue<Optional<Field>> metadataFieldCache =\n      new ClassValue<Optional<Field>>() {\n        @Override\n        protected Optional<Field> computeValue(Class<?> holderClass) {",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static final ConcurrentHashMap<Class<?>, Optional<Field>> metadataFieldCache =\n      new ConcurrentHashMap<>();",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/862832a52a3546dbb9996fab47581c8b165a1321/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86NkFhB",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/862832a52a3546dbb9996fab47581c8b165a1321/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java"
+      ],
+      "id": "PRRT_kwDODJKVX86NkGaW",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/862832a52a3546dbb9996fab47581c8b165a1321/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    try {\n      Cluster cluster = metadata.fetch();\n      if (cluster == null || cluster.isBootstrapConfigured()) {\n        return null;\n      }\n      ClusterResource resource = cluster.clusterResource();\n      if (resource == null) {\n        return null;\n      }\n      String id = resource.clusterId();\n      return (id != null && !id.isEmpty()) ? id : null;\n    } catch (RuntimeException ignored) {\n      return null;\n    }",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java"
+        },
+        "reviewed": {
+          "excerpt": "  /** Returns the named method from {@code cache}, looking it up on {@code clazz} on first call. */\n  @Nullable\n  private static Method resolveMethod(\n      ConcurrentHashMap<Class<?>, Method> cache, Class<?> clazz, String methodName)\n      throws NoSuchMethodException {\n    Method m = cache.get(clazz);\n    if (m != null) {\n      return m;\n    }\n    m = clazz.getMethod(methodName);\n    cache.putIfAbsent(clazz, m);\n    return cache.get(clazz);\n  }\n\n  /**\n   * Walks {@code metadata.fetch().clusterResource().clusterId()} on the given holder, reusing\n   * cached reflective handles. All steps are public Kafka API; reflection is used only to reach the",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/862832a52a3546dbb9996fab47581c8b165a1321/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86NkM2A",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/862832a52a3546dbb9996fab47581c8b165a1321/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/OpenTelemetryMetricsReporter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/OpenTelemetryMetricsReporter.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Override\n  public void onUpdate(ClusterResource clusterResource) {\n    if (clusterResource == null) {\n      return;\n    }\n    String id = clusterResource.clusterId();\n    if (id == null || id.isEmpty()) {\n      return;\n    }\n    // No lock: clusterId is volatile and nothing else here is guarded. Taking `lock` would put the\n    // Kafka network thread behind instrument bookkeeping held across closeAllInstruments().\n    if (!id.equals(clusterId)) {\n      clusterId = id;\n    }\n  }",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/OpenTelemetryMetricsReporter.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/OpenTelemetryMetricsReporter.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Override\n  public void onUpdate(ClusterResource clusterResource) {\n    if (clusterResource == null) {\n      return;\n    }\n    String id = clusterResource.clusterId();\n    if (id == null || id.isEmpty()) {\n      return;\n    }\n    synchronized (lock) {\n      if (id.equals(clusterId)) {\n        return;\n      }\n      clusterId = id;\n    }\n    // Re-register the metrics reported so far so instruments registered before the cluster id was\n    // known are upgraded to carry messaging.cluster.id. Many Kafka metrics are added once\n    // and never change again, so without this they would never pick up the attribute. The\n    // higher-dimension replacement logic in metricChange removes the prior instruments.\n    for (KafkaMetric metric : trackedMetrics.values()) {\n      metricChange(metric);\n    }\n  }",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/OpenTelemetryMetricsReporter.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/862832a52a3546dbb9996fab47581c8b165a1321/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/OpenTelemetryMetricsReporter.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Nkj0y",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/862832a52a3546dbb9996fab47581c8b165a1321/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaConsumerAttributesExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/862832a52a3546dbb9996fab47581c8b165a1321/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaClusterId.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaConsumerAttributesExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaClusterId.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  // copied from MessagingIncubatingAttributes\n  static final AttributeKey<String> ATTRIBUTE_KEY =\n      AttributeKey.stringKey(\"messaging.kafka.cluster.id\");",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaClusterId.java",
+          "source": "merged-3",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaClusterId.java"
+        },
+        "reviewed": {
+          "excerpt": "  static final AttributeKey<String> ATTRIBUTE_KEY =\n      AttributeKey.stringKey(\"messaging.cluster.id\");",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaClusterId.java",
+          "source": "reviewed-3",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/862832a52a3546dbb9996fab47581c8b165a1321/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaClusterId.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86NkoeA",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86OHTTU",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1055e2a5a4e5acc0d933c6c1add3729291def798/instrumentation/kafka/kafka-clients/kafka-clients-0.11/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/kafkaclients/v0_11/KafkaProducerInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1055e2a5a4e5acc0d933c6c1add3729291def798/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaProducerRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-0.11/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/kafkaclients/v0_11/KafkaProducerInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaProducerRequest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      KafkaProducerRequest request =\n          KafkaProducerRequest.create(\n              record,\n              clientId,\n              bootstrapServers,\n              PRODUCER_SPAN_CONTEXT_PROPAGATION_ENABLED && canPropagateHeaders,\n              KafkaUtil.getClusterId(producer),\n              producer);\n      AdviceScope adviceScope = AdviceScope.start(request);",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-0.11/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/kafkaclients/v0_11/KafkaProducerInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-0.11/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/kafkaclients/v0_11/KafkaProducerInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "      KafkaProducerRequest request =\n          KafkaProducerRequest.create(record, producer, bootstrapServers);\n      AdviceScope adviceScope = AdviceScope.start(request);",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-0.11/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/kafkaclients/v0_11/KafkaProducerInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1055e2a5a4e5acc0d933c6c1add3729291def798/instrumentation/kafka/kafka-clients/kafka-clients-0.11/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/kafkaclients/v0_11/KafkaProducerInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86P-IHx",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1055e2a5a4e5acc0d933c6c1add3729291def798/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/OpenTelemetryMetricsReporter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/OpenTelemetryMetricsReporter.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        if (curRegisteredObservable.getKafkaMetricName().equals(metric.metricName())) {\n          logger.log(FINEST, \"Replacing instrument: {0}\", curRegisteredObservable);\n          closeInstrument(curRegisteredObservable.getObservable());\n          it.remove();\n        } else if (curRegisteredObservable\n                .getInstrumentDescriptor()\n                .equals(registeredObservable.getInstrumentDescriptor())\n            && attributeKeys.size() > curAttributeKeys.size()\n            && attributeKeys.containsAll(curAttributeKeys)) {\n          logger.log(\n              FINEST,\n              \"Replacing instrument with higher dimension version: {0}\",\n              curRegisteredObservable);\n          closeInstrument(curRegisteredObservable.getObservable());\n          it.remove();\n        }\n      }",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/OpenTelemetryMetricsReporter.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/OpenTelemetryMetricsReporter.java"
+        },
+        "reviewed": {
+          "excerpt": "        if (curRegisteredObservable.getKafkaMetricName().equals(metric.metricName())) {\n          logger.log(FINEST, \"Replacing instrument: {0}\", curRegisteredObservable);\n          closeInstrument(curRegisteredObservable.getObservable());\n          it.remove();\n        }\n      }",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/OpenTelemetryMetricsReporter.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1055e2a5a4e5acc0d933c6c1add3729291def798/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/OpenTelemetryMetricsReporter.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86P-IID",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1055e2a5a4e5acc0d933c6c1add3729291def798/instrumentation/kafka/kafka-clients/kafka-clients-0.11/testing/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/AbstractOpenTelemetryMetricsReporterTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-0.11/testing/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/AbstractOpenTelemetryMetricsReporterTest.java"
+      ],
+      "id": "PRRT_kwDODJKVX86P-IIa",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1055e2a5a4e5acc0d933c6c1add3729291def798/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaReceiveExperimentalAttributesExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaReceiveExperimentalAttributesExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaConsumerAttributesExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-0.11/javaagent/src/test/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaBatchProcessSpanLinksExtractorTest.java"
+      ],
+      "id": "PRRT_kwDODJKVX86P-IIz",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1055e2a5a4e5acc0d933c6c1add3729291def798/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaProducerExperimentalAttributesExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaProducerExperimentalAttributesExtractor.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public void onStart(\n      AttributesBuilder attributes, Context parentContext, KafkaProducerRequest request) {\n    attributes.put(MESSAGING_KAFKA_BOOTSTRAP_SERVERS, request.getBootstrapServers());\n  }",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaProducerExperimentalAttributesExtractor.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaProducerExperimentalAttributesExtractor.java"
+        },
+        "reviewed": {
+          "excerpt": "  public void onStart(\n      AttributesBuilder attributes, Context parentContext, KafkaProducerRequest request) {\n    attributes.put(MESSAGING_KAFKA_BOOTSTRAP_SERVERS, request.getBootstrapServers());\n\n    String clusterId = request.getClusterId();\n    if (clusterId != null) {\n      attributes.put(KafkaClusterId.ATTRIBUTE_KEY, clusterId);\n    }\n  }",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaProducerExperimentalAttributesExtractor.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1055e2a5a4e5acc0d933c6c1add3729291def798/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaProducerExperimentalAttributesExtractor.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86P-IJU",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1055e2a5a4e5acc0d933c6c1add3729291def798/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaProducerExperimentalAttributesExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaProducerExperimentalAttributesExtractor.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Override\n  public void onEnd(\n      AttributesBuilder attributes,\n      Context context,\n      KafkaProducerRequest request,\n      @Nullable RecordMetadata recordMetadata,\n      @Nullable Throwable error) {}",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaProducerExperimentalAttributesExtractor.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaProducerExperimentalAttributesExtractor.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Override\n  public void onEnd(\n      AttributesBuilder attributes,\n      Context context,\n      KafkaProducerRequest request,\n      @Nullable RecordMetadata recordMetadata,\n      @Nullable Throwable error) {\n    // KafkaProducer fetches metadata lazily on the first send(). If cluster id was null at span\n    // start (before send() ran), retry here — send() will have populated metadata by now.\n    if (request.getClusterId() == null) {\n      String clusterId = KafkaUtil.getClusterId(request.getProducer());\n      if (clusterId != null) {\n        attributes.put(KafkaClusterId.ATTRIBUTE_KEY, clusterId);\n      }\n    }\n  }",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaProducerExperimentalAttributesExtractor.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1055e2a5a4e5acc0d933c6c1add3729291def798/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaProducerExperimentalAttributesExtractor.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86P-IJu",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1055e2a5a4e5acc0d933c6c1add3729291def798/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "              return Optional.of(field);\n            } catch (NoSuchFieldException ignored) {\n              // 'metadata' not declared on this class; check superclass",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java"
+        },
+        "reviewed": {
+          "excerpt": "            return Optional.of(field);\n          } catch (NoSuchFieldException e) {\n            logReflectionFailureOnce(holderClass, \"no 'metadata' field found\");\n            return Optional.empty();",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1055e2a5a4e5acc0d933c6c1add3729291def798/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86P-IK6",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1055e2a5a4e5acc0d933c6c1add3729291def798/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaConsumerExperimentalAttributesExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaConsumerExperimentalAttributesExtractor.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      attributes.put(\n          KAFKA_RECORD_QUEUE_TIME_MS, Math.max(0L, System.currentTimeMillis() - produceTime));\n    }\n  }",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaConsumerExperimentalAttributesExtractor.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaConsumerExperimentalAttributesExtractor.java"
+        },
+        "reviewed": {
+          "excerpt": "      attributes.put(\n          KAFKA_RECORD_QUEUE_TIME_MS, Math.max(0L, System.currentTimeMillis() - produceTime));\n    }\n\n    String clusterId = request.getClusterId();\n    if (clusterId != null) {\n      attributes.put(KafkaClusterId.ATTRIBUTE_KEY, clusterId);\n    }\n  }",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaConsumerExperimentalAttributesExtractor.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1055e2a5a4e5acc0d933c6c1add3729291def798/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaConsumerExperimentalAttributesExtractor.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86P-IKQ",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1055e2a5a4e5acc0d933c6c1add3729291def798/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaClusterId.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaClusterId.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "/**\n * Dedicated {@code VirtualField} value type (rather than {@code String}) so the per-instance cache\n * cannot collide with other instrumentations that attach a {@code String}-typed {@code\n * VirtualField} to the same {@code Producer}/{@code Consumer} classes — {@code VirtualField} is\n * keyed by target type + value type.\n *\n * <p>One holder is published per client, before its metadata is first read, and it resolves in\n * place. {@code VirtualField} offers no compare-and-set, so the id is held here instead of being\n * written back: a second write could otherwise replace an already resolved id with a pending one.\n *\n * <p>A client gets {@link #UNAVAILABLE} if reflection cannot reach its {@code Metadata}, which is\n * terminal, or {@link #of(Metadata)} if it can. The latter carries no id until the broker reports\n * one.\n */",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaClusterId.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaClusterId.java"
+        },
+        "reviewed": {
+          "excerpt": "/**\n * Holds the resolved Kafka cluster id (KIP-78) for a single producer/consumer instance, and the\n * shared {@code messaging.cluster.id} attribute key.\n *\n * <p>Used as a dedicated {@code VirtualField} value type (rather than {@code String}) so the\n * per-instance cache cannot collide with other instrumentations that may attach a String-typed\n * {@code VirtualField} to the same {@code Producer}/{@code Consumer} classes — {@code VirtualField}\n * is keyed by target type + value type.\n *\n * <p>This class is internal and is hence not for public use. Its APIs are unstable and can change\n * at any time.\n */",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaClusterId.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1055e2a5a4e5acc0d933c6c1add3729291def798/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaClusterId.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86P-ILe",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1055e2a5a4e5acc0d933c6c1add3729291def798/gradle-plugins/.kotlin/errors/errors-1783098996771.log",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/gradle-plugins/.kotlin/errors/errors-1783098996771.log"
+      ],
+      "example": null,
+      "id": "PRRT_kwDODJKVX86P-IMA",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1055e2a5a4e5acc0d933c6c1add3729291def798/gradle-plugins/.kotlin/errors/errors-1783080639073.log",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/gradle-plugins/.kotlin/errors/errors-1783080639073.log"
+      ],
+      "example": null,
+      "id": "PRRT_kwDODJKVX86P-IMf",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1055e2a5a4e5acc0d933c6c1add3729291def798/gradle-plugins/.kotlin/errors/errors-1783080630009.log",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/gradle-plugins/.kotlin/errors/errors-1783080630009.log"
+      ],
+      "example": null,
+      "id": "PRRT_kwDODJKVX86P-IM8",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/455e6fa3ab92d9f6a5cabd218411ea8e5d295055/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaMetricRegistry.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaMetricRegistry.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/455e6fa3ab92d9f6a5cabd218411ea8e5d295055/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/OpenTelemetryMetricsReporter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/OpenTelemetryMetricsReporter.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Nullable\n  static RegisteredObservable getRegisteredObservable(\n      Meter meter, KafkaMetric kafkaMetric, Supplier<String> clusterIdSupplier) {",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaMetricRegistry.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaMetricRegistry.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Nullable\n  static RegisteredObservable getRegisteredObservable(Meter meter, KafkaMetric kafkaMetric) {\n    return getRegisteredObservable(meter, kafkaMetric, () -> null);\n  }\n\n  @Nullable\n  static RegisteredObservable getRegisteredObservable(\n      Meter meter, KafkaMetric kafkaMetric, Supplier<String> clusterIdSupplier) {",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaMetricRegistry.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/455e6fa3ab92d9f6a5cabd218411ea8e5d295055/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaMetricRegistry.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86U5BY9",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/455e6fa3ab92d9f6a5cabd218411ea8e5d295055/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaProducerRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaProducerRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/455e6fa3ab92d9f6a5cabd218411ea8e5d295055/instrumentation/kafka/kafka-clients/kafka-clients-0.11/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/kafkaclients/v0_11/KafkaProducerInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-0.11/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/kafkaclients/v0_11/KafkaProducerInstrumentation.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public static KafkaProducerRequest create(\n      ProducerRecord<?, ?> record,\n      @Nullable String clientId,\n      @Nullable String bootstrapServers,\n      boolean spanContextPropagated,\n      @Nullable String clusterId) {\n    return new KafkaProducerRequest(\n        record, clientId, bootstrapServers, spanContextPropagated, clusterId, null);\n  }\n\n  public static KafkaProducerRequest create(\n      ProducerRecord<?, ?> record,\n      @Nullable String clientId,\n      @Nullable String bootstrapServers,\n      boolean spanContextPropagated,\n      @Nullable String clusterId,\n      @Nullable Producer<?, ?> producer) {\n    return new KafkaProducerRequest(\n        record, clientId, bootstrapServers, spanContextPropagated, clusterId, producer);\n  }",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaProducerRequest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaProducerRequest.java"
+        },
+        "reviewed": {
+          "excerpt": "  public static KafkaProducerRequest create(\n      ProducerRecord<?, ?> record,\n      @Nullable String clientId,\n      @Nullable String bootstrapServers,\n      @Nullable String clusterId) {\n    return new KafkaProducerRequest(record, clientId, bootstrapServers, clusterId);\n  }\n\n  public static KafkaProducerRequest create(\n      ProducerRecord<?, ?> record,\n      @Nullable String clientId,\n      @Nullable String bootstrapServers,\n      @Nullable Metadata kafkaMetadata) {\n    return new KafkaProducerRequest(\n        record, clientId, bootstrapServers, KafkaUtil.clusterIdFromMetadata(kafkaMetadata));\n  }",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaProducerRequest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/455e6fa3ab92d9f6a5cabd218411ea8e5d295055/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaProducerRequest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86U5BZF",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/455e6fa3ab92d9f6a5cabd218411ea8e5d295055/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/455e6fa3ab92d9f6a5cabd218411ea8e5d295055/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaProducerRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/455e6fa3ab92d9f6a5cabd218411ea8e5d295055/instrumentation/kafka/kafka-clients/kafka-clients-0.11/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/kafkaclients/v0_11/KafkaProducerInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaProducerRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-0.11/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/kafkaclients/v0_11/KafkaProducerInstrumentation.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public static KafkaProducerRequest create(\n      ProducerRecord<?, ?> record,\n      @Nullable String clientId,\n      @Nullable String bootstrapServers,\n      boolean spanContextPropagated,\n      @Nullable String clusterId) {\n    return new KafkaProducerRequest(\n        record, clientId, bootstrapServers, spanContextPropagated, clusterId, null);\n  }\n\n  public static KafkaProducerRequest create(\n      ProducerRecord<?, ?> record,\n      @Nullable String clientId,\n      @Nullable String bootstrapServers,\n      boolean spanContextPropagated,\n      @Nullable String clusterId,\n      @Nullable Producer<?, ?> producer) {\n    return new KafkaProducerRequest(\n        record, clientId, bootstrapServers, spanContextPropagated, clusterId, producer);\n  }",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaProducerRequest.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaProducerRequest.java"
+        },
+        "reviewed": {
+          "excerpt": "  public static KafkaProducerRequest create(\n      ProducerRecord<?, ?> record,\n      @Nullable String clientId,\n      @Nullable String bootstrapServers,\n      @Nullable String clusterId) {\n    return new KafkaProducerRequest(record, clientId, bootstrapServers, clusterId);\n  }\n\n  public static KafkaProducerRequest create(\n      ProducerRecord<?, ?> record,\n      @Nullable String clientId,\n      @Nullable String bootstrapServers,\n      @Nullable Metadata kafkaMetadata) {\n    return new KafkaProducerRequest(\n        record, clientId, bootstrapServers, KafkaUtil.clusterIdFromMetadata(kafkaMetadata));\n  }",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaProducerRequest.java",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/455e6fa3ab92d9f6a5cabd218411ea8e5d295055/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaProducerRequest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86U5BZK",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/455e6fa3ab92d9f6a5cabd218411ea8e5d295055/instrumentation/kafka/kafka-clients/kafka-clients-0.11/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/kafkaclients/v0_11/KafkaProducerInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/455e6fa3ab92d9f6a5cabd218411ea8e5d295055/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaProducerRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-0.11/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/kafkaclients/v0_11/KafkaProducerInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaProducerRequest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      KafkaProducerRequest request =\n          KafkaProducerRequest.create(\n              record,\n              clientId,\n              bootstrapServers,\n              PRODUCER_SPAN_CONTEXT_PROPAGATION_ENABLED && canPropagateHeaders,\n              KafkaUtil.getClusterId(producer),\n              producer);",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-0.11/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/kafkaclients/v0_11/KafkaProducerInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-0.11/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/kafkaclients/v0_11/KafkaProducerInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "      KafkaProducerRequest request =\n          KafkaProducerRequest.create(record, clientId, bootstrapServers, kafkaProducerMetadata);",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-0.11/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/kafkaclients/v0_11/KafkaProducerInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/455e6fa3ab92d9f6a5cabd218411ea8e5d295055/instrumentation/kafka/kafka-clients/kafka-clients-0.11/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/kafkaclients/v0_11/KafkaProducerInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86U5BZO",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/455e6fa3ab92d9f6a5cabd218411ea8e5d295055/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaProcessRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/455e6fa3ab92d9f6a5cabd218411ea8e5d295055/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaBatchProcessSpanLinksExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaProcessRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaBatchProcessSpanLinksExtractor.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public static KafkaProcessRequest create(\n      ConsumerRecord<?, ?> record,\n      @Nullable String consumerGroup,\n      @Nullable String clientId,\n      @Nullable String clusterId) {\n    return new KafkaProcessRequest(record, consumerGroup, clientId, clusterId);\n  }\n\n  public KafkaProcessRequest(\n      ConsumerRecord<?, ?> record,\n      @Nullable String consumerGroup,\n      @Nullable String clientId,\n      @Nullable String clusterId) {",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaProcessRequest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaProcessRequest.java"
+        },
+        "reviewed": {
+          "excerpt": "  public static KafkaProcessRequest create(\n      ConsumerRecord<?, ?> record, @Nullable String consumerGroup, @Nullable String clientId) {\n    return new KafkaProcessRequest(record, consumerGroup, clientId, null);\n  }\n\n  public static KafkaProcessRequest create(\n      ConsumerRecord<?, ?> record,\n      @Nullable String consumerGroup,\n      @Nullable String clientId,\n      @Nullable String clusterId) {\n    return new KafkaProcessRequest(record, consumerGroup, clientId, clusterId);\n  }\n\n  public KafkaProcessRequest(\n      ConsumerRecord<?, ?> record, @Nullable String consumerGroup, @Nullable String clientId) {\n    this(record, consumerGroup, clientId, null);\n  }\n\n  public KafkaProcessRequest(\n      ConsumerRecord<?, ?> record,\n      @Nullable String consumerGroup,\n      @Nullable String clientId,\n      @Nullable String clusterId) {",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaProcessRequest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/455e6fa3ab92d9f6a5cabd218411ea8e5d295055/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaProcessRequest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86U5BZT",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/455e6fa3ab92d9f6a5cabd218411ea8e5d295055/instrumentation/spring/spring-kafka-2.7/testing/src/main/java/io/opentelemetry/testing/AbstractSpringKafkaNoReceiveTelemetryTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/spring/spring-kafka-2.7/testing/src/main/java/io/opentelemetry/testing/AbstractSpringKafkaNoReceiveTelemetryTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static List<AttributeAssertion> batchProcessAttributes(\n      String topic, String group, int batchSize) {\n    List<AttributeAssertion> assertions =\n        messagingAttributes(topic, \"process\", \"process\", \"process\", \"consumer\");\n    addGroupAssertions(assertions, group);\n    assertions.add(equalTo(MESSAGING_BATCH_MESSAGE_COUNT, batchSize));\n    assertions.add(satisfies(MESSAGING_KAFKA_CLUSTER_ID, AbstractStringAssert::isNotEmpty));\n    if (emitStableMessagingSemconv()) {\n      assertions.add(\n          satisfies(MESSAGING_DESTINATION_PARTITION_ID, AbstractStringAssert::isNotEmpty));\n    }\n    return assertions;\n  }",
+          "path": "instrumentation/spring/spring-kafka-2.7/testing/src/main/java/io/opentelemetry/testing/AbstractSpringKafkaNoReceiveTelemetryTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/spring/spring-kafka-2.7/testing/src/main/java/io/opentelemetry/testing/AbstractSpringKafkaNoReceiveTelemetryTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    List<AttributeAssertion> processAttributes =\n        new ArrayList<>(\n            asList(\n                equalTo(MESSAGING_SYSTEM, \"kafka\"),\n                equalTo(MESSAGING_DESTINATION_NAME, \"testBatchTopic\"),\n                equalTo(MESSAGING_OPERATION, \"process\"),\n                equalTo(MESSAGING_KAFKA_CONSUMER_GROUP, \"testBatchListener\"),\n                satisfies(stringKey(\"messaging.client_id\"), val -> val.startsWith(\"consumer\")),\n                equalTo(MESSAGING_BATCH_MESSAGE_COUNT, 1)));\n    processAttributes.add(\n        3, satisfies(stringKey(\"messaging.kafka.cluster.id\"), val -> val.isNotEmpty()));",
+          "path": "instrumentation/spring/spring-kafka-2.7/testing/src/main/java/io/opentelemetry/testing/AbstractSpringKafkaNoReceiveTelemetryTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/455e6fa3ab92d9f6a5cabd218411ea8e5d295055/instrumentation/spring/spring-kafka-2.7/testing/src/main/java/io/opentelemetry/testing/AbstractSpringKafkaNoReceiveTelemetryTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86U5BZ5",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/455e6fa3ab92d9f6a5cabd218411ea8e5d295055/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaReceiveRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaReceiveRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/455e6fa3ab92d9f6a5cabd218411ea8e5d295055/instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/internal/KafkaConsumerTelemetry.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/internal/KafkaConsumerTelemetry.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        consumerContext.getClusterId());\n  }\n\n  public static KafkaReceiveRequest create(\n      ConsumerRecords<?, ?> records,\n      @Nullable String consumerGroup,\n      @Nullable String clientId,\n      @Nullable String clusterId) {\n    return new KafkaReceiveRequest(records, consumerGroup, clientId, clusterId);\n  }",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaReceiveRequest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaReceiveRequest.java"
+        },
+        "reviewed": {
+          "excerpt": "        consumerContext.getClusterId());\n  }\n\n  public static KafkaReceiveRequest create(\n      ConsumerRecords<?, ?> records, @Nullable String consumerGroup, @Nullable String clientId) {\n    return new KafkaReceiveRequest(records, consumerGroup, clientId, null);\n  }\n\n  public static KafkaReceiveRequest create(\n      ConsumerRecords<?, ?> records,\n      @Nullable String consumerGroup,\n      @Nullable String clientId,\n      @Nullable String clusterId) {\n    return new KafkaReceiveRequest(records, consumerGroup, clientId, clusterId);\n  }",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaReceiveRequest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/455e6fa3ab92d9f6a5cabd218411ea8e5d295055/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaReceiveRequest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86U5BZW",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/455e6fa3ab92d9f6a5cabd218411ea8e5d295055/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaConsumerContextUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaConsumerContextUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/455e6fa3ab92d9f6a5cabd218411ea8e5d295055/instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/internal/OpenTelemetryConsumerInterceptor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/internal/OpenTelemetryConsumerInterceptor.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public static KafkaConsumerContext create(\n      @Nullable Context context,\n      @Nullable String consumerGroup,\n      @Nullable String clientId,\n      @Nullable String clusterId) {\n    return KafkaConsumerContext.create(context, consumerGroup, clientId, clusterId);\n  }",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaConsumerContextUtil.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaConsumerContextUtil.java"
+        },
+        "reviewed": {
+          "excerpt": "  public static KafkaConsumerContext create(\n      @Nullable Context context, @Nullable String consumerGroup, @Nullable String clientId) {\n    return create(context, consumerGroup, clientId, null);\n  }\n\n  public static KafkaConsumerContext create(\n      @Nullable Context context,\n      @Nullable String consumerGroup,\n      @Nullable String clientId,\n      @Nullable String clusterId) {\n    return KafkaConsumerContext.create(context, consumerGroup, clientId, clusterId);\n  }",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaConsumerContextUtil.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/455e6fa3ab92d9f6a5cabd218411ea8e5d295055/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaConsumerContextUtil.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86U5BZb",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/455e6fa3ab92d9f6a5cabd218411ea8e5d295055/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaConsumerContextUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaConsumerContextUtil.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public static void set(ConsumerRecords<?, ?> records, KafkaConsumerContext consumerContext) {\n    set(\n        records,\n        consumerContext.getContext(),\n        consumerContext.getConsumerGroup(),\n        consumerContext.getClientId(),\n        consumerContext.getClusterId());\n  }\n\n  private static void set(\n      ConsumerRecords<?, ?> records,\n      @Nullable Context context,\n      @Nullable String consumerGroup,\n      @Nullable String clientId,\n      @Nullable String clusterId) {\n    RECORDS_CONTEXT.set(records, context);\n    RECORDS_CONSUMER_INFO.set(records, new String[] {consumerGroup, clientId, clusterId});\n  }",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaConsumerContextUtil.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaConsumerContextUtil.java"
+        },
+        "reviewed": {
+          "excerpt": "  public static void set(\n      ConsumerRecords<?, ?> records,\n      @Nullable Context context,\n      @Nullable String consumerGroup,\n      @Nullable String clientId) {\n    set(records, context, consumerGroup, clientId, null);\n  }\n\n  public static void set(\n      ConsumerRecords<?, ?> records,\n      @Nullable Context context,\n      @Nullable String consumerGroup,\n      @Nullable String clientId,\n      @Nullable String clusterId) {\n    recordsContextField.set(records, context);\n    recordsConsumerInfoField.set(records, new String[] {consumerGroup, clientId, clusterId});\n  }",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaConsumerContextUtil.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/455e6fa3ab92d9f6a5cabd218411ea8e5d295055/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaConsumerContextUtil.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86U5BZf",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/455e6fa3ab92d9f6a5cabd218411ea8e5d295055/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Nullable\n  static String readClusterId(KafkaClusterId cached) {\n    String id = cached.clusterId();\n    if (id != null) {\n      return id;\n    }\n    Metadata metadata = cached.metadata();\n    if (metadata == null) {\n      // Reflection cannot reach this client's Metadata, which is terminal.\n      return null;\n    }",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java"
+        },
+        "reviewed": {
+          "excerpt": "    KafkaClusterId cached = consumerClusterIdField.get(consumer);\n    if (cached != null) {\n      if (cached == KafkaClusterId.UNAVAILABLE) {\n        return null;\n      }\n      return clusterIdFromMetadata(cached.metadata);\n    }",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/455e6fa3ab92d9f6a5cabd218411ea8e5d295055/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86U5BZi",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/455e6fa3ab92d9f6a5cabd218411ea8e5d295055/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java"
+      ],
+      "id": "PRRT_kwDODJKVX86U5BZk",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/455e6fa3ab92d9f6a5cabd218411ea8e5d295055/instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsDefaultTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsDefaultTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                List<AttributeAssertion> producerProcessedAssertions =\n                    new ArrayList<>(producerAttributes(STREAM_PROCESSED, false));\n                producerProcessedAssertions.add(\n                    satisfies(MESSAGING_KAFKA_CLUSTER_ID, val -> val.isNotEmpty()));\n                span.hasName(STREAM_PROCESSED + \" publish\")",
+          "path": "instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsDefaultTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsDefaultTest.java"
+        },
+        "reviewed": {
+          "excerpt": "                // cluster.id: best-effort; Streams internal producer may lack it on first send.\n                if (trace.getSpan(2).getAttributes().get(stringKey(\"messaging.kafka.cluster.id\"))\n                    != null) {\n                  processedPublishAttrs.add(\n                      satisfies(stringKey(\"messaging.kafka.cluster.id\"), val -> val.isNotEmpty()));\n                }\n                span.hasName(STREAM_PROCESSED + \" publish\")",
+          "path": "instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsDefaultTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/455e6fa3ab92d9f6a5cabd218411ea8e5d295055/instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsDefaultTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86U5BZn",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/455e6fa3ab92d9f6a5cabd218411ea8e5d295055/instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsSuppressReceiveSpansTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsSuppressReceiveSpansTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                  processedPublishAttrs.add(\n                      satisfies(MESSAGING_KAFKA_CLUSTER_ID, val -> val.isNotEmpty()));\n                  span.hasName(STREAM_PROCESSED + \" publish\")",
+          "path": "instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsSuppressReceiveSpansTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsSuppressReceiveSpansTest.java"
+        },
+        "reviewed": {
+          "excerpt": "                  // cluster.id: best-effort; Streams internal producer may lack it on first send.\n                  if (trace.getSpan(2).getAttributes().get(stringKey(\"messaging.kafka.cluster.id\"))\n                      != null) {\n                    processedPublishAttrs.add(\n                        satisfies(\n                            stringKey(\"messaging.kafka.cluster.id\"), val -> val.isNotEmpty()));\n                  }\n                  span.hasName(STREAM_PROCESSED + \" publish\")",
+          "path": "instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsSuppressReceiveSpansTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/455e6fa3ab92d9f6a5cabd218411ea8e5d295055/instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsSuppressReceiveSpansTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86U5BZs",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/455e6fa3ab92d9f6a5cabd218411ea8e5d295055/instrumentation/kafka/kafka-clients/kafka-clients-0.11/testing/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/AbstractOpenTelemetryMetricsReporterTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-0.11/testing/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/AbstractOpenTelemetryMetricsReporterTest.java"
+      ],
+      "id": "PRRT_kwDODJKVX86U5BZy",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/455e6fa3ab92d9f6a5cabd218411ea8e5d295055/instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/test/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/AbstractWrapperTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/test/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/AbstractWrapperTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @ParameterizedTest\n  @CsvSource({\n    \"true, true\",\n    \"false, false\",\n  })\n  void testWrappers(boolean testHeaders, boolean testExperimental) throws InterruptedException {",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/test/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/AbstractWrapperTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/test/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/AbstractWrapperTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @ParameterizedTest\n  @CsvSource({\n    \"false, false\",\n    \"true, true\",\n  })\n  void testWrappers(boolean testHeaders, boolean testExperimental) throws InterruptedException {",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/test/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/AbstractWrapperTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/455e6fa3ab92d9f6a5cabd218411ea8e5d295055/instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/test/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/AbstractWrapperTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86U5BaE",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86U5BaM",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a5911c0f3449451a8e5a9dd6d4e66120da0c4df3/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/resources/META-INF/native-image/io.opentelemetry.instrumentation/opentelemetry-kafka-clients-common-0.11/reflect-config.json",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/resources/META-INF/native-image/io.opentelemetry.instrumentation/opentelemetry-kafka-clients-common-0.11/reflect-config.json"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  {\n    \"name\": \"org.apache.kafka.clients.consumer.internals.LegacyKafkaConsumer\",\n    \"condition\": {\n      \"typeReachable\": \"org.apache.kafka.clients.consumer.internals.LegacyKafkaConsumer\"\n    },\n    \"allDeclaredFields\": true\n  },\n  {\n    \"name\": \"org.apache.kafka.clients.consumer.internals.ClassicKafkaConsumer\",\n    \"condition\": {\n      \"typeReachable\": \"org.apache.kafka.clients.consumer.internals.ClassicKafkaConsumer\"\n    },\n    \"allDeclaredFields\": true\n  },\n  {\n    \"name\": \"org.apache.kafka.clients.consumer.internals.AsyncKafkaConsumer\",\n    \"condition\": {\n      \"typeReachable\": \"org.apache.kafka.clients.consumer.internals.AsyncKafkaConsumer\"\n    },\n    \"allDeclaredFields\": true\n  },",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/resources/META-INF/native-image/io.opentelemetry.instrumentation/opentelemetry-kafka-clients-common-0.11/reflect-config.json",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/resources/META-INF/native-image/io.opentelemetry.instrumentation/opentelemetry-kafka-clients-common-0.11/reflect-config.json"
+        },
+        "reviewed": {
+          "excerpt": "  {\n    \"name\": \"org.apache.kafka.clients.consumer.LegacyKafkaConsumer\",\n    \"condition\": {\n      \"typeReachable\": \"org.apache.kafka.clients.consumer.LegacyKafkaConsumer\"\n    },\n    \"allDeclaredFields\": true\n  },",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/resources/META-INF/native-image/io.opentelemetry.instrumentation/opentelemetry-kafka-clients-common-0.11/reflect-config.json",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a5911c0f3449451a8e5a9dd6d4e66120da0c4df3/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/resources/META-INF/native-image/io.opentelemetry.instrumentation/opentelemetry-kafka-clients-common-0.11/reflect-config.json"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86V0KXP",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a5911c0f3449451a8e5a9dd6d4e66120da0c4df3/instrumentation/kafka/kafka-clients/kafka-clients-0.11/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/kafkaclients/v0_11/KafkaProducerInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a5911c0f3449451a8e5a9dd6d4e66120da0c4df3/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaProducerRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-0.11/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/kafkaclients/v0_11/KafkaProducerInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaProducerRequest.java"
+      ],
+      "id": "PRRT_kwDODJKVX86V0KXT",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e108e1d066d23202984cabc65e3c0ff0dbf71ece/instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/README.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "granular set of attributes available. In the case\nof `records-consumed-total`, it reports `[client-id, topic]` and ignores `[client-id]`.\n\n`messaging.kafka.cluster.id` is added to these metrics once the client resolves cluster metadata,\nso data points emitted before the first metadata response are reported without it. The same applies\nto spans produced by the interceptors: the cluster id becomes available when Kafka invokes\n`ClusterResourceListener.onUpdate`, so a producer's very first span may not carry the attribute.\n\nThe following table shows the full set of metrics exposed by the kafka client, and the corresponding",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/README.md",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/README.md"
+        },
+        "reviewed": {
+          "excerpt": "granular set of attributes available. In the case\nof `records-consumed-total`, it reports `[client-id, topic]` and ignores `[client-id]`.\n\nThe following table shows the full set of metrics exposed by the kafka client, and the corresponding",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/README.md",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e108e1d066d23202984cabc65e3c0ff0dbf71ece/instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/README.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86WHMQp",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c61b3146c4b3331e3ece60165c09a3cbc447d22b/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaMetricRegistry.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaMetricRegistry.java"
+      ],
+      "id": "PRRT_kwDODJKVX86WYgjK",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86WYgjV",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX86P-IJu",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8846d53c9d1ed539d516d5b2a1e435059c5cf81d/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/d0da378a1a4955d747f9d09a2cc4ee3a2cb939e1"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static final VirtualField<Consumer<?, ?>, KafkaClusterId> CONSUMER_CLUSTER_ID_FIELD =\n      VirtualField.find(Consumer.class, KafkaClusterId.class);\n\n  private static final VirtualField<Producer<?, ?>, KafkaClusterId> PRODUCER_CLUSTER_ID_FIELD =\n      VirtualField.find(Producer.class, KafkaClusterId.class);",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static final VirtualField<Consumer<?, ?>, KafkaClusterId> consumerClusterIdField =\n      VirtualField.find(Consumer.class, KafkaClusterId.class);\n\n  private static final VirtualField<Producer<?, ?>, KafkaClusterId> producerClusterIdField =\n      VirtualField.find(Producer.class, KafkaClusterId.class);",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8846d53c9d1ed539d516d5b2a1e435059c5cf81d/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86dNfUU",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d0da378a1a4955d747f9d09a2cc4ee3a2cb939e1/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/926da631c91a4082bd2a3d7d141c28be3d9772a4"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            try {\n              Field field = cls.getDeclaredField(\"metadata\");\n              field.setAccessible(true);\n              return Optional.of(field);\n            } catch (NoSuchFieldException ignored) {\n              // 'metadata' not declared on this class; check superclass\n            } catch (RuntimeException | LinkageError e) {\n              // SecurityException from either call, InaccessibleObjectException from\n              // setAccessible, or NoClassDefFoundError because getDeclaredField resolves the\n              // types of every declared field. Reflection can't succeed for this class, so stop\n              // walking and cache the miss.\n              logReflectionFailureOnce(holderClass, e.toString());\n              return Optional.empty();\n            }",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java"
+        },
+        "reviewed": {
+          "excerpt": "            try {\n              Field field = cls.getDeclaredField(\"metadata\");\n              try {\n                field.setAccessible(true);\n              } catch (RuntimeException e) {\n                logReflectionFailureOnce(holderClass, e.toString());\n                return Optional.empty();\n              }\n              return Optional.of(field);\n            } catch (NoSuchFieldException ignored) {\n              // 'metadata' not declared on this class; check superclass\n            }",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d0da378a1a4955d747f9d09a2cc4ee3a2cb939e1/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86e7rwO",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f218dfcf4aff019e18879fbf4a5a001eaf345368/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaClusterId.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f218dfcf4aff019e18879fbf4a5a001eaf345368/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaClusterId.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/623c84fbc8822ffe251fd4242ced319c32e09e48"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    id = clusterIdFromMetadata(metadata);\n    if (id != null) {\n      // In place, so a racing write cannot replace a resolved id with a pending one.\n      cached.resolve(id);\n    }\n    return id;",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java"
+        },
+        "reviewed": {
+          "excerpt": "      String id = clusterIdFromMetadata(cached.metadata);\n      if (id != null) {\n        PRODUCER_CLUSTER_ID_FIELD.set(producer, KafkaClusterId.resolved(id));\n      } else if (cached.pendingAttemptsExhausted()) {\n        PRODUCER_CLUSTER_ID_FIELD.set(producer, KafkaClusterId.UNAVAILABLE);\n      }\n      return id;",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f218dfcf4aff019e18879fbf4a5a001eaf345368/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86gb9wb",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/623c84fbc8822ffe251fd4242ced319c32e09e48/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaClusterId.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaClusterId.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/90e5bf0dcf3094ac00fa21b55ccdec78dfada538"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": " * <p>A client gets {@link #UNAVAILABLE} if reflection cannot reach its {@code Metadata}, which is\n * terminal, or {@link #of(Metadata)} if it can. The latter carries no id until the broker reports\n * one.",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaClusterId.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaClusterId.java"
+        },
+        "reviewed": {
+          "excerpt": " * <p>Lifecycle: {@link #UNAVAILABLE} (reflection cannot reach the metadata at all) → {@link\n * #of(Metadata)} (pending: broker response not yet received) → {@link #resolved(String)} (cluster\n * id known; hot path returns it directly without acquiring the Metadata lock). The pending state is\n * never converted to {@link #UNAVAILABLE}: a slow broker must not permanently suppress the\n * attribute, so pending reads are rate limited instead of capped.",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaClusterId.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/623c84fbc8822ffe251fd4242ced319c32e09e48/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaClusterId.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86gjzts",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/623c84fbc8822ffe251fd4242ced319c32e09e48/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/test/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtilTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/test/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtilTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/3ab021bf4760834e72e552df64fb4e050ded2c31"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    reported.set(new Cluster(\"test-cluster\", emptyList(), emptyList(), emptySet(), emptySet()));\n\n    assertThat(KafkaUtil.readClusterId(published)).isEqualTo(\"test-cluster\");\n  }",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/test/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtilTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/test/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtilTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    Thread.sleep(NANOSECONDS.toMillis(KafkaClusterId.RETRY_INTERVAL_NANOS) + 50);\n\n    assertThat(pending.shouldReadMetadataNow())\n        .describedAs(\"pending entry stopped reading metadata permanently\")\n        .isTrue();\n  }",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/test/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtilTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/623c84fbc8822ffe251fd4242ced319c32e09e48/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/test/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtilTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86gjzuV",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b775fdfb8af51c7efcd95dd5c1ab783537472422/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java"
+      ],
+      "id": "PRRT_kwDODJKVX86iApNR",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/90566dd49fb43cf3e015248ffc6d59d8083d5b26/instrumentation/kafka/kafka-clients/kafka-clients-0.11/testing/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaClientBaseTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-0.11/testing/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaClientBaseTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/70d6e6e379dd4151e675a6c8ab0269f4b8e92025"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    assertions.add(satisfies(MESSAGING_KAFKA_CLUSTER_ID, AbstractStringAssert::isNotEmpty));\n    if (EXPERIMENTAL_ATTRIBUTES) {",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-0.11/testing/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaClientBaseTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-0.11/testing/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaClientBaseTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    assertions.add(\n        satisfies(stringKey(\"messaging.kafka.cluster.id\"), AbstractStringAssert::isNotEmpty));\n    if (EXPERIMENTAL_ATTRIBUTES) {",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-0.11/testing/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaClientBaseTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/90566dd49fb43cf3e015248ffc6d59d8083d5b26/instrumentation/kafka/kafka-clients/kafka-clients-0.11/testing/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaClientBaseTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86lqMmM",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/90566dd49fb43cf3e015248ffc6d59d8083d5b26/instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/test/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/AbstractInterceptorsTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/test/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/AbstractInterceptorsTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/70d6e6e379dd4151e675a6c8ab0269f4b8e92025"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    addClientIdAssertions(assertions, \"producer\");\n    assertions.add(satisfies(MESSAGING_KAFKA_CLUSTER_ID, AbstractStringAssert::isNotEmpty));\n    return assertions;",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/test/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/AbstractInterceptorsTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/test/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/AbstractInterceptorsTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    addClientIdAssertions(assertions, \"producer\");\n    assertions.add(\n        satisfies(stringKey(\"messaging.kafka.cluster.id\"), AbstractStringAssert::isNotEmpty));\n    return assertions;",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/test/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/AbstractInterceptorsTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/90566dd49fb43cf3e015248ffc6d59d8083d5b26/instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/test/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/AbstractInterceptorsTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86lqMnD",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/90566dd49fb43cf3e015248ffc6d59d8083d5b26/instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/test/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/InterceptorsSuppressReceiveSpansTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/test/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/InterceptorsSuppressReceiveSpansTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/70d6e6e379dd4151e675a6c8ab0269f4b8e92025"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    addClientIdAssertion(assertions, \"producer\");\n    assertions.add(satisfies(MESSAGING_KAFKA_CLUSTER_ID, AbstractStringAssert::isNotEmpty));\n    return assertions;",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/test/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/InterceptorsSuppressReceiveSpansTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/test/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/InterceptorsSuppressReceiveSpansTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    addClientIdAssertion(assertions, \"producer\");\n    assertions.add(\n        satisfies(stringKey(\"messaging.kafka.cluster.id\"), AbstractStringAssert::isNotEmpty));\n    return assertions;",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/test/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/InterceptorsSuppressReceiveSpansTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/90566dd49fb43cf3e015248ffc6d59d8083d5b26/instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/test/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/InterceptorsSuppressReceiveSpansTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86lqMnv",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/90566dd49fb43cf3e015248ffc6d59d8083d5b26/instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsDefaultTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsDefaultTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/70d6e6e379dd4151e675a6c8ab0269f4b8e92025"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                producerProcessedAssertions.add(\n                    satisfies(MESSAGING_KAFKA_CLUSTER_ID, val -> val.isNotEmpty()));",
+          "path": "instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsDefaultTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsDefaultTest.java"
+        },
+        "reviewed": {
+          "excerpt": "                producerProcessedAssertions.add(\n                    satisfies(stringKey(\"messaging.kafka.cluster.id\"), val -> val.isNotEmpty()));",
+          "path": "instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsDefaultTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/90566dd49fb43cf3e015248ffc6d59d8083d5b26/instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsDefaultTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86lqMo6",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/90566dd49fb43cf3e015248ffc6d59d8083d5b26/instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/test/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/WrapperTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/test/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/WrapperTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/70d6e6e379dd4151e675a6c8ab0269f4b8e92025"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    assertions.add(satisfies(MESSAGING_KAFKA_CLUSTER_ID, AbstractStringAssert::isNotEmpty));\n    if (testExperimental) {",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/test/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/WrapperTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/test/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/WrapperTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    assertions.add(\n        satisfies(stringKey(\"messaging.kafka.cluster.id\"), AbstractStringAssert::isNotEmpty));\n    if (testExperimental) {",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/test/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/WrapperTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/90566dd49fb43cf3e015248ffc6d59d8083d5b26/instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/test/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/WrapperTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86lqMoa",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/90566dd49fb43cf3e015248ffc6d59d8083d5b26/instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsSuppressReceiveSpansTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsSuppressReceiveSpansTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/70d6e6e379dd4151e675a6c8ab0269f4b8e92025"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                  processedPublishAttrs.add(\n                      satisfies(MESSAGING_KAFKA_CLUSTER_ID, val -> val.isNotEmpty()));",
+          "path": "instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsSuppressReceiveSpansTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsSuppressReceiveSpansTest.java"
+        },
+        "reviewed": {
+          "excerpt": "                  processedPublishAttrs.add(\n                      satisfies(stringKey(\"messaging.kafka.cluster.id\"), val -> val.isNotEmpty()));",
+          "path": "instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsSuppressReceiveSpansTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/90566dd49fb43cf3e015248ffc6d59d8083d5b26/instrumentation/kafka/kafka-streams-0.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/KafkaStreamsSuppressReceiveSpansTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86lqMpp",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/90566dd49fb43cf3e015248ffc6d59d8083d5b26/instrumentation/reactor/reactor-kafka-1.0/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/reactor/kafka/v1_0/AbstractReactorKafkaTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/reactor/reactor-kafka-1.0/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/reactor/kafka/v1_0/AbstractReactorKafkaTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/70d6e6e379dd4151e675a6c8ab0269f4b8e92025"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    addOffsetAssertion(assertions);\n    assertions.add(satisfies(MESSAGING_KAFKA_CLUSTER_ID, val -> val.isNotEmpty()));\n    if (EXPERIMENTAL_ATTRIBUTES) {",
+          "path": "instrumentation/reactor/reactor-kafka-1.0/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/reactor/kafka/v1_0/AbstractReactorKafkaTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/reactor/reactor-kafka-1.0/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/reactor/kafka/v1_0/AbstractReactorKafkaTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    addOffsetAssertion(assertions);\n    assertions.add(satisfies(stringKey(\"messaging.kafka.cluster.id\"), val -> val.isNotEmpty()));\n    if (EXPERIMENTAL_ATTRIBUTES) {",
+          "path": "instrumentation/reactor/reactor-kafka-1.0/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/reactor/kafka/v1_0/AbstractReactorKafkaTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/90566dd49fb43cf3e015248ffc6d59d8083d5b26/instrumentation/reactor/reactor-kafka-1.0/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/reactor/kafka/v1_0/AbstractReactorKafkaTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86lqMqO",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/90566dd49fb43cf3e015248ffc6d59d8083d5b26/instrumentation/spring/spring-kafka-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/kafka/v2_7/SpringKafkaTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/spring/spring-kafka-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/kafka/v2_7/SpringKafkaTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/70d6e6e379dd4151e675a6c8ab0269f4b8e92025"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    assertions.add(equalTo(MESSAGING_KAFKA_MESSAGE_KEY, messageKey));\n    assertions.add(satisfies(MESSAGING_KAFKA_CLUSTER_ID, AbstractStringAssert::isNotEmpty));",
+          "path": "instrumentation/spring/spring-kafka-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/kafka/v2_7/SpringKafkaTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/spring/spring-kafka-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/kafka/v2_7/SpringKafkaTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    assertions.add(equalTo(MESSAGING_KAFKA_MESSAGE_KEY, messageKey));\n    assertions.add(\n        satisfies(stringKey(\"messaging.kafka.cluster.id\"), AbstractStringAssert::isNotEmpty));",
+          "path": "instrumentation/spring/spring-kafka-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/kafka/v2_7/SpringKafkaTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/90566dd49fb43cf3e015248ffc6d59d8083d5b26/instrumentation/spring/spring-kafka-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/kafka/v2_7/SpringKafkaTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86lqMrC",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/90566dd49fb43cf3e015248ffc6d59d8083d5b26/instrumentation/vertx/vertx-kafka-client-3.6/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/kafka/AbstractVertxKafkaTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/vertx/vertx-kafka-client-3.6/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/kafka/AbstractVertxKafkaTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/70d6e6e379dd4151e675a6c8ab0269f4b8e92025"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    addOffsetAssertion(assertions);\n    assertions.add(satisfies(MESSAGING_KAFKA_CLUSTER_ID, AbstractStringAssert::isNotEmpty));\n    if (EXPERIMENTAL_ATTRIBUTES) {",
+          "path": "instrumentation/vertx/vertx-kafka-client-3.6/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/kafka/AbstractVertxKafkaTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/vertx/vertx-kafka-client-3.6/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/kafka/AbstractVertxKafkaTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    addOffsetAssertion(assertions);\n    assertions.add(\n        satisfies(stringKey(\"messaging.kafka.cluster.id\"), AbstractStringAssert::isNotEmpty));\n    if (EXPERIMENTAL_ATTRIBUTES) {",
+          "path": "instrumentation/vertx/vertx-kafka-client-3.6/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/kafka/AbstractVertxKafkaTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/90566dd49fb43cf3e015248ffc6d59d8083d5b26/instrumentation/vertx/vertx-kafka-client-3.6/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/kafka/AbstractVertxKafkaTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86lqMs7",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/90566dd49fb43cf3e015248ffc6d59d8083d5b26/instrumentation/spring/spring-kafka-2.7/testing/src/main/java/io/opentelemetry/testing/AbstractSpringKafkaNoReceiveTelemetryTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/spring/spring-kafka-2.7/testing/src/main/java/io/opentelemetry/testing/AbstractSpringKafkaNoReceiveTelemetryTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/70d6e6e379dd4151e675a6c8ab0269f4b8e92025"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    addOffsetAssertion(assertions);\n    assertions.add(satisfies(MESSAGING_KAFKA_CLUSTER_ID, AbstractStringAssert::isNotEmpty));\n    assertions.add(equalTo(MESSAGING_KAFKA_MESSAGE_KEY, messageKey));",
+          "path": "instrumentation/spring/spring-kafka-2.7/testing/src/main/java/io/opentelemetry/testing/AbstractSpringKafkaNoReceiveTelemetryTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/instrumentation/spring/spring-kafka-2.7/testing/src/main/java/io/opentelemetry/testing/AbstractSpringKafkaNoReceiveTelemetryTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    addOffsetAssertion(assertions);\n    assertions.add(\n        satisfies(stringKey(\"messaging.kafka.cluster.id\"), AbstractStringAssert::isNotEmpty));\n    assertions.add(equalTo(MESSAGING_KAFKA_MESSAGE_KEY, messageKey));",
+          "path": "instrumentation/spring/spring-kafka-2.7/testing/src/main/java/io/opentelemetry/testing/AbstractSpringKafkaNoReceiveTelemetryTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/90566dd49fb43cf3e015248ffc6d59d8083d5b26/instrumentation/spring/spring-kafka-2.7/testing/src/main/java/io/opentelemetry/testing/AbstractSpringKafkaNoReceiveTelemetryTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86lqMsH",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/90566dd49fb43cf3e015248ffc6d59d8083d5b26/smoke-tests-otel-starter/spring-boot-common/src/main/java/io/opentelemetry/spring/smoketest/AbstractKafkaSpringStarterSmokeTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/smoke-tests-otel-starter/spring-boot-common/src/main/java/io/opentelemetry/spring/smoketest/AbstractKafkaSpringStarterSmokeTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/70d6e6e379dd4151e675a6c8ab0269f4b8e92025"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                                  equalTo(MESSAGING_KAFKA_MESSAGE_KEY, \"10\"),\n                                  satisfies(\n                                      MESSAGING_KAFKA_CLUSTER_ID,\n                                      AbstractStringAssert::isNotEmpty)),",
+          "path": "smoke-tests-otel-starter/spring-boot-common/src/main/java/io/opentelemetry/spring/smoketest/AbstractKafkaSpringStarterSmokeTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3ec93d6ddb2af4facbed7cc87f9a7884833435e4/smoke-tests-otel-starter/spring-boot-common/src/main/java/io/opentelemetry/spring/smoketest/AbstractKafkaSpringStarterSmokeTest.java"
+        },
+        "reviewed": {
+          "excerpt": "                                  equalTo(MESSAGING_KAFKA_MESSAGE_KEY, \"10\"),\n                                  satisfies(\n                                      stringKey(\"messaging.kafka.cluster.id\"),\n                                      AbstractStringAssert::isNotEmpty)),",
+          "path": "smoke-tests-otel-starter/spring-boot-common/src/main/java/io/opentelemetry/spring/smoketest/AbstractKafkaSpringStarterSmokeTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/90566dd49fb43cf3e015248ffc6d59d8083d5b26/smoke-tests-otel-starter/spring-boot-common/src/main/java/io/opentelemetry/spring/smoketest/AbstractKafkaSpringStarterSmokeTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86lqMtt",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

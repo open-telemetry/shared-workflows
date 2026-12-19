@@ -1,0 +1,322 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "df55486cb1e3edce9bfb1dbbbaabf5411db0be44259c6fda5dbb5edc02f3abe8",
+  "input_digest": "9b96b123d18fa9fc809d3f798170c42e97ab098568469ae453ba7d5ad4c71f0c",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a28c2891071b8b24b95ebe0bad0b6cc03b53041e/.github/scripts/draft-release-notes/rules.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7822a67673a44dfbf6642ac9708d432f5c24cd03/.github/scripts/draft-release-notes/rules.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/c14a5c7224c7ff2456febb98c934b9038eb81e31",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/5f359e9a55fd949b95f65ad2b8e6b672826d72e7",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/4faaae272a1c2259851fc7cbd01ee8096573e4ac"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "## Enhancements\n\nAdditive telemetry, new config flags, new stable-semconv support, and measurable hot-path\nperformance improvements belong here when existing configurations do not require migration.\nThis includes new telemetry available only through a new opt-in.\n\n## Bug fixes",
+          "path": ".github/scripts/draft-release-notes/rules.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7822a67673a44dfbf6642ac9708d432f5c24cd03/.github/scripts/draft-release-notes/rules.md"
+        },
+        "reviewed": {
+          "excerpt": "## Enhancements\n\nAdditive telemetry, new config flags, new stable-semconv support, and measurable hot-path\nperformance improvements belong here when existing configurations do not require migration.\nThis includes new telemetry available only through a new opt-in. For semconv opt-ins, cite the\nflag value (for example `otel.semconv-stability.opt-in=messaging`). The known values in this repo\nare `database`, `messaging`, `http`, `jvm`, `rpc`.\n\nNever cite `otel.semconv-stability.preview`; translate it to\n`otel.semconv-stability.opt-in=<value>`.\n\n## Bug fixes",
+          "path": ".github/scripts/draft-release-notes/rules.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a28c2891071b8b24b95ebe0bad0b6cc03b53041e/.github/scripts/draft-release-notes/rules.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87Ey-FX",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a28c2891071b8b24b95ebe0bad0b6cc03b53041e/.github/scripts/draft-release-notes/rules.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7822a67673a44dfbf6642ac9708d432f5c24cd03/.github/scripts/draft-release-notes/rules.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/c14a5c7224c7ff2456febb98c934b9038eb81e31"
+      ],
+      "id": "PRRT_kwDODJKVX87Ey-Fq",
+      "kind": "bug",
+      "regressed": true,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5f359e9a55fd949b95f65ad2b8e6b672826d72e7/.github/scripts/draft-release-notes/merge.py",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5f359e9a55fd949b95f65ad2b8e6b672826d72e7/.github/scripts/draft-release-notes/classify.py",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5f359e9a55fd949b95f65ad2b8e6b672826d72e7/.github/scripts/draft-release-notes/rules.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7822a67673a44dfbf6642ac9708d432f5c24cd03/.github/scripts/draft-release-notes/merge.py",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7822a67673a44dfbf6642ac9708d432f5c24cd03/.github/scripts/draft-release-notes/classify.py",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7822a67673a44dfbf6642ac9708d432f5c24cd03/.github/scripts/draft-release-notes/rules.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7822a67673a44dfbf6642ac9708d432f5c24cd03/.github/scripts/draft-release-notes/test_merge.py",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/de9fa07a48de0c6921b4fa8232b4b1f263ad2e1a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "SECTION_ORDER = [\n    (\"breaking-stable\", \"### ⚠️ Breaking changes\"),\n    (\"breaking-non-stable\", \"### ⚠️ Breaking changes to non-stable APIs and experimental telemetry\"),\n    (\"deprecations\", \"### 🚫 Deprecations\"),",
+          "path": ".github/scripts/draft-release-notes/merge.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7822a67673a44dfbf6642ac9708d432f5c24cd03/.github/scripts/draft-release-notes/merge.py"
+        },
+        "reviewed": {
+          "excerpt": "SECTION_ORDER = [\n    (\"breaking\", \"### ⚠️ Breaking changes to non-stable APIs and experimental telemetry\"),\n    (\"deprecations\", \"### 🚫 Deprecations\"),",
+          "path": ".github/scripts/draft-release-notes/merge.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5f359e9a55fd949b95f65ad2b8e6b672826d72e7/.github/scripts/draft-release-notes/merge.py"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87EzeOL",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5f359e9a55fd949b95f65ad2b8e6b672826d72e7/.github/scripts/draft-release-notes/rules.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7822a67673a44dfbf6642ac9708d432f5c24cd03/.github/scripts/draft-release-notes/rules.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/de9fa07a48de0c6921b4fa8232b4b1f263ad2e1a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Changing a **metric** attribute value is a bug fix, even for an opt-in metric,\nwhen the previous value caused unbounded cardinality:\nit varied per process, per instance, or per restart (a per-process\nidentity hash, a VM-allocated token, a restart-varying counter), so it\ncould never aggregate into a stable time series.",
+          "path": ".github/scripts/draft-release-notes/rules.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7822a67673a44dfbf6642ac9708d432f5c24cd03/.github/scripts/draft-release-notes/rules.md"
+        },
+        "reviewed": {
+          "excerpt": "An unconditional change to a **metric** attribute value is a bug fix, not\na breaking change, when the previous value caused unbounded cardinality —\nit varied per process, per instance, or per restart (a per-process\nidentity hash, a VM-allocated token, a restart-varying counter), so it\ncould never aggregate into a stable time series.",
+          "path": ".github/scripts/draft-release-notes/rules.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5f359e9a55fd949b95f65ad2b8e6b672826d72e7/.github/scripts/draft-release-notes/rules.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87EzeOj",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5f359e9a55fd949b95f65ad2b8e6b672826d72e7/.github/scripts/draft-release-notes/rules.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7822a67673a44dfbf6642ac9708d432f5c24cd03/.github/scripts/draft-release-notes/rules.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7822a67673a44dfbf6642ac9708d432f5c24cd03/.github/scripts/draft-release-notes/classify.py",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7822a67673a44dfbf6642ac9708d432f5c24cd03/.github/scripts/draft-release-notes/fetch.py",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/de9fa07a48de0c6921b4fa8232b4b1f263ad2e1a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Use only the PR diff to establish what changed and to quote evidence.\nThe classifier strips `CHANGELOG.md` from the diff. Do not consult it during\nrelease checks either. PR titles, manifest `subject`, scratch-bucket\nheadings, file lists, and `--stat` summaries are indexing metadata, not\nevidence. If the diff and the metadata disagree, the diff wins.\n\nUse `git grep` and `git show` at the revisions in the prompt to verify stability,\nopt-ins, and the telemetry users receive before and after upgrading. Check the\nconfiguration reader and its callers even if they aren't in the diff. A property\nmay still exist but no longer control the affected behavior.",
+          "path": ".github/scripts/draft-release-notes/rules.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7822a67673a44dfbf6642ac9708d432f5c24cd03/.github/scripts/draft-release-notes/rules.md"
+        },
+        "reviewed": {
+          "excerpt": "Classify every PR from its diff only. The classifier removes `CHANGELOG.md`\nchanges before sending the diff to the model, so existing hand-written entries\ncannot steer the generated result. PR titles, manifest `subject`, scratch-bucket\nheadings, file lists, and `--stat` summaries are indexing metadata, not\nevidence. If the diff and the metadata disagree, the diff wins.",
+          "path": ".github/scripts/draft-release-notes/rules.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5f359e9a55fd949b95f65ad2b8e6b672826d72e7/.github/scripts/draft-release-notes/rules.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87EzeO-",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/de9fa07a48de0c6921b4fa8232b4b1f263ad2e1a/.github/scripts/draft-release-notes/merge.py",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7822a67673a44dfbf6642ac9708d432f5c24cd03/.github/scripts/draft-release-notes/merge.py",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/4faaae272a1c2259851fc7cbd01ee8096573e4ac"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        p = d / \"decision.json\"\n        if not p.exists():\n            continue\n        try:\n            obj = json.loads(p.read_text(encoding=\"utf-8\"))\n        except (OSError, json.JSONDecodeError) as e:\n            sys.exit(f\"#{d.name}: decision.json unreadable: {e}; rerun classify.py\")\n        errors = validate(obj)\n        if errors:\n            sys.exit(f\"#{d.name}: invalid decision.json: {'; '.join(errors)}; rerun classify.py\")\n        if not revisions.items() <= obj.items():\n            sys.exit(f\"#{d.name}: decision.json does not match the release range; rerun classify.py\")\n        obj.setdefault(\"pr\", int(d.name))\n        out.append(obj)\n    return out",
+          "path": ".github/scripts/draft-release-notes/merge.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7822a67673a44dfbf6642ac9708d432f5c24cd03/.github/scripts/draft-release-notes/merge.py"
+        },
+        "reviewed": {
+          "excerpt": "        p = d / \"decision.json\"\n        if not p.exists():\n            continue\n        try:\n            obj = json.loads(p.read_text(encoding=\"utf-8\"))\n        except (OSError, json.JSONDecodeError) as e:\n            print(f\"#{d.name}: decision.json unreadable: {e}\", file=sys.stderr)\n            continue\n        obj.setdefault(\"pr\", int(d.name))\n        out.append(obj)\n    return out",
+          "path": ".github/scripts/draft-release-notes/merge.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/de9fa07a48de0c6921b4fa8232b4b1f263ad2e1a/.github/scripts/draft-release-notes/merge.py"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87FJEWh",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/de9fa07a48de0c6921b4fa8232b4b1f263ad2e1a/.github/scripts/draft-release-notes/rules.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7822a67673a44dfbf6642ac9708d432f5c24cd03/.github/scripts/draft-release-notes/rules.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/de9fa07a48de0c6921b4fa8232b4b1f263ad2e1a/.github/scripts/draft-release-notes/classify.py",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7822a67673a44dfbf6642ac9708d432f5c24cd03/.github/scripts/draft-release-notes/classify.py",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/4faaae272a1c2259851fc7cbd01ee8096573e4ac"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "{\n  \"decision\": \"include\" | \"omit\",\n  \"entries\": [\n    {\n      \"section\": \"breaking-stable\" | \"breaking-non-stable\" | \"deprecations\" | \"new-javaagent\" | \"new-library\" | \"enhancements\" | \"bug-fixes\",\n      \"bullet\": \"<final CHANGELOG sentence without the PR link>\"\n    }\n  ],\n  \"surface\": \"<short phrase describing what the diff changes>\",\n  \"user_visible_effect\": \"<one sentence a user notices after upgrade, or 'none' if omit>\",\n  \"evidence\": \"<2-4 line verbatim quote from the diff that justifies the decision>\"\n}",
+          "path": ".github/scripts/draft-release-notes/rules.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7822a67673a44dfbf6642ac9708d432f5c24cd03/.github/scripts/draft-release-notes/rules.md"
+        },
+        "reviewed": {
+          "excerpt": "{\n  \"decision\": \"include\" | \"omit\",\n  \"section\": \"breaking\" | \"breaking-non-stable\" | \"deprecations\" | \"new-javaagent\" | \"new-library\" | \"enhancements\" | \"bug-fixes\" | null,\n  \"surface\": \"<short phrase describing what the diff changes>\",\n  \"user_visible_effect\": \"<one sentence a user notices after upgrade, or 'none' if omit>\",\n  \"bullet\": \"<final CHANGELOG sentence without the PR link, or null if omit>\",\n  \"evidence\": \"<2-4 line verbatim quote from the diff that justifies the decision>\"\n}",
+          "path": ".github/scripts/draft-release-notes/rules.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/de9fa07a48de0c6921b4fa8232b4b1f263ad2e1a/.github/scripts/draft-release-notes/rules.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87FJEXX",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/de9fa07a48de0c6921b4fa8232b4b1f263ad2e1a/.github/scripts/draft-release-notes/rules.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/de9fa07a48de0c6921b4fa8232b4b1f263ad2e1a/.github/scripts/draft-release-notes/classify.py",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7822a67673a44dfbf6642ac9708d432f5c24cd03/.github/scripts/draft-release-notes/rules.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7822a67673a44dfbf6642ac9708d432f5c24cd03/.github/scripts/draft-release-notes/classify.py",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/4faaae272a1c2259851fc7cbd01ee8096573e4ac"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Classify a change to the telemetry contract as Breaking when upgrading with the same supported\nconfiguration requires users to update queries, dashboards, alerts, or filters. This includes\nremoving or renaming an emitted attribute, span, or metric, and replacing a value users match on.\nThe rule also applies to existing opt-ins. Describe the old and new telemetry. For example, when\n`otel.instrumentation.xxl-job.experimental-span-attributes=true`, replacing `job.system=xxl-job`\nwith `job.system=xxl_job` belongs in `breaking-non-stable`.\n\nBefore reporting a telemetry migration, verify that the previous release emitted the old\noutput under the affected configuration and that the release revision changes it.\nDescribe the change between releases, not intermediate names or values. If one PR adds an\nattribute and another renames it before release, describe the final name as an enhancement\nin the first PR and omit the rename. There is no telemetry migration for a first release.\n\nSee Bug fixes for implementation errors and unbounded metric cardinality.",
+          "path": ".github/scripts/draft-release-notes/rules.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7822a67673a44dfbf6642ac9708d432f5c24cd03/.github/scripts/draft-release-notes/rules.md"
+        },
+        "reviewed": {
+          "excerpt": "Classify a change to the telemetry contract as Breaking when upgrading with the same supported\nconfiguration requires users to update queries, dashboards, alerts, or filters. This includes\nremoving or renaming an emitted attribute, span, or metric, and replacing a value users match on.\nThe rule also applies to existing opt-ins. Describe the old and new telemetry. For example, when\n`otel.instrumentation.xxl-job.experimental-span-attributes=true`, replacing `job.system=xxl-job`\nwith `job.system=xxl_job` belongs in `breaking-non-stable`.\n\nSee Bug fixes for implementation errors and unbounded metric cardinality.",
+          "path": ".github/scripts/draft-release-notes/rules.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/de9fa07a48de0c6921b4fa8232b4b1f263ad2e1a/.github/scripts/draft-release-notes/rules.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87FJEX8",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4faaae272a1c2259851fc7cbd01ee8096573e4ac/.github/scripts/draft-release-notes/merge.py",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7822a67673a44dfbf6642ac9708d432f5c24cd03/.github/scripts/draft-release-notes/merge.py",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/c9d2be0cd3fefa69be7ab04f2929a49cda17fa58"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def load_decisions() -> list[dict]:\n    revisions = load_release_revisions(BUNDLE_ROOT)\n    out = []\n    for d in sorted(BUNDLE_ROOT.iterdir(), key=lambda p: int(p.name) if p.name.isdigit() else 0):\n        if not d.is_dir() or not d.name.isdigit():\n            continue\n        p = d / \"decision.json\"\n        if not p.exists():\n            continue\n        try:\n            obj = json.loads(p.read_text(encoding=\"utf-8\"))\n        except (OSError, json.JSONDecodeError) as e:\n            sys.exit(f\"#{d.name}: decision.json unreadable: {e}; rerun classify.py\")\n        errors = validate(obj)\n        if errors:\n            sys.exit(f\"#{d.name}: invalid decision.json: {'; '.join(errors)}; rerun classify.py\")\n        if not revisions.items() <= obj.items():\n            sys.exit(f\"#{d.name}: decision.json does not match the release range; rerun classify.py\")\n        obj.setdefault(\"pr\", int(d.name))\n        out.append(obj)\n    return out",
+          "path": ".github/scripts/draft-release-notes/merge.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7822a67673a44dfbf6642ac9708d432f5c24cd03/.github/scripts/draft-release-notes/merge.py"
+        },
+        "reviewed": {
+          "excerpt": "def load_decisions() -> list[dict]:\n    out = []\n    if not BUNDLE_ROOT.is_dir():\n        sys.exit(f\"{BUNDLE_ROOT} not found\")\n    for d in sorted(BUNDLE_ROOT.iterdir(), key=lambda p: int(p.name) if p.name.isdigit() else 0):\n        if not d.is_dir() or not d.name.isdigit():\n            continue\n        p = d / \"decision.json\"\n        if not p.exists():\n            continue\n        try:\n            obj = json.loads(p.read_text(encoding=\"utf-8\"))\n        except (OSError, json.JSONDecodeError) as e:\n            sys.exit(f\"#{d.name}: decision.json unreadable: {e}; rerun classify.py\")\n        errors = validate(obj)\n        if errors:\n            sys.exit(f\"#{d.name}: invalid decision.json: {'; '.join(errors)}; rerun classify.py\")\n        obj.setdefault(\"pr\", int(d.name))\n        out.append(obj)\n    return out",
+          "path": ".github/scripts/draft-release-notes/merge.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4faaae272a1c2259851fc7cbd01ee8096573e4ac/.github/scripts/draft-release-notes/merge.py"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87FKI7B",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9d2be0cd3fefa69be7ab04f2929a49cda17fa58/.github/scripts/draft-release-notes/classify.py",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7822a67673a44dfbf6642ac9708d432f5c24cd03/.github/scripts/draft-release-notes/classify.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    diff = strip_changelog_diff(bundle.diff)\n    methods = deprecated_experimental_methods(diff)\n    required = {method: f\"{method}(...)\" for method in methods}\n    migrations = deprecated_property_migrations(diff)\n    for old, new in migrations:\n        required.update({old: old, new: new})\n    bullets = [entry[\"bullet\"] for entry in entries if entry[\"section\"] == \"deprecations\"]\n    named_in = {}\n    for name, display in required.items():\n        # A replacement like otel.example.headers.included doesn't name otel.example.headers.\n        pattern = re.compile(rf\"\\b{re.escape(name)}\\b(?![.-]\\w)\")\n        named_in[name] = {i for i, bullet in enumerate(bullets) if pattern.search(bullet)}\n        if not named_in[name]:\n            errors.append(f\"deprecation bullet must name `{display}`\")\n    for old, new in migrations:\n        if named_in[old] and named_in[new] and named_in[old].isdisjoint(named_in[new]):\n            errors.append(f\"name `{old}` and `{new}` in the same deprecation bullet\")\n    return errors",
+          "path": ".github/scripts/draft-release-notes/classify.py",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7822a67673a44dfbf6642ac9708d432f5c24cd03/.github/scripts/draft-release-notes/classify.py"
+        },
+        "reviewed": {
+          "excerpt": "    diff = strip_changelog_diff(bundle.diff)\n    methods = deprecated_experimental_methods(diff)\n    if not methods:\n        return errors\n\n    required = {method: f\"{method}(...)\" for method in methods}\n    for old, new in deprecated_property_migrations(diff):\n        required.update({old: old, new: new})\n    bullets = [entry[\"bullet\"] for entry in entries if entry[\"section\"] == \"deprecations\"]\n    for name, display in required.items():\n        if not any(name in bullet for bullet in bullets):\n            errors.append(f\"deprecation bullet must name `{display}`\")\n    if not errors and not any(all(name in bullet for name in required) for bullet in bullets):\n        errors.append(\"name the deprecated methods and property migrations in the same bullet\")\n    return errors",
+          "path": ".github/scripts/draft-release-notes/classify.py",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9d2be0cd3fefa69be7ab04f2929a49cda17fa58/.github/scripts/draft-release-notes/classify.py"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87FMydU",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/35b904b59233cff07b6f50dff3befe42bafc084e/.github/scripts/draft-release-notes/classify.py",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7822a67673a44dfbf6642ac9708d432f5c24cd03/.github/scripts/draft-release-notes/classify.py",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/37e7337d0927d5e07864e24584f69f18f6172ac6"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    diff = strip_changelog_diff(bundle.diff)\n    methods = deprecated_experimental_methods(diff)\n    required = {method: f\"{method}(...)\" for method in methods}\n    migrations = deprecated_property_migrations(diff)\n    for old, new in migrations:\n        required.update({old: old, new: new})\n    bullets = [entry[\"bullet\"] for entry in entries if entry[\"section\"] == \"deprecations\"]",
+          "path": ".github/scripts/draft-release-notes/classify.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7822a67673a44dfbf6642ac9708d432f5c24cd03/.github/scripts/draft-release-notes/classify.py"
+        },
+        "reviewed": {
+          "excerpt": "    diff = strip_changelog_diff(bundle.diff)\n    methods = deprecated_experimental_methods(diff)\n    if not methods:\n        return errors\n\n    required = {method: f\"{method}(...)\" for method in methods}\n    migrations = deprecated_property_migrations(diff)\n    for old, new in migrations:\n        required.update({old: old, new: new})\n    bullets = [entry[\"bullet\"] for entry in entries if entry[\"section\"] == \"deprecations\"]",
+          "path": ".github/scripts/draft-release-notes/classify.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/35b904b59233cff07b6f50dff3befe42bafc084e/.github/scripts/draft-release-notes/classify.py"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87FYXh_",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/37e7337d0927d5e07864e24584f69f18f6172ac6/.github/scripts/draft-release-notes/classify.py",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/37e7337d0927d5e07864e24584f69f18f6172ac6/instrumentation/jboss-logmanager/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7822a67673a44dfbf6642ac9708d432f5c24cd03/.github/scripts/draft-release-notes/classify.py",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7822a67673a44dfbf6642ac9708d432f5c24cd03/.github/scripts/draft-release-notes/classify.py",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7822a67673a44dfbf6642ac9708d432f5c24cd03/.github/scripts/draft-release-notes/test_classify.py",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/a10ea580a086172fc2ad3e5ee7ed9f0f46d9722d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            if not key or len(cells) < 2:\n                continue\n            name, text = key[1], cells[-1].strip()\n        elif text.startswith((\"- \", \"name:\")):\n            declaration = re.fullmatch(r\"(?:- )?name: (otel\\.[a-z0-9_.-]+)\", text)\n            name = declaration[1] if declaration else None\n            in_description = False\n            continue\n        elif not name:\n            continue\n        elif text.startswith(\"description:\"):\n            text = text.removeprefix(\"description:\").lstrip(\" \\\"'\")\n            in_description = text in (\">\", \"|\")\n            if in_description:\n                continue\n        elif in_description:\n            in_description = False\n        elif text != \"deprecated: true\":\n            continue\n        if side == \"-\" or line.startswith(\"+\"):\n            yield name, text\n\n\ndef deprecated_property_migrations(diff: str) -> list[tuple[str, str]]:\n    previously_deprecated = {\n        name\n        for name, text in _property_descriptions(diff, \"-\")\n        if re.search(r\"\\bdeprecated\\b\", text, re.IGNORECASE)\n    }\n    migrations = []\n    for name, text in _property_descriptions(diff, \"+\"):\n        replacement = re.match(r\"Deprecated: use `(otel\\.[a-z0-9_.-]+)`\", text)\n        if replacement and name not in previously_deprecated:\n            pair = (name, replacement[1])\n            if pair not in migrations:\n                migrations.append(pair)\n    return migrations",
+          "path": ".github/scripts/draft-release-notes/classify.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7822a67673a44dfbf6642ac9708d432f5c24cd03/.github/scripts/draft-release-notes/classify.py"
+        },
+        "reviewed": {
+          "excerpt": "def deprecated_property_migrations(diff: str) -> list[tuple[str, str]]:\n    lines = diff.splitlines()\n    migrations = []\n    property_pattern = re.compile(r\"(otel\\.[a-z0-9_.-]+)\")\n    for index, line in enumerate(lines):\n        if not line.startswith(\"+\") or \"Deprecated: use `\" not in line:\n            continue\n        replacement_match = re.search(r\"Deprecated: use `(otel\\.[a-z0-9_.-]+)`\", line)\n        if replacement_match is None:\n            continue\n        old_property = None\n        for previous in reversed(lines[max(0, index - 10) : index]):\n            candidates = property_pattern.findall(previous)\n            if candidates:\n                old_property = candidates[-1]\n                break\n        if old_property is not None:\n            migration = (old_property, replacement_match.group(1))\n            if migration not in migrations:\n                migrations.append(migration)\n    return migrations",
+          "path": ".github/scripts/draft-release-notes/classify.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/37e7337d0927d5e07864e24584f69f18f6172ac6/.github/scripts/draft-release-notes/classify.py"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87FYf6S",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

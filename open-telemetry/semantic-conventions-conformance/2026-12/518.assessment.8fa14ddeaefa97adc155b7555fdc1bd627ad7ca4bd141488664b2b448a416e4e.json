@@ -1,0 +1,141 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "79a4bd165e95b58937c0a84bc4289ddb9efb00bfc1b5d9d3ac65da1a9052e3c6",
+  "input_digest": "8fa14ddeaefa97adc155b7555fdc1bd627ad7ca4bd141488664b2b448a416e4e",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/061a95fe6c5ad34b6b4bd77c5286229b83e396f2/tools/gen-ai/mock-server/src/genai_mock_server/google_genai.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a555a5857a67cd809e86bb0e14ba4eea6e52615a/tools/gen-ai/mock-server/src/genai_mock_server/google_genai.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/5042111e16fb374a9e1d5252bd3092016101321c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            \"metadata\": {\"billableCharacterCount\": 13},\n        }\n    return _with_traffic_type(_generate_content_response(body))",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/google_genai.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a555a5857a67cd809e86bb0e14ba4eea6e52615a/tools/gen-ai/mock-server/src/genai_mock_server/google_genai.py"
+        },
+        "reviewed": {
+          "excerpt": "            \"metadata\": {\"billableCharacterCount\": 13},\n        }\n    if _has_function_response(body):\n        return FUNCTION_RESPONSE\n    if body.get(\"tools\"):\n        return _tool_response(body)\n    if _has_inline_media(body) or set(_response_modalities(body)) != {\"TEXT\"}:\n        return _multimodal_response(body)\n    if _wants_json(body):\n        return _structured_response(body)\n    return {\n        **RESPONSE,\n        \"usageMetadata\": {**RESPONSE[\"usageMetadata\"], \"trafficType\": \"ON_DEMAND\"},\n    }",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/google_genai.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/061a95fe6c5ad34b6b4bd77c5286229b83e396f2/tools/gen-ai/mock-server/src/genai_mock_server/google_genai.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6__nor",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/061a95fe6c5ad34b6b4bd77c5286229b83e396f2/tools/gen-ai/mock-server/tests/test_mock_server.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a555a5857a67cd809e86bb0e14ba4eea6e52615a/tools/gen-ai/mock-server/tests/test_mock_server.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/5042111e16fb374a9e1d5252bd3092016101321c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    [\n        (\n            \"/v1beta/models/gemini-2.0-flash:streamGenerateContent\",\n            \"application/x-ndjson\",\n            None,\n        ),\n        (\n            \"/v1/projects/p/locations/us-central1/publishers/google/models/gemini-2.0-flash:streamGenerateContent\",\n            \"application/json\",\n            \"ON_DEMAND\",\n        ),\n        (\n            \"/v1/projects/p/locations/us-central1/publishers/google/models/gemini-2.0-flash:streamGenerateContent?alt=sse\",\n            \"text/event-stream\",\n            \"ON_DEMAND\",\n        ),\n    ],\n    ids=[\"gemini-v1beta\", \"vertex-rest\", \"vertex-sse\"],\n)\ndef test_google_stream_reports_text_completion_usage_and_identity(\n    client, path, mimetype, traffic_type\n):\n    response = client.post(path, json={\"contents\": [{\"role\": \"user\", \"parts\": [{\"text\": \"hi\"}]}]})\n    assert response.status_code == 200\n    assert response.mimetype == mimetype",
+          "path": "tools/gen-ai/mock-server/tests/test_mock_server.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a555a5857a67cd809e86bb0e14ba4eea6e52615a/tools/gen-ai/mock-server/tests/test_mock_server.py"
+        },
+        "reviewed": {
+          "excerpt": "@pytest.mark.parametrize(\n    (\"path\", \"parse\"),\n    [\n        (\n            \"/v1beta/models/gemini-2.0-flash:streamGenerateContent\",\n            lambda text: [json.loads(line) for line in text.splitlines() if line],\n        ),\n        (\n            \"/v1/projects/p/locations/us-central1/publishers/google/models/gemini-2.0-flash:streamGenerateContent\",\n            json.loads,\n        ),\n        (\n            \"/v1/projects/p/locations/us-central1/publishers/google/models/gemini-2.0-flash:streamGenerateContent?alt=sse\",\n            lambda text: [json.loads(line[len(\"data: \") :]) for line in text.splitlines() if line],\n        ),\n    ],\n)\ndef test_google_stream_reports_response_id_and_model_on_every_chunk(client, path, parse):\n    response = client.post(path, json={\"contents\": [{\"role\": \"user\", \"parts\": [{\"text\": \"hi\"}]}]})\n\n    chunks = parse(response.get_data(as_text=True))\n    assert len(chunks) > 1\n    for chunk in chunks:\n        assert chunk[\"responseId\"]\n        assert chunk[\"modelVersion\"] == \"gemini-2.0-flash\"",
+          "path": "tools/gen-ai/mock-server/tests/test_mock_server.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/061a95fe6c5ad34b6b4bd77c5286229b83e396f2/tools/gen-ai/mock-server/tests/test_mock_server.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6__nou",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/0d85139d76c1d7a7e02c25043dd837cf367e7323/tools/gen-ai/mock-server/tests/test_google_hosted_tools.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/0d85139d76c1d7a7e02c25043dd837cf367e7323/tools/gen-ai/mock-server/tests/test_mock_server.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a555a5857a67cd809e86bb0e14ba4eea6e52615a/tools/gen-ai/mock-server/tests/test_google_hosted_tools.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a555a5857a67cd809e86bb0e14ba4eea6e52615a/tools/gen-ai/mock-server/tests/test_mock_server.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/c05e57f8bdb7edda347196decf6ea8b4923e85c7"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    assert result[\"toolResponse\"][\"response\"][\"results\"]\n    assert \"text\" in text\n    assert candidate[\"groundingMetadata\"][\"webSearchQueries\"] == [\"OpenTelemetry\"]\n    _assert_traffic_type(response, endpoint)\n\n\n@pytest.mark.parametrize(\n    \"endpoint\",\n    [\n        \"/v1beta/models/gemini-3.8-flash:generateContent\",\n        \"/v1/projects/test/locations/us-central1/publishers/google/models/gemini-2.5-flash:generateContent\",\n    ],\n)\ndef test_google_search_without_opt_in_returns_only_grounded_text(\n    client: FlaskClient, endpoint: str\n) -> None:\n    response = client.post(\n        endpoint,\n        json={\n            \"contents\": [\n                {\"role\": \"user\", \"parts\": [{\"text\": \"Search for OpenTelemetry.\"}]}\n            ],\n            \"tools\": [{\"googleSearch\": {}}],\n        },\n    )\n    assert response.status_code == 200\n    candidate = response.json[\"candidates\"][0]\n    assert [list(part) for part in candidate[\"content\"][\"parts\"]] == [[\"text\"]]\n    assert candidate[\"groundingMetadata\"][\"groundingChunks\"]\n    _assert_traffic_type(response, endpoint)",
+          "path": "tools/gen-ai/mock-server/tests/test_google_hosted_tools.py",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a555a5857a67cd809e86bb0e14ba4eea6e52615a/tools/gen-ai/mock-server/tests/test_google_hosted_tools.py"
+        },
+        "reviewed": {
+          "excerpt": "    assert result[\"toolResponse\"][\"response\"][\"results\"]\n    assert \"text\" in text\n    assert candidate[\"groundingMetadata\"][\"webSearchQueries\"] == [\"OpenTelemetry\"]\n\n\n@pytest.mark.parametrize(\n    \"endpoint\",\n    [\n        \"/v1beta/models/gemini-3.8-flash:generateContent\",\n        \"/v1/projects/test/locations/us-central1/publishers/google/models/gemini-2.5-flash:generateContent\",\n    ],\n)\ndef test_google_search_without_opt_in_returns_only_grounded_text(\n    client: FlaskClient, endpoint: str\n) -> None:\n    response = client.post(\n        endpoint,\n        json={\n            \"contents\": [\n                {\"role\": \"user\", \"parts\": [{\"text\": \"Search for OpenTelemetry.\"}]}\n            ],\n            \"tools\": [{\"googleSearch\": {}}],\n        },\n    )\n    assert response.status_code == 200\n    candidate = response.json[\"candidates\"][0]\n    assert [list(part) for part in candidate[\"content\"][\"parts\"]] == [[\"text\"]]\n    assert candidate[\"groundingMetadata\"][\"groundingChunks\"]",
+          "path": "tools/gen-ai/mock-server/tests/test_google_hosted_tools.py",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/0d85139d76c1d7a7e02c25043dd837cf367e7323/tools/gen-ai/mock-server/tests/test_google_hosted_tools.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7DUdTF",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/0d85139d76c1d7a7e02c25043dd837cf367e7323/tools/gen-ai/mock-server/tests/test_mock_server.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a555a5857a67cd809e86bb0e14ba4eea6e52615a/tools/gen-ai/mock-server/tests/test_mock_server.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/c05e57f8bdb7edda347196decf6ea8b4923e85c7"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        pytest.param(\n            {\"generationConfig\": {\"responseModalities\": [\"TEXT\", \"IMAGE\"]}},\n            [\"text\", \"inlineData\"],\n            id=\"multimodal-output\",\n        ),\n        pytest.param(\n            {\"generationConfig\": {\"responseMimeType\": \"application/json\"}},\n            [\"text\"],\n            id=\"structured\",\n        ),\n    ],\n)\ndef test_vertex_reports_traffic_type_only_on_its_own_route(client, body, expected_parts):\n    body = {\"contents\": [{\"role\": \"user\", \"parts\": [{\"text\": \"What is the weather?\"}]}], **body}\n    config = body.get(\"generationConfig\", {})\n    model = \"gemini-2.5-flash-image\" if \"IMAGE\" in config.get(\"responseModalities\", []) else \"gemini-2.5-flash\"\n    route = f\"models/{model}:generateContent\"\n    vertex = client.post(\n        f\"/v1/projects/test/locations/us-central1/publishers/google/{route}\", json=body\n    )\n    gemini = client.post(f\"/v1beta/{route}\", json=body)",
+          "path": "tools/gen-ai/mock-server/tests/test_mock_server.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a555a5857a67cd809e86bb0e14ba4eea6e52615a/tools/gen-ai/mock-server/tests/test_mock_server.py"
+        },
+        "reviewed": {
+          "excerpt": "        {\"generationConfig\": {\"responseModalities\": [\"TEXT\", \"IMAGE\"]}},\n        {\"generationConfig\": {\"responseMimeType\": \"application/json\"}},\n    ],\n    ids=[\"text\", \"tool-call\", \"function-response\", \"multimodal\", \"structured\"],\n)\ndef test_vertex_reports_traffic_type_only_on_its_own_route(client, body):\n    model = \"models/gemini-2.0-flash:generateContent\"\n    vertex = client.post(\n        f\"/v1/projects/test/locations/us-central1/publishers/google/{model}\", json=body\n    )\n    gemini = client.post(f\"/v1beta/{model}\", json=body)",
+          "path": "tools/gen-ai/mock-server/tests/test_mock_server.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/0d85139d76c1d7a7e02c25043dd837cf367e7323/tools/gen-ai/mock-server/tests/test_mock_server.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7DUdTe",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c05e57f8bdb7edda347196decf6ea8b4923e85c7/tools/gen-ai/mock-server/src/genai_mock_server/google_genai.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a555a5857a67cd809e86bb0e14ba4eea6e52615a/tools/gen-ai/mock-server/src/genai_mock_server/google_genai.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/95a09e67ba0473471e6f5cf10ae5b5495fb889be"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    for chunk in _stream_chunks():\n        yield sse(_with_traffic_type(chunk))",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/google_genai.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a555a5857a67cd809e86bb0e14ba4eea6e52615a/tools/gen-ai/mock-server/src/genai_mock_server/google_genai.py"
+        },
+        "reviewed": {
+          "excerpt": "    for chunk in _stream_chunks():\n        yield f\"data: {json.dumps(_with_traffic_type(chunk))}\\n\\n\"",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/google_genai.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c05e57f8bdb7edda347196decf6ea8b4923e85c7/tools/gen-ai/mock-server/src/genai_mock_server/google_genai.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7EmPXJ",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

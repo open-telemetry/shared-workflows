@@ -1,0 +1,253 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "91d22c6622cee936075508adba29b42410f75ec631580ace0f515149d58ed7e2",
+  "input_digest": "a7d0bf2251cd53ec67e0de07a847dced85786eca0c99e229cdfd2902c695e54f",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9673fba8eaa34c8e0cd354e39a8f8c9f12326ec0/instrumentation/elasticsearch/elasticsearch-transport-5.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/v5_3/Elasticsearch53TransportRequests.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc7fd3dd179feaa79dc0c074ddbca7c72d5a5403/instrumentation/elasticsearch/elasticsearch-transport-5.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/v5_3/Elasticsearch53TransportRequests.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    List<ElasticsearchTransportServerTarget.Endpoint> endpoints = new ArrayList<>();\n    for (TransportAddress address : client.transportAddresses()) {\n      endpoints.add(\n          new ElasticsearchTransportServerTarget.Endpoint(address.getHost(), address.getPort()));\n    }",
+          "path": "instrumentation/elasticsearch/elasticsearch-transport-5.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/v5_3/Elasticsearch53TransportRequests.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc7fd3dd179feaa79dc0c074ddbca7c72d5a5403/instrumentation/elasticsearch/elasticsearch-transport-5.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/v5_3/Elasticsearch53TransportRequests.java"
+        },
+        "reviewed": {
+          "excerpt": "    List<ElasticsearchTransportServerTarget.Endpoint> endpoints = new ArrayList<>();\n    for (TransportAddress address : ((TransportClient) client).transportAddresses()) {\n      endpoints.add(\n          new ElasticsearchTransportServerTarget.Endpoint(address.getAddress(), address.getPort()));\n    }",
+          "path": "instrumentation/elasticsearch/elasticsearch-transport-5.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/v5_3/Elasticsearch53TransportRequests.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9673fba8eaa34c8e0cd354e39a8f8c9f12326ec0/instrumentation/elasticsearch/elasticsearch-transport-5.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/v5_3/Elasticsearch53TransportRequests.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86dS3B7",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9673fba8eaa34c8e0cd354e39a8f8c9f12326ec0/instrumentation/elasticsearch/elasticsearch-transport-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/v5_0/Elasticsearch5TransportRequests.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc7fd3dd179feaa79dc0c074ddbca7c72d5a5403/instrumentation/elasticsearch/elasticsearch-transport-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/v5_0/Elasticsearch5TransportRequests.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    for (TransportAddress address : client.transportAddresses()) {\n      endpoints.add(\n          new ElasticsearchTransportServerTarget.Endpoint(host(address), address.getPort()));\n    }\n    ElasticsearchTransportServerTargets.update(client, token, endpoints);\n  }\n\n  private static String host(TransportAddress address) {\n    // TransportAddress.getHost() formats the resolved IP address before Elasticsearch 5.1, so read\n    // the configured host string from the wrapped socket address instead\n    return address instanceof InetSocketTransportAddress\n        ? ((InetSocketTransportAddress) address).address().getHostString()\n        : address.getHost();\n  }",
+          "path": "instrumentation/elasticsearch/elasticsearch-transport-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/v5_0/Elasticsearch5TransportRequests.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc7fd3dd179feaa79dc0c074ddbca7c72d5a5403/instrumentation/elasticsearch/elasticsearch-transport-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/v5_0/Elasticsearch5TransportRequests.java"
+        },
+        "reviewed": {
+          "excerpt": "    for (TransportAddress address : ((TransportClient) client).transportAddresses()) {\n      endpoints.add(\n          new ElasticsearchTransportServerTarget.Endpoint(address.getAddress(), address.getPort()));\n    }",
+          "path": "instrumentation/elasticsearch/elasticsearch-transport-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/v5_0/Elasticsearch5TransportRequests.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9673fba8eaa34c8e0cd354e39a8f8c9f12326ec0/instrumentation/elasticsearch/elasticsearch-transport-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/v5_0/Elasticsearch5TransportRequests.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86dS3BU",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9673fba8eaa34c8e0cd354e39a8f8c9f12326ec0/instrumentation/elasticsearch/elasticsearch-transport-6.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/v6_0/Elasticsearch6TransportRequests.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc7fd3dd179feaa79dc0c074ddbca7c72d5a5403/instrumentation/elasticsearch/elasticsearch-transport-6.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/v6_0/Elasticsearch6TransportRequests.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    for (TransportAddress address : client.transportAddresses()) {\n      endpoints.add(\n          new ElasticsearchTransportServerTarget.Endpoint(\n              address.address().getHostString(), address.getPort()));\n    }",
+          "path": "instrumentation/elasticsearch/elasticsearch-transport-6.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/v6_0/Elasticsearch6TransportRequests.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc7fd3dd179feaa79dc0c074ddbca7c72d5a5403/instrumentation/elasticsearch/elasticsearch-transport-6.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/v6_0/Elasticsearch6TransportRequests.java"
+        },
+        "reviewed": {
+          "excerpt": "    for (TransportAddress address : ((TransportClient) client).transportAddresses()) {\n      endpoints.add(\n          new ElasticsearchTransportServerTarget.Endpoint(address.getAddress(), address.getPort()));\n    }",
+          "path": "instrumentation/elasticsearch/elasticsearch-transport-6.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/v6_0/Elasticsearch6TransportRequests.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9673fba8eaa34c8e0cd354e39a8f8c9f12326ec0/instrumentation/elasticsearch/elasticsearch-transport-6.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/v6_0/Elasticsearch6TransportRequests.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86dS3Cl",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4404e2a5ce7a8470c94031facecea1772a8984f7/instrumentation/elasticsearch/elasticsearch-transport-common-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/common/v5_0/ElasticsearchTransportServerTargets.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4404e2a5ce7a8470c94031facecea1772a8984f7/instrumentation/elasticsearch/elasticsearch-transport-common-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/common/v5_0/ElasticTransportRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc7fd3dd179feaa79dc0c074ddbca7c72d5a5403/instrumentation/elasticsearch/elasticsearch-transport-common-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/common/v5_0/ElasticsearchTransportServerTargets.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc7fd3dd179feaa79dc0c074ddbca7c72d5a5403/instrumentation/elasticsearch/elasticsearch-transport-common-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/common/v5_0/ElasticTransportRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc7fd3dd179feaa79dc0c074ddbca7c72d5a5403/instrumentation/elasticsearch/elasticsearch-transport-common-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/common/v5_0/ElasticsearchTransportAttributesGetter.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Nullable\n  public static DbServerTarget get(AbstractClient client) {\n    DbServerTarget target = SERVER_TARGET.get(client);\n    if (target != null) {\n      return target;\n    }\n    AbstractClient delegate = DELEGATE.get(client);\n    return delegate == null ? null : get(delegate);\n  }",
+          "path": "instrumentation/elasticsearch/elasticsearch-transport-common-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/common/v5_0/ElasticsearchTransportServerTargets.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc7fd3dd179feaa79dc0c074ddbca7c72d5a5403/instrumentation/elasticsearch/elasticsearch-transport-common-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/common/v5_0/ElasticsearchTransportServerTargets.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Nullable\n  public static String address(AbstractClient client) {\n    ElasticsearchTransportServerTarget target = SERVER_TARGET.get(client);\n    return target == null ? null : target.getAddress();\n  }\n\n  @Nullable\n  public static Integer port(AbstractClient client) {\n    ElasticsearchTransportServerTarget target = SERVER_TARGET.get(client);\n    return target == null ? null : target.getPort();\n  }",
+          "path": "instrumentation/elasticsearch/elasticsearch-transport-common-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/common/v5_0/ElasticsearchTransportServerTargets.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4404e2a5ce7a8470c94031facecea1772a8984f7/instrumentation/elasticsearch/elasticsearch-transport-common-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/common/v5_0/ElasticsearchTransportServerTargets.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86ddpLS",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a93252700854fd9f40828e29934ac98129588b3c/instrumentation/elasticsearch/elasticsearch-transport-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/v5_0/Elasticsearch5TransportRequests.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a93252700854fd9f40828e29934ac98129588b3c/instrumentation/elasticsearch/elasticsearch-transport-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/v5_0/Elasticsearch5TransportClientInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a93252700854fd9f40828e29934ac98129588b3c/instrumentation/elasticsearch/elasticsearch-transport-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/v5_0/TransportClientInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc7fd3dd179feaa79dc0c074ddbca7c72d5a5403/instrumentation/elasticsearch/elasticsearch-transport-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/v5_0/Elasticsearch5TransportRequests.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc7fd3dd179feaa79dc0c074ddbca7c72d5a5403/instrumentation/elasticsearch/elasticsearch-transport-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/v5_0/Elasticsearch5TransportClientInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc7fd3dd179feaa79dc0c074ddbca7c72d5a5403/instrumentation/elasticsearch/elasticsearch-transport-common/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/common/v5_0/FilterClientInstrumentation.java"
+      ],
+      "id": "PRRT_kwDODJKVX86ddxV7",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a93252700854fd9f40828e29934ac98129588b3c/instrumentation/elasticsearch/elasticsearch-transport-5.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/v5_3/Elasticsearch53TransportRequests.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a93252700854fd9f40828e29934ac98129588b3c/instrumentation/elasticsearch/elasticsearch-transport-common-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/common/v5_0/ElasticsearchTransportServerTargets.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc7fd3dd179feaa79dc0c074ddbca7c72d5a5403/instrumentation/elasticsearch/elasticsearch-transport-5.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/v5_3/Elasticsearch53TransportRequests.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc7fd3dd179feaa79dc0c074ddbca7c72d5a5403/instrumentation/elasticsearch/elasticsearch-transport-5.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/v5_3/Elasticsearch53TransportClientInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc7fd3dd179feaa79dc0c074ddbca7c72d5a5403/instrumentation/elasticsearch/elasticsearch-transport-common-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/common/v5_0/FilterClientInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc7fd3dd179feaa79dc0c074ddbca7c72d5a5403/instrumentation/elasticsearch/elasticsearch-transport-common-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/common/v5_0/ElasticsearchTransportServerTargets.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Nullable\n  public static DbServerTarget get(AbstractClient client) {\n    DbServerTarget target = SERVER_TARGET.get(client);\n    if (target != null) {\n      return target;\n    }\n    AbstractClient delegate = DELEGATE.get(client);\n    return delegate == null ? null : get(delegate);\n  }",
+          "path": "instrumentation/elasticsearch/elasticsearch-transport-common-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/common/v5_0/ElasticsearchTransportServerTargets.java",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc7fd3dd179feaa79dc0c074ddbca7c72d5a5403/instrumentation/elasticsearch/elasticsearch-transport-common-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/common/v5_0/ElasticsearchTransportServerTargets.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Nullable\n  public static ElasticsearchTransportServerTarget get(AbstractClient client) {\n    return SERVER_TARGET.get(client);\n  }",
+          "path": "instrumentation/elasticsearch/elasticsearch-transport-common-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/common/v5_0/ElasticsearchTransportServerTargets.java",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a93252700854fd9f40828e29934ac98129588b3c/instrumentation/elasticsearch/elasticsearch-transport-common-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/common/v5_0/ElasticsearchTransportServerTargets.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86ddxWM",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a93252700854fd9f40828e29934ac98129588b3c/instrumentation/elasticsearch/elasticsearch-transport-6.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/v6_0/Elasticsearch6TransportRequests.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a93252700854fd9f40828e29934ac98129588b3c/instrumentation/elasticsearch/elasticsearch-transport-6.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/v6_0/TransportClientInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a93252700854fd9f40828e29934ac98129588b3c/instrumentation/elasticsearch/elasticsearch-transport-common-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/common/v5_0/ElasticsearchTransportServerTargets.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc7fd3dd179feaa79dc0c074ddbca7c72d5a5403/instrumentation/elasticsearch/elasticsearch-transport-6.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/v6_0/Elasticsearch6TransportRequests.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc7fd3dd179feaa79dc0c074ddbca7c72d5a5403/instrumentation/elasticsearch/elasticsearch-transport-6.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/v6_0/Elasticsearch6TransportClientInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc7fd3dd179feaa79dc0c074ddbca7c72d5a5403/instrumentation/elasticsearch/elasticsearch-transport-common-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/common/v5_0/FilterClientInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc7fd3dd179feaa79dc0c074ddbca7c72d5a5403/instrumentation/elasticsearch/elasticsearch-transport-common-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/common/v5_0/ElasticsearchTransportServerTargets.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Nullable\n  public static DbServerTarget get(AbstractClient client) {\n    DbServerTarget target = SERVER_TARGET.get(client);\n    if (target != null) {\n      return target;\n    }\n    AbstractClient delegate = DELEGATE.get(client);\n    return delegate == null ? null : get(delegate);\n  }",
+          "path": "instrumentation/elasticsearch/elasticsearch-transport-common-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/common/v5_0/ElasticsearchTransportServerTargets.java",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc7fd3dd179feaa79dc0c074ddbca7c72d5a5403/instrumentation/elasticsearch/elasticsearch-transport-common-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/common/v5_0/ElasticsearchTransportServerTargets.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Nullable\n  public static ElasticsearchTransportServerTarget get(AbstractClient client) {\n    return SERVER_TARGET.get(client);\n  }",
+          "path": "instrumentation/elasticsearch/elasticsearch-transport-common-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/common/v5_0/ElasticsearchTransportServerTargets.java",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a93252700854fd9f40828e29934ac98129588b3c/instrumentation/elasticsearch/elasticsearch-transport-common-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/common/v5_0/ElasticsearchTransportServerTargets.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86ddxWX",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f141d4f4576eceee53751a15ce859d98bf9656db/instrumentation/elasticsearch/elasticsearch-transport-common-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/common/v5_0/FilterClientInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc7fd3dd179feaa79dc0c074ddbca7c72d5a5403/instrumentation/elasticsearch/elasticsearch-transport-common-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/common/v5_0/FilterClientInstrumentation.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Override\n  public void transform(TypeTransformer transformer) {\n    // FilterClient(Client) chains to this constructor, so it needs no advice of its own\n    transformer.applyAdviceToMethod(\n        isConstructor().and(takesArgument(2, named(\"org.elasticsearch.client.Client\"))),\n        getClass().getName() + \"$ConstructorAdvice\");\n  }\n\n  @SuppressWarnings(\"unused\")\n  public static class ConstructorAdvice {\n\n    @Advice.OnMethodExit(suppress = Throwable.class)\n    public static void onExit(\n        @Advice.This AbstractClient client, @Advice.Argument(2) Object delegate) {\n      ElasticsearchTransportServerTargets.setDelegate(client, delegate);\n    }\n  }",
+          "path": "instrumentation/elasticsearch/elasticsearch-transport-common-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/common/v5_0/FilterClientInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc7fd3dd179feaa79dc0c074ddbca7c72d5a5403/instrumentation/elasticsearch/elasticsearch-transport-common-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/common/v5_0/FilterClientInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Override\n  public void transform(TypeTransformer transformer) {\n    transformer.applyAdviceToMethod(\n        isConstructor().and(takesArgument(0, named(\"org.elasticsearch.client.Client\"))),\n        getClass().getName() + \"$ConstructorAdvice\");\n  }\n\n  @SuppressWarnings(\"unused\")\n  public static class ConstructorAdvice {\n\n    @Advice.OnMethodExit(suppress = Throwable.class)\n    public static void onExit(\n        @Advice.This AbstractClient client, @Advice.Argument(0) Object delegate) {\n      ElasticsearchTransportServerTargets.setDelegate(client, delegate);\n    }\n  }",
+          "path": "instrumentation/elasticsearch/elasticsearch-transport-common-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/common/v5_0/FilterClientInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f141d4f4576eceee53751a15ce859d98bf9656db/instrumentation/elasticsearch/elasticsearch-transport-common-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/common/v5_0/FilterClientInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86dd3nB",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6f447c6cdaa839d5b23dd1a4f278bf5a1818f338/instrumentation/elasticsearch/elasticsearch-transport-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/v5_0/Elasticsearch5TransportRequests.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc7fd3dd179feaa79dc0c074ddbca7c72d5a5403/instrumentation/elasticsearch/elasticsearch-transport-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/v5_0/Elasticsearch5TransportRequests.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    for (TransportAddress address : client.transportAddresses()) {\n      endpoints.add(\n          new ElasticsearchTransportServerTarget.Endpoint(host(address), address.getPort()));\n    }\n    ElasticsearchTransportServerTargets.update(client, token, endpoints);\n  }\n\n  private static String host(TransportAddress address) {\n    // TransportAddress.getHost() formats the resolved IP address before Elasticsearch 5.1, so read\n    // the configured host string from the wrapped socket address instead\n    return address instanceof InetSocketTransportAddress\n        ? ((InetSocketTransportAddress) address).address().getHostString()\n        : address.getHost();\n  }",
+          "path": "instrumentation/elasticsearch/elasticsearch-transport-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/v5_0/Elasticsearch5TransportRequests.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc7fd3dd179feaa79dc0c074ddbca7c72d5a5403/instrumentation/elasticsearch/elasticsearch-transport-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/v5_0/Elasticsearch5TransportRequests.java"
+        },
+        "reviewed": {
+          "excerpt": "      for (TransportAddress address : client.transportAddresses()) {\n        endpoints.add(\n            new ElasticsearchTransportServerTarget.Endpoint(address.getHost(), address.getPort()));\n      }",
+          "path": "instrumentation/elasticsearch/elasticsearch-transport-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/v5_0/Elasticsearch5TransportRequests.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6f447c6cdaa839d5b23dd1a4f278bf5a1818f338/instrumentation/elasticsearch/elasticsearch-transport-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/v5_0/Elasticsearch5TransportRequests.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86dd-Qs",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/de68c1f8e36d9d866f6384cc9d27755fb4d4382a/instrumentation/elasticsearch/elasticsearch-transport-common-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/common/v5_0/ElasticsearchTransportServerTarget.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc7fd3dd179feaa79dc0c074ddbca7c72d5a5403/instrumentation/elasticsearch/elasticsearch-transport-common-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/common/v5_0/ElasticsearchTransportServerTarget.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc7fd3dd179feaa79dc0c074ddbca7c72d5a5403/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/internal/DbServerTargetBuilder.java"
+      ],
+      "id": "PRRT_kwDODJKVX86dmxYI",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86gn38u",
+      "kind": null,
+      "status": "other"
+    }
+  ]
+}

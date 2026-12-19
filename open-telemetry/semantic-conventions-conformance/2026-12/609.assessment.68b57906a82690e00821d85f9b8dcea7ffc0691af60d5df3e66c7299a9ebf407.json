@@ -1,0 +1,63 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "37d4139ae29900e361605bd6afaad224a7cf6d66400a7f28ace0e6690628afae",
+  "input_digest": "68b57906a82690e00821d85f9b8dcea7ffc0691af60d5df3e66c7299a9ebf407",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b1983c9492ac5b57a412030f0ef2e39894cdeae8/tools/gen-ai/mock-server/src/genai_mock_server/openai.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/576c018e53e7e1a147c2a845720367326c3e5ea9/tools/gen-ai/mock-server/src/genai_mock_server/openai.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b1983c9492ac5b57a412030f0ef2e39894cdeae8/tools/gen-ai/mock-server/tests/test_openai_triggers.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/576c018e53e7e1a147c2a845720367326c3e5ea9/tools/gen-ai/mock-server/tests/test_openai_triggers.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/56c7d1ae2befd92bc7cb667cfa395fef6d5174b7"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def _last_user_text(body):\n    \"\"\"Text content of the last user message, where the chat sentinels are read.\"\"\"\n    for message in reversed(body.get(\"messages\", [])):\n        if message.get(\"role\") == \"user\":\n            return _extract_text_content(message.get(\"content\"))\n    return \"\"",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/openai.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/576c018e53e7e1a147c2a845720367326c3e5ea9/tools/gen-ai/mock-server/src/genai_mock_server/openai.py"
+        },
+        "reviewed": {
+          "excerpt": "def _last_user_text(body):\n    \"\"\"String content of the last user message, where the chat sentinels are read.\"\"\"\n    for message in reversed(body.get(\"messages\", [])):\n        if message.get(\"role\") == \"user\":\n            content = message.get(\"content\")\n            return content if isinstance(content, str) else \"\"\n    return \"\"",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/openai.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b1983c9492ac5b57a412030f0ef2e39894cdeae8/tools/gen-ai/mock-server/src/genai_mock_server/openai.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7CrXGv",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/56c7d1ae2befd92bc7cb667cfa395fef6d5174b7/tools/gen-ai/mock-server/src/genai_mock_server/openai.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/576c018e53e7e1a147c2a845720367326c3e5ea9/tools/gen-ai/mock-server/src/genai_mock_server/openai.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/ad88258ea9512d6c4a9612547333765be161840c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def _unfinished(response, status):\n    \"\"\"Return `response` as reported before its generation completes.\"\"\"\n    unfinished = copy.deepcopy(response)\n    unfinished[\"status\"] = status\n    unfinished[\"output\"] = []\n    unfinished[\"usage\"] = None\n    unfinished.pop(\"incomplete_details\", None)\n    return unfinished",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/openai.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/576c018e53e7e1a147c2a845720367326c3e5ea9/tools/gen-ai/mock-server/src/genai_mock_server/openai.py"
+        },
+        "reviewed": {
+          "excerpt": "def _unfinished(response, status):\n    \"\"\"Return `response` as reported before its generation completes.\"\"\"\n    unfinished = copy.deepcopy(response)\n    unfinished[\"status\"] = status\n    unfinished[\"output\"] = []\n    unfinished[\"usage\"] = None\n    return unfinished",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/openai.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/56c7d1ae2befd92bc7cb667cfa395fef6d5174b7/tools/gen-ai/mock-server/src/genai_mock_server/openai.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7Crpic",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

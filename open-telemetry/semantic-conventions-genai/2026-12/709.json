@@ -1,0 +1,52 @@
+{
+  "head": "91a11f06bb1bfee8cbcc0536327a8cfcbbe58918",
+  "merge": "6af16dcc32c5506023c2a07ef79f9bed107a2e35",
+  "merged": "2026-12-19T03:07:32Z",
+  "missing_roots": 0,
+  "number": 709,
+  "repo": "open-telemetry/semantic-conventions-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "Thanks for digging into this! Since the protocol version is negotiated independently of the transport, the `mcp.protocol.version` and `network.protocol.version` columns no longer tell transports apart. What do you think about dropping them and merging the two HTTP rows?\n\n```suggestion\n| MCP transport                                 | `network.transport` attribute          | `network.protocol.name` attribute | Comments                                                         |\n| :-------------------------------------------- | :------------------------------------- | :-------------------------------- | :--------------------------------------------------------------- |\n| stdio                                         | `pipe`                                 |                                   |                                                                  |\n| Streamable HTTP or HTTP with SSE (deprecated) | `tcp` (or `quic`)                      | `http`                            | These attributes don't distinguish Streamable HTTP from HTTP with SSE |\n| Custom: websockets                            | `tcp` (or another applicable protocol) | `websocket`                       |                                                                  |\n| Custom: gRPC                                  | `tcp` (or another applicable protocol) | `http`                            | See [gRPC conventions](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/rpc/grpc.md) for additional details |\n```",
+      "created": "2026-11-19T02:43:30Z",
+      "hunk": "@@ -1118,8 +1118,8 @@ consumers to deduce transport type.\n | MCP transport      | `network.transport` attribute          | `network.protocol.*` attributes                                             | `mcp.protocol.version` attribute | Comments                                                         |\n | :----------------- | :------------------------------------- | :-------------------------------------------------------------------------- | :------------------------------- | :--------------------------------------------------------------- |\n | stdio              | `pipe`                                 |                                                                             | any                              |                                                                  |\n-| Streamable HTTP    | `tcp` (or `quic`)                      | `network.protocol.name = http` <br> `network.protocol.version = 2`          | `2025-06-18` or newer            | `mcp.protocol.version` distinguishes streamable HTTP from SSE    |\n-| HTTP with SSE      | `tcp` (or `quic`)                      | `network.protocol.name = http` <br> `network.protocol.version = 1.1` (or 2) | `2024-11-05` or older            | `mcp.protocol.version` distinguishes streamable HTTP from SSE    |\n+| Streamable HTTP    | `tcp` (or `quic`)                      | `network.protocol.name = http` <br> `network.protocol.version = 1.1` (or 2) | `2025-03-26` or newer            | Not distinguishable from HTTP with SSE by these attributes       |\n+| HTTP with SSE      | `tcp` (or `quic`)                      | `network.protocol.name = http` <br> `network.protocol.version = 1.1` (or 2) | `2024-11-05` or newer            | Deprecated since MCP `2025-03-26`. Not distinguishable from streamable HTTP by these attributes |\n | Custom: websockets | `tcp` (or another applicable protocol) | `network.protocol.name = websocket`                                         | any                              |                                                                  |\n | Custom: gRPC       | `tcp` (or another applicable protocol) | `network.protocol.name = http` <br> `network.protocol.version = 2`          | any                              | See [gRPC conventions](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/rpc/grpc.md) for additional details |",
+      "id": "PRRT_kwDOSUeMrM65TTnu",
+      "opened": "2026-11-19T02:49:45Z",
+      "path": "docs/gen-ai/mcp.md",
+      "replies": [
+        {
+          "at": "2026-11-20T07:59:42Z",
+          "body": "Applied. The changelog fragment now describes the merged row instead of the version ranges.\n",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/709#discussion_r4639912402"
+        }
+      ],
+      "reviewed": "6fc27189424c0c363b43a41972940464213375c7",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/709#discussion_r4623678198"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "I think this might be better as guide what instrumentation should record, rather than a way to infer the transport. I put the wording and table cleanup in [retz8/semantic-conventions-genai#1](https://github.com/retz8/semantic-conventions-genai/pull/1).",
+      "created": "2026-11-25T21:22:01Z",
+      "hunk": "@@ -1075,13 +1075,12 @@ it's RECOMMENDED to:\n The following table shows how to capture MCP transport and can be used be telemetry\n consumers to deduce transport type.\n \n-| MCP transport      | `network.transport` attribute          | `network.protocol.*` attributes                                             | `mcp.protocol.version` attribute | Comments                                                         |\n-| :----------------- | :------------------------------------- | :-------------------------------------------------------------------------- | :------------------------------- | :--------------------------------------------------------------- |\n-| stdio              | `pipe`                                 |                                                                             | any                              |                                                                  |\n-| Streamable HTTP    | `tcp` (or `quic`)                      | `network.protocol.name = http` <br> `network.protocol.version = 2`          | `2025-06-18` or newer            | `mcp.protocol.version` distinguishes streamable HTTP from SSE    |\n-| HTTP with SSE      | `tcp` (or `quic`)                      | `network.protocol.name = http` <br> `network.protocol.version = 1.1` (or 2) | `2024-11-05` or older            | `mcp.protocol.version` distinguishes streamable HTTP from SSE    |\n-| Custom: websockets | `tcp` (or another applicable protocol) | `network.protocol.name = websocket`                                         | any                              |                                                                  |\n-| Custom: gRPC       | `tcp` (or another applicable protocol) | `network.protocol.name = http` <br> `network.protocol.version = 2`          | any                              | See [gRPC conventions](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/rpc/grpc.md) for additional details |\n+| MCP transport                                 | `network.transport` attribute          | `network.protocol.name` attribute | Comments                                                         |\n+| :-------------------------------------------- | :------------------------------------- | :-------------------------------- | :--------------------------------------------------------------- |\n+| stdio                                         | `pipe`                                 |                                   |                                                                  |\n+| Streamable HTTP or HTTP with SSE (deprecated) | `tcp` (or `quic`)                      | `http`                            | These attributes don't distinguish Streamable HTTP from HTTP with SSE |",
+      "id": "PRRT_kwDOSUeMrM68HSqL",
+      "opened": "2026-11-25T21:23:22Z",
+      "path": "docs/gen-ai/mcp.md",
+      "replies": [
+        {
+          "at": "2026-12-12T04:12:57Z",
+          "body": "Thanks for the review, and for putting the change together! Merged your commit into this branch. The table now reads as guidance on which values to record for each transport, rather than a way for consumers to infer it.\n",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/709#discussion_r4896782333"
+        }
+      ],
+      "reviewed": "3b1aa2a678235d3d845df5663a9858d09a5a78b5",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/709#discussion_r4701019276"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "head": "25fa50a4ea7eecc6ae72ddaba9ba1e8c4dbf9db9",
+  "merge": "161d6ee4c6143479c44f3d96da5eba653089dbf5",
+  "merged": "2026-12-19T02:54:48Z",
+  "missing_roots": 0,
+  "number": 863,
+  "repo": "open-telemetry/semantic-conventions-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "Other transient failures from github.com (502/503 from codeload, connection resets, `IncompleteRead` mid-transfer) still fail the job on the first try, and resets/`IncompleteRead` aren't even wrapped in the `RuntimeError`. What do you think about retrying those too (needs `import http.client`)?\n\n```suggestion\n        except (OSError, http.client.HTTPException) as exc:\n            transient = not isinstance(exc, urllib.error.HTTPError) or exc.code >= 500\n            if not transient or attempt == FETCH_ATTEMPTS:\n                raise RuntimeError(f\"Failed to fetch the conformance runner from {url}: {exc}\") from exc\n            logger.warning(\"Conformance runner download failed (attempt %d/%d), retrying: %s\", attempt, FETCH_ATTEMPTS, exc)\n            time.sleep(attempt)\n```",
+      "created": "2026-12-19T01:05:36Z",
+      "hunk": "@@ -44,6 +46,21 @@ def _repo_slug(url: str) -> str:\n     return url.removeprefix(\"https://github.com/\").removesuffix(\".git\")\n \n \n+def _download_runner(url: str, archive: Path) -> None:\n+    \"\"\"Restart the transfer on a connection or read timeout.\"\"\"\n+    for attempt in range(1, FETCH_ATTEMPTS + 1):\n+        try:\n+            with urllib.request.urlopen(url, timeout=FETCH_TIMEOUT_SECONDS) as response, archive.open(\"wb\") as out:\n+                shutil.copyfileobj(response, out)\n+            return\n+        except (TimeoutError, urllib.error.URLError) as exc:\n+            cause = exc.reason if isinstance(exc, urllib.error.URLError) else exc\n+            if not isinstance(cause, TimeoutError) or attempt == FETCH_ATTEMPTS:\n+                raise RuntimeError(f\"Failed to fetch the conformance runner from {url}: {exc}\") from exc\n+            logger.warning(\"Conformance runner download timed out (attempt %d/%d), retrying\", attempt, FETCH_ATTEMPTS)\n+            time.sleep(attempt)",
+      "id": "PRRT_kwDOSUeMrM7GZNT0",
+      "opened": "2026-12-19T01:14:02Z",
+      "path": "reference/src/semconv_genai/conformance.py",
+      "replies": [
+        {
+          "at": "2026-12-19T01:50:29Z",
+          "body": "Thanks, done. It now retries timeouts, connection errors, temporary DNS failures, TLS connections closed early, IncompleteRead and HTTP 5xx. HTTP 4xx, unknown hosts, certificate errors and local errors such as PermissionError still fail at once, since retrying cannot fix them. It also treats a response that ends before its Content-Length as incomplete and retries it, since HTTPResponse.read() returns short data there instead of raising.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/863#discussion_r4985544652"
+        }
+      ],
+      "reviewed": "ed960d1230897d51b812436a3062805cbc31e161",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/863#discussion_r4985323050"
+    }
+  ]
+}

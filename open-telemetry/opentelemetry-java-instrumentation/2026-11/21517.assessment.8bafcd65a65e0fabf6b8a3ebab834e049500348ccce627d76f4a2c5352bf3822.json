@@ -1,0 +1,52 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "68b42cba30f793e91133aef35fbad0e9b84f014d9bfc95d759ba3191110dc19a",
+  "input_digest": "8bafcd65a65e0fabf6b8a3ebab834e049500348ccce627d76f4a2c5352bf3822",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2d32128e48759ceee4b7560393c7728f09abc6ed/instrumentation/vertx/vertx-http-client/vertx-http-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/httpclient/v5_0/VertxClientSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a3d012d631f716773df0979117f1d5fcd5551243/instrumentation/vertx/vertx-http-client/vertx-http-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/httpclient/v5_0/VertxClientSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2d32128e48759ceee4b7560393c7728f09abc6ed/instrumentation/vertx/vertx-http-client/vertx-http-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/httpclient/v5_0/Vertx5HttpAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a3d012d631f716773df0979117f1d5fcd5551243/instrumentation/vertx/vertx-http-client/vertx-http-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/httpclient/v5_0/Vertx5HttpAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2d32128e48759ceee4b7560393c7728f09abc6ed/instrumentation/vertx/vertx-http-client/vertx-http-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/httpclient/v5_0/HttpClientResponseImplInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a3d012d631f716773df0979117f1d5fcd5551243/instrumentation/vertx/vertx-http-client/vertx-http-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/httpclient/v5_0/HttpClientResponseImplInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/6afc7066664c479c0ec935ecaa076e54c79cf227"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public static void setPeerAddress(\n      HttpClientResponse response, @Nullable SocketAddress socketAddress) {\n    PEER_ADDRESS_FIELD.set(response, socketAddress);\n  }",
+          "path": "instrumentation/vertx/vertx-http-client/vertx-http-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/httpclient/v5_0/VertxClientSingletons.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a3d012d631f716773df0979117f1d5fcd5551243/instrumentation/vertx/vertx-http-client/vertx-http-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/httpclient/v5_0/VertxClientSingletons.java"
+        },
+        "reviewed": {
+          "excerpt": "  public static void setPeerAddress(\n      HttpClientResponse response, @Nullable SocketAddress socketAddress) {\n    AddressAndPort peerAddress = null;\n    if (socketAddress != null) {\n      peerAddress = new AddressAndPort();\n      peerAddress.setAddress(socketAddress.hostAddress());\n      peerAddress.setPort(socketAddress.port());\n    }\n    PEER_ADDRESS_FIELD.set(response, peerAddress);\n  }",
+          "path": "instrumentation/vertx/vertx-http-client/vertx-http-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/httpclient/v5_0/VertxClientSingletons.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2d32128e48759ceee4b7560393c7728f09abc6ed/instrumentation/vertx/vertx-http-client/vertx-http-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/httpclient/v5_0/VertxClientSingletons.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX868N95D",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6afc7066664c479c0ec935ecaa076e54c79cf227/instrumentation/vertx/vertx-http-client/vertx-http-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/httpclient/v5_0/VertxClientSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a3d012d631f716773df0979117f1d5fcd5551243/instrumentation/vertx/vertx-http-client/vertx-http-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/httpclient/v5_0/VertxClientSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6afc7066664c479c0ec935ecaa076e54c79cf227/instrumentation/vertx/vertx-http-client/vertx-http-client-5.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a3d012d631f716773df0979117f1d5fcd5551243/instrumentation/vertx/vertx-http-client/vertx-http-client-5.0/javaagent/build.gradle.kts"
+      ],
+      "id": "PRRT_kwDODJKVX868OK2O",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unclear"
+    }
+  ]
+}

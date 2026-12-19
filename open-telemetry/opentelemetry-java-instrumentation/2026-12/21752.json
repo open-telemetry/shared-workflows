@@ -1,0 +1,40 @@
+{
+  "head": "f4697267a32f1d23f75deee37a8f6e6e7d368f8f",
+  "merge": "9c13fe0bd6c9c2547cfa88cff1109ec17966deca",
+  "merged": "2026-12-01T16:14:06Z",
+  "missing_roots": 0,
+  "number": 21752,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "```suggestion\n- A starter test module that covers both modes keeps declarative tests in a separate\n  `testDeclarativeConfig` source set whose `resources/application.yaml` sets `otel.file_format`.\n```",
+      "created": "2026-12-01T15:39:18Z",
+      "hunk": "@@ -23,10 +23,11 @@ and `OpenTelemetryAutoConfiguration`.\n \n ## Declarative mode\n \n-- A starter test module that covers both modes keeps declarative tests in a separate\n-  `testDeclarativeConfig` source set whose `resources/application.yaml` sets `otel.file_format`.\n+- A starter test module using a separate `testDeclarativeConfig` source set sets\n+  `otel.file_format` in its `resources/application.yaml`.",
+      "id": "PRRT_kwDODJKVX86-I1Ku",
+      "opened": "2026-12-01T15:39:18Z",
+      "path": ".github/instructions/spring-boot-starter.instructions.md",
+      "replies": [],
+      "reviewed": "bce40ac9d74066c23711e69c5b911fbbf0d75ff5",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21752#discussion_r4756658309"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "```suggestion\n```",
+      "created": "2026-12-01T15:39:45Z",
+      "hunk": "@@ -23,10 +23,12 @@ and `OpenTelemetryAutoConfiguration`.\n \n ## Declarative mode\n \n+- A starter test module using a separate `testDeclarativeConfig` source set sets",
+      "id": "PRRT_kwDODJKVX86-I2Fd",
+      "opened": "2026-12-01T15:39:45Z",
+      "path": ".github/instructions/spring-boot-starter.instructions.md",
+      "replies": [],
+      "reviewed": "943905153408de5c8940f887c47599d0eff33de5",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21752#discussion_r4756664591"
+    }
+  ]
+}

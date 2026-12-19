@@ -1,0 +1,107 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "2062e57dd19a35097f1ccbf912517d8ad071b1838b961a60afce45db33aa9726",
+  "input_digest": "07ffbdc6d630b3b44a820d9e9b3ac24f2c6c8ea4fd0fb6465ab85bb1744f148b",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/09615e4dc597645a85cfa2687e32d19fcb4cad3a/instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_completion_hook.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/98e016c171c253506285dedb91a8a72743685a23/instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_completion_hook.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/f0e5ab1f54066b08fa09bdaa0e628b8477b3acdf"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    else:\n        assert \"gen_ai.prompt.variables\" not in event_attrs\n        assert \"gen_ai.input.messages\" not in event_attrs\n\n\ndef test_stream_prompt_variables_not_recorded_with_hook_and_no_content(\n    span_exporter,\n    log_exporter,\n    tracer_provider,\n    logger_provider,\n    meter_provider,\n    bedrock_client,\n    vcr,\n) -> None:\n    hook = MagicMock()\n    params = {\n        \"modelId\": \"amazon.nova-micro-v1:0\",\n        \"messages\": [\n            {\"role\": \"user\", \"content\": [{\"text\": \"Say this is a test\"}]}\n        ],\n        \"inferenceConfig\": {\n            \"maxTokens\": 10,\n            \"temperature\": 0.8,\n            \"topP\": 1,\n            \"stopSequences\": [\"|\"],\n        },\n        \"promptVariables\": {\"user_name\": {\"text\": \"Alice\"}},\n    }",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_completion_hook.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/98e016c171c253506285dedb91a8a72743685a23/instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_completion_hook.py"
+        },
+        "reviewed": {
+          "excerpt": "    else:\n        assert \"gen_ai.prompt.variable.user_name\" not in event_attrs\n        assert \"gen_ai.input.messages\" not in event_attrs\n\n\n@patch.dict(\n    os.environ,\n    {OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT: \"span_only\"},\n)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_completion_hook.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/09615e4dc597645a85cfa2687e32d19fcb4cad3a/instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_completion_hook.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86u3cJv",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7d6c047031412f3ed2acc7e99eb1f5897df10204/instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_converse.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/98e016c171c253506285dedb91a8a72743685a23/instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_converse.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/efbd99070d5b57caeee1ee9e5e8856a24039ed36"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    with Stubber(bedrock_client) as stubber:\n        stubber.add_response(\"converse\", response, params)\n        bedrock_client.converse(**params)\n\n    (span,) = span_exporter.get_finished_spans()\n    attrs = span.attributes or {}\n    assert attrs[AwsAttributes.AWS_BEDROCK_GUARDRAIL_ID] == \"sgi5gkybzqak\"\n    assert \"gen_ai.prompt.variables\" not in attrs\n    assert not any(k.startswith(\"gen_ai.prompt.variable.\") for k in attrs)\n    (log,) = log_exporter.get_finished_logs()",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_converse.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/98e016c171c253506285dedb91a8a72743685a23/instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_converse.py"
+        },
+        "reviewed": {
+          "excerpt": "                \"guardrailConfig\": {\n                    \"guardrailIdentifier\": \"sgi5gkybzqak\",\n                },\n                \"promptVariables\": {\n                    \"user_name\": {\"text\": \"Alice\"},\n                },\n            },\n            invocation,\n            capture_content=False,\n        )\n\n        assert (\n            invocation.attributes.get(AwsAttributes.AWS_BEDROCK_GUARDRAIL_ID)\n            == \"sgi5gkybzqak\"\n        )\n        assert invocation.prompt_variables is None",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_converse.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7d6c047031412f3ed2acc7e99eb1f5897df10204/instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_converse.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86vCc04",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d97f90c79441db56c01293cc0c2ec353c254ccfe/instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_completion_hook.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/98e016c171c253506285dedb91a8a72743685a23/instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_completion_hook.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/734105a377cdd4a305ebf6b67078c750c90d5052"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    with vcr.use_cassette(\"test_converse_stream_with_content.yaml\"):\n        with instrument(\n            BedrockInstrumentor(),\n            tracer_provider=tracer_provider,\n            logger_provider=logger_provider,\n            meter_provider=meter_provider,\n            content_capture=\"NO_CONTENT\",\n            completion_hook=hook,\n        ):\n            response = bedrock_client.converse_stream(**params)\n            assert list(response[\"stream\"])",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_completion_hook.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/98e016c171c253506285dedb91a8a72743685a23/instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_completion_hook.py"
+        },
+        "reviewed": {
+          "excerpt": "    with Stubber(bedrock_client) as stubber:\n        # botocore cannot validate an EventStream iterator against the output shape.\n        stubber._validate_response = lambda *args, **kwargs: None\n        stubber.add_response(\n            \"converse_stream\", {\"stream\": iter(events)}, params\n        )\n        with instrument(\n            BedrockInstrumentor(),\n            tracer_provider=tracer_provider,\n            logger_provider=logger_provider,\n            meter_provider=meter_provider,\n            content_capture=\"NO_CONTENT\",\n            completion_hook=hook,\n        ):\n            response = bedrock_client.converse_stream(**params)\n            assert list(response[\"stream\"]) == events",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_completion_hook.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d97f90c79441db56c01293cc0c2ec353c254ccfe/instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_completion_hook.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP8692Ncx",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d97f90c79441db56c01293cc0c2ec353c254ccfe/instrumentation/opentelemetry-instrumentation-genai-bedrock/.changelog/941.fixed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/98e016c171c253506285dedb91a8a72743685a23/instrumentation/opentelemetry-instrumentation-genai-bedrock/.changelog/941.fixed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d97f90c79441db56c01293cc0c2ec353c254ccfe/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/98e016c171c253506285dedb91a8a72743685a23/instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/734105a377cdd4a305ebf6b67078c750c90d5052"
+      ],
+      "id": "PRRT_kwDOSbspP8692Ndc",
+      "kind": "improvement",
+      "regressed": true,
+      "status": "unaddressed"
+    },
+    {
+      "id": "PRRT_kwDOSbspP8692bQO",
+      "kind": null,
+      "original": "PRRT_kwDOSbspP8692Ndc",
+      "status": "duplicate"
+    }
+  ]
+}

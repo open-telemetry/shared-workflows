@@ -1,0 +1,115 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "e2c6c364fad1f746ae62e23a732177e613759bc258207866a1c9822e034495e0",
+  "input_digest": "089dbed86a658b37be461de5947dfa0ebb3356f07f0f513359b7758b16777a93",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/722f0cdc7e12f23ecbfd51677686acb6c3c8fd76/scripts/prepare_package_for_release.sh",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/722f0cdc7e12f23ecbfd51677686acb6c3c8fd76/scripts/prepare_package_for_patch_release.sh",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8d29b12d5a098466682cfee0a0e1330f45757e6d/scripts/prepare_package_for_release.sh",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8d29b12d5a098466682cfee0a0e1330f45757e6d/scripts/prepare_package_for_patch_release.sh",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8d29b12d5a098466682cfee0a0e1330f45757e6d/.github/workflows/prepare-minor.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8d29b12d5a098466682cfee0a0e1330f45757e6d/.github/workflows/prepare-package-patch.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/b26dd764692b5cbd1e81b7ff58ab98516b22f5b0"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "uv run tox -e generate\nuv run towncrier build --yes --version \"$version\" --dir \"$(dirname \"$changelog\")\"",
+          "path": "scripts/prepare_package_for_release.sh",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8d29b12d5a098466682cfee0a0e1330f45757e6d/scripts/prepare_package_for_release.sh"
+        },
+        "reviewed": {
+          "excerpt": "uvx --with tox-uv tox -e generate\nuvx towncrier build --yes --version \"$version\" --dir \"$(dirname \"$changelog\")\"",
+          "path": "scripts/prepare_package_for_release.sh",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/722f0cdc7e12f23ecbfd51677686acb6c3c8fd76/scripts/prepare_package_for_release.sh"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86PadqR",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/722f0cdc7e12f23ecbfd51677686acb6c3c8fd76/scripts/prepare_package_for_patch_release.sh",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8d29b12d5a098466682cfee0a0e1330f45757e6d/scripts/prepare_package_for_patch_release.sh",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8d29b12d5a098466682cfee0a0e1330f45757e6d/.github/workflows/prepare-package-patch.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/b26dd764692b5cbd1e81b7ff58ab98516b22f5b0"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "uv run tox -e generate\nuv run towncrier build --yes --version \"$next_version\" --dir \"$(dirname \"$changelog\")\"",
+          "path": "scripts/prepare_package_for_patch_release.sh",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8d29b12d5a098466682cfee0a0e1330f45757e6d/scripts/prepare_package_for_patch_release.sh"
+        },
+        "reviewed": {
+          "excerpt": "uvx --with tox-uv tox -e generate\nuvx towncrier build --yes --version \"$next_version\" --dir \"$(dirname \"$changelog\")\"",
+          "path": "scripts/prepare_package_for_patch_release.sh",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/722f0cdc7e12f23ecbfd51677686acb6c3c8fd76/scripts/prepare_package_for_patch_release.sh"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86PadqY",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSbspP86PasSc",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/055673ba1d78d7a28e8f8891fd19c8aba2f8c112/instrumentation/opentelemetry-instrumentation-genai-langchain/examples/manual/pyproject.toml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8d29b12d5a098466682cfee0a0e1330f45757e6d/instrumentation/opentelemetry-instrumentation-genai-langchain/examples/manual/pyproject.toml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8d29b12d5a098466682cfee0a0e1330f45757e6d/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/requirements.latest.txt"
+      ],
+      "id": "PRRT_kwDOSbspP86Pckm1",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/055673ba1d78d7a28e8f8891fd19c8aba2f8c112/scripts/prepare_package_for_patch_release.sh",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8d29b12d5a098466682cfee0a0e1330f45757e6d/scripts/prepare_package_for_patch_release.sh",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/055673ba1d78d7a28e8f8891fd19c8aba2f8c112/scripts/prepare_package_for_release.sh",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8d29b12d5a098466682cfee0a0e1330f45757e6d/scripts/prepare_package_for_release.sh",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/055673ba1d78d7a28e8f8891fd19c8aba2f8c112/.github/workflows/prepare-minor.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8d29b12d5a098466682cfee0a0e1330f45757e6d/.github/workflows/prepare-minor.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/055673ba1d78d7a28e8f8891fd19c8aba2f8c112/.github/workflows/prepare-package-patch.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8d29b12d5a098466682cfee0a0e1330f45757e6d/.github/workflows/prepare-package-patch.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/d2961f8c0ef291a850ac1713fac259248025ddb4"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "uv run tox -e generate\nuv run towncrier build --yes --version \"$next_version\" --dir \"$(dirname \"$changelog\")\"",
+          "path": "scripts/prepare_package_for_patch_release.sh",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8d29b12d5a098466682cfee0a0e1330f45757e6d/scripts/prepare_package_for_patch_release.sh"
+        },
+        "reviewed": {
+          "excerpt": "uv run --frozen tox -e generate\nuv run --frozen towncrier build --yes --version \"$next_version\" --dir \"$(dirname \"$changelog\")\"",
+          "path": "scripts/prepare_package_for_patch_release.sh",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/055673ba1d78d7a28e8f8891fd19c8aba2f8c112/scripts/prepare_package_for_patch_release.sh"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86PclLw",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

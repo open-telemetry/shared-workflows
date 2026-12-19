@@ -1,0 +1,63 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "79390356d615560990f4bd4511cb4aab6d860008e28ff2c4cbf3e6ef33d4400c",
+  "input_digest": "b494acf1d88cf4f2bb5f3b1a0bc58655e871e4e20827ca0e9b548a9cd722dca4",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/53854574033788c873c46d1e05b0dcac19884d7e/instrumentation/rmi/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rmi/client/UnicastRefInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d614b25fa086a03f7fe4dc6669f12ab8112ff5fb/instrumentation/rmi/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rmi/client/UnicastRefInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/53854574033788c873c46d1e05b0dcac19884d7e/instrumentation/rmi/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rmi/context/client/RmiClientContextInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d614b25fa086a03f7fe4dc6669f12ab8112ff5fb/instrumentation/rmi/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rmi/context/client/RmiClientContextInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/4982400a68e07180603631f5fd7ff20760017548"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public void transform(TypeTransformer transformer) {\n    transformer.applyAdviceToMethod(\n        named(\"invoke\")\n            .and(takesArgument(0, named(\"java.rmi.Remote\")))\n            .and(takesArgument(1, Method.class)),\n        getClass().getName() + \"$InvokeAdvice\");\n  }",
+          "path": "instrumentation/rmi/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rmi/client/UnicastRefInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d614b25fa086a03f7fe4dc6669f12ab8112ff5fb/instrumentation/rmi/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rmi/client/UnicastRefInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "  public void transform(TypeTransformer transformer) {\n    transformer.applyAdviceToMethod(\n        named(\"invoke\").and(takesArgument(0, Remote.class)).and(takesArgument(1, Method.class)),\n        getClass().getName() + \"$InvokeAdvice\");\n  }",
+          "path": "instrumentation/rmi/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rmi/client/UnicastRefInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/53854574033788c873c46d1e05b0dcac19884d7e/instrumentation/rmi/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rmi/client/UnicastRefInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86ZnpRG",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4982400a68e07180603631f5fd7ff20760017548/instrumentation/java-util-logging/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jul/JavaUtilLoggingInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d614b25fa086a03f7fe4dc6669f12ab8112ff5fb/instrumentation/java-util-logging/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jul/JavaUtilLoggingInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/6927c017121db2b25d7a22c74c94400fd82b94f8"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    transformer.applyAdviceToMethod(\n        isPublic()\n            .and(named(\"log\"))\n            .and(takesArguments(1))\n            .and(takesArgument(0, named(\"java.util.logging.LogRecord\"))),\n        getClass().getName() + \"$LogAdvice\");",
+          "path": "instrumentation/java-util-logging/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jul/JavaUtilLoggingInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d614b25fa086a03f7fe4dc6669f12ab8112ff5fb/instrumentation/java-util-logging/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jul/JavaUtilLoggingInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "    transformer.applyAdviceToMethod(\n        isPublic().and(named(\"log\")).and(takesArguments(1)).and(takesArgument(0, LogRecord.class)),\n        getClass().getName() + \"$LogAdvice\");",
+          "path": "instrumentation/java-util-logging/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jul/JavaUtilLoggingInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4982400a68e07180603631f5fd7ff20760017548/instrumentation/java-util-logging/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jul/JavaUtilLoggingInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86ZxslE",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

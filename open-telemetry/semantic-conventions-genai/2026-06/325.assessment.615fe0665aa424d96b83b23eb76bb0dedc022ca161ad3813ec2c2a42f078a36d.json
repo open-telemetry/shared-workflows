@@ -1,0 +1,77 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "29d604722f025c29f02db947a9b89639d7b5d4864d474907ff283d7226e87a24",
+  "input_digest": "615fe0665aa424d96b83b23eb76bb0dedc022ca161ad3813ec2c2a42f078a36d",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e22f9b55b6af47ccc617f88bcf7867e18f3d29b0/reference/src/semconv_genai/mock_server/openai.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/b028dceecdad117461a785c3af35315e7184e813/reference/src/semconv_genai/mock_server/openai.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    raw_request_input = body.get(\"input\")\n    if isinstance(raw_request_input, list):\n        request_input = [item for item in raw_request_input if isinstance(item, dict)]\n    else:\n        request_input = []\n    if (\n        body.get(\"tools\")\n        and \"agent_reference\" not in body\n        and not any(item.get(\"type\") == \"function_call_output\" for item in request_input)\n    ):\n        return _responses_tool_call_response(body)",
+          "path": "reference/src/semconv_genai/mock_server/openai.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/b028dceecdad117461a785c3af35315e7184e813/reference/src/semconv_genai/mock_server/openai.py"
+        },
+        "reviewed": {
+          "excerpt": "    request_input = body.get(\"input\") or []\n    if body.get(\"tools\") and not any(item.get(\"type\") == \"function_call_output\" for item in request_input):\n        return _responses_tool_call_response(body)",
+          "path": "reference/src/semconv_genai/mock_server/openai.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/e22f9b55b6af47ccc617f88bcf7867e18f3d29b0/reference/src/semconv_genai/mock_server/openai.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6K2nZ0",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e22f9b55b6af47ccc617f88bcf7867e18f3d29b0/reference/src/semconv_genai/mock_server/openai.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/b028dceecdad117461a785c3af35315e7184e813/reference/src/semconv_genai/mock_server/openai.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    tool = body.get(\"tools\", [{}])[0]\n    function = tool.get(\"function\", {})\n    tool_name = tool.get(\"name\") or function.get(\"name\")\n    response[\"output\"] = [\n        {\n            \"type\": \"function_call\",\n            \"id\": \"fc_mock_001\",\n            \"call_id\": \"call_mock_001\",\n            \"name\": tool_name or \"get_weather\",",
+          "path": "reference/src/semconv_genai/mock_server/openai.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/b028dceecdad117461a785c3af35315e7184e813/reference/src/semconv_genai/mock_server/openai.py"
+        },
+        "reviewed": {
+          "excerpt": "    tool = body.get(\"tools\", [{}])[0]\n    tool_name = tool.get(\"name\")\n    response[\"output\"] = [\n        {\n            \"type\": \"function_call\",\n            \"id\": \"fc_mock_001\",\n            \"call_id\": \"call_mock_001\",\n            \"name\": tool_name or \"get_weather\",",
+          "path": "reference/src/semconv_genai/mock_server/openai.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/e22f9b55b6af47ccc617f88bcf7867e18f3d29b0/reference/src/semconv_genai/mock_server/openai.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6K2naT",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM6LcvBV",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4e4166a992887351944b52d4ec88ffe2b9650e70/reference/scenarios/agent-framework/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/b028dceecdad117461a785c3af35315e7184e813/reference/scenarios/agent-framework/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4e4166a992887351944b52d4ec88ffe2b9650e70/reference/scenarios/agent-framework/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/b028dceecdad117461a785c3af35315e7184e813/reference/scenarios/agent-framework/data.json"
+      ],
+      "id": "PRRT_kwDOSUeMrM6Lcv_P",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

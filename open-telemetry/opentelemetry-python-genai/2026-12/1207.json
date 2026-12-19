@@ -1,0 +1,123 @@
+{
+  "head": "1c29f0b1206d943b8ae354e0f3f5f7109f4ad3cc",
+  "merge": "6b97f6199e2dcd2934266e745377a8b2aa251e4b",
+  "merged": "2026-12-15T03:45:39Z",
+  "missing_roots": 0,
+  "number": 1207,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Could this public-API test also assert `gen_ai.agent.invocation.root` on `agent_span`? The new assertion covers only the duration metric; the span value is verified only by direct `TelemetryHandler` tests, so an instrumentation path that drops the root span attribute would still pass.",
+      "created": "2026-12-08T18:33:32Z",
+      "hunk": "@@ -458,6 +458,7 @@ def test_agent_run_metrics(\n     assert {\n         GenAI.GEN_AI_AGENT_NAME: \"CodeAgent\",\n         GenAI.GEN_AI_REQUEST_MODEL: \"fake-model\",\n+        \"gen_ai.agent.invocation.root\": True,",
+      "id": "PRRT_kwDOSbspP87BW8lS",
+      "opened": "2026-12-08T18:33:33Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-smolagents/tests/test_agents.py",
+      "replies": [],
+      "reviewed": "3c4ffee5bf029e5a1347c9cb91985f090b7318c6",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1207#discussion_r4845721152"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The published changelog entry lists invocation classes and a module export path instead of giving a short description of the user-visible effect. Condense it to the outermost-run telemetry and nesting helpers, as required by the [changelog guidance](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/AGENTS.md#changelog).",
+      "created": "2026-12-08T18:33:32Z",
+      "hunk": "@@ -0,0 +1 @@\n+Emit `gen_ai.agent.invocation.root = True` at span start and on duration metrics for outermost `LocalAgentInvocation` and `WorkflowInvocation` runs (omitted when nested), and export `has_active_agent_invocation` and `with_active_agent_invocation` from `opentelemetry.util.genai.invocation`.",
+      "id": "PRRT_kwDOSbspP87BW8mc",
+      "opened": "2026-12-08T18:33:33Z",
+      "path": "util/opentelemetry-util-genai/.changelog/1207.added",
+      "replies": [],
+      "reviewed": "3c4ffee5bf029e5a1347c9cb91985f090b7318c6",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1207#discussion_r4845721272"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This duplicates the request-model/agent-name attribute construction in `AgentInvocation.__init__` (lines 120–128), leaving two copies of the same sampling-attribute mapping to maintain. Build the common attributes in the base constructor and merge the local invocation's root flag there, following the [util DRY rule](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/util/opentelemetry-util-genai/AGENTS.md#5-dry).",
+      "created": "2026-12-08T18:33:33Z",
+      "hunk": "@@ -439,12 +450,24 @@ def __init__(\n         _attach_to_context: bool = True,\n         conversation_id: str | None = None,\n     ) -> None:\n+        self._is_root: bool = not has_active_agent_invocation(context)\n+        start_attributes: dict[str, AttributeValue] = {\n+            k: v\n+            for k, v in (\n+                (GenAI.GEN_AI_REQUEST_MODEL, request_model),\n+                (GenAI.GEN_AI_AGENT_NAME, agent_name),",
+      "id": "PRRT_kwDOSbspP87BW8nJ",
+      "opened": "2026-12-08T18:33:33Z",
+      "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_agent_invocation.py",
+      "replies": [],
+      "reviewed": "3c4ffee5bf029e5a1347c9cb91985f090b7318c6",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1207#discussion_r4845721355"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: the same paragraph is repeated in 4 docstrings with internal details (\"at start time\", \"regardless of span sampling\"). A shorter version here and in `workflow()` / the class docstrings should be enough:\n\n```suggestion\n        Sets ``gen_ai.agent.invocation.root`` on the outermost in-process\n        agent or workflow invocation.\n```",
+      "created": "2026-12-12T00:30:42Z",
+      "hunk": "@@ -566,6 +566,11 @@ def invoke_local_agent(\n \n         Use for agents running within the same process (e.g. LangChain, CrewAI).\n \n+        Sets ``gen_ai.agent.invocation.root`` to ``True`` on the span (at start\n+        time) and ``gen_ai.invoke_agent.duration`` when no active in-process\n+        agent or workflow invocation is present in ``context``; leaves it unset\n+        when nested.",
+      "id": "PRRT_kwDOSbspP87DJ2Za",
+      "opened": "2026-12-12T00:44:50Z",
+      "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/handler.py",
+      "replies": [
+        {
+          "at": "2026-12-14T19:05:08Z",
+          "body": "Ack.. removed the redundancy",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1207#discussion_r4918614552"
+        }
+      ],
+      "reviewed": "1b4913eb43e6bceb5b1438d69491cb9a6b0fc5c8",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1207#discussion_r4895691407"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: now that `AgentInvocation.__init__` always adds request model and agent name, `RemoteAgentInvocation.__init__` can drop them from its own `start_attributes`.",
+      "created": "2026-12-12T00:38:09Z",
+      "hunk": "",
+      "id": "PRRT_kwDOSbspP87DJ9Ax",
+      "opened": "2026-12-12T00:44:50Z",
+      "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_agent_invocation.py",
+      "replies": [
+        {
+          "at": "2026-12-14T19:05:18Z",
+          "body": "Ack, dropped them",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1207#discussion_r4918617146"
+        }
+      ],
+      "reviewed": "1b4913eb43e6bceb5b1438d69491cb9a6b0fc5c8",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1207#discussion_r4895736336"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "A repo-wide filter hides `missing_attribute` for this attribute everywhere and has to be remembered later. Could the affected conformance scenarios declare it instead? Stale entries get flagged once `SEMCONV_GENAI_REF` picks up #689, so they get cleaned up on their own:\n\n```python\nexpected_violations = (\n    ExpectedViolation(\n        advice_id=\"missing_attribute\",\n        message_substring=\"gen_ai.agent.invocation.root\",\n    ),\n)\n```",
+      "created": "2026-12-12T00:41:26Z",
+      "hunk": "@@ -11,3 +11,9 @@ exclude_samples = [\n   \"telemetry.sdk.name\",\n   \"telemetry.sdk.version\",\n ]\n+\n+# Added in open-telemetry/semantic-conventions-genai#689 after the pinned\n+# SEMCONV_GENAI_REF (94f432d7). Remove once SEMCONV_GENAI_REF includes #689.\n+[[live-check.finding_filters]]\n+sample_names = [\"gen_ai.agent.invocation.root\"]\n+exclude = [\"missing_attribute\"]",
+      "id": "PRRT_kwDOSbspP87DJ_2D",
+      "opened": "2026-12-12T00:44:50Z",
+      "path": ".weaver.toml",
+      "replies": [
+        {
+          "at": "2026-12-14T15:12:13Z",
+          "body": "I'm fine doing it either way.. but almost all the instrumentations in this repo will require this `ExpectedViolation` block if we do it that way.. Want me to switch to do it like that ?",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1207#discussion_r4915180335"
+        },
+        {
+          "at": "2026-12-15T03:37:25Z",
+          "body": "I see, since we need to do it in many places, the current way is easier.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1207#discussion_r4923888606"
+        }
+      ],
+      "reviewed": "1b4913eb43e6bceb5b1438d69491cb9a6b0fc5c8",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1207#discussion_r4895755326"
+    }
+  ]
+}

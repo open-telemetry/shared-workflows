@@ -1,0 +1,139 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "bac24834d45b02870349e80cd1fa9147140cc3eadd3f761385018656755f094e",
+  "input_digest": "ae910ce1f55869dece53cfb203d944c443a738cdb4dd1b54d655f63f098a828a",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2c0f440d2b99fa0167905bec705569c3d6eb086d/instrumentation/jboss-logmanager/jboss-logmanager-appender-1.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jbosslogmanager/appender/v1_1/LoggingEventMapper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/265b5ea49b8d422b21dc4d3959bed26479c6200f/instrumentation/jboss-logmanager/jboss-logmanager-appender-1.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jbosslogmanager/appender/v1_1/LoggingEventMapper.java"
+      ],
+      "id": "PRRT_kwDODJKVX85vOGKk",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/12fda96d5180d67fd2bb39660c843174ed797238/instrumentation/log4j/log4j-appender-2.17/library/src/main/java/io/opentelemetry/instrumentation/log4j/appender/v2_17/internal/LogEventMapper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/265b5ea49b8d422b21dc4d3959bed26479c6200f/instrumentation/log4j/log4j-appender-2.17/library/src/main/java/io/opentelemetry/instrumentation/log4j/appender/v2_17/internal/LogEventMapper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/265b5ea49b8d422b21dc4d3959bed26479c6200f/instrumentation/log4j/log4j-appender-2.17/library/src/main/java/io/opentelemetry/instrumentation/log4j/appender/v2_17/OpenTelemetryAppender.java"
+      ],
+      "id": "PRRT_kwDODJKVX85wnoXN",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/12fda96d5180d67fd2bb39660c843174ed797238/instrumentation/logback/logback-appender-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/appender/v1_0/internal/LoggingEventMapper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/265b5ea49b8d422b21dc4d3959bed26479c6200f/instrumentation/logback/logback-appender-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/appender/v1_0/internal/LoggingEventMapper.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    this.captureEventName = builder.captureEventName;\n  }",
+          "path": "instrumentation/logback/logback-appender-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/appender/v1_0/internal/LoggingEventMapper.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/265b5ea49b8d422b21dc4d3959bed26479c6200f/instrumentation/logback/logback-appender-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/appender/v1_0/internal/LoggingEventMapper.java"
+        },
+        "reviewed": {
+          "excerpt": "    this.captureEventName = builder.captureEventName;\n    if (captureEventName) {\n      logger.warning(\n          \"The captureEventName setting is deprecated and will be removed in a future version.\");\n    }\n  }",
+          "path": "instrumentation/logback/logback-appender-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/appender/v1_0/internal/LoggingEventMapper.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/12fda96d5180d67fd2bb39660c843174ed797238/instrumentation/logback/logback-appender-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/appender/v1_0/internal/LoggingEventMapper.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85wnpb4",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/367fffab9463fb7b61939b0353da39a052f4bbe0/instrumentation/logback/logback-appender-1.0/javaagent/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/265b5ea49b8d422b21dc4d3959bed26479c6200f/instrumentation/logback/logback-appender-1.0/javaagent/README.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "The `otel.event.name` key is supported in key-value pairs (SLF4J 2.x fluent API), MDC entries, Logstash markers (e.g., `Markers.append(\"otel.event.name\", ...)`), and Logstash structured arguments (e.g., `StructuredArguments.keyValue(\"otel.event.name\", ...)`). When present, its value is used as the log event name and is not emitted as an attribute.",
+          "path": "instrumentation/logback/logback-appender-1.0/javaagent/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/265b5ea49b8d422b21dc4d3959bed26479c6200f/instrumentation/logback/logback-appender-1.0/javaagent/README.md"
+        },
+        "reviewed": {
+          "excerpt": "The `otel.event.name` key is supported in key-value pairs (SLF4J 2.x fluent API). When present, its value is used as the log event name and is not emitted as an attribute.",
+          "path": "instrumentation/logback/logback-appender-1.0/javaagent/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/367fffab9463fb7b61939b0353da39a052f4bbe0/instrumentation/logback/logback-appender-1.0/javaagent/README.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85zWErO",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX85zwxic",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/876c9ced45be51056e655a887acf7d9d2a65f17d/instrumentation/jboss-logmanager/jboss-logmanager-appender-1.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/jbosslogmanager/appender/v1_1/JbossLogmanagerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/265b5ea49b8d422b21dc4d3959bed26479c6200f/instrumentation/jboss-logmanager/jboss-logmanager-appender-1.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/jbosslogmanager/appender/v1_1/JbossLogmanagerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/bf09f04f4731904ebde98c3465fc6127612ea6c4"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @ParameterizedTest\n  @ValueSource(strings = {\"event.name\", \"otel.event.name\"})\n  void testMdc(String eventNameProperty) {",
+          "path": "instrumentation/jboss-logmanager/jboss-logmanager-appender-1.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/jbosslogmanager/appender/v1_1/JbossLogmanagerTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/265b5ea49b8d422b21dc4d3959bed26479c6200f/instrumentation/jboss-logmanager/jboss-logmanager-appender-1.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/jbosslogmanager/appender/v1_1/JbossLogmanagerTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static Stream<Arguments> eventNameProperties() {\n    return Stream.of(Arguments.of(\"event.name\"), Arguments.of(\"otel.event.name\"));\n  }\n\n  @ParameterizedTest\n  @MethodSource(\"eventNameProperties\")\n  void testMdc(String eventNameProperty) {",
+          "path": "instrumentation/jboss-logmanager/jboss-logmanager-appender-1.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/jbosslogmanager/appender/v1_1/JbossLogmanagerTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/876c9ced45be51056e655a887acf7d9d2a65f17d/instrumentation/jboss-logmanager/jboss-logmanager-appender-1.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/jbosslogmanager/appender/v1_1/JbossLogmanagerTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85z5KXc",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/876c9ced45be51056e655a887acf7d9d2a65f17d/instrumentation/log4j/log4j-appender-2.17/library/src/main/java/io/opentelemetry/instrumentation/log4j/appender/v2_17/internal/LogEventMapper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/265b5ea49b8d422b21dc4d3959bed26479c6200f/instrumentation/log4j/log4j-appender-2.17/library/src/main/java/io/opentelemetry/instrumentation/log4j/appender/v2_17/internal/LogEventMapper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/2908e473e59a2b7f774c67c321a7ff32d0ab3dab"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  // copied from EventIncubatingAttributes\n  private static final AttributeKey<String> EVENT_NAME = AttributeKey.stringKey(\"event.name\");\n  // copied from OtelIncubatingAttributes\n  private static final AttributeKey<String> OTEL_EVENT_NAME =\n      AttributeKey.stringKey(\"otel.event.name\");",
+          "path": "instrumentation/log4j/log4j-appender-2.17/library/src/main/java/io/opentelemetry/instrumentation/log4j/appender/v2_17/internal/LogEventMapper.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/265b5ea49b8d422b21dc4d3959bed26479c6200f/instrumentation/log4j/log4j-appender-2.17/library/src/main/java/io/opentelemetry/instrumentation/log4j/appender/v2_17/internal/LogEventMapper.java"
+        },
+        "reviewed": {
+          "excerpt": "  // copied from EventIncubatingAttributes\n  private static final AttributeKey<String> EVENT_NAME = AttributeKey.stringKey(\"event.name\");\n\n  private static final String OTEL_EVENT_NAME_KEY = \"otel.event.name\";",
+          "path": "instrumentation/log4j/log4j-appender-2.17/library/src/main/java/io/opentelemetry/instrumentation/log4j/appender/v2_17/internal/LogEventMapper.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/876c9ced45be51056e655a887acf7d9d2a65f17d/instrumentation/log4j/log4j-appender-2.17/library/src/main/java/io/opentelemetry/instrumentation/log4j/appender/v2_17/internal/LogEventMapper.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85z5ccg",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

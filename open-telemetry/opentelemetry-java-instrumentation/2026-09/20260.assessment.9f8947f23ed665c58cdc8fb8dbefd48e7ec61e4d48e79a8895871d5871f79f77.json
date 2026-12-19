@@ -1,0 +1,274 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "e90bf9f4fb0fb0bcc7d576971e983fab3dc207c0b4b1a4759c48aeeb04a9839a",
+  "input_digest": "9f8947f23ed665c58cdc8fb8dbefd48e7ec61e4d48e79a8895871d5871f79f77",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1fca1d16ee5a34f18f077091f76230b4285c3034/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/messaging/internal/MessagingConfig.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/847f6bfa0582da8bd99ad3ad508ce44aff011d8b/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/messaging/internal/MessagingConfig.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/847f6bfa0582da8bd99ad3ad508ce44aff011d8b/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/messaging/internal/MessagingConfigTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/847f6bfa0582da8bd99ad3ad508ce44aff011d8b/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/208cb1f7b6766d0af866051cecef046a668927a5"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if (systemPropertyFallback) {\n      List<String> patterns = SystemProperty.getList(replacementProperty);\n      if (patterns != null && !patterns.isEmpty()) {\n        return patterns;\n      }\n    }\n    if (deprecatedHeaders == null) {\n      return null;\n    }\n\n    // TODO: remove the deprecated flat messaging names in a future minor release.\n    String deprecatedProperty =\n        DEPRECATED_MESSAGING_PROPERTY_PREFIX + \".experimental.headers.\" + name;\n    List<String> patterns =\n        getList(deprecatedHeaders, name, deprecatedProperty, systemPropertyFallback);",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/messaging/internal/MessagingConfig.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/847f6bfa0582da8bd99ad3ad508ce44aff011d8b/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/messaging/internal/MessagingConfig.java"
+        },
+        "reviewed": {
+          "excerpt": "    // The common experimental selector remains an alias until 3.0.\n    if (!v3Preview) {\n      String deprecatedCommonProperty =\n          COMMON_MESSAGING_PROPERTY_PREFIX + \".experimental.headers.\" + name;\n      patterns =\n          getList(deprecatedCommonHeaders, name, deprecatedCommonProperty, systemPropertyFallback);\n      if (patterns != null && !patterns.isEmpty()) {\n        warnDeprecatedProperty(\n            deprecatedCommonProperty, replacementProperty, \"will be removed in 3.0\");\n        return patterns;\n      }\n    }\n\n    // TODO: remove the deprecated flat messaging names in a future minor release.\n    String deprecatedProperty =\n        DEPRECATED_MESSAGING_PROPERTY_PREFIX + \".experimental.headers.\" + name;",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/messaging/internal/MessagingConfig.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1fca1d16ee5a34f18f077091f76230b4285c3034/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/messaging/internal/MessagingConfig.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86mJuHC",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1fca1d16ee5a34f18f077091f76230b4285c3034/instrumentation-docs/src/main/resources/shared-config-definitions.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1fca1d16ee5a34f18f077091f76230b4285c3034/instrumentation/rabbitmq-2.7/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/847f6bfa0582da8bd99ad3ad508ce44aff011d8b/instrumentation-docs/src/main/resources/shared-config-definitions.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/847f6bfa0582da8bd99ad3ad508ce44aff011d8b/instrumentation/rabbitmq-2.7/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/847f6bfa0582da8bd99ad3ad508ce44aff011d8b/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/208cb1f7b6766d0af866051cecef046a668927a5"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  messaging.headers.excluded:\n    name: otel.instrumentation.common.messaging.headers.excluded\n    declarative_name: java.common.messaging.headers.excluded\n    description: \"A comma-separated list of case-sensitive message header name glob patterns to exclude from span attributes. `?` matches one character and `*` matches zero or more characters. Excluded patterns take precedence over included patterns. An absent or empty selector captures no headers; an exclude-only selector captures every header not excluded, which may expose sensitive information.\"\n    type: list\n    default: \"\"\n\n  messaging.capture-headers:\n    name: otel.instrumentation.messaging.experimental.capture-headers\n    declarative_name: java.common.messaging.capture_headers/development",
+          "path": "instrumentation-docs/src/main/resources/shared-config-definitions.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/847f6bfa0582da8bd99ad3ad508ce44aff011d8b/instrumentation-docs/src/main/resources/shared-config-definitions.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  messaging.deprecated-common-headers.excluded:\n    name: otel.instrumentation.common.messaging.experimental.headers.excluded\n    declarative_name: java.common.messaging.headers/development.excluded\n    description: \"Deprecated: use `otel.instrumentation.common.messaging.headers.excluded` instead. Ignored under v3-preview and will be removed in 3.0. Case-sensitive header name glob patterns: `?` matches one character and `*` matches zero or more characters. Excluded patterns take precedence over included patterns. An absent or empty selector captures no headers; an exclude-only selector captures every header not excluded, which may expose sensitive information.\"\n    type: list\n    default: \"\"\n\n  messaging.capture-headers:\n    name: otel.instrumentation.messaging.experimental.capture-headers\n    declarative_name: java.common.messaging.capture_headers/development",
+          "path": "instrumentation-docs/src/main/resources/shared-config-definitions.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1fca1d16ee5a34f18f077091f76230b4285c3034/instrumentation-docs/src/main/resources/shared-config-definitions.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86mJuHb",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/208cb1f7b6766d0af866051cecef046a668927a5/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/208cb1f7b6766d0af866051cecef046a668927a5/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/messaging/internal/MessagingConfig.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/847f6bfa0582da8bd99ad3ad508ce44aff011d8b/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/847f6bfa0582da8bd99ad3ad508ce44aff011d8b/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/messaging/internal/MessagingConfig.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/7240f1619215a940863604e8ba83e2d28d5df4ea"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- The experimental `java.common.messaging.headers/development` YAML selector no longer configures\n  header capture. Use `java.common.messaging.headers` instead.\n  ([#20260](https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/20260))",
+          "path": "CHANGELOG.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/847f6bfa0582da8bd99ad3ad508ce44aff011d8b/CHANGELOG.md"
+        },
+        "reviewed": {
+          "excerpt": "- Deprecate `otel.instrumentation.common.messaging.experimental.headers.included` and\n  `otel.instrumentation.common.messaging.experimental.headers.excluded` (and the\n  `java.common.messaging.headers/development` selector) in favor of the stable\n  `otel.instrumentation.common.messaging.headers.included` and `.excluded` properties\n  (`java.common.messaging.headers` in declarative configuration). The deprecated common selector\n  is ignored under v3-preview.",
+          "path": "CHANGELOG.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/208cb1f7b6766d0af866051cecef046a668927a5/CHANGELOG.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86mLxZ7",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86mRVk0",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX86mJuHC",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cf4eaed787bf7edffd80e262ff387e9e0674e6f7/docs/declarative-configuration-example.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cf4eaed787bf7edffd80e262ff387e9e0674e6f7/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/messaging/internal/MessagingConfig.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/847f6bfa0582da8bd99ad3ad508ce44aff011d8b/docs/declarative-configuration-example.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/847f6bfa0582da8bd99ad3ad508ce44aff011d8b/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/messaging/internal/MessagingConfig.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/847f6bfa0582da8bd99ad3ad508ce44aff011d8b/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/f08a4db74bc9aa5d0dc2513743c44b3dd70d6d83"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "          # A comma-separated list of case-sensitive message header name glob patterns to capture as\n          # span attributes. `?` matches one character and `*` matches zero or more characters.\n          # Excluded patterns take precedence over included patterns. An absent or empty selector\n          # captures no headers; an exclude-only selector captures every header not excluded.\n          included: []\n        message_create_spans:",
+          "path": "docs/declarative-configuration-example.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/847f6bfa0582da8bd99ad3ad508ce44aff011d8b/docs/declarative-configuration-example.yaml"
+        },
+        "reviewed": {
+          "excerpt": "          included: []\n        headers/development:\n          # Deprecated: use `otel.instrumentation.common.messaging.headers.excluded` instead. This\n          # setting is ignored under v3-preview and will be removed in 3.0. Case-sensitive header\n          # name glob patterns: `?` matches one character and `*` matches zero or more characters.\n          # Excluded patterns take precedence over included patterns. An absent or empty selector\n          # captures no headers; an exclude-only selector captures every header not excluded, which\n          # may expose sensitive information.\n          excluded: []\n\n          # Deprecated: use `otel.instrumentation.common.messaging.headers.included` instead. This\n          # setting is ignored under v3-preview and will be removed in 3.0. Case-sensitive header",
+          "path": "docs/declarative-configuration-example.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cf4eaed787bf7edffd80e262ff387e9e0674e6f7/docs/declarative-configuration-example.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86mRcyk",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cf4eaed787bf7edffd80e262ff387e9e0674e6f7/instrumentation-docs/src/main/resources/shared-config-definitions.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cf4eaed787bf7edffd80e262ff387e9e0674e6f7/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/847f6bfa0582da8bd99ad3ad508ce44aff011d8b/instrumentation-docs/src/main/resources/shared-config-definitions.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/847f6bfa0582da8bd99ad3ad508ce44aff011d8b/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/cdc76c3068483439d2290491c85a8e9241287c9c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- The experimental `java.common.messaging.headers/development` YAML selector no longer configures\n  header capture. Use `java.common.messaging.headers` instead.\n  ([#20260](https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/20260))",
+          "path": "CHANGELOG.md",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/847f6bfa0582da8bd99ad3ad508ce44aff011d8b/CHANGELOG.md"
+        },
+        "reviewed": {
+          "excerpt": "  messaging.deprecated-common-headers.included:\n    name: otel.instrumentation.common.messaging.experimental.headers.included\n    declarative_name: java.common.messaging.headers/development.included\n    description: \"Deprecated: use `otel.instrumentation.common.messaging.headers.included` instead. This setting is ignored under v3-preview and will be removed in 3.0. Case-sensitive header name glob patterns: `?` matches one character and `*` matches zero or more characters. Excluded patterns take precedence over included patterns. An absent or empty selector captures no headers; an exclude-only selector captures every header not excluded.\"\n    type: list\n    default: \"\"",
+          "path": "instrumentation-docs/src/main/resources/shared-config-definitions.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cf4eaed787bf7edffd80e262ff387e9e0674e6f7/instrumentation-docs/src/main/resources/shared-config-definitions.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86mRcyr",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cf4eaed787bf7edffd80e262ff387e9e0674e6f7/instrumentation/spring/spring-boot-autoconfigure/src/main/resources/META-INF/additional-spring-configuration-metadata.json",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/847f6bfa0582da8bd99ad3ad508ce44aff011d8b/instrumentation/spring/spring-boot-autoconfigure/src/main/resources/META-INF/additional-spring-configuration-metadata.json",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/f08a4db74bc9aa5d0dc2513743c44b3dd70d6d83"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    {\n      \"name\": \"otel.instrumentation.common.messaging.headers.included\",\n      \"type\": \"java.util.List<java.lang.String>\",\n      \"description\": \"A comma-separated list of case-sensitive message header name glob patterns to capture as span attributes. `?` matches one character and `*` matches zero or more characters. Excluded patterns take precedence over included patterns. An absent or empty selector captures no headers; an exclude-only selector captures every header not excluded.\"\n    },\n    {\n      \"name\": \"otel.instrumentation.messaging.experimental.headers.included\",",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/resources/META-INF/additional-spring-configuration-metadata.json",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/847f6bfa0582da8bd99ad3ad508ce44aff011d8b/instrumentation/spring/spring-boot-autoconfigure/src/main/resources/META-INF/additional-spring-configuration-metadata.json"
+        },
+        "reviewed": {
+          "excerpt": "    {\n      \"name\": \"otel.instrumentation.common.messaging.experimental.headers.included\",\n      \"type\": \"java.util.List<java.lang.String>\",\n      \"description\": \"Deprecated: use otel.instrumentation.common.messaging.headers.included instead. This setting is ignored under v3-preview and will be removed in 3.0. Case-sensitive header name glob patterns: `?` matches one character and `*` matches zero or more characters. Excluded patterns take precedence over included patterns. An absent or empty selector captures no headers; an exclude-only selector captures every header not excluded.\",\n      \"deprecation\": {\n        \"replacement\": \"otel.instrumentation.common.messaging.headers.included\"\n      }\n    },\n    {\n      \"name\": \"otel.instrumentation.messaging.experimental.headers.included\",",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/resources/META-INF/additional-spring-configuration-metadata.json",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cf4eaed787bf7edffd80e262ff387e9e0674e6f7/instrumentation/spring/spring-boot-autoconfigure/src/main/resources/META-INF/additional-spring-configuration-metadata.json"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86mRcyz",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/783fac626a05282a193b74ed9cdd6de38550f063/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/847f6bfa0582da8bd99ad3ad508ce44aff011d8b/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/915da8f7e860afceb547c53c487f396a1c24282c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- Deprecate `otel.instrumentation.messaging.experimental.receive-telemetry.enabled` in favor of\n  `otel.instrumentation.common.messaging.experimental.receive-telemetry.enabled`. For headers,\n  replace `otel.instrumentation.messaging.experimental.headers.included` and `.excluded` with the\n  stable `otel.instrumentation.common.messaging.headers.included` and `.excluded`. Stable selectors\n  take precedence per leaf. V3-preview ignores the older header aliases and\n  `otel.instrumentation.messaging.experimental.capture-headers` without warnings. These deprecated\n  settings may be removed in a later minor release and will be removed no later than 3.0.\n  ([#20060](https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/20060),\n  [#20260](https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/20260))",
+          "path": "CHANGELOG.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/847f6bfa0582da8bd99ad3ad508ce44aff011d8b/CHANGELOG.md"
+        },
+        "reviewed": {
+          "excerpt": "- Deprecate `otel.instrumentation.messaging.experimental.receive-telemetry.enabled`,\n  `otel.instrumentation.messaging.experimental.headers.included`,\n  and `otel.instrumentation.messaging.experimental.headers.excluded` in favor of the corresponding\n  `otel.instrumentation.common.messaging.experimental` properties.\n  ([#20060](https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/20060))",
+          "path": "CHANGELOG.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/783fac626a05282a193b74ed9cdd6de38550f063/CHANGELOG.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86mWdVs",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/783fac626a05282a193b74ed9cdd6de38550f063/docs/declarative-configuration-example.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/847f6bfa0582da8bd99ad3ad508ce44aff011d8b/docs/declarative-configuration-example.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/915da8f7e860afceb547c53c487f396a1c24282c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "          # Excluded patterns take precedence over included patterns. An absent or empty selector\n          # captures no headers; an exclude-only selector captures every header not excluded.\n          included: []\n        message_create_spans:\n          # Provides the default for whether to create a producer span for each eligible message in\n          # a batch send when stable messaging semantic conventions are enabled. An\n          # instrumentation-specific setting takes precedence.\n          enabled: true",
+          "path": "docs/declarative-configuration-example.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/847f6bfa0582da8bd99ad3ad508ce44aff011d8b/docs/declarative-configuration-example.yaml"
+        },
+        "reviewed": {
+          "excerpt": "          # Excluded patterns take precedence over included patterns. An absent or empty selector\n          # captures no headers; an exclude-only selector captures every header not excluded.\n          included: []\n        headers/development:\n          # Deprecated: use `otel.instrumentation.common.messaging.headers.excluded` instead. This\n          # setting remains available under v3-preview and will be removed in 3.0. Case-sensitive\n          # header name glob patterns: `?` matches one character and `*` matches zero or more\n          # characters. Excluded patterns take precedence over included patterns. An absent or empty\n          # selector captures no headers; an exclude-only selector captures every header not\n          # excluded, which may expose sensitive information.\n          excluded: []",
+          "path": "docs/declarative-configuration-example.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/783fac626a05282a193b74ed9cdd6de38550f063/docs/declarative-configuration-example.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86mWdVx",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8027297e1e846ab01c06a896ce4335ff9a33156d/instrumentation-docs/src/main/resources/shared-config-definitions.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8027297e1e846ab01c06a896ce4335ff9a33156d/docs/instrumentation-list.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/847f6bfa0582da8bd99ad3ad508ce44aff011d8b/instrumentation-docs/src/main/resources/shared-config-definitions.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/847f6bfa0582da8bd99ad3ad508ce44aff011d8b/docs/instrumentation-list.yaml"
+      ],
+      "id": "PRRT_kwDODJKVX86mhki1",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3dea1c702479b80981fe05257ad7a6b59206471e/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/847f6bfa0582da8bd99ad3ad508ce44aff011d8b/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/10499d8edaadb6ce2fcb8e5a39bd0c954e5c2d18"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- The experimental `java.common.messaging.headers/development` YAML selector no longer configures\n  header capture. Use `java.common.messaging.headers` instead.\n  ([#20260](https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/20260))",
+          "path": "CHANGELOG.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/847f6bfa0582da8bd99ad3ad508ce44aff011d8b/CHANGELOG.md"
+        },
+        "reviewed": {
+          "excerpt": "- The experimental `java.common.messaging.headers/development` YAML selector no longer configures\n  header capture. Use `java.common.messaging.headers` instead. The older flat selector properties\n  continue to work outside v3-preview. ([#20260](https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/20260))",
+          "path": "CHANGELOG.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3dea1c702479b80981fe05257ad7a6b59206471e/CHANGELOG.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86mhvZu",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

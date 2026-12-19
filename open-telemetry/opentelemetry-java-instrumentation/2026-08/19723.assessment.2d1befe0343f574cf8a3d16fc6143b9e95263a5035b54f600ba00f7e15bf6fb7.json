@@ -1,0 +1,61 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "6fe13a2cc723225663616c9882f9f838343b7c33f6e82b69830a6767f1ce9a22",
+  "input_digest": "2d1befe0343f574cf8a3d16fc6143b9e95263a5035b54f600ba00f7e15bf6fb7",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2413a3b553d904a1006b3ebaca99bab4f354b661/instrumentation-docs/readme.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/54d384ccdafd7675525f72a81950e3d39f4f9cde/instrumentation-docs/readme.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/f8a552ef43ad5b38cee5ca6eaf3ae9ddd789ba57"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "configurations:\n  # Do not add a general enabled/disabled config for the whole module here (for example\n  # `otel.instrumentation.my-module.enabled`) — modules are assumed enabled unless\n  # `disabled_by_default: true` is set above.\n  # Reference a shared definition instead of hand-copying a common config block. The id must exist\n  # in instrumentation-docs/src/main/resources/shared-config-definitions.yaml (an unknown ref fails\n  # the build). See \"Shared configuration definitions\" below.\n  - ref: common.db.query-sanitization.enabled\n  # Module-specific configs are still defined inline:\n  - name: otel.instrumentation.my-module.some-feature\n    declarative_name: java.my_module.some_feature    # Optional: YAML config path\n    description: Enables the some-feature capability.",
+          "path": "instrumentation-docs/readme.md",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/54d384ccdafd7675525f72a81950e3d39f4f9cde/instrumentation-docs/readme.md"
+        },
+        "reviewed": {
+          "excerpt": "configurations:\n  # Reference a shared definition instead of hand-copying a common config block. The id must exist\n  # in instrumentation-docs/src/main/resources/shared-config-definitions.yaml (an unknown ref fails\n  # the build). See \"Shared configuration definitions\" below.\n  - ref: common.db.query-sanitization.enabled\n  # Module-specific configs are still defined inline:\n  - name: otel.instrumentation.my-module.enabled\n    declarative_name: java.my_module.enabled    # Optional: YAML config path\n    description: Enables the my-module feature.",
+          "path": "instrumentation-docs/readme.md",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2413a3b553d904a1006b3ebaca99bab4f354b661/instrumentation-docs/readme.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86a2PiW",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f8a552ef43ad5b38cee5ca6eaf3ae9ddd789ba57/instrumentation/dropwizard/dropwizard-metrics-4.0/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/54d384ccdafd7675525f72a81950e3d39f4f9cde/instrumentation/dropwizard/dropwizard-metrics-4.0/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/85b222c9ae48cbdbd4cb1317f45e3be77358cb17"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "library_link: https://metrics.dropwizard.io/4.2.0/\ndisabled_by_default: true",
+          "path": "instrumentation/dropwizard/dropwizard-metrics-4.0/metadata.yaml",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/54d384ccdafd7675525f72a81950e3d39f4f9cde/instrumentation/dropwizard/dropwizard-metrics-4.0/metadata.yaml"
+        },
+        "reviewed": {
+          "excerpt": "library_link: https://metrics.dropwizard.io/4.2.0/\ndisabled_by_default: true\nconfigurations:\n  - name: otel.instrumentation.dropwizard-metrics.enabled\n    declarative_name: java.dropwizard_metrics.enabled\n    description: Enables the dropwizard metrics instrumentation.\n    type: boolean\n    default: false",
+          "path": "instrumentation/dropwizard/dropwizard-metrics-4.0/metadata.yaml",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f8a552ef43ad5b38cee5ca6eaf3ae9ddd789ba57/instrumentation/dropwizard/dropwizard-metrics-4.0/metadata.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86bPD0J",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

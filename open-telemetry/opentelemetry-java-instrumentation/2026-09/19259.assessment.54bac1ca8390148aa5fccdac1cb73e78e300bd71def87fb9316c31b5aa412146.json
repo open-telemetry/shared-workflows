@@ -1,0 +1,162 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "d78d6edc33539ec9ea51e09616c8b2a3b8450fbd343125dccd56ce55de0bc334",
+  "input_digest": "54bac1ca8390148aa5fccdac1cb73e78e300bd71def87fb9316c31b5aa412146",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/28ab2ee7114ccd04ee9c99949143da40c8be111c/instrumentation/aws-sdk/aws-sdk-2.2/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/AbstractAws2RdsDataTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/42aa2a14e7be320a12ab315ded45df7752470c02/instrumentation/aws-sdk/aws-sdk-2.2/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/AbstractAws2RdsDataTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @SuppressWarnings(\"deprecation\") // using deprecated semconv\n  private static void addDatabaseAttributes(\n      List<AttributeAssertion> attributes,\n      String queryText,\n      String legacyOperation,\n      String legacyTable,\n      String stableQuerySummary,\n      Long batchSize) {",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/AbstractAws2RdsDataTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/42aa2a14e7be320a12ab315ded45df7752470c02/instrumentation/aws-sdk/aws-sdk-2.2/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/AbstractAws2RdsDataTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static void addDatabaseAttributes(\n      List<AttributeAssertion> attributes,\n      String legacyStatement,\n      String legacyOperation,\n      String legacyTable,\n      String stableQueryText,\n      String stableQuerySummary,\n      Long batchSize) {",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/AbstractAws2RdsDataTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/28ab2ee7114ccd04ee9c99949143da40c8be111c/instrumentation/aws-sdk/aws-sdk-2.2/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/AbstractAws2RdsDataTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86RtiaH",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2455b4504edf344c7f26ed562c46575e368e51dc/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/RdsDataSqlAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/42aa2a14e7be320a12ab315ded45df7752470c02/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/RdsDataSqlAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/ec6f27e9b3888bb8c322b86c2f655a8f79b24310"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "class RdsDataSqlAttributesGetter\n    implements SqlClientAttributesGetter<ExecutionAttributes, Response> {",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/RdsDataSqlAttributesGetter.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/42aa2a14e7be320a12ab315ded45df7752470c02/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/RdsDataSqlAttributesGetter.java"
+        },
+        "reviewed": {
+          "excerpt": "final class RdsDataSqlAttributesGetter\n    implements SqlClientAttributesGetter<ExecutionAttributes, Response> {",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/RdsDataSqlAttributesGetter.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2455b4504edf344c7f26ed562c46575e368e51dc/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/RdsDataSqlAttributesGetter.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86U4MuF",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2455b4504edf344c7f26ed562c46575e368e51dc/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/RdsDataSqlAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/42aa2a14e7be320a12ab315ded45df7752470c02/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/RdsDataSqlAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/ec6f27e9b3888bb8c322b86c2f655a8f79b24310"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  // copied from DbIncubatingAttributes.DbSystemNameIncubatingValues\n  private static final String OTHER_SQL = \"other_sql\";\n\n  @Override\n  public String getDbSystemName(ExecutionAttributes request) {\n    return OTHER_SQL;\n  }",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/RdsDataSqlAttributesGetter.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/42aa2a14e7be320a12ab315ded45df7752470c02/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/RdsDataSqlAttributesGetter.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static final String DB_SYSTEM_NAME = \"other_sql\";\n\n  @Override\n  public String getDbSystemName(ExecutionAttributes request) {\n    return DB_SYSTEM_NAME;\n  }",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/RdsDataSqlAttributesGetter.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2455b4504edf344c7f26ed562c46575e368e51dc/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/RdsDataSqlAttributesGetter.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86U4MuO",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2455b4504edf344c7f26ed562c46575e368e51dc/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/RdsDataSqlAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/42aa2a14e7be320a12ab315ded45df7752470c02/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/RdsDataSqlAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/ec6f27e9b3888bb8c322b86c2f655a8f79b24310"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public Long getDbOperationBatchSize(ExecutionAttributes request) {\n    Object parameterSets =\n        sdkRequest(request).getValueForField(\"parameterSets\", Object.class).orElse(null);\n    if (parameterSets instanceof List) {\n      return (long) ((List<?>) parameterSets).size();\n    }\n    return null;\n  }",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/RdsDataSqlAttributesGetter.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/42aa2a14e7be320a12ab315ded45df7752470c02/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/RdsDataSqlAttributesGetter.java"
+        },
+        "reviewed": {
+          "excerpt": "  public Long getDbOperationBatchSize(ExecutionAttributes request) {\n    SdkRequest sdkRequest = sdkRequest(request);\n    if (!sdkRequest.getValueForField(\"parameterSets\", Object.class).isPresent()) {\n      return null;\n    }\n    return (long) getListField(sdkRequest, \"parameterSets\").size();\n  }",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/RdsDataSqlAttributesGetter.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2455b4504edf344c7f26ed562c46575e368e51dc/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/RdsDataSqlAttributesGetter.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86U4MuT",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2455b4504edf344c7f26ed562c46575e368e51dc/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/RdsDataSqlAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/42aa2a14e7be320a12ab315ded45df7752470c02/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/RdsDataSqlAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/ec6f27e9b3888bb8c322b86c2f655a8f79b24310"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Override\n  @Nullable\n  public Long getDbOperationBatchSize(ExecutionAttributes request) {\n    Object parameterSets =\n        sdkRequest(request).getValueForField(\"parameterSets\", Object.class).orElse(null);\n    if (parameterSets instanceof List) {\n      return (long) ((List<?>) parameterSets).size();\n    }\n    return null;\n  }\n\n  private static SdkRequest sdkRequest(ExecutionAttributes request) {\n    return request.getAttribute(TracingExecutionInterceptor.SDK_REQUEST_ATTRIBUTE);\n  }",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/RdsDataSqlAttributesGetter.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/42aa2a14e7be320a12ab315ded45df7752470c02/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/RdsDataSqlAttributesGetter.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Override\n  @Nullable\n  public Long getDbOperationBatchSize(ExecutionAttributes request) {\n    SdkRequest sdkRequest = sdkRequest(request);\n    if (!sdkRequest.getValueForField(\"parameterSets\", Object.class).isPresent()) {\n      return null;\n    }\n    return (long) getListField(sdkRequest, \"parameterSets\").size();\n  }\n\n  @Override\n  @Nullable\n  public String getServerAddress(ExecutionAttributes request) {\n    return null;\n  }\n\n  @Override\n  @Nullable\n  public Integer getServerPort(ExecutionAttributes request) {\n    return null;\n  }\n\n  private static SdkRequest sdkRequest(ExecutionAttributes request) {\n    return request.getAttribute(TracingExecutionInterceptor.SDK_REQUEST_ATTRIBUTE);\n  }",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/RdsDataSqlAttributesGetter.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2455b4504edf344c7f26ed562c46575e368e51dc/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/RdsDataSqlAttributesGetter.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86U4MuX",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6473ae433cc4c01b86dc2576b1fd6c0a048aa614/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/RdsDataSqlAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/42aa2a14e7be320a12ab315ded45df7752470c02/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/RdsDataSqlAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6473ae433cc4c01b86dc2576b1fd6c0a048aa614/instrumentation/aws-sdk/aws-sdk-2.2/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/AbstractAws2RdsDataTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/42aa2a14e7be320a12ab315ded45df7752470c02/instrumentation/aws-sdk/aws-sdk-2.2/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/AbstractAws2RdsDataTest.java"
+      ],
+      "id": "PRRT_kwDODJKVX86enOi7",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6473ae433cc4c01b86dc2576b1fd6c0a048aa614/instrumentation/aws-sdk/aws-sdk-2.2/testing/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/42aa2a14e7be320a12ab315ded45df7752470c02/instrumentation/aws-sdk/aws-sdk-2.2/testing/build.gradle.kts"
+      ],
+      "id": "PRRT_kwDODJKVX86enOj0",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

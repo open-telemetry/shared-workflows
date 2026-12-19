@@ -1,0 +1,279 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "a9afb48ee763553ad5d062f19cef969cb8b87f301f2758cc158507c66f62e140",
+  "input_digest": "c32e65b11bba3a472cf2d0db7bd2a10493797639d678aa68eb9cd0d449aee4df",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/83ac5ce2b3c214198caa7aa64c23c24c04cd3c4b/instrumentation/resources/library/src/test/java/io/opentelemetry/instrumentation/resources/OsResourceTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/18f13c26d593b5bda8779074c317ccfb3b924ad6/instrumentation/resources/library/src/test/java/io/opentelemetry/instrumentation/resources/OsResourceTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/a0eb2930f201649c75d3fe15169fc227e27f4f85"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "@ResourceLock(Resources.SYSTEM_PROPERTIES)\nclass OsResourceTest {\n\n  @Test\n  @SetSystemProperty(key = \"os.name\", value = \"Linux 4.11\")\n  @SetSystemProperty(key = \"os.version\", value = \"5.10\")\n  void linux() {\n    Resource resource = OsResource.buildResource();\n    assertThat(resource.getSchemaUrl()).isEqualTo(SchemaUrls.V1_24_0);\n    assertThat(resource.getAttribute(OS_TYPE)).isEqualTo(LINUX);\n    assertThat(resource.getAttribute(OS_DESCRIPTION)).isNotEmpty();\n    assertThat(resource.getAttribute(OS_VERSION)).isEqualTo(\"5.10\");\n  }\n\n  @Test\n  @SetSystemProperty(key = \"os.name\", value = \"MacOS X 11\")\n  void macos() {\n    Resource resource = OsResource.buildResource();",
+          "path": "instrumentation/resources/library/src/test/java/io/opentelemetry/instrumentation/resources/OsResourceTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/18f13c26d593b5bda8779074c317ccfb3b924ad6/instrumentation/resources/library/src/test/java/io/opentelemetry/instrumentation/resources/OsResourceTest.java"
+        },
+        "reviewed": {
+          "excerpt": "class OsResourceTest {\n\n  @Test\n  @SetSystemProperty(key = \"os.name\", value = \"Linux 4.11\")\n  @SetSystemProperty(key = \"os.version\", value = \"5.10\")\n  void linux() {\n    Resource resource = OsResource.buildResource();\n    assertThat(resource.getSchemaUrl()).isEqualTo(SchemaUrls.V1_24_0);\n    assertThat(resource.getAttribute(OS_TYPE)).isEqualTo(LINUX);\n    assertThat(resource.getAttribute(OS_DESCRIPTION)).isNotEmpty();\n    assertThat(resource.getAttribute(OS_VERSION)).isEqualTo(\"5.10\");\n  }\n\n  @ParameterizedTest(name = \"{0}\")\n  @MethodSource(\"osTypeTestCases\")\n  void osType(String name, String osName, String expectedOsType) {\n    String originalOsName = System.getProperty(\"os.name\");\n    try {\n      System.setProperty(\"os.name\", osName);",
+          "path": "instrumentation/resources/library/src/test/java/io/opentelemetry/instrumentation/resources/OsResourceTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/83ac5ce2b3c214198caa7aa64c23c24c04cd3c4b/instrumentation/resources/library/src/test/java/io/opentelemetry/instrumentation/resources/OsResourceTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86DjNX8",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/83ac5ce2b3c214198caa7aa64c23c24c04cd3c4b/.github/scripts/code-review/find-parameterized-test-candidates.py",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/18f13c26d593b5bda8779074c317ccfb3b924ad6/.github/scripts/code-review/find-parameterized-test-candidates.py",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/a0eb2930f201649c75d3fe15169fc227e27f4f85"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": ".github/scripts/code-review/find-parameterized-test-candidates.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/18f13c26d593b5bda8779074c317ccfb3b924ad6/.github/scripts/code-review/find-parameterized-test-candidates.py"
+        },
+        "reviewed": {
+          "excerpt": "def find_matching_brace(text: str, open_idx: int) -> int:\n  depth = 0\n  in_string: str | None = None\n  escaping = False\n  i = open_idx\n  while i < len(text):\n    char = text[i]\n    if in_string:\n      if escaping:\n        escaping = False\n      elif char == \"\\\\\":\n        escaping = True\n      elif char == in_string:\n        in_string = None\n    else:\n      if char in ('\"', \"'\"):\n        in_string = char\n      elif char == \"{\":\n        depth += 1\n      elif char == \"}\":\n        depth -= 1\n        if depth == 0:\n          return i\n    i += 1\n  return -1",
+          "path": ".github/scripts/code-review/find-parameterized-test-candidates.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/83ac5ce2b3c214198caa7aa64c23c24c04cd3c4b/.github/scripts/code-review/find-parameterized-test-candidates.py"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86DjNYx",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/83ac5ce2b3c214198caa7aa64c23c24c04cd3c4b/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/internal/engine/AttributeExtractorTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/18f13c26d593b5bda8779074c317ccfb3b924ad6/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/internal/engine/AttributeExtractorTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/a0eb2930f201649c75d3fe15169fc227e27f4f85"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @ParameterizedTest\n  @MethodSource(\"longAttributes\")\n  void longAttribute(String attributeName, long expectedValue) {\n    BeanAttributeExtractor extractor = BeanAttributeExtractor.fromName(attributeName);\n    AttributeInfo info = extractor.getAttributeInfo(theServer, objectName);\n    assertThat(info).isNotNull();\n    assertThat(info.usesDoubleValues()).isFalse();\n    Number number = extractor.extractNumericalAttribute(theServer, objectName);\n    assertThat(number).isNotNull();\n    assertThat(number.longValue()).isEqualTo(expectedValue);\n  }",
+          "path": "instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/internal/engine/AttributeExtractorTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/18f13c26d593b5bda8779074c317ccfb3b924ad6/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/internal/engine/AttributeExtractorTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @ParameterizedTest(name = \"{0}\")\n  @MethodSource(\"longAttributes\")\n  void longAttributeInfo(String attributeName, long expectedValue) {\n    BeanAttributeExtractor extractor = BeanAttributeExtractor.fromName(attributeName);\n    AttributeInfo info = extractor.getAttributeInfo(theServer, objectName);\n    assertThat(info).isNotNull();\n    assertThat(info.usesDoubleValues()).isFalse();\n  }",
+          "path": "instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/internal/engine/AttributeExtractorTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/83ac5ce2b3c214198caa7aa64c23c24c04cd3c4b/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/internal/engine/AttributeExtractorTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86DjNZO",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/83ac5ce2b3c214198caa7aa64c23c24c04cd3c4b/.github/scripts/code-review/find-parameterized-test-candidates.py",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/18f13c26d593b5bda8779074c317ccfb3b924ad6/.github/scripts/code-review/find-parameterized-test-candidates.py",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/83ac5ce2b3c214198caa7aa64c23c24c04cd3c4b/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/internal/engine/AttributeExtractorTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/18f13c26d593b5bda8779074c317ccfb3b924ad6/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/internal/engine/AttributeExtractorTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/83ac5ce2b3c214198caa7aa64c23c24c04cd3c4b/instrumentation/resources/library/src/test/java/io/opentelemetry/instrumentation/resources/OsResourceTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/18f13c26d593b5bda8779074c317ccfb3b924ad6/instrumentation/resources/library/src/test/java/io/opentelemetry/instrumentation/resources/OsResourceTest.java"
+      ],
+      "id": "PRRT_kwDODJKVX86DjNZn",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86PaeuD",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a0eb2930f201649c75d3fe15169fc227e27f4f85/instrumentation/resources/library/src/test/java/io/opentelemetry/instrumentation/resources/OsResourceTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/18f13c26d593b5bda8779074c317ccfb3b924ad6/instrumentation/resources/library/src/test/java/io/opentelemetry/instrumentation/resources/OsResourceTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/6dbe4decb861b906ad607d0412146592316f2c59"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Test\n  @SetSystemProperty(key = \"os.name\", value = \"MacOS X 11\")\n  void macos() {\n    Resource resource = OsResource.buildResource();\n    assertThat(resource.getSchemaUrl()).isEqualTo(SchemaUrls.V1_24_0);\n    assertThat(resource.getAttribute(OS_TYPE)).isEqualTo(DARWIN);\n    assertThat(resource.getAttribute(OS_DESCRIPTION)).isNotEmpty();\n  }",
+          "path": "instrumentation/resources/library/src/test/java/io/opentelemetry/instrumentation/resources/OsResourceTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/18f13c26d593b5bda8779074c317ccfb3b924ad6/instrumentation/resources/library/src/test/java/io/opentelemetry/instrumentation/resources/OsResourceTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @ParameterizedTest(name = \"{0}\")\n  @MethodSource(\"osTypeTestCases\")\n  @ResourceLock(Resources.SYSTEM_PROPERTIES)\n  void osType(String name, String osName, String expectedOsType) {\n    String originalOsName = System.getProperty(\"os.name\");\n    try {\n      System.setProperty(\"os.name\", osName);\n\n      Resource resource = OsResource.buildResource();\n      assertThat(resource.getSchemaUrl()).isEqualTo(SchemaUrls.V1_24_0);\n      assertThat(resource.getAttribute(OS_TYPE)).isEqualTo(expectedOsType);\n      assertThat(resource.getAttribute(OS_DESCRIPTION)).isNotEmpty();\n    } finally {\n      restoreSystemProperty(\"os.name\", originalOsName);\n    }\n  }",
+          "path": "instrumentation/resources/library/src/test/java/io/opentelemetry/instrumentation/resources/OsResourceTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a0eb2930f201649c75d3fe15169fc227e27f4f85/instrumentation/resources/library/src/test/java/io/opentelemetry/instrumentation/resources/OsResourceTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86PafWI",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86PagNu",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a0eb2930f201649c75d3fe15169fc227e27f4f85/.github/scripts/code-review/find-parameterized-test-candidates.py",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/18f13c26d593b5bda8779074c317ccfb3b924ad6/.github/scripts/code-review/find-parameterized-test-candidates.py",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/6dbe4decb861b906ad607d0412146592316f2c59"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": ".github/scripts/code-review/find-parameterized-test-candidates.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/18f13c26d593b5bda8779074c317ccfb3b924ad6/.github/scripts/code-review/find-parameterized-test-candidates.py"
+        },
+        "reviewed": {
+          "excerpt": "\"\"\"Find repeated non-parameterized test bodies that are candidates for @ParameterizedTest.\n\nThis is a heuristic scanner. It groups non-parameterized JUnit test methods inside the same file\nby a normalized method-body shape and reports repeated groups.\n\"\"\"",
+          "path": ".github/scripts/code-review/find-parameterized-test-candidates.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a0eb2930f201649c75d3fe15169fc227e27f4f85/.github/scripts/code-review/find-parameterized-test-candidates.py"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Pagdn",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/54c55617949a90c64b64971d47e0ff4388bf72b1/instrumentation-docs/src/test/java/io/opentelemetry/instrumentation/docs/utils/InstrumentationNameComparatorTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/18f13c26d593b5bda8779074c317ccfb3b924ad6/instrumentation-docs/src/test/java/io/opentelemetry/instrumentation/docs/utils/InstrumentationNameComparatorTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/5f48493e1fcb3d1f4f9be3c89be02295c156a1ef"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        argumentSet(\n            \"versioned and unversioned\",\n            List.of(\"lib-2.0\", \"lib-1.0\", \"lib\"),\n            List.of(\"lib\", \"lib-1.0\", \"lib-2.0\")));\n  }\n\n  @ParameterizedTest\n  @MethodSource(\"sortCases\")\n  void sortsModuleNames(List<String> input, List<String> expected) {",
+          "path": "instrumentation-docs/src/test/java/io/opentelemetry/instrumentation/docs/utils/InstrumentationNameComparatorTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/18f13c26d593b5bda8779074c317ccfb3b924ad6/instrumentation-docs/src/test/java/io/opentelemetry/instrumentation/docs/utils/InstrumentationNameComparatorTest.java"
+        },
+        "reviewed": {
+          "excerpt": "        arguments(\n            \"versioned and unversioned\",\n            List.of(\"lib-2.0\", \"lib-1.0\", \"lib\"),\n            List.of(\"lib\", \"lib-1.0\", \"lib-2.0\")));\n  }\n\n  @ParameterizedTest(name = \"{0}\")\n  @MethodSource(\"sortCases\")\n  void sortsModuleNames(String name, List<String> input, List<String> expected) {",
+          "path": "instrumentation-docs/src/test/java/io/opentelemetry/instrumentation/docs/utils/InstrumentationNameComparatorTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/54c55617949a90c64b64971d47e0ff4388bf72b1/instrumentation-docs/src/test/java/io/opentelemetry/instrumentation/docs/utils/InstrumentationNameComparatorTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Qz3H5",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/54c55617949a90c64b64971d47e0ff4388bf72b1/.github/scripts/code-review/find-parameterized-test-candidates.py",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/18f13c26d593b5bda8779074c317ccfb3b924ad6/.github/scripts/code-review/find-parameterized-test-candidates.py"
+      ],
+      "id": "PRRT_kwDODJKVX86Qz3I_",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/54c55617949a90c64b64971d47e0ff4388bf72b1/instrumentation-annotations-support/src/test/java/io/opentelemetry/instrumentation/api/annotation/support/AttributeBindingFactoryTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/18f13c26d593b5bda8779074c317ccfb3b924ad6/instrumentation-annotations-support/src/test/java/io/opentelemetry/instrumentation/api/annotation/support/AttributeBindingFactoryTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/5f48493e1fcb3d1f4f9be3c89be02295c156a1ef"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        argumentSet(\n            \"boolean[]\",\n            boolean[].class,\n            new boolean[] {true, false},\n            booleanArrayKey(\"key\"),\n            asList(true, false)),\n        argumentSet(\n            \"Boolean[]\",\n            Boolean[].class,\n            new Boolean[] {true, false},\n            booleanArrayKey(\"key\"),\n            asList(true, false)));\n  }\n\n  @ParameterizedTest\n  @MethodSource(\"bindingCases\")\n  <T> void createAttributeBinding(\n      Type type, Object value, AttributeKey<T> expectedKey, T expectedValue) {",
+          "path": "instrumentation-annotations-support/src/test/java/io/opentelemetry/instrumentation/api/annotation/support/AttributeBindingFactoryTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/18f13c26d593b5bda8779074c317ccfb3b924ad6/instrumentation-annotations-support/src/test/java/io/opentelemetry/instrumentation/api/annotation/support/AttributeBindingFactoryTest.java"
+        },
+        "reviewed": {
+          "excerpt": "        arguments(\n            \"boolean[]\",\n            boolean[].class,\n            new boolean[] {true, false},\n            booleanArrayKey(\"key\"),\n            asList(true, false)),\n        arguments(\n            \"Boolean[]\",\n            Boolean[].class,\n            new Boolean[] {true, false},\n            booleanArrayKey(\"key\"),\n            asList(true, false)));\n  }\n\n  @ParameterizedTest(name = \"{0}\")\n  @MethodSource(\"bindingCases\")\n  <T> void createAttributeBinding(\n      String name, Type type, Object value, AttributeKey<T> expectedKey, T expectedValue) {",
+          "path": "instrumentation-annotations-support/src/test/java/io/opentelemetry/instrumentation/api/annotation/support/AttributeBindingFactoryTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/54c55617949a90c64b64971d47e0ff4388bf72b1/instrumentation-annotations-support/src/test/java/io/opentelemetry/instrumentation/api/annotation/support/AttributeBindingFactoryTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Qz3Ic",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/54c55617949a90c64b64971d47e0ff4388bf72b1/instrumentation/servlet/servlet-3.0/javaagent-unit-tests/src/test/java/io/opentelemetry/javaagent/instrumentation/servlet/v3_0/snippet/SnippetServletOutputStreamTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/18f13c26d593b5bda8779074c317ccfb3b924ad6/instrumentation/servlet/servlet-3.0/javaagent-unit-tests/src/test/java/io/opentelemetry/javaagent/instrumentation/servlet/v3_0/snippet/SnippetServletOutputStreamTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/5f48493e1fcb3d1f4f9be3c89be02295c156a1ef"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static Stream<Arguments> wholeBufferInjectionCases() {\n    return Stream.of(\n        argumentSet(\"ascii head tag\", \"beforeSnippetInjection.html\", \"afterSnippetInjection.html\"),\n        argumentSet(\n            \"non-ascii (chinese) body content\",\n            \"beforeSnippetInjectionChinese.html\",\n            \"afterSnippetInjectionChinese.html\"),\n        argumentSet(\n            \"alternative <head> attribute style\",\n            \"beforeSnippetInjectionWithOtherHeadStyle.html\",\n            \"afterSnippetInjectionWithOtherHeadStyle.html\"));\n  }\n\n  @ParameterizedTest\n  @MethodSource(\"wholeBufferInjectionCases\")\n  void injectsSnippetForSingleWrite(String beforeResource, String afterResource)\n      throws IOException {",
+          "path": "instrumentation/servlet/servlet-3.0/javaagent-unit-tests/src/test/java/io/opentelemetry/javaagent/instrumentation/servlet/v3_0/snippet/SnippetServletOutputStreamTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/18f13c26d593b5bda8779074c317ccfb3b924ad6/instrumentation/servlet/servlet-3.0/javaagent-unit-tests/src/test/java/io/opentelemetry/javaagent/instrumentation/servlet/v3_0/snippet/SnippetServletOutputStreamTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static Stream<Arguments> wholeBufferInjectionCases() {\n    return Stream.of(\n        arguments(\"ascii head tag\", \"beforeSnippetInjection.html\", \"afterSnippetInjection.html\"),\n        arguments(\n            \"non-ascii (chinese) body content\",\n            \"beforeSnippetInjectionChinese.html\",\n            \"afterSnippetInjectionChinese.html\"),\n        arguments(\n            \"alternative <head> attribute style\",\n            \"beforeSnippetInjectionWithOtherHeadStyle.html\",\n            \"afterSnippetInjectionWithOtherHeadStyle.html\"));\n  }\n\n  @ParameterizedTest(name = \"{0}\")\n  @MethodSource(\"wholeBufferInjectionCases\")\n  void injectsSnippetForSingleWrite(String name, String beforeResource, String afterResource)\n      throws IOException {",
+          "path": "instrumentation/servlet/servlet-3.0/javaagent-unit-tests/src/test/java/io/opentelemetry/javaagent/instrumentation/servlet/v3_0/snippet/SnippetServletOutputStreamTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/54c55617949a90c64b64971d47e0ff4388bf72b1/instrumentation/servlet/servlet-3.0/javaagent-unit-tests/src/test/java/io/opentelemetry/javaagent/instrumentation/servlet/v3_0/snippet/SnippetServletOutputStreamTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Qz3Je",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dd543945afcaaef601aeda9d43b4b87f223ff1cf/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/internal/engine/AttributeExtractorTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/18f13c26d593b5bda8779074c317ccfb3b924ad6/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/internal/engine/AttributeExtractorTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/0544dee61014254f0cf399813c2db89c95ffcfa2"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @BeforeAll\n  static void setUp() throws JMException {\n    theServer = MBeanServerFactory.createMBeanServer(DOMAIN);\n    objectName = new ObjectName(OBJECT_NAME);\n    theServer.registerMBean(test1, objectName);\n  }",
+          "path": "instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/internal/engine/AttributeExtractorTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/18f13c26d593b5bda8779074c317ccfb3b924ad6/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/internal/engine/AttributeExtractorTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @BeforeAll\n  static void setUp() throws Exception {\n    theServer = MBeanServerFactory.createMBeanServer(DOMAIN);\n    objectName = new ObjectName(OBJECT_NAME);\n    theServer.registerMBean(test1, objectName);\n  }",
+          "path": "instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/internal/engine/AttributeExtractorTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dd543945afcaaef601aeda9d43b4b87f223ff1cf/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/internal/engine/AttributeExtractorTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86RI_8j",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

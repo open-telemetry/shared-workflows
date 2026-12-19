@@ -1,0 +1,674 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "6bcd8f03587f5e509afaf0f8a57a328eb7edd8460f4c86c2c016804d503da912",
+  "input_digest": "c86b9f181ef8ec2353d3da8ad08aba71d93a010b415b4f7a659b4d7597bb6aee",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2f42d34652e30bcbec6b0f14db877935b9fc485c/instrumentation/mcp-java-sdk-0.14/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpToolCallAttributesExtractorTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/instrumentation/mcp-java-sdk-0.14/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpToolCallAttributesExtractorTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2f42d34652e30bcbec6b0f14db877935b9fc485c/instrumentation/mcp-java-sdk-0.14/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/mcp/v0_14/McpToolCallAttributesExtractorTest.java"
+      ],
+      "id": "PRRT_kwDODJKVX86g45jy",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2f42d34652e30bcbec6b0f14db877935b9fc485c/instrumentation/mcp/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcp/v0_14/McpToolCallAttributesExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpToolCallAttributesExtractor.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "final class McpToolCallAttributesExtractor\n    implements AttributesExtractor<McpToolCallRequest, McpSchema.CallToolResult> {\n  @Override\n  @SuppressWarnings(\"deprecation\") // using deprecated semconv\n  public void onStart(\n      AttributesBuilder attributes, Context parentContext, McpToolCallRequest request) {\n    attributes.put(MCP_METHOD_NAME, McpSchema.METHOD_TOOLS_CALL);\n    attributes.put(MCP_PROTOCOL_VERSION, request.getProtocolVersion());\n    attributes.put(GEN_AI_OPERATION_NAME, EXECUTE_TOOL);\n    attributes.put(GEN_AI_TOOL_NAME, request.getToolName());\n  }",
+          "path": "instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpToolCallAttributesExtractor.java",
+          "source": "merged-lookup-0-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpToolCallAttributesExtractor.java"
+        },
+        "reviewed": {
+          "excerpt": "final class McpToolCallAttributesExtractor\n    implements AttributesExtractor<McpToolCallRequest, McpSchema.CallToolResult> {\n  private static final AttributeKey<String> MCP_METHOD_NAME = stringKey(\"mcp.method.name\");\n  private static final AttributeKey<String> GEN_AI_OPERATION_NAME =\n      stringKey(\"gen_ai.operation.name\");\n  private static final AttributeKey<String> GEN_AI_TOOL_NAME = stringKey(\"gen_ai.tool.name\");\n\n  @Override\n  public void onStart(\n      AttributesBuilder attributes, Context parentContext, McpToolCallRequest request) {\n    attributes.put(MCP_METHOD_NAME, McpSchema.METHOD_TOOLS_CALL);\n    attributes.put(GEN_AI_OPERATION_NAME, \"execute_tool\");\n    attributes.put(GEN_AI_TOOL_NAME, request.getToolName());\n  }",
+          "path": "instrumentation/mcp/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcp/v0_14/McpToolCallAttributesExtractor.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2f42d34652e30bcbec6b0f14db877935b9fc485c/instrumentation/mcp/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcp/v0_14/McpToolCallAttributesExtractor.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86g45kR",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2f42d34652e30bcbec6b0f14db877935b9fc485c/instrumentation/mcp/mcp-java-sdk-0.14/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/mcp/v0_14/McpClientSessionInstrumentationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/instrumentation/mcp-java-sdk-0.14/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpClientSessionInstrumentationTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "import static io.opentelemetry.api.trace.SpanKind.CLIENT;\nimport static io.opentelemetry.sdk.testing.assertj.OpenTelemetryAssertions.equalTo;\nimport static io.opentelemetry.semconv.ErrorAttributes.ERROR_TYPE;\nimport static io.opentelemetry.semconv.incubating.GenAiIncubatingAttributes.GEN_AI_OPERATION_NAME;\nimport static io.opentelemetry.semconv.incubating.GenAiIncubatingAttributes.GEN_AI_TOOL_NAME;\nimport static io.opentelemetry.semconv.incubating.GenAiIncubatingAttributes.GenAiOperationNameIncubatingValues.EXECUTE_TOOL;\nimport static io.opentelemetry.semconv.incubating.JsonrpcIncubatingAttributes.JSONRPC_REQUEST_ID;\nimport static io.opentelemetry.semconv.incubating.McpIncubatingAttributes.MCP_METHOD_NAME;",
+          "path": "instrumentation/mcp-java-sdk-0.14/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpClientSessionInstrumentationTest.java",
+          "source": "merged-lookup-1-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/instrumentation/mcp-java-sdk-0.14/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpClientSessionInstrumentationTest.java"
+        },
+        "reviewed": {
+          "excerpt": "import static io.opentelemetry.api.common.AttributeKey.stringKey;\nimport static io.opentelemetry.api.trace.SpanKind.CLIENT;\nimport static io.opentelemetry.sdk.testing.assertj.OpenTelemetryAssertions.equalTo;\nimport static io.opentelemetry.semconv.ErrorAttributes.ERROR_TYPE;\nimport static io.opentelemetry.semconv.incubating.JsonrpcIncubatingAttributes.JSONRPC_REQUEST_ID;\nimport static io.opentelemetry.semconv.incubating.RpcIncubatingAttributes.RPC_RESPONSE_STATUS_CODE;",
+          "path": "instrumentation/mcp/mcp-java-sdk-0.14/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/mcp/v0_14/McpClientSessionInstrumentationTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2f42d34652e30bcbec6b0f14db877935b9fc485c/instrumentation/mcp/mcp-java-sdk-0.14/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/mcp/v0_14/McpClientSessionInstrumentationTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86g45kq",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/80d6ca343b3c6a16b754c1ff10802b25bc89e821/.github/scripts/instrumentations.sh",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/.github/scripts/instrumentations.sh",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  \"lettuce:lettuce-5.0:javaagent:lettuce65Test\"\n  \"mcp-java-sdk-0.14:javaagent:test\"\n  \"mongo:mongo-3.1:javaagent:test\"",
+          "path": ".github/scripts/instrumentations.sh",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/.github/scripts/instrumentations.sh"
+        },
+        "reviewed": {
+          "excerpt": "  \"lettuce:lettuce-5.1:javaagent:test\"\n  \"mongo:mongo-3.1:javaagent:test\"",
+          "path": ".github/scripts/instrumentations.sh",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/80d6ca343b3c6a16b754c1ff10802b25bc89e821/.github/scripts/instrumentations.sh"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86hQV6O",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/80d6ca343b3c6a16b754c1ff10802b25bc89e821/instrumentation/mcp/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcp/v0_14/McpJavaSdkInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/instrumentation/mcp/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcp/v0_14/McpJavaSdkInstrumentationModule.java"
+      ],
+      "id": "PRRT_kwDODJKVX86hQV6R",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/80d6ca343b3c6a16b754c1ff10802b25bc89e821/instrumentation/mcp/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcp/v0_14/McpToolCallState.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/80d6ca343b3c6a16b754c1ff10802b25bc89e821/instrumentation/mcp/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcp/v0_14/McpToolCallMono.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/instrumentation/mcp/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcp/v0_14/McpToolCallState.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/instrumentation/mcp/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcp/v0_14/McpToolCallMono.java"
+      ],
+      "id": "PRRT_kwDODJKVX86hQV6V",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/80d6ca343b3c6a16b754c1ff10802b25bc89e821/instrumentation/mcp-java-sdk-0.14/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/instrumentation/mcp-java-sdk-0.14/javaagent/build.gradle.kts"
+      ],
+      "id": "PRRT_kwDODJKVX86hQV6Z",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/80d6ca343b3c6a16b754c1ff10802b25bc89e821/instrumentation/mcp-java-sdk-0.14/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/instrumentation/mcp-java-sdk-0.14/javaagent/build.gradle.kts"
+      ],
+      "id": "PRRT_kwDODJKVX86hQV64",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/80d6ca343b3c6a16b754c1ff10802b25bc89e821/instrumentation/mcp/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcp/v0_14/McpToolCallMono.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/instrumentation/mcp/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcp/v0_14/McpToolCallMono.java"
+      ],
+      "id": "PRRT_kwDODJKVX86hQV67",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/80d6ca343b3c6a16b754c1ff10802b25bc89e821/instrumentation/mcp/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcp/v0_14/McpClientSessionInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/80d6ca343b3c6a16b754c1ff10802b25bc89e821/instrumentation/mcp/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcp/v0_14/McpToolCallState.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/80d6ca343b3c6a16b754c1ff10802b25bc89e821/instrumentation/mcp/mcp-java-sdk-0.14/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/mcp/v0_14/McpClientSessionInstrumentationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/instrumentation/mcp/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcp/v0_14/McpClientSessionInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/instrumentation/mcp/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcp/v0_14/McpToolCallState.java"
+      ],
+      "id": "PRRT_kwDODJKVX86hQV6o",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/80d6ca343b3c6a16b754c1ff10802b25bc89e821/settings.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/settings.gradle.kts"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "include(\":instrumentation:logback:logback-mdc-1.0:testing\")\ninclude(\":instrumentation:mcp-java-sdk-0.14:javaagent\")\ninclude(\":instrumentation:methods:javaagent\")\ninclude(\":instrumentation:micrometer:micrometer-1.5:javaagent\")",
+          "path": "settings.gradle.kts",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/settings.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "include(\":instrumentation:logback:logback-mdc-1.0:testing\")\ninclude(\":instrumentation:methods:javaagent\")\ninclude(\":instrumentation:mcp:mcp-java-sdk-0.14:javaagent\")\ninclude(\":instrumentation:mcp:mcp-java-sdk-0.14:javaagent-unit-tests\")\ninclude(\":instrumentation:micrometer:micrometer-1.5:javaagent\")",
+          "path": "settings.gradle.kts",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/80d6ca343b3c6a16b754c1ff10802b25bc89e821/settings.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86hQV6r",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/80d6ca343b3c6a16b754c1ff10802b25bc89e821/instrumentation/mcp/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcp/v0_14/McpToolCallState.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/80d6ca343b3c6a16b754c1ff10802b25bc89e821/instrumentation/mcp/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcp/v0_14/McpSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/instrumentation/mcp/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcp/v0_14/McpToolCallState.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/instrumentation/mcp/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcp/v0_14/McpSingletons.java"
+      ],
+      "id": "PRRT_kwDODJKVX86hQV6z",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/80d6ca343b3c6a16b754c1ff10802b25bc89e821/instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpToolCallAttributesExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/80d6ca343b3c6a16b754c1ff10802b25bc89e821/instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcp/v0_14/McpToolCallAttributesExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpToolCallAttributesExtractor.java"
+      ],
+      "id": "PRRT_kwDODJKVX86hQV7A",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/80d6ca343b3c6a16b754c1ff10802b25bc89e821/instrumentation/mcp/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcp/v0_14/McpToolCallState.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/instrumentation/mcp/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcp/v0_14/McpToolCallState.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/80d6ca343b3c6a16b754c1ff10802b25bc89e821/instrumentation/mcp/mcp-java-sdk-0.14/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/mcp/v0_14/TestMcpClientTransport.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/instrumentation/mcp/mcp-java-sdk-0.14/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/mcp/v0_14/TestMcpClientTransport.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/instrumentation/mcp-java-sdk-0.14/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/TestMcpClientTransport.java"
+      ],
+      "id": "PRRT_kwDODJKVX86hQV7F",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86hSaNU",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX86hQV67",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/db03f3a14cda56d366b67c3f46419648e016dc79/instrumentation/mcp/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcp/v0_14/McpToolCallState.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/instrumentation/mcp/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcp/v0_14/McpToolCallState.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpToolCallState.java"
+      ],
+      "id": "PRRT_kwDODJKVX86hSaNn",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/932ec4746af9ca14175cd72d8b934f6f68c27a6a/instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/932ec4746af9ca14175cd72d8b934f6f68c27a6a/instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcp/v0_14/McpSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpClientMetrics.java"
+      ],
+      "id": "PRRT_kwDODJKVX86h7T2p",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/932ec4746af9ca14175cd72d8b934f6f68c27a6a/instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpToolCallAttributesExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpToolCallAttributesExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpClientMetrics.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpClientSessionInstrumentation.java"
+      ],
+      "example": null,
+      "id": "PRRT_kwDODJKVX86h7T2r",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/eb0868270cc5c9542b2772034508e5bd0d56685b/instrumentation/mcp/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcp/v0_14/McpToolCallState.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/eb0868270cc5c9542b2772034508e5bd0d56685b/instrumentation/mcp/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcp/v0_14/McpToolCallAttributesExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/instrumentation/mcp/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcp/v0_14/McpToolCallState.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/instrumentation/mcp/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcp/v0_14/McpToolCallAttributesExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/instrumentation/mcp/mcp-java-sdk-0.14/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/mcp/v0_14/McpClientSessionInstrumentationTest.java"
+      ],
+      "id": "PRRT_kwDODJKVX86kGRSI",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2adb03c4328e54cb7994d88bc0c125a97c6c0abc/instrumentation/mcp-java-sdk-0.14/javaagent-unit-tests/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/instrumentation/mcp-java-sdk-0.14/javaagent-unit-tests/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/instrumentation/mcp-java-sdk-0.14/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/instrumentation/mcp-java-sdk-0.14/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/mcp/v0_14/McpToolCallAttributesExtractorTest.java"
+      ],
+      "id": "PRRT_kwDODJKVX86kKVxl",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2adb03c4328e54cb7994d88bc0c125a97c6c0abc/settings.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/settings.gradle.kts"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "include(\":instrumentation:logback:logback-mdc-1.0:testing\")\ninclude(\":instrumentation:mcp-java-sdk-0.14:javaagent\")\ninclude(\":instrumentation:methods:javaagent\")",
+          "path": "settings.gradle.kts",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/settings.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "include(\":instrumentation:logback:logback-mdc-1.0:testing\")\ninclude(\":instrumentation:mcp:mcp-java-sdk-0.14:javaagent\")\ninclude(\":instrumentation:mcp:mcp-java-sdk-0.14:javaagent-unit-tests\")\ninclude(\":instrumentation:methods:javaagent\")",
+          "path": "settings.gradle.kts",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2adb03c4328e54cb7994d88bc0c125a97c6c0abc/settings.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86ktoSl",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86ktwrg",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2adb03c4328e54cb7994d88bc0c125a97c6c0abc/docs/supported-libraries.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/docs/supported-libraries.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/instrumentation/mcp-java-sdk-0.14/metadata.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "| [MCP Java SDK](https://github.com/modelcontextprotocol/java-sdk)                                                                            | 0.14.1+                                            | N/A                                                                                                                                                                                                                                                                                                                                                                                     | [MCP Client Spans], [MCP Client Metrics]                                                                                                          |",
+          "path": "docs/supported-libraries.md",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/docs/supported-libraries.md"
+        },
+        "reviewed": {
+          "excerpt": "| [MCP Java SDK](https://github.com/modelcontextprotocol/java-sdk)                                                                            | 0.14.1+                            | N/A                                                                                                                                                                                                                                                                                                                                                                                     | [GenAI Client Spans]                                                                                                                              |",
+          "path": "docs/supported-libraries.md",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2adb03c4328e54cb7994d88bc0c125a97c6c0abc/docs/supported-libraries.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86kuFSZ",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86kuMWG",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86kvFfM",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86kwDbt",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86kwJVp",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86p8EQE",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8708d05376a4e2ed298b65bda7997ccb22ffb498/instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcp/v0_14/McpJavaSdkInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpJavaSdkInstrumentationModule.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public McpJavaSdkInstrumentationModule() {\n    super(\"mcp-java-sdk-0.14\", \"mcp-java-sdk\");\n  }",
+          "path": "instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpJavaSdkInstrumentationModule.java",
+          "source": "merged-lookup-0-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpJavaSdkInstrumentationModule.java"
+        },
+        "reviewed": {
+          "excerpt": "  public McpJavaSdkInstrumentationModule() {\n    super(\"mcp-java-sdk\", \"mcp-java-sdk-0.14\");\n  }",
+          "path": "instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcp/v0_14/McpJavaSdkInstrumentationModule.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8708d05376a4e2ed298b65bda7997ccb22ffb498/instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcp/v0_14/McpJavaSdkInstrumentationModule.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86p8Gwo",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8708d05376a4e2ed298b65bda7997ccb22ffb498/docs/instrumentation-list.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/docs/instrumentation-list.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - name: kafka.cluster.id\n        type: STRING\n    messaging.client.consumed.messages-28ee0337:\n      name: messaging.client.consumed.messages",
+          "path": "docs/instrumentation-list.yaml",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/docs/instrumentation-list.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      - name: messaging.kafka.cluster.id\n        type: STRING\n    mcp.client.operation.duration-3691ba75:\n      name: mcp.client.operation.duration\n      description: The duration of the MCP request or notification as observed on\n        the sender from the time it was sent until the response or ack is received.\n      instrument: histogram\n      data_type: HISTOGRAM\n      unit: s\n      attributes:\n      - name: error.type\n        type: STRING\n      - name: gen_ai.operation.name\n        type: STRING\n      - name: gen_ai.tool.name\n        type: STRING\n      - name: mcp.method.name\n        type: STRING\n      - name: mcp.protocol.version\n        type: STRING\n      - name: rpc.response.status_code\n        type: STRING\n    messaging.client.consumed.messages-2353494f:\n      name: messaging.client.consumed.messages",
+          "path": "docs/instrumentation-list.yaml",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8708d05376a4e2ed298b65bda7997ccb22ffb498/docs/instrumentation-list.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86tP-Hx",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8708d05376a4e2ed298b65bda7997ccb22ffb498/instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcp/v0_14/McpToolCallAttributesExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpToolCallAttributesExtractor.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    attributes.put(MCP_PROTOCOL_VERSION, request.getProtocolVersion());\n    attributes.put(GEN_AI_OPERATION_NAME, EXECUTE_TOOL);\n    attributes.put(GEN_AI_TOOL_NAME, request.getToolName());",
+          "path": "instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpToolCallAttributesExtractor.java",
+          "source": "merged-lookup-0-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpToolCallAttributesExtractor.java"
+        },
+        "reviewed": {
+          "excerpt": "    attributes.put(MCP_PROTOCOL_VERSION, request.getProtocolVersion());\n    attributes.put(GEN_AI_OPERATION_NAME, \"execute_tool\");\n    attributes.put(GEN_AI_TOOL_NAME, request.getToolName());",
+          "path": "instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcp/v0_14/McpToolCallAttributesExtractor.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8708d05376a4e2ed298b65bda7997ccb22ffb498/instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcp/v0_14/McpToolCallAttributesExtractor.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86tQTDo",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8708d05376a4e2ed298b65bda7997ccb22ffb498/instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcp/v0_14/McpToolCallState.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpToolCallState.java"
+      ],
+      "id": "PRRT_kwDODJKVX86tQVCC",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8708d05376a4e2ed298b65bda7997ccb22ffb498/instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcp/v0_14/McpToolCallState.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpToolCallState.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public static McpSchema.JSONRPCMessage inject(McpSchema.JSONRPCMessage message) {\n    Context context = Context.current();\n    McpToolCallState state = context.get(STATE_KEY);\n    if (state == null\n        || !(message instanceof McpSchema.JSONRPCRequest jsonRpcRequest)\n        || !McpSchema.METHOD_TOOLS_CALL.equals(jsonRpcRequest.method())\n        || jsonRpcRequest.params() != state.requestParameters) {\n      return message;\n    }\n\n    try {\n      state.request.setRequestId(jsonRpcRequest.id().toString());",
+          "path": "instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpToolCallState.java",
+          "source": "merged-lookup-0-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpToolCallState.java"
+        },
+        "reviewed": {
+          "excerpt": "  public static void captureRequestId(String requestId) {\n    McpToolCallState state = currentState.get();\n    if (state != null) {\n      state.requestId = requestId;\n    }\n  }",
+          "path": "instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcp/v0_14/McpToolCallState.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8708d05376a4e2ed298b65bda7997ccb22ffb498/instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcp/v0_14/McpToolCallState.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86tRcgJ",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8708d05376a4e2ed298b65bda7997ccb22ffb498/instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcp/v0_14/McpToolCallMono.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpToolCallMono.java"
+      ],
+      "id": "PRRT_kwDODJKVX86tTqCD",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/61e06fdc1b229d9add57eded140bc0cc2d75a847/instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcp/v0_14/McpToolCallState.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/61e06fdc1b229d9add57eded140bc0cc2d75a847/instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcp/v0_14/McpToolCallState.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpToolCallState.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/0ba5711d48ebf73298c6c87fb566e1a733afb036"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      McpSchema.CallToolRequest parameters = state.requestParameters;\n      Map<String, Object> meta =\n          parameters.meta() == null ? new HashMap<>() : new HashMap<>(parameters.meta());\n      propagators()\n          .getTextMapPropagator()\n          .inject(context, meta, (carrier, key, value) -> carrier.put(key, value));\n      return new McpSchema.JSONRPCRequest(\n          jsonRpcRequest.jsonrpc(),\n          jsonRpcRequest.method(),\n          jsonRpcRequest.id(),\n          new McpSchema.CallToolRequest(parameters.name(), parameters.arguments(), meta));",
+          "path": "instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpToolCallState.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpToolCallState.java"
+        },
+        "reviewed": {
+          "excerpt": "  void inject(Context context) {\n    propagators()\n        .getTextMapPropagator()\n        .inject(context, propagationMeta, (carrier, key, value) -> carrier.put(key, value));\n  }\n\n  @Nullable\n  public Mono<?> finish(@Nullable Mono<?> publisher) {\n    return publisher == null ? null : McpToolCallMono.wrap(publisher, this);\n  }",
+          "path": "instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcp/v0_14/McpToolCallState.java",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/61e06fdc1b229d9add57eded140bc0cc2d75a847/instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcp/v0_14/McpToolCallState.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86tae22",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/61e06fdc1b229d9add57eded140bc0cc2d75a847/instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcp/v0_14/McpToolCallMono.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/61e06fdc1b229d9add57eded140bc0cc2d75a847/instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcp/v0_14/McpClientSessionInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcp/v0_14/McpToolCallMono.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcp/v0_14/McpClientSessionInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/f6cf916b2813f49cdf4c3ed72a7b2b3c9ceec360"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcp/v0_14/McpToolCallMono.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcp/v0_14/McpToolCallMono.java"
+        },
+        "reviewed": {
+          "excerpt": "            Context context = instrumenter().start(parentContext, request);\n            state.inject(context);\n            return (Mono<?>)\n                endStrategy.end(\n                    instrumenter(), context, request, publisher, McpSchema.CallToolResult.class);\n          } catch (Throwable t) {\n            logger.log(FINE, \"Failed to trace MCP tool call\", t);\n            // Ignore instrumentation failures to preserve application behavior.\n          }\n          return publisher;",
+          "path": "instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcp/v0_14/McpToolCallMono.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/61e06fdc1b229d9add57eded140bc0cc2d75a847/instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcp/v0_14/McpToolCallMono.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86tae3N",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0ba5711d48ebf73298c6c87fb566e1a733afb036/instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpToolCallMono.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpToolCallMono.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpContextMono.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpHttpRequestCustomizer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpHttpTransportBuilderInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/f931d9031c8b47a3a4f570a81d718cb6c828d6dc"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            McpToolCallState state =\n                new McpToolCallState(session, requestParameters, parentContext);\n            McpToolCallRequest request = state.getRequest();\n            if (!instrumenter().shouldStart(parentContext, request)) {\n              return publisher;\n            }\n\n            Context context = state.storeInContext(instrumenter().start(parentContext, request));\n            Mono<?> traced =\n                (Mono<?>)\n                    endStrategy.end(\n                        instrumenter(),\n                        context,\n                        request,\n                        publisher,\n                        McpSchema.CallToolResult.class);\n            return new McpContextMono<>(traced, context, parentContext);",
+          "path": "instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpToolCallMono.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpToolCallMono.java"
+        },
+        "reviewed": {
+          "excerpt": "            McpToolCallState state = new McpToolCallState(session, requestParameters);\n            McpToolCallRequest request = state.getRequest();\n            if (!instrumenter().shouldStart(parentContext, request)) {\n              return publisher;\n            }\n\n            Context context = state.storeInContext(instrumenter().start(parentContext, request));\n            return (Mono<?>)\n                endStrategy.end(\n                    instrumenter(),\n                    context,\n                    request,\n                    new SubscriptionContextMono(publisher, context),\n                    McpSchema.CallToolResult.class);",
+          "path": "instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpToolCallMono.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0ba5711d48ebf73298c6c87fb566e1a733afb036/instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpToolCallMono.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86zZyr7",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0ba5711d48ebf73298c6c87fb566e1a733afb036/instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpToolCallMono.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpToolCallMono.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpContextMono.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/instrumentation/mcp-java-sdk-0.14/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpCallbackContextTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/9c423e31f8dae65a66a91bea9ea68c3454dc6754"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            Context context = state.storeInContext(instrumenter().start(parentContext, request));\n            Mono<?> traced =\n                (Mono<?>)\n                    endStrategy.end(\n                        instrumenter(),\n                        context,\n                        request,\n                        publisher,\n                        McpSchema.CallToolResult.class);\n            return new McpContextMono<>(traced, context, parentContext);",
+          "path": "instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpToolCallMono.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpToolCallMono.java"
+        },
+        "reviewed": {
+          "excerpt": "            Context context = state.storeInContext(instrumenter().start(parentContext, request));\n            return (Mono<?>)\n                endStrategy.end(\n                    instrumenter(),\n                    context,\n                    request,\n                    new SubscriptionContextMono(publisher, context),\n                    McpSchema.CallToolResult.class);",
+          "path": "instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpToolCallMono.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0ba5711d48ebf73298c6c87fb566e1a733afb036/instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpToolCallMono.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86zZysc",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/940b79a3f6410da24204ff42304ab9a70e2a51b2/instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpHttpTransportBuilderInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/940b79a3f6410da24204ff42304ab9a70e2a51b2/instrumentation/mcp-java-sdk-0.14/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpSseClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/instrumentation/mcp-java-sdk-0.14/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpSseClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/8324d438a87722fb9206d28149cca24839c1176e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      assertThat(response).isNotDone();\n      assertThat(testing.spans()).extracting(SpanData::getName).doesNotContain(\"tools/call test\");\n      sendResponse(toolMessage.get(), Map.of(\"content\", List.of(), \"isError\", false));\n      assertThat(response.get(10, SECONDS)).isNotNull();\n      assertThat(customHeader.get()).isEqualTo(\"token\");\n      assertThat(customizerContexts)\n          .hasSize(3)\n          .allSatisfy(\n              context ->\n                  assertThat(Span.fromContext(context).getSpanContext().isValid()).isFalse());\n      assertThat(Span.fromContext(callbackContext.get()).getSpanContext().isValid()).isFalse();",
+          "path": "instrumentation/mcp-java-sdk-0.14/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpSseClientTest.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/instrumentation/mcp-java-sdk-0.14/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpSseClientTest.java"
+        },
+        "reviewed": {
+          "excerpt": null,
+          "path": "instrumentation/mcp-java-sdk-0.14/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpSseClientTest.java",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/940b79a3f6410da24204ff42304ab9a70e2a51b2/instrumentation/mcp-java-sdk-0.14/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpSseClientTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86zbTdA",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/940b79a3f6410da24204ff42304ab9a70e2a51b2/instrumentation/mcp-java-sdk-0.14/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/instrumentation/mcp-java-sdk-0.14/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/compare/940b79a3f6410da24204ff42304ab9a70e2a51b2...abe37e021c374a8ec2aa557f27d88eefefef4a10",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/abe37e021c374a8ec2aa557f27d88eefefef4a10"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "semantic_conventions:\n  - MCP_CLIENT_SPANS\n  - MCP_CLIENT_METRICS\nlibrary_link: https://github.com/modelcontextprotocol/java-sdk\nadditional_telemetry:\n  - when: default\n    metrics:\n      - name: mcp.client.operation.duration",
+          "path": "instrumentation/mcp-java-sdk-0.14/metadata.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d50bdc72824c43a9ffab5f4bb8eb8d412d6d0b45/instrumentation/mcp-java-sdk-0.14/metadata.yaml"
+        },
+        "reviewed": {
+          "excerpt": "semantic_conventions:\n  - GENAI_CLIENT_SPANS\n  - GENAI_CLIENT_METRICS\nlibrary_link: https://github.com/modelcontextprotocol/java-sdk\nadditional_telemetry:\n  - when: default\n    metrics:\n      - name: mcp.client.operation.duration",
+          "path": "instrumentation/mcp-java-sdk-0.14/metadata.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/940b79a3f6410da24204ff42304ab9a70e2a51b2/instrumentation/mcp-java-sdk-0.14/metadata.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86zbTdm",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

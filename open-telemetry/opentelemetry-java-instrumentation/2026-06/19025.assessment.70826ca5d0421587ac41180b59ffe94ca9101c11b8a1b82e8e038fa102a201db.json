@@ -1,0 +1,37 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "57386f097df4bac87a2b2e74afc2f7dd4504faa1378617254ca72346357b32d8",
+  "input_digest": "70826ca5d0421587ac41180b59ffe94ca9101c11b8a1b82e8e038fa102a201db",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/15ed584bc8383cb36ec6e489c60c57807448bb0c/instrumentation/async-http-client/async-http-client-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/asynchttpclient/v2_0/AsyncHttpClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/15ed584bc8383cb36ec6e489c60c57807448bb0c/instrumentation/async-http-client/async-http-client-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/asynchttpclient/v2_0/AsyncHttpClientCompletableFutureTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/23da7602a2b7d95f9383f8ca241e088846d85f0e/instrumentation/async-http-client/async-http-client-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/asynchttpclient/v2_0/AsyncHttpClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/23da7602a2b7d95f9383f8ca241e088846d85f0e/instrumentation/async-http-client/async-http-client-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/asynchttpclient/v2_0/AsyncHttpClientCompletableFutureTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/6d0ae78bf562dad73f7524133c8a9678b51e63d4"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  static AsyncHttpClient getClient(URI uri) {\n    if (uri.getPath().endsWith(\"/read-timeout\")) {\n      return clientWithReadTimeout;\n    }\n    return client;\n  }",
+          "path": "instrumentation/async-http-client/async-http-client-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/asynchttpclient/v2_0/AsyncHttpClientTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/23da7602a2b7d95f9383f8ca241e088846d85f0e/instrumentation/async-http-client/async-http-client-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/asynchttpclient/v2_0/AsyncHttpClientTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  protected static AsyncHttpClient getClient(URI uri) {\n    if (uri.getPath().endsWith(\"/read-timeout\")) {\n      return clientWithReadTimeout;\n    }\n    return client;\n  }",
+          "path": "instrumentation/async-http-client/async-http-client-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/asynchttpclient/v2_0/AsyncHttpClientTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/15ed584bc8383cb36ec6e489c60c57807448bb0c/instrumentation/async-http-client/async-http-client-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/asynchttpclient/v2_0/AsyncHttpClientTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86KKUxl",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

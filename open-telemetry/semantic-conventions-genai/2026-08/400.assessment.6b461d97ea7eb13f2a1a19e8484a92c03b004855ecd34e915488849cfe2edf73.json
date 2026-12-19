@@ -1,0 +1,94 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "a995768514b27c20bda1d0c04f2c7dd498ecb3f4c9bee68d57854392061492ff",
+  "input_digest": "6b461d97ea7eb13f2a1a19e8484a92c03b004855ecd34e915488849cfe2edf73",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/5e3a6a85d60a08a2c96281c563f80efebf2176a2/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8484f22ff8069267f37cb1be54bcebbf1972b682/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/511e9580481ed0c0bd4e410ecc55b45df4b89316"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  - id: anthropic.inference.client\n    ref: gen_ai.inference.client\n    brief: >\n      Semantic Conventions for [Anthropic](https://www.anthropic.com/) client spans extend\n      and override the semantic conventions for [Gen AI Spans](gen-ai-spans.md).",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/8484f22ff8069267f37cb1be54bcebbf1972b682/model/gen-ai/spans.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  - id: anthropic.inference.client\n    ref: gen_ai.inference.client\n    name:\n      note: >\n        **Span name** SHOULD be `{gen_ai.operation.name} {gen_ai.request.model}`.\n    brief: >\n      Semantic Conventions for [Anthropic](https://www.anthropic.com/) client spans extend\n      and override the semantic conventions for [Gen AI Spans](gen-ai-spans.md).",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/5e3a6a85d60a08a2c96281c563f80efebf2176a2/model/gen-ai/spans.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6TqvEN",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/c7cbe29887db78b4050595b5df2e7fff6a058864/Makefile",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8484f22ff8069267f37cb1be54bcebbf1972b682/Makefile"
+      ],
+      "id": "PRRT_kwDOSUeMrM6VTDE1",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/c7cbe29887db78b4050595b5df2e7fff6a058864/.github/workflows/ci.yml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8484f22ff8069267f37cb1be54bcebbf1972b682/.github/workflows/ci.yml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - name: Regenerate and check committed outputs are in sync\n        run: |\n          make generate-all\n          if ! git diff --exit-code -- ./docs 'model/gen-ai/gen-ai-*.json'; then\n            echo \"FAIL: committed generated outputs are out of sync!\"\n            echo \"Run 'make generate-all' and commit the changes.\"\n            exit 1\n          fi\n          untracked=$(git ls-files --others --exclude-standard -- ./docs 'model/gen-ai/gen-ai-*.json')",
+          "path": ".github/workflows/ci.yml",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/8484f22ff8069267f37cb1be54bcebbf1972b682/.github/workflows/ci.yml"
+        },
+        "reviewed": {
+          "excerpt": "      - name: Regenerate and check committed outputs are in sync\n        run: |\n          make generate-all\n          if ! git diff --exit-code -- ./docs/registry 'model/gen-ai/gen-ai-*.json'; then\n            echo \"FAIL: committed generated outputs are out of sync!\"\n            echo \"Run 'make generate-all' and commit the changes.\"\n            exit 1\n          fi\n          untracked=$(git ls-files --others --exclude-standard -- ./docs/registry 'model/gen-ai/gen-ai-*.json')",
+          "path": ".github/workflows/ci.yml",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/c7cbe29887db78b4050595b5df2e7fff6a058864/.github/workflows/ci.yml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6VTDEq",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM6VTDEt",
+      "kind": null,
+      "original": "PRRT_kwDOSUeMrM6TqvEN",
+      "status": "duplicate"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM6VTDEv",
+      "kind": null,
+      "original": "PRRT_kwDOSUeMrM6TqvEN",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/c7cbe29887db78b4050595b5df2e7fff6a058864/templates/registry/markdown/span_macros.j2",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8484f22ff8069267f37cb1be54bcebbf1972b682/templates/registry/markdown/span_macros.j2"
+      ],
+      "id": "PRRT_kwDOSUeMrM6VTDEx",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

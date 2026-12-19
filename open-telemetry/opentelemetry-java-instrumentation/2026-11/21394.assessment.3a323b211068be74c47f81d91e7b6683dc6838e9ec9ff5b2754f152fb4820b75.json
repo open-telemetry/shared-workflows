@@ -1,0 +1,69 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "5a9cdddc5cf024ca17959bd6b62ed6e47ba4e9751546767ba77ef34be87998fc",
+  "input_digest": "3a323b211068be74c47f81d91e7b6683dc6838e9ec9ff5b2754f152fb4820b75",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5506935f9a8bcbd55ed94da52441fe825428bbcf/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/semconv/http/HttpClientRequestResendCount.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/913c0c383d034913596dfe2cf4722529487dfb83/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/semconv/http/HttpClientRequestResendCount.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/6ebc6612a7d294b6998bcd8d9d7ecd5336d0664f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  static int getAndIncrement(Context context) {\n    HttpClientRequestResendCount resend = context.get(KEY);\n    if (resend == null) {\n      return 0;\n    }\n    return resendsUpdater.getAndIncrement(resend);\n  }",
+          "path": "instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/semconv/http/HttpClientRequestResendCount.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/913c0c383d034913596dfe2cf4722529487dfb83/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/semconv/http/HttpClientRequestResendCount.java"
+        },
+        "reviewed": {
+          "excerpt": "  // only used by tests\n  static int getAndIncrement(Context context) {\n    HttpClientRequestResendCount resend = context.get(KEY);\n    if (resend == null) {\n      return 0;\n    }\n    return resendsUpdater.getAndIncrement(resend);\n  }",
+          "path": "instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/semconv/http/HttpClientRequestResendCount.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5506935f9a8bcbd55ed94da52441fe825428bbcf/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/semconv/http/HttpClientRequestResendCount.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX866LSVx",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5506935f9a8bcbd55ed94da52441fe825428bbcf/instrumentation/grpc-1.6/library/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/internal/GrpcTargetParser.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5506935f9a8bcbd55ed94da52441fe825428bbcf/instrumentation/armeria/armeria-grpc-1.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/armeria/grpc/v1_14/ArmeriaGrpcClientBuilderInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/913c0c383d034913596dfe2cf4722529487dfb83/instrumentation/grpc-1.6/library/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/internal/GrpcTargetParser.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/913c0c383d034913596dfe2cf4722529487dfb83/instrumentation/armeria/armeria-grpc-1.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/armeria/grpc/v1_14/ArmeriaGrpcClientBuilderInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/6ebc6612a7d294b6998bcd8d9d7ecd5336d0664f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Nullable\n  public static String createDnsTargetFromUri(@Nullable URI uri) {\n    if (uri == null) {\n      return null;\n    }",
+          "path": "instrumentation/grpc-1.6/library/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/internal/GrpcTargetParser.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/913c0c383d034913596dfe2cf4722529487dfb83/instrumentation/grpc-1.6/library/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/internal/GrpcTargetParser.java"
+        },
+        "reviewed": {
+          "excerpt": "  // only used by tests\n  @Nullable\n  public static String createDnsTargetFromUri(@Nullable URI uri) {\n    if (uri == null) {\n      return null;\n    }",
+          "path": "instrumentation/grpc-1.6/library/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/internal/GrpcTargetParser.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5506935f9a8bcbd55ed94da52441fe825428bbcf/instrumentation/grpc-1.6/library/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/internal/GrpcTargetParser.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX866LSWe",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX866N02B",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX866LSVx",
+      "status": "duplicate"
+    }
+  ]
+}

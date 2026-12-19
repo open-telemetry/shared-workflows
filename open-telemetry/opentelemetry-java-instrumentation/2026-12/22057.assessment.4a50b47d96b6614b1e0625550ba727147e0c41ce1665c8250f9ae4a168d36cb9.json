@@ -1,0 +1,89 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "6ee32de77c49e36ff2f5b9853dfb8bd3bc2823b6fee0caf1c2a74d3bf1b0fe4a",
+  "input_digest": "4a50b47d96b6614b1e0625550ba727147e0c41ce1665c8250f9ae4a168d36cb9",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/33b61e2619a9103daa6430f8e4dfb91438d1a07d/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/SqliteErrorCode.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/33b61e2619a9103daa6430f8e4dfb91438d1a07d/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3945c8be4a02ff7eb0d9815b436ac837a337640/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/SqliteErrorCode.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3945c8be4a02ff7eb0d9815b436ac837a337640/instrumentation/jdbc/library/src/test/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcAttributesGetterTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/b735ec5f69ca34b6ce65d24544fd498526ecaf50"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    int errorCode = exception.getErrorCode();\n    // Xerial masks the -1 UNKNOWN_ERROR sentinel to 255 in SQLException.getErrorCode().\n    return errorCode == 255 ? 0 : Math.max(0, errorCode);",
+          "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/SqliteErrorCode.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3945c8be4a02ff7eb0d9815b436ac837a337640/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/SqliteErrorCode.java"
+        },
+        "reviewed": {
+          "excerpt": "    return Math.max(0, exception.getErrorCode());",
+          "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/SqliteErrorCode.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/33b61e2619a9103daa6430f8e4dfb91438d1a07d/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/SqliteErrorCode.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87FP_cE",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ce64a2c73a241d06cd617a6d4408713966c781c7/instrumentation/jdbc/testing/src/main/java/io/opentelemetry/instrumentation/jdbc/testing/AbstractJdbcInstrumentationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3945c8be4a02ff7eb0d9815b436ac837a337640/instrumentation/jdbc/testing/src/main/java/io/opentelemetry/instrumentation/jdbc/testing/AbstractJdbcInstrumentationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/a396d51c9a43a56e75b174862d8efd3d3aa8f75f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                    .hasAttributesSatisfyingExactly(\n                        equalTo(DB_SYSTEM_NAME, \"sqlite\"),\n                        equalTo(DB_NAMESPACE, \":memory:\"),\n                        equalTo(DB_QUERY_SUMMARY, \"INSERT example\"),\n                        equalTo(DB_QUERY_TEXT, expectedQueryText),\n                        equalTo(DB_RESPONSE_STATUS_CODE, expectedCode),\n                        equalTo(ERROR_TYPE, expectedCode))));",
+          "path": "instrumentation/jdbc/testing/src/main/java/io/opentelemetry/instrumentation/jdbc/testing/AbstractJdbcInstrumentationTest.java",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3945c8be4a02ff7eb0d9815b436ac837a337640/instrumentation/jdbc/testing/src/main/java/io/opentelemetry/instrumentation/jdbc/testing/AbstractJdbcInstrumentationTest.java"
+        },
+        "reviewed": {
+          "excerpt": "                    .hasAttributesSatisfying(\n                        equalTo(DB_SYSTEM_NAME, \"sqlite\"),\n                        equalTo(DB_RESPONSE_STATUS_CODE, expectedCode),\n                        equalTo(ERROR_TYPE, expectedCode))));",
+          "path": "instrumentation/jdbc/testing/src/main/java/io/opentelemetry/instrumentation/jdbc/testing/AbstractJdbcInstrumentationTest.java",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ce64a2c73a241d06cd617a6d4408713966c781c7/instrumentation/jdbc/testing/src/main/java/io/opentelemetry/instrumentation/jdbc/testing/AbstractJdbcInstrumentationTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87FSYie",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5e58a3549f54c54c3481192930a624cd4091760c/instrumentation/jdbc/library/src/test/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcAttributesGetterTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3945c8be4a02ff7eb0d9815b436ac837a337640/instrumentation/jdbc/library/src/test/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcAttributesGetterTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/1aaac8247686f2dc75bc970e040c2a6ed4fdff09"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @ParameterizedTest\n  @MethodSource(\"driverCodes\")\n  void extractsDriverSpecificCodes(String url, String sqlState, int errorCode, String expected) {\n    DbInfo dbInfo = JdbcConnectionUrlParser.parse(url, null);",
+          "path": "instrumentation/jdbc/library/src/test/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcAttributesGetterTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3945c8be4a02ff7eb0d9815b436ac837a337640/instrumentation/jdbc/library/src/test/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcAttributesGetterTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @MethodSource(\"driverCodes\")\n  void extractsDriverSpecificCodes(String url, String sqlState, int errorCode, String expected) {\n    DbInfo dbInfo = JdbcConnectionUrlParser.parse(url, null);",
+          "path": "instrumentation/jdbc/library/src/test/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcAttributesGetterTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5e58a3549f54c54c3481192930a624cd4091760c/instrumentation/jdbc/library/src/test/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcAttributesGetterTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87FZ6l4",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

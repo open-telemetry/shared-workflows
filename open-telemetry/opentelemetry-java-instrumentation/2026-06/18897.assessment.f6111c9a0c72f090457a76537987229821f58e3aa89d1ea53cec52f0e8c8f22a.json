@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "7ca0fcb17003d3918589b97ea7e8dedcc07520faa0661f840119880fff350eb6",
+  "input_digest": "f6111c9a0c72f090457a76537987229821f58e3aa89d1ea53cec52f0e8c8f22a",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c409833bb6518ed2d187fbe57afe29b4eeec08d7/instrumentation/finagle-http-23.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/finaglehttp/v23_11/FinagleClientExtension.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1033bc46e6e7eb7ecf00c19be400e58c099c6ca7/instrumentation/finagle-http-23.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/finaglehttp/v23_11/FinagleClientExtension.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/d24d3c10d8b16bb649ab89065b7de302e3df2eb6"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public Service<Request, Response> getService(URI uri) {\n    ClientType type = ClientType.DEFAULT;\n    if (\"https\".equals(uri.getScheme())) {\n      type = ClientType.TLS;\n    } else if (uri.getPath().endsWith(\"/read-timeout\")) {\n      type = ClientType.READ_TIMEOUT;\n    }\n    return getService(uri, type);\n  }",
+          "path": "instrumentation/finagle-http-23.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/finaglehttp/v23_11/FinagleClientExtension.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1033bc46e6e7eb7ecf00c19be400e58c099c6ca7/instrumentation/finagle-http-23.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/finaglehttp/v23_11/FinagleClientExtension.java"
+        },
+        "reviewed": {
+          "excerpt": "  public Service<Request, Response> getService(URI uri) {\n    ClientType type = ClientType.DEFAULT;\n    if (\"https\".equals(uri.getScheme())) {\n      type = ClientType.TLS;\n    } else if (uri.toString().contains(\"/read-timeout\")) {\n      type = ClientType.READ_TIMEOUT;\n    }\n    return getService(uri, type);\n  }",
+          "path": "instrumentation/finagle-http-23.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/finaglehttp/v23_11/FinagleClientExtension.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c409833bb6518ed2d187fbe57afe29b4eeec08d7/instrumentation/finagle-http-23.11/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/finaglehttp/v23_11/FinagleClientExtension.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86HHeim",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

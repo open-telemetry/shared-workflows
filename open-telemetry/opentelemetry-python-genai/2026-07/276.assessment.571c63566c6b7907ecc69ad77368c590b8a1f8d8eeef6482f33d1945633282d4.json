@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "8284c47e89a7bf3ac2c52ab27d5e39fdbc0d1f0534251d9b977ad0d41a2d4295",
+  "input_digest": "571c63566c6b7907ecc69ad77368c590b8a1f8d8eeef6482f33d1945633282d4",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/99fe694031a933fc0ea81a34044e34dd736fa846/util/opentelemetry-test-util-genai/src/opentelemetry/test_util_genai/conformance.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1e27b90766a27a655575c59d51596e73962366a1/util/opentelemetry-test-util-genai/src/opentelemetry/test_util_genai/conformance.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/09cafc3020007196dfe8b95db2abf04c447b1ce5"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        for attr in entry[\"span\"][\"attributes\"]:\n            if attr[\"name\"] == \"gen_ai.operation.name\":\n                counts[attr[\"value\"]] = counts.get(attr[\"value\"], 0) + 1\n                break\n    return counts",
+          "path": "util/opentelemetry-test-util-genai/src/opentelemetry/test_util_genai/conformance.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1e27b90766a27a655575c59d51596e73962366a1/util/opentelemetry-test-util-genai/src/opentelemetry/test_util_genai/conformance.py"
+        },
+        "reviewed": {
+          "excerpt": "        for attr in entry[\"span\"][\"attributes\"]:\n            if attr[\"name\"] == \"gen_ai.operation.name\":\n                counts[attr[\"value\"]] = counts.get(attr[\"value\"], 0) + 1\n    return counts",
+          "path": "util/opentelemetry-test-util-genai/src/opentelemetry/test_util_genai/conformance.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/99fe694031a933fc0ea81a34044e34dd736fa846/util/opentelemetry-test-util-genai/src/opentelemetry/test_util_genai/conformance.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86RTaWz",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "5eda2dd8b6fcb013fd6ac69fc28621f6893040a79db54c3bcf8edb22885d1f10",
+  "input_digest": "a01adc923eae8c386709a2939e98cb525813b18766fc04aef80ca7dab8468866",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/866d4d479fc3637a1e652fe35d9f48996d473b43/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/029f598b18c0a485550e0b8e1b0e1dc043186111/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/029f598b18c0a485550e0b8e1b0e1dc043186111/util/opentelemetry-util-genai/src/opentelemetry/util/genai/handler.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        else:\n            self._instruments.time_per_output_chunk.record(\n                delta,\n                attributes=attributes,\n                context=self._span_context,\n            )",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_invocation.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/029f598b18c0a485550e0b8e1b0e1dc043186111/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_invocation.py"
+        },
+        "reviewed": {
+          "excerpt": "        else:\n            tpc_histogram = self._meter.create_histogram(\n                name=gen_ai_metrics.GEN_AI_CLIENT_OPERATION_TIME_PER_OUTPUT_CHUNK,\n                description=\"Time per output chunk, recorded for each chunk received after the first one, measured as the time elapsed from the end of the previous chunk to the end of the current chunk.\",\n                unit=\"s\",\n                explicit_bucket_boundaries_advisory=_GEN_AI_CLIENT_OPERATION_DURATION_BUCKETS,\n            )\n            tpc_histogram.record(\n                delta,\n                attributes=attributes,\n                context=self._span_context,\n            )",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_invocation.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/866d4d479fc3637a1e652fe35d9f48996d473b43/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_invocation.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86fKr0h",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/866d4d479fc3637a1e652fe35d9f48996d473b43/util/opentelemetry-util-genai/.changelog/615.added",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/029f598b18c0a485550e0b8e1b0e1dc043186111/util/opentelemetry-util-genai/.changelog/615.added"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Record `gen_ai.execute_tool.duration` on tool invocations and align `gen_ai.invoke_workflow.duration` attributes and bucket boundaries with semantic conventions.",
+          "path": "util/opentelemetry-util-genai/.changelog/615.added",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/029f598b18c0a485550e0b8e1b0e1dc043186111/util/opentelemetry-util-genai/.changelog/615.added"
+        },
+        "reviewed": {
+          "excerpt": "Record `gen_ai.execute_tool.duration` on tool invocations and `gen_ai.invoke_workflow.duration` on workflow invocations.",
+          "path": "util/opentelemetry-util-genai/.changelog/615.added",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/866d4d479fc3637a1e652fe35d9f48996d473b43/util/opentelemetry-util-genai/.changelog/615.added"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86fKr0s",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

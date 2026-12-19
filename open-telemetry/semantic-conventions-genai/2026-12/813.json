@@ -1,0 +1,31 @@
+{
+  "head": "b79fce11d1b585a277fe5bd3af3cc3c7b517cb38",
+  "merge": "91e1470be65fa9829a2a9f9094ddd30f543ac244",
+  "merged": "2026-12-13T22:03:20Z",
+  "missing_roots": 0,
+  "number": 813,
+  "repo": "open-telemetry/semantic-conventions-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Please update `CONTRIBUTING.md:87-90` to match this guidance. It still instructs contributors without a PR number to use `+.<type>.md`, so following the main contribution guide will continue to produce the colliding filenames this change is intended to avoid. Use descriptive names there too, or delegate filename guidance to this README.",
+      "created": "2026-12-09T21:40:05Z",
+      "hunk": "@@ -4,15 +4,11 @@ Add one Towncrier fragment for each convention change that consumers should\n notice. Editorial changes, typo fixes, pure rewording, and repo tooling changes\n do not need fragments.\n \n-Fragment filenames use this form:\n+Name fragments `<pr-number>.<type>.md`. Use `<pr-number>.<type>.<counter>.md`\n+for multiple fragments of the same type.\n \n-```text\n-<pr-number>.<type>.md\n-```\n-\n-Use `<pr-number>.<type>.<counter>.md` when one pull request needs multiple\n-fragments of the same type. Use `+.<type>.md` or `+.<type>.<counter>.md` only\n-when there is no pull request number yet.\n+Without a pull request number, use `+<description>.<type>.md`, for example\n+`+span-name-templates.clarification.md`.",
+      "id": "PRRT_kwDOSUeMrM7CBCl_",
+      "opened": "2026-12-09T21:40:06Z",
+      "path": "changelog.d/README.md",
+      "replies": [
+        {
+          "at": "2026-12-09T21:41:26Z",
+          "body": "Fixed. `CONTRIBUTING.md` now links to `changelog.d/README.md` for fragment filenames and types, so the naming rules live in one place.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/813#discussion_r4864080504"
+        }
+      ],
+      "reviewed": "e1c0fd66968063b351280103cab6a7ec53b8745e",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/813#discussion_r4864063915"
+    }
+  ]
+}

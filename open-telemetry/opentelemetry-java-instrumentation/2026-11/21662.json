@@ -1,0 +1,25 @@
+{
+  "head": "af45c0dec1c7780ee7541baf7683bc621f5f03ed",
+  "merge": "f67f1cb7ac99d934487446001aed8d33ab8e25ea",
+  "merged": "2026-11-30T19:29:29Z",
+  "missing_roots": 0,
+  "number": 21662,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "will simplify in follow-up https://github.com/open-telemetry/opentelemetry-java-instrumentation/issues/21666",
+      "created": "2026-11-30T18:54:25Z",
+      "hunk": "@@ -669,9 +681,11 @@ public void sayHello(\n                         .hasAttributesSatisfyingExactly(\n                             addExtraClientAttributes(\n                                 experimentalSatisfies(\n-                                    GRPC_RECEIVED_MESSAGE_COUNT, v -> assertThat(v).isEqualTo(0)),\n+                                    longKey(\"grpc.received.message_count\"),\n+                                    v -> assertThat(v).isEqualTo(0)),\n                                 experimentalSatisfies(\n-                                    GRPC_SENT_MESSAGE_COUNT, v -> assertThat(v).isGreaterThan(0)),\n+                                    longKey(\"grpc.sent.message_count\"),\n+                                    v -> assertThat(v).isGreaterThan(0)),",
+      "id": "PRRT_kwDODJKVX869rYnp",
+      "opened": "2026-11-30T18:54:25Z",
+      "path": "instrumentation/grpc-1.6/testing/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/AbstractGrpcTest.java",
+      "replies": [],
+      "reviewed": "af45c0dec1c7780ee7541baf7683bc621f5f03ed",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21662#discussion_r4743932817"
+    }
+  ]
+}

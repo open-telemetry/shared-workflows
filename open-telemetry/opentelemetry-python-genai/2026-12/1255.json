@@ -1,0 +1,232 @@
+{
+  "head": "4afe61268517a096bdceb77e8c63fe1d8bbed349",
+  "merge": "d63174c117761e98af4bca371db4f657913f391a",
+  "merged": "2026-12-16T21:07:09Z",
+  "missing_roots": 0,
+  "number": 1255,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "`assert_span_only_streaming` in `util/opentelemetry-test-util-genai/src/opentelemetry/test_util_genai/conformance.py:171–172` still rejects only the old `gen_ai.client.operation.time_*` names, so these renames leave fetch-response and remote-agent checks unable to reject inference timing metrics. Update both forbidden names and add a regression assertion that a report containing either renamed metric is rejected, following the [testing rules](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/util/opentelemetry-util-genai/AGENTS.md#7-tests).",
+      "created": "2026-12-16T16:33:27Z",
+      "hunk": "@@ -107,20 +107,57 @@ def __init__(self, meter: Meter) -> None:\n             unit=\"s\",\n             explicit_bucket_boundaries_advisory=_GEN_AI_INVOKE_AGENT_DURATION_BUCKETS,\n         )\n-        self.token_usage: Histogram = meter.create_histogram(\n-            name=gen_ai_metrics.GEN_AI_CLIENT_TOKEN_USAGE,\n-            description=\"Number of input and output tokens used by GenAI clients\",\n+        self.inference_input_tokens: Histogram = meter.create_histogram(\n+            name=\"gen_ai.client.inference.operation.input_tokens\",\n+            description=\"The number of input (prompt) tokens used per inference operation.\",\n             unit=\"{token}\",\n             explicit_bucket_boundaries_advisory=_GEN_AI_CLIENT_TOKEN_USAGE_BUCKETS,\n         )\n+        self.inference_output_tokens: Histogram = meter.create_histogram(\n+            name=\"gen_ai.client.inference.operation.output_tokens\",\n+            description=\"The number of output (completion) tokens used per inference operation.\",\n+            unit=\"{token}\",\n+            explicit_bucket_boundaries_advisory=_GEN_AI_CLIENT_TOKEN_USAGE_BUCKETS,\n+        )\n+        self.embeddings_input_tokens: Histogram = meter.create_histogram(\n+            name=\"gen_ai.client.embeddings.operation.input_tokens\",\n+            description=\"The number of input tokens used per embeddings operation.\",\n+            unit=\"{token}\",\n+            explicit_bucket_boundaries_advisory=_GEN_AI_CLIENT_TOKEN_USAGE_BUCKETS,\n+        )\n+        self.inference_usage_input_tokens: Counter = meter.create_counter(\n+            name=\"gen_ai.client.inference.usage.input_tokens\",\n+            description=\"The number of input (prompt) tokens used, including cached tokens.\",\n+            unit=\"{token}\",\n+        )\n+        self.inference_usage_output_tokens: Counter = meter.create_counter(\n+            name=\"gen_ai.client.inference.usage.output_tokens\",\n+            description=\"The number of output (completion) tokens used, including reasoning tokens.\",\n+            unit=\"{token}\",\n+        )\n+        self.inference_usage_cache_read_input_tokens: Counter = meter.create_counter(\n+            name=\"gen_ai.client.inference.usage.cache_read.input_tokens\",\n+            description=\"The number of input tokens served from a provider-managed cache.\",\n+            unit=\"{token}\",\n+        )\n+        self.inference_usage_cache_write_input_tokens: Counter = meter.create_counter(\n+            name=\"gen_ai.client.inference.usage.cache_write.input_tokens\",\n+            description=\"The number of input tokens written to a provider-managed cache.\",\n+            unit=\"{token}\",\n+        )\n+        self.inference_usage_reasoning_output_tokens: Counter = meter.create_counter(\n+            name=\"gen_ai.client.inference.usage.reasoning.output_tokens\",\n+            description=\"The number of output tokens used for reasoning (e.g. chain-of-thought, extended thinking).\",\n+            unit=\"{token}\",\n+        )\n         self.time_to_first_chunk: Histogram = meter.create_histogram(\n-            name=gen_ai_metrics.GEN_AI_CLIENT_OPERATION_TIME_TO_FIRST_CHUNK,\n+            name=\"gen_ai.client.inference.time_to_first_chunk\",",
+      "id": "PRRT_kwDOSbspP87FGur5",
+      "opened": "2026-12-16T16:33:28Z",
+      "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_instruments.py",
+      "replies": [],
+      "reviewed": "264e176d1ffb6a9cc09f554bdddbec1826140362",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1255#discussion_r4949438722"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This filter suppresses `missing_metric` findings for all ten new/renamed metrics, and the next filter suppresses `missing_attribute` for modality. That contradicts the PR description's statement that no conformance checks were skipped or disabled. Please disclose these temporary exclusions in the description, or update the registry pin and remove them if keeping all checks active is required.",
+      "created": "2026-12-16T16:33:27Z",
+      "hunk": "@@ -45,3 +45,28 @@ exclude = [\"missing_metric\"]\n signal_type = \"metric\"\n sample_names = [\"gen_ai.client.inference.duration\"]\n exclude = [\"missing_metric\"]\n+\n+# Added in open-telemetry/semantic-conventions-genai#374, #521, and #578 after the pinned\n+# SEMCONV_GENAI_REF (94f432d7). Remove once SEMCONV_GENAI_REF includes #578.\n+[[live-check.finding_filters]]\n+signal_type = \"metric\"\n+sample_names = [\n+  \"gen_ai.client.inference.usage.input_tokens\",\n+  \"gen_ai.client.inference.usage.output_tokens\",\n+  \"gen_ai.client.inference.usage.cache_read.input_tokens\",\n+  \"gen_ai.client.inference.usage.cache_write.input_tokens\",\n+  \"gen_ai.client.inference.usage.reasoning.output_tokens\",\n+  \"gen_ai.client.inference.operation.input_tokens\",\n+  \"gen_ai.client.inference.operation.output_tokens\",\n+  \"gen_ai.client.embeddings.operation.input_tokens\",\n+  \"gen_ai.client.inference.time_to_first_chunk\",\n+  \"gen_ai.client.inference.time_per_output_chunk\",\n+]\n+exclude = [\"missing_metric\"]",
+      "id": "PRRT_kwDOSbspP87FGutp",
+      "opened": "2026-12-16T16:33:28Z",
+      "path": ".weaver.toml",
+      "replies": [],
+      "reviewed": "264e176d1ffb6a9cc09f554bdddbec1826140362",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1255#discussion_r4949438878"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The token change also removes `gen_ai.client.token.usage` and `gen_ai.token.type`, but the migration guidance only mentions the timing renames. Existing token dashboards stop receiving data, and the replacement counters and histograms serve different purposes. Please document the removed metric and its inference/embeddings replacements so users can migrate their queries.",
+      "created": "2026-12-16T16:33:28Z",
+      "hunk": "@@ -14,9 +14,11 @@ Key Components\n - ``CompletionHook`` -- protocol for uploading content to external storage (built-in ``fsspec`` support)\n - Metrics -- ``gen_ai.client.inference.duration``, ``gen_ai.client.embeddings.duration``,\n   ``gen_ai.client.invoke_agent.duration``, ``gen_ai.retrieval.duration``,\n-  ``gen_ai.client.operation.duration``, and ``gen_ai.client.token.usage`` histograms, plus\n-  the streaming timing histograms ``gen_ai.client.operation.time_to_first_chunk`` and\n-  ``gen_ai.client.operation.time_per_output_chunk``, recorded for streamed inference calls\n+  and ``gen_ai.client.operation.duration`` histograms, plus inference token usage and per-operation token\n+  counts. Streamed inference also records",
+      "id": "PRRT_kwDOSbspP87FGuuc",
+      "opened": "2026-12-16T16:33:28Z",
+      "path": "util/opentelemetry-util-genai/README.rst",
+      "replies": [],
+      "reviewed": "264e176d1ffb6a9cc09f554bdddbec1826140362",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1255#discussion_r4949438962"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "When only the per-modality counts are set, the histogram records `0` while the usage counters report the modality tokens (`test_known_modalities_without_a_total_do_not_invent_unknown_usage` asserts 20 input tokens on the counter and `0` on the histogram). Semconv says the modality measurements SHOULD add up to the `operation.*_tokens` measurement, so maybe fall back to the sum of known modalities when the total is missing?\n\n```suggestion\n        input_tokens = self.input_tokens\n        if input_tokens is None:\n            input_tokens = sum(\n                count or 0\n                for count in (\n                    self.text_input_tokens,\n                    self.image_input_tokens,\n                    self.audio_input_tokens,\n                )\n            )\n        output_tokens = self.output_tokens\n        if output_tokens is None:\n            output_tokens = sum(\n                count or 0\n                for count in (\n                    self.text_output_tokens,\n                    self.image_output_tokens,\n                    self.audio_output_tokens,\n                )\n            )\n        self._instruments.inference_input_tokens.record(\n            input_tokens,\n            attributes=attributes,\n            context=self._span_context,\n        )\n        self._instruments.inference_output_tokens.record(\n            output_tokens,\n            attributes=attributes,\n            context=self._span_context,\n        )\n```",
+      "created": "2026-12-16T16:55:13Z",
+      "hunk": "@@ -118,6 +120,99 @@ class _BaseInferenceInvocation(GenAIInvocation):\n     def _inference_data(self) -> _InferenceData:\n         \"\"\"Return the typed data container backing shared inference accessors.\"\"\"\n \n+    def _get_metric_attributes(self) -> dict[str, AttributeValue]:\n+        data = self._inference_data\n+        attrs = dict(self._start_attributes)\n+        optional_attrs = (\n+            (GenAI.GEN_AI_PROVIDER_NAME, data.provider_name),\n+            (GenAI.GEN_AI_REQUEST_MODEL, data.request_model),\n+            (GenAI.GEN_AI_RESPONSE_MODEL, data.response_model),\n+            (server_attributes.SERVER_ADDRESS, data.server_address),\n+            (server_attributes.SERVER_PORT, data.server_port),\n+        )\n+        attrs.update({k: v for k, v in optional_attrs if v is not None})\n+        attrs.update(self.metric_attributes)\n+        return attrs\n+\n+    def _record_token_metrics(\n+        self, attributes: dict[str, AttributeValue]\n+    ) -> None:\n+        \"\"\"Record aggregate histograms and positive modality-aware usage counters.\"\"\"\n+        self._instruments.inference_input_tokens.record(\n+            0 if self.input_tokens is None else self.input_tokens,\n+            attributes=attributes,\n+            context=self._span_context,\n+        )\n+        self._instruments.inference_output_tokens.record(\n+            0 if self.output_tokens is None else self.output_tokens,\n+            attributes=attributes,\n+            context=self._span_context,\n+        )",
+      "id": "PRRT_kwDOSbspP87FHf3q",
+      "opened": "2026-12-16T17:01:24Z",
+      "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_base.py",
+      "replies": [
+        {
+          "at": "2026-12-16T17:14:33Z",
+          "body": "Thank you for the feedback. Addressed in https://github.com/open-telemetry/opentelemetry-python-genai/pull/1255/commits/d73135ac283b30810d2b9639807aaf8ed0a894e9.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1255#discussion_r4950045303"
+        }
+      ],
+      "reviewed": "264e176d1ffb6a9cc09f554bdddbec1826140362",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1255#discussion_r4949771286"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: the brief changed with the rename in semconv.\n\n```suggestion\n            description=\"Time from the start of a logical inference operation to the first chunk in its streaming response.\",\n```",
+      "created": "2026-12-16T16:55:14Z",
+      "hunk": "@@ -107,20 +107,57 @@ def __init__(self, meter: Meter) -> None:\n             unit=\"s\",\n             explicit_bucket_boundaries_advisory=_GEN_AI_INVOKE_AGENT_DURATION_BUCKETS,\n         )\n-        self.token_usage: Histogram = meter.create_histogram(\n-            name=gen_ai_metrics.GEN_AI_CLIENT_TOKEN_USAGE,\n-            description=\"Number of input and output tokens used by GenAI clients\",\n+        self.inference_input_tokens: Histogram = meter.create_histogram(\n+            name=\"gen_ai.client.inference.operation.input_tokens\",\n+            description=\"The number of input (prompt) tokens used per inference operation.\",\n             unit=\"{token}\",\n             explicit_bucket_boundaries_advisory=_GEN_AI_CLIENT_TOKEN_USAGE_BUCKETS,\n         )\n+        self.inference_output_tokens: Histogram = meter.create_histogram(\n+            name=\"gen_ai.client.inference.operation.output_tokens\",\n+            description=\"The number of output (completion) tokens used per inference operation.\",\n+            unit=\"{token}\",\n+            explicit_bucket_boundaries_advisory=_GEN_AI_CLIENT_TOKEN_USAGE_BUCKETS,\n+        )\n+        self.embeddings_input_tokens: Histogram = meter.create_histogram(\n+            name=\"gen_ai.client.embeddings.operation.input_tokens\",\n+            description=\"The number of input tokens used per embeddings operation.\",\n+            unit=\"{token}\",\n+            explicit_bucket_boundaries_advisory=_GEN_AI_CLIENT_TOKEN_USAGE_BUCKETS,\n+        )\n+        self.inference_usage_input_tokens: Counter = meter.create_counter(\n+            name=\"gen_ai.client.inference.usage.input_tokens\",\n+            description=\"The number of input (prompt) tokens used, including cached tokens.\",\n+            unit=\"{token}\",\n+        )\n+        self.inference_usage_output_tokens: Counter = meter.create_counter(\n+            name=\"gen_ai.client.inference.usage.output_tokens\",\n+            description=\"The number of output (completion) tokens used, including reasoning tokens.\",\n+            unit=\"{token}\",\n+        )\n+        self.inference_usage_cache_read_input_tokens: Counter = meter.create_counter(\n+            name=\"gen_ai.client.inference.usage.cache_read.input_tokens\",\n+            description=\"The number of input tokens served from a provider-managed cache.\",\n+            unit=\"{token}\",\n+        )\n+        self.inference_usage_cache_write_input_tokens: Counter = meter.create_counter(\n+            name=\"gen_ai.client.inference.usage.cache_write.input_tokens\",\n+            description=\"The number of input tokens written to a provider-managed cache.\",\n+            unit=\"{token}\",\n+        )\n+        self.inference_usage_reasoning_output_tokens: Counter = meter.create_counter(\n+            name=\"gen_ai.client.inference.usage.reasoning.output_tokens\",\n+            description=\"The number of output tokens used for reasoning (e.g. chain-of-thought, extended thinking).\",\n+            unit=\"{token}\",\n+        )\n         self.time_to_first_chunk: Histogram = meter.create_histogram(\n-            name=gen_ai_metrics.GEN_AI_CLIENT_OPERATION_TIME_TO_FIRST_CHUNK,\n+            name=\"gen_ai.client.inference.time_to_first_chunk\",\n             description=\"Time to receive the first chunk, measured from when the client issues the generation request to when the first chunk is received in the response stream.\",",
+      "id": "PRRT_kwDOSbspP87FHf4H",
+      "opened": "2026-12-16T17:01:24Z",
+      "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_instruments.py",
+      "replies": [
+        {
+          "at": "2026-12-16T17:14:39Z",
+          "body": " Addressed in https://github.com/open-telemetry/opentelemetry-python-genai/pull/1255/commits/d73135ac283b30810d2b9639807aaf8ed0a894e9.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1255#discussion_r4950046843"
+        }
+      ],
+      "reviewed": "264e176d1ffb6a9cc09f554bdddbec1826140362",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1255#discussion_r4949771333"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "This removes `gen_ai.client.token.usage` (and `gen_ai.token.type`), which breaks existing dashboards - worth calling out so users can find the replacements.\n\n```suggestion\nReplace the `gen_ai.client.token.usage` histogram with the `gen_ai.client.inference.usage.*` counters and the `gen_ai.client.{inference,embeddings}.operation.*_tokens` histograms, and rename the streaming timing metrics to `gen_ai.client.inference.time_to_first_chunk` and `gen_ai.client.inference.time_per_output_chunk`.\n```",
+      "created": "2026-12-16T16:55:14Z",
+      "hunk": "@@ -0,0 +1 @@\n+Support new token usage metrics and rename the streaming timing metrics to match the GenAI semantic conventions.",
+      "id": "PRRT_kwDOSbspP87FHf4S",
+      "opened": "2026-12-16T17:01:24Z",
+      "path": "util/opentelemetry-util-genai/.changelog/1255.changed",
+      "replies": [
+        {
+          "at": "2026-12-16T17:14:45Z",
+          "body": " Addressed in https://github.com/open-telemetry/opentelemetry-python-genai/pull/1255/commits/d73135ac283b30810d2b9639807aaf8ed0a894e9.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1255#discussion_r4950048228"
+        }
+      ],
+      "reviewed": "264e176d1ffb6a9cc09f554bdddbec1826140362",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1255#discussion_r4949771348"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This new override is unused: `InferenceInvocation._get_metric_attributes()` still overrides it in `_inference_invocation.py:543`, while `RealtimeInferenceInvocation` does not record client metrics. It duplicates the concrete implementation without sharing any behavior. Please remove it, or consolidate the concrete implementation here while preserving its response-service-tier attribute, following the [DRY rule](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/util/opentelemetry-util-genai/AGENTS.md#5-dry).",
+      "created": "2026-12-16T17:04:47Z",
+      "hunk": "@@ -118,6 +120,99 @@ class _BaseInferenceInvocation(GenAIInvocation):\n     def _inference_data(self) -> _InferenceData:\n         \"\"\"Return the typed data container backing shared inference accessors.\"\"\"\n \n+    def _get_metric_attributes(self) -> dict[str, AttributeValue]:\n+        data = self._inference_data\n+        attrs = dict(self._start_attributes)\n+        optional_attrs = (\n+            (GenAI.GEN_AI_PROVIDER_NAME, data.provider_name),\n+            (GenAI.GEN_AI_REQUEST_MODEL, data.request_model),\n+            (GenAI.GEN_AI_RESPONSE_MODEL, data.response_model),\n+            (server_attributes.SERVER_ADDRESS, data.server_address),\n+            (server_attributes.SERVER_PORT, data.server_port),\n+        )\n+        attrs.update({k: v for k, v in optional_attrs if v is not None})\n+        attrs.update(self.metric_attributes)\n+        return attrs\n+",
+      "id": "PRRT_kwDOSbspP87FHzjg",
+      "opened": "2026-12-16T17:04:48Z",
+      "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_base.py",
+      "replies": [
+        {
+          "at": "2026-12-16T17:19:55Z",
+          "body": "Fixed in https://github.com/open-telemetry/opentelemetry-python-genai/pull/1255/commits/c1e9051bbceb2ef863c21588f81a3c5fa363551b.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1255#discussion_r4950123983"
+        }
+      ],
+      "reviewed": "16a3c773b147f4226800da2cc2455f92f4a0aef2",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1255#discussion_r4949905912"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Switching this dispatch leaves `InferenceInvocation._get_metric_token_counts()` in `_inference_invocation.py:562–572` with no callers. Please delete that obsolete override as part of the migration; otherwise the util retains a second, inactive token-metric implementation referencing the removed token-type dimension. See the [dead-code guideline](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/AGENTS.md#guidelines).",
+      "created": "2026-12-16T17:04:48Z",
+      "hunk": "@@ -434,15 +435,7 @@ def _record_client_metrics(self) -> None:\n             context=self._span_context,\n         )\n \n-        token_counts = self._get_metric_token_counts()\n-        if token_counts:\n-            for token_type, token_count in token_counts.items():\n-                self._instruments.token_usage.record(\n-                    token_count,\n-                    attributes=attributes\n-                    | {GenAI.GEN_AI_TOKEN_TYPE: token_type},\n-                    context=self._span_context,\n-                )\n+        self._record_token_metrics(attributes)",
+      "id": "PRRT_kwDOSbspP87FHzkl",
+      "opened": "2026-12-16T17:04:48Z",
+      "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_invocation.py",
+      "replies": [
+        {
+          "at": "2026-12-16T17:20:13Z",
+          "body": "Fixed in https://github.com/open-telemetry/opentelemetry-python-genai/pull/1255/commits/87f37d54a7bf8c1fa0259f2489b9abd2bdc43692.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1255#discussion_r4950128154"
+        }
+      ],
+      "reviewed": "16a3c773b147f4226800da2cc2455f92f4a0aef2",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1255#discussion_r4949906014"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Nested enrichment can preserve an outer `input_tokens=10` while importing an inner `text_input_tokens=99`, causing this loop to count 99 usage tokens while the operation histogram reports 10. Reconcile the breakdown before incrementing the monotonic counter: if its sum exceeds the selected total, discard the conflicting breakdown and record the total as `unknown`. Add a regression test covering this nested case.",
+      "created": "2026-12-16T17:51:00Z",
+      "hunk": "@@ -118,6 +120,105 @@ class _BaseInferenceInvocation(GenAIInvocation):\n     def _inference_data(self) -> _InferenceData:\n         \"\"\"Return the typed data container backing shared inference accessors.\"\"\"\n \n+    def _record_token_metrics(\n+        self, attributes: dict[str, AttributeValue]\n+    ) -> None:\n+        \"\"\"Record aggregate histograms and positive modality-aware usage counters.\"\"\"\n+        input_tokens = self.input_tokens\n+        if input_tokens is None:\n+            input_tokens = sum(\n+                count or 0\n+                for count in (\n+                    self.text_input_tokens,\n+                    self.image_input_tokens,\n+                    self.audio_input_tokens,\n+                )\n+            )\n+        output_tokens = self.output_tokens\n+        if output_tokens is None:\n+            output_tokens = sum(\n+                count or 0\n+                for count in (\n+                    self.text_output_tokens,\n+                    self.image_output_tokens,\n+                    self.audio_output_tokens,\n+                )\n+            )\n+        self._instruments.inference_input_tokens.record(\n+            input_tokens,\n+            attributes=attributes,\n+            context=self._span_context,\n+        )\n+        self._instruments.inference_output_tokens.record(\n+            output_tokens,\n+            attributes=attributes,\n+            context=self._span_context,\n+        )\n+        for counter, total, modalities in (\n+            (\n+                self._instruments.inference_usage_input_tokens,\n+                self.input_tokens,\n+                (\n+                    (Modality.TEXT, self.text_input_tokens),\n+                    (Modality.IMAGE, self.image_input_tokens),\n+                    (Modality.AUDIO, self.audio_input_tokens),\n+                ),\n+            ),\n+            (\n+                self._instruments.inference_usage_output_tokens,\n+                self.output_tokens,\n+                (\n+                    (Modality.TEXT, self.text_output_tokens),\n+                    (Modality.IMAGE, self.image_output_tokens),\n+                    (Modality.AUDIO, self.audio_output_tokens),\n+                ),\n+            ),\n+            (\n+                self._instruments.inference_usage_cache_read_input_tokens,\n+                self.cache_read_input_tokens,\n+                (\n+                    (Modality.TEXT, self.text_cache_read_input_tokens),\n+                    (Modality.IMAGE, self.image_cache_read_input_tokens),\n+                    (Modality.AUDIO, self.audio_cache_read_input_tokens),\n+                ),\n+            ),\n+            (\n+                self._instruments.inference_usage_cache_write_input_tokens,\n+                self.cache_write_input_tokens,\n+                (),\n+            ),\n+        ):\n+            self._record_token_usage(counter, total, modalities, attributes)\n+        if self.thinking_tokens is not None and self.thinking_tokens > 0:\n+            self._instruments.inference_usage_reasoning_output_tokens.add(\n+                self.thinking_tokens,\n+                attributes=attributes,\n+                context=self._span_context,\n+            )\n+\n+    def _record_token_usage(\n+        self,\n+        counter: Counter,\n+        total: int | None,\n+        modalities: tuple[tuple[str, int | None], ...],\n+        attributes: dict[str, AttributeValue],\n+    ) -> None:\n+        known_tokens = 0",
+      "id": "PRRT_kwDOSbspP87FJTq0",
+      "opened": "2026-12-16T17:51:01Z",
+      "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_base.py",
+      "replies": [],
+      "reviewed": "bf4a98ffd44c6ac7593a6ae4f7b47537eef2eb62",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1255#discussion_r4950563505"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new over-total fallback lacks a regression test, so removing it could overcount usage without failing the current assertions. Add a public-handler test for input, output, and cache-read breakdowns exceeding their totals: positive totals should produce only `unknown` contributions, and zero totals should produce none, as required by the [conditional-path testing rule](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/util/opentelemetry-util-genai/AGENTS.md#7-tests).",
+      "created": "2026-12-16T18:01:37Z",
+      "hunk": "@@ -20,6 +20,188 @@\n \n \n class TelemetryHandlerMetricsTest(TestBase):\n+    def test_inference_token_counters_split_known_modalities_and_remainder(\n+        self,\n+    ) -> None:\n+        handler = TelemetryHandler(\n+            tracer_provider=self.tracer_provider,\n+            meter_provider=self.meter_provider,\n+        )\n+        invocation = handler.inference(\"prov\", request_model=\"model\")\n+        invocation.input_tokens = 300\n+        invocation.text_input_tokens = 100\n+        invocation.audio_input_tokens = 50\n+        invocation.output_tokens = 80\n+        invocation.text_output_tokens = 60\n+        invocation.cache_read_input_tokens = 90\n+        invocation.text_cache_read_input_tokens = 40\n+        invocation.cache_write_input_tokens = 20\n+        invocation.thinking_tokens = 10\n+        invocation.stop()\n+\n+        metrics = {metric.name: metric for metric in self.get_sorted_metrics()}\n+        expected = {\n+            \"input_tokens\": {\"text\": 100, \"audio\": 50, \"unknown\": 150},\n+            \"output_tokens\": {\"text\": 60, \"unknown\": 20},\n+            \"cache_read.input_tokens\": {\"text\": 40, \"unknown\": 50},\n+            \"cache_write.input_tokens\": {\"unknown\": 20},\n+        }\n+        for suffix, counts in expected.items():\n+            metric = metrics[f\"gen_ai.client.inference.usage.{suffix}\"]\n+            self.assertTrue(metric.data.is_monotonic)\n+            self.assertEqual(metric.unit, \"{token}\")\n+            self.assertEqual(\n+                {\n+                    point.attributes[\"gen_ai.token.modality\"]: point.value\n+                    for point in metric.data.data_points\n+                },\n+                counts,\n+            )\n+        (reasoning,) = metrics[\n+            \"gen_ai.client.inference.usage.reasoning.output_tokens\"\n+        ].data.data_points\n+        self.assertEqual(reasoning.value, 10)\n+        self.assertNotIn(\"gen_ai.token.modality\", reasoning.attributes)\n+        for direction, total in ((\"input\", 300), (\"output\", 80)):\n+            (point,) = metrics[\n+                f\"gen_ai.client.inference.operation.{direction}_tokens\"\n+            ].data.data_points\n+            self.assertEqual(point.count, 1)\n+            self.assertEqual(point.sum, total)\n+            self.assertNotIn(\"gen_ai.token.modality\", point.attributes)\n+        self.assertNotIn(\"gen_ai.client.token.usage\", metrics)\n+        for metric in metrics.values():\n+            for point in metric.data.data_points:\n+                self.assertNotIn(\"gen_ai.token.type\", point.attributes)\n+\n+    def test_missing_token_usage_records_zero_histograms_without_counters(\n+        self,\n+    ) -> None:\n+        handler = TelemetryHandler(\n+            tracer_provider=self.tracer_provider,\n+            meter_provider=self.meter_provider,\n+        )\n+        handler.inference(\"prov\").fail(ValueError(\"failed\"))\n+        handler.embedding(\"prov\").stop()\n+\n+        metrics = self._harvest_metrics()\n+        token_histograms = (\n+            \"gen_ai.client.inference.operation.input_tokens\",\n+            \"gen_ai.client.inference.operation.output_tokens\",\n+            \"gen_ai.client.embeddings.operation.input_tokens\",\n+        )\n+        self.assertEqual(\n+            set(metrics),\n+            {\n+                \"gen_ai.client.inference.duration\",\n+                \"gen_ai.client.embeddings.duration\",\n+                *token_histograms,\n+            },\n+        )\n+        for name in token_histograms:\n+            (point,) = metrics[name]\n+            self.assertEqual(point.count, 1)\n+            self.assertEqual(point.sum, 0)\n+        self.assertEqual(\n+            metrics[\"gen_ai.client.inference.operation.input_tokens\"][\n+                0\n+            ].attributes[\"error.type\"],\n+            \"ValueError\",\n+        )\n+\n+    def test_zero_usage_does_not_create_counter_series(self) -> None:\n+        handler = TelemetryHandler(\n+            tracer_provider=self.tracer_provider,\n+            meter_provider=self.meter_provider,\n+        )\n+        invocation = handler.inference(\"prov\")\n+        invocation.input_tokens = 0\n+        invocation.output_tokens = 0\n+        invocation.text_input_tokens = 0\n+        invocation.image_input_tokens = 0\n+        invocation.audio_output_tokens = 0\n+        invocation.cache_read_input_tokens = 0\n+        invocation.cache_write_input_tokens = 0\n+        invocation.thinking_tokens = 0\n+        invocation.stop()\n+\n+        metrics = self._harvest_metrics()\n+        self.assertEqual(\n+            set(metrics),\n+            {\n+                \"gen_ai.client.inference.duration\",\n+                \"gen_ai.client.inference.operation.input_tokens\",\n+                \"gen_ai.client.inference.operation.output_tokens\",\n+            },\n+        )\n+        for direction in (\"input\", \"output\"):\n+            (point,) = metrics[\n+                f\"gen_ai.client.inference.operation.{direction}_tokens\"\n+            ]\n+            self.assertEqual(point.count, 1)\n+            self.assertEqual(point.sum, 0)\n+\n+    def test_known_modalities_without_a_total_do_not_invent_unknown_usage(\n+        self,\n+    ) -> None:\n+        handler = TelemetryHandler(\n+            tracer_provider=self.tracer_provider,\n+            meter_provider=self.meter_provider,\n+        )\n+        invocation = handler.inference(\"prov\")\n+        invocation.image_input_tokens = 12\n+        invocation.audio_input_tokens = 8\n+        invocation.output_tokens = 7\n+        invocation.audio_output_tokens = 7\n+        invocation.image_cache_read_input_tokens = 4\n+        invocation.audio_cache_read_input_tokens = 2\n+        invocation.stop()\n+\n+        metrics = self._harvest_metrics()\n+        for suffix, expected in (\n+            (\"input_tokens\", {\"image\": 12, \"audio\": 8}),\n+            (\"output_tokens\", {\"audio\": 7}),\n+            (\"cache_read.input_tokens\", {\"image\": 4, \"audio\": 2}),\n+        ):\n+            self.assertEqual(\n+                {\n+                    point.attributes[\"gen_ai.token.modality\"]: point.value\n+                    for point in metrics[\n+                        f\"gen_ai.client.inference.usage.{suffix}\"\n+                    ]\n+                },\n+                expected,\n+            )\n+        (point,) = metrics[\"gen_ai.client.inference.operation.input_tokens\"]\n+        self.assertEqual(point.count, 1)\n+        self.assertEqual(point.sum, 20)\n+\n+    def test_non_inference_operations_do_not_emit_token_metrics(self) -> None:",
+      "id": "PRRT_kwDOSbspP87FJo0w",
+      "opened": "2026-12-16T18:01:38Z",
+      "path": "util/opentelemetry-util-genai/tests/test_handler_metrics.py",
+      "replies": [],
+      "reviewed": "d7a65552a9ee8892debe56d2b07f1884ef128e09",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1255#discussion_r4950708990"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "DylanRussell"
+      },
+      "body": "Two small notes here:\n\n1. Could `_record_token_metrics` and `_record_token_usage` live on `InferenceInvocation` instead of `_BaseInferenceInvocation`? `RealtimeInferenceInvocation` doesn't emit client metrics, and `_get_duration_histogram` / `_get_metric_attributes` already live on `InferenceInvocation`.\n2. In the modality fallback sum, filtering `count is not None and count > 0` matches `_record_token_usage` in case a caller sets a negative value directly via a property setter:\n\n```suggestion\n        input_tokens = self.input_tokens\n        if input_tokens is None:\n            input_tokens = sum(\n                count\n                for count in (\n                    self.text_input_tokens,\n                    self.image_input_tokens,\n                    self.audio_input_tokens,\n                )\n                if count is not None and count > 0\n            )\n        output_tokens = self.output_tokens\n        if output_tokens is None:\n            output_tokens = sum(\n                count\n                for count in (\n                    self.text_output_tokens,\n                    self.image_output_tokens,\n                    self.audio_output_tokens,\n                )\n                if count is not None and count > 0\n            )\n```",
+      "created": "2026-12-16T19:55:06Z",
+      "hunk": "@@ -118,6 +120,115 @@ class _BaseInferenceInvocation(GenAIInvocation):\n     def _inference_data(self) -> _InferenceData:\n         \"\"\"Return the typed data container backing shared inference accessors.\"\"\"\n \n+    def _record_token_metrics(\n+        self, attributes: dict[str, AttributeValue]\n+    ) -> None:\n+        \"\"\"Record aggregate histograms and positive modality-aware usage counters.\"\"\"\n+        input_tokens = self.input_tokens\n+        if input_tokens is None:\n+            input_tokens = sum(\n+                count or 0\n+                for count in (\n+                    self.text_input_tokens,\n+                    self.image_input_tokens,\n+                    self.audio_input_tokens,\n+                )\n+            )\n+        output_tokens = self.output_tokens\n+        if output_tokens is None:\n+            output_tokens = sum(\n+                count or 0\n+                for count in (\n+                    self.text_output_tokens,\n+                    self.image_output_tokens,\n+                    self.audio_output_tokens,\n+                )\n+            )",
+      "id": "PRRT_kwDOSbspP87FNM9c",
+      "opened": "2026-12-16T19:55:06Z",
+      "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_base.py",
+      "replies": [
+        {
+          "at": "2026-12-16T20:24:33Z",
+          "body": "Addressed in https://github.com/open-telemetry/opentelemetry-python-genai/pull/1255/commits/4afe61268517a096bdceb77e8c63fe1d8bbed349.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1255#discussion_r4952674859"
+        }
+      ],
+      "reviewed": "8666c5b6ba963694a5c9c27c46c6296fd1672cf2",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1255#discussion_r4952270686"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "DylanRussell"
+      },
+      "body": "nit: While we're touching bucket assertions here, could we also assert `explicit_bounds` for the three new `operation.*_tokens` histograms (`gen_ai.client.inference.operation.input_tokens`, `gen_ai.client.inference.operation.output_tokens`, `gen_ai.client.embeddings.operation.input_tokens`) in `util-genai` tests?",
+      "created": "2026-12-16T19:55:06Z",
+      "hunk": "@@ -57,23 +285,69 @@ def test_inference_stop_records_duration_and_tokens(self) -> None:\n         )\n         self.assertAlmostEqual(duration_point.sum, 2.0, places=3)\n \n-        self.assertIn(\"gen_ai.client.token.usage\", metrics)\n-        token_points = metrics[\"gen_ai.client.token.usage\"]\n-        token_by_type = {\n-            point.attributes[GenAI.GEN_AI_TOKEN_TYPE]: point\n-            for point in token_points\n-        }\n-        self.assertEqual(len(token_by_type), 2)\n-        self.assertAlmostEqual(\n-            token_by_type[GenAI.GenAiTokenTypeValues.INPUT.value].sum,\n-            5.0,\n-            places=3,\n+        for direction, expected in ((\"input\", 5), (\"output\", 7)):\n+            (point,) = metrics[\n+                f\"gen_ai.client.inference.operation.{direction}_tokens\"\n+            ]\n+            self.assertEqual(point.count, 1)\n+            self.assertEqual(point.sum, expected)\n+            (usage,) = metrics[\n+                f\"gen_ai.client.inference.usage.{direction}_tokens\"\n+            ]\n+            self.assertEqual(usage.value, expected)\n+            self.assertEqual(\n+                usage.attributes[\"gen_ai.token.modality\"], \"unknown\"\n+            )\n+\n+    def test_duration_histograms_use_decimal_bucket_boundaries(self) -> None:\n+        handler = TelemetryHandler(\n+            tracer_provider=self.tracer_provider,\n+            meter_provider=self.meter_provider,\n         )\n-        self.assertAlmostEqual(\n-            token_by_type[GenAI.GenAiTokenTypeValues.COMPLETION.value].sum,\n-            7.0,\n-            places=3,\n+        with handler.fetch_response(\"openai\", response_id=\"resp-1\"):\n+            pass\n+        with handler.embedding(\n+            \"openai\", request_model=\"text-embedding-3-small\"\n+        ):\n+            pass\n+        with handler.inference(\"openai\", request_model=\"gpt-4o\") as inference:\n+            inference.record_stream_chunk()\n+            inference.record_stream_chunk()\n+        with handler.tool(\"get_weather\"):\n+            pass\n+        with handler.retrieval(data_source_id=\"kb-1\"):\n+            pass\n+\n+        expected_bounds = (\n+            0.01,\n+            0.025,\n+            0.05,\n+            0.1,\n+            0.25,\n+            0.5,\n+            1,\n+            2.5,\n+            5,\n+            10,\n+            30,\n+            60,\n         )\n+        metrics = self._harvest_metrics()\n+        for name in (\n+            \"gen_ai.client.operation.duration\",\n+            \"gen_ai.client.inference.duration\",\n+            \"gen_ai.client.embeddings.duration\",\n+            \"gen_ai.client.inference.time_to_first_chunk\",\n+            \"gen_ai.client.inference.time_per_output_chunk\",\n+            \"gen_ai.execute_tool.duration\",\n+            \"gen_ai.retrieval.duration\",\n+        ):\n+            self.assertIn(name, metrics)\n+            self.assertEqual(\n+                tuple(metrics[name][0].explicit_bounds),\n+                expected_bounds,\n+                msg=f\"Unexpected bucket boundaries for {name}\",\n+            )",
+      "id": "PRRT_kwDOSbspP87FNM9k",
+      "opened": "2026-12-16T19:55:06Z",
+      "path": "util/opentelemetry-util-genai/tests/test_handler_metrics.py",
+      "replies": [
+        {
+          "at": "2026-12-16T20:24:29Z",
+          "body": "Addressed in https://github.com/open-telemetry/opentelemetry-python-genai/pull/1255/commits/4afe61268517a096bdceb77e8c63fe1d8bbed349.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1255#discussion_r4952673968"
+        }
+      ],
+      "reviewed": "8666c5b6ba963694a5c9c27c46c6296fd1672cf2",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1255#discussion_r4952270703"
+    }
+  ]
+}

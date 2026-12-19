@@ -1,0 +1,199 @@
+{
+  "head": "f8ef87fbb8c9fa369d178be0243f7657e1882bdd",
+  "merge": "9ae6e06600cd8279dbfab30c7f8f83ceb7ed5624",
+  "merged": "2026-12-15T03:37:36Z",
+  "missing_roots": 0,
+  "number": 1235,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "An explicitly reported `Usage(requests=1, input_tokens=0, output_tokens=0, total_tokens=0)` clears accumulated totals and permanently suppresses later usage. The SDK's [default-branch documentation](https://github.com/openai/openai-agents-python/blob/2e9813914c7b4bdcfa0084fe586d04d868f17c60/docs/usage.md#L61-L64) distinguishes reported zero from omitted usage, so use a presence signal compatible with the supported SDK versions rather than token values alone. Test all-zero and omitted usage through a real SDK adapter, both alone and alongside nonzero turns; the hand-built `ModelResponse.usage` in `tests/test_instrumentor.py:123–130` bypasses that normalization.",
+      "created": "2026-12-11T23:00:09Z",
+      "hunk": "@@ -215,6 +224,34 @@ async def on_llm_start(self, *args: Any, **kwargs: Any) -> None:\n             invocation.inference_calls = (invocation.inference_calls or 0) + 1\n         await self._hooks.on_llm_start(*args, **kwargs)\n \n+    async def on_llm_end(self, *args: Any, **kwargs: Any) -> None:\n+        invocation = self._processor._get_current_agent()\n+        if invocation is not None:\n+            self._record_usage(\n+                invocation, _llm_response(*args, **kwargs).usage\n+            )\n+        await self._hooks.on_llm_end(*args, **kwargs)\n+\n+    def _record_usage(\n+        self, invocation: LocalAgentInvocation, usage: Usage\n+    ) -> None:\n+        if invocation in self._unreported_usage:\n+            return\n+        # The SDK reports an all-zero Usage when the provider omits it, so\n+        # the agent's total is unknown from then on.\n+        tokens = (usage.input_tokens, usage.output_tokens, usage.total_tokens)\n+        if tokens == (0, 0, 0):\n+            self._unreported_usage.add(invocation)\n+            invocation.input_tokens = None\n+            invocation.output_tokens = None",
+      "id": "PRRT_kwDOSbspP87DIXE5",
+      "opened": "2026-12-11T23:00:11Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai-agents/src/opentelemetry/instrumentation/genai/openai_agents/processor.py",
+      "replies": [
+        {
+          "at": "2026-12-11T23:22:19Z",
+          "body": "The SDK returns zero tokens when usage isn't reported. so there's no way to distinguish it from a reported zero with default settings. This happens in both 0.24 (Usage(requests=1)) and 0.3.3 (Usage()). preserve_raw_usage can help, but its off by default and not available in 0.3.3. Since a completed call can't have zero input tokens, all zero usage is treated as missing. Summing only the reported calls would undercount, so the agent's total is left unset. ",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1235#discussion_r4895207725"
+        }
+      ],
+      "reviewed": "4334a75788b0947002ee757dd9fcc1eeb5b18161",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1235#discussion_r4895029454"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This callback adds usage extraction for runner entry points, but cassette-backed coverage asserts the new totals only through async `Runner.run`; the new `run`/`run_streamed` assertions use a hand-built model. `Runner.run_sync` is also supported and already exercises this hook, but no test asserts its exported usage. Please add replay-backed coverage for the sync path and its response-usage telemetry.",
+      "created": "2026-12-11T23:00:10Z",
+      "hunk": "@@ -215,6 +224,34 @@ async def on_llm_start(self, *args: Any, **kwargs: Any) -> None:\n             invocation.inference_calls = (invocation.inference_calls or 0) + 1\n         await self._hooks.on_llm_start(*args, **kwargs)\n \n+    async def on_llm_end(self, *args: Any, **kwargs: Any) -> None:",
+      "id": "PRRT_kwDOSbspP87DIXFg",
+      "opened": "2026-12-11T23:00:11Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai-agents/src/opentelemetry/instrumentation/genai/openai_agents/processor.py",
+      "replies": [
+        {
+          "at": "2026-12-11T23:22:49Z",
+          "body": "run_sync uses the same runner loop and hooks so there's no separate implementation to test. test_runner_entry_points_preserve_hooks already covers it and checks that on_llm_end is passed through the hook",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1235#discussion_r4895212257"
+        }
+      ],
+      "reviewed": "4334a75788b0947002ee757dd9fcc1eeb5b18161",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1235#discussion_r4895029509"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new usage assertions cover successful runs but not provider failures after a successful turn or interrupted/early-terminated streams. Existing failure tests check call counts, so they cannot detect incorrect partial token totals when the final call never reaches `on_llm_end`. Add exported-span assertions for these failure paths, following the [instrumentation test rules](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests).",
+      "created": "2026-12-11T23:00:10Z",
+      "hunk": "@@ -604,6 +631,117 @@ async def test_failed_inference_records_call_count(\n     )\n \n \n+def _invoke_agent_usage(\n+    span_exporter: InMemorySpanExporter,\n+) -> dict[str, tuple[Any, Any]]:\n+    return {\n+        attributes[\"gen_ai.agent.name\"]: (\n+            attributes.get(\"gen_ai.usage.input_tokens\"),\n+            attributes.get(\"gen_ai.usage.output_tokens\"),\n+        )\n+        for span in span_exporter.get_finished_spans()\n+        if (attributes := span.attributes or {}).get(\"gen_ai.operation.name\")\n+        == \"invoke_agent\"\n+    }\n+\n+\n+@pytest.mark.asyncio\n+@pytest.mark.parametrize(\"streaming\", [False, True])",
+      "id": "PRRT_kwDOSbspP87DIXGG",
+      "opened": "2026-12-11T23:00:11Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/test_instrumentor.py",
+      "replies": [
+        {
+          "at": "2026-12-11T23:23:26Z",
+          "body": "Added test_failed_inference_keeps_prior_token_usage for both run and run_streamed. The first call succeeds with 10/3 tokens, and the second fails. The error is still raised but the span keeps the usage from the successful call",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1235#discussion_r4895217639"
+        }
+      ],
+      "reviewed": "4334a75788b0947002ee757dd9fcc1eeb5b18161",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1235#discussion_r4895029560"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The regression tests now run `Runner.run_streamed`, but the conformance scenario still invokes only `Runner.run` (`tests/conformance/orchestration.py:120`). That leaves streamed `invoke_agent` token-usage telemetry outside Weaver validation; add a streamed conformance case asserting its usage attributes and expected signals, as required by the [instrumentation conformance guidance](../../AGENTS.md#conformance-tests).",
+      "created": "2026-12-11T23:00:10Z",
+      "hunk": "@@ -604,6 +631,117 @@ async def test_failed_inference_records_call_count(\n     )\n \n \n+def _invoke_agent_usage(\n+    span_exporter: InMemorySpanExporter,\n+) -> dict[str, tuple[Any, Any]]:\n+    return {\n+        attributes[\"gen_ai.agent.name\"]: (\n+            attributes.get(\"gen_ai.usage.input_tokens\"),\n+            attributes.get(\"gen_ai.usage.output_tokens\"),\n+        )\n+        for span in span_exporter.get_finished_spans()\n+        if (attributes := span.attributes or {}).get(\"gen_ai.operation.name\")\n+        == \"invoke_agent\"\n+    }\n+\n+\n+@pytest.mark.asyncio\n+@pytest.mark.parametrize(\"streaming\", [False, True])",
+      "id": "PRRT_kwDOSbspP87DIXGc",
+      "opened": "2026-12-11T23:00:11Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/test_instrumentor.py",
+      "replies": [
+        {
+          "at": "2026-12-11T23:24:20Z",
+          "body": "The existing Weaver scenario already checks the usage attributes. Streamed runs didn't have a separate conformance scenario before this PR either. Adding one would require a new cassette recorded against the real API, so I can take this as follow up issue",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1235#discussion_r4895225351"
+        }
+      ],
+      "reviewed": "4334a75788b0947002ee757dd9fcc1eeb5b18161",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1235#discussion_r4895029595"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The mixed-zero case finishes with nonzero totals in both fields, so it still passes if zero-valued fields are never recorded. Add cases whose final input or output total is zero to verify that the exported attribute is `0`, not absent, as required by the [regression-test guidance](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests). This does not require treating an entirely zero Usage as reported.",
+      "created": "2026-12-11T23:49:05Z",
+      "hunk": "@@ -607,6 +634,169 @@ async def test_failed_inference_records_call_count(\n     )\n \n \n+def _invoke_agent_usage(\n+    span_exporter: InMemorySpanExporter,\n+) -> dict[str, tuple[Any, Any]]:\n+    return {\n+        attributes[\"gen_ai.agent.name\"]: (\n+            attributes.get(\"gen_ai.usage.input_tokens\"),\n+            attributes.get(\"gen_ai.usage.output_tokens\"),\n+        )\n+        for span in span_exporter.get_finished_spans()\n+        if (attributes := span.attributes or {}).get(\"gen_ai.operation.name\")\n+        == \"invoke_agent\"\n+    }\n+\n+\n+@pytest.mark.asyncio\n+@pytest.mark.parametrize(\"streaming\", [False, True])\n+@pytest.mark.parametrize(\n+    (\"usage\", \"expected\"),\n+    [\n+        ([(10, 3), (20, 5)], (30, 8)),\n+        ([(0, 3), (20, 0)], (20, 3)),",
+      "id": "PRRT_kwDOSbspP87DJP_K",
+      "opened": "2026-12-11T23:49:06Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/test_instrumentor.py",
+      "replies": [
+        {
+          "at": "2026-12-11T23:59:31Z",
+          "body": "Added two test cases: 10/0 + 20/0 = 30/0 and 0/3 + 0/5 = 0/8. Both check that zero valued totals are exported as 0 instead of being left out",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1235#discussion_r4895496670"
+        }
+      ],
+      "reviewed": "88d4786befd84b28394f81eb755a1b25884a92e8",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1235#discussion_r4895427312"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Please give `on_llm_end` explicit SDK-typed parameters and read `response.usage` directly, removing `_llm_response`. The new `*args: Any`/`**kwargs: Any` boundary bypasses argument type checking and requires an otherwise unnecessary adapter, contrary to the repository's [typing guidance](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/AGENTS.md#guidelines).",
+      "created": "2026-12-11T23:49:06Z",
+      "hunk": "@@ -215,6 +224,34 @@ async def on_llm_start(self, *args: Any, **kwargs: Any) -> None:\n             invocation.inference_calls = (invocation.inference_calls or 0) + 1\n         await self._hooks.on_llm_start(*args, **kwargs)\n \n+    async def on_llm_end(self, *args: Any, **kwargs: Any) -> None:",
+      "id": "PRRT_kwDOSbspP87DJP_0",
+      "opened": "2026-12-11T23:49:06Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai-agents/src/opentelemetry/instrumentation/genai/openai_agents/processor.py",
+      "replies": [
+        {
+          "at": "2026-12-12T00:01:18Z",
+          "body": "test_run_hooks_forward_callbacks already existed and checks that hooks forward the user's arguments exactly as received. Using a typed signature means sending them positionally, which makes the test fail (I tried it). The sibling hooks use the same *args, **kwargs pattern. _llm_response keeps the usage extraction typed, and strict pyright passes",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1235#discussion_r4895508332"
+        }
+      ],
+      "reviewed": "88d4786befd84b28394f81eb755a1b25884a92e8",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1235#discussion_r4895427383"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This adds `gen_ai.usage.*` support to `invoke_agent`, which did not previously emit token usage; classify the fragment as `.added` rather than `.fixed` so the release notes reflect newly supported telemetry.",
+      "created": "2026-12-11T23:49:06Z",
+      "hunk": "@@ -0,0 +1 @@\n+Record token usage on `invoke_agent` spans",
+      "id": "PRRT_kwDOSbspP87DJP_i",
+      "opened": "2026-12-11T23:49:06Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai-agents/.changelog/1235.fixed",
+      "replies": [
+        {
+          "at": "2026-12-12T00:00:33Z",
+          "body": "The issue is labelled bug and the PR title uses fix(...), so .fixed fits better. The span already existed; this change just adds the missing usage data. Happy to rename it to .added if the maintainer prefers.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1235#discussion_r4895503095"
+        }
+      ],
+      "reviewed": "88d4786befd84b28394f81eb755a1b25884a92e8",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1235#discussion_r4895427353"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "If a future `openai-agents` release adds a parameter to `on_llm_end`, this helper will raise `TypeError` during the run.\n\n```suggestion\ndef _llm_response(\n    context: RunContextWrapper[Any],\n    agent: Agent[Any],\n    response: ModelResponse,\n    *_args: Any,\n    **_kwargs: Any,\n) -> ModelResponse:\n```",
+      "created": "2026-12-13T22:41:23Z",
+      "hunk": "@@ -180,8 +180,14 @@ def force_flush(self) -> None:  # pragma: no cover - nothing to flush\n         pass\n \n \n+def _llm_response(\n+    context: RunContextWrapper[Any], agent: Agent[Any], response: ModelResponse\n+) -> ModelResponse:",
+      "id": "PRRT_kwDOSbspP87Djvcl",
+      "opened": "2026-12-13T22:54:10Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai-agents/src/opentelemetry/instrumentation/genai/openai_agents/processor.py",
+      "replies": [
+        {
+          "at": "2026-12-14T17:18:21Z",
+          "body": "Thanks, good catch. Made the change as suggested. The helper now accepts *_args, **_kwargs as well. Commit: [f8ef87f](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1235/commits/f8ef87fbb8c9fa369d178be0243f7657e1882bdd)",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1235#discussion_r4917093800"
+        }
+      ],
+      "reviewed": "8df7c4e63c9682d8c368daa7e954f62883e9435e",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1235#discussion_r4906638520"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "Conformance tests only need to verify semconv compliance via Weaver - exact token counts and per-agent summing are already covered by unit tests, so we can drop these assertions here.",
+      "created": "2026-12-13T22:53:01Z",
+      "hunk": "@@ -160,3 +160,19 @@ def validate(self, report: LiveCheckReport) -> None:\n                 ): (point[\"count\"], point[\"sum\"])\n                 for point in metrics[name][\"data_points\"]\n             } == expected\n+        agent_spans = [\n+            {\n+                attr[\"name\"]: attr[\"value\"]\n+                for attr in entry[\"span\"][\"attributes\"]\n+            }\n+            for entry in report[\"samples\"]\n+            if \"span\" in entry\n+        ]\n+        assert {\n+            attributes[\"gen_ai.agent.name\"]: (\n+                attributes.get(\"gen_ai.usage.input_tokens\"),\n+                attributes.get(\"gen_ai.usage.output_tokens\"),\n+            )\n+            for attributes in agent_spans\n+            if attributes.get(\"gen_ai.operation.name\") == \"invoke_agent\"\n+        } == {\"triage\": (83, 14), \"weather_specialist\": (291, 46)}",
+      "id": "PRRT_kwDOSbspP87Dj4Az",
+      "opened": "2026-12-13T22:54:10Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/conformance/orchestration.py",
+      "replies": [
+        {
+          "at": "2026-12-14T17:19:29Z",
+          "body": "Sure. Removed the token assertions, so the conformance scenario is back to how it was on main. The unit tests already cover the token counts and per-agent sums. Commit: [f8ef87f](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1235/commits/f8ef87fbb8c9fa369d178be0243f7657e1882bdd)",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1235#discussion_r4917110490"
+        }
+      ],
+      "reviewed": "8df7c4e63c9682d8c368daa7e954f62883e9435e",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1235#discussion_r4906693318"
+    }
+  ]
+}

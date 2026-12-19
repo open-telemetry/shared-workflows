@@ -1,0 +1,63 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "77d28b1ab429e3e68245adcbdfd3c87a270745e5a9bb85d0424b50ffe1104934",
+  "input_digest": "68426f63da456be2d7078b4774bde61a41bf655d79bf574868152412a71c0610",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/171f03efeb793d04065deba77d074409d97f6c6f/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/messages_extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/171f03efeb793d04065deba77d074409d97f6c6f/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/14413b9c90a3207585f322a290bb26ab477e7d51/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/messages_extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/14413b9c90a3207585f322a290bb26ab477e7d51/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/14413b9c90a3207585f322a290bb26ab477e7d51/util/opentelemetry-util-genai/src/opentelemetry/util/genai/iterator_capture.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        try:\n            snapshot = cast(\"_InputT | None\", self.snapshot(unconsumed=()))\n            return extractor(snapshot)\n        except Exception:\n            # Extractors should handle user input defensively, but cannot guard\n            # against every unexpected value or custom object. Extraction often\n            # runs in finally blocks and its errors must not hide SDK failures.\n            _logger.debug(\n                \"Failed to extract %s\",\n                self.property_name or \"captured input\",\n                exc_info=True,\n            )\n            return None",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/iterator_capture.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/14413b9c90a3207585f322a290bb26ab477e7d51/util/opentelemetry-util-genai/src/opentelemetry/util/genai/iterator_capture.py"
+        },
+        "reviewed": {
+          "excerpt": "def set_request_content(\n    invocation: InferenceInvocation,\n    capture: IteratorCapture[dict[str, Any]] | None,\n) -> None:\n    if capture is None:\n        return\n    snapshot = cast(\"dict[str, Any]\", capture.snapshot(unconsumed=()))\n    params = extract_params(**snapshot)\n    invocation.input_messages = get_input_messages(params.messages)\n    invocation.system_instruction = get_system_instruction(params.system)\n    invocation.tool_definitions = get_tool_definitions(params.tools)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/messages_extractors.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/171f03efeb793d04065deba77d074409d97f6c6f/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/messages_extractors.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86rQHHa",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/171f03efeb793d04065deba77d074409d97f6c6f/.github/instructions/instrumentation.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/14413b9c90a3207585f322a290bb26ab477e7d51/.github/instructions/instrumentation.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/39f021a8ad19cadc43c3024652906d46e8a7d1e2"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  See [request property capture](../../AGENTS.md#capturing-properties-that-may-contain-iterators).",
+          "path": ".github/instructions/instrumentation.instructions.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/14413b9c90a3207585f322a290bb26ab477e7d51/.github/instructions/instrumentation.instructions.md"
+        },
+        "reviewed": {
+          "excerpt": "  See [request property capture](../../AGENTS.md#capturing-request-properties-that-may-contain-iterators).",
+          "path": ".github/instructions/instrumentation.instructions.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/171f03efeb793d04065deba77d074409d97f6c6f/.github/instructions/instrumentation.instructions.md"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86rQHHr",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

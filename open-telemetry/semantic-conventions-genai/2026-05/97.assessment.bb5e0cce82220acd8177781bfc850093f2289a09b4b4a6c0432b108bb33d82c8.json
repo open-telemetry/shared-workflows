@@ -1,0 +1,223 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "e3ebaf685e47bcfad3d4e891d3dd896346277c896054ed89fb29de1407a2a788",
+  "input_digest": "bb5e0cce82220acd8177781bfc850093f2289a09b4b4a6c0432b108bb33d82c8",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4410662737d064a0fc97a4d330a3f05186926291/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/d886ba674f225eff14829e8046ded54e08d9f282/model/gen-ai/spans.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    stability: development\n    attributes:\n      - ref_group: attributes.gen_ai.error\n      - ref: gen_ai.operation.name\n        requirement_level: required\n        sampling_relevant: true",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/d886ba674f225eff14829e8046ded54e08d9f282/model/gen-ai/spans.yaml"
+        },
+        "reviewed": {
+          "excerpt": "    stability: development\n    attributes:\n      - ref: gen_ai.operation.name\n        requirement_level: required\n        sampling_relevant: true\n      - ref: error.type",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/4410662737d064a0fc97a4d330a3f05186926291/model/gen-ai/spans.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM5_xHPk",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4410662737d064a0fc97a4d330a3f05186926291/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/d886ba674f225eff14829e8046ded54e08d9f282/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/59b9725a1a5ec47c37590f171cd96d23ae5b71f7"
+      ],
+      "id": "PRRT_kwDOSUeMrM5_xHP_",
+      "kind": "improvement",
+      "regressed": true,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4410662737d064a0fc97a4d330a3f05186926291/docs/gen-ai/gen-ai-agent-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/d886ba674f225eff14829e8046ded54e08d9f282/docs/gen-ai/gen-ai-agent-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/59b9725a1a5ec47c37590f171cd96d23ae5b71f7"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "A plan span represents the decision phase where an agent formulates\na strategy before executing it. The LLM call that generates the plan\nSHOULD be a child of the plan span, and the tool or task spans produced\nfrom the plan are typically sibling operations under the same\n`invoke_agent` span.",
+          "path": "docs/gen-ai/gen-ai-agent-spans.md",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/d886ba674f225eff14829e8046ded54e08d9f282/docs/gen-ai/gen-ai-agent-spans.md"
+        },
+        "reviewed": {
+          "excerpt": "A plan span represents the decision phase where an agent formulates\na strategy before executing it. The LLM call that generates the plan is a child\nof the plan span, and the tool or task spans produced from the plan are sibling\noperations under the same `invoke_agent` span.",
+          "path": "docs/gen-ai/gen-ai-agent-spans.md",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/4410662737d064a0fc97a4d330a3f05186926291/docs/gen-ai/gen-ai-agent-spans.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM5_xHQN",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4410662737d064a0fc97a4d330a3f05186926291/reference/scenarios/crewai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/d886ba674f225eff14829e8046ded54e08d9f282/reference/scenarios/crewai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/59b9725a1a5ec47c37590f171cd96d23ae5b71f7"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    def _wrapped_handle_crew_planning(self):\n        planner_agent = original_create_planning_agent(self)\n        with _reference_tracer.start_as_current_span(f\"plan {planner_agent.role}\") as plan_span:\n            plan_span.set_attribute(\"gen_ai.operation.name\", \"plan\")\n            plan_span.set_attribute(\"gen_ai.agent.id\", str(planner_agent.id))\n            plan_span.set_attribute(\"gen_ai.agent.name\", planner_agent.role)\n            self._create_planning_agent = lambda: planner_agent\n            try:\n                return original_handle(self)",
+          "path": "reference/scenarios/crewai/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/d886ba674f225eff14829e8046ded54e08d9f282/reference/scenarios/crewai/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "    with _reference_tracer.start_as_current_span(f\"plan {researcher.role}\") as plan_span:\n        plan_span.set_attribute(\"gen_ai.operation.name\", \"plan\")\n        plan_span.set_attribute(\"gen_ai.agent.id\", str(researcher.id))\n        plan_span.set_attribute(\"gen_ai.agent.name\", researcher.role)",
+          "path": "reference/scenarios/crewai/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/4410662737d064a0fc97a4d330a3f05186926291/reference/scenarios/crewai/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM5_xaoh",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM5_2FTT",
+      "kind": null,
+      "original": "PRRT_kwDOSUeMrM5_xaoh",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/6706beb149e6c638ef79636ebcce0bd177338b6b/reference/scenarios/langchain/pyproject.toml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/d886ba674f225eff14829e8046ded54e08d9f282/reference/scenarios/langchain/pyproject.toml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/6706beb149e6c638ef79636ebcce0bd177338b6b/reference/scenarios/langchain/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/d886ba674f225eff14829e8046ded54e08d9f282/reference/scenarios/langchain/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/compare/6706beb149e6c638ef79636ebcce0bd177338b6b...fac56876b94faeae1a7b382751533530e9c2385d",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/220ef05a55bcaf7a17e2452632f19cd5a0e117fb"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "dependencies = [\n    \"langchain==1.2.18\",\n    \"langchain-experimental==0.4.1\",\n    \"langchain-openai==1.2.1\",\n    \"openai==2.36.0\",\n    \"genai-reference-shared\",\n]",
+          "path": "reference/scenarios/langchain/pyproject.toml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/d886ba674f225eff14829e8046ded54e08d9f282/reference/scenarios/langchain/pyproject.toml"
+        },
+        "reviewed": {
+          "excerpt": "dependencies = [\n    \"langchain==1.2.17\",\n    \"langchain-classic==1.0.6\",\n    \"langchain-experimental==0.4.1\",\n    \"langchain-openai==1.2.1\",\n    \"openai==2.34.0\",\n    \"genai-reference-shared\",\n]",
+          "path": "reference/scenarios/langchain/pyproject.toml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/6706beb149e6c638ef79636ebcce0bd177338b6b/reference/scenarios/langchain/pyproject.toml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6AIQC4",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/6706beb149e6c638ef79636ebcce0bd177338b6b/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/6706beb149e6c638ef79636ebcce0bd177338b6b/docs/gen-ai/gen-ai-agent-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/d886ba674f225eff14829e8046ded54e08d9f282/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/d886ba674f225eff14829e8046ded54e08d9f282/docs/gen-ai/gen-ai-agent-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/220ef05a55bcaf7a17e2452632f19cd5a0e117fb"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Represents an agent planning or task decomposition phase.\n\nThe `gen_ai.operation.name` SHOULD be `plan`.\n\n**Span name** SHOULD be `plan {gen_ai.agent.name}` if `gen_ai.agent.name` is readily available.\nWhen `gen_ai.agent.name` is not available, it SHOULD be `plan`.\n\nA plan span represents the decision phase where an agent formulates\na strategy before executing it. The LLM call that generates the plan",
+          "path": "docs/gen-ai/gen-ai-agent-spans.md",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/d886ba674f225eff14829e8046ded54e08d9f282/docs/gen-ai/gen-ai-agent-spans.md"
+        },
+        "reviewed": {
+          "excerpt": "Represents an agent planning or task decomposition phase.\n\nThe `gen_ai.operation.name` SHOULD be `plan`.\n\nA plan span represents the decision phase where an agent formulates\na strategy before executing it. The LLM call that generates the plan",
+          "path": "docs/gen-ai/gen-ai-agent-spans.md",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/6706beb149e6c638ef79636ebcce0bd177338b6b/docs/gen-ai/gen-ai-agent-spans.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6AIQCv",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM6AIUt2",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/220ef05a55bcaf7a17e2452632f19cd5a0e117fb/CHANGELOG.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/d886ba674f225eff14829e8046ded54e08d9f282/CHANGELOG.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/22d5ed1b987a5c76a20ad99b13f1125f447d71bb"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- Add `plan` operation for GenAI agent planning/task decomposition spans.\n  ([#97](https://github.com/open-telemetry/semantic-conventions-genai/pull/97))",
+          "path": "CHANGELOG.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/d886ba674f225eff14829e8046ded54e08d9f282/CHANGELOG.md"
+        },
+        "reviewed": {
+          "excerpt": "- Add `plan` operation for GenAI agent planning/task decomposition spans.",
+          "path": "CHANGELOG.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/220ef05a55bcaf7a17e2452632f19cd5a0e117fb/CHANGELOG.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6AKU3f",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/220ef05a55bcaf7a17e2452632f19cd5a0e117fb/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/d886ba674f225eff14829e8046ded54e08d9f282/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/220ef05a55bcaf7a17e2452632f19cd5a0e117fb/docs/gen-ai/gen-ai-agent-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/d886ba674f225eff14829e8046ded54e08d9f282/docs/gen-ai/gen-ai-agent-spans.md"
+      ],
+      "id": "PRRT_kwDOSUeMrM6AKfKt",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/220ef05a55bcaf7a17e2452632f19cd5a0e117fb/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/d886ba674f225eff14829e8046ded54e08d9f282/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/compare/220ef05a55bcaf7a17e2452632f19cd5a0e117fb...fac56876b94faeae1a7b382751533530e9c2385d",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/d886ba674f225eff14829e8046ded54e08d9f282"
+      ],
+      "id": "PRRT_kwDOSUeMrM6AKn-W",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM6AfZOp",
+      "kind": null,
+      "status": "other"
+    }
+  ]
+}

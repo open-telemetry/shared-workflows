@@ -1,0 +1,645 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "6da77f45a753901da9365ccc9af17bfb9fc528ee1c90cc34beb4e66adeaf4d02",
+  "input_digest": "a46ea04cbef9a58349f1f281334acf236c035767b13ea6c3b54cc7fdb5033cfc",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/db5cd38fa5d14d33c09df6282e096e558ef7f66b/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/internal/InternalMetricsDefinitionsTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/46a4bdbef1727343e0a13cc153e5b9275fa55598/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/internal/InternalMetricsDefinitionsTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/db5cd38fa5d14d33c09df6282e096e558ef7f66b/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/kafka/KafkaConnectTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/46a4bdbef1727343e0a13cc153e5b9275fa55598/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/kafka/KafkaConnectTest.java"
+      ],
+      "id": "PRRT_kwDODJKVX86ejwd5",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86ejzhB",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b6dcf783bc55c65a7996e04b93fb58a59de20f12/instrumentation/jmx-metrics/library/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/46a4bdbef1727343e0a13cc153e5b9275fa55598/instrumentation/jmx-metrics/library/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b6dcf783bc55c65a7996e04b93fb58a59de20f12/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/JmxTelemetryBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/46a4bdbef1727343e0a13cc153e5b9275fa55598/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/JmxTelemetryBuilder.java"
+      ],
+      "id": "PRRT_kwDODJKVX86e-O9C",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b6dcf783bc55c65a7996e04b93fb58a59de20f12/instrumentation/jmx-metrics/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/46a4bdbef1727343e0a13cc153e5b9275fa55598/instrumentation/jmx-metrics/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/5c6f6adb3af8857e0436326a4eaba5225368d77a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    type: list\n    default: \"\"\n    examples:\n      - \"jvm.memory.*,jvm.thread.count\"\n  - name: otel.jmx.metrics.experimental.included\n    declarative_name: java.jmx.metrics.experimental.included\n    description: >\n      Comma-separated list of case-sensitive glob patterns for unstable (experimental) bundled\n      metric names to opt in to. \"*\" matches any number of characters and \"?\" matches one character.\n      Normal metric include and exclude filters also apply. Custom metric definitions do not\n      require experimental opt-in.\n    type: list\n    default: \"\"\n    examples:\n      - \"jetty.*,kafka.*\"\n  - name: otel.jmx.metrics.excluded\n    declarative_name: java.jmx.metrics.excluded",
+          "path": "instrumentation/jmx-metrics/metadata.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/46a4bdbef1727343e0a13cc153e5b9275fa55598/instrumentation/jmx-metrics/metadata.yaml"
+        },
+        "reviewed": {
+          "excerpt": "    type: list\n    default: \"\"\n  - name: otel.jmx.metrics.excluded\n    declarative_name: java.jmx.metrics.excluded",
+          "path": "instrumentation/jmx-metrics/metadata.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b6dcf783bc55c65a7996e04b93fb58a59de20f12/instrumentation/jmx-metrics/metadata.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86e-O99",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/222737e360db2994610a730c479a532ac666b658/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/JmxTelemetryBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/222737e360db2994610a730c479a532ac666b658/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/InternalMetricsDefinitions.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/46a4bdbef1727343e0a13cc153e5b9275fa55598/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/JmxTelemetryBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/46a4bdbef1727343e0a13cc153e5b9275fa55598/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/InternalMetricsDefinitions.java"
+      ],
+      "id": "PRRT_kwDODJKVX86fbPfh",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/222737e360db2994610a730c479a532ac666b658/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/JmxTelemetryBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/222737e360db2994610a730c479a532ac666b658/instrumentation/jmx-metrics/library/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/46a4bdbef1727343e0a13cc153e5b9275fa55598/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/JmxTelemetryBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/46a4bdbef1727343e0a13cc153e5b9275fa55598/instrumentation/jmx-metrics/library/README.md"
+      ],
+      "id": "PRRT_kwDODJKVX86fbPfw",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c69e83172e902f1bb0a0faab8acf91ba6f609295/instrumentation/jmx-metrics/library/src/test/resources/hadoop2-env.sh",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/46a4bdbef1727343e0a13cc153e5b9275fa55598/instrumentation/jmx-metrics/library/src/test/resources/hadoop2-env.sh",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c69e83172e902f1bb0a0faab8acf91ba6f609295/instrumentation/jmx-metrics/library/src/test/resources/hadoop3-env.sh",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/46a4bdbef1727343e0a13cc153e5b9275fa55598/instrumentation/jmx-metrics/library/src/test/resources/hadoop3-env.sh",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c69e83172e902f1bb0a0faab8acf91ba6f609295/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/HadoopTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/46a4bdbef1727343e0a13cc153e5b9275fa55598/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/HadoopTest.java"
+      ],
+      "id": "PRRT_kwDODJKVX86f3HrR",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86f3I89",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c69e83172e902f1bb0a0faab8acf91ba6f609295/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/TargetSystemTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/46a4bdbef1727343e0a13cc153e5b9275fa55598/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/TargetSystemTest.java"
+      ],
+      "id": "PRRT_kwDODJKVX86f3Kzj",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c69e83172e902f1bb0a0faab8acf91ba6f609295/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/TargetSystemTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/46a4bdbef1727343e0a13cc153e5b9275fa55598/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/TargetSystemTest.java"
+      ],
+      "id": "PRRT_kwDODJKVX86f3LuL",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86f3M2Y",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX86ejwd5",
+      "status": "duplicate"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86f3OBG",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_at_or_before_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c69e83172e902f1bb0a0faab8acf91ba6f609295/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/JmxTelemetryTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/46a4bdbef1727343e0a13cc153e5b9275fa55598/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/JmxTelemetryTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/9d2b588e0aefcf20ddd43803c32f275e64bb7eb0"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Test\n  void metricsExplicitInclude() {\n    JmxTelemetryBuilder builder =\n        JmxTelemetry.builder(OpenTelemetry.noop())\n            .addRules(classpathRules(\"jmx/rules/jvm-test.yaml\"));\n    builder.setMetrics(\n        IncludeExclude.builder()\n            .setIncluded(\"jvm.memory.used\")\n            .setExcluded(\"jvm.thread.count\")\n            .build());\n    JmxTelemetry telemetry = builder.build(testDefinitions());\n    assertThat(telemetry).isNotNull();",
+          "path": "instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/JmxTelemetryTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/46a4bdbef1727343e0a13cc153e5b9275fa55598/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/JmxTelemetryTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Test\n  void metricsExplicitInclude() {\n    JmxTelemetryBuilder builder =\n        JmxTelemetry.builder(OpenTelemetry.noop())\n            .addRules(classpathRules(\"jmx/rules/jvm-test.yaml\"));\n    builder.setMetrics(\n        IncludeExclude.builder()\n            .setIncluded(\"jvm.memory.used\")\n            .setExcluded(\"jvm.thread.count\")\n            .build());\n    JmxTelemetry telemetry = builder.build();\n    assertThat(telemetry).isNotNull();",
+          "path": "instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/JmxTelemetryTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c69e83172e902f1bb0a0faab8acf91ba6f609295/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/JmxTelemetryTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86f3P2j",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86f3xnz",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfb8113bc077f48b791065c0a1677f06889f0b8c/instrumentation/jmx-metrics/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jmx/JmxMetricInsightInstaller.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfb8113bc077f48b791065c0a1677f06889f0b8c/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/46a4bdbef1727343e0a13cc153e5b9275fa55598/instrumentation/jmx-metrics/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jmx/JmxMetricInsightInstaller.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/46a4bdbef1727343e0a13cc153e5b9275fa55598/CHANGELOG.md"
+      ],
+      "id": "PRRT_kwDODJKVX86f7s7W",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b2c90e2a1764d9bc816748f1ea1b0dffdfd03573/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/JmxTelemetryBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b2c90e2a1764d9bc816748f1ea1b0dffdfd03573/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/JmxTelemetry.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b2c90e2a1764d9bc816748f1ea1b0dffdfd03573/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/engine/MetricConfiguration.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/46a4bdbef1727343e0a13cc153e5b9275fa55598/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/JmxTelemetryBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/46a4bdbef1727343e0a13cc153e5b9275fa55598/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/JmxTelemetry.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/ed3d8f0eadf47ffbe2678053e3d07700fbbab11a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    MetricConfiguration metricConfiguration = new MetricConfiguration();\n    userMetricDefs.forEach(metricConfiguration::addMetricDef);\n\n    metricsDefinitions.loadInternalRules(internalMetricsSystemFilter, handlerRegistry);\n    metricsDefinitions.getMetricDefs(true).forEach(metricConfiguration::addMetricDef);\n    metricsDefinitions.getMetricDefs(false).forEach(metricConfiguration::addUnstableMetricDef);\n\n    Set<String> stableMetrics = metricsDefinitions.getMetricNames(true);\n    Set<String> unstableMetrics = metricsDefinitions.getMetricNames(false);",
+          "path": "instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/JmxTelemetryBuilder.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/46a4bdbef1727343e0a13cc153e5b9275fa55598/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/JmxTelemetryBuilder.java"
+        },
+        "reviewed": {
+          "excerpt": "    // filter on system name let the caller control which systems are supported.\n    metricsDefinitions.loadInternalRules(internalMetricsSystemFilter, handlerRegistry);\n    // all metric defs are loaded and configured, even if metrics may be filtered-out later\n    metricsDefinitions.getAllMetricDefs().forEach(metricConfiguration::addMetricDef);\n\n    Set<String> stableMetrics = metricsDefinitions.getMetricNames(true);\n    Set<String> unstableMetrics = metricsDefinitions.getMetricNames(false);",
+          "path": "instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/JmxTelemetryBuilder.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b2c90e2a1764d9bc816748f1ea1b0dffdfd03573/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/JmxTelemetryBuilder.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86gLx9E",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5a0a2047b6909ef5aa6e926b39fb7fb3de5f8006/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/engine/MetricRegistrar.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5a0a2047b6909ef5aa6e926b39fb7fb3de5f8006/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/engine/BeanFinder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/46a4bdbef1727343e0a13cc153e5b9275fa55598/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/engine/MetricRegistrar.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/46a4bdbef1727343e0a13cc153e5b9275fa55598/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/engine/BeanFinder.java"
+      ],
+      "id": "PRRT_kwDODJKVX86hEdQN",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d7523926e89d79fa3ed5c6dbb7998c21c38b6f7f/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/JmxTelemetryBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/46a4bdbef1727343e0a13cc153e5b9275fa55598/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/JmxTelemetryBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/43f42f32093d56dc3873954b41e196a52b17fbb4"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public JmxTelemetry build() {\n    return build(new InternalMetricsDefinitions(JmxTelemetryBuilder.class.getClassLoader()));\n  }",
+          "path": "instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/JmxTelemetryBuilder.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/46a4bdbef1727343e0a13cc153e5b9275fa55598/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/JmxTelemetryBuilder.java"
+        },
+        "reviewed": {
+          "excerpt": "  public JmxTelemetry build() {\n    return build(new InternalMetricsDefinitions(classLoader));\n  }",
+          "path": "instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/JmxTelemetryBuilder.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d7523926e89d79fa3ed5c6dbb7998c21c38b6f7f/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/JmxTelemetryBuilder.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86iGFuO",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d7523926e89d79fa3ed5c6dbb7998c21c38b6f7f/instrumentation/jmx-metrics/library/src/test/resources/jmx/rules/jvm-test_unstable.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/46a4bdbef1727343e0a13cc153e5b9275fa55598/instrumentation/jmx-metrics/library/src/test/resources/jmx/rules/jvm-test_unstable.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/b6970f83c257fcb8262c69f3e5313350ef6a2bc4"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  - bean: java.lang:type=OperatingSystem\n    prefix: jvm.\n    mapping:\n\n      # jvm.file_descriptor.count (experimental)\n      OpenFileDescriptorCount:\n        metric: file_descriptor.count\n        type: updowncounter\n        unit: \"{file_descriptor}\"\n        desc: Number of open file descriptors as reported by the JVM.\n      # jvm.file_descriptor.limit (experimental)\n      MaxFileDescriptorCount:\n        metric: file_descriptor.limit\n        type: updowncounter\n        unit: \"{file_descriptor}\"\n        desc: Measure of max open file descriptors as reported by the JVM.",
+          "path": "instrumentation/jmx-metrics/library/src/test/resources/jmx/rules/jvm-test_unstable.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/46a4bdbef1727343e0a13cc153e5b9275fa55598/instrumentation/jmx-metrics/library/src/test/resources/jmx/rules/jvm-test_unstable.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  - bean: java.lang:type=Threading\n    prefix: jvm.\n    mapping:\n\n      # jvm.file_descriptor.count (experimental)\n      OpenFileDescriptorCount:\n        metric: file_descriptor.count\n        type: updowncounter\n        unit: \"{file_descriptor}\"\n        desc: Number of open file descriptors as reported by the JVM.\n      # jvm.file_descriptor.limit (experimental)\n      MaxFileDescriptorCount:\n        metric: file_descriptor.limit\n        type: updowncounter\n        unit: \"{file_descriptor}\"\n        desc: Measure of max open file descriptors as reported by the JVM.",
+          "path": "instrumentation/jmx-metrics/library/src/test/resources/jmx/rules/jvm-test_unstable.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d7523926e89d79fa3ed5c6dbb7998c21c38b6f7f/instrumentation/jmx-metrics/library/src/test/resources/jmx/rules/jvm-test_unstable.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86iGFuz",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d7523926e89d79fa3ed5c6dbb7998c21c38b6f7f/instrumentation/jmx-metrics/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d7523926e89d79fa3ed5c6dbb7998c21c38b6f7f/instrumentation/jmx-metrics/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jmx/JmxMetricInsightInstaller.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/46a4bdbef1727343e0a13cc153e5b9275fa55598/instrumentation/jmx-metrics/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/46a4bdbef1727343e0a13cc153e5b9275fa55598/instrumentation/jmx-metrics/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jmx/JmxMetricInsightInstaller.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/0d410b77668df8da3c1c213bd614fed5f0ae0e59"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    List<String> unstableInclude =\n        config\n            .get(\"metrics\")\n            .get(\"experimental\")\n            .getScalarList(\"included\", String.class, emptyList());\n    List<String> systemsConfig =\n        !v3Preview && unstableInclude.isEmpty()\n            ? config.get(\"target\").getScalarList(\"system\", String.class, emptyList())\n            : emptyList();\n\n    if (!systemsConfig.isEmpty()) {",
+          "path": "instrumentation/jmx-metrics/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jmx/JmxMetricInsightInstaller.java",
+          "source": "merged-3",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/46a4bdbef1727343e0a13cc153e5b9275fa55598/instrumentation/jmx-metrics/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jmx/JmxMetricInsightInstaller.java"
+        },
+        "reviewed": {
+          "excerpt": "    if (v3Preview) {\n      // include all stable metrics excepted for jvm metrics as they overlap runtime-telemetry\n      jmx.internalMetricsSystemFilter(IncludeExclude.builder().setExcluded(\"jvm\").build());\n\n      List<String> unstableInclude =\n          config\n              .get(\"metrics\")\n              .get(\"experimental\")\n              .getScalarList(\"included\", String.class, emptyList());\n\n      if (!unstableInclude.isEmpty()) {\n        // only include explicitly opted-in, others will be excluded\n        jmx.internalMetricsUnstableMetricsFilter(\n            IncludeExclude.builder().setIncluded(unstableInclude).build());\n      }\n\n    } else {",
+          "path": "instrumentation/jmx-metrics/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jmx/JmxMetricInsightInstaller.java",
+          "source": "reviewed-3",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d7523926e89d79fa3ed5c6dbb7998c21c38b6f7f/instrumentation/jmx-metrics/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jmx/JmxMetricInsightInstaller.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86iGFvF",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a1219cf60d4f706fba446db1e121b2f63a39b7e2/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/JmxTelemetryBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/46a4bdbef1727343e0a13cc153e5b9275fa55598/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/JmxTelemetryBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/46a4bdbef1727343e0a13cc153e5b9275fa55598/instrumentation/jmx-metrics/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jmx/JmxMetricInsightInstaller.java"
+      ],
+      "id": "PRRT_kwDODJKVX86icdBw",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a1219cf60d4f706fba446db1e121b2f63a39b7e2/instrumentation/jmx-metrics/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jmx/JmxMetricInsightInstaller.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/46a4bdbef1727343e0a13cc153e5b9275fa55598/instrumentation/jmx-metrics/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jmx/JmxMetricInsightInstaller.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/266367cf77b9bf06d36c6514f0c1047f1b0f82e2"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    List<String> systemsConfig =\n        !v3Preview && unstableInclude.isEmpty()\n            ? config.get(\"target\").getScalarList(\"system\", String.class, emptyList())\n            : emptyList();\n\n    if (!systemsConfig.isEmpty()) {\n      InternalMetricsDefinitions metricsDefinitions =\n          new InternalMetricsDefinitions(JmxMetricInsightInstaller.class.getClassLoader());\n\n      logger.log(\n          WARNING,\n          \"'otel.jmx.target.system' is deprecated and will be removed in 3.0.\"\n              + \" Remove it to collect stable metrics automatically, except JVM metrics.\"\n              + \" Use 'otel.jmx.metrics.experimental.included' to opt in to unstable metrics;\"\n              + \" a nonempty value takes precedence over 'otel.jmx.target.system'.\");",
+          "path": "instrumentation/jmx-metrics/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jmx/JmxMetricInsightInstaller.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/46a4bdbef1727343e0a13cc153e5b9275fa55598/instrumentation/jmx-metrics/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jmx/JmxMetricInsightInstaller.java"
+        },
+        "reviewed": {
+          "excerpt": "    // otel.jmx.target.system support will be removed in v3\n    List<String> systemsConfig =\n        config.get(\"target\").getScalarList(\"system\", String.class, emptyList());\n    if (!systemsConfig.isEmpty()) {\n      logger.log(WARNING, \"'otel.jmx.target.system' is deprecated and will be removed in 3.x.\");\n    }\n\n    if (v3Preview) {",
+          "path": "instrumentation/jmx-metrics/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jmx/JmxMetricInsightInstaller.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a1219cf60d4f706fba446db1e121b2f63a39b7e2/instrumentation/jmx-metrics/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jmx/JmxMetricInsightInstaller.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86icdDK",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ddbf338162ce5251acb96332d7803c70c19cbfea/instrumentation/jmx-metrics/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jmx/JmxMetricInsightInstaller.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/46a4bdbef1727343e0a13cc153e5b9275fa55598/instrumentation/jmx-metrics/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jmx/JmxMetricInsightInstaller.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/0d410b77668df8da3c1c213bd614fed5f0ae0e59"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    List<String> unstableInclude =\n        config\n            .get(\"metrics\")\n            .get(\"experimental\")\n            .getScalarList(\"included\", String.class, emptyList());\n    List<String> systemsConfig =\n        !v3Preview && unstableInclude.isEmpty()\n            ? config.get(\"target\").getScalarList(\"system\", String.class, emptyList())\n            : emptyList();",
+          "path": "instrumentation/jmx-metrics/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jmx/JmxMetricInsightInstaller.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/46a4bdbef1727343e0a13cc153e5b9275fa55598/instrumentation/jmx-metrics/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jmx/JmxMetricInsightInstaller.java"
+        },
+        "reviewed": {
+          "excerpt": "    if (!v3Preview) {\n      systemsConfig = config.get(\"target\").getScalarList(\"system\", String.class, emptyList());\n      if (!systemsConfig.isEmpty()) {\n        logger.log(\n            WARNING,\n            \"'otel.jmx.target.system' is deprecated and will be removed in 3.0.\"\n                + \" Stable metrics are enabled automatically; use 'otel.jmx.metrics.experimental.included'\"\n                + \" to opt in to unstable metrics.\");\n      }\n    }\n\n    if (v3Preview) {\n      // include all stable metrics excepted for jvm metrics as they overlap runtime-telemetry\n      jmx.internalMetricsSystemFilter(IncludeExclude.builder().setExcluded(\"jvm\").build());\n\n      List<String> unstableInclude =\n          config\n              .get(\"metrics\")\n              .get(\"experimental\")\n              .getScalarList(\"included\", String.class, emptyList());",
+          "path": "instrumentation/jmx-metrics/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jmx/JmxMetricInsightInstaller.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ddbf338162ce5251acb96332d7803c70c19cbfea/instrumentation/jmx-metrics/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jmx/JmxMetricInsightInstaller.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86ijPRF",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/89390fc8990d3e81e872e3201ab84964c968319a/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/InternalMetricsDefinitions.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/46a4bdbef1727343e0a13cc153e5b9275fa55598/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/InternalMetricsDefinitions.java"
+      ],
+      "id": "PRRT_kwDODJKVX86iltz2",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/82bd931245713179958edd7bf1b1215e23edf036/instrumentation/jmx-metrics/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jmx/JmxMetricInsightInstaller.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/46a4bdbef1727343e0a13cc153e5b9275fa55598/instrumentation/jmx-metrics/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jmx/JmxMetricInsightInstaller.java"
+      ],
+      "id": "PRRT_kwDODJKVX86jAT2V",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/82bd931245713179958edd7bf1b1215e23edf036/instrumentation/jmx-metrics/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/82bd931245713179958edd7bf1b1215e23edf036/instrumentation/jmx-metrics/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jmx/JmxMetricInsightInstaller.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/46a4bdbef1727343e0a13cc153e5b9275fa55598/instrumentation/jmx-metrics/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/46a4bdbef1727343e0a13cc153e5b9275fa55598/instrumentation/jmx-metrics/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jmx/JmxMetricInsightInstaller.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/b9cb74d56b4ae3a792411fda989d771e7a13c820"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "This example will enable all stable metrics except the JMX-based `jvm` definitions (which are provided by `runtime-telemetry`) and all the non-stable metrics matching the `jetty.*` and `kafka.*` patterns.",
+          "path": "instrumentation/jmx-metrics/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/46a4bdbef1727343e0a13cc153e5b9275fa55598/instrumentation/jmx-metrics/README.md"
+        },
+        "reviewed": {
+          "excerpt": "This example will enable all stable metrics (for any supported system) and all the non-stable metrics matching the `jetty.*` and `kafka.*` patterns.",
+          "path": "instrumentation/jmx-metrics/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/82bd931245713179958edd7bf1b1215e23edf036/instrumentation/jmx-metrics/README.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86jAT3E",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b9cb74d56b4ae3a792411fda989d771e7a13c820/instrumentation/jmx-metrics/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jmx/JmxMetricInsightInstaller.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/46a4bdbef1727343e0a13cc153e5b9275fa55598/instrumentation/jmx-metrics/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jmx/JmxMetricInsightInstaller.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/0d410b77668df8da3c1c213bd614fed5f0ae0e59"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    List<String> unstableInclude =\n        config\n            .get(\"metrics\")\n            .get(\"experimental\")\n            .getScalarList(\"included\", String.class, emptyList());\n    List<String> systemsConfig =\n        !v3Preview && unstableInclude.isEmpty()\n            ? config.get(\"target\").getScalarList(\"system\", String.class, emptyList())\n            : emptyList();\n\n    if (!systemsConfig.isEmpty()) {",
+          "path": "instrumentation/jmx-metrics/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jmx/JmxMetricInsightInstaller.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/46a4bdbef1727343e0a13cc153e5b9275fa55598/instrumentation/jmx-metrics/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jmx/JmxMetricInsightInstaller.java"
+        },
+        "reviewed": {
+          "excerpt": "    if (v3Preview) {\n      // include all stable metrics excepted for jvm metrics as they overlap runtime-telemetry\n      jmx.internalMetricsSystemFilter(IncludeExclude.builder().setExcluded(\"jvm\").build());\n\n      List<String> unstableInclude =\n          config\n              .get(\"metrics\")\n              .get(\"experimental\")\n              .getScalarList(\"included\", String.class, emptyList());\n\n      if (!unstableInclude.isEmpty()) {\n        // only include explicitly opted-in, others will be excluded\n        jmx.internalMetricsUnstableMetricsFilter(\n            IncludeExclude.builder().setIncluded(unstableInclude).build());\n      }\n\n    } else {",
+          "path": "instrumentation/jmx-metrics/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jmx/JmxMetricInsightInstaller.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b9cb74d56b4ae3a792411fda989d771e7a13c820/instrumentation/jmx-metrics/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jmx/JmxMetricInsightInstaller.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86jwfw2",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b9cb74d56b4ae3a792411fda989d771e7a13c820/instrumentation/jmx-metrics/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jmx/JmxMetricInsightInstaller.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/46a4bdbef1727343e0a13cc153e5b9275fa55598/instrumentation/jmx-metrics/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jmx/JmxMetricInsightInstaller.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/44ab558d98ae47c7ea01599aaaafc3ff9fbd4505"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    List<String> unstableInclude =\n        config\n            .get(\"metrics\")\n            .get(\"experimental\")\n            .getScalarList(\"included\", String.class, emptyList());\n    List<String> systemsConfig =\n        !v3Preview && unstableInclude.isEmpty()\n            ? config.get(\"target\").getScalarList(\"system\", String.class, emptyList())\n            : emptyList();\n\n    if (!systemsConfig.isEmpty()) {",
+          "path": "instrumentation/jmx-metrics/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jmx/JmxMetricInsightInstaller.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/46a4bdbef1727343e0a13cc153e5b9275fa55598/instrumentation/jmx-metrics/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jmx/JmxMetricInsightInstaller.java"
+        },
+        "reviewed": {
+          "excerpt": "    List<String> systemsConfig = emptyList();\n    if (!v3Preview) {\n      systemsConfig = config.get(\"target\").getScalarList(\"system\", String.class, emptyList());\n      if (!systemsConfig.isEmpty()) {\n        logger.log(\n            WARNING,\n            \"'otel.jmx.target.system' is deprecated and will be removed in 3.0.\"\n                + \" Stable metrics are enabled automatically; use 'otel.jmx.metrics.experimental.included'\"\n                + \" to opt in to unstable metrics.\");\n      }\n    }\n\n    if (v3Preview) {",
+          "path": "instrumentation/jmx-metrics/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jmx/JmxMetricInsightInstaller.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b9cb74d56b4ae3a792411fda989d771e7a13c820/instrumentation/jmx-metrics/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jmx/JmxMetricInsightInstaller.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86jxoGK",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b9cb74d56b4ae3a792411fda989d771e7a13c820/instrumentation/jmx-metrics/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jmx/JmxMetricInsightInstaller.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/46a4bdbef1727343e0a13cc153e5b9275fa55598/instrumentation/jmx-metrics/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jmx/JmxMetricInsightInstaller.java"
+      ],
+      "id": "PRRT_kwDODJKVX86jxq0Z",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b9cb74d56b4ae3a792411fda989d771e7a13c820/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/engine/FilteringMeter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/46a4bdbef1727343e0a13cc153e5b9275fa55598/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/engine/FilteringMeter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/c69d47baa5466a6e363882c512fee8984640365f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private Meter getMeterAndLog(String metricName) {\n    if (metrics.test(metricName)) {\n      return delegate;\n    }\n    logger.log(FINE, \"Metric is filtered out by configuration: {0}\", metricName);\n    return NOOP_METER;\n  }",
+          "path": "instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/engine/FilteringMeter.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/46a4bdbef1727343e0a13cc153e5b9275fa55598/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/engine/FilteringMeter.java"
+        },
+        "reviewed": {
+          "excerpt": "  private Meter getMeterAndLog(String metricName) {\n    if (metrics.matches(metricName)) {\n      return delegate;\n    }\n    logger.log(FINE, \"Metric is filtered out by configuration: \" + metricName);\n    return NOOP_METER;\n  }",
+          "path": "instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/engine/FilteringMeter.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b9cb74d56b4ae3a792411fda989d771e7a13c820/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/engine/FilteringMeter.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86jyfY6",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6b1656b4d6716d76c891130ebceafe88d27375c/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/JmxTelemetryBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/46a4bdbef1727343e0a13cc153e5b9275fa55598/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/JmxTelemetryBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/4e857e288cd3456e0fba9e5ff350aad6872d21e1"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @CanIgnoreReturnValue\n  public JmxTelemetryBuilder setInternalMetricsSystemFilter(IncludeExclude systemFilter) {\n    internalMetricsSystemFilter = requireNonNull(systemFilter, \"systemFilter\");\n    return this;\n  }\n\n  /**\n   * Configure which unstable internal metrics should be enabled, unless enabled they are\n   * filtered-out.\n   *\n   * @param metricsFilter metric filter\n   * @return this\n   */\n  @CanIgnoreReturnValue\n  public JmxTelemetryBuilder setInternalMetricsUnstableMetricsFilter(IncludeExclude metricsFilter) {\n    internalMetricsUnstableMetricsFilter = requireNonNull(metricsFilter, \"metricsFilter\");\n    return this;\n  }",
+          "path": "instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/JmxTelemetryBuilder.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/46a4bdbef1727343e0a13cc153e5b9275fa55598/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/JmxTelemetryBuilder.java"
+        },
+        "reviewed": {
+          "excerpt": "  @CanIgnoreReturnValue\n  public JmxTelemetryBuilder internalMetricsSystemFilter(IncludeExclude systemFilter) {\n    internalMetricsSystemFilter = requireNonNull(systemFilter, \"systemFilter\");\n    return this;\n  }\n\n  /**\n   * Configure which unstable internal metrics should be enabled, unless enabled they are\n   * filtered-out.\n   *\n   * @param metricsFilter metric filter\n   * @return this\n   */\n  @CanIgnoreReturnValue\n  public JmxTelemetryBuilder internalMetricsUnstableMetricsFilter(IncludeExclude metricsFilter) {\n    internalMetricsUnstableMetricsFilter = requireNonNull(metricsFilter, \"metricsFilter\");\n    return this;\n  }",
+          "path": "instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/JmxTelemetryBuilder.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6b1656b4d6716d76c891130ebceafe88d27375c/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/JmxTelemetryBuilder.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86kzLLE",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/52c45ba88ab0e7bebebb6d8a180cd0b5b6a932f6/instrumentation/jmx-metrics/library/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/46a4bdbef1727343e0a13cc153e5b9275fa55598/instrumentation/jmx-metrics/library/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/504216744ba26a02c179793e0f961b1b030743ae"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  .setInternalMetricsSystemFilter(IncludeExclude.builder().build()) // load internal metrics for all systems, this will load all internal stable metrics.\n  .setInternalMetricsUnstableMetricsFilter(IncludeExclude.builder().setIncluded(\"kafka.*\").build()) // opt-in for all `kafka.*` internal unstable metrics",
+          "path": "instrumentation/jmx-metrics/library/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/46a4bdbef1727343e0a13cc153e5b9275fa55598/instrumentation/jmx-metrics/library/README.md"
+        },
+        "reviewed": {
+          "excerpt": "  .internalMetricsSystemFilter(IncludeExclude.builder().build()) // load internal metrics for all systems, this will load all internal stable metrics.\n  .internalMetricsUnstableMetricsFilter(IncludeExclude.builder().setIncluded(\"kafka.*\").build()) // opt-in for all `kafka.*` internal unstable metrics",
+          "path": "instrumentation/jmx-metrics/library/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/52c45ba88ab0e7bebebb6d8a180cd0b5b6a932f6/instrumentation/jmx-metrics/library/README.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86lHC3y",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b441e575a2210e73321feb3f812495e0bb4a067c/declarative-config-bridge/src/main/java/io/opentelemetry/instrumentation/config/bridge/ConfigPropertiesBackedDeclarativeConfigProperties.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/46a4bdbef1727343e0a13cc153e5b9275fa55598/declarative-config-bridge/src/main/java/io/opentelemetry/instrumentation/config/bridge/ConfigPropertiesBackedDeclarativeConfigProperties.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b441e575a2210e73321feb3f812495e0bb4a067c/declarative-config-bridge/src/test/java/io/opentelemetry/instrumentation/config/bridge/ConfigPropertiesBackedDeclarativeConfigPropertiesTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/46a4bdbef1727343e0a13cc153e5b9275fa55598/declarative-config-bridge/src/test/java/io/opentelemetry/instrumentation/config/bridge/ConfigPropertiesBackedDeclarativeConfigPropertiesTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/46a4bdbef1727343e0a13cc153e5b9275fa55598/instrumentation/jmx-metrics/metadata.yaml"
+      ],
+      "id": "PRRT_kwDODJKVX86mldmm",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b441e575a2210e73321feb3f812495e0bb4a067c/instrumentation/jmx-metrics/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jmx/JmxMetricInsightInstaller.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/46a4bdbef1727343e0a13cc153e5b9275fa55598/instrumentation/jmx-metrics/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jmx/JmxMetricInsightInstaller.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/9431759a075e51991ba9e33542822360e4fa6f59"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      // JVM rules overlap with runtime-telemetry.\n      jmx.setInternalMetricsSystemFilter(IncludeExclude.builder().setExcluded(\"jvm\").build());",
+          "path": "instrumentation/jmx-metrics/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jmx/JmxMetricInsightInstaller.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/46a4bdbef1727343e0a13cc153e5b9275fa55598/instrumentation/jmx-metrics/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jmx/JmxMetricInsightInstaller.java"
+        },
+        "reviewed": {
+          "excerpt": "      // include all stable metrics excepted for jvm metrics as they overlap runtime-telemetry\n      jmx.setInternalMetricsSystemFilter(IncludeExclude.builder().setExcluded(\"jvm\").build());",
+          "path": "instrumentation/jmx-metrics/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jmx/JmxMetricInsightInstaller.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b441e575a2210e73321feb3f812495e0bb4a067c/instrumentation/jmx-metrics/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jmx/JmxMetricInsightInstaller.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86mldnN",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b441e575a2210e73321feb3f812495e0bb4a067c/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/TargetSystemTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/46a4bdbef1727343e0a13cc153e5b9275fa55598/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/TargetSystemTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/9431759a075e51991ba9e33542822360e4fa6f59"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "   * @param experimentalInclude comma-separated list of metric-name glob patterns used to enable\n   *     non-stable metrics\n   * @return map of otel configuration properties for JMX testing\n   */\n  protected Map<String, String> otelConfigPropertiesExperimentalOptIn(String experimentalInclude) {",
+          "path": "instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/TargetSystemTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/46a4bdbef1727343e0a13cc153e5b9275fa55598/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/TargetSystemTest.java"
+        },
+        "reviewed": {
+          "excerpt": "   * @param experimentalInclude comma-separated list of systems for which we need to enable\n   *     non-stable metrics\n   * @return map of otel configuration properties for JMX testing\n   */\n  protected Map<String, String> otelConfigPropertiesExperimentalOptIn(String experimentalInclude) {",
+          "path": "instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/TargetSystemTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b441e575a2210e73321feb3f812495e0bb4a067c/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/TargetSystemTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86mldnk",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a0b51c208a37b8b975d91db7f5863af5b54a5974/instrumentation/jmx-metrics/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/46a4bdbef1727343e0a13cc153e5b9275fa55598/instrumentation/jmx-metrics/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a0b51c208a37b8b975d91db7f5863af5b54a5974/instrumentation/jmx-metrics/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jmx/JmxMetricInsightInstaller.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/46a4bdbef1727343e0a13cc153e5b9275fa55598/instrumentation/jmx-metrics/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jmx/JmxMetricInsightInstaller.java"
+      ],
+      "id": "PRRT_kwDODJKVX86nYNtx",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

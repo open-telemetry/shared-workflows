@@ -1,0 +1,144 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "d3d492ac6105cf0058ccd67b33a0bddec59c09edc37e6749d2983583e6d4be97",
+  "input_digest": "62156c4c97f3d7a96e64dd49b5a6e81f276ab15d158f5a76355cd1054419f1ac",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "id": "PRRT_kwDODJKVX859v_UK",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2f0600fda232b677e0c5a41a8242142628679355/instrumentation/spring/spring-webmvc/spring-webmvc-6.0/library/src/main/java/io/opentelemetry/instrumentation/spring/webmvc/v6_0/internal/SpringMvcBuilderUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/78f146acc4edc2586945acaf20bec195e255d489/instrumentation/spring/spring-webmvc/spring-webmvc-6.0/library/src/main/java/io/opentelemetry/instrumentation/spring/webmvc/v6_0/internal/SpringMvcBuilderUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/0ae0acd2a5869d58fe1afae65fadab024b058796"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    requireNonNull(builderExtractor, \"builderExtractor\")\n        .apply(builder)\n        .configure(new CommonConfig(openTelemetry));\n    return builder;",
+          "path": "instrumentation/spring/spring-webmvc/spring-webmvc-6.0/library/src/main/java/io/opentelemetry/instrumentation/spring/webmvc/v6_0/internal/SpringMvcBuilderUtil.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/78f146acc4edc2586945acaf20bec195e255d489/instrumentation/spring/spring-webmvc/spring-webmvc-6.0/library/src/main/java/io/opentelemetry/instrumentation/spring/webmvc/v6_0/internal/SpringMvcBuilderUtil.java"
+        },
+        "reviewed": {
+          "excerpt": "    if (builderExtractor != null) {\n      requireNonNull(builderExtractor).apply(builder).configure(new CommonConfig(openTelemetry));\n    }\n    return builder;",
+          "path": "instrumentation/spring/spring-webmvc/spring-webmvc-6.0/library/src/main/java/io/opentelemetry/instrumentation/spring/webmvc/v6_0/internal/SpringMvcBuilderUtil.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2f0600fda232b677e0c5a41a8242142628679355/instrumentation/spring/spring-webmvc/spring-webmvc-6.0/library/src/main/java/io/opentelemetry/instrumentation/spring/webmvc/v6_0/internal/SpringMvcBuilderUtil.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86A1dsN",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2f0600fda232b677e0c5a41a8242142628679355/instrumentation/spring/spring-webmvc/spring-webmvc-5.3/library/src/main/java/io/opentelemetry/instrumentation/spring/webmvc/v5_3/internal/SpringMvcBuilderUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/78f146acc4edc2586945acaf20bec195e255d489/instrumentation/spring/spring-webmvc/spring-webmvc-5.3/library/src/main/java/io/opentelemetry/instrumentation/spring/webmvc/v5_3/internal/SpringMvcBuilderUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/0ae0acd2a5869d58fe1afae65fadab024b058796"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    requireNonNull(builderExtractor, \"builderExtractor\")\n        .apply(builder)\n        .configure(new CommonConfig(openTelemetry));\n    return builder;",
+          "path": "instrumentation/spring/spring-webmvc/spring-webmvc-5.3/library/src/main/java/io/opentelemetry/instrumentation/spring/webmvc/v5_3/internal/SpringMvcBuilderUtil.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/78f146acc4edc2586945acaf20bec195e255d489/instrumentation/spring/spring-webmvc/spring-webmvc-5.3/library/src/main/java/io/opentelemetry/instrumentation/spring/webmvc/v5_3/internal/SpringMvcBuilderUtil.java"
+        },
+        "reviewed": {
+          "excerpt": "    if (builderExtractor != null) {\n      builderExtractor.apply(builder).configure(new CommonConfig(openTelemetry));\n    }\n    return builder;",
+          "path": "instrumentation/spring/spring-webmvc/spring-webmvc-5.3/library/src/main/java/io/opentelemetry/instrumentation/spring/webmvc/v5_3/internal/SpringMvcBuilderUtil.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2f0600fda232b677e0c5a41a8242142628679355/instrumentation/spring/spring-webmvc/spring-webmvc-5.3/library/src/main/java/io/opentelemetry/instrumentation/spring/webmvc/v5_3/internal/SpringMvcBuilderUtil.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86A1dsU",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2f0600fda232b677e0c5a41a8242142628679355/instrumentation/spring/spring-webflux/spring-webflux-5.3/library/src/main/java/io/opentelemetry/instrumentation/spring/webflux/v5_3/internal/SpringWebfluxBuilderUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/78f146acc4edc2586945acaf20bec195e255d489/instrumentation/spring/spring-webflux/spring-webflux-5.3/library/src/main/java/io/opentelemetry/instrumentation/spring/webflux/v5_3/internal/SpringWebfluxBuilderUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/0ae0acd2a5869d58fe1afae65fadab024b058796"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public static SpringWebfluxClientTelemetryBuilder applyClientCommonConfig(\n      SpringWebfluxClientTelemetryBuilder builder, OpenTelemetry openTelemetry) {\n    // clientBuilderExtractor is guaranteed non-null because the builder class registers it during\n    // static initialization, before a builder instance can be passed here\n    requireNonNull(clientBuilderExtractor, \"clientBuilderExtractor\")\n        .apply(builder)\n        .configure(new CommonConfig(openTelemetry));\n    return builder;\n  }",
+          "path": "instrumentation/spring/spring-webflux/spring-webflux-5.3/library/src/main/java/io/opentelemetry/instrumentation/spring/webflux/v5_3/internal/SpringWebfluxBuilderUtil.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/78f146acc4edc2586945acaf20bec195e255d489/instrumentation/spring/spring-webflux/spring-webflux-5.3/library/src/main/java/io/opentelemetry/instrumentation/spring/webflux/v5_3/internal/SpringWebfluxBuilderUtil.java"
+        },
+        "reviewed": {
+          "excerpt": "  public static SpringWebfluxClientTelemetryBuilder applyClientCommonConfig(\n      SpringWebfluxClientTelemetryBuilder builder, OpenTelemetry openTelemetry) {\n    // clientBuilderExtractor is guaranteed non-null because the builder class registers it during\n    // static initialization, before a builder instance can be passed here\n    if (clientBuilderExtractor != null) {\n      clientBuilderExtractor.apply(builder).configure(new CommonConfig(openTelemetry));\n    }\n    return builder;\n  }",
+          "path": "instrumentation/spring/spring-webflux/spring-webflux-5.3/library/src/main/java/io/opentelemetry/instrumentation/spring/webflux/v5_3/internal/SpringWebfluxBuilderUtil.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2f0600fda232b677e0c5a41a8242142628679355/instrumentation/spring/spring-webflux/spring-webflux-5.3/library/src/main/java/io/opentelemetry/instrumentation/spring/webflux/v5_3/internal/SpringWebfluxBuilderUtil.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86A1dsW",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2f0600fda232b677e0c5a41a8242142628679355/instrumentation/spring/spring-webflux/spring-webflux-5.3/library/src/main/java/io/opentelemetry/instrumentation/spring/webflux/v5_3/internal/SpringWebfluxBuilderUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/78f146acc4edc2586945acaf20bec195e255d489/instrumentation/spring/spring-webflux/spring-webflux-5.3/library/src/main/java/io/opentelemetry/instrumentation/spring/webflux/v5_3/internal/SpringWebfluxBuilderUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/0ae0acd2a5869d58fe1afae65fadab024b058796"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    requireNonNull(serverBuilderExtractor, \"serverBuilderExtractor\")\n        .apply(builder)\n        .configure(new CommonConfig(openTelemetry));\n    return builder;",
+          "path": "instrumentation/spring/spring-webflux/spring-webflux-5.3/library/src/main/java/io/opentelemetry/instrumentation/spring/webflux/v5_3/internal/SpringWebfluxBuilderUtil.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/78f146acc4edc2586945acaf20bec195e255d489/instrumentation/spring/spring-webflux/spring-webflux-5.3/library/src/main/java/io/opentelemetry/instrumentation/spring/webflux/v5_3/internal/SpringWebfluxBuilderUtil.java"
+        },
+        "reviewed": {
+          "excerpt": "    if (serverBuilderExtractor != null) {\n      serverBuilderExtractor.apply(builder).configure(new CommonConfig(openTelemetry));\n    }\n    return builder;",
+          "path": "instrumentation/spring/spring-webflux/spring-webflux-5.3/library/src/main/java/io/opentelemetry/instrumentation/spring/webflux/v5_3/internal/SpringWebfluxBuilderUtil.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2f0600fda232b677e0c5a41a8242142628679355/instrumentation/spring/spring-webflux/spring-webflux-5.3/library/src/main/java/io/opentelemetry/instrumentation/spring/webflux/v5_3/internal/SpringWebfluxBuilderUtil.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86A1dsc",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2f0600fda232b677e0c5a41a8242142628679355/instrumentation/spring/spring-web/spring-web-3.1/library/src/main/java/io/opentelemetry/instrumentation/spring/web/v3_1/internal/WebTelemetryUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/78f146acc4edc2586945acaf20bec195e255d489/instrumentation/spring/spring-web/spring-web-3.1/library/src/main/java/io/opentelemetry/instrumentation/spring/web/v3_1/internal/WebTelemetryUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/0ae0acd2a5869d58fe1afae65fadab024b058796"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    requireNonNull(builderExtractor, \"builderExtractor\")\n        .apply(builder)\n        .configure(new CommonConfig(openTelemetry));\n    return builder;",
+          "path": "instrumentation/spring/spring-web/spring-web-3.1/library/src/main/java/io/opentelemetry/instrumentation/spring/web/v3_1/internal/WebTelemetryUtil.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/78f146acc4edc2586945acaf20bec195e255d489/instrumentation/spring/spring-web/spring-web-3.1/library/src/main/java/io/opentelemetry/instrumentation/spring/web/v3_1/internal/WebTelemetryUtil.java"
+        },
+        "reviewed": {
+          "excerpt": "    if (builderExtractor != null) {\n      builderExtractor.apply(builder).configure(new CommonConfig(openTelemetry));\n    }\n    return builder;",
+          "path": "instrumentation/spring/spring-web/spring-web-3.1/library/src/main/java/io/opentelemetry/instrumentation/spring/web/v3_1/internal/WebTelemetryUtil.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2f0600fda232b677e0c5a41a8242142628679355/instrumentation/spring/spring-web/spring-web-3.1/library/src/main/java/io/opentelemetry/instrumentation/spring/web/v3_1/internal/WebTelemetryUtil.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86A1dsh",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

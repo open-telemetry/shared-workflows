@@ -1,0 +1,104 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "ace2e82a774acecb02d4b52931b0cf81b18919d0c5df36cb644c6d4890279053",
+  "input_digest": "6835230194746a50e9cd84d0c474dbddeec57b3f3544eb3b6f091f74aa98a1dc",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/65325a64e5731f08d52d3df6d93e10c806fd6619/instrumentation/redisson/redisson-common-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redisson/common/v3_0/ContextPropagatingCompletableFuture.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/26c08ace6c3dcd3402498db10cb4dcf037cb2906/instrumentation/redisson/redisson-common-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redisson/common/v3_0/ContextPropagatingCompletableFuture.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/65325a64e5731f08d52d3df6d93e10c806fd6619/instrumentation/redisson/redisson-common-3.0/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/redisson/AbstractRedissonAsyncClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/26c08ace6c3dcd3402498db10cb4dcf037cb2906/instrumentation/redisson/redisson-common-3.0/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/redisson/AbstractRedissonAsyncClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/65325a64e5731f08d52d3df6d93e10c806fd6619/instrumentation/redisson/redisson-3.17/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/26c08ace6c3dcd3402498db10cb4dcf037cb2906/instrumentation/redisson/redisson-3.17/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/65325a64e5731f08d52d3df6d93e10c806fd6619/instrumentation/redisson/redisson-3.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/26c08ace6c3dcd3402498db10cb4dcf037cb2906/instrumentation/redisson/redisson-3.0/javaagent/build.gradle.kts"
+      ],
+      "id": "PRRT_kwDODJKVX86VKmBn",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/65325a64e5731f08d52d3df6d93e10c806fd6619/instrumentation/redisson/redisson-common-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redisson/common/v3_0/ContextPropagatingCompletableFuture.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/26c08ace6c3dcd3402498db10cb4dcf037cb2906/instrumentation/redisson/redisson-common-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redisson/common/v3_0/ContextPropagatingCompletableFuture.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/f55250c380b5f7869516253fc0875a7e6a1820f4"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public boolean completeExceptionally(Throwable error) {\n    if (error instanceof CancellationException) {\n      // Redisson 3.26+ cancels connection acquisition by completing the future exceptionally.\n      if (!delegate.completeExceptionally(error)) {\n        return false;\n      }",
+          "path": "instrumentation/redisson/redisson-common-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redisson/common/v3_0/ContextPropagatingCompletableFuture.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/26c08ace6c3dcd3402498db10cb4dcf037cb2906/instrumentation/redisson/redisson-common-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redisson/common/v3_0/ContextPropagatingCompletableFuture.java"
+        },
+        "reviewed": {
+          "excerpt": "  public boolean completeExceptionally(Throwable error) {\n    if (error instanceof CancellationException) {\n      // Redisson 4.x cancels connection acquisition by completing the future exceptionally.\n      if (!delegate.completeExceptionally(error)) {\n        return false;\n      }",
+          "path": "instrumentation/redisson/redisson-common-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redisson/common/v3_0/ContextPropagatingCompletableFuture.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/65325a64e5731f08d52d3df6d93e10c806fd6619/instrumentation/redisson/redisson-common-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redisson/common/v3_0/ContextPropagatingCompletableFuture.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86V1xzm",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f55250c380b5f7869516253fc0875a7e6a1820f4/instrumentation/redisson/redisson-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redisson/v3_0/ContextPropagatingRFuture.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/26c08ace6c3dcd3402498db10cb4dcf037cb2906/instrumentation/redisson/redisson-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redisson/v3_0/ContextPropagatingRFuture.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/95d8b372b983cb552b6a3b45f6e25bd2b72c8c5e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            if (delegate.isCancelled()) {\n              cancelFromDelegate();\n            } else if (error != null) {\n              tryFailure(error);\n            } else {\n              trySuccess(result);\n            }\n          }\n        });\n  }\n\n  public static <T> RFuture<T> wrap(RFuture<T> delegate, Context context) {\n    if (context == Context.root() || delegate instanceof ContextPropagatingRFuture) {\n      return delegate;\n    }\n    return new ContextPropagatingRFuture<>(delegate, context);\n  }\n\n  @SuppressWarnings(\"UnsynchronizedOverridesSynchronized\")\n  @Override\n  public boolean cancel(boolean mayInterruptIfRunning) {\n    if (!delegate.cancel(mayInterruptIfRunning)) {\n      return false;\n    }\n    cancelFromDelegate();\n    return true;\n  }\n\n  private boolean cancelFromDelegate() {\n    return super.cancel(false);\n  }\n}",
+          "path": "instrumentation/redisson/redisson-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redisson/v3_0/ContextPropagatingRFuture.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/26c08ace6c3dcd3402498db10cb4dcf037cb2906/instrumentation/redisson/redisson-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redisson/v3_0/ContextPropagatingRFuture.java"
+        },
+        "reviewed": {
+          "excerpt": "            if (delegate.isCancelled()) {\n              cancel(false);\n            } else if (error != null) {\n              tryFailure(error);\n            } else {\n              trySuccess(result);\n            }\n          }\n        });\n  }\n\n  public static <T> RFuture<T> wrap(RFuture<T> delegate, Context context) {\n    if (context == Context.root() || delegate instanceof ContextPropagatingRFuture) {\n      return delegate;\n    }\n    return new ContextPropagatingRFuture<>(delegate, context);\n  }\n}",
+          "path": "instrumentation/redisson/redisson-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redisson/v3_0/ContextPropagatingRFuture.java",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f55250c380b5f7869516253fc0875a7e6a1820f4/instrumentation/redisson/redisson-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redisson/v3_0/ContextPropagatingRFuture.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86WEFDM",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f55250c380b5f7869516253fc0875a7e6a1820f4/instrumentation/redisson/redisson-common-3.0/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/redisson/AbstractRedissonAsyncClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/26c08ace6c3dcd3402498db10cb4dcf037cb2906/instrumentation/redisson/redisson-common-3.0/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/redisson/AbstractRedissonAsyncClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/95d8b372b983cb552b6a3b45f6e25bd2b72c8c5e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      singleServerConfig\n          .setConnectionMinimumIdleSize(1)\n          .setConnectionPoolSize(1)\n          .setTimeout(5000)\n          .setRetryAttempts(0);",
+          "path": "instrumentation/redisson/redisson-common-3.0/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/redisson/AbstractRedissonAsyncClientTest.java",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/26c08ace6c3dcd3402498db10cb4dcf037cb2906/instrumentation/redisson/redisson-common-3.0/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/redisson/AbstractRedissonAsyncClientTest.java"
+        },
+        "reviewed": {
+          "excerpt": "      singleServerConfig\n          .setConnectionMinimumIdleSize(1)\n          .setConnectionPoolSize(1)\n          .setTimeout(750)\n          .setRetryAttempts(0);",
+          "path": "instrumentation/redisson/redisson-common-3.0/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/redisson/AbstractRedissonAsyncClientTest.java",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f55250c380b5f7869516253fc0875a7e6a1820f4/instrumentation/redisson/redisson-common-3.0/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/redisson/AbstractRedissonAsyncClientTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86WEFDP",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,474 @@
+{
+  "head": "fa5d5836f4a5c273147a1f912172195b2a995be3",
+  "merge": "2e004c89a332b3c2b08bcd015391cc9282bb5abf",
+  "merged": "2026-12-10T23:14:38Z",
+  "missing_roots": 0,
+  "number": 516,
+  "repo": "open-telemetry/semantic-conventions-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "adityareddy-dev"
+      },
+      "body": "The motivation is cost per background run, but the cached input count on the same `usage` object (`input_tokens_details.cached_tokens`) isn't recorded here, and cached input is billed at a lower rate. The inference span records it as `gen_ai.usage.cache_read.input_tokens`, along with `gen_ai.usage.reasoning.output_tokens`. Should both be on this span too, or are they left out on purpose?\n",
+      "created": "2026-10-21T22:48:47Z",
+      "hunk": "@@ -400,6 +412,18 @@ spans:\n           derived from its status: a completed generation maps to its stop reason, an incomplete\n           one to why it was cut short (for example `length` or `content_filter`), and a failed or\n           cancelled generation to `error`.\n+      - ref: gen_ai.usage.input_tokens",
+      "id": "PRRT_kwDOSUeMrM6u-3VW",
+      "opened": "2026-10-21T22:48:47Z",
+      "path": "model/gen-ai/spans.yaml",
+      "replies": [
+        {
+          "at": "2026-10-24T19:50:39Z",
+          "body": "Not on purpose, good catch. The fetched object is the same `Response` the Responses inference span reads usage from, so the fetch span should carry the same breakdown. Added in 438eedd...28a4579:\r\n\r\n- `gen_ai.usage.cache_read.input_tokens`, from `usage.input_tokens_details.cached_tokens`\r\n- `gen_ai.usage.reasoning.output_tokens`, from `usage.output_tokens_details.reasoning_tokens`\r\n- `gen_ai.usage.cache_write.input_tokens`, which the inference span also reads from `input_tokens_details`\r\n\r\nAll three use the inference span's requirement level (Recommended, when available and non-zero). They remain components of `gen_ai.usage.input_tokens` and `gen_ai.usage.output_tokens`, so the existing rule is unchanged: one value per `gen_ai.response.id`, never summed across spans. The OpenAI reference scenario now emits them on `fetch_response`, and the generated docs, report and changelog entry are updated. I also merged main to pick up #602.\r\n\r\n_Drafted with AI assistance (Claude), reviewed by me before posting._",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/516#discussion_r4368310866"
+        }
+      ],
+      "reviewed": "871d60d599874340eda5e75ac5f06d29aa8ead9d",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/516#discussion_r4342761978"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "Could we extend the shared conformance mock and the existing fetch scenario to retrieve one response as `in_progress` without usage, then `completed` with usage, then `completed` again with the same ID and token counts? That would demonstrate the polling lifecycle and repeated usage snapshots described by the new span note, without adding a separate scenario or scenario-local mock.\n\nThe current successful fetches follow two separate create calls. The pinned mock gives both generations `resp-mock-001`, so matching IDs here don't demonstrate repeated retrieval of one generation. [open-telemetry/semantic-conventions-conformance#501](https://github.com/open-telemetry/semantic-conventions-conformance/pull/501) fixes stored-response ID collisions. Once that change lands, please update the pin and reuse one created response's ID for the repeated fetch.",
+      "created": "2026-11-18T00:47:32Z",
+      "hunk": "@@ -1390,9 +1392,21 @@ def _emit_fetch_response_span(client, response_id, starting_after=None, stream=F\n             output_messages = responses_output_messages(fetched)\n             if output_messages:\n                 span.set_attribute(\"gen_ai.output.messages\", output_messages)\n-            # Token usage is intentionally NOT recorded on this span: no inference\n-            # happens on a fetch, and the fetched response's token counts belong to\n-            # the original generation (already accounted for on that operation).\n+            usage = getattr(fetched, \"usage\", None)",
+      "id": "PRRT_kwDOSUeMrM64uhJv",
+      "opened": "2026-11-18T00:53:18Z",
+      "path": "reference/scenarios/openai/scenario.py",
+      "replies": [
+        {
+          "at": "2026-11-20T08:33:59Z",
+          "body": "Agreed, the two successful fetches follow separate create calls, so they don't show repeated retrieval of one generation. My earlier reply to AgentGymLeader relied on those matching IDs, thanks for catching it.\r\n\r\nopen-telemetry/semantic-conventions-conformance#501 fixes the IDs, but the mock still returns a terminal response on every non-streaming GET, so the polling step needs a mock change as well. I'll open it against semantic-conventions-conformance (a background create whose first GET returns `in_progress` without usage, then `completed` with usage), unless you'd rather fold it into that PR. Once both land I'll bump the pin and fetch one created response three times in the existing scenario. The same mock change should also cover the scenario planned in #719.\r\n\r\n_Drafted with AI assistance (Claude)._",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/516#discussion_r4640191122"
+        },
+        {
+          "at": "2026-11-20T10:04:49Z",
+          "body": "Opened open-telemetry/semantic-conventions-conformance#504. It does not depend on open-telemetry/semantic-conventions-conformance#501; the two conflict on one storage line, and the PR description says how to resolve it.\r\n\r\nMoving the pin to current conformance main also regenerates `data.json` for six scenarios, openai included, and makes two `expected_violations` of the mcp scenario stale. Would you rather have that bump in its own PR, so this one only changes the fetch scenario?",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/516#discussion_r4641101319"
+        },
+        {
+          "at": "2026-11-20T23:15:53Z",
+          "body": "Done in 321c8ef: the pin now includes open-telemetry/semantic-conventions-conformance#501 and open-telemetry/semantic-conventions-conformance#504, and the fetch scenario creates one background response and fetches it three times, `in_progress` without usage, then `completed` twice with the same usage. Thanks for finishing the mock change.\r\n\r\nThe bump also picks up other conformance changes: coverage now keeps refinement attributes, which adds attributes to `data.json` in five scenarios, and MCP spans are classified before the GenAI span name check, so the mcp scenario drops its two span name expectations.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/516#discussion_r4648784607"
+        },
+        {
+          "at": "2026-11-20T23:38:31Z",
+          "body": "I sent https://github.com/open-telemetry/semantic-conventions-genai/pull/741, probably can merge that soon, then can rebase this. But shouldn't stop review of this PR. thanks!",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/516#discussion_r4648954709"
+        },
+        {
+          "at": "2026-11-22T07:52:20Z",
+          "body": "Thanks for #741. I merged main in, so the pin bump no longer shows up in this PR.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/516#discussion_r4657245719"
+        }
+      ],
+      "reviewed": "f96d095eb39591fa3d4237779d707bcb855b880f",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/516#discussion_r4607793289"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "No need to document aggregation here, #736 covers how to aggregate `gen_ai.usage.*` across spans.\n\n```suggestion\n      `gen_ai.response.id`.\n```\n",
+      "created": "2026-11-20T00:48:32Z",
+      "hunk": "@@ -629,6 +629,18 @@ spans:\n     note: |\n       The `gen_ai.operation.name` SHOULD be `fetch_response`.\n \n+      The fetch consumes no tokens, and token usage metrics are not reported for this operation.\n+      Token usage carried on the fetched response describes the generation identified by\n+      `gen_ai.response.id`. The same values may also be present on the inference span that\n+      started that generation and on other `fetch_response` spans for the same identifier, so\n+      `gen_ai.usage.*` attributes on this span MUST NOT be summed across spans. Consumers SHOULD\n+      keep one value per `gen_ai.response.id`.",
+      "id": "PRRT_kwDOSUeMrM65yYXG",
+      "opened": "2026-11-20T01:33:00Z",
+      "path": "model/gen-ai/spans.yaml",
+      "replies": [],
+      "reviewed": "f96d095eb39591fa3d4237779d707bcb855b880f",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/516#discussion_r4637112504"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "This paragraph explains motivation and uses OpenAI status names that the OpenAI refinement already covers. Could we drop it?\n\n```suggestion\n```",
+      "created": "2026-11-20T00:48:32Z",
+      "hunk": "@@ -629,6 +629,18 @@ spans:\n     note: |\n       The `gen_ai.operation.name` SHOULD be `fetch_response`.\n \n+      The fetch consumes no tokens, and token usage metrics are not reported for this operation.\n+      Token usage carried on the fetched response describes the generation identified by\n+      `gen_ai.response.id`. The same values may also be present on the inference span that\n+      started that generation and on other `fetch_response` spans for the same identifier, so\n+      `gen_ai.usage.*` attributes on this span MUST NOT be summed across spans. Consumers SHOULD\n+      keep one value per `gen_ai.response.id`.\n+\n+      For background execution, where the client polls with `fetch_response` until the response\n+      reaches a terminal status, the fetch that observes the terminal status is the first place\n+      the client sees usage. A fetch of a response that is still `queued` or `in_progress`\n+      carries no usage.",
+      "id": "PRRT_kwDOSUeMrM65yYXK",
+      "opened": "2026-11-20T01:33:00Z",
+      "path": "model/gen-ai/spans.yaml",
+      "replies": [],
+      "reviewed": "f96d095eb39591fa3d4237779d707bcb855b880f",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/516#discussion_r4637112511"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: same here, #736 documents that usage isn't additive across spans.\n\n```suggestion\n      - ref: gen_ai.usage.input_tokens\n        requirement_level:\n          recommended: If the fetched response carries token usage.\n      - ref: gen_ai.usage.output_tokens\n        requirement_level:\n          recommended: If the fetched response carries token usage.\n```\n",
+      "created": "2026-11-20T00:48:33Z",
+      "hunk": "@@ -686,6 +698,27 @@ spans:\n           derived from its status: a completed generation maps to its stop reason, an incomplete\n           one to why it was cut short (for example `length` or `content_filter`), and a failed or\n           cancelled generation to `error`.\n+      - ref: gen_ai.usage.input_tokens\n+        requirement_level:\n+          recommended: If the fetched response carries token usage.\n+        note: >\n+          The input token count of the generation identified by `gen_ai.response.id`, as carried\n+          on the fetched response. A snapshot of that generation, not additive across spans.\n+      - ref: gen_ai.usage.output_tokens\n+        requirement_level:\n+          recommended: If the fetched response carries token usage.\n+        note: >\n+          The output token count of the generation identified by `gen_ai.response.id`, as carried\n+          on the fetched response. A snapshot of that generation, not additive across spans.",
+      "id": "PRRT_kwDOSUeMrM65yYXS",
+      "opened": "2026-11-20T01:33:00Z",
+      "path": "model/gen-ai/spans.yaml",
+      "replies": [],
+      "reviewed": "f96d095eb39591fa3d4237779d707bcb855b880f",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/516#discussion_r4637112520"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: this copies the usage extraction from the Responses inference span. Could we pull it into a shared helper (e.g. `responses_usage_attributes(response) -> dict`) and use it in both places so they don't drift?",
+      "created": "2026-11-20T00:48:33Z",
+      "hunk": "@@ -1390,9 +1392,21 @@ def _emit_fetch_response_span(client, response_id, starting_after=None, stream=F\n             output_messages = responses_output_messages(fetched)\n             if output_messages:\n                 span.set_attribute(\"gen_ai.output.messages\", output_messages)\n-            # Token usage is intentionally NOT recorded on this span: no inference\n-            # happens on a fetch, and the fetched response's token counts belong to\n-            # the original generation (already accounted for on that operation).\n+            usage = getattr(fetched, \"usage\", None)\n+            if usage is not None:\n+                span.set_attribute(\"gen_ai.usage.input_tokens\", usage.input_tokens)\n+                span.set_attribute(\"gen_ai.usage.output_tokens\", usage.output_tokens)\n+                itd = getattr(usage, \"input_tokens_details\", None)\n+                otd = getattr(usage, \"output_tokens_details\", None)\n+                cached_tokens = getattr(itd, \"cached_tokens\", None) if itd else None\n+                cache_write_tokens = getattr(itd, \"cache_write_tokens\", None) if itd else None\n+                reasoning_tokens = getattr(otd, \"reasoning_tokens\", None) if otd else None\n+                if cached_tokens:\n+                    span.set_attribute(\"gen_ai.usage.cache_read.input_tokens\", cached_tokens)\n+                if cache_write_tokens:\n+                    span.set_attribute(\"gen_ai.usage.cache_write.input_tokens\", cache_write_tokens)\n+                if reasoning_tokens:\n+                    span.set_attribute(\"gen_ai.usage.reasoning.output_tokens\", reasoning_tokens)",
+      "id": "PRRT_kwDOSUeMrM65yYXW",
+      "opened": "2026-11-20T01:33:00Z",
+      "path": "reference/scenarios/openai/scenario.py",
+      "replies": [
+        {
+          "at": "2026-11-20T08:33:02Z",
+          "body": "Done in 691dae2: `responses_usage_attributes(response)` is now used by the Responses compaction inference path and by `_emit_fetch_response_span`, with the same emission rules. The other Responses paths only read input and output tokens, so I left them as they are.\r\n\r\n_Drafted with AI assistance (Claude)._",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/516#discussion_r4640182845"
+        }
+      ],
+      "reviewed": "f96d095eb39591fa3d4237779d707bcb855b880f",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/516#discussion_r4637112528"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "usage metrics are operation-specific now, so we can probably drop this sentence",
+      "created": "2026-11-20T01:32:34Z",
+      "hunk": "@@ -754,7 +754,9 @@ attributes:\n           value: \"fetch_response\"\n           brief: 'Fetch a previously generated model response by its identifier, without performing inference, such as [OpenAI Get a model response](https://platform.openai.com/docs/api-reference/responses/get)'\n           note: >\n-             Instrumentations SHOULD NOT report token usage (as attributes or metrics) for this operation.\n+             The fetch itself consumes no tokens and instrumentations SHOULD NOT report token usage",
+      "id": "PRRT_kwDOSUeMrM65zDb-",
+      "opened": "2026-11-20T01:33:00Z",
+      "path": "model/gen-ai/registry.yaml",
+      "replies": [
+        {
+          "at": "2026-11-20T08:33:20Z",
+          "body": "Dropped in d8024c9, along with the same clause in the span note.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/516#discussion_r4640185303"
+        }
+      ],
+      "reviewed": "f96d095eb39591fa3d4237779d707bcb855b880f",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/516#discussion_r4637406556"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This removes the prohibition on token usage metrics as well as attributes. The generated registry and signal docs still say instrumentations SHOULD NOT report token usage metrics, but that restriction is no longer present in the model and will disappear when those docs are regenerated. Retain the metrics-only prohibition here, as intended by the PR, while allowing usage attributes.",
+      "created": "2026-11-20T08:33:37Z",
+      "hunk": "@@ -754,7 +754,8 @@ attributes:\n           value: \"fetch_response\"\n           brief: 'Fetch a previously generated model response by its identifier, without performing inference, such as [OpenAI Get a model response](https://platform.openai.com/docs/api-reference/responses/get)'\n           note: >\n-             Instrumentations SHOULD NOT report token usage (as attributes or metrics) for this operation.\n+             Token usage carried on the fetched response describes the original generation. The\n+             `fetch_response` span defines how it is recorded.",
+      "id": "PRRT_kwDOSUeMrM655kho",
+      "opened": "2026-11-20T08:33:39Z",
+      "path": "model/gen-ai/registry.yaml",
+      "replies": [
+        {
+          "at": "2026-11-20T08:37:18Z",
+          "body": "Intentional: usage metrics are operation-specific now, as requested in review, so the note no longer rules them out. The generated docs were refreshed in 56cddf5 and 379a884.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/516#discussion_r4640223562"
+        }
+      ],
+      "reviewed": "104f154e22f7777ff94ca69ec7bc4fdf3e76f27c",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/516#discussion_r4640187594"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Both fetch-response attribute tables in `docs/gen-ai/gen-ai-spans.md` and `docs/gen-ai/openai.md` omit these five usage attributes, while their footnotes have been updated. Existing rows now point to unrelated notes, and the files are out of sync with the model checked by `.github/workflows/ci.yml:87-94`. After completing the model changes, run `make generate-all` and commit the regenerated output.",
+      "created": "2026-11-20T08:33:38Z",
+      "hunk": "@@ -564,6 +567,21 @@ spans:\n           derived from its status: a completed generation maps to its stop reason, an incomplete\n           one to why it was cut short (for example `length` or `content_filter`), and a failed or\n           cancelled generation to `error`.\n+      - ref: gen_ai.usage.input_tokens\n+        requirement_level:\n+          recommended: If the fetched response carries token usage.",
+      "id": "PRRT_kwDOSUeMrM655ki1",
+      "opened": "2026-11-20T08:33:39Z",
+      "path": "model/gen-ai/spans.yaml",
+      "replies": [
+        {
+          "at": "2026-11-20T08:37:28Z",
+          "body": "This was reviewed before the docs were regenerated. Since 56cddf5 both tables list the five usage attributes and the footnotes line up.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/516#discussion_r4640224973"
+        }
+      ],
+      "reviewed": "104f154e22f7777ff94ca69ec7bc4fdf3e76f27c",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/516#discussion_r4640187697"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The snapshot and deduplication rules appear only in the autogenerated block in `docs/gen-ai/gen-ai-spans.md:64-74`, so regeneration will remove them. Without those rules, model consumers lack the warning that inference and repeated fetch spans can report the same tokens. Put the no-summing and per-response deduplication guidance in this source note.",
+      "created": "2026-11-20T08:33:38Z",
+      "hunk": "@@ -506,6 +506,9 @@ spans:\n     note: |\n       The `gen_ai.operation.name` SHOULD be `fetch_response`.\n \n+      The fetch consumes no tokens. Token usage carried on the fetched response describes the\n+      generation identified by `gen_ai.response.id`.",
+      "id": "PRRT_kwDOSUeMrM655kiT",
+      "opened": "2026-11-20T08:33:39Z",
+      "path": "model/gen-ai/spans.yaml",
+      "replies": [
+        {
+          "at": "2026-11-20T08:37:23Z",
+          "body": "Intentional, as requested in review: how to aggregate `gen_ai.usage.*` across spans is documented in #736.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/516#discussion_r4640224227"
+        }
+      ],
+      "reviewed": "104f154e22f7777ff94ca69ec7bc4fdf3e76f27c",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/516#discussion_r4640187649"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This helper moves all five SDK-field-to-attribute mappings away from the inference and fetch call boundaries, contrary to the \"Set attributes inline\" rule in `.github/skills/reference/SKILL.md`. Keep the mappings inline at `scenario.py:466` and `scenario.py:1418` so each example shows the response fields and omission conditions beside the SDK call. Remove the helper and its docstring reference; the inference block can still share a local usage dictionary between its span, event, and metrics.",
+      "created": "2026-11-20T08:33:38Z",
+      "hunk": "@@ -188,6 +188,33 @@ def responses_finish_reason(response):\n     return \"error\"\n \n \n+def responses_usage_attributes(response):\n+    \"\"\"Map `usage` on a Responses API object to `gen_ai.usage.*` attributes.",
+      "id": "PRRT_kwDOSUeMrM655kjZ",
+      "opened": "2026-11-20T08:33:39Z",
+      "path": "reference/scenarios/openai/scenario.py",
+      "replies": [
+        {
+          "at": "2026-11-20T08:37:33Z",
+          "body": "The shared helper was requested in review so the inference and fetch mappings don't drift. Like `responses_finish_reason` and `responses_output_messages`, it returns values read from the SDK response, and each call site sets them on its own span.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/516#discussion_r4640225576"
+        }
+      ],
+      "reviewed": "104f154e22f7777ff94ca69ec7bc4fdf3e76f27c",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/516#discussion_r4640187753"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "[Gemini's usage model](https://github.com/googleapis/python-genai/blob/v2.34.0/google/genai/_gaos/types/interactions/usage.py) makes the input and output totals independently optional.\n\n```suggestion\n          recommended: If the fetched response carries input token usage.\n      - ref: gen_ai.usage.output_tokens\n        requirement_level:\n          recommended: If the fetched response carries output token usage.\n```",
+      "created": "2026-11-21T00:09:45Z",
+      "hunk": "@@ -567,6 +570,21 @@ spans:\n           derived from its status: a completed generation maps to its stop reason, an incomplete\n           one to why it was cut short (for example `length` or `content_filter`), and a failed or\n           cancelled generation to `error`.\n+      - ref: gen_ai.usage.input_tokens\n+        requirement_level:\n+          recommended: If the fetched response carries token usage.\n+      - ref: gen_ai.usage.output_tokens\n+        requirement_level:\n+          recommended: If the fetched response carries token usage.",
+      "id": "PRRT_kwDOSUeMrM66Ob0R",
+      "opened": "2026-11-21T00:32:53Z",
+      "path": "model/gen-ai/spans.yaml",
+      "replies": [
+        {
+          "at": "2026-11-22T07:51:08Z",
+          "body": "Applied in 96d762c.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/516#discussion_r4657242329"
+        }
+      ],
+      "reviewed": "321c8ef68cc7ef9b75947cb378b302232ec15025",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/516#discussion_r4649158587"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "```suggestion\n> the inference infrastructure.\n>\n> Don't sum token usage across repeated fetches of the same response or add it to inference usage for the same generation.\n```",
+      "created": "2026-11-21T00:19:19Z",
+      "hunk": "",
+      "id": "PRRT_kwDOSUeMrM66Oki3",
+      "opened": "2026-11-21T00:32:53Z",
+      "path": "docs/gen-ai/gen-ai-token-metrics.md",
+      "replies": [
+        {
+          "at": "2026-11-22T07:51:17Z",
+          "body": "Applied in 96d762c.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/516#discussion_r4657242703"
+        }
+      ],
+      "reviewed": "321c8ef68cc7ef9b75947cb378b302232ec15025",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/516#discussion_r4649217982"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "I think ok to drop the note now",
+      "created": "2026-11-21T00:31:48Z",
+      "hunk": "@@ -760,7 +760,8 @@ attributes:\n           value: \"fetch_response\"\n           brief: 'Fetch a previously generated model response by its identifier, without performing inference, such as [OpenAI Get a model response](https://platform.openai.com/docs/api-reference/responses/get)'\n           note: >\n-             Instrumentations SHOULD NOT report token usage (as attributes or metrics) for this operation.\n+             Token usage carried on the fetched response describes the original generation. The\n+             `fetch_response` span defines how it is recorded.",
+      "id": "PRRT_kwDOSUeMrM66OxvU",
+      "opened": "2026-11-21T00:32:53Z",
+      "path": "model/gen-ai/registry.yaml",
+      "replies": [
+        {
+          "at": "2026-11-22T07:51:21Z",
+          "body": "Dropped in 1f27468, with the docs regenerated in 5028bef.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/516#discussion_r4657242863"
+        }
+      ],
+      "reviewed": "321c8ef68cc7ef9b75947cb378b302232ec15025",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/516#discussion_r4649301450"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The three fetches have no per-span assertions, and `data.json` records only the union of attribute names, so it cannot verify usage omission or repeated reporting. Add checks in the conformance run that the first fetch is `in_progress` without usage, both completed fetches carry the same usage, and fetches do not increment inference usage metrics. Use the in-memory telemetry approach in `run_chat_streaming_ttfc_checks()` where conformance cases cannot express these checks.",
+      "created": "2026-11-22T07:56:42Z",
+      "hunk": "@@ -1432,16 +1446,20 @@ def run_fetch_response_reference(client):\n     print(\"  [fetch_response] fetch a stored Responses API result by id (reference implementation)\")\n     request_model = \"gpt-4o-mini\"\n \n-    # Create a stored response first so there is a real id to fetch. This\n+    # Create a background response first so there is a real id to poll. This\n     # create call is a separate inference operation and not part of the\n-    # fetch_response span below.\n+    # fetch_response spans below. The first fetch finds the response\n+    # `in_progress`, without usage; the second finds it `completed`, and the\n+    # third gets the same response and usage again.\n     created = client.responses.create(\n         model=request_model,\n         instructions=\"You are a helpful assistant.\",\n         input=\"Say hello.\",\n+        background=True,\n         store=True,\n     )\n-    _emit_fetch_response_span(client, created.id)\n+    for _ in range(3):\n+        _emit_fetch_response_span(client, created.id)",
+      "id": "PRRT_kwDOSUeMrM66htPG",
+      "opened": "2026-11-22T07:56:42Z",
+      "path": "reference/scenarios/openai/scenario.py",
+      "replies": [
+        {
+          "at": "2026-11-22T08:05:35Z",
+          "body": "Added in 7e6e5e7: `conformance.yaml` now expects one `in_progress` fetch without input or output tokens, and two `completed` fetches of the same response with the same counts. The fetch path records spans only, so it has no metric to increment.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/516#discussion_r4657281200"
+        }
+      ],
+      "reviewed": "5028bef723b5a4f11c2a087ce5b89cd6c897302b",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/516#discussion_r4657257433"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Simplification:** Drop the `if itd else None` / `if otd else None` guards. `getattr(x, name, None)` already returns `None` when `x` is `None`, so each line only needs one way of handling a missing value.\n\n**Why:** The details objects are either `None` or pydantic models, and pydantic models are always truthy. The guard therefore only matters for `None`, and `getattr(None, ...)` returns the default in that case too. The non-zero checks that follow stay the same.\n\n```suggestion\n    cached_tokens = getattr(itd, \"cached_tokens\", None)\n    cache_write_tokens = getattr(itd, \"cache_write_tokens\", None)\n    reasoning_tokens = getattr(otd, \"reasoning_tokens\", None)\n```",
+      "created": "2026-11-25T21:15:45Z",
+      "hunk": "@@ -188,6 +188,33 @@ def responses_finish_reason(response):\n     return \"error\"\n \n \n+def responses_usage_attributes(response):\n+    \"\"\"Map `usage` on a Responses API object to `gen_ai.usage.*` attributes.\n+\n+    Input and output counts are always set when `usage` is present; cache and\n+    reasoning counts only when non-zero. Returns an empty dict without `usage`.\n+    \"\"\"\n+    usage = getattr(response, \"usage\", None)\n+    if not usage:\n+        return {}\n+    attributes = {\n+        \"gen_ai.usage.input_tokens\": usage.input_tokens,\n+        \"gen_ai.usage.output_tokens\": usage.output_tokens,\n+    }\n+    itd = getattr(usage, \"input_tokens_details\", None)\n+    otd = getattr(usage, \"output_tokens_details\", None)\n+    cached_tokens = getattr(itd, \"cached_tokens\", None) if itd else None\n+    cache_write_tokens = getattr(itd, \"cache_write_tokens\", None) if itd else None\n+    reasoning_tokens = getattr(otd, \"reasoning_tokens\", None) if otd else None",
+      "id": "PRRT_kwDOSUeMrM68HJ_V",
+      "opened": "2026-11-25T21:15:45Z",
+      "path": "reference/scenarios/openai/scenario.py",
+      "replies": [
+        {
+          "at": "2026-11-27T06:50:33Z",
+          "body": "Done in 224ee72.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/516#discussion_r4716469630"
+        }
+      ],
+      "reviewed": "7e6e5e7b15d8347a4e78ed5a61a8509b15717233",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/516#discussion_r4700960016"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "Should we keep a note that fetches shouldn't report token usage metrics, since repeated polls can return the same counts?\n\n```suggestion\n      generation identified by `gen_ai.response.id`. Instrumentations SHOULD NOT report\n      token usage metrics for this operation.\n```",
+      "created": "2026-11-25T21:24:47Z",
+      "hunk": "@@ -509,6 +509,9 @@ spans:\n     note: |\n       The `gen_ai.operation.name` SHOULD be `fetch_response`.\n \n+      The fetch consumes no tokens. Token usage carried on the fetched response describes the\n+      generation identified by `gen_ai.response.id`.",
+      "id": "PRRT_kwDOSUeMrM68HWeb",
+      "opened": "2026-11-25T21:27:39Z",
+      "path": "model/gen-ai/spans.yaml",
+      "replies": [
+        {
+          "at": "2026-11-27T06:50:35Z",
+          "body": "Added to the span note in 224ee72.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/516#discussion_r4716469909"
+        }
+      ],
+      "reviewed": "7e6e5e7b15d8347a4e78ed5a61a8509b15717233",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/516#discussion_r4701045379"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "Could we check the cache and reasoning counts here too?\n\n```suggestion\n            gen_ai.usage.output_tokens: 12\n            gen_ai.usage.cache_read.input_tokens: 5\n            gen_ai.usage.cache_write.input_tokens: 8\n            gen_ai.usage.reasoning.output_tokens: 3\n```",
+      "created": "2026-11-25T21:24:47Z",
+      "hunk": "@@ -74,3 +74,30 @@ scenarios:\n           attributes:\n             gen_ai.operation.name: embeddings\n           type: gen_ai.client.embeddings\n+      - match:\n+          attributes:\n+            gen_ai.operation.name: fetch_response\n+          type: gen_ai.fetch_response.client\n+      - match:\n+          attributes:\n+            gen_ai.operation.name: fetch_response\n+            gen_ai.response.status: in_progress\n+          type: gen_ai.fetch_response.client\n+        expect:\n+          count: 1\n+          attributes:\n+            gen_ai.usage.input_tokens:\n+              present: false\n+            gen_ai.usage.output_tokens:\n+              present: false\n+      - match:\n+          attributes:\n+            gen_ai.operation.name: fetch_response\n+            gen_ai.response.id: resp-mock-782423c55233622f\n+            gen_ai.response.status: completed\n+          type: gen_ai.fetch_response.client\n+        expect:\n+          count: 2\n+          attributes:\n+            gen_ai.usage.input_tokens: 25\n+            gen_ai.usage.output_tokens: 12",
+      "id": "PRRT_kwDOSUeMrM68HWeo",
+      "opened": "2026-11-25T21:27:39Z",
+      "path": "reference/scenarios/openai/conformance.yaml",
+      "replies": [
+        {
+          "at": "2026-11-27T06:50:38Z",
+          "body": "Added in 224ee72. The mock returns 5/8/3 on the completed fetch, so these are real matches.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/516#discussion_r4716470195"
+        }
+      ],
+      "reviewed": "7e6e5e7b15d8347a4e78ed5a61a8509b15717233",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/516#discussion_r4701045398"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "If a streamed fetch receives a response with usage and a later SDK read raises, this line is skipped and the observed token counts are lost. Record usage as response events arrive so failed fetches retain counts already received, as recommended by the new availability-based requirement. Update the completed-response-then-error check in `run_fetch_response_checks()` to expect those counts rather than discard them.",
+      "created": "2026-11-27T06:55:34Z",
+      "hunk": "@@ -1763,9 +1778,7 @@ def _emit_fetch_response_span(client, response_id, starting_after=None, stream=F\n                             }\n                         )\n                 span.set_attribute(\"gen_ai.tool.definitions\", json.dumps(tool_definitions))\n-            # Token usage is intentionally NOT recorded on this span: no inference\n-            # happens on a fetch, and the fetched response's token counts belong to\n-            # the original generation (already accounted for on that operation).\n+            span.set_attributes(responses_usage_attributes(fetched))",
+      "id": "PRRT_kwDOSUeMrM68rMGo",
+      "opened": "2026-11-27T06:55:35Z",
+      "path": "reference/scenarios/openai/scenario.py",
+      "replies": [
+        {
+          "at": "2026-11-27T07:45:39Z",
+          "body": "Fixed in 49458b3. Like the finish reason, the usage of the last response received is now kept when the stream fails afterwards.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/516#discussion_r4716829933"
+        }
+      ],
+      "reviewed": "1eab228cf6e8c86ebf08b1d20db78bbee6690636",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/516#discussion_r4716500583"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "```suggestion\n> Count the same tokens only once. Agent and inference spans can report the\n> same tokens, as can inference spans at different layers of the infrastructure.\n> A `fetch_response` span can report the same usage as another fetch of that\n> response or as the original inference span.\n```",
+      "created": "2026-12-09T20:56:29Z",
+      "hunk": "@@ -48,6 +48,8 @@ sum(gen_ai.usage.input_tokens)\n > The same tokens can be reported on multiple types of spans: agent and\n > inference spans, or inference spans from gateways and different layers of\n > the inference infrastructure.\n+>\n+> Don't sum token usage across repeated fetches of the same response or add it to inference usage for the same generation.",
+      "id": "PRRT_kwDOSUeMrM7B_yRs",
+      "opened": "2026-12-09T21:07:24Z",
+      "path": "docs/gen-ai/gen-ai-token-metrics.md",
+      "replies": [
+        {
+          "at": "2026-12-10T22:50:33Z",
+          "body": "Applied in fa5d583.\n",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/516#discussion_r4880462339"
+        }
+      ],
+      "reviewed": "49458b328645bded9b4826cc754638dd2dfaf5bd",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/516#discussion_r4863513960"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "Does it make sense to match the inference span?\n\n```suggestion\n      - ref: gen_ai.usage.input_tokens\n        requirement_level: recommended\n      - ref: gen_ai.usage.output_tokens\n        requirement_level: recommended\n```",
+      "created": "2026-12-09T21:05:04Z",
+      "hunk": "@@ -577,6 +581,21 @@ spans:\n           generation to `error`, and a cancelled generation to `interrupted`.\n           If a fetched stream ends before a final status arrives, report `interrupted`\n           for a caller close without an error and `error` for an unexpected ending.\n+      - ref: gen_ai.usage.input_tokens\n+        requirement_level:\n+          recommended: If the fetched response carries input token usage.\n+      - ref: gen_ai.usage.output_tokens\n+        requirement_level:\n+          recommended: If the fetched response carries output token usage.",
+      "id": "PRRT_kwDOSUeMrM7CABix",
+      "opened": "2026-12-09T21:07:24Z",
+      "path": "model/gen-ai/spans.yaml",
+      "replies": [
+        {
+          "at": "2026-12-10T22:50:34Z",
+          "body": "Yes, done in fa5d583. Input and output token usage are now plain `recommended` on the fetch span, as on the inference span. Fetches that carry no usage (a response still in progress, a response without usage, the 404) are declared in `conformance.yaml` as expected violations, like the chat error spans.\n",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/516#discussion_r4880462576"
+        }
+      ],
+      "reviewed": "49458b328645bded9b4826cc754638dd2dfaf5bd",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/516#discussion_r4863618973"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "steverao"
+      },
+      "body": "Could we set `kind=SpanKind.CLIENT` here and add `kind: client` to the corresponding conformance matchers? This span wraps `client.responses.retrieve()`, and the SDK defaults to `INTERNAL` when `kind` is omitted. The new token usage assertions can pass with an `INTERNAL` span today. Checking the kind would verify that the usage is recorded on the client span defined by the spec.",
+      "created": "2026-12-10T02:20:14Z",
+      "hunk": "@@ -1707,9 +1723,9 @@ def _emit_fetch_response_span(client, response_id, starting_after=None, stream=F\n         \"fetch_response\", attributes=span_attributes, record_exception=False",
+      "id": "PRRT_kwDOSUeMrM7CGx-Y",
+      "opened": "2026-12-10T02:24:13Z",
+      "path": "reference/scenarios/openai/scenario.py",
+      "replies": [
+        {
+          "at": "2026-12-10T22:50:36Z",
+          "body": "Done in fa5d583. The fetch span is now created with `SpanKind.CLIENT`, and the three fetch matchers in `conformance.yaml` check `kind: client`. Without the kind, `--strict` fails.\n\nThis also changed what the runner checks. It only matches a span against `gen_ai.fetch_response.client` when the kind is `client`, so the fetch span was never validated against its type before, on main as well. It now reports `finish_reasons` missing on the `in_progress` fetch and the response attributes missing on the 404 fetch. I declared those in `expected_violations`, following the chat error spans.\n",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/516#discussion_r4880462814"
+        }
+      ],
+      "reviewed": "49458b328645bded9b4826cc754638dd2dfaf5bd",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/516#discussion_r4866592132"
+    }
+  ]
+}

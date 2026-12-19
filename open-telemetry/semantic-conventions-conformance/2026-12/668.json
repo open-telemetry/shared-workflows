@@ -1,0 +1,115 @@
+{
+  "head": "4474f60be9d961e4188ea68b935e684f4314640d",
+  "merge": "1aaeb233eb082ec4a6d959245cdc632c4cbcfdf8",
+  "merged": "2026-12-15T02:00:46Z",
+  "missing_roots": 0,
+  "number": 668,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "opentelemetrybot"
+      },
+      "body": "Evidence for this change:\n\nThe README's command for running all Rust checks skips test targets.\n\n- https://github.com/open-telemetry/semantic-conventions-conformance/pull/62#discussion_r3889957155",
+      "created": "2026-12-14T22:37:31Z",
+      "hunk": "@@ -62,6 +62,6 @@ Run all Rust checks from this directory:\n \n ```sh\n cargo fmt --check\n-cargo clippy --workspace -- -D warnings\n+cargo clippy --workspace --all-targets -- -D warnings",
+      "id": "PRRT_kwDOTuzK5c7EF9Y7",
+      "opened": "2026-12-14T22:37:31Z",
+      "path": "scenarios/http/rust/README.md",
+      "replies": [],
+      "reviewed": "fa5376d640693c8fa19b727a01c8655574810149",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/668#discussion_r4921316565"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "opentelemetrybot"
+      },
+      "body": "Evidence for this change:\n\nInstalling a logger provider doesn't route Python's stdlib logging to it.\n\n- https://github.com/open-telemetry/semantic-conventions-conformance/pull/505#discussion_r4685974063",
+      "created": "2026-12-14T22:37:32Z",
+      "hunk": "@@ -14,6 +14,11 @@ scenarios:\n     run: uv run --frozen --project . otel-conformance-python inference.py\n ```\n \n+The launcher installs a logger provider but no handler for Python's `logging`.\n+If the instrumentation emits telemetry this way without already forwarding it\n+to OpenTelemetry, set the emitting logger's level to admit those records and\n+attach an OpenTelemetry `LoggingHandler` to it in the entry program.",
+      "id": "PRRT_kwDOTuzK5c7EF9a3",
+      "opened": "2026-12-14T22:37:32Z",
+      "path": "tools/python/README.md",
+      "replies": [],
+      "reviewed": "fa5376d640693c8fa19b727a01c8655574810149",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/668#discussion_r4921316758"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "opentelemetrybot"
+      },
+      "body": "Evidence for this change:\n\nA `spans` override replaces the whole list, so changing span selection can quietly drop exact query checks.\n\n- https://github.com/open-telemetry/semantic-conventions-conformance/pull/571#discussion_r4895264540",
+      "created": "2026-12-14T22:37:34Z",
+      "hunk": "@@ -36,7 +36,11 @@ Each conformance package selects its backend's contract using `scenario_contract\n The generic conformance runner supplies the selected scenario's `action` as\n compact JSON in `OTEL_CONFORMANCE_SCENARIO_ACTION`.\n When an implementation emits different telemetry, its package can override the\n-indexed expectations without changing the shared actions.\n+indexed expectations without changing the shared actions. A `spans` override\n+replaces that entry's entire span list. To change only which spans match the\n+same statement, carry any exact `db.query.summary` and `db.query.text` values\n+into the replacement expectations and select by other span fields.\n+`present: true` would also accept a wrong or unsanitized value.",
+      "id": "PRRT_kwDOTuzK5c7EF9ce",
+      "opened": "2026-12-14T22:37:34Z",
+      "path": "tools/database/sql-test-client/README.md",
+      "replies": [],
+      "reviewed": "fa5376d640693c8fa19b727a01c8655574810149",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/668#discussion_r4921316945"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "opentelemetrybot"
+      },
+      "body": "Evidence for this change:\n\nTwo successful requests don't prove that a manual tool_calling workload actually sent the tool result.\n\n- https://github.com/open-telemetry/semantic-conventions-conformance/pull/597#discussion_r4879797213",
+      "created": "2026-12-14T22:37:35Z",
+      "hunk": "@@ -16,6 +16,8 @@ applyTo: \"scenarios/gen-ai/**\"\n \n - GenAI workloads get the response fields and behavior they depend on from `tools/gen-ai/mock-server`, without working around missing or incorrect mock responses.\n \n+- A manual `tool_calling` workload builds the result turn from the tool calls returned in the first response. If no call arrives or a call lacks fields needed to identify it or produce its result, fail the workload rather than skipping the result or inventing call data.",
+      "id": "PRRT_kwDOTuzK5c7EF9eO",
+      "opened": "2026-12-14T22:37:35Z",
+      "path": ".github/instructions/gen-ai-scenarios.instructions.md",
+      "replies": [],
+      "reviewed": "fa5376d640693c8fa19b727a01c8655574810149",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/668#discussion_r4921317134"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "opentelemetrybot"
+      },
+      "body": "Evidence for this change:\n\nThe multimodal row should separate real modality support from what the mock merely accepts.\n\n- https://github.com/open-telemetry/semantic-conventions-conformance/pull/597#discussion_r4880533667",
+      "created": "2026-12-14T22:37:36Z",
+      "hunk": "@@ -84,7 +84,7 @@ exchange, and the sampling attributes are already covered.\n | `inference` | llm client | one non-streaming call | request, response and usage attributes, and both metrics |\n | `streaming` | llm client | the same call, streamed, consumed to the end | what an instrumentation can only report once the last chunk lands |\n | `structured_output` | llm client | one call naming a JSON schema | `gen_ai.output.type` |\n-| `multimodal` | llm client | one call per non-text content kind the API takes | the *shape* of recorded content, per-modality token counts |\n+| `multimodal` | llm client | one call per non-text content kind the client, provider endpoint, and model support together | the *shape* of recorded content, per-modality token counts |",
+      "id": "PRRT_kwDOTuzK5c7EF9go",
+      "opened": "2026-12-14T22:37:36Z",
+      "path": "scenarios/gen-ai/README.md",
+      "replies": [],
+      "reviewed": "fa5376d640693c8fa19b727a01c8655574810149",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/668#discussion_r4921317368"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "opentelemetrybot"
+      },
+      "body": "Evidence for this change:\n\nThe Renovate exclusion coordinates two workflows that react to the same completed event, and the condition alone doesn't say why it's there.\n\n- https://github.com/open-telemetry/semantic-conventions-conformance/pull/600#discussion_r4879340601",
+      "created": "2026-12-14T22:37:37Z",
+      "hunk": "@@ -9,6 +9,8 @@ permissions: {}\n \n jobs:\n   rerun:\n+    # On Renovate PRs, renovate-autofix.yml handles stale locks and coverage.\n+    # Retrying the stale head can repeat the failure and restart autofix.",
+      "id": "PRRT_kwDOTuzK5c7EF9if",
+      "opened": "2026-12-14T22:37:37Z",
+      "path": ".github/workflows/rerun-failed-ci.yml",
+      "replies": [],
+      "reviewed": "fa5376d640693c8fa19b727a01c8655574810149",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/668#discussion_r4921317568"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "```suggestion\n```",
+      "created": "2026-12-14T23:09:22Z",
+      "hunk": "@@ -14,6 +14,11 @@ scenarios:\n     run: uv run --frozen --project . otel-conformance-python inference.py\n ```\n \n+The launcher installs a logger provider but no handler for Python's `logging`.\n+If the instrumentation emits telemetry this way without already forwarding it\n+to OpenTelemetry, set the emitting logger's level to admit those records and\n+attach an OpenTelemetry `LoggingHandler` to it in the entry program.\n+",
+      "id": "PRRT_kwDOTuzK5c7EGwDx",
+      "opened": "2026-12-14T23:09:22Z",
+      "path": "tools/python/README.md",
+      "replies": [],
+      "reviewed": "f5c74551daed543414fe8ee28e7b9bd5d6086e07",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/668#discussion_r4921662725"
+    }
+  ]
+}

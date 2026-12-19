@@ -1,0 +1,215 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "b85d9a3252b3c4bfe8b9c9c2dc858602604b97203b620a39bceeec7bd8fccf9d",
+  "input_digest": "d7ecbef5a5077558a7fb0c11b9782d4c71f2db8c3337507affc7ac925eca974d",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1e893f209393f33c3269ba54f9e1e776153b08dd/instrumentation/opentelemetry-api/opentelemetry-api-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_0/trace/ApplicationSpan.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1e893f209393f33c3269ba54f9e1e776153b08dd/instrumentation/opentelemetry-api/opentelemetry-api-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_0/trace/Bridging.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f62d178f7e95c46be50cbb2e8678407ccb6dfa5a/instrumentation/opentelemetry-api/opentelemetry-api-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_0/trace/ApplicationSpan.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f62d178f7e95c46be50cbb2e8678407ccb6dfa5a/instrumentation/opentelemetry-api/opentelemetry-api-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_0/trace/Bridging.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/28a093376fb4924f36c4fd51126914e47d3e0ff5"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if (agentSpan instanceof ApplicationSpanHolder && agentSpan != Span.getInvalid()) {\n      ((ApplicationSpanHolder) agentSpan).setApplicationSpan(this);\n    }",
+          "path": "instrumentation/opentelemetry-api/opentelemetry-api-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_0/trace/ApplicationSpan.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f62d178f7e95c46be50cbb2e8678407ccb6dfa5a/instrumentation/opentelemetry-api/opentelemetry-api-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_0/trace/ApplicationSpan.java"
+        },
+        "reviewed": {
+          "excerpt": "    if (agentSpan instanceof FieldHolder) {\n      ((FieldHolder) agentSpan).setFieldValue(this);\n    }",
+          "path": "instrumentation/opentelemetry-api/opentelemetry-api-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_0/trace/ApplicationSpan.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1e893f209393f33c3269ba54f9e1e776153b08dd/instrumentation/opentelemetry-api/opentelemetry-api-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_0/trace/ApplicationSpan.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86xp5r8",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1e893f209393f33c3269ba54f9e1e776153b08dd/instrumentation/opentelemetry-api/opentelemetry-api-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_0/trace/ApplicationSpan.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1e893f209393f33c3269ba54f9e1e776153b08dd/instrumentation/opentelemetry-api/opentelemetry-api-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_0/trace/Bridging.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f62d178f7e95c46be50cbb2e8678407ccb6dfa5a/instrumentation/opentelemetry-api/opentelemetry-api-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_0/trace/ApplicationSpan.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f62d178f7e95c46be50cbb2e8678407ccb6dfa5a/instrumentation/opentelemetry-api/opentelemetry-api-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_0/trace/Bridging.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f62d178f7e95c46be50cbb2e8678407ccb6dfa5a/instrumentation/opentelemetry-api/opentelemetry-api-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_0/ContextBridgeTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f62d178f7e95c46be50cbb2e8678407ccb6dfa5a/javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/ApplicationSpanHolder.java"
+      ],
+      "id": "PRRT_kwDODJKVX86xqARC",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/28a093376fb4924f36c4fd51126914e47d3e0ff5/javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/FieldHolder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f62d178f7e95c46be50cbb2e8678407ccb6dfa5a/javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/FieldHolder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f62d178f7e95c46be50cbb2e8678407ccb6dfa5a/javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/ApplicationSpanHolder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f62d178f7e95c46be50cbb2e8678407ccb6dfa5a/instrumentation/opentelemetry-api/opentelemetry-api-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_0/trace/ApplicationSpan.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f62d178f7e95c46be50cbb2e8678407ccb6dfa5a/instrumentation/opentelemetry-api/opentelemetry-api-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_0/trace/Bridging.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/0b6a1b64e39695ecec097516685718a91ceefacb"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "/** Object with a volatile field for storing application span. */\npublic interface ApplicationSpanHolder {",
+          "path": "javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/ApplicationSpanHolder.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f62d178f7e95c46be50cbb2e8678407ccb6dfa5a/javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/ApplicationSpanHolder.java"
+        },
+        "reviewed": {
+          "excerpt": "/**\n * Object with an extra volatile field that instrumentation can use to associate state with given\n * object.\n */\npublic interface FieldHolder {",
+          "path": "javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/FieldHolder.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/28a093376fb4924f36c4fd51126914e47d3e0ff5/javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/FieldHolder.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86x4r-v",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0d29da243724e5f458f6cbee076162edd25d2302/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/AgentStarterImpl.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f62d178f7e95c46be50cbb2e8678407ccb6dfa5a/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/AgentStarterImpl.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/0b6a1b64e39695ecec097516685718a91ceefacb"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    // transforms SdkSpan in agent class loader and PropagatedSpan in boot loader by adding them an\n    // extra field that can be used to store the application span\n    instrumentation.addTransformer(new SdkSpanClassFileTransformer(), true);",
+          "path": "javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/AgentStarterImpl.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f62d178f7e95c46be50cbb2e8678407ccb6dfa5a/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/AgentStarterImpl.java"
+        },
+        "reviewed": {
+          "excerpt": "    // transforms SdkSpan in agent class loader and PropagatedSpan in boot loader by adding them an\n    // extra filed that can be used to store\n    instrumentation.addTransformer(new SdkSpanClassFileTransformer(), true);",
+          "path": "javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/AgentStarterImpl.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0d29da243724e5f458f6cbee076162edd25d2302/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/AgentStarterImpl.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86yCTma",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0d29da243724e5f458f6cbee076162edd25d2302/javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/FieldHolder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f62d178f7e95c46be50cbb2e8678407ccb6dfa5a/javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/FieldHolder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f62d178f7e95c46be50cbb2e8678407ccb6dfa5a/javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/ApplicationSpanHolder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0d29da243724e5f458f6cbee076162edd25d2302/instrumentation/opentelemetry-api/opentelemetry-api-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_0/trace/ApplicationSpan.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f62d178f7e95c46be50cbb2e8678407ccb6dfa5a/instrumentation/opentelemetry-api/opentelemetry-api-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_0/trace/ApplicationSpan.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0d29da243724e5f458f6cbee076162edd25d2302/instrumentation/opentelemetry-api/opentelemetry-api-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_0/trace/Bridging.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f62d178f7e95c46be50cbb2e8678407ccb6dfa5a/instrumentation/opentelemetry-api/opentelemetry-api-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_0/trace/Bridging.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/0b6a1b64e39695ecec097516685718a91ceefacb"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "public interface ApplicationSpanHolder {\n\n  /**\n   * Read the application span.\n   *\n   * @return application span\n   */\n  @Nullable\n  Object getApplicationSpan();\n\n  /**\n   * Set application span.\n   *\n   * @param value application span\n   */\n  void setApplicationSpan(Object value);\n}",
+          "path": "javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/ApplicationSpanHolder.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f62d178f7e95c46be50cbb2e8678407ccb6dfa5a/javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/ApplicationSpanHolder.java"
+        },
+        "reviewed": {
+          "excerpt": "public interface FieldHolder {\n\n  /**\n   * Read the field value.\n   *\n   * @return field value\n   */\n  Object getFieldValue();\n\n  /**\n   * Set the field value.\n   *\n   * @param value field value\n   */\n  void setFieldValue(Object value);\n}",
+          "path": "javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/FieldHolder.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0d29da243724e5f458f6cbee076162edd25d2302/javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/FieldHolder.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86yCk4N",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0d29da243724e5f458f6cbee076162edd25d2302/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/AgentStarterImpl.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f62d178f7e95c46be50cbb2e8678407ccb6dfa5a/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/AgentStarterImpl.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "              // add ApplicationSpanHolder interface\n              if (interfaces == null) {\n                interfaces = new String[1];\n              } else {\n                String[] newInterfaces = new String[interfaces.length + 1];\n                System.arraycopy(interfaces, 0, newInterfaces, 0, interfaces.length);\n                interfaces = newInterfaces;\n              }\n              interfaces[interfaces.length - 1] = Type.getInternalName(ApplicationSpanHolder.class);",
+          "path": "javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/AgentStarterImpl.java",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f62d178f7e95c46be50cbb2e8678407ccb6dfa5a/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/AgentStarterImpl.java"
+        },
+        "reviewed": {
+          "excerpt": "              // add CacheFieldHolder interface\n              if (interfaces == null) {\n                interfaces = new String[1];\n              } else {\n                String[] newInterfaces = new String[interfaces.length + 1];\n                System.arraycopy(interfaces, 0, newInterfaces, 0, interfaces.length);\n                interfaces = newInterfaces;\n              }\n              interfaces[interfaces.length - 1] = Type.getInternalName(FieldHolder.class);",
+          "path": "javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/AgentStarterImpl.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0d29da243724e5f458f6cbee076162edd25d2302/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/AgentStarterImpl.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86yCl0M",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0b6a1b64e39695ecec097516685718a91ceefacb/instrumentation/opentelemetry-api/opentelemetry-api-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_0/trace/ApplicationSpan.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f62d178f7e95c46be50cbb2e8678407ccb6dfa5a/instrumentation/opentelemetry-api/opentelemetry-api-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_0/trace/ApplicationSpan.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/044f87fa5a5a8f41529f185855e8ad983d088604"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public ApplicationSpan(Span agentSpan) {\n    this.agentSpan = agentSpan;\n    // we add ApplicationSpanHolder interface to span implementations used in agent via\n    // instrumentation",
+          "path": "instrumentation/opentelemetry-api/opentelemetry-api-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_0/trace/ApplicationSpan.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f62d178f7e95c46be50cbb2e8678407ccb6dfa5a/instrumentation/opentelemetry-api/opentelemetry-api-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_0/trace/ApplicationSpan.java"
+        },
+        "reviewed": {
+          "excerpt": "  public ApplicationSpan(Span agentSpan) {\n    this.agentSpan = agentSpan;\n    // we add FieldHolder interface to span implementations used in agent via instrumentation",
+          "path": "instrumentation/opentelemetry-api/opentelemetry-api-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_0/trace/ApplicationSpan.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0b6a1b64e39695ecec097516685718a91ceefacb/instrumentation/opentelemetry-api/opentelemetry-api-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_0/trace/ApplicationSpan.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86yJOe0",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0b6a1b64e39695ecec097516685718a91ceefacb/instrumentation/opentelemetry-api/opentelemetry-api-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_0/trace/Bridging.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f62d178f7e95c46be50cbb2e8678407ccb6dfa5a/instrumentation/opentelemetry-api/opentelemetry-api-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_0/trace/Bridging.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/044f87fa5a5a8f41529f185855e8ad983d088604"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public static application.io.opentelemetry.api.trace.Span toApplication(Span agentSpan) {\n    // we add ApplicationSpanHolder interface to span implementations used in agent via\n    // instrumentation\n    // this lets us associate the original application span with the agent span so we can convert\n    // the agent span back to exactly the same application span that the agent span was created for\n    if (agentSpan instanceof ApplicationSpanHolder) {",
+          "path": "instrumentation/opentelemetry-api/opentelemetry-api-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_0/trace/Bridging.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f62d178f7e95c46be50cbb2e8678407ccb6dfa5a/instrumentation/opentelemetry-api/opentelemetry-api-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_0/trace/Bridging.java"
+        },
+        "reviewed": {
+          "excerpt": "  public static application.io.opentelemetry.api.trace.Span toApplication(Span agentSpan) {\n    // we add FieldHolder interface to span implementations used in agent via instrumentation\n    // this lets us associate the original application span with the agent span so we can convert\n    // the agent span back to exactly the same application span that the agent span was created for\n    if (agentSpan instanceof ApplicationSpanHolder) {",
+          "path": "instrumentation/opentelemetry-api/opentelemetry-api-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_0/trace/Bridging.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0b6a1b64e39695ecec097516685718a91ceefacb/instrumentation/opentelemetry-api/opentelemetry-api-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_0/trace/Bridging.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86yJOpd",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

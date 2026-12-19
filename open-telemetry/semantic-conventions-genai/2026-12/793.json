@@ -1,0 +1,31 @@
+{
+  "head": "6540898664bf1cc4b637d70286a6bcc3e8cf9545",
+  "merge": "b92f9c2be750ccc87a5ee7840fc1d7b0183a0650",
+  "merged": "2026-12-15T16:58:21Z",
+  "missing_roots": 0,
+  "number": 793,
+  "repo": "open-telemetry/semantic-conventions-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The only Anthropic response containing nonzero `thinking_tokens` runs through this patched counter, so the scenario never emits the new reasoning metric. The later OTLP run receives no breakdown, leaving `data.json` and the reasoning-metric report without Anthropic coverage. `reference/AGENTS.md:94-103` calls for checks against emitted telemetry and refreshed data/reports. Add a local `MockTransport` case using the configured run's real handler and meter, then regenerate the outputs; this does not require changing the shared mock server.",
+      "created": "2026-12-12T08:36:56Z",
+      "hunk": "@@ -439,6 +460,7 @@ def respond(request):\n                 patch(f\"{__name__}._operation_output_tokens\") as output_histogram,\n                 patch(f\"{__name__}._input_tokens\") as input_counter,\n                 patch(f\"{__name__}._output_tokens\") as output_counter,\n+                patch(f\"{__name__}._reasoning_output_tokens\") as reasoning_counter,",
+      "id": "PRRT_kwDOSUeMrM7DOwl9",
+      "opened": "2026-12-12T08:36:56Z",
+      "path": "reference/scenarios/anthropic/scenario.py",
+      "replies": [
+        {
+          "at": "2026-12-12T08:56:27Z",
+          "body": "Fixed in c572f3ca. A new chat case goes through the run's real handler and meter, with a local `MockTransport` that returns `output_tokens_details.thinking_tokens`. The regenerated `data.json` now lists `gen_ai.usage.reasoning.output_tokens` on the inference span and the operation-details event, and has the `gen_ai.client.inference.usage.reasoning.output_tokens` metric. The reports now include anthropic for both.\n",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/793#discussion_r4897824654"
+        }
+      ],
+      "reviewed": "f9e885de64121b5f844a7425365fd6ce7c222e5e",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/793#discussion_r4897760684"
+    }
+  ]
+}

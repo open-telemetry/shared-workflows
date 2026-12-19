@@ -1,0 +1,34 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "7aa40c5c506dd859188df2c8ac96bee07070ebfe0a9a089a575d7acd323af0a4",
+  "input_digest": "23c3e7d422ae922abbe10161199188f1acad373b6fb4c9ad1da394f7da834fff",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3950476c84a02072ed9fa32a1162972979537b2f/instrumentation/ratpack/ratpack-1.7/library/src/main/java/io/opentelemetry/instrumentation/ratpack/v1_7/internal/OpenTelemetryHttpClient.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/675afceae4d461aa0cf98275e1ef963c7d1c876d/instrumentation/ratpack/ratpack-1.7/library/src/main/java/io/opentelemetry/instrumentation/ratpack/v1_7/internal/OpenTelemetryHttpClient.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public HttpClient instrument(HttpClient httpClient) throws Exception {\n    return httpClient.copyWith(",
+          "path": "instrumentation/ratpack/ratpack-1.7/library/src/main/java/io/opentelemetry/instrumentation/ratpack/v1_7/internal/OpenTelemetryHttpClient.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/675afceae4d461aa0cf98275e1ef963c7d1c876d/instrumentation/ratpack/ratpack-1.7/library/src/main/java/io/opentelemetry/instrumentation/ratpack/v1_7/internal/OpenTelemetryHttpClient.java"
+        },
+        "reviewed": {
+          "excerpt": "  public HttpClient wrap(HttpClient httpClient) throws Exception {\n    return httpClient.copyWith(",
+          "path": "instrumentation/ratpack/ratpack-1.7/library/src/main/java/io/opentelemetry/instrumentation/ratpack/v1_7/internal/OpenTelemetryHttpClient.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3950476c84a02072ed9fa32a1162972979537b2f/instrumentation/ratpack/ratpack-1.7/library/src/main/java/io/opentelemetry/instrumentation/ratpack/v1_7/internal/OpenTelemetryHttpClient.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85o-yz5",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

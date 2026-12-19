@@ -1,0 +1,63 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "7d948824ad91cfa648e6ab42c9eab312ed7856dfcee43726690ea3efbb129a40",
+  "input_digest": "b07c06ec9f6cbc793ab7914424edee07bf965aefe1c1df1e9000d0e39a18eb6c",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d15786a5eb855eff70070635beeabd9d58a40f9d/AGENTS.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/cf1b56aa20e2e4785d55217642f829a9fcfe8e63/AGENTS.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/b99d01afffb7cae73cac448912e5e826fa9d6aef"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- Before writing or changing code under `instrumentation/`, read [instrumentation/AGENTS.md](instrumentation/AGENTS.md) - it has the rules for util usage, streaming, tests, and conformance.\n- Before changing `util/opentelemetry-util-genai/`, or when using its invocation or stream wrapper APIs from an instrumentation, read [util/opentelemetry-util-genai/AGENTS.md](util/opentelemetry-util-genai/AGENTS.md).",
+          "path": "AGENTS.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/cf1b56aa20e2e4785d55217642f829a9fcfe8e63/AGENTS.md"
+        },
+        "reviewed": {
+          "excerpt": "- For instrumentation package rules (telemetry handling, completion hooks, iterator capture, SDK contract preservation, README requirements, unit and conformance testing), see [instrumentation/AGENTS.md](instrumentation/AGENTS.md).\n- For shared utility rules (semconv compliance, invocation lifecycle patterns, stream wrapper protocols), see [util/opentelemetry-util-genai/AGENTS.md](util/opentelemetry-util-genai/AGENTS.md).",
+          "path": "AGENTS.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d15786a5eb855eff70070635beeabd9d58a40f9d/AGENTS.md"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86yUchW",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d15786a5eb855eff70070635beeabd9d58a40f9d/instrumentation/AGENTS.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d15786a5eb855eff70070635beeabd9d58a40f9d/util/opentelemetry-util-genai/AGENTS.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/cf1b56aa20e2e4785d55217642f829a9fcfe8e63/instrumentation/AGENTS.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/cf1b56aa20e2e4785d55217642f829a9fcfe8e63/util/opentelemetry-util-genai/AGENTS.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/b99d01afffb7cae73cac448912e5e826fa9d6aef"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Full transparency isn't always reachable — prefer the least intrusive option that works.\n\n### Streaming responses\n\nFollow [Streaming responses](../util/opentelemetry-util-genai/AGENTS.md#streaming-responses): subclass\n`SyncStreamWrapper` / `AsyncStreamWrapper`, call `invocation.suspend()` before returning the stream,\nand don't call `invocation.stop()` when the SDK returns the stream.\n\n## Exception handling\n\n- When catching exceptions from an underlying library after starting telemetry,",
+          "path": "instrumentation/AGENTS.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/cf1b56aa20e2e4785d55217642f829a9fcfe8e63/instrumentation/AGENTS.md"
+        },
+        "reviewed": {
+          "excerpt": "Full transparency isn't always reachable — prefer the least intrusive option that works.\n\n## Exception handling\n\n- When catching exceptions from an underlying library after starting telemetry,",
+          "path": "instrumentation/AGENTS.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d15786a5eb855eff70070635beeabd9d58a40f9d/instrumentation/AGENTS.md"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86yUchc",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

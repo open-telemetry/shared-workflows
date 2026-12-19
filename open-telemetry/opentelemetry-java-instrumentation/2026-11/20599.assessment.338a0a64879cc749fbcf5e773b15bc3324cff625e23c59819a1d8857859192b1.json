@@ -1,0 +1,310 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "6459c04f9f33c53690c49e03047f14438609d9d18054d0c85b7a16a47b9f73e7",
+  "input_digest": "338a0a64879cc749fbcf5e773b15bc3324cff625e23c59819a1d8857859192b1",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0391f2d054f0bcb4aa61fedf66ae7a06f87ea6ca/instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/HandlerRegistry.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1eb06176b151b7bdc78ed7a396caa01d478d840e/instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/HandlerRegistry.java"
+      ],
+      "id": "PRRT_kwDODJKVX86suOHZ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fe38892831e6c0c3ae0c9093ab8f1a4d4595e550/instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/HandlerRegistry.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1eb06176b151b7bdc78ed7a396caa01d478d840e/instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/HandlerRegistry.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1eb06176b151b7bdc78ed7a396caa01d478d840e/instrumentation/runtime-telemetry/library/src/testJava17/java/io/opentelemetry/instrumentation/runtimetelemetry/internal/HandlerRegistryTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    // Native Image Serial GC can list collector-specific JFR events without emitting them.\n    // Register the generic handler once, even when both Serial GC MXBeans are present.\n    if (garbageCollectorNames.contains(\"young generation scavenger\")\n        || garbageCollectorNames.contains(\"complete scavenger\")) {\n      addIfAvailable(\n          handlers,\n          availableEventNames,\n          \"jdk.GarbageCollection\",\n          () -> GarbageCollectionHandler.create(meter, effectiveMetricNamePredicate));\n    }",
+          "path": "instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/HandlerRegistry.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1eb06176b151b7bdc78ed7a396caa01d478d840e/instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/HandlerRegistry.java"
+        },
+        "reviewed": {
+          "excerpt": "    if (handlers.isEmpty()) {\n      // No collector-specific event is available, as in a GraalVM native image, whose collectors\n      // emit only the generic jdk.GarbageCollection event: fall back to it for every collector\n      addIfAvailable(\n          handlers,\n          availableEventNames,\n          \"jdk.GarbageCollection\",\n          () -> GarbageCollectionHandler.create(meter, effectiveMetricNamePredicate));\n    }",
+          "path": "instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/HandlerRegistry.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fe38892831e6c0c3ae0c9093ab8f1a4d4595e550/instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/HandlerRegistry.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX863iGTO",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/97521e4bd4cb6228e3eb918e05763db844c36161/instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/garbagecollection/GarbageCollectionHandler.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1eb06176b151b7bdc78ed7a396caa01d478d840e/instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/garbagecollection/GarbageCollectionHandler.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Override\n  public Set<String> getMetricNames() {\n    return Set.of(Constants.METRIC_NAME_GC_DURATION);\n  }\n}",
+          "path": "instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/garbagecollection/GarbageCollectionHandler.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1eb06176b151b7bdc78ed7a396caa01d478d840e/instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/garbagecollection/GarbageCollectionHandler.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Override\n  public Set<String> getMetricNames() {\n    return Set.of(Constants.METRIC_NAME_GC_DURATION);\n  }\n\n  @Override\n  public Optional<Duration> getPollingDuration() {\n    return Optional.of(Duration.ofSeconds(1));\n  }\n}",
+          "path": "instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/garbagecollection/GarbageCollectionHandler.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/97521e4bd4cb6228e3eb918e05763db844c36161/instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/garbagecollection/GarbageCollectionHandler.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX8631Psk",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/97521e4bd4cb6228e3eb918e05763db844c36161/instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/HandlerRegistry.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1eb06176b151b7bdc78ed7a396caa01d478d840e/instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/HandlerRegistry.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1eb06176b151b7bdc78ed7a396caa01d478d840e/instrumentation/runtime-telemetry/library/src/testJava17/java/io/opentelemetry/instrumentation/runtimetelemetry/internal/HandlerRegistryTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    // Native Image Serial GC can list collector-specific JFR events without emitting them.\n    // Register the generic handler once, even when both Serial GC MXBeans are present.\n    if (garbageCollectorNames.contains(\"young generation scavenger\")\n        || garbageCollectorNames.contains(\"complete scavenger\")) {\n      addIfAvailable(\n          handlers,\n          availableEventNames,\n          \"jdk.GarbageCollection\",\n          () -> GarbageCollectionHandler.create(meter, effectiveMetricNamePredicate));\n    }",
+          "path": "instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/HandlerRegistry.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1eb06176b151b7bdc78ed7a396caa01d478d840e/instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/HandlerRegistry.java"
+        },
+        "reviewed": {
+          "excerpt": "    if (handlers.isEmpty()\n        && Collections.disjoint(availableEventNames, COLLECTOR_SPECIFIC_GC_EVENTS)) {\n      // The JVM has no collector-specific collection event at all, as in a GraalVM native image:\n      // fall back to the generic jdk.GarbageCollection event. HotSpot registers the specific\n      // event types whatever collector runs, so ZGC and Shenandoah keep their JMX metrics.\n      addIfAvailable(\n          handlers,\n          availableEventNames,\n          \"jdk.GarbageCollection\",\n          () -> GarbageCollectionHandler.create(meter, effectiveMetricNamePredicate));\n    }",
+          "path": "instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/HandlerRegistry.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/97521e4bd4cb6228e3eb918e05763db844c36161/instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/HandlerRegistry.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX8631eey",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX8631fis",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/97521e4bd4cb6228e3eb918e05763db844c36161/instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/HandlerRegistry.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1eb06176b151b7bdc78ed7a396caa01d478d840e/instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/HandlerRegistry.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  // visible for testing\n  static List<RecordedEventHandler> getHandlers(\n      Meter meter,\n      Predicate<String> metricNamePredicate,\n      boolean requireCompleteJmxReplacement,\n      boolean emitExperimentalJmxMetrics,\n      Set<String> availableEventNames,\n      List<String> garbageCollectorNames) {",
+          "path": "instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/HandlerRegistry.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1eb06176b151b7bdc78ed7a396caa01d478d840e/instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/HandlerRegistry.java"
+        },
+        "reviewed": {
+          "excerpt": "  static List<RecordedEventHandler> getHandlers(\n      Meter meter,\n      Predicate<String> metricNamePredicate,\n      boolean requireCompleteJmxReplacement,\n      boolean emitExperimentalJmxMetrics,\n      Set<String> availableEventNames,\n      List<String> garbageCollectorNames) {",
+          "path": "instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/HandlerRegistry.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/97521e4bd4cb6228e3eb918e05763db844c36161/instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/HandlerRegistry.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX8631hTN",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f01d8e617392e13fd33840c4d3605b4b2e121c49/instrumentation/runtime-telemetry/library/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1eb06176b151b7bdc78ed7a396caa01d478d840e/instrumentation/runtime-telemetry/library/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f01d8e617392e13fd33840c4d3605b4b2e121c49/instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/garbagecollection/GarbageCollectionHandler.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1eb06176b151b7bdc78ed7a396caa01d478d840e/instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/garbagecollection/GarbageCollectionHandler.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Every JMX-sourced `jvm.gc.duration` point also includes `jvm.gc.cause`, omitted from the examples below because its value varies by collection (for example, `Allocation Failure` or `System.gc()`).\n\nOn Java 17+, JFR-sourced `jvm.gc.duration` points include `jvm.gc.name` but not `jvm.gc.cause`. They also include `jvm.gc.action` unless they come from the generic `jdk.GarbageCollection` event. GraalVM Native Image's serial collector emits this event without identifying the collection as young or full.",
+          "path": "instrumentation/runtime-telemetry/library/README.md",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1eb06176b151b7bdc78ed7a396caa01d478d840e/instrumentation/runtime-telemetry/library/README.md"
+        },
+        "reviewed": {
+          "excerpt": "Every JMX-sourced `jvm.gc.duration` point also includes `jvm.gc.cause`, omitted from the examples below because its value varies by collection (for example, `Allocation Failure` or `System.gc()`). When selected for JFR on Java 17+, `jvm.gc.duration` points include only `jvm.gc.name` and `jvm.gc.action`, not `jvm.gc.cause`.",
+          "path": "instrumentation/runtime-telemetry/library/README.md",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f01d8e617392e13fd33840c4d3605b4b2e121c49/instrumentation/runtime-telemetry/library/README.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX866PUOj",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f01d8e617392e13fd33840c4d3605b4b2e121c49/instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/garbagecollection/GarbageCollectionHandler.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1eb06176b151b7bdc78ed7a396caa01d478d840e/instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/garbagecollection/GarbageCollectionHandler.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    histogram =\n        meter\n            .histogramBuilder(Constants.METRIC_NAME_GC_DURATION)\n            .setDescription(Constants.METRIC_DESCRIPTION_GC_DURATION)\n            .setUnit(Constants.SECONDS)\n            .setExplicitBucketBoundariesAdvice(GarbageCollector.GC_DURATION_BUCKETS)\n            .build();",
+          "path": "instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/garbagecollection/GarbageCollectionHandler.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1eb06176b151b7bdc78ed7a396caa01d478d840e/instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/garbagecollection/GarbageCollectionHandler.java"
+        },
+        "reviewed": {
+          "excerpt": "    histogram =\n        meter\n            .histogramBuilder(Constants.METRIC_NAME_GC_DURATION)\n            .setDescription(Constants.METRIC_DESCRIPTION_GC_DURATION)\n            .setUnit(Constants.SECONDS)\n            .build();",
+          "path": "instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/garbagecollection/GarbageCollectionHandler.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f01d8e617392e13fd33840c4d3605b4b2e121c49/instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/garbagecollection/GarbageCollectionHandler.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX866PhMU",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/84f6a642744c40a6f35b88f78fa25d3f951ec239/instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/HandlerRegistry.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1eb06176b151b7bdc78ed7a396caa01d478d840e/instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/HandlerRegistry.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    // Native Image Serial GC can list collector-specific JFR events without emitting them.\n    // Register the generic handler once, even when both Serial GC MXBeans are present.\n    if (garbageCollectorNames.contains(\"young generation scavenger\")\n        || garbageCollectorNames.contains(\"complete scavenger\")) {\n      addIfAvailable(\n          handlers,\n          availableEventNames,\n          \"jdk.GarbageCollection\",\n          () -> GarbageCollectionHandler.create(meter, effectiveMetricNamePredicate));\n    }",
+          "path": "instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/HandlerRegistry.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1eb06176b151b7bdc78ed7a396caa01d478d840e/instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/HandlerRegistry.java"
+        },
+        "reviewed": {
+          "excerpt": "    if (handlers.isEmpty()\n        && Collections.disjoint(availableEventNames, COLLECTOR_SPECIFIC_GC_EVENTS)) {\n      // Only a JVM without any collector-specific event type, such as a GraalVM native image,\n      // falls back to the generic jdk.GarbageCollection event. HotSpot registers these event\n      // types for every collector. With ZGC or Shenandoah, which the switch does not handle,\n      // jvm.gc.duration therefore stays on JMX, which reports pauses and cycles separately.\n      addIfAvailable(\n          handlers,\n          availableEventNames,\n          \"jdk.GarbageCollection\",\n          () -> GarbageCollectionHandler.create(meter, effectiveMetricNamePredicate));\n    }",
+          "path": "instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/HandlerRegistry.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/84f6a642744c40a6f35b88f78fa25d3f951ec239/instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/HandlerRegistry.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX866bwTQ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/606e2a6d810def21703320300acfb4944693f3b5/instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/garbagecollection/GarbageCollectionHandler.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1eb06176b151b7bdc78ed7a396caa01d478d840e/instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/garbagecollection/GarbageCollectionHandler.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/9a62038fbe9ae88a997a1e48dc41af9a14e009ae"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  GarbageCollectionHandler(Meter meter) {\n    histogram =\n        meter\n            .histogramBuilder(Constants.METRIC_NAME_GC_DURATION)",
+          "path": "instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/garbagecollection/GarbageCollectionHandler.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1eb06176b151b7bdc78ed7a396caa01d478d840e/instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/garbagecollection/GarbageCollectionHandler.java"
+        },
+        "reviewed": {
+          "excerpt": "  public GarbageCollectionHandler(Meter meter) {\n    histogram =\n        meter\n            .histogramBuilder(Constants.METRIC_NAME_GC_DURATION)",
+          "path": "instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/garbagecollection/GarbageCollectionHandler.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/606e2a6d810def21703320300acfb4944693f3b5/instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/garbagecollection/GarbageCollectionHandler.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX866p8us",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9a62038fbe9ae88a997a1e48dc41af9a14e009ae/instrumentation/runtime-telemetry/library/src/testJava17/java/io/opentelemetry/instrumentation/runtimetelemetry/internal/garbagecollection/GarbageCollectionHandlerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1eb06176b151b7bdc78ed7a396caa01d478d840e/instrumentation/runtime-telemetry/library/src/testJava17/java/io/opentelemetry/instrumentation/runtimetelemetry/internal/garbagecollection/GarbageCollectionHandlerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/18bc87bdbf8b7f1d8f2b06ff7d327d5a307eab6c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      GarbageCollectionHandler handler = new GarbageCollectionHandler(meterProvider.get(\"test\"));\n      try (RecordingStream stream = new RecordingStream()) {\n        stream.enable(handler.getEventName());\n        stream.onEvent(handler.getEventName(), handler);\n        stream.startAsync();\n        await()\n            .atMost(Duration.ofSeconds(30))\n            .until(() -> {\n              System.gc();\n              return !reader.collectAllMetrics().isEmpty();\n            });\n      }",
+          "path": "instrumentation/runtime-telemetry/library/src/testJava17/java/io/opentelemetry/instrumentation/runtimetelemetry/internal/garbagecollection/GarbageCollectionHandlerTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1eb06176b151b7bdc78ed7a396caa01d478d840e/instrumentation/runtime-telemetry/library/src/testJava17/java/io/opentelemetry/instrumentation/runtimetelemetry/internal/garbagecollection/GarbageCollectionHandlerTest.java"
+        },
+        "reviewed": {
+          "excerpt": "      GarbageCollectionHandler handler = new GarbageCollectionHandler(meterProvider.get(\"test\"));\n      CountDownLatch recorded = new CountDownLatch(1);\n      try (RecordingStream stream = new RecordingStream()) {\n        stream.enable(handler.getEventName());\n        stream.onEvent(\n            handler.getEventName(),\n            event -> {\n              handler.accept(event);\n              recorded.countDown();\n            });\n        stream.startAsync();\n        await()\n            .atMost(Duration.ofSeconds(30))\n            .until(() -> {\n              System.gc();\n              return recorded.await(100, MILLISECONDS);\n            });\n      }",
+          "path": "instrumentation/runtime-telemetry/library/src/testJava17/java/io/opentelemetry/instrumentation/runtimetelemetry/internal/garbagecollection/GarbageCollectionHandlerTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9a62038fbe9ae88a997a1e48dc41af9a14e009ae/instrumentation/runtime-telemetry/library/src/testJava17/java/io/opentelemetry/instrumentation/runtimetelemetry/internal/garbagecollection/GarbageCollectionHandlerTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX866_ijD",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9a62038fbe9ae88a997a1e48dc41af9a14e009ae/instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/HandlerRegistry.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9a62038fbe9ae88a997a1e48dc41af9a14e009ae/instrumentation/runtime-telemetry/library/src/testJava17/java/io/opentelemetry/instrumentation/runtimetelemetry/internal/HandlerRegistryTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1eb06176b151b7bdc78ed7a396caa01d478d840e/instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/HandlerRegistry.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1eb06176b151b7bdc78ed7a396caa01d478d840e/instrumentation/runtime-telemetry/library/src/testJava17/java/io/opentelemetry/instrumentation/runtimetelemetry/internal/HandlerRegistryTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/18bc87bdbf8b7f1d8f2b06ff7d327d5a307eab6c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    for (EventType eventType : FlightRecorder.getFlightRecorder().getEventTypes()) {\n      availableEventNames.add(eventType.getName());\n    }\n    List<String> garbageCollectorNames = new ArrayList<>();\n    for (GarbageCollectorMXBean bean : ManagementFactory.getGarbageCollectorMXBeans()) {\n      garbageCollectorNames.add(bean.getName());\n    }\n    return getHandlers(\n        meter,\n        metricNamePredicate,\n        requireCompleteJmxReplacement,\n        emitExperimentalJmxMetrics,\n        availableEventNames,\n        garbageCollectorNames);\n  }",
+          "path": "instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/HandlerRegistry.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1eb06176b151b7bdc78ed7a396caa01d478d840e/instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/HandlerRegistry.java"
+        },
+        "reviewed": {
+          "excerpt": "    for (EventType eventType : FlightRecorder.getFlightRecorder().getEventTypes()) {\n      availableEventNames.add(eventType.getName());\n    }\n    return getHandlers(\n        meter,\n        metricNamePredicate,\n        requireCompleteJmxReplacement,\n        emitExperimentalJmxMetrics,\n        availableEventNames);\n  }\n\n  // visible for testing\n  static List<RecordedEventHandler> getHandlers(\n      Meter meter,\n      Predicate<String> metricNamePredicate,\n      boolean requireCompleteJmxReplacement,\n      boolean emitExperimentalJmxMetrics,\n      Set<String> availableEventNames) {\n    List<String> garbageCollectorNames = new ArrayList<>();\n    for (GarbageCollectorMXBean bean : ManagementFactory.getGarbageCollectorMXBeans()) {\n      garbageCollectorNames.add(bean.getName());\n    }",
+          "path": "instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/HandlerRegistry.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9a62038fbe9ae88a997a1e48dc41af9a14e009ae/instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/HandlerRegistry.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX866_ijW",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/18bc87bdbf8b7f1d8f2b06ff7d327d5a307eab6c/instrumentation/runtime-telemetry/library/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1eb06176b151b7bdc78ed7a396caa01d478d840e/instrumentation/runtime-telemetry/library/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/ceb620a1e5dd4e49ccf8afbd44b12c48ff31d677"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "On Java 17+, JFR-sourced `jvm.gc.duration` points include `jvm.gc.name` but not `jvm.gc.cause`. They also include `jvm.gc.action` unless they come from the generic `jdk.GarbageCollection` event. GraalVM Native Image's serial collector emits this event without identifying the collection as young or full.\n\nTo collect `jvm.gc.duration` with GraalVM Native Image's Serial GC, build the image with\n`--enable-monitoring=jfr` and include `jvm.gc.duration` in the JFR metric selector.\n\n- CMS Garbage Collector",
+          "path": "instrumentation/runtime-telemetry/library/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1eb06176b151b7bdc78ed7a396caa01d478d840e/instrumentation/runtime-telemetry/library/README.md"
+        },
+        "reviewed": {
+          "excerpt": "On Java 17+, JFR-sourced `jvm.gc.duration` points include `jvm.gc.name` but not `jvm.gc.cause`. They also include `jvm.gc.action` unless they come from the generic `jdk.GarbageCollection` event. GraalVM Native Image's serial collector emits this event without identifying the collection as young or full.\n\n- CMS Garbage Collector",
+          "path": "instrumentation/runtime-telemetry/library/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/18bc87bdbf8b7f1d8f2b06ff7d327d5a307eab6c/instrumentation/runtime-telemetry/library/README.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX867IlmF",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

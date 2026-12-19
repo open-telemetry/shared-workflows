@@ -1,0 +1,768 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "7cf85aa360a6e7a9cc0cb98a9d28752c86bb7bf5b510968ebb8228fe7c69c04b",
+  "input_digest": "6200d83a77a3ca459f632db0968e033d5fe18a6f378b86e9befc3e32a5198865",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "id": "PRRT_kwDODJKVX85-f0Q3",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8b4aa72055d1157d477b0c373c0e87e87fed22d1/instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/SocketAccessor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3d53729d5bde362bae501bd1b13ec44c003d17f/instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/SocketAccessor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/dc8872a860ed12324f1df6d5473b50e09a5fdf6c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Nullable\n  private static final Class<?> FRAMED_TRANSPORT =\n      getClass(\"org.apache.thrift.transport.TFramedTransport\");\n\n  @Nullable\n  private static final Class<?> FAST_FRAMED_TRANSPORT =\n      getClass(\"org.apache.thrift.transport.TFastFramedTransport\");",
+          "path": "instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/SocketAccessor.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3d53729d5bde362bae501bd1b13ec44c003d17f/instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/SocketAccessor.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Nullable\n  private static final Class<?> FRAMED_TRANSPORT =\n      getClass(\"org.apache.thrift.transport.TFastFramedTransport\");\n\n  @Nullable\n  private static final Class<?> FAST_FRAMED_TRANSPORT =\n      getClass(\"org.apache.thrift.transport.TFastFramedTransport\");",
+          "path": "instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/SocketAccessor.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8b4aa72055d1157d477b0c373c0e87e87fed22d1/instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/SocketAccessor.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85-oQWl",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8b4aa72055d1157d477b0c373c0e87e87fed22d1/instrumentation/thrift-0.13/library/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3d53729d5bde362bae501bd1b13ec44c003d17f/instrumentation/thrift-0.13/library/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/dc8872a860ed12324f1df6d5473b50e09a5fdf6c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "# Library Instrumentation for Apache Thrift 0.13.0+",
+          "path": "instrumentation/thrift-0.13/library/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3d53729d5bde362bae501bd1b13ec44c003d17f/instrumentation/thrift-0.13/library/README.md"
+        },
+        "reviewed": {
+          "excerpt": "# Library Instrumentation for gRPC 0.13.0+",
+          "path": "instrumentation/thrift-0.13/library/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8b4aa72055d1157d477b0c373c0e87e87fed22d1/instrumentation/thrift-0.13/library/README.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85-oQW1",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8b4aa72055d1157d477b0c373c0e87e87fed22d1/instrumentation/thrift-0.13/library/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3d53729d5bde362bae501bd1b13ec44c003d17f/instrumentation/thrift-0.13/library/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/dc8872a860ed12324f1df6d5473b50e09a5fdf6c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Replace `OPENTELEMETRY_VERSION` with the [latest release](https://central.sonatype.com/artifact/io.opentelemetry.instrumentation/opentelemetry-thrift-0.13).",
+          "path": "instrumentation/thrift-0.13/library/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3d53729d5bde362bae501bd1b13ec44c003d17f/instrumentation/thrift-0.13/library/README.md"
+        },
+        "reviewed": {
+          "excerpt": "Replace `OPENTELEMETRY_VERSION` with the [latest release]( https://central.sonatype.com/artifact/io.opentelemetry.instrumentation/opentelemetry-grpc-1.6).",
+          "path": "instrumentation/thrift-0.13/library/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8b4aa72055d1157d477b0c373c0e87e87fed22d1/instrumentation/thrift-0.13/library/README.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85-oQW5",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8b4aa72055d1157d477b0c373c0e87e87fed22d1/instrumentation/thrift-0.13/library/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3d53729d5bde362bae501bd1b13ec44c003d17f/instrumentation/thrift-0.13/library/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/dc8872a860ed12324f1df6d5473b50e09a5fdf6c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "TProcessor configureServer(OpenTelemetry openTelemetry, TProcessor processor, String serviceName) {\n  ThriftTelemetry thriftTelemetry = ThriftTelemetry.create(openTelemetry);\n  return thriftTelemetry.wrapServerProcessor(processor, serviceName);\n}",
+          "path": "instrumentation/thrift-0.13/library/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3d53729d5bde362bae501bd1b13ec44c003d17f/instrumentation/thrift-0.13/library/README.md"
+        },
+        "reviewed": {
+          "excerpt": "TProcessor configureServer(OpenTelemetry openTelemetry, TProcessor processor, String serviceName) {\n  ThriftTelemetry thriftTelemetry = ThriftTelemetry.create(openTelemetry);\n  return telemetry.wrapServerProcessor(processor, serviceName);\n}",
+          "path": "instrumentation/thrift-0.13/library/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8b4aa72055d1157d477b0c373c0e87e87fed22d1/instrumentation/thrift-0.13/library/README.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85-oQW9",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8b4aa72055d1157d477b0c373c0e87e87fed22d1/instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ContextPropagationUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3d53729d5bde362bae501bd1b13ec44c003d17f/instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ContextPropagationUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/dc8872a860ed12324f1df6d5473b50e09a5fdf6c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      if (map.size > MAX_CONTEXT_ENTRIES) {\n        logger.log(\n            FINE,\n            \"Thrift context propagation entries count {0} exceeds maximum allowed of {1}, skipping context propagation.\",\n            new Object[] {map.size, MAX_CONTEXT_ENTRIES});\n        // skip remaining entries\n        for (int i = 0; i < map.size; i++) {\n          TProtocolUtil.skip(protocol, TType.STRING);\n          TProtocolUtil.skip(protocol, TType.STRING);\n        }\n        return emptyMap();\n      }",
+          "path": "instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ContextPropagationUtil.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3d53729d5bde362bae501bd1b13ec44c003d17f/instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ContextPropagationUtil.java"
+        },
+        "reviewed": {
+          "excerpt": "      if (map.size > MAX_CONTEXT_ENTRIES) {\n        logger.log(\n            FINE,\n            \"Thrift context propagation entries count {0} exceeds maximum allowed of {1}, skipping context propagation.\",\n            new Object[] {map.size, MAX_CONTEXT_ENTRIES});\n        return emptyMap();\n      }",
+          "path": "instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ContextPropagationUtil.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8b4aa72055d1157d477b0c373c0e87e87fed22d1/instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ContextPropagationUtil.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85-oQWv",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8b4aa72055d1157d477b0c373c0e87e87fed22d1/instrumentation/thrift-0.13/library/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3d53729d5bde362bae501bd1b13ec44c003d17f/instrumentation/thrift-0.13/library/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/dc8872a860ed12324f1df6d5473b50e09a5fdf6c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "TProtocol configureClient(OpenTelemetry openTelemetry, TProtocol protocol) {\n  ThriftTelemetry thriftTelemetry = ThriftTelemetry.create(openTelemetry);\n  return thriftTelemetry.wrapClientProtocol(protocol);\n}",
+          "path": "instrumentation/thrift-0.13/library/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3d53729d5bde362bae501bd1b13ec44c003d17f/instrumentation/thrift-0.13/library/README.md"
+        },
+        "reviewed": {
+          "excerpt": "TProtocol configureClient(OpenTelemetry openTelemetry, TProtocol processor, String serviceName) {\n  ThriftTelemetry thriftTelemetry = ThriftTelemetry.create(openTelemetry);\n  return telemetry.wrapClientProtocol(protocol, serviceName);\n}",
+          "path": "instrumentation/thrift-0.13/library/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8b4aa72055d1157d477b0c373c0e87e87fed22d1/instrumentation/thrift-0.13/library/README.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85-oQXE",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8b4aa72055d1157d477b0c373c0e87e87fed22d1/instrumentation/thrift-0.13/library/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3d53729d5bde362bae501bd1b13ec44c003d17f/instrumentation/thrift-0.13/library/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/dc8872a860ed12324f1df6d5473b50e09a5fdf6c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "TProtocolFactory configureClient(OpenTelemetry openTelemetry, TProtocolFactory protocolFactory) {\n  ThriftTelemetry thriftTelemetry = ThriftTelemetry.create(openTelemetry);\n  return thriftTelemetry.wrapClientProtocolFactory(protocolFactory);\n}",
+          "path": "instrumentation/thrift-0.13/library/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3d53729d5bde362bae501bd1b13ec44c003d17f/instrumentation/thrift-0.13/library/README.md"
+        },
+        "reviewed": {
+          "excerpt": "TProtocol configureClient(OpenTelemetry openTelemetry, TProtocolFactory protocolFactory, String serviceName, TTransport transport) {\n  ThriftTelemetry thriftTelemetry = ThriftTelemetry.create(openTelemetry);\n  return telemetry.wrapClientProtocolFactory(protocolFactory, serviceName, transport);\n}",
+          "path": "instrumentation/thrift-0.13/library/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8b4aa72055d1157d477b0c373c0e87e87fed22d1/instrumentation/thrift-0.13/library/README.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85-oQXH",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8b4aa72055d1157d477b0c373c0e87e87fed22d1/instrumentation/thrift-0.13/library/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3d53729d5bde362bae501bd1b13ec44c003d17f/instrumentation/thrift-0.13/library/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/f4e6b67e0837bf70b31479ba4f34f674fa466c11"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "CustomService.AsyncIface configureClient(OpenTelemetry openTelemetry, CustomService.AsyncClient asyncClient) {\n  ThriftTelemetry thriftTelemetry = ThriftTelemetry.create(openTelemetry);\n  return thriftTelemetry.wrapAsyncClient(asyncClient, CustomService.AsyncIface.class);\n}",
+          "path": "instrumentation/thrift-0.13/library/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3d53729d5bde362bae501bd1b13ec44c003d17f/instrumentation/thrift-0.13/library/README.md"
+        },
+        "reviewed": {
+          "excerpt": "CustomService.AsyncIface configure(CustomService.AsyncClient asyncClient) {\n  return telemetry.wrapAsyncClient(asyncClient, CustomService.AsyncIface.class);\n}",
+          "path": "instrumentation/thrift-0.13/library/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8b4aa72055d1157d477b0c373c0e87e87fed22d1/instrumentation/thrift-0.13/library/README.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85-oQXJ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8b4aa72055d1157d477b0c373c0e87e87fed22d1/instrumentation/thrift-0.13/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/thrift/v0_13/ThriftAsyncClientInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3d53729d5bde362bae501bd1b13ec44c003d17f/instrumentation/thrift-0.13/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/thrift/v0_13/ThriftAsyncClientInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/dc8872a860ed12324f1df6d5473b50e09a5fdf6c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    transformer.applyAdviceToMethod(\n        isConstructor().and(takesArgument(0, named(\"org.apache.thrift.protocol.TProtocolFactory\"))),\n        getClass().getName() + \"$ConstructorAdvice\");",
+          "path": "instrumentation/thrift-0.13/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/thrift/v0_13/ThriftAsyncClientInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3d53729d5bde362bae501bd1b13ec44c003d17f/instrumentation/thrift-0.13/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/thrift/v0_13/ThriftAsyncClientInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "    transformer.applyAdviceToMethod(\n        isConstructor().and(takesArgument(0, named(\"org.apache.thrift.protocol.TProtocolFactory\"))),\n        this.getClass().getName() + \"$ConstructorAdvice\");",
+          "path": "instrumentation/thrift-0.13/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/thrift/v0_13/ThriftAsyncClientInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8b4aa72055d1157d477b0c373c0e87e87fed22d1/instrumentation/thrift-0.13/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/thrift/v0_13/ThriftAsyncClientInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85-oQXN",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8b4aa72055d1157d477b0c373c0e87e87fed22d1/instrumentation/thrift-0.13/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/thrift/v0_13/ThriftAsyncClientInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3d53729d5bde362bae501bd1b13ec44c003d17f/instrumentation/thrift-0.13/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/thrift/v0_13/ThriftAsyncClientInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/dc8872a860ed12324f1df6d5473b50e09a5fdf6c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                }),\n        getClass().getName() + \"$MethodAdvice\");",
+          "path": "instrumentation/thrift-0.13/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/thrift/v0_13/ThriftAsyncClientInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3d53729d5bde362bae501bd1b13ec44c003d17f/instrumentation/thrift-0.13/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/thrift/v0_13/ThriftAsyncClientInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "                }),\n        this.getClass().getName() + \"$MethodAdvice\");",
+          "path": "instrumentation/thrift-0.13/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/thrift/v0_13/ThriftAsyncClientInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8b4aa72055d1157d477b0c373c0e87e87fed22d1/instrumentation/thrift-0.13/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/thrift/v0_13/ThriftAsyncClientInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85-oQXT",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8b4aa72055d1157d477b0c373c0e87e87fed22d1/instrumentation/thrift-0.13/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/thrift/v0_13/ThriftServiceClientInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3d53729d5bde362bae501bd1b13ec44c003d17f/instrumentation/thrift-0.13/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/thrift/v0_13/ThriftServiceClientInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/dc8872a860ed12324f1df6d5473b50e09a5fdf6c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    transformer.applyAdviceToMethod(\n        isConstructor()\n            .and(\n                takesArgument(0, named(\"org.apache.thrift.protocol.TProtocol\"))\n                    .and(takesArgument(1, named(\"org.apache.thrift.protocol.TProtocol\")))),\n        getClass().getName() + \"$Constructor2Advice\");",
+          "path": "instrumentation/thrift-0.13/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/thrift/v0_13/ThriftServiceClientInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3d53729d5bde362bae501bd1b13ec44c003d17f/instrumentation/thrift-0.13/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/thrift/v0_13/ThriftServiceClientInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "    transformer.applyAdviceToMethod(\n        isConstructor()\n            .and(\n                takesArgument(0, named(\"org.apache.thrift.protocol.TProtocol\"))\n                    .and(takesArgument(1, named(\"org.apache.thrift.protocol.TProtocol\")))),\n        this.getClass().getName() + \"$ConstructorAdvice\");",
+          "path": "instrumentation/thrift-0.13/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/thrift/v0_13/ThriftServiceClientInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8b4aa72055d1157d477b0c373c0e87e87fed22d1/instrumentation/thrift-0.13/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/thrift/v0_13/ThriftServiceClientInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85-oQXX",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8b4aa72055d1157d477b0c373c0e87e87fed22d1/instrumentation/thrift-0.13/library/src/test/java/io/opentelemetry/instrumentation/thrift/v0_13/ThriftTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3d53729d5bde362bae501bd1b13ec44c003d17f/instrumentation/thrift-0.13/library/src/test/java/io/opentelemetry/instrumentation/thrift/v0_13/ThriftTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/dc8872a860ed12324f1df6d5473b50e09a5fdf6c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "class ThriftTest extends AbstractThriftTest {\n\n  @RegisterExtension\n  static final InstrumentationExtension testing = LibraryInstrumentationExtension.create();\n\n  static ThriftTelemetry telemetry;",
+          "path": "instrumentation/thrift-0.13/library/src/test/java/io/opentelemetry/instrumentation/thrift/v0_13/ThriftTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3d53729d5bde362bae501bd1b13ec44c003d17f/instrumentation/thrift-0.13/library/src/test/java/io/opentelemetry/instrumentation/thrift/v0_13/ThriftTest.java"
+        },
+        "reviewed": {
+          "excerpt": "class ThriftTest extends AbstractThriftTest {\n\n  @RegisterExtension\n  static final InstrumentationExtension testing = LibraryInstrumentationExtension.create();\n\n  @RegisterExtension static final AutoCleanupExtension cleanup = AutoCleanupExtension.create();\n\n  static ThriftTelemetry telemetry;",
+          "path": "instrumentation/thrift-0.13/library/src/test/java/io/opentelemetry/instrumentation/thrift/v0_13/ThriftTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8b4aa72055d1157d477b0c373c0e87e87fed22d1/instrumentation/thrift-0.13/library/src/test/java/io/opentelemetry/instrumentation/thrift/v0_13/ThriftTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85-oQXZ",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8b4aa72055d1157d477b0c373c0e87e87fed22d1/instrumentation/thrift-0.13/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/thrift/v0_13/ThriftAsyncClientInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3d53729d5bde362bae501bd1b13ec44c003d17f/instrumentation/thrift-0.13/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/thrift/v0_13/ThriftAsyncClientInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/dc8872a860ed12324f1df6d5473b50e09a5fdf6c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      boolean hasAsyncCallback = false;\n      if (args[args.length - 1] != null) {\n        AsyncMethodCallback<?> callback = (AsyncMethodCallback<?>) args[args.length - 1];\n        args[args.length - 1] = AsyncMethodCallbackUtil.wrap(callback, clientContext);\n        hasAsyncCallback = true;\n      }\n      return new Object[] {args, clientContext, hasAsyncCallback};\n    }\n\n    @Advice.OnMethodExit(suppress = Throwable.class, onThrowable = Throwable.class, inline = false)\n    public static void onExit(\n        @Advice.Enter Object[] enterResult, @Advice.Thrown Throwable throwable) {\n      ClientCallContext clientContext = (ClientCallContext) enterResult[1];",
+          "path": "instrumentation/thrift-0.13/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/thrift/v0_13/ThriftAsyncClientInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3d53729d5bde362bae501bd1b13ec44c003d17f/instrumentation/thrift-0.13/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/thrift/v0_13/ThriftAsyncClientInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "      if (args.length > 0 && args[args.length - 1] instanceof AsyncMethodCallback) {\n        AsyncMethodCallback<?> callback = (AsyncMethodCallback<?>) args[args.length - 1];\n        args[args.length - 1] = AsyncMethodCallbackUtil.wrap(callback, clientContext);\n        clientContext.setHasAsyncCallback();\n      }\n      return new Object[] {args, clientContext};\n    }\n\n    @Advice.OnMethodExit(suppress = Throwable.class, onThrowable = Throwable.class, inline = false)\n    public static void onExit(\n        @Advice.Enter Object[] enterResult, @Advice.Thrown Throwable throwable) {\n      if (enterResult == null) {\n        return;\n      }\n      ClientCallContext clientContext = (ClientCallContext) enterResult[1];",
+          "path": "instrumentation/thrift-0.13/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/thrift/v0_13/ThriftAsyncClientInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8b4aa72055d1157d477b0c373c0e87e87fed22d1/instrumentation/thrift-0.13/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/thrift/v0_13/ThriftAsyncClientInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85-oQXb",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8b4aa72055d1157d477b0c373c0e87e87fed22d1/instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ServerInProtocolDecorator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3d53729d5bde362bae501bd1b13ec44c003d17f/instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ServerInProtocolDecorator.java"
+      ],
+      "id": "PRRT_kwDODJKVX85-oQXd",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8eabed7fae820f1827914e439b3e7a382041f514/instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ClientProtocolDecorator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3d53729d5bde362bae501bd1b13ec44c003d17f/instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ClientProtocolDecorator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3d53729d5bde362bae501bd1b13ec44c003d17f/instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/ThriftTelemetry.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "              Throwable error = null;\n              ClientCallContext clientContext =\n                  ClientCallContext.start(\n                      clientInstrumenter,\n                      method.getName(),\n                      clientInterface,\n                      SocketAccessor.getSocket(client.getInputProtocol().getTransport()));\n              try {\n                return method.invoke(client, args);\n              } catch (InvocationTargetException e) {\n                error = e.getCause();\n                throw error;\n              } catch (Throwable t) {\n                error = t;\n                throw t;\n              } finally {\n                clientContext.close();\n                clientContext.endSpan(error);\n              }",
+          "path": "instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/ThriftTelemetry.java",
+          "source": "merged-lookup-0-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3d53729d5bde362bae501bd1b13ec44c003d17f/instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/ThriftTelemetry.java"
+        },
+        "reviewed": {
+          "excerpt": "    state.request = request;\n    state.oneWay = message.type == TMessageType.ONEWAY;\n    state.contextPropagated = false;\n    state.context = instrumenter.start(parentContext, request);\n\n    super.writeMessageBegin(message);",
+          "path": "instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ClientProtocolDecorator.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8eabed7fae820f1827914e439b3e7a382041f514/instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ClientProtocolDecorator.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85_Z3eO",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8eabed7fae820f1827914e439b3e7a382041f514/instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ClientProtocolDecorator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3d53729d5bde362bae501bd1b13ec44c003d17f/instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ClientProtocolDecorator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3d53729d5bde362bae501bd1b13ec44c003d17f/instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ClientCallContext.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3d53729d5bde362bae501bd1b13ec44c003d17f/instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/AsyncMethodCallbackUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/8e2adf6d3780cfde05b6427922f2c4888e61307a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public void endSpan(@Nullable Throwable throwable) {\n    if (context != null && request != null) {\n      instrumenter.end(context, request, null, throwable);\n    }\n  }",
+          "path": "instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ClientCallContext.java",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3d53729d5bde362bae501bd1b13ec44c003d17f/instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ClientCallContext.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Override\n  public void readMessageEnd() throws TException {\n    try {\n      super.readMessageEnd();\n    } finally {\n      if (endSpan) {\n        endSpan(null);\n      }\n    }\n  }\n\n  void endSpan(@Nullable Throwable throwable) {\n    // last try to get the socket info if we haven't been able to get it yet\n    updateSocket();\n\n    if (state.context != null && state.request != null) {\n      instrumenter.end(\n          state.context,\n          state.request,\n          state.hasException ? ThriftResponseAccess.failed() : null,\n          throwable);\n      state.reset();\n    }\n  }",
+          "path": "instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ClientProtocolDecorator.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8eabed7fae820f1827914e439b3e7a382041f514/instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ClientProtocolDecorator.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85_Z3ed",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/555b45689c74eeb48aee7b4c95b0f8a4658c92d7/instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/ThriftTelemetry.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3d53729d5bde362bae501bd1b13ec44c003d17f/instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/ThriftTelemetry.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/54f5a1300bd1628da64e843d0b8452f9c6c63a52"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            (proxy, method, args) -> {\n              if (method.getDeclaringClass() == Object.class) {\n                return method.invoke(client, args);\n              }\n              Throwable error = null;\n              ClientCallContext clientContext =\n                  ClientCallContext.start(\n                      clientInstrumenter,\n                      method.getName(),\n                      clientInterface,\n                      SocketAccessor.getSocket(client.getInputProtocol().getTransport()));",
+          "path": "instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/ThriftTelemetry.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3d53729d5bde362bae501bd1b13ec44c003d17f/instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/ThriftTelemetry.java"
+        },
+        "reviewed": {
+          "excerpt": "            (proxy, method, args) -> {\n              Throwable error = null;\n              ClientCallContext clientContext =\n                  ClientCallContext.start(\n                      clientInstrumenter,\n                      method.getName(),\n                      clientInterface,\n                      SocketAccessor.getSocket(client.getInputProtocol().getTransport()));",
+          "path": "instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/ThriftTelemetry.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/555b45689c74eeb48aee7b4c95b0f8a4658c92d7/instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/ThriftTelemetry.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86A3Nla",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/555b45689c74eeb48aee7b4c95b0f8a4658c92d7/instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/ThriftTelemetry.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3d53729d5bde362bae501bd1b13ec44c003d17f/instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/ThriftTelemetry.java"
+      ],
+      "id": "PRRT_kwDODJKVX86A3Nlc",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/555b45689c74eeb48aee7b4c95b0f8a4658c92d7/instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ServerInProtocolDecorator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3d53729d5bde362bae501bd1b13ec44c003d17f/instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ServerInProtocolDecorator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/d4daa19be308d250b160fc13116e270d1b465acc"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public void endSpan(@Nullable Throwable throwable, boolean failed) {\n    if (currentContext == null || currentRequest == null) {\n      return;\n    }\n    if (currentScope != null) {\n      currentScope.close();\n    }\n    instrumenter.end(\n        currentContext, currentRequest, failed ? ThriftResponse.FAILED : null, throwable);\n  }",
+          "path": "instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ServerInProtocolDecorator.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3d53729d5bde362bae501bd1b13ec44c003d17f/instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ServerInProtocolDecorator.java"
+        },
+        "reviewed": {
+          "excerpt": "  public void endSpan(@Nullable Throwable throwable, boolean failed) {\n    if (currentScope == null || currentContext == null || currentRequest == null) {\n      return;\n    }\n    currentScope.close();\n\n    instrumenter.end(\n        currentContext, currentRequest, failed ? ThriftResponse.FAILED : null, throwable);\n  }",
+          "path": "instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ServerInProtocolDecorator.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/555b45689c74eeb48aee7b4c95b0f8a4658c92d7/instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ServerInProtocolDecorator.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86A3Nlg",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/555b45689c74eeb48aee7b4c95b0f8a4658c92d7/instrumentation/thrift-0.13/testing/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/AbstractThriftTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3d53729d5bde362bae501bd1b13ec44c003d17f/instrumentation/thrift-0.13/testing/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/AbstractThriftTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/5605905f01ed96565559fc403cfa94cef85055d3"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  protected CustomService.AsyncIface createAsyncClient(int port) throws Exception {\n    TNonblockingTransport transport = new TNonblockingSocket(\"localhost\", port);\n    cleanup.deferCleanup(transport);\n    TProtocolFactory protocolFactory = configure(new TBinaryProtocol.Factory());\n    TAsyncClientManager clientManager = new TAsyncClientManager();\n    cleanup.deferCleanup(clientManager::stop);\n    return configure(new CustomService.AsyncClient(protocolFactory, clientManager, transport));\n  }",
+          "path": "instrumentation/thrift-0.13/testing/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/AbstractThriftTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3d53729d5bde362bae501bd1b13ec44c003d17f/instrumentation/thrift-0.13/testing/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/AbstractThriftTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  protected CustomService.AsyncIface createAsyncClient(int port) throws Exception {\n    TNonblockingTransport transport = new TNonblockingSocket(\"localhost\", port);\n    TProtocolFactory protocolFactory = configure(new TBinaryProtocol.Factory());\n    TAsyncClientManager clientManager = new TAsyncClientManager();\n    return configure(new CustomService.AsyncClient(protocolFactory, clientManager, transport));\n  }",
+          "path": "instrumentation/thrift-0.13/testing/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/AbstractThriftTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/555b45689c74eeb48aee7b4c95b0f8a4658c92d7/instrumentation/thrift-0.13/testing/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/AbstractThriftTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86A3Nlh",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/555b45689c74eeb48aee7b4c95b0f8a4658c92d7/instrumentation/thrift-0.13/testing/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/AbstractThriftTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/555b45689c74eeb48aee7b4c95b0f8a4658c92d7/instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ContextPropagationUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3d53729d5bde362bae501bd1b13ec44c003d17f/instrumentation/thrift-0.13/testing/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/AbstractThriftTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3d53729d5bde362bae501bd1b13ec44c003d17f/instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ContextPropagationUtil.java"
+      ],
+      "id": "PRRT_kwDODJKVX86A3Nlk",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/555b45689c74eeb48aee7b4c95b0f8a4658c92d7/docs/supported-libraries.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3d53729d5bde362bae501bd1b13ec44c003d17f/docs/supported-libraries.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/2e059f53fe549d9739e40d1c18acad7f3bfca78e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "| [Apache Thrift](https://thrift.apache.org/)                                                                                                 | 0.13+                              | [opentelemetry-thrift-0.13](../instrumentation/thrift-0.13/library)                                                                                                                                                                                                                                                                                                                      | [RPC Client Spans], [RPC Client Metrics], [RPC Server Spans], [RPC Server Metrics]                                                                |",
+          "path": "docs/supported-libraries.md",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3d53729d5bde362bae501bd1b13ec44c003d17f/docs/supported-libraries.md"
+        },
+        "reviewed": {
+          "excerpt": "| [Apache Thrift](https://thrift.apache.org/)                                                                                                 | 0.13+                              | N/A                                                                                                                                                                                                                                                                                                                                                                                     | [RPC Client Spans], [RPC Client Metrics], [RPC Server Spans], [RPC Server Metrics]                                                                |",
+          "path": "docs/supported-libraries.md",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/555b45689c74eeb48aee7b4c95b0f8a4658c92d7/docs/supported-libraries.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86A3Nlm",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/555b45689c74eeb48aee7b4c95b0f8a4658c92d7/instrumentation/thrift-0.13/testing/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3d53729d5bde362bae501bd1b13ec44c003d17f/instrumentation/thrift-0.13/testing/build.gradle.kts"
+      ],
+      "id": "PRRT_kwDODJKVX86A3Nlq",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/555b45689c74eeb48aee7b4c95b0f8a4658c92d7/instrumentation/thrift-0.13/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/thrift/v0_13/ThriftServiceClientInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3d53729d5bde362bae501bd1b13ec44c003d17f/instrumentation/thrift-0.13/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/thrift/v0_13/ThriftServiceClientInstrumentation.java"
+      ],
+      "id": "PRRT_kwDODJKVX86A3Nls",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86A6INX",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX86A3Nlm",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2e059f53fe549d9739e40d1c18acad7f3bfca78e/instrumentation/thrift-0.13/library/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3d53729d5bde362bae501bd1b13ec44c003d17f/instrumentation/thrift-0.13/library/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/f4e6b67e0837bf70b31479ba4f34f674fa466c11"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "CustomService.Iface configureClient(OpenTelemetry openTelemetry, CustomService.Client client) {\n  ThriftTelemetry thriftTelemetry = ThriftTelemetry.create(openTelemetry);\n  return thriftTelemetry.wrapClient(client, CustomService.Iface.class);\n}\n\n// For non-blocking client, decorate protocol factory and the async client with a tracing wrappers.\nTProtocolFactory configureClient(OpenTelemetry openTelemetry, TProtocolFactory protocolFactory) {\n  ThriftTelemetry thriftTelemetry = ThriftTelemetry.create(openTelemetry);\n  return thriftTelemetry.wrapClientProtocolFactory(protocolFactory);\n}\n\nCustomService.AsyncIface configureClient(OpenTelemetry openTelemetry, CustomService.AsyncClient asyncClient) {\n  ThriftTelemetry thriftTelemetry = ThriftTelemetry.create(openTelemetry);\n  return thriftTelemetry.wrapAsyncClient(asyncClient, CustomService.AsyncIface.class);\n}",
+          "path": "instrumentation/thrift-0.13/library/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3d53729d5bde362bae501bd1b13ec44c003d17f/instrumentation/thrift-0.13/library/README.md"
+        },
+        "reviewed": {
+          "excerpt": "CustomService.Iface configureClient(CustomService.Client client) {\n  ThriftTelemetry thriftTelemetry = ThriftTelemetry.create(openTelemetry);\n  return thriftTelemetry.wrapClient(client, CustomService.Iface.class);\n}\n\n// For non-blocking client, decorate protocol factory and the async client with a tracing wrappers.\nTProtocolFactory configureClient(OpenTelemetry openTelemetry, TProtocolFactory protocolFactory) {\n  ThriftTelemetry thriftTelemetry = ThriftTelemetry.create(openTelemetry);\n  return thriftTelemetry.wrapClientProtocolFactory(protocolFactory);\n}\n\nCustomService.AsyncIface configureClient(CustomService.AsyncClient asyncClient) {\n  ThriftTelemetry thriftTelemetry = ThriftTelemetry.create(openTelemetry);\n  return thriftTelemetry.wrapAsyncClient(asyncClient, CustomService.AsyncIface.class);\n}",
+          "path": "instrumentation/thrift-0.13/library/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2e059f53fe549d9739e40d1c18acad7f3bfca78e/instrumentation/thrift-0.13/library/README.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86A6INd",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2e059f53fe549d9739e40d1c18acad7f3bfca78e/instrumentation/thrift-0.13/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/thrift/v0_13/ThriftAsyncClientInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3d53729d5bde362bae501bd1b13ec44c003d17f/instrumentation/thrift-0.13/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/thrift/v0_13/ThriftAsyncClientInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/951e709125a896ec217f1e1acdc1793c621d7abc"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public static class ConstructorAdvice {\n    @Advice.AssignReturned.ToArguments(@ToArgument(0))\n    @Advice.OnMethodEnter(suppress = Throwable.class, inline = false)\n    public static TProtocolFactory onEnter(@Advice.Argument(0) TProtocolFactory protocolFactory) {\n      return new ClientProtocolDecorator.Factory(protocolFactory, getPropagators());\n    }\n  }",
+          "path": "instrumentation/thrift-0.13/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/thrift/v0_13/ThriftAsyncClientInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3d53729d5bde362bae501bd1b13ec44c003d17f/instrumentation/thrift-0.13/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/thrift/v0_13/ThriftAsyncClientInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "  public static class ConstructorAdvice {\n    @Advice.AssignReturned.ToArguments(@ToArgument(0))\n    @Advice.OnMethodEnter(suppress = Throwable.class, inline = false)\n    public static TProtocolFactory onEnter(\n        @Advice.Argument(0) TProtocolFactory protocolFactory,\n        @Advice.Argument(2) TNonblockingTransport transport) {\n      return new ClientProtocolDecorator.Factory(protocolFactory, getPropagators());\n    }\n  }",
+          "path": "instrumentation/thrift-0.13/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/thrift/v0_13/ThriftAsyncClientInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2e059f53fe549d9739e40d1c18acad7f3bfca78e/instrumentation/thrift-0.13/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/thrift/v0_13/ThriftAsyncClientInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86A6INi",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/951e709125a896ec217f1e1acdc1793c621d7abc/instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ServerInProtocolDecorator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3d53729d5bde362bae501bd1b13ec44c003d17f/instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ServerInProtocolDecorator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/ae2c6cd687c7a006cd1bbcb05817161e2e67d774"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private boolean isContextPropagationField(TField field) {\n    return structDepth == 1\n        && field.id == ContextPropagationUtil.TRACE_CONTEXT_FIELD_ID\n        && field.type == TType.MAP;\n  }",
+          "path": "instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ServerInProtocolDecorator.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3d53729d5bde362bae501bd1b13ec44c003d17f/instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ServerInProtocolDecorator.java"
+        },
+        "reviewed": {
+          "excerpt": "    if (field.id == ContextPropagationUtil.TRACE_CONTEXT_FIELD_ID && field.type == TType.MAP) {\n      Map<String, String> headers = ContextPropagationUtil.readHeaders(protocol);\n      super.readFieldEnd();",
+          "path": "instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ServerInProtocolDecorator.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/951e709125a896ec217f1e1acdc1793c621d7abc/instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ServerInProtocolDecorator.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86A8srE",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/951e709125a896ec217f1e1acdc1793c621d7abc/instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ClientProtocolDecorator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3d53729d5bde362bae501bd1b13ec44c003d17f/instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ClientProtocolDecorator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/951e709125a896ec217f1e1acdc1793c621d7abc/instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ServerInProtocolDecorator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3d53729d5bde362bae501bd1b13ec44c003d17f/instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ServerInProtocolDecorator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/ae2c6cd687c7a006cd1bbcb05817161e2e67d774"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Override\n  public void writeFieldStop() throws TException {\n    ClientCallContext callContext = callContextSupplier.get();\n    if (isTopLevelRequestArgsStruct()\n        && callContext != null\n        && !callContext.contextPropagated\n        && callContext.context != null) {\n      Map<String, String> headers = new HashMap<>();\n      propagators\n          .getTextMapPropagator()\n          .inject(\n              callContext.context,\n              headers,\n              (carrier, key, value) -> {\n                if (carrier != null) {\n                  carrier.put(key, value);\n                }\n              });\n      ContextPropagationUtil.writeHeaders(protocol, headers);\n      callContext.contextPropagated = true;\n    }\n\n    super.writeFieldStop();\n  }\n\n  private boolean isTopLevelRequestArgsStruct() {\n    return structDepth == 1 && writingRequestArgsStruct;\n  }",
+          "path": "instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ClientProtocolDecorator.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3d53729d5bde362bae501bd1b13ec44c003d17f/instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ClientProtocolDecorator.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Override\n  public void writeFieldStop() throws TException {\n    ClientCallContext callContext = callContextSupplier.get();\n    if (callContext != null && !callContext.contextPropagated && callContext.context != null) {\n      Map<String, String> headers = new HashMap<>();\n      propagators\n          .getTextMapPropagator()\n          .inject(\n              callContext.context,\n              headers,\n              (carrier, key, value) -> {\n                if (carrier != null) {\n                  carrier.put(key, value);\n                }\n              });\n      ContextPropagationUtil.writeHeaders(protocol, headers);\n      callContext.contextPropagated = true;\n    }\n\n    super.writeFieldStop();\n  }",
+          "path": "instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ClientProtocolDecorator.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/951e709125a896ec217f1e1acdc1793c621d7abc/instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ClientProtocolDecorator.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86A8srH",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/951e709125a896ec217f1e1acdc1793c621d7abc/instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ServerInProtocolDecorator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3d53729d5bde362bae501bd1b13ec44c003d17f/instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ServerInProtocolDecorator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/daeaa2025aebfef907be90db8b1ac92e7c955766"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if (currentContext == null) {\n      ThriftRequest request = new ThriftRequest(this.methodName, this.serviceName, getSocket());\n      Context parentContext = Context.current();\n      if (!instrumenter.shouldStart(parentContext, request)) {\n        return;\n      }\n      currentRequest = request;\n      currentContext = instrumenter.start(parentContext, request);\n    }\n    currentScope = currentContext.makeCurrent();\n    methodName = null;\n    structDepth = 0;\n  }\n\n  @Nullable\n  private Socket getSocket() {\n    Socket socket = SocketAccessor.getSocket(super.getTransport());\n    if (socket == null) {\n      // for non-blocking server, the socket may not be available through super.getTransport()\n      socket = SocketAccessor.getSocket(ServerCallContext.getTransport());\n    }\n    return socket;\n  }",
+          "path": "instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ServerInProtocolDecorator.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3d53729d5bde362bae501bd1b13ec44c003d17f/instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ServerInProtocolDecorator.java"
+        },
+        "reviewed": {
+          "excerpt": "    if (currentContext == null) {\n      // for non-blocking server, the socket may not be available through super.getTransport()\n      Socket socket = SocketAccessor.getSocket(super.getTransport());\n      ThriftRequest request = new ThriftRequest(this.methodName, this.serviceName, socket);\n      Context parentContext = Context.current();\n      if (!instrumenter.shouldStart(parentContext, request)) {\n        return;\n      }\n      currentRequest = request;\n      currentContext = instrumenter.start(parentContext, request);\n    }\n    currentScope = currentContext.makeCurrent();\n  }",
+          "path": "instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ServerInProtocolDecorator.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/951e709125a896ec217f1e1acdc1793c621d7abc/instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ServerInProtocolDecorator.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86A8srO",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/63e85d32db7219c77919030869a513c8a88dfbf2/instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/ThriftTelemetryBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3d53729d5bde362bae501bd1b13ec44c003d17f/instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/ThriftTelemetryBuilder.java"
+      ],
+      "id": "PRRT_kwDODJKVX86BVtUp",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/63e85d32db7219c77919030869a513c8a88dfbf2/instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/ThriftResponse.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3d53729d5bde362bae501bd1b13ec44c003d17f/instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/ThriftResponse.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/1907f824f55054ccf7c8c4836fbf4ee15d2adbc2"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "package io.opentelemetry.instrumentation.thrift.v0_13;\n\npublic final class ThriftResponse {\n  public static final ThriftResponse FAILED = new ThriftResponse(true);",
+          "path": "instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/ThriftResponse.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3d53729d5bde362bae501bd1b13ec44c003d17f/instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/ThriftResponse.java"
+        },
+        "reviewed": {
+          "excerpt": "package io.opentelemetry.instrumentation.thrift.v0_13;\n\n/**\n * This class is internal and is hence not for public use. Its APIs are unstable and can change at\n * any time.\n */\npublic final class ThriftResponse {\n  public static final ThriftResponse FAILED = new ThriftResponse(true);",
+          "path": "instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/ThriftResponse.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/63e85d32db7219c77919030869a513c8a88dfbf2/instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/ThriftResponse.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86BVtVM",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/63e85d32db7219c77919030869a513c8a88dfbf2/instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/ThriftRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3d53729d5bde362bae501bd1b13ec44c003d17f/instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/ThriftRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/1907f824f55054ccf7c8c4836fbf4ee15d2adbc2"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      Map<String, String> headers) {\n    this.methodName = methodName;\n    this.serviceName = serviceName;\n    this.headers = requireNonNull(headers);\n    this.localAddress = localAddress;\n    this.remoteAddress = remoteAddress;\n  }",
+          "path": "instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/ThriftRequest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3d53729d5bde362bae501bd1b13ec44c003d17f/instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/ThriftRequest.java"
+        },
+        "reviewed": {
+          "excerpt": "      Map<String, String> headers) {\n    this.methodName = methodName;\n    this.serviceName = serviceName;\n    this.headers = headers;\n    this.localAddress = localAddress;\n    this.remoteAddress = remoteAddress;\n  }",
+          "path": "instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/ThriftRequest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/63e85d32db7219c77919030869a513c8a88dfbf2/instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/ThriftRequest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86BVtVt",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

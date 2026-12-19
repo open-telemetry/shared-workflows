@@ -1,0 +1,622 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "433e1abfec55bdfb9f73350ff8e267baecfacdd6f8672d243b449920496ac557",
+  "input_digest": "b22f6461a9ee2a57a6e5c33c295d6778f68db7a19a10de9a718ec07f4aae6a1b",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5e4f0e7500dbd08997c25a682177dff1a93e38b0/instrumentation/apache-dubbo-2.7/testing/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/impl/HelloServiceErrorImpl.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5e4f0e7500dbd08997c25a682177dff1a93e38b0/instrumentation/apache-dubbo-2.7/testing/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/AbstractDubboTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c10f7f932e3e93796c2bf93a92f0962d5d6a46de/instrumentation/apache-dubbo-2.7/testing/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/impl/HelloServiceErrorImpl.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c10f7f932e3e93796c2bf93a92f0962d5d6a46de/instrumentation/apache-dubbo-2.7/testing/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/AbstractDubboTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/a2f6d9e31ad58f8e8dbed14eb728c57a4800acf6"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "instrumentation/apache-dubbo-2.7/testing/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/impl/HelloServiceErrorImpl.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c10f7f932e3e93796c2bf93a92f0962d5d6a46de/instrumentation/apache-dubbo-2.7/testing/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/impl/HelloServiceErrorImpl.java"
+        },
+        "reviewed": {
+          "excerpt": "public class HelloServiceErrorImpl implements HelloService {\n  @Override\n  @SuppressWarnings(\"ThrowSpecificExceptions\") // intentionally throws RuntimeException for testing\n  public String hello(String hello) {\n    throw new RuntimeException(\"error: \" + hello);\n  }\n}",
+          "path": "instrumentation/apache-dubbo-2.7/testing/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/impl/HelloServiceErrorImpl.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5e4f0e7500dbd08997c25a682177dff1a93e38b0/instrumentation/apache-dubbo-2.7/testing/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/impl/HelloServiceErrorImpl.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86MJ-gq",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5e4f0e7500dbd08997c25a682177dff1a93e38b0/instrumentation/apache-dubbo-2.7/testing/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/AbstractDubboTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c10f7f932e3e93796c2bf93a92f0962d5d6a46de/instrumentation/apache-dubbo-2.7/testing/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/AbstractDubboTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/ec075a5644424106504fdc2942bce8f75ed0d9b3"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                        span.hasName(\"org.apache.dubbo.rpc.service.GenericService/$invoke\")\n                            .hasKind(SpanKind.CLIENT)\n                            .hasNoParent()\n                            .hasStatus(StatusData.error())\n                            .hasAttributesSatisfyingExactly(\n                                equalTo(RPC_SYSTEM, emitOldRpcSemconv() ? \"apache_dubbo\" : null),\n                                equalTo(RPC_SYSTEM_NAME, \"dubbo\"),",
+          "path": "instrumentation/apache-dubbo-2.7/testing/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/AbstractDubboTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c10f7f932e3e93796c2bf93a92f0962d5d6a46de/instrumentation/apache-dubbo-2.7/testing/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/AbstractDubboTest.java"
+        },
+        "reviewed": {
+          "excerpt": "                        span.hasName(\"org.apache.dubbo.rpc.service.GenericService/$invoke\")\n                            .hasKind(SpanKind.CLIENT)\n                            .hasNoParent()\n                            .hasStatus(StatusData.error())\n                            .hasAttributesSatisfying(\n                                equalTo(RPC_SYSTEM_NAME, \"dubbo\"),",
+          "path": "instrumentation/apache-dubbo-2.7/testing/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/AbstractDubboTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5e4f0e7500dbd08997c25a682177dff1a93e38b0/instrumentation/apache-dubbo-2.7/testing/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/AbstractDubboTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86MJ-hR",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5e4f0e7500dbd08997c25a682177dff1a93e38b0/instrumentation/apache-dubbo-2.7/testing/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/AbstractDubboTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c10f7f932e3e93796c2bf93a92f0962d5d6a46de/instrumentation/apache-dubbo-2.7/testing/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/AbstractDubboTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/ec075a5644424106504fdc2942bce8f75ed0d9b3"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if (canCaptureUnknownServiceSpans() && emitStableRpcSemconv() && testLatestDeps()) {",
+          "path": "instrumentation/apache-dubbo-2.7/testing/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/AbstractDubboTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c10f7f932e3e93796c2bf93a92f0962d5d6a46de/instrumentation/apache-dubbo-2.7/testing/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/AbstractDubboTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    if (canCaptureUnknownServiceSpans()\n        && emitStableRpcSemconv()\n        && Boolean.getBoolean(\"testLatestDeps\")) {",
+          "path": "instrumentation/apache-dubbo-2.7/testing/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/AbstractDubboTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5e4f0e7500dbd08997c25a682177dff1a93e38b0/instrumentation/apache-dubbo-2.7/testing/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/AbstractDubboTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86MJ-hl",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5e4f0e7500dbd08997c25a682177dff1a93e38b0/instrumentation/apache-dubbo-2.7/testing/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/AbstractDubboTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c10f7f932e3e93796c2bf93a92f0962d5d6a46de/instrumentation/apache-dubbo-2.7/testing/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/AbstractDubboTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/ec075a5644424106504fdc2942bce8f75ed0d9b3"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  void testTripleUnknownService() throws ReflectiveOperationException {\n    // Triple protocol requires Dubbo 3.x\n    Assumptions.assumeTrue(testLatestDeps(), \"Triple protocol requires Dubbo 3.x\");",
+          "path": "instrumentation/apache-dubbo-2.7/testing/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/AbstractDubboTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c10f7f932e3e93796c2bf93a92f0962d5d6a46de/instrumentation/apache-dubbo-2.7/testing/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/AbstractDubboTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  void testTripleUnknownService() throws ReflectiveOperationException {\n    // Triple protocol requires Dubbo 3.x\n    Assumptions.assumeTrue(\n        Boolean.getBoolean(\"testLatestDeps\"), \"Triple protocol requires Dubbo 3.x\");",
+          "path": "instrumentation/apache-dubbo-2.7/testing/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/AbstractDubboTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5e4f0e7500dbd08997c25a682177dff1a93e38b0/instrumentation/apache-dubbo-2.7/testing/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/AbstractDubboTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86MJ-iC",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5e4f0e7500dbd08997c25a682177dff1a93e38b0/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5e4f0e7500dbd08997c25a682177dff1a93e38b0/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboUnknownServiceHelper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c10f7f932e3e93796c2bf93a92f0962d5d6a46de/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c10f7f932e3e93796c2bf93a92f0962d5d6a46de/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboUnknownServiceHelper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/2fff89e1dd6bc39481b6b0bcb87659ff783beaef"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static final Filter clientFilter;\n  private static final Filter serverFilter;\n  @Nullable private static final Instrumenter<DubboRequest, Result> serverInstrumenter;",
+          "path": "instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboSingletons.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c10f7f932e3e93796c2bf93a92f0962d5d6a46de/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboSingletons.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static final Filter clientFilter;\n  private static final Filter serverFilter;\n\n  @Nullable public static final Instrumenter<DubboRequest, Result> SERVER_INSTRUMENTER;",
+          "path": "instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboSingletons.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5e4f0e7500dbd08997c25a682177dff1a93e38b0/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboSingletons.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86MJ-ih",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5e4f0e7500dbd08997c25a682177dff1a93e38b0/instrumentation/apache-dubbo-2.7/testing/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/AbstractDubboTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c10f7f932e3e93796c2bf93a92f0962d5d6a46de/instrumentation/apache-dubbo-2.7/testing/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/AbstractDubboTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                    equalTo(SERVER_ADDRESS, \"localhost\"),\n                    satisfies(SERVER_PORT, val -> val.isInstanceOf(Long.class)),",
+          "path": "instrumentation/apache-dubbo-2.7/testing/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/AbstractDubboTest.java",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c10f7f932e3e93796c2bf93a92f0962d5d6a46de/instrumentation/apache-dubbo-2.7/testing/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/AbstractDubboTest.java"
+        },
+        "reviewed": {
+          "excerpt": "                    equalTo(SERVER_ADDRESS, \"localhost\"),\n                    satisfies(SERVER_PORT, k -> k.isInstanceOf(Long.class)));",
+          "path": "instrumentation/apache-dubbo-2.7/testing/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/AbstractDubboTest.java",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5e4f0e7500dbd08997c25a682177dff1a93e38b0/instrumentation/apache-dubbo-2.7/testing/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/AbstractDubboTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86MJ-iu",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86Q6ovN",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2fff89e1dd6bc39481b6b0bcb87659ff783beaef/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DecodeableRpcInvocationInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2fff89e1dd6bc39481b6b0bcb87659ff783beaef/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboUnknownServiceHelper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c10f7f932e3e93796c2bf93a92f0962d5d6a46de/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DecodeableRpcInvocationInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c10f7f932e3e93796c2bf93a92f0962d5d6a46de/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboUnknownServiceHelper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/5cc6ce843620c83b97ea6342cff8d01c63e57aa4"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public static void createUnknownServiceSpanFromDecode(\n      RpcInvocation rpcInvocation,\n      Object channelObj,\n      Throwable throwable,\n      Instant startTime,\n      Instant endTime) {\n\n    if (serverInstrumenter() == null\n        || !isUnknownServiceDecodeFailure(throwable)\n        || isAlreadyRecorded(rpcInvocation)) {\n      return;\n    }",
+          "path": "instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboUnknownServiceHelper.java",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c10f7f932e3e93796c2bf93a92f0962d5d6a46de/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboUnknownServiceHelper.java"
+        },
+        "reviewed": {
+          "excerpt": "  public static void createUnknownServiceSpanFromDecode(\n      RpcInvocation rpcInvocation, Object channelObj, Throwable throwable, long startTimeMillis) {\n\n    if (serverInstrumenter() == null || isAlreadyRecorded(rpcInvocation)) {\n      return;\n    }",
+          "path": "instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboUnknownServiceHelper.java",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2fff89e1dd6bc39481b6b0bcb87659ff783beaef/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboUnknownServiceHelper.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Q6t6-",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2fff89e1dd6bc39481b6b0bcb87659ff783beaef/instrumentation/apache-dubbo-2.7/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/DubboRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c10f7f932e3e93796c2bf93a92f0962d5d6a46de/instrumentation/apache-dubbo-2.7/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/DubboRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/5cc6ce843620c83b97ea6342cff8d01c63e57aa4"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "@AutoValue\npublic abstract class DubboRequest {",
+          "path": "instrumentation/apache-dubbo-2.7/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/DubboRequest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c10f7f932e3e93796c2bf93a92f0962d5d6a46de/instrumentation/apache-dubbo-2.7/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/DubboRequest.java"
+        },
+        "reviewed": {
+          "excerpt": "public final class DubboRequest {\n\n  private final RpcInvocation invocation;\n  @Nullable private final RpcContext context;\n  @Nullable private final URL url;\n  @Nullable private final InetSocketAddress remoteAddress;\n  @Nullable private final InetSocketAddress localAddress;\n  @Nullable private final String registryAddress;\n  @Nullable private final String originalFullMethodName;",
+          "path": "instrumentation/apache-dubbo-2.7/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/DubboRequest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2fff89e1dd6bc39481b6b0bcb87659ff783beaef/instrumentation/apache-dubbo-2.7/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/DubboRequest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Q6t6v",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2fff89e1dd6bc39481b6b0bcb87659ff783beaef/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/GrpcRequestHandlerMappingInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2fff89e1dd6bc39481b6b0bcb87659ff783beaef/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboUnknownServiceHelper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c10f7f932e3e93796c2bf93a92f0962d5d6a46de/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/GrpcRequestHandlerMappingInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c10f7f932e3e93796c2bf93a92f0962d5d6a46de/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboUnknownServiceHelper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/5cc6ce843620c83b97ea6342cff8d01c63e57aa4"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public static void createUnknownServiceSpanFromTriple(\n      Object requestObj, Throwable throwable, Instant startTime, Instant endTime) {\n\n    if (serverInstrumenter() == null || !isTripleNotFoundFailure(throwable)) {\n      return;\n    }\n\n    HttpRequestAccess access = HttpRequestAccess.resolve(requestObj);",
+          "path": "instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboUnknownServiceHelper.java",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c10f7f932e3e93796c2bf93a92f0962d5d6a46de/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboUnknownServiceHelper.java"
+        },
+        "reviewed": {
+          "excerpt": "  public static void createUnknownServiceSpanFromTriple(\n      Object requestObj, Throwable throwable, long startTimeMillis) {\n\n    if (serverInstrumenter() == null) {\n      return;\n    }\n\n    HttpRequestAccess access = HttpRequestAccess.resolve(requestObj);",
+          "path": "instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboUnknownServiceHelper.java",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2fff89e1dd6bc39481b6b0bcb87659ff783beaef/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboUnknownServiceHelper.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Q6t7R",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2fff89e1dd6bc39481b6b0bcb87659ff783beaef/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/GrpcRequestHandlerMappingInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c10f7f932e3e93796c2bf93a92f0962d5d6a46de/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/GrpcRequestHandlerMappingInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2fff89e1dd6bc39481b6b0bcb87659ff783beaef/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DecodeableRpcInvocationInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c10f7f932e3e93796c2bf93a92f0962d5d6a46de/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DecodeableRpcInvocationInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2fff89e1dd6bc39481b6b0bcb87659ff783beaef/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboProtocolInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c10f7f932e3e93796c2bf93a92f0962d5d6a46de/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboProtocolInstrumentation.java"
+      ],
+      "id": "PRRT_kwDODJKVX86Q6t7e",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2fff89e1dd6bc39481b6b0bcb87659ff783beaef/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboUnknownServiceHelper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c10f7f932e3e93796c2bf93a92f0962d5d6a46de/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboUnknownServiceHelper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/5cc6ce843620c83b97ea6342cff8d01c63e57aa4"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "          return carrier != null ? carrier.get(key) : null;\n        }\n      };\n\n  private static final TextMapGetter<Object> httpRequestGetter =\n      new TextMapGetter<Object>() {",
+          "path": "instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboUnknownServiceHelper.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c10f7f932e3e93796c2bf93a92f0962d5d6a46de/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboUnknownServiceHelper.java"
+        },
+        "reviewed": {
+          "excerpt": "          return carrier != null ? carrier.get(key) : null;\n        }\n      };\n\n  /**\n   * Lazily-cached MethodHandles for Dubbo Triple protocol's HttpRequest interface. Resolved once\n   * from the runtime class to avoid per-call reflection overhead. The HttpRequest class (from\n   * dubbo-remoting-http12) is not available at compile time against Dubbo 2.7.\n   */\n  private static final class HttpRequestAccess {",
+          "path": "instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboUnknownServiceHelper.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2fff89e1dd6bc39481b6b0bcb87659ff783beaef/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboUnknownServiceHelper.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Q6t7p",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5e9bbd37ece2e6ff4ecd1143bc28b2d193a7f8ee/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboUnknownServiceHelper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c10f7f932e3e93796c2bf93a92f0962d5d6a46de/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboUnknownServiceHelper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/76683ff9a16862d4a2c22b5c135090715b17150c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  static boolean isUnknownServiceInvokerFailure(Throwable throwable) {\n    if (!(throwable instanceof RemotingException)) {\n      return false;\n    }\n    String message = throwable.getMessage();\n    return message != null && message.contains(\"Not found exported service\");\n  }",
+          "path": "instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboUnknownServiceHelper.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c10f7f932e3e93796c2bf93a92f0962d5d6a46de/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboUnknownServiceHelper.java"
+        },
+        "reviewed": {
+          "excerpt": "  static boolean isUnknownServiceInvokerFailure(Throwable throwable) {\n    String message = throwable.getMessage();\n    return message != null && message.contains(\"Not found exported service\");\n  }",
+          "path": "instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboUnknownServiceHelper.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5e9bbd37ece2e6ff4ecd1143bc28b2d193a7f8ee/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboUnknownServiceHelper.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86VtoxT",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5e9bbd37ece2e6ff4ecd1143bc28b2d193a7f8ee/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboUnknownServiceHelper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c10f7f932e3e93796c2bf93a92f0962d5d6a46de/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboUnknownServiceHelper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/76683ff9a16862d4a2c22b5c135090715b17150c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    String fullMethodName = parseFullMethodName(uri);\n\n    RpcInvocation rpcInvocation = new RpcInvocation();\n\n    InetSocketAddress remoteAddress = buildRemoteSocketAddress(access, requestObj);",
+          "path": "instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboUnknownServiceHelper.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c10f7f932e3e93796c2bf93a92f0962d5d6a46de/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboUnknownServiceHelper.java"
+        },
+        "reviewed": {
+          "excerpt": "    String fullMethodName = parseFullMethodName(uri);\n\n    RpcInvocation rpcInvocation = new RpcInvocation();\n    String[] parts = parseServiceAndMethod(uri);\n    rpcInvocation.setAttachment(\"path\", parts[0]);\n    rpcInvocation.setMethodName(parts[1]);\n\n    InetSocketAddress remoteAddress = buildRemoteSocketAddress(access, requestObj);",
+          "path": "instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboUnknownServiceHelper.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5e9bbd37ece2e6ff4ecd1143bc28b2d193a7f8ee/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboUnknownServiceHelper.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86VtoxU",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5e9bbd37ece2e6ff4ecd1143bc28b2d193a7f8ee/instrumentation/apache-dubbo-2.7/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/DubboRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c10f7f932e3e93796c2bf93a92f0962d5d6a46de/instrumentation/apache-dubbo-2.7/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/DubboRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c10f7f932e3e93796c2bf93a92f0962d5d6a46de/instrumentation/apache-dubbo-2.7/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/internal/DubboInternalHelper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c10f7f932e3e93796c2bf93a92f0962d5d6a46de/instrumentation/apache-dubbo-2.7/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/DubboTelemetry.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/76683ff9a16862d4a2c22b5c135090715b17150c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  static DubboRequest createForUnknownService(\n      RpcInvocation invocation,\n      String originalFullMethodName,\n      @Nullable InetSocketAddress remoteAddress) {\n    return new AutoValue_DubboRequest(\n        invocation, null, null, remoteAddress, null, null, originalFullMethodName);\n  }",
+          "path": "instrumentation/apache-dubbo-2.7/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/DubboRequest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c10f7f932e3e93796c2bf93a92f0962d5d6a46de/instrumentation/apache-dubbo-2.7/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/DubboRequest.java"
+        },
+        "reviewed": {
+          "excerpt": "  public static DubboRequest createForUnknownService(\n      RpcInvocation invocation,\n      String originalFullMethodName,\n      @Nullable InetSocketAddress remoteAddress) {\n    return new AutoValue_DubboRequest(\n        invocation, null, null, remoteAddress, null, null, originalFullMethodName);\n  }",
+          "path": "instrumentation/apache-dubbo-2.7/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/DubboRequest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5e9bbd37ece2e6ff4ecd1143bc28b2d193a7f8ee/instrumentation/apache-dubbo-2.7/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/DubboRequest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86VtoxY",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/76683ff9a16862d4a2c22b5c135090715b17150c/instrumentation/apache-dubbo-2.7/testing/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/AbstractDubboTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c10f7f932e3e93796c2bf93a92f0962d5d6a46de/instrumentation/apache-dubbo-2.7/testing/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/AbstractDubboTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/7664e64d8e51d0eff02fa142e7bf9c922789ed16"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                                  equalTo(\n                                      RPC_METHOD_ORIGINAL,\n                                      \"io.opentelemetry.instrumentation.apachedubbo.v2_7.api.MiddleService/$invoke\"),",
+          "path": "instrumentation/apache-dubbo-2.7/testing/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/AbstractDubboTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c10f7f932e3e93796c2bf93a92f0962d5d6a46de/instrumentation/apache-dubbo-2.7/testing/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/AbstractDubboTest.java"
+        },
+        "reviewed": {
+          "excerpt": "                                  satisfies(\n                                      RPC_METHOD_ORIGINAL,\n                                      val ->\n                                          val.satisfiesAnyOf(\n                                              v ->\n                                                  assertThat(v)\n                                                      .contains(\n                                                          \"io.opentelemetry.instrumentation.apachedubbo.v2_7.api.MiddleService\"),\n                                              v -> assertThat(v).contains(\"MiddleService\"))),",
+          "path": "instrumentation/apache-dubbo-2.7/testing/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/AbstractDubboTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/76683ff9a16862d4a2c22b5c135090715b17150c/instrumentation/apache-dubbo-2.7/testing/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/AbstractDubboTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86WcXQD",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/76683ff9a16862d4a2c22b5c135090715b17150c/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/rpc/RpcAttributesExtractorTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c10f7f932e3e93796c2bf93a92f0962d5d6a46de/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/rpc/RpcAttributesExtractorTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/7664e64d8e51d0eff02fa142e7bf9c922789ed16"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if (emitStableRpcSemconv()) {\n      expectedEntries.add(entry(RPC_SYSTEM_NAME, \"test\"));\n      expectedEntries.add(entry(RPC_METHOD, \"my.Service/Method\"));\n      expectedEntries.add(entry(RPC_METHOD_ORIGINAL, \"my.Service/OriginalMethod\"));\n    }",
+          "path": "instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/rpc/RpcAttributesExtractorTest.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c10f7f932e3e93796c2bf93a92f0962d5d6a46de/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/rpc/RpcAttributesExtractorTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    if (emitStableRpcSemconv()) {\n      expectedEntries.add(entry(RPC_SYSTEM_NAME, \"test\"));\n      expectedEntries.add(entry(RPC_METHOD, \"my.Service/Method\"));\n    }",
+          "path": "instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/rpc/RpcAttributesExtractorTest.java",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/76683ff9a16862d4a2c22b5c135090715b17150c/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/rpc/RpcAttributesExtractorTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86WcXQO",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7664e64d8e51d0eff02fa142e7bf9c922789ed16/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboUnknownServiceHelper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c10f7f932e3e93796c2bf93a92f0962d5d6a46de/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboUnknownServiceHelper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/e9b42067d7e6589fd1eb13108e1598df8ec22191"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static boolean isAlreadyRecorded(RpcInvocation rpcInvocation) {\n    if (Boolean.TRUE.equals(UNKNOWN_SERVICE_SPAN_RECORDED.get(rpcInvocation))) {\n      return true;\n    }\n    UNKNOWN_SERVICE_SPAN_RECORDED.set(rpcInvocation, true);\n    return false;\n  }",
+          "path": "instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboUnknownServiceHelper.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c10f7f932e3e93796c2bf93a92f0962d5d6a46de/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboUnknownServiceHelper.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static boolean isAlreadyRecorded(RpcInvocation rpcInvocation) {\n    if (rpcInvocation.getAttachment(DEDUP_ATTACHMENT_KEY) != null) {\n      return true;\n    }\n    rpcInvocation.setAttachment(DEDUP_ATTACHMENT_KEY, \"true\");\n    return false;\n  }",
+          "path": "instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboUnknownServiceHelper.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7664e64d8e51d0eff02fa142e7bf9c922789ed16/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboUnknownServiceHelper.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86W0AwN",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e9b42067d7e6589fd1eb13108e1598df8ec22191/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboProtocolInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c10f7f932e3e93796c2bf93a92f0962d5d6a46de/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboProtocolInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e9b42067d7e6589fd1eb13108e1598df8ec22191/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DecodeableRpcInvocationInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c10f7f932e3e93796c2bf93a92f0962d5d6a46de/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DecodeableRpcInvocationInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e9b42067d7e6589fd1eb13108e1598df8ec22191/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/GrpcRequestHandlerMappingInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c10f7f932e3e93796c2bf93a92f0962d5d6a46de/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/GrpcRequestHandlerMappingInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/b728650552d979927656b062cac75b30dca2455a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public void transform(TypeTransformer transformer) {\n    transformer.applyAdviceToMethod(\n        named(\"getInvoker\")\n            .and(takesArgument(0, named(\"org.apache.dubbo.remoting.Channel\")))\n            .and(takesArgument(1, named(\"org.apache.dubbo.rpc.Invocation\"))),\n        getClass().getName() + \"$GetInvokerAdvice\");\n  }",
+          "path": "instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboProtocolInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c10f7f932e3e93796c2bf93a92f0962d5d6a46de/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboProtocolInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "  public void transform(TypeTransformer transformer) {\n    transformer.applyAdviceToMethod(\n        named(\"getInvoker\")\n            .and(takesArgument(0, named(\"org.apache.dubbo.remoting.Channel\")))\n            .and(takesArgument(1, named(\"org.apache.dubbo.rpc.Invocation\"))),\n        DubboProtocolInstrumentation.class.getName() + \"$GetInvokerAdvice\");\n  }",
+          "path": "instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboProtocolInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e9b42067d7e6589fd1eb13108e1598df8ec22191/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboProtocolInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86XDx1P",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e9b42067d7e6589fd1eb13108e1598df8ec22191/instrumentation/apache-dubbo-2.7/testing/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/AbstractDubboTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c10f7f932e3e93796c2bf93a92f0962d5d6a46de/instrumentation/apache-dubbo-2.7/testing/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/AbstractDubboTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e9b42067d7e6589fd1eb13108e1598df8ec22191/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboUnknownServiceHelper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c10f7f932e3e93796c2bf93a92f0962d5d6a46de/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboUnknownServiceHelper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/b728650552d979927656b062cac75b30dca2455a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    GenericService genericService = reference.get();\n\n    try {\n      genericService.$invoke(\"hello\", new String[] {String.class.getName()}, new Object[] {\"test\"});\n    } catch (Throwable ignored) {\n      // expected: service not exported on provider\n    }",
+          "path": "instrumentation/apache-dubbo-2.7/testing/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/AbstractDubboTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c10f7f932e3e93796c2bf93a92f0962d5d6a46de/instrumentation/apache-dubbo-2.7/testing/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/AbstractDubboTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    GenericService genericService = reference.get();\n\n    // Server-side attachments are populated from client-controlled metadata. A client-provided\n    // value must not be able to suppress the unknown-service span deduplication protects.\n    RpcContext.getContext().setAttachment(\"_otel_unknown_svc_span\", \"true\");\n    try {\n      genericService.$invoke(\"hello\", new String[] {String.class.getName()}, new Object[] {\"test\"});\n    } catch (Throwable ignored) {\n      // expected: service not exported on provider\n    } finally {\n      RpcContext.getContext().removeAttachment(\"_otel_unknown_svc_span\");\n    }",
+          "path": "instrumentation/apache-dubbo-2.7/testing/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/AbstractDubboTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e9b42067d7e6589fd1eb13108e1598df8ec22191/instrumentation/apache-dubbo-2.7/testing/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/AbstractDubboTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86XDx14",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e9b42067d7e6589fd1eb13108e1598df8ec22191/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboProtocolInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c10f7f932e3e93796c2bf93a92f0962d5d6a46de/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboProtocolInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e9b42067d7e6589fd1eb13108e1598df8ec22191/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DecodeableRpcInvocationInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c10f7f932e3e93796c2bf93a92f0962d5d6a46de/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DecodeableRpcInvocationInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e9b42067d7e6589fd1eb13108e1598df8ec22191/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/GrpcRequestHandlerMappingInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c10f7f932e3e93796c2bf93a92f0962d5d6a46de/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/GrpcRequestHandlerMappingInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e9b42067d7e6589fd1eb13108e1598df8ec22191/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboUnknownServiceHelper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c10f7f932e3e93796c2bf93a92f0962d5d6a46de/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboUnknownServiceHelper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/b728650552d979927656b062cac75b30dca2455a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    @Advice.OnMethodEnter(suppress = Throwable.class)\n    @Nullable\n    public static Timer onEnter() {\n      if (!DubboUnknownServiceHelper.isEnabled()) {\n        return null;\n      }\n      return Timer.start();\n    }",
+          "path": "instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboProtocolInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c10f7f932e3e93796c2bf93a92f0962d5d6a46de/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboProtocolInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "    @Advice.OnMethodEnter(suppress = Throwable.class)\n    public static long onEnter() {\n      if (!DubboUnknownServiceHelper.isEnabled()) {\n        return 0;\n      }\n      return System.currentTimeMillis();\n    }",
+          "path": "instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboProtocolInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e9b42067d7e6589fd1eb13108e1598df8ec22191/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboProtocolInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86XDx1k",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e9b42067d7e6589fd1eb13108e1598df8ec22191/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboUnknownServiceHelper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c10f7f932e3e93796c2bf93a92f0962d5d6a46de/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboUnknownServiceHelper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/b728650552d979927656b062cac75b30dca2455a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static final VirtualField<RpcInvocation, Boolean> UNKNOWN_SERVICE_SPAN_RECORDED =\n      VirtualField.find(RpcInvocation.class, Boolean.class);",
+          "path": "instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboUnknownServiceHelper.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c10f7f932e3e93796c2bf93a92f0962d5d6a46de/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboUnknownServiceHelper.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static final VirtualField<RpcInvocation, Boolean> unknownServiceSpanRecorded =\n      VirtualField.find(RpcInvocation.class, Boolean.class);",
+          "path": "instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboUnknownServiceHelper.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e9b42067d7e6589fd1eb13108e1598df8ec22191/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboUnknownServiceHelper.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86XDx1p",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e9b42067d7e6589fd1eb13108e1598df8ec22191/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboUnknownServiceHelper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c10f7f932e3e93796c2bf93a92f0962d5d6a46de/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboUnknownServiceHelper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/b728650552d979927656b062cac75b30dca2455a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        } catch (Throwable ignored) {\n          ref = UNAVAILABLE;\n        }",
+          "path": "instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboUnknownServiceHelper.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c10f7f932e3e93796c2bf93a92f0962d5d6a46de/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboUnknownServiceHelper.java"
+        },
+        "reviewed": {
+          "excerpt": "        } catch (Throwable t) {\n          ref = UNAVAILABLE;\n        }",
+          "path": "instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboUnknownServiceHelper.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e9b42067d7e6589fd1eb13108e1598df8ec22191/instrumentation/apache-dubbo-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachedubbo/v2_7/DubboUnknownServiceHelper.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86XDx1w",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b728650552d979927656b062cac75b30dca2455a/instrumentation/apache-dubbo-2.7/testing/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/AbstractDubboTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c10f7f932e3e93796c2bf93a92f0962d5d6a46de/instrumentation/apache-dubbo-2.7/testing/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/AbstractDubboTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/92487d95a4ec8a7ee385a1f0120c63a4570e7ef6"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "import static io.opentelemetry.semconv.incubating.RpcIncubatingAttributes.RPC_METHOD;\nimport static io.opentelemetry.semconv.incubating.RpcIncubatingAttributes.RPC_METHOD_ORIGINAL;\nimport static io.opentelemetry.semconv.incubating.RpcIncubatingAttributes.RPC_SERVICE;\nimport static io.opentelemetry.semconv.incubating.RpcIncubatingAttributes.RPC_SYSTEM;\nimport static io.opentelemetry.semconv.incubating.RpcIncubatingAttributes.RPC_SYSTEM_NAME;\n\nimport io.opentelemetry.api.trace.SpanKind;",
+          "path": "instrumentation/apache-dubbo-2.7/testing/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/AbstractDubboTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c10f7f932e3e93796c2bf93a92f0962d5d6a46de/instrumentation/apache-dubbo-2.7/testing/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/AbstractDubboTest.java"
+        },
+        "reviewed": {
+          "excerpt": "import static io.opentelemetry.semconv.incubating.RpcIncubatingAttributes.RPC_METHOD;\nimport static io.opentelemetry.semconv.incubating.RpcIncubatingAttributes.RPC_SERVICE;\nimport static io.opentelemetry.semconv.incubating.RpcIncubatingAttributes.RPC_SYSTEM;\nimport static io.opentelemetry.semconv.incubating.RpcIncubatingAttributes.RPC_SYSTEM_NAME;\n\nimport io.opentelemetry.api.common.AttributeKey;\nimport io.opentelemetry.api.trace.SpanKind;",
+          "path": "instrumentation/apache-dubbo-2.7/testing/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/AbstractDubboTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b728650552d979927656b062cac75b30dca2455a/instrumentation/apache-dubbo-2.7/testing/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/AbstractDubboTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86XTfy8",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

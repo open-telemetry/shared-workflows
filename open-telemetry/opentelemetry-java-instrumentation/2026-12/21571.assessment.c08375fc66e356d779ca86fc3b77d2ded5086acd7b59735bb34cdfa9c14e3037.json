@@ -1,0 +1,42 @@
+{
+  "assessment_version": "b125ab435e1a3ad3546cdfb38f9d035a482f782453edb36fea88c1f02c5bb226",
+  "evidence_digest": "d5f3a6643115de590d55753e73f12ca525f9fe4eb534fba4103c1ab9f498dfd8",
+  "input_digest": "c08375fc66e356d779ca86fc3b77d2ded5086acd7b59735bb34cdfa9c14e3037",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3fc85f807806fc1a81bfd093c066f4878fa9f1c3/benchmark-overhead/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/618dd689ac2030dfeaf7f640daa14359ff7637fd/benchmark-overhead/build.gradle.kts"
+      ],
+      "id": "PRRT_kwDODJKVX869ADUZ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a133bbd046fd57fd32a540a63ad8f9d2db2fc3a5/.github/workflows/overhead-benchmark-daily.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/618dd689ac2030dfeaf7f640daa14359ff7637fd/.github/workflows/overhead-benchmark-daily.yml"
+      ],
+      "id": "PRRT_kwDODJKVX86-bM4o",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/105c7c32ae97d950d39c012449b910b73fcad9be/benchmark-overhead/src/test/java/io/opentelemetry/results/PrintStreamPersister.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/618dd689ac2030dfeaf7f640daa14359ff7637fd/benchmark-overhead/src/test/java/io/opentelemetry/results/PrintStreamPersister.java"
+      ],
+      "id": "PRRT_kwDODJKVX86-bn57",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

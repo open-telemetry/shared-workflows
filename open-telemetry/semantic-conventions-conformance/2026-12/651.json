@@ -1,0 +1,31 @@
+{
+  "head": "3f5d56020fd964cea7c7ba84905ba6fceb9cd322",
+  "merge": "e036ac292395affe4d4b68e1a1ddb0ae0205482a",
+  "merged": "2026-12-15T03:06:51Z",
+  "missing_roots": 0,
+  "number": 651,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Fix the PHP PSR-18 HTTP client conformance regression in this existing PR. Update this PR directly on `open-telemetry/semantic-conventions-conformance:renovate/lock-file-maintenance`; do not request a duplicate or separate PR as a workaround. Keep any platform-assigned follow-up branch if GitHub creates one; do not rename or replace that branch.\n\nThis lock maintenance PR updates `open-telemetry/opentelemetry-auto-psr18` from `1.4.0` to `1.5.0`. Version 1.5.0 switched from direct hook registration to SDK discovery through SPI: https://github.com/opentelemetry-php/contrib-auto-psr18/compare/1.4.0...1.5.0. In https://github.com/open-telemetry/semantic-conventions-conformance/actions/runs/49192594766/job/151336457370 all five PSR-18 requests had zero matching client spans, and the regenerated snapshot was empty. The later PHP job https://github.com/open-telemetry/semantic-conventions-conformance/actions/runs/49443731781/job/152199815740 still flags this scenario. The PSR-18 scenario already sets `OTEL_PHP_AUTOLOAD_ENABLED=true`, but its Composer manifest does not allow the `tbachert/spi` plugin. Try enabling that specific plugin for this scenario, as the Laravel scenario does, and verify that the SDK discovers the provider before the first request. If that is not sufficient, trace the bootstrap and make the smallest demonstrated correction. Preserve the upgrade to 1.5.0 and keep the shared workload unchanged.\n\nRegenerate the affected Composer lock and the PSR-18 coverage snapshot through the repository tools as needed. Run the targeted PSR-18 conformance scenario and show that all five exchanges emit their expected client spans and that the snapshot retains the coverage. Do not paper over the failure with an empty snapshot, relaxed contract, or altered expectations. Keep unrelated lock maintenance changes intact. Do not touch the separate WordPress instrumentation upgrade or PR #569, or revisit the already-addressed Rust toolchain update.",
+      "created": "2026-12-15T02:11:58Z",
+      "hunk": "@@ -711,38 +711,48 @@\n         },\n         {\n             \"name\": \"open-telemetry/opentelemetry-auto-psr18\",\n-            \"version\": \"1.4.0\",\n+            \"version\": \"1.5.0\",",
+      "id": "PRRT_kwDOTuzK5c7EKXgJ",
+      "opened": "2026-12-15T02:11:58Z",
+      "path": "scenarios/http/php/psr18/opentelemetry-psr18/composer.lock",
+      "replies": [
+        {
+          "at": "2026-12-15T02:16:53Z",
+          "body": "Enabled the SPI plugin in b075c10; the CI-version Composer lock refresh was unchanged. Validation passed, but the targeted run could not install packages because the sandbox blocks GitHub’s archive API. Provider discovery and all five spans therefore still need verification in CI; the existing snapshot remains unchanged.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/651#discussion_r4923278169"
+        }
+      ],
+      "reviewed": "deb62e82a1008db38cc5012a9262b5f5edaf4d4e",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/651#discussion_r4923241399"
+    }
+  ]
+}

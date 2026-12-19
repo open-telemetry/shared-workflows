@@ -1,0 +1,44 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "e4e02eb3c19fd2972b6e7e515cbc1c812398421320e26827edbc1ecd989ea0e3",
+  "input_digest": "aec787aefaf034f2fda42ed526073be739174c86a1a69005f5569b5b2be16f4f",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2057e52da35efe4637750008688c081ecf8d0e38/.github/workflows/documentation-synchronization-audit.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2057e52da35efe4637750008688c081ecf8d0e38/instrumentation-docs/src/main/java/io/opentelemetry/instrumentation/docs/DocSynchronization.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/68d46363dc9dc198d25556c2db3fdc84b0ad8548/.github/workflows/documentation-synchronization-audit.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/68d46363dc9dc198d25556c2db3fdc84b0ad8548/instrumentation-docs/src/main/java/io/opentelemetry/instrumentation/docs/DocSynchronization.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/68d46363dc9dc198d25556c2db3fdc84b0ad8548/instrumentation-docs/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/2ba8e9163decfda11f1387335907daedab09b12f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        run: |\n          set -euo pipefail\n          ./gradlew :instrumentation-docs:docSiteAudit\n          audit_result=$(cat instrumentation-docs/build/audit-result)\n          case \"$audit_result\" in\n            clean)\n              echo \"success=true\" >> \"$GITHUB_OUTPUT\"\n              ;;\n            drift)\n              echo \"success=false\" >> \"$GITHUB_OUTPUT\"\n              ;;\n            *)\n              echo \"Unexpected documentation audit result: $audit_result\" >&2\n              exit 1\n              ;;\n          esac",
+          "path": ".github/workflows/documentation-synchronization-audit.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/68d46363dc9dc198d25556c2db3fdc84b0ad8548/.github/workflows/documentation-synchronization-audit.yml"
+        },
+        "reviewed": {
+          "excerpt": "        run: |\n          if ./gradlew :instrumentation-docs:docSiteAudit; then\n            echo \"success=true\" >> \"$GITHUB_OUTPUT\"\n          else\n            echo \"success=false\" >> \"$GITHUB_OUTPUT\"\n          fi",
+          "path": ".github/workflows/documentation-synchronization-audit.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2057e52da35efe4637750008688c081ecf8d0e38/.github/workflows/documentation-synchronization-audit.yml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86a-w4s",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86bMYME",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX86a-w4s",
+      "status": "duplicate"
+    }
+  ]
+}

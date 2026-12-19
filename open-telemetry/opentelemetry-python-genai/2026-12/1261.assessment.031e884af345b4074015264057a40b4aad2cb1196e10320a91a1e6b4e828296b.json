@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "eb81c8de052c63db50968f00721ba9fa14a935bdb5baaa501c2ae5948f6cb461",
+  "input_digest": "031e884af345b4074015264057a40b4aad2cb1196e10320a91a1e6b4e828296b",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a11b6a109ea46a5ae745294eef78ec10ceab0ca0/instrumentation/opentelemetry-instrumentation-genai-openai/tests/conformance/structured_outputs.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ddf2cb2eadcb4593a20688cfce27d5eb26257895/instrumentation/opentelemetry-instrumentation-genai-openai/tests/conformance/structured_outputs.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/97587a89f4858efa29f81cfc8d71b28b5e365b8e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "class ResponsesStructuredOutputScenario(_StructuredOutputScenario):\n    cassette = \"test_responses_parse_basic[content_mode0].yaml\"\n\n    def _parse(self, client: OpenAI) -> None:\n        client.responses.parse(\n            model=DEFAULT_MODEL,\n            instructions=\"You are a helpful assistant.\",\n            input=USER_ONLY_PROMPT[0][\"content\"],\n            text_format=CalendarEvent,\n            stream=False,\n        )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/conformance/structured_outputs.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ddf2cb2eadcb4593a20688cfce27d5eb26257895/instrumentation/opentelemetry-instrumentation-genai-openai/tests/conformance/structured_outputs.py"
+        },
+        "reviewed": {
+          "excerpt": "# The SDK uses the model class name as the schema name in the recorded request.\nclass _ParseCalendarEvent(CalendarEvent):\n    pass\n\n\nclass ResponsesStructuredOutputScenario(_StructuredOutputScenario):\n    cassette = \"test_responses_parse_basic[content_mode0].yaml\"\n\n    def _parse(self, client: OpenAI) -> None:\n        client.responses.parse(\n            model=DEFAULT_MODEL,\n            instructions=\"You are a helpful assistant.\",\n            input=USER_ONLY_PROMPT[0][\"content\"],\n            text_format=_ParseCalendarEvent,\n            stream=False,\n        )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/conformance/structured_outputs.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a11b6a109ea46a5ae745294eef78ec10ceab0ca0/instrumentation/opentelemetry-instrumentation-genai-openai/tests/conformance/structured_outputs.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87Ei2pF",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

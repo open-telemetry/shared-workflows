@@ -1,0 +1,65 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "173552717c5a7b2bcf6880513c231ec8a74eed6f63b0468342e626c9a02bf2cf",
+  "input_digest": "98234807f9e50ad393e06daac61b290a381b5c522ec7447220abeb211c07ac24",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5afc84551443103e6ffe1e8e55d0688d60258b45/util/opentelemetry-util-genai/tests/test_handler_scope.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/619da92cd9030241c326e59efb63bad760084871/util/opentelemetry-util-genai/tests/test_handler_scope.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5afc84551443103e6ffe1e8e55d0688d60258b45/util/opentelemetry-util-genai/tests/test_handler_metrics.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/619da92cd9030241c326e59efb63bad760084871/util/opentelemetry-util-genai/tests/test_handler_metrics.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5afc84551443103e6ffe1e8e55d0688d60258b45/util/opentelemetry-util-genai/tests/test_utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/619da92cd9030241c326e59efb63bad760084871/util/opentelemetry-util-genai/tests/test_utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/67b1a9027658fb30666b95e5672acbbe8d43dabe"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "from opentelemetry.util.genai.handler import (\n    _SCHEMA_URL,\n    TelemetryHandler,\n)\nfrom opentelemetry.util.genai.version import __version__\n\n_UTIL_SCOPE = \"opentelemetry.util.genai.handler\"\n_VERSIONS_ENV = Path(__file__).parents[3] / \"versions.env\"",
+          "path": "util/opentelemetry-util-genai/tests/test_handler_scope.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/619da92cd9030241c326e59efb63bad760084871/util/opentelemetry-util-genai/tests/test_handler_scope.py"
+        },
+        "reviewed": {
+          "excerpt": "from opentelemetry.util.genai.handler import (\n    TelemetryHandler,\n)\nfrom opentelemetry.util.genai.version import __version__\n\n_SCHEMA_URL = \"https://opentelemetry.io/schemas/semconv-genai-dev/0.1.0-dev\"\n_UTIL_SCOPE = \"opentelemetry.util.genai.handler\"\n_VERSIONS_ENV = Path(__file__).parents[3] / \"versions.env\"",
+          "path": "util/opentelemetry-util-genai/tests/test_handler_scope.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5afc84551443103e6ffe1e8e55d0688d60258b45/util/opentelemetry-util-genai/tests/test_handler_scope.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87FQadp",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/67b1a9027658fb30666b95e5672acbbe8d43dabe/util/opentelemetry-test-util-genai/src/opentelemetry/test_util_genai/content.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/619da92cd9030241c326e59efb63bad760084871/util/opentelemetry-test-util-genai/src/opentelemetry/test_util_genai/content.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/e1dfc5e31e245246b9873117f3b0f2c7a5413d5f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def _encode_blob_content(value: Any) -> Any:\n    # The schema expects blob content as a base64 string, as in OTLP JSON.\n    if isinstance(value, list):\n        return [_encode_blob_content(v) for v in value]\n    if isinstance(value, dict):\n        if value.get(\"type\") == \"blob\" and isinstance(\n            value.get(\"content\"), bytes\n        ):\n            return {\n                **value,\n                \"content\": base64.b64encode(value[\"content\"]).decode(\"ascii\"),\n            }\n        return {k: _encode_blob_content(v) for k, v in value.items()}\n    return value",
+          "path": "util/opentelemetry-test-util-genai/src/opentelemetry/test_util_genai/content.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/619da92cd9030241c326e59efb63bad760084871/util/opentelemetry-test-util-genai/src/opentelemetry/test_util_genai/content.py"
+        },
+        "reviewed": {
+          "excerpt": "def _bytes_to_base64(value: Any) -> Any:\n    # The schema expects blob content as a base64 string, as in OTLP JSON.\n    if isinstance(value, bytes):\n        return base64.b64encode(value).decode(\"ascii\")\n    if isinstance(value, list):\n        return [_bytes_to_base64(v) for v in value]\n    if isinstance(value, dict):\n        return {k: _bytes_to_base64(v) for k, v in value.items()}\n    return value",
+          "path": "util/opentelemetry-test-util-genai/src/opentelemetry/test_util_genai/content.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/67b1a9027658fb30666b95e5672acbbe8d43dabe/util/opentelemetry-test-util-genai/src/opentelemetry/test_util_genai/content.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87FQssR",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

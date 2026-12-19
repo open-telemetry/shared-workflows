@@ -1,0 +1,67 @@
+{
+  "head": "5c636ed957903735142f4efc665d2baa29060d17",
+  "merge": "e359fce0cf43867934f4fcaa6926510c8ce311e2",
+  "merged": "2026-12-03T07:02:18Z",
+  "missing_roots": 0,
+  "number": 21835,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this PR directly on its existing head `open-telemetry/opentelemetry-java-instrumentation:copilot/extract-spring-boot-micrometer-fix`. Do not create another PR as a workaround. Keep the GitHub-assigned branch; if GitHub assigns a follow-up branch, keep it and do not rename or replace it.\n\nReplace `MeterRegistryCloserInstrumentation` and `NestedMeterRegistryCloserInstrumentation` with one removal hook in the existing Spring Boot Actuator `CompositeMeterRegistryInstrumentation`, alongside its existing `getRegistries()` advice. Match exactly `CompositeMeterRegistry.remove(MeterRegistry)`, not the overloads that remove individual meters. Skip only when the receiver is `Metrics.globalRegistry` and the registry argument is the exact agent singleton from `MicrometerSingletons.meterRegistry()`, using identity for both. When skipped, return the receiver, preserving Micrometer's fluent `remove` contract. Keep normal removal and return behavior for every other registry or composite. The intended policy is that even a direct application removal call cannot detach that exact singleton from the global composite while this integration is active. Avoid triggering `Metrics` initialization on unrelated removal calls and keep the advice non-inlined per repository conventions. Remove the replaced closer types and their registrations and allowlist entries if unused.\n\nKeep the existing agent-registry `close()` protection, actual global registration, independent Actuator enablement, and `getRegistries()` ordering and membership behavior. Do not synthesize registry membership or change registry configuration. Spring Boot 3.5.16 calls `Metrics.globalRegistry.remove` directly; newer Boot calls `Metrics.removeRegistry`, which delegates to the same method. Preserve focused shutdown coverage for existing and new global counters and verify that Spring-owned registries still shut down normally. Add focused coverage that both removal entry points leave the shared registry attached, that direct removal returns the receiver, and that removing ordinary registries, or removing the singleton from a non-global composite, still works. Run the relevant focused tests, including the Boot 3.5.16 shutdown variant, and report any limitations.",
+      "created": "2026-12-03T03:04:01Z",
+      "hunk": "@@ -0,0 +1,45 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+\n+package io.opentelemetry.javaagent.instrumentation.spring.boot.actuator.autoconfigure.v2_0;\n+\n+import static io.opentelemetry.javaagent.extension.matcher.AgentElementMatchers.takesArguments;\n+import static net.bytebuddy.matcher.ElementMatchers.named;\n+\n+import io.micrometer.core.instrument.MeterRegistry;\n+import io.opentelemetry.javaagent.extension.instrumentation.TypeInstrumentation;\n+import io.opentelemetry.javaagent.extension.instrumentation.TypeTransformer;\n+import io.opentelemetry.javaagent.instrumentation.micrometer.v1_5.MicrometerSingletons;\n+import net.bytebuddy.asm.Advice;\n+import net.bytebuddy.description.type.TypeDescription;\n+import net.bytebuddy.matcher.ElementMatcher;\n+\n+class MeterRegistryCloserInstrumentation implements TypeInstrumentation {\n+\n+  @Override\n+  public ElementMatcher<TypeDescription> typeMatcher() {\n+    return named(\"org.springframework.boot.micrometer.metrics.autoconfigure.MeterRegistryCloser\");\n+  }\n+\n+  @Override\n+  public void transform(TypeTransformer transformer) {\n+    transformer.applyAdviceToMethod(",
+      "id": "PRRT_kwDODJKVX86-9CLQ",
+      "opened": "2026-12-03T03:04:01Z",
+      "path": "instrumentation/spring/spring-boot-actuator-autoconfigure-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/boot/actuator/autoconfigure/v2_0/MeterRegistryCloserInstrumentation.java",
+      "replies": [
+        {
+          "at": "2026-12-03T03:15:09Z",
+          "body": "Implemented in 39ae9199. Default and latest-dependency Actuator tests, the Boot 3.5.16 shutdown variant, and Spotless pass. CodeQL skipped analysis because its Java database was too large.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21835#discussion_r4779425766"
+        }
+      ],
+      "reviewed": "658577725f68c3086c35f407d3ff073f427a0798",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21835#discussion_r4779341312"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "```suggestion\n      // Spring can remove the agent's registry from Metrics.globalRegistry on context\n      // shutdown because we expose it as a bean. Keep it attached for other contexts.\n      return registry == MicrometerSingletons.meterRegistry()\n```",
+      "created": "2026-12-03T03:27:32Z",
+      "hunk": "@@ -41,4 +47,27 @@ public static Set<MeterRegistry> onExit(@Advice.Return Set<MeterRegistry> regist\n       return MicrometerSingletons.sortOtelMeterRegistryLast(registries);\n     }\n   }\n+\n+  @SuppressWarnings(\"unused\")\n+  public static class RemoveAdvice {\n+\n+    @Advice.OnMethodEnter(\n+        skipOn = Advice.OnNonDefaultValue.class,\n+        suppress = Throwable.class,\n+        inline = false)\n+    public static boolean onEnter(\n+        @Advice.This CompositeMeterRegistry composite, @Advice.Argument(0) MeterRegistry registry) {\n+      return registry == MicrometerSingletons.meterRegistry()",
+      "id": "PRRT_kwDODJKVX86-9bUD",
+      "opened": "2026-12-03T03:27:32Z",
+      "path": "instrumentation/spring/spring-boot-actuator-autoconfigure-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/boot/actuator/autoconfigure/v2_0/CompositeMeterRegistryInstrumentation.java",
+      "replies": [],
+      "reviewed": "39ae91991b7c264b58b898fb549c9ec408c57bb6",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21835#discussion_r4779510495"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this PR directly on its existing head `open-telemetry/opentelemetry-java-instrumentation:copilot/extract-spring-boot-micrometer-fix`. Do not create another PR as a workaround. Keep the GitHub-assigned branch; if GitHub assigns a follow-up branch, keep it and do not rename or replace it.\n\nSimplify the Actuator shutdown regression coverage by removing the dedicated `springBoot3516Test` suite from `instrumentation/spring/spring-boot-actuator-autoconfigure-2.0/javaagent/build.gradle.kts`. Remove its dependency, test filter, task wiring, suite-only Java gate, and `testSpringBoot3516` JVM property, plus imports or wiring that become unused. Keep the default Boot 2.0 run and the existing latest-deps run with their existing compatibility and instrumentation settings. Both removal entry points already reach the same Micrometer hook and are directly covered by `onlySharedRegistryIsProtectedFromGlobalRemoval`; keep that test unchanged.\n\nIn `ActuatorTest.closingContextDoesNotCloseGlobalRegistry`, keep validating that the agent registry stays attached and existing and new global counters export after shutdown in both normal runs. Assert that the ordinary Spring registry was removed from `Metrics.globalRegistry` in the existing latest-deps run, which currently uses Boot 4.2 and actually unregisters on shutdown. Do not expect Boot 2.0 to unregister it. Use the existing `TestLatestDeps.testLatestDeps()` helper and its standard `systemProperty(\"testLatestDeps\", otelProps.testLatestDeps)` wiring if needed, rather than adding a version-specific flag or a new suite. Leave production code unchanged. Run the focused Actuator tests in baseline and latest-deps modes and report any limitations.",
+      "created": "2026-12-03T03:39:06Z",
+      "hunk": "@@ -29,6 +31,42 @@ dependencies {\n   latestDepTestLibrary(\"ch.qos.logback:logback-classic:latest.release\")\n }\n \n+testing.suites {\n+  register<JvmTestSuite>(\"springBoot3516Test\") {",
+      "id": "PRRT_kwDODJKVX86-9m1y",
+      "opened": "2026-12-03T03:39:06Z",
+      "path": "instrumentation/spring/spring-boot-actuator-autoconfigure-2.0/javaagent/build.gradle.kts",
+      "replies": [
+        {
+          "at": "2026-12-03T03:48:25Z",
+          "body": "Addressed in 5c636ed9. Baseline and latest-deps Actuator tests and Spotless passed. CodeQL skipped analysis because the Java database was too large.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21835#discussion_r4779650567"
+        }
+      ],
+      "reviewed": "3c845c809689c89e82dbd692e85d32edccdbfd85",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21835#discussion_r4779589272"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "head": "4f57ff2910fbadfb95f9d4195bffe7a15e255f40",
+  "merge": "c7fbee4a22278a035ccdb7f68d4e7d0a29d8df46",
+  "merged": "2026-12-17T05:50:39Z",
+  "missing_roots": 0,
+  "number": 22048,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Finding:** The Kafka-tag preservation assertion compares the same mutable map with itself, so the test still passes if normalization modifies Kafka’s original tags. Give MetricName a separate copy so the expected tags remain unchanged.\n\n**Why:** Kafka 0.11.0.0’s [MetricName constructor and tags() accessor](https://github.com/apache/kafka/blob/0.11.0.0/clients/src/main/java/org/apache/kafka/common/MetricName.java#L80-L97) retain and return the supplied map without copying it. The registry [stores that same MetricName](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2ffe597e58e82c53d118d2712f90efc3b81fce2e/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaMetricRegistry.java#L91-L92), so an in-place rename would change both sides of the assertion on line 51 while still satisfying the normalized-attribute assertion.\n\n```suggestion\n    MetricName name = new MetricName(\"request-rate\", \"producer-metrics\", \"\", new LinkedHashMap<>(tags));\n```",
+      "created": "2026-12-16T20:36:36Z",
+      "hunk": "@@ -0,0 +1,54 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+\n+package io.opentelemetry.instrumentation.kafkaclients.common.v0_11.internal;\n+\n+import static org.assertj.core.api.Assertions.assertThat;\n+import static org.mockito.Mockito.mock;\n+import static org.mockito.Mockito.when;\n+\n+import io.opentelemetry.api.OpenTelemetry;\n+import io.opentelemetry.api.common.Attributes;\n+import java.util.LinkedHashMap;\n+import java.util.Map;\n+import org.apache.kafka.common.MetricName;\n+import org.apache.kafka.common.metrics.KafkaMetric;\n+import org.apache.kafka.common.metrics.Measurable;\n+import org.junit.jupiter.api.Test;\n+\n+class KafkaMetricRegistryTest {\n+\n+  @Test\n+  void normalizesKafkaTagAttributeKeysAndPreservesKafkaMetricTags() throws Exception {\n+    Map<String, String> tags = new LinkedHashMap<>();\n+    tags.put(\"client-id\", \"client\");\n+    tags.put(\"node-id\", \"node\");\n+    tags.put(\"custom-tag-name\", \"custom\");\n+    tags.put(\"topic\", \"test-topic\");\n+    tags.put(\"partition\", \"0\");\n+    MetricName name = new MetricName(\"request-rate\", \"producer-metrics\", \"\", tags);",
+      "id": "PRRT_kwDODJKVX87FOfcv",
+      "opened": "2026-12-16T20:36:35Z",
+      "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/test/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaMetricRegistryTest.java",
+      "replies": [],
+      "reviewed": "2ffe597e58e82c53d118d2712f90efc3b81fce2e",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22048#discussion_r4952842864"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Simplification:** Use straight-line assertions instead of try-with-resources: the no-op meter creates no callback registration to clean up, so the block adds unnecessary lifecycle scaffolding around an attribute-conversion test. Also remove throws Exception from the test method.\n\n**Why:** OpenTelemetry 1.69.0’s [no-op gauge builder](https://github.com/open-telemetry/opentelemetry-java/blob/v1.69.0/api/all/src/main/java/io/opentelemetry/api/metrics/DefaultMeter.java#L352-L375) ignores the callback and returns a static anonymous instrument whose inherited [close() implementation is empty](https://github.com/open-telemetry/opentelemetry-java/blob/v1.69.0/api/all/src/main/java/io/opentelemetry/api/metrics/ObservableDoubleGauge.java#L16-L28). Removing cleanup preserves this test’s behavior.\n\n```suggestion\n    assertThat(observable.getAttributes())\n        .isEqualTo(\n            Attributes.builder()\n                .put(\"client_id\", \"client\")\n                .put(\"node_id\", \"node\")\n                .put(\"custom_tag_name\", \"custom\")\n                .put(\"topic\", \"test-topic\")\n                .put(\"partition\", \"0\")\n                .build());\n    assertThat(observable.getKafkaMetricName().tags()).containsExactlyInAnyOrderEntriesOf(tags);\n```",
+      "created": "2026-12-16T20:36:36Z",
+      "hunk": "@@ -0,0 +1,54 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+\n+package io.opentelemetry.instrumentation.kafkaclients.common.v0_11.internal;\n+\n+import static org.assertj.core.api.Assertions.assertThat;\n+import static org.mockito.Mockito.mock;\n+import static org.mockito.Mockito.when;\n+\n+import io.opentelemetry.api.OpenTelemetry;\n+import io.opentelemetry.api.common.Attributes;\n+import java.util.LinkedHashMap;\n+import java.util.Map;\n+import org.apache.kafka.common.MetricName;\n+import org.apache.kafka.common.metrics.KafkaMetric;\n+import org.apache.kafka.common.metrics.Measurable;\n+import org.junit.jupiter.api.Test;\n+\n+class KafkaMetricRegistryTest {\n+\n+  @Test\n+  void normalizesKafkaTagAttributeKeysAndPreservesKafkaMetricTags() throws Exception {\n+    Map<String, String> tags = new LinkedHashMap<>();\n+    tags.put(\"client-id\", \"client\");\n+    tags.put(\"node-id\", \"node\");\n+    tags.put(\"custom-tag-name\", \"custom\");\n+    tags.put(\"topic\", \"test-topic\");\n+    tags.put(\"partition\", \"0\");\n+    MetricName name = new MetricName(\"request-rate\", \"producer-metrics\", \"\", tags);\n+    KafkaMetric metric = mock(KafkaMetric.class);\n+    when(metric.metricName()).thenReturn(name);\n+    when(metric.measurable()).thenReturn(mock(Measurable.class));\n+\n+    RegisteredObservable observable =\n+        KafkaMetricRegistry.getRegisteredObservable(\n+            OpenTelemetry.noop().getMeter(\"test\"), metric, () -> null);\n+\n+    assertThat(observable).isNotNull();\n+    try (AutoCloseable ignored = observable.getObservable()) {\n+      assertThat(observable.getAttributes())\n+          .isEqualTo(\n+              Attributes.builder()\n+                  .put(\"client_id\", \"client\")\n+                  .put(\"node_id\", \"node\")\n+                  .put(\"custom_tag_name\", \"custom\")\n+                  .put(\"topic\", \"test-topic\")\n+                  .put(\"partition\", \"0\")\n+                  .build());\n+      assertThat(observable.getKafkaMetricName().tags()).containsExactlyInAnyOrderEntriesOf(tags);\n+    }",
+      "id": "PRRT_kwDODJKVX87FOfdP",
+      "opened": "2026-12-16T20:36:35Z",
+      "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/test/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaMetricRegistryTest.java",
+      "replies": [],
+      "reviewed": "2ffe597e58e82c53d118d2712f90efc3b81fce2e",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22048#discussion_r4952842916"
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "ca8c68596c172a132683b96382bc0f3904d36096d0d4366414e77dbecbebac73",
+  "input_digest": "39132810a473332b033ecbd6d794872aa3f8c2e52f66335297e43ba8e10df040",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d8c3f08bce56ae5903ed5dba5b3dfa2163951c98/scenarios/database/java/shared/r2dbc/scenarios/src/test/java/io/opentelemetry/conformance/database/r2dbc/R2dbcScenarioTest.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d509a561275ebb3fd7ef5215921d69c9655dbd6b/scenarios/database/java/shared/r2dbc/scenarios/src/test/java/io/opentelemetry/conformance/database/r2dbc/R2dbcScenarioTest.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/fb56eb52f02341833e59da65da2d9b2967f56593"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    R2dbcScenario.run(connectionFactory, \"stored_procedure\");\n\n    assertTrue(resultConsumed.get());\n    assertTrue(connectionClosed.get());\n  }\n\n  @ParameterizedTest\n  @ValueSource(booleans = {false, true})\n  void handlesMissingTableErrorAndClosesConnection(boolean failWhileConsumingResult) {\n    AtomicBoolean connectionClosed = new AtomicBoolean();\n    ConnectionFactory connectionFactory =\n        failingConnectionFactory(\n            new R2dbcNonTransientResourceException(\"missing table\", \"42P01\"),\n            failWhileConsumingResult,\n            connectionClosed);\n\n    R2dbcScenario.run(connectionFactory, \"error\");\n\n    assertTrue(connectionClosed.get(), \"connection close did not complete\");\n  }",
+          "path": "scenarios/database/java/shared/r2dbc/scenarios/src/test/java/io/opentelemetry/conformance/database/r2dbc/R2dbcScenarioTest.java",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d509a561275ebb3fd7ef5215921d69c9655dbd6b/scenarios/database/java/shared/r2dbc/scenarios/src/test/java/io/opentelemetry/conformance/database/r2dbc/R2dbcScenarioTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    R2dbcScenario.run(connectionFactory, \"stored_procedure\");\n\n    assertTrue(resultConsumed.get());\n    assertTrue(connectionClosed.get());\n  }\n\n  private static <T> T proxy(Class<T> type, InvocationHandler invocationHandler) {\n    return type.cast(\n        Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[] {type}, invocationHandler));\n  }\n}",
+          "path": "scenarios/database/java/shared/r2dbc/scenarios/src/test/java/io/opentelemetry/conformance/database/r2dbc/R2dbcScenarioTest.java",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d8c3f08bce56ae5903ed5dba5b3dfa2163951c98/scenarios/database/java/shared/r2dbc/scenarios/src/test/java/io/opentelemetry/conformance/database/r2dbc/R2dbcScenarioTest.java"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6yV0lv",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fb56eb52f02341833e59da65da2d9b2967f56593/scenarios/database/java/shared/r2dbc/scenarios/src/main/java/io/opentelemetry/conformance/database/r2dbc/R2dbcScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d509a561275ebb3fd7ef5215921d69c9655dbd6b/scenarios/database/java/shared/r2dbc/scenarios/src/main/java/io/opentelemetry/conformance/database/r2dbc/R2dbcScenario.java"
+      ],
+      "id": "PRRT_kwDOTuzK5c6zADl0",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fb56eb52f02341833e59da65da2d9b2967f56593/scenarios/database/java/shared/r2dbc/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d509a561275ebb3fd7ef5215921d69c9655dbd6b/scenarios/database/java/shared/r2dbc/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/b49883f4c61d19115fee7de0052dda051addd32b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "`DATABASE_PASSWORD`. Both modes opt into stable database semantic conventions.\n\n## Telemetry differences\n\n- R2DBC records `db.namespace: conformance`, while JDBC records\n  `conformance|conformance`. The workload does not configure a schema option,\n  and the R2DBC instrumentation takes the namespace from the `DATABASE`\n  connection option.\n  [PostgreSQL semantic conventions](https://opentelemetry.io/docs/specs/semconv/db/postgresql/)\n  allow a database-only namespace when the schema is unavailable, so this\n  difference alone is not a semantic-convention violation.\n- The handled `error` span records SQLSTATE `42P01` in `error.type` but omits\n  `db.response.status_code: 42P01`, which PostgreSQL semantic conventions\n  require on errors. The contract does not assert the missing status code while",
+          "path": "scenarios/database/java/shared/r2dbc/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d509a561275ebb3fd7ef5215921d69c9655dbd6b/scenarios/database/java/shared/r2dbc/README.md"
+        },
+        "reviewed": {
+          "excerpt": "`DATABASE_PASSWORD`. Both modes opt into stable database semantic conventions.\n\n## Running the packages",
+          "path": "scenarios/database/java/shared/r2dbc/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fb56eb52f02341833e59da65da2d9b2967f56593/scenarios/database/java/shared/r2dbc/README.md"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6zADlw",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

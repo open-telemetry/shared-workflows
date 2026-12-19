@@ -1,0 +1,67 @@
+{
+  "head": "1e1a6adae7c41d33d7ad38075b6dffa4b5f291f9",
+  "merge": "93a84d970d2ef3adde09eef3b2432ed358203f1b",
+  "merged": "2026-12-01T14:57:02Z",
+  "missing_roots": 0,
+  "number": 21716,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this existing draft lower-layer PR directly on `open-telemetry/opentelemetry-java-instrumentation:copilot/cloud-assigned-branch`. Keep the cloud-assigned branch; do not rename it or create a replacement branch or a follow-up PR as a workaround. Keep any platform-assigned follow-up branch if GitHub creates one. Do not edit or retarget PR #21705.\n\nMake GraphQL Java 20 library resolver coverage opt-in rather than enabling `setDataFetcherInstrumentationEnabled(true)` in every shared fixture run. The ordinary library execution and `testOperationNameInSpanName` should leave resolver instrumentation at its production default; the naming variant should exercise only the naming opt-in and its metadata label should reflect that. Enable resolver instrumentation explicitly only in tests or focused executions that assert resolver behavior. Preserve the existing meaningful resolver-span, trivial-resolver, and resolver-error coverage, including exception log/event variants where resolver behavior is asserted. Keep the existing Java agent resolver modes and GraphQL 12 behavior intact. Use test-only switches where appropriate, and ensure the fixture and expectations agree about which modes enable resolvers. Label actual non-default profiles accurately, and keep the affected focused executions wired into `check` without adding redundant modes or collecting duplicate telemetry profiles.\n\nThis is a test-only lower layer that the document-capture PR will build on. Do not change production code, document capture or sanitization behavior or coverage, public APIs, or configuration keys. Run the relevant focused GraphQL Java 20 library default, naming opt-in, resolver and exception tests as feasible.",
+      "created": "2026-12-01T02:08:41Z",
+      "hunk": "@@ -22,13 +22,23 @@ testing.suites {\n     configureEach {\n       jvmArgs(\"-Dotel.instrumentation.graphql.data-fetcher.enabled=true\")\n     }\n+    register(\"OperationNameInSpanName\") {\n+      systemProperty(\"test.operationNameInSpanNameEnabled\", \"true\")\n+      systemProperty(\n+        \"metadataConfig\",\n+        \"GraphQLTelemetryBuilder.setDataFetcherInstrumentationEnabled(true),GraphQLTelemetryBuilder.setOperationNameInSpanNameEnabled(true)\",",
+      "id": "PRRT_kwDODJKVX8691WkJ",
+      "opened": "2026-12-01T02:08:41Z",
+      "path": "instrumentation/graphql-java/graphql-java-20.0/library/build.gradle.kts",
+      "replies": [
+        {
+          "at": "2026-12-01T02:19:02Z",
+          "body": "Updated in 9b74cacc. The focused GraphQL 20 library tests and formatting checks pass, as do the GraphQL 12 library and GraphQL 20 agent resolver exception-log checks.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21716#discussion_r4748344745"
+        }
+      ],
+      "reviewed": "2a711467141ff909a47f6673bc9bcd8530184774",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21716#discussion_r4748270741"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this existing draft lower-layer PR directly on `open-telemetry/opentelemetry-java-instrumentation:copilot/cloud-assigned-branch`. Keep the cloud-assigned branch; do not rename, force-push, or create a replacement branch or a follow-up PR as a workaround. Keep any platform-assigned follow-up branch if GitHub creates one. Do not edit or retarget PR #21705 or change stack membership.\n\nKeep resolver spans and exception log mode in separate GraphQL Java 20 test profiles. Remove the `DataFetcherExceptionLogs` execution from `instrumentation/graphql-java/graphql-java-20.0/javaagent/build.gradle.kts` and its `testDataFetcherExceptionLogs` metadata collection entry in `.github/scripts/instrumentations.sh`. Leave the agent `DataFetcher` and `ExceptionLogs` executions intact. In `instrumentation/graphql-java/graphql-java-20.0/library/build.gradle.kts`, remove just the `test.dataFetcherInstrumentationEnabled` switch from `ExceptionLogs` and remove `GraphQLTelemetryBuilder.setDataFetcherInstrumentationEnabled(true)` from that execution's `metadataConfig` label. Keep the existing parse, validation, thrown resolver exception, and returned resolver error cases running in logs mode with resolver spans off. Keep the library `DataFetcher` profile, which uses default span events and already asserts that resolver errors are attached to the resolver span rather than the operation span alone. The shared `GraphqlErrorRecorderTest` already checks log context propagation in logs mode; leave that coverage unchanged.\n\nLimit this to test/profile wiring and metadata collection. Preserve naming profiles, resolver success/failure and trivial-resolver coverage, GraphQL 12 tests, and all production code, document capture and sanitization behavior, configuration, and APIs. Do not add a replacement combined mode. Validate the GraphQL 20 agent and library `testDataFetcher` and `testExceptionLogs` executions and the common library `testExceptionSignalLogs` recorder test as feasible; verify that metadata collection still has the separate resolver and exception-log profiles and no reference to the removed execution.",
+      "created": "2026-12-01T03:07:17Z",
+      "hunk": "@@ -19,16 +19,34 @@ if (otelProps.testLatestDeps) {\n \n testing.suites {\n   executions(\"test\") {\n-    configureEach {\n-      jvmArgs(\"-Dotel.instrumentation.graphql.data-fetcher.enabled=true\")\n+    register(\"OperationNameInSpanName\") {\n+      systemProperty(\"test.operationNameInSpanNameEnabled\", \"true\")\n+      systemProperty(\n+        \"metadataConfig\",\n+        \"GraphQLTelemetryBuilder.setOperationNameInSpanNameEnabled(true)\",\n+      )\n+      filter {\n+        includeTestsMatching(\"*.GraphqlTest.successfulMutation\")\n+      }\n+    }\n+    register(\"DataFetcher\") {\n+      systemProperty(\"test.dataFetcherInstrumentationEnabled\", \"true\")\n+      systemProperty(\"metadataConfig\", \"GraphQLTelemetryBuilder.setDataFetcherInstrumentationEnabled(true)\")\n+      filter {\n+        includeTestsMatching(\"*.GraphqlTest.successfulQuery\")\n+        includeTestsMatching(\"*.GraphqlTest.successfulQueryWithoutName\")\n+        includeTestsMatching(\"*.GraphqlTest.dataFetcherException\")\n+        includeTestsMatching(\"*.GraphqlTest.dataFetcherError\")\n+      }\n     }\n     register(\"ExceptionLogs\") {\n+      systemProperty(\"test.dataFetcherInstrumentationEnabled\", \"true\")",
+      "id": "PRRT_kwDODJKVX8692Wfm",
+      "opened": "2026-12-01T03:07:16Z",
+      "path": "instrumentation/graphql-java/graphql-java-20.0/library/build.gradle.kts",
+      "replies": [
+        {
+          "at": "2026-12-01T03:16:17Z",
+          "body": "Updated in 1e1a6ada. The focused agent and library profiles, library default suite, and common log recorder test pass; collected metadata confirms separate profiles.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21716#discussion_r4748784039"
+        }
+      ],
+      "reviewed": "9b74cacca389f00f73be0d5fed266c9c6a7059d0",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21716#discussion_r4748707480"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "laurit"
+      },
+      "body": "Could consider enabling data fetcher for `ExceptionLogs` to test the data fetcher exceptions. Since it uses the default exception event extractor not testing it explicitly shouldn't be a problem.",
+      "created": "2026-12-01T08:54:43Z",
+      "hunk": "@@ -29,15 +29,16 @@ dependencies {\n \n testing.suites {\n   executions(\"test\") {\n-    configureEach {\n-      jvmArgs(\"-Dotel.instrumentation.graphql.operation-name-in-span-name.enabled=true\")\n+    register(\"OperationNameInSpanName\") {\n+      telemetryConfig(\"otel.instrumentation.graphql.operation-name-in-span-name.enabled\", \"true\")\n+      filter {\n+        includeTestsMatching(\"*.GraphqlTest.successfulMutation\")\n+      }\n     }\n     register(\"DataFetcher\") {\n       telemetryConfig(\"otel.instrumentation.graphql.data-fetcher.enabled\", \"true\")\n-      telemetryConfig(\"otel.instrumentation.graphql.operation-name-in-span-name.enabled\", \"true\")\n     }\n     register(\"ExceptionLogs\") {",
+      "id": "PRRT_kwDODJKVX8698yqo",
+      "opened": "2026-12-01T08:54:43Z",
+      "path": "instrumentation/graphql-java/graphql-java-20.0/javaagent/build.gradle.kts",
+      "replies": [],
+      "reviewed": "1e1a6adae7c41d33d7ad38075b6dffa4b5f291f9",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21716#discussion_r4751469716"
+    }
+  ]
+}

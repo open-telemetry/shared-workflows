@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "25495b6d06b1ab434c9db56514419ef6ef494af436c3c1ba13df91d612d366af",
+  "input_digest": "79105267abe4d40dcaa38307dd9fd22d63860ff38c91276ed05f5d832b4b9c48",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/558cac9a11bb469f4b1d6d5140cc2aa16884914f/reference/src/semconv_genai/classify.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/b70582f42c4103eadfb117ca0852939fa720c7a3/reference/src/semconv_genai/classify.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/57797a1855bfdc9ccae04a5c0db6c944dea4e898"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        is_client_span = span_kind.lower() == \"client\"\n        detected.discard(\"invoke_agent_client\" if not is_client_span else \"invoke_agent_internal\")",
+          "path": "reference/src/semconv_genai/classify.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/b70582f42c4103eadfb117ca0852939fa720c7a3/reference/src/semconv_genai/classify.py"
+        },
+        "reviewed": {
+          "excerpt": "        is_remote = span_kind.lower() == \"client\"\n        detected.discard(\"invoke_agent_client\" if not is_remote else \"invoke_agent_internal\")",
+          "path": "reference/src/semconv_genai/classify.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/558cac9a11bb469f4b1d6d5140cc2aa16884914f/reference/src/semconv_genai/classify.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6KDgd-",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

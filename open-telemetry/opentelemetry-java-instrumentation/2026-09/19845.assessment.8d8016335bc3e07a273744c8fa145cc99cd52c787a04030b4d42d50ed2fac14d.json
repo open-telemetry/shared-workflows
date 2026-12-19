@@ -1,0 +1,342 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "53a45495054c308f7abd0359caaac117b34d339d3d22966a7c57f487f1aa07d2",
+  "input_digest": "8d8016335bc3e07a273744c8fa145cc99cd52c787a04030b4d42d50ed2fac14d",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a54aef73677fc8e66745959ba9b61f0891036724/instrumentation/mongo/mongo-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v4_0/SocketStreamInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/26786bd2f0645f6f92121206a484e49646ccaf07/instrumentation/mongo/mongo-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v4_0/SocketStreamInstrumentation.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Override\n  public ElementMatcher<TypeDescription> typeMatcher() {\n    return namedOneOf(\n        \"com.mongodb.internal.connection.SocketStream\",\n        \"com.mongodb.internal.connection.UnixSocketChannelStream\");\n  }",
+          "path": "instrumentation/mongo/mongo-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v4_0/SocketStreamInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/26786bd2f0645f6f92121206a484e49646ccaf07/instrumentation/mongo/mongo-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v4_0/SocketStreamInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Override\n  public ElementMatcher<TypeDescription> typeMatcher() {\n    return named(\"com.mongodb.internal.connection.SocketStream\");\n  }",
+          "path": "instrumentation/mongo/mongo-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v4_0/SocketStreamInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a54aef73677fc8e66745959ba9b61f0891036724/instrumentation/mongo/mongo-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v4_0/SocketStreamInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86ddqq3",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a54aef73677fc8e66745959ba9b61f0891036724/instrumentation/mongo/mongo-3.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v3_7/SocketStreamInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/26786bd2f0645f6f92121206a484e49646ccaf07/instrumentation/mongo/mongo-3.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v3_7/SocketStreamInstrumentation.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Override\n  public ElementMatcher<TypeDescription> typeMatcher() {\n    return namedOneOf(\n        \"com.mongodb.internal.connection.SocketStream\",\n        \"com.mongodb.internal.connection.UnixSocketChannelStream\");\n  }",
+          "path": "instrumentation/mongo/mongo-3.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v3_7/SocketStreamInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/26786bd2f0645f6f92121206a484e49646ccaf07/instrumentation/mongo/mongo-3.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v3_7/SocketStreamInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Override\n  public ElementMatcher<TypeDescription> typeMatcher() {\n    return named(\"com.mongodb.internal.connection.SocketStream\");\n  }",
+          "path": "instrumentation/mongo/mongo-3.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v3_7/SocketStreamInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a54aef73677fc8e66745959ba9b61f0891036724/instrumentation/mongo/mongo-3.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v3_7/SocketStreamInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86ddqq_",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a54aef73677fc8e66745959ba9b61f0891036724/instrumentation/mongo/mongo-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v4_0/SocketStreamInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a54aef73677fc8e66745959ba9b61f0891036724/instrumentation/mongo/mongo-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v4_0/InternalStreamConnectionInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/26786bd2f0645f6f92121206a484e49646ccaf07/instrumentation/mongo/mongo-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v4_0/SocketStreamInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/26786bd2f0645f6f92121206a484e49646ccaf07/instrumentation/mongo/mongo-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v4_0/InternalStreamConnectionInstrumentation.java"
+      ],
+      "id": "PRRT_kwDODJKVX86ddqrG",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/85195b47b33fefce8c16ef79955c8b5fbe63600c/instrumentation/mongo/mongo-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v4_0/SocketStreamInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/26786bd2f0645f6f92121206a484e49646ccaf07/instrumentation/mongo/mongo-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v4_0/SocketStreamInstrumentation.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "class SocketStreamInstrumentation implements TypeInstrumentation {",
+          "path": "instrumentation/mongo/mongo-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v4_0/SocketStreamInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/26786bd2f0645f6f92121206a484e49646ccaf07/instrumentation/mongo/mongo-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v4_0/SocketStreamInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "final class SocketStreamInstrumentation implements TypeInstrumentation {",
+          "path": "instrumentation/mongo/mongo-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v4_0/SocketStreamInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/85195b47b33fefce8c16ef79955c8b5fbe63600c/instrumentation/mongo/mongo-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v4_0/SocketStreamInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86dmvCs",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/85195b47b33fefce8c16ef79955c8b5fbe63600c/instrumentation/mongo/mongo-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v4_0/NettyStreamInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/26786bd2f0645f6f92121206a484e49646ccaf07/instrumentation/mongo/mongo-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v4_0/NettyStreamInstrumentation.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "class NettyStreamInstrumentation implements TypeInstrumentation {",
+          "path": "instrumentation/mongo/mongo-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v4_0/NettyStreamInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/26786bd2f0645f6f92121206a484e49646ccaf07/instrumentation/mongo/mongo-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v4_0/NettyStreamInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "final class NettyStreamInstrumentation implements TypeInstrumentation {",
+          "path": "instrumentation/mongo/mongo-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v4_0/NettyStreamInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/85195b47b33fefce8c16ef79955c8b5fbe63600c/instrumentation/mongo/mongo-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v4_0/NettyStreamInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86dmvDB",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/85195b47b33fefce8c16ef79955c8b5fbe63600c/instrumentation/mongo/mongo-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v4_0/MongoConnectionPeer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/26786bd2f0645f6f92121206a484e49646ccaf07/instrumentation/mongo/mongo-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v4_0/MongoConnectionPeer.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "public class MongoConnectionPeer {",
+          "path": "instrumentation/mongo/mongo-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v4_0/MongoConnectionPeer.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/26786bd2f0645f6f92121206a484e49646ccaf07/instrumentation/mongo/mongo-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v4_0/MongoConnectionPeer.java"
+        },
+        "reviewed": {
+          "excerpt": "public final class MongoConnectionPeer {",
+          "path": "instrumentation/mongo/mongo-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v4_0/MongoConnectionPeer.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/85195b47b33fefce8c16ef79955c8b5fbe63600c/instrumentation/mongo/mongo-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v4_0/MongoConnectionPeer.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86dmvDL",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/85195b47b33fefce8c16ef79955c8b5fbe63600c/instrumentation/mongo/mongo-3.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v3_7/SocketStreamInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/26786bd2f0645f6f92121206a484e49646ccaf07/instrumentation/mongo/mongo-3.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v3_7/SocketStreamInstrumentation.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "class SocketStreamInstrumentation implements TypeInstrumentation {",
+          "path": "instrumentation/mongo/mongo-3.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v3_7/SocketStreamInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/26786bd2f0645f6f92121206a484e49646ccaf07/instrumentation/mongo/mongo-3.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v3_7/SocketStreamInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "final class SocketStreamInstrumentation implements TypeInstrumentation {",
+          "path": "instrumentation/mongo/mongo-3.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v3_7/SocketStreamInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/85195b47b33fefce8c16ef79955c8b5fbe63600c/instrumentation/mongo/mongo-3.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v3_7/SocketStreamInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86dmvDX",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/85195b47b33fefce8c16ef79955c8b5fbe63600c/instrumentation/mongo/mongo-3.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v3_7/MongoConnectionPeer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/26786bd2f0645f6f92121206a484e49646ccaf07/instrumentation/mongo/mongo-3.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v3_7/MongoConnectionPeer.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "public class MongoConnectionPeer {",
+          "path": "instrumentation/mongo/mongo-3.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v3_7/MongoConnectionPeer.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/26786bd2f0645f6f92121206a484e49646ccaf07/instrumentation/mongo/mongo-3.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v3_7/MongoConnectionPeer.java"
+        },
+        "reviewed": {
+          "excerpt": "public final class MongoConnectionPeer {",
+          "path": "instrumentation/mongo/mongo-3.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v3_7/MongoConnectionPeer.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/85195b47b33fefce8c16ef79955c8b5fbe63600c/instrumentation/mongo/mongo-3.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v3_7/MongoConnectionPeer.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86dmvDu",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/85195b47b33fefce8c16ef79955c8b5fbe63600c/instrumentation/mongo/mongo-3.1/library/src/main/java/io/opentelemetry/instrumentation/mongo/v3_1/internal/MongoNetworkPeer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/26786bd2f0645f6f92121206a484e49646ccaf07/instrumentation/mongo/mongo-3.1/library/src/main/java/io/opentelemetry/instrumentation/mongo/v3_1/internal/MongoNetworkPeer.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": " */\npublic class MongoNetworkPeer {",
+          "path": "instrumentation/mongo/mongo-3.1/library/src/main/java/io/opentelemetry/instrumentation/mongo/v3_1/internal/MongoNetworkPeer.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/26786bd2f0645f6f92121206a484e49646ccaf07/instrumentation/mongo/mongo-3.1/library/src/main/java/io/opentelemetry/instrumentation/mongo/v3_1/internal/MongoNetworkPeer.java"
+        },
+        "reviewed": {
+          "excerpt": " */\npublic final class MongoNetworkPeer {",
+          "path": "instrumentation/mongo/mongo-3.1/library/src/main/java/io/opentelemetry/instrumentation/mongo/v3_1/internal/MongoNetworkPeer.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/85195b47b33fefce8c16ef79955c8b5fbe63600c/instrumentation/mongo/mongo-3.1/library/src/main/java/io/opentelemetry/instrumentation/mongo/v3_1/internal/MongoNetworkPeer.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86dmvEC",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/85195b47b33fefce8c16ef79955c8b5fbe63600c/instrumentation/mongo/mongo-4.0/javaagent-unit-tests/src/test/java/io/opentelemetry/javaagent/instrumentation/mongo/v4_0/MongoConnectionPeerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/26786bd2f0645f6f92121206a484e49646ccaf07/instrumentation/mongo/mongo-4.0/javaagent-unit-tests/src/test/java/io/opentelemetry/javaagent/instrumentation/mongo/v4_0/MongoConnectionPeerTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static class ConnectedSocket implements AutoCloseable {",
+          "path": "instrumentation/mongo/mongo-4.0/javaagent-unit-tests/src/test/java/io/opentelemetry/javaagent/instrumentation/mongo/v4_0/MongoConnectionPeerTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/26786bd2f0645f6f92121206a484e49646ccaf07/instrumentation/mongo/mongo-4.0/javaagent-unit-tests/src/test/java/io/opentelemetry/javaagent/instrumentation/mongo/v4_0/MongoConnectionPeerTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static final class ConnectedSocket implements AutoCloseable {",
+          "path": "instrumentation/mongo/mongo-4.0/javaagent-unit-tests/src/test/java/io/opentelemetry/javaagent/instrumentation/mongo/v4_0/MongoConnectionPeerTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/85195b47b33fefce8c16ef79955c8b5fbe63600c/instrumentation/mongo/mongo-4.0/javaagent-unit-tests/src/test/java/io/opentelemetry/javaagent/instrumentation/mongo/v4_0/MongoConnectionPeerTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86dmvEU",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/85195b47b33fefce8c16ef79955c8b5fbe63600c/instrumentation/mongo/mongo-3.7/javaagent-unit-tests/src/test/java/io/opentelemetry/javaagent/instrumentation/mongo/v3_7/MongoConnectionPeerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/26786bd2f0645f6f92121206a484e49646ccaf07/instrumentation/mongo/mongo-3.7/javaagent-unit-tests/src/test/java/io/opentelemetry/javaagent/instrumentation/mongo/v3_7/MongoConnectionPeerTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static class ConnectedSocket implements AutoCloseable {\n    private final ServerSocket server;",
+          "path": "instrumentation/mongo/mongo-3.7/javaagent-unit-tests/src/test/java/io/opentelemetry/javaagent/instrumentation/mongo/v3_7/MongoConnectionPeerTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/26786bd2f0645f6f92121206a484e49646ccaf07/instrumentation/mongo/mongo-3.7/javaagent-unit-tests/src/test/java/io/opentelemetry/javaagent/instrumentation/mongo/v3_7/MongoConnectionPeerTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static final class ConnectedSocket implements AutoCloseable {\n    private final ServerSocket server;",
+          "path": "instrumentation/mongo/mongo-3.7/javaagent-unit-tests/src/test/java/io/opentelemetry/javaagent/instrumentation/mongo/v3_7/MongoConnectionPeerTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/85195b47b33fefce8c16ef79955c8b5fbe63600c/instrumentation/mongo/mongo-3.7/javaagent-unit-tests/src/test/java/io/opentelemetry/javaagent/instrumentation/mongo/v3_7/MongoConnectionPeerTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86dmvEb",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/90b66978d65062ce8ad3cc4276c16e43041e990e/instrumentation/mongo/mongo-3.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v3_1/MongoInstrumentationSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/26786bd2f0645f6f92121206a484e49646ccaf07/instrumentation/mongo/mongo-3.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v3_1/MongoInstrumentationSingletons.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static final VirtualField<ConnectionDescription, MongoNetworkPeer> CONNECTION_PEER =\n      VirtualField.find(ConnectionDescription.class, MongoNetworkPeer.class);\n\n  private static final Instrumenter<CommandStartedEvent, Void> instrumenter =\n      MongoInstrumenterFactory.createInstrumenter(\n          GlobalOpenTelemetry.get(),\n          \"io.opentelemetry.mongo-3.1\",\n          DbConfig.isQuerySanitizationEnabled(GlobalOpenTelemetry.get(), \"mongo\"),\n          CONNECTION_PEER::get);",
+          "path": "instrumentation/mongo/mongo-3.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v3_1/MongoInstrumentationSingletons.java",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/26786bd2f0645f6f92121206a484e49646ccaf07/instrumentation/mongo/mongo-3.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v3_1/MongoInstrumentationSingletons.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static final Instrumenter<CommandStartedEvent, Void> instrumenter =\n      MongoInstrumenterFactory.createInstrumenter(\n          GlobalOpenTelemetry.get(),\n          \"io.opentelemetry.mongo-3.1\",\n          DbConfig.isQuerySanitizationEnabled(GlobalOpenTelemetry.get(), \"mongo\"));",
+          "path": "instrumentation/mongo/mongo-3.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v3_1/MongoInstrumentationSingletons.java",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/90b66978d65062ce8ad3cc4276c16e43041e990e/instrumentation/mongo/mongo-3.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v3_1/MongoInstrumentationSingletons.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86dz6Q-",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/82ec4753b42aa64ac2270358659ec1cb81311afc/instrumentation/mongo/mongo-3.1/library/src/main/java/io/opentelemetry/instrumentation/mongo/v3_1/internal/MongoDbAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/26786bd2f0645f6f92121206a484e49646ccaf07/instrumentation/mongo/mongo-3.1/library/src/main/java/io/opentelemetry/instrumentation/mongo/v3_1/internal/MongoDbAttributesGetter.java"
+      ],
+      "id": "PRRT_kwDODJKVX86g9Sqd",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/82ec4753b42aa64ac2270358659ec1cb81311afc/instrumentation/mongo/mongo-3.1/library/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/26786bd2f0645f6f92121206a484e49646ccaf07/instrumentation/mongo/mongo-3.1/library/build.gradle.kts"
+      ],
+      "id": "PRRT_kwDODJKVX86g9UxK",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/82ec4753b42aa64ac2270358659ec1cb81311afc/instrumentation/mongo/mongo-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v4_0/NettyStreamInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/26786bd2f0645f6f92121206a484e49646ccaf07/instrumentation/mongo/mongo-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v4_0/NettyStreamInstrumentation.java"
+      ],
+      "id": "PRRT_kwDODJKVX86g9pqA",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/82ec4753b42aa64ac2270358659ec1cb81311afc/settings.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/26786bd2f0645f6f92121206a484e49646ccaf07/settings.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/26786bd2f0645f6f92121206a484e49646ccaf07"
+      ],
+      "id": "PRRT_kwDODJKVX86g9y_Q",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

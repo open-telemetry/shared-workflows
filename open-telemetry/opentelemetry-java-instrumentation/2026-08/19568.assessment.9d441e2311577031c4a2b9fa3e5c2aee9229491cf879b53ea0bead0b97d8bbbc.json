@@ -1,0 +1,233 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "fec268c4abf032dbdce38b44d04e308373253776d2a98c80ba1bebe16b74c723",
+  "input_digest": "9d441e2311577031c4a2b9fa3e5c2aee9229491cf879b53ea0bead0b97d8bbbc",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a50616fa69f8e39baa7fa4535cf26a2a6bd55359/instrumentation/apache-dubbo-2.7/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/internal/RegistryCapturingInvoker.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/27d0acb625f393dd45883a10dbdb453b04a5578a/instrumentation/apache-dubbo-2.7/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/internal/RegistryCapturingInvoker.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/f56d99ce1bfb8f7d9b396d66582e001373e27cad"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private RegistryCapturingInvoker(Invoker<?> delegate, String registryAddress) {\n    this.delegate = delegate;\n    this.registryAddress = registryAddress;\n  }\n\n  @Nullable\n  private static Class<?> getClusterInvokerClass(Invoker<?> delegate) {\n    try {\n      return Class.forName(\n          \"org.apache.dubbo.rpc.cluster.ClusterInvoker\",\n          false,\n          delegate.getClass().getClassLoader());\n    } catch (ClassNotFoundException | LinkageError ignored) {\n      return null;\n    }\n  }\n\n  // proxyInterface is either Invoker or ClusterInvoker, which extends Invoker<T>\n  @SuppressWarnings(\"unchecked\")\n  private static <T> Invoker<T> createProxy(\n      Invoker<T> delegate, String registryAddress, Class<?> proxyInterface) {",
+          "path": "instrumentation/apache-dubbo-2.7/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/internal/RegistryCapturingInvoker.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/27d0acb625f393dd45883a10dbdb453b04a5578a/instrumentation/apache-dubbo-2.7/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/internal/RegistryCapturingInvoker.java"
+        },
+        "reviewed": {
+          "excerpt": "  // clusterInvokerClass is checked against delegate and ClusterInvoker extends Invoker<T>\n  @SuppressWarnings(\"unchecked\")\n  private static <T> Invoker<T> createClusterInvokerProxy(\n      Invoker<T> delegate, String registryAddress, Class<?> clusterInvokerClass) {\n    return (Invoker<T>)\n        Proxy.newProxyInstance(\n            clusterInvokerClass.getClassLoader(),\n            new Class<?>[] {clusterInvokerClass},\n            new ClusterInvokerInvocationHandler(delegate, registryAddress));\n  }\n\n  RegistryCapturingInvoker(Invoker<T> delegate, String registryAddress) {\n    this.delegate = delegate;\n    this.registryAddress = registryAddress;\n  }",
+          "path": "instrumentation/apache-dubbo-2.7/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/internal/RegistryCapturingInvoker.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a50616fa69f8e39baa7fa4535cf26a2a6bd55359/instrumentation/apache-dubbo-2.7/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/internal/RegistryCapturingInvoker.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86ZWfjS",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f56d99ce1bfb8f7d9b396d66582e001373e27cad/instrumentation/apache-dubbo-2.7/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/internal/RegistryCapturingInvoker.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/27d0acb625f393dd45883a10dbdb453b04a5578a/instrumentation/apache-dubbo-2.7/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/internal/RegistryCapturingInvoker.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/ffe90fb916c77c0eedb13bc3defc528052c4c388"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      String methodName = method.getName();\n      // Preserve identity-based Object method behavior. Forwarding equals to a delegate that\n      // inherits Object.equals would make proxy.equals(proxy) return false.\n      if (methodName.equals(\"equals\")\n          && method.getParameterCount() == 1\n          && method.getReturnType() == boolean.class) {\n        return args != null && proxy == args[0];\n      }",
+          "path": "instrumentation/apache-dubbo-2.7/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/internal/RegistryCapturingInvoker.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/27d0acb625f393dd45883a10dbdb453b04a5578a/instrumentation/apache-dubbo-2.7/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/internal/RegistryCapturingInvoker.java"
+        },
+        "reviewed": {
+          "excerpt": "      String methodName = method.getName();\n      if (methodName.equals(\"equals\")) {\n        return args != null && proxy == args[0];\n      }",
+          "path": "instrumentation/apache-dubbo-2.7/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/internal/RegistryCapturingInvoker.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f56d99ce1bfb8f7d9b396d66582e001373e27cad/instrumentation/apache-dubbo-2.7/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/internal/RegistryCapturingInvoker.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Z_C3h",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f56d99ce1bfb8f7d9b396d66582e001373e27cad/instrumentation/apache-dubbo-2.7/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/internal/RegistryCapturingInvoker.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/27d0acb625f393dd45883a10dbdb453b04a5578a/instrumentation/apache-dubbo-2.7/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/internal/RegistryCapturingInvoker.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/ffe90fb916c77c0eedb13bc3defc528052c4c388"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  static <T> Invoker<T> wrap(Invoker<T> delegate, String registryAddress) {\n    Class<?> clusterInvokerClass = getClusterInvokerClass(delegate);\n    Class<?> proxyInterface =\n        clusterInvokerClass != null && clusterInvokerClass.isInstance(delegate)\n            ? clusterInvokerClass\n            : Invoker.class;\n\n    return createProxy(delegate, registryAddress, proxyInterface);\n  }",
+          "path": "instrumentation/apache-dubbo-2.7/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/internal/RegistryCapturingInvoker.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/27d0acb625f393dd45883a10dbdb453b04a5578a/instrumentation/apache-dubbo-2.7/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/internal/RegistryCapturingInvoker.java"
+        },
+        "reviewed": {
+          "excerpt": "  static <T> Invoker<T> wrap(Invoker<T> delegate, String registryAddress) {\n    Class<?> clusterInvokerClass = getClusterInvokerClass(delegate);\n    if (clusterInvokerClass == null || !clusterInvokerClass.isInstance(delegate)) {\n      return new RegistryCapturingInvoker<>(delegate, registryAddress);\n    }\n\n    try {\n      return createClusterInvokerProxy(delegate, registryAddress, clusterInvokerClass);\n    } catch (RuntimeException | LinkageError e) {\n      logger.log(FINE, \"Unable to wrap Dubbo ClusterInvoker\", e);\n      return delegate;\n    }\n  }",
+          "path": "instrumentation/apache-dubbo-2.7/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/internal/RegistryCapturingInvoker.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f56d99ce1bfb8f7d9b396d66582e001373e27cad/instrumentation/apache-dubbo-2.7/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/internal/RegistryCapturingInvoker.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86aGwsJ",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86aGyS3",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f56d99ce1bfb8f7d9b396d66582e001373e27cad/instrumentation/apache-dubbo-2.7/library-autoconfigure/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/27d0acb625f393dd45883a10dbdb453b04a5578a/instrumentation/apache-dubbo-2.7/library-autoconfigure/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/ffe90fb916c77c0eedb13bc3defc528052c4c388"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    register<JvmTestSuite>(\"testClusterInvoker\") {\n      dependencies {\n        implementation(project())\n        implementation(\"org.apache.dubbo:dubbo:${baseVersion(\"2.7.14\").orLatest()}\")\n      }\n    }",
+          "path": "instrumentation/apache-dubbo-2.7/library-autoconfigure/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/27d0acb625f393dd45883a10dbdb453b04a5578a/instrumentation/apache-dubbo-2.7/library-autoconfigure/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "    register<JvmTestSuite>(\"testClusterInvoker\") {\n      dependencies {\n        implementation(project())\n        implementation(\"org.apache.dubbo:dubbo:2.7.14\")\n      }\n    }",
+          "path": "instrumentation/apache-dubbo-2.7/library-autoconfigure/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f56d99ce1bfb8f7d9b396d66582e001373e27cad/instrumentation/apache-dubbo-2.7/library-autoconfigure/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86aG0ft",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ffe90fb916c77c0eedb13bc3defc528052c4c388/instrumentation/apache-dubbo-2.7/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/internal/RegistryCapturingInvoker.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/27d0acb625f393dd45883a10dbdb453b04a5578a/instrumentation/apache-dubbo-2.7/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/internal/RegistryCapturingInvoker.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/ebcb77d07cec2d7d2ec909cfbe8f5afffe188f43"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  static <T> Invoker<T> wrap(Invoker<T> delegate, String registryAddress) {\n    Class<?> clusterInvokerClass = getClusterInvokerClass(delegate);\n    Class<?> proxyInterface =\n        clusterInvokerClass != null && clusterInvokerClass.isInstance(delegate)\n            ? clusterInvokerClass\n            : Invoker.class;\n\n    return createProxy(delegate, registryAddress, proxyInterface);\n  }",
+          "path": "instrumentation/apache-dubbo-2.7/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/internal/RegistryCapturingInvoker.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/27d0acb625f393dd45883a10dbdb453b04a5578a/instrumentation/apache-dubbo-2.7/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/internal/RegistryCapturingInvoker.java"
+        },
+        "reviewed": {
+          "excerpt": "  static <T> Invoker<T> wrap(Invoker<T> delegate, String registryAddress) {\n    Class<?> clusterInvokerClass = getClusterInvokerClass(delegate);\n    Class<?> proxyInterface =\n        clusterInvokerClass != null && clusterInvokerClass.isInstance(delegate)\n            ? clusterInvokerClass\n            : Invoker.class;\n\n    try {\n      return createProxy(delegate, registryAddress, proxyInterface);\n    } catch (RuntimeException | LinkageError e) {\n      logger.log(FINE, \"Unable to wrap Dubbo Invoker\", e);\n      return delegate;\n    }\n  }",
+          "path": "instrumentation/apache-dubbo-2.7/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/internal/RegistryCapturingInvoker.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ffe90fb916c77c0eedb13bc3defc528052c4c388/instrumentation/apache-dubbo-2.7/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/internal/RegistryCapturingInvoker.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86ahp76",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ffe90fb916c77c0eedb13bc3defc528052c4c388/instrumentation/apache-dubbo-2.7/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/internal/RegistryCapturingInvoker.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/27d0acb625f393dd45883a10dbdb453b04a5578a/instrumentation/apache-dubbo-2.7/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/internal/RegistryCapturingInvoker.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/ebcb77d07cec2d7d2ec909cfbe8f5afffe188f43"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Nullable\n  private static Class<?> getClusterInvokerClass(Invoker<?> delegate) {\n    try {\n      return Class.forName(\n          \"org.apache.dubbo.rpc.cluster.ClusterInvoker\",\n          false,\n          delegate.getClass().getClassLoader());\n    } catch (ClassNotFoundException | LinkageError ignored) {\n      return null;\n    }\n  }",
+          "path": "instrumentation/apache-dubbo-2.7/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/internal/RegistryCapturingInvoker.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/27d0acb625f393dd45883a10dbdb453b04a5578a/instrumentation/apache-dubbo-2.7/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/internal/RegistryCapturingInvoker.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Nullable\n  private static Class<?> getClusterInvokerClass(Invoker<?> delegate) {\n    try {\n      return Class.forName(CLUSTER_INVOKER_CLASS_NAME, false, delegate.getClass().getClassLoader());\n    } catch (ClassNotFoundException | LinkageError ignored) {\n      return null;\n    }\n  }",
+          "path": "instrumentation/apache-dubbo-2.7/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/internal/RegistryCapturingInvoker.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ffe90fb916c77c0eedb13bc3defc528052c4c388/instrumentation/apache-dubbo-2.7/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/internal/RegistryCapturingInvoker.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86ahqbl",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ffe90fb916c77c0eedb13bc3defc528052c4c388/instrumentation/apache-dubbo-2.7/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/internal/RegistryCapturingInvoker.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/27d0acb625f393dd45883a10dbdb453b04a5578a/instrumentation/apache-dubbo-2.7/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/internal/RegistryCapturingInvoker.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/ebcb77d07cec2d7d2ec909cfbe8f5afffe188f43"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      if (methodName.equals(\"toString\")\n          && method.getParameterCount() == 0\n          && method.getReturnType() == String.class) {\n        return RegistryCapturingInvoker.class.getName()\n            + \"@\"\n            + Integer.toHexString(System.identityHashCode(proxy));\n      }\n    }\n    if (isInvokerInvoke(method)) {\n      String previous = DubboRegistryUtil.pushCapturedRegistryAddress(registryAddress);\n      try {\n        return invokeDelegate(method, args);\n      } finally {\n        DubboRegistryUtil.restoreCapturedRegistryAddress(previous);\n      }\n    }\n    return invokeDelegate(method, args);\n  }",
+          "path": "instrumentation/apache-dubbo-2.7/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/internal/RegistryCapturingInvoker.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/27d0acb625f393dd45883a10dbdb453b04a5578a/instrumentation/apache-dubbo-2.7/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/internal/RegistryCapturingInvoker.java"
+        },
+        "reviewed": {
+          "excerpt": "    if (methodName.equals(\"toString\")) {\n      return RegistryCapturingInvoker.class.getName()\n          + \"@\"\n          + Integer.toHexString(System.identityHashCode(proxy));\n    }\n    throw new IllegalStateException(\"Unexpected Object method: \" + methodName);\n  }",
+          "path": "instrumentation/apache-dubbo-2.7/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/internal/RegistryCapturingInvoker.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ffe90fb916c77c0eedb13bc3defc528052c4c388/instrumentation/apache-dubbo-2.7/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/internal/RegistryCapturingInvoker.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86ahsai",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ffe90fb916c77c0eedb13bc3defc528052c4c388/instrumentation/apache-dubbo-2.7/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/internal/RegistryCapturingInvoker.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/27d0acb625f393dd45883a10dbdb453b04a5578a/instrumentation/apache-dubbo-2.7/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/internal/RegistryCapturingInvoker.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/ebcb77d07cec2d7d2ec909cfbe8f5afffe188f43"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      String methodName = method.getName();\n      // Preserve identity-based Object method behavior. Forwarding equals to a delegate that\n      // inherits Object.equals would make proxy.equals(proxy) return false.\n      if (methodName.equals(\"equals\")\n          && method.getParameterCount() == 1\n          && method.getReturnType() == boolean.class) {\n        return args != null && proxy == args[0];\n      }",
+          "path": "instrumentation/apache-dubbo-2.7/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/internal/RegistryCapturingInvoker.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/27d0acb625f393dd45883a10dbdb453b04a5578a/instrumentation/apache-dubbo-2.7/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/internal/RegistryCapturingInvoker.java"
+        },
+        "reviewed": {
+          "excerpt": "    String methodName = method.getName();\n    if (methodName.equals(\"equals\")) {\n      return args != null && proxy == args[0];\n    }",
+          "path": "instrumentation/apache-dubbo-2.7/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/internal/RegistryCapturingInvoker.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ffe90fb916c77c0eedb13bc3defc528052c4c388/instrumentation/apache-dubbo-2.7/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/internal/RegistryCapturingInvoker.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86ahwib",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ffe90fb916c77c0eedb13bc3defc528052c4c388/instrumentation/apache-dubbo-2.7/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/internal/RegistryCapturingInvoker.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/27d0acb625f393dd45883a10dbdb453b04a5578a/instrumentation/apache-dubbo-2.7/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/internal/RegistryCapturingInvoker.java"
+      ],
+      "id": "PRRT_kwDODJKVX86ahyjw",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    }
+  ]
+}

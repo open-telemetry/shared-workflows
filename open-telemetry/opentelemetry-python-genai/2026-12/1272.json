@@ -1,0 +1,124 @@
+{
+  "head": "cdedcfdecde8a1784db8a2645bd80edbb0b79b94",
+  "merge": "37d872e625c0c16f251bb5ddd1e6a41bb9efe96f",
+  "merged": "2026-12-17T03:54:00Z",
+  "missing_roots": 0,
+  "number": 1272,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "`messages.create(extra_body={\"service_tier\": \"standard_only\"}, ...)` sends a requested tier, but this extractor leaves it unset, so `gen_ai.request.service_tier` is omitted. Please read the tier from `extra_body` when the named parameter is unset, alongside the existing sampling-parameter fallbacks.",
+      "created": "2026-12-15T21:47:09Z",
+      "hunk": "@@ -292,6 +303,7 @@ def extract_params(  # pylint: disable=too-many-locals\n     temperature = _none_if_unset(temperature)\n     top_k = _none_if_unset(top_k)\n     top_p = _none_if_unset(top_p)\n+    service_tier = _none_if_unset(service_tier)\n \n     if isinstance(extra_body, Mapping):\n         body = cast(Mapping[object, object], extra_body)",
+      "id": "PRRT_kwDOSbspP87Eq5kV",
+      "opened": "2026-12-15T21:47:10Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/messages_extractors.py",
+      "replies": [],
+      "reviewed": "df3868473376c1736e5d340576cd67920ae7156e",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1272#discussion_r4937328780"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new tests do not assert service-tier telemetry for beta streams, async non-streaming calls, or the async `messages.stream()` manager; removing the beta event check here would leave them passing while beta streaming metrics lose the tier. Add cassette-backed public-client assertions for these paths, including content capture enabled and tier preservation on errors or early close, as required by the [instrumentation test rules](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests).",
+      "created": "2026-12-15T21:47:10Z",
+      "hunk": "@@ -375,6 +379,11 @@ def _process_chunk(\n         \"\"\"Accumulate a final message snapshot from a streaming chunk.\"\"\"\n         global _accumulation_disabled\n         self._track_partial_response(chunk)\n+        if isinstance(chunk, (RawMessageStartEvent, BetaRawMessageStartEvent)):\n+            # Set eagerly so streaming timing metrics carry it.\n+            set_response_service_tier(\n+                self._self_invocation, chunk.message.usage\n+            )",
+      "id": "PRRT_kwDOSbspP87Eq5k_",
+      "opened": "2026-12-15T21:47:10Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/wrappers.py",
+      "replies": [
+        {
+          "at": "2026-12-17T02:28:10Z",
+          "body": "Beta streaming is addressed in [90b0a5b66](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1272/commits/90b0a5b665af4c29d65ab23a5721e71d69df8e2c). Skipping async/error/early-close tests since tier reading is the same everywhere.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1272#discussion_r4956357004"
+        }
+      ],
+      "reviewed": "df3868473376c1736e5d340576cd67920ae7156e",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1272#discussion_r4937328869"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "No Anthropic conformance scenario passes `service_tier`, so Weaver never exercises the new request attribute; the scenarios also lack exact response-tier assertions. Extend the inference and streaming scenarios to pass an explicit tier and assert request/response values on spans and response tiers on timing metrics, as required by the [conformance guidelines](../../instrumentation/AGENTS.md#conformance-tests).",
+      "created": "2026-12-16T23:57:27Z",
+      "hunk": "@@ -330,6 +330,7 @@ def _create_invocation(\n         _attach_to_context=False,\n     )\n     invocation.attributes = attributes\n+    invocation.request_service_tier = params.service_tier",
+      "id": "PRRT_kwDOSbspP87FTl0R",
+      "opened": "2026-12-16T23:57:27Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/patch.py",
+      "replies": [
+        {
+          "at": "2026-12-17T02:28:12Z",
+          "body": "Addressed in [90b0a5b66](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1272/commits/90b0a5b665af4c29d65ab23a5721e71d69df8e2c).",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1272#discussion_r4956357241"
+        }
+      ],
+      "reviewed": "f0ceee3027c5de0ce21b13fcf17c2a5b8da778a4",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1272#discussion_r4955081331"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "A tier supplied through `extra_body` is ignored: `extract_params(extra_body={\"service_tier\": \"standard_only\"})` produces no request tier, and passing `service_tier=\"auto\"` alongside that body records `auto` even though the body overrides it. Read the tier from `extra_body` with precedence over the named parameter, as the OpenAI extractor does in `utils.py:360–370`, so telemetry reflects the request actually sent.",
+      "created": "2026-12-17T00:14:24Z",
+      "hunk": "@@ -292,6 +303,7 @@ def extract_params(  # pylint: disable=too-many-locals\n     temperature = _none_if_unset(temperature)\n     top_k = _none_if_unset(top_k)\n     top_p = _none_if_unset(top_p)\n+    service_tier = _none_if_unset(service_tier)\n \n     if isinstance(extra_body, Mapping):\n         body = cast(Mapping[object, object], extra_body)",
+      "id": "PRRT_kwDOSbspP87FT7AX",
+      "opened": "2026-12-17T00:14:24Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/messages_extractors.py",
+      "replies": [],
+      "reviewed": "cc5b830b760f485ea889f1906f848e156ef506f1",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1272#discussion_r4955228219"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new tier assertions only exercise synchronous success paths. Existing async tests never assert either tier, and beta non-streaming calls and `beta.messages.stream()` have no tier assertions either. Add cassette-backed coverage through those public APIs, checking exact request/response tiers and the response tier on async streaming timing metrics; otherwise these supported paths can silently lose the new metadata without a test failing. See the [instrumentation test requirements](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests).",
+      "created": "2026-12-17T01:04:54Z",
+      "hunk": "@@ -330,6 +330,7 @@ def _create_invocation(\n         _attach_to_context=False,\n     )\n     invocation.attributes = attributes\n+    invocation.request_service_tier = params.service_tier",
+      "id": "PRRT_kwDOSbspP87FU_Kj",
+      "opened": "2026-12-17T01:04:54Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/patch.py",
+      "replies": [
+        {
+          "at": "2026-12-17T02:28:14Z",
+          "body": "Skipping async/error/early-close tests since tier reading is the same everywhere.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1272#discussion_r4956357475"
+        }
+      ],
+      "reviewed": "e816b7cf99e80f8f48a642147eedf38a9b28b28d",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1272#discussion_r4955715397"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new service-tier assertions cover only successful synchronous calls, leaving async and failure/early-close behavior unchecked. Losing the requested tier on a provider error, or the response tier after `message_start` on an interrupted or early-closed stream, could therefore go undetected. Add public-client tests, including async and beta variants, that assert the exact tiers on spans and emitted metrics where applicable, as required by the [instrumentation test rules](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/.github/instructions/instrumentation.instructions.md#top-checks).",
+      "created": "2026-12-17T01:14:32Z",
+      "hunk": "@@ -0,0 +1,113 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+\"\"\"gen_ai.request.service_tier / gen_ai.response.service_tier tests.\n+\n+Anthropic reports the tier only in ``message_start.message.usage`` (the first\n+stream event); ``message_delta`` usage has no tier, so a stream can't change\n+or report its tier after the first chunk.\n+\"\"\"\n+\n+import inspect\n+\n+import pytest\n+from anthropic.resources.messages import Messages\n+\n+GEN_AI_REQUEST_SERVICE_TIER = \"gen_ai.request.service_tier\"\n+GEN_AI_RESPONSE_SERVICE_TIER = \"gen_ai.response.service_tier\"\n+TOKEN_METRICS = (\n+    \"gen_ai.client.inference.duration\",\n+    \"gen_ai.client.inference.operation.input_tokens\",\n+    \"gen_ai.client.inference.operation.output_tokens\",\n+    \"gen_ai.client.inference.usage.input_tokens\",\n+    \"gen_ai.client.inference.usage.output_tokens\",\n+)\n+STREAMING_METRICS = TOKEN_METRICS + (\n+    \"gen_ai.client.inference.time_to_first_chunk\",\n+    \"gen_ai.client.inference.time_per_output_chunk\",\n+)\n+\n+MODEL = \"claude-sonnet-5-5\"\n+MESSAGES = [{\"role\": \"user\", \"content\": \"Say hello in one word.\"}]\n+\n+\n+def _assert_metrics_response_tier(metric_reader, names, expected):\n+    points = {\n+        metric.name: metric.data.data_points\n+        for rm in metric_reader.get_metrics_data().resource_metrics\n+        for scope in rm.scope_metrics\n+        for metric in scope.metrics\n+    }\n+    for name in names:\n+        assert points[name], name\n+        for point in points[name]:\n+            assert point.attributes[GEN_AI_RESPONSE_SERVICE_TIER] == expected\n+            assert GEN_AI_REQUEST_SERVICE_TIER not in point.attributes\n+\n+\n+@pytest.mark.skipif(\n+    \"service_tier\" not in inspect.signature(Messages.create).parameters,\n+    reason=\"installed anthropic does not accept service_tier\",\n+)\n+def test_messages_create_records_service_tier(\n+    span_exporter, metric_reader, anthropic_client, instrument_no_content, vcr\n+):\n+    with vcr.use_cassette(\"inference_conformance.yaml\"):\n+        anthropic_client.messages.create(\n+            model=MODEL,\n+            max_tokens=100,\n+            messages=MESSAGES,\n+            service_tier=\"auto\",\n+        )\n+\n+    (span,) = span_exporter.get_finished_spans()\n+    assert span.attributes[GEN_AI_REQUEST_SERVICE_TIER] == \"auto\"\n+    assert span.attributes[GEN_AI_RESPONSE_SERVICE_TIER] == \"standard\"\n+    _assert_metrics_response_tier(metric_reader, TOKEN_METRICS, \"standard\")\n+\n+\n+def _create_stream(client):\n+    return client.messages.create(\n+        model=MODEL, max_tokens=100, messages=MESSAGES, stream=True\n+    )\n+\n+\n+def _messages_stream(client):\n+    return client.messages.stream(\n+        model=MODEL, max_tokens=100, messages=MESSAGES\n+    )\n+\n+\n+def _beta_create_stream(client):\n+    return client.beta.messages.create(\n+        model=MODEL, max_tokens=100, messages=MESSAGES, stream=True\n+    )\n+\n+\n+@pytest.mark.parametrize(\n+    \"start_stream, cassette\",\n+    [\n+        (_create_stream, \"test_sync_messages_create_streaming.yaml\"),\n+        (_messages_stream, \"test_sync_messages_stream.yaml\"),\n+        (_beta_create_stream, \"test_sync_beta_messages_create_streaming.yaml\"),\n+    ],\n+    ids=[\"create_stream\", \"messages_stream\", \"beta_create_stream\"],\n+)\n+def test_streaming_records_first_chunk_service_tier(",
+      "id": "PRRT_kwDOSbspP87FVJuE",
+      "opened": "2026-12-17T01:14:32Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_service_tier.py",
+      "replies": [
+        {
+          "at": "2026-12-17T02:28:16Z",
+          "body": "Skipping async/error/early-close tests since tier reading is the same everywhere.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1272#discussion_r4956357640"
+        }
+      ],
+      "reviewed": "90b0a5b665af4c29d65ab23a5721e71d69df8e2c",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1272#discussion_r4955789486"
+    }
+  ]
+}

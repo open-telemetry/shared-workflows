@@ -1,0 +1,40 @@
+{
+  "head": "aff0e64de86f4b7d143392fe074ffaa70760c804",
+  "merge": "a77e91f78584f4b38ad1581644ae8d11c2cb9927",
+  "merged": "2026-12-01T20:55:23Z",
+  "missing_roots": 0,
+  "number": 21747,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "```suggestion\n      telemetryConfig(\"otel.instrumentation.reactor-netty.connection-telemetry.enabled\", \"true\")\n      // SSL handshake spans are emitted under the netty-4.1 scope, not this module's\n      systemProperty(\"otel.instrumentation.netty.ssl-telemetry.enabled\", \"true\")\n```",
+      "created": "2026-12-01T20:26:47Z",
+      "hunk": "@@ -66,7 +66,8 @@ testing.suites {\n         includeTestsMatching(\"ReactorNettyClientSslTest\")\n       }\n       include(\"**/ReactorNettyConnectionSpanTest.*\", \"**/ReactorNettyClientSslTest.*\")\n-      telemetryConfig(\"otel.instrumentation.netty.ssl-telemetry.enabled\", \"true\")\n+      // SSL handshake spans are emitted under the netty-4.1 scope, not this module's\n+      systemProperty(\"otel.instrumentation.netty.ssl-telemetry.enabled\", \"true\")\n       telemetryConfig(\"otel.instrumentation.reactor-netty.connection-telemetry.enabled\", \"true\")",
+      "id": "PRRT_kwDODJKVX86-RrWQ",
+      "opened": "2026-12-01T20:26:47Z",
+      "path": "instrumentation/reactor/reactor-netty/reactor-netty-1.0/javaagent/build.gradle.kts",
+      "replies": [],
+      "reviewed": "505c44d823bdebf6ca613fea9b41fe2b6e63215c",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21747#discussion_r4760493804"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "```suggestion\n      // Enable SSL spans without adding this Netty-only setting to Reactor Netty's metadata profile.\n```",
+      "created": "2026-12-01T20:27:47Z",
+      "hunk": "@@ -66,8 +66,9 @@ testing.suites {\n         includeTestsMatching(\"ReactorNettyClientSslTest\")\n       }\n       include(\"**/ReactorNettyConnectionSpanTest.*\", \"**/ReactorNettyClientSslTest.*\")\n-      telemetryConfig(\"otel.instrumentation.netty.ssl-telemetry.enabled\", \"true\")\n       telemetryConfig(\"otel.instrumentation.reactor-netty.connection-telemetry.enabled\", \"true\")\n+      // SSL handshake spans are emitted under the netty-4.1 scope, not this module's",
+      "id": "PRRT_kwDODJKVX86-RtNQ",
+      "opened": "2026-12-01T20:27:47Z",
+      "path": "instrumentation/reactor/reactor-netty/reactor-netty-1.0/javaagent/build.gradle.kts",
+      "replies": [],
+      "reviewed": "6cf408f048aa2cb86b3efe73eb6cf9a8906964d8",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21747#discussion_r4760506602"
+    }
+  ]
+}

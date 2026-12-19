@@ -1,0 +1,31 @@
+{
+  "head": "7d2d6be516a65c38bf5f10f3394026f8844b9f6d",
+  "merge": "5fc4f6e0f2b5f20768332dbe261b92d944b64e8b",
+  "merged": "2026-12-17T22:27:57Z",
+  "missing_roots": 0,
+  "number": 22086,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Simplification:** Drop the YAML sentence and keep only the flat-property removal. Both YAML paths follow from the flat names, so the extra sentence gives readers nothing new.\n\n**Why:** The target branch's `.github/instructions/changelog.instructions.md` says: \"Omit YAML key renames only when both YAML paths can be inferred from the flat property names.\" `experimental.capture-request-parameters` maps to `capture_request_parameters/development`, and `experimental.request-parameters.included` maps to `request_parameters/development.included`. Both follow the normal `experimental` → `/development` and kebab → snake_case mapping. The YAML details also describe no different behavior: entries without `*` or `?` match the same way under both settings.\n\n```suggestion\n- Remove deprecated `otel.instrumentation.servlet.experimental.capture-request-parameters` in favor of\n  `otel.instrumentation.servlet.experimental.request-parameters.included`.\n```",
+      "created": "2026-12-17T17:32:37Z",
+      "hunk": "@@ -645,6 +645,10 @@\n   `UserConfig.isScopeEnabled()` from `opentelemetry-instrumentation-api-incubator`.\n - Remove deprecated `Experimental.setCaptureRequestParameters` from Servlet 3.0 and Servlet 5.0\n   libraries. Use `Experimental.setRequestParameters` with an `IncludeExclude` selector instead.\n+- Remove deprecated `otel.instrumentation.servlet.experimental.capture-request-parameters` in favor of\n+  `otel.instrumentation.servlet.experimental.request-parameters.included`. In YAML, move the list\n+  from `java.servlet.capture_request_parameters/development` to\n+  `java.servlet.request_parameters/development.included`.",
+      "id": "PRRT_kwDODJKVX87FthWx",
+      "opened": "2026-12-17T17:32:37Z",
+      "path": "CHANGELOG.md",
+      "replies": [
+        {
+          "at": "2026-12-17T17:53:28Z",
+          "body": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22086/changes/7d2d6be516a65c38bf5f10f3394026f8844b9f6d",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22086#discussion_r4966633178"
+        }
+      ],
+      "reviewed": "e35cba5d379f6d6cf41feb3655031084c0b870fc",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22086#discussion_r4966350543"
+    }
+  ]
+}

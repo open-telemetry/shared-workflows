@@ -1,0 +1,41 @@
+{
+  "assessment_version": "b125ab435e1a3ad3546cdfb38f9d035a482f782453edb36fea88c1f02c5bb226",
+  "evidence_digest": "98db6f55be0779472c943bdcda790f770c0c4beacd406346ab9b7c5e629fb94d",
+  "input_digest": "1d7c3f0750683e76e7fe17e59a39b9176c18666b2a84dfb5b3fe5c084054ecb9",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/456064d9c65e45728616841a3582797ea3280903/benchmark-overhead/src/test/java/io/opentelemetry/results/WebFluxLoadReport.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/26613f72491f76c2ed1f1576f688ce3a4fd05cd5/benchmark-overhead/src/test/java/io/opentelemetry/results/WebFluxLoadReport.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/26613f72491f76c2ed1f1576f688ce3a4fd05cd5/benchmark-overhead/src/test/java/io/opentelemetry/FixedRateLoad.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/26613f72491f76c2ed1f1576f688ce3a4fd05cd5/benchmark-overhead/src/test/java/io/opentelemetry/OverheadTests.java"
+      ],
+      "id": "PRRT_kwDODJKVX86-4vU4",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/681ba985f9486d4288b2da44ba07601cfb8ba2a6/benchmark-overhead/src/test/java/io/opentelemetry/FixedRateLoad.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/681ba985f9486d4288b2da44ba07601cfb8ba2a6/benchmark-overhead/src/test/java/io/opentelemetry/OverheadTests.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/26613f72491f76c2ed1f1576f688ce3a4fd05cd5/benchmark-overhead/src/test/java/io/opentelemetry/FixedRateLoad.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/26613f72491f76c2ed1f1576f688ce3a4fd05cd5/benchmark-overhead/src/test/java/io/opentelemetry/OverheadTests.java"
+      ],
+      "id": "PRRT_kwDODJKVX86_Vc31",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86_W3tP",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX86_Vc31",
+      "status": "duplicate"
+    }
+  ]
+}

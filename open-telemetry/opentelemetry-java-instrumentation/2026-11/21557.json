@@ -1,0 +1,52 @@
+{
+  "head": "4959dda9a1e387fc585db84d3829539792bd5e94",
+  "merge": "e9f338d330fdaf55e3b671afa83ade717e5f7d0d",
+  "merged": "2026-11-30T10:03:15Z",
+  "missing_roots": 0,
+  "number": 21557,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Follow up on this draft PR directly at open-telemetry/opentelemetry-java-instrumentation head `copilot/rename-spring-boot-thread-attribute`. Keep the assigned branch and any platform-assigned follow-up branch if GitHub creates one; do not rename or replace it or open a replacement PR.\n\nKeep the change a flat property rename, with no alias. The old `EarlyConfig.isInstrumentationEnabled` used `Environment.getProperty(key, Boolean.class)`, whose Spring converter accepts `true`, `on`, `yes`, and `1`. The new `@ConditionalOnProperty(havingValue = \"true\")` compares raw strings and silently disables capture for the other previously supported values. Read the new `otel.spring-starter.capture-thread-attributes` key with typed Boolean conversion and a false default. Preserve global SDK enablement and the OpenTelemetry bean condition, keep the declarative SDK path and all other behavior unchanged, and do not reintroduce module enablement selection.\n\nUse a focused test of the new key with a supported nonliteral value such as `on`, and remove `otel.instrumentation.common.default-enabled=false` from the enabled test because this SDK processor does not use it. Keep the existing smoke coverage and run the focused starter tests. Leave the PR draft.",
+      "created": "2026-11-27T19:02:41Z",
+      "hunk": "@@ -5,17 +5,23 @@\n \n package io.opentelemetry.instrumentation.spring.autoconfigure.internal.instrumentation.thread;\n \n-import io.opentelemetry.instrumentation.spring.autoconfigure.internal.ConditionalOnEnabledInstrumentation;\n+import io.opentelemetry.api.OpenTelemetry;\n+import io.opentelemetry.instrumentation.spring.autoconfigure.internal.OtelEnabled;\n import io.opentelemetry.instrumentation.thread.internal.ThreadDetailsSpanProcessor;\n import io.opentelemetry.sdk.autoconfigure.spi.AutoConfigurationCustomizerProvider;\n+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;\n+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;\n import org.springframework.context.annotation.Bean;\n+import org.springframework.context.annotation.Conditional;\n import org.springframework.context.annotation.Configuration;\n \n /**\n  * This class is internal and is hence not for public use. Its APIs are unstable and can change at\n  * any time.\n  */\n-@ConditionalOnEnabledInstrumentation(module = \"common.thread-details\", enabledByDefault = false)\n+@Conditional(OtelEnabled.class)\n+@ConditionalOnBean(OpenTelemetry.class)\n+@ConditionalOnProperty(name = \"otel.spring-starter.capture-thread-attributes\", havingValue = \"true\")",
+      "id": "PRRT_kwDODJKVX8686Bqb",
+      "opened": "2026-11-27T19:02:41Z",
+      "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/thread/ThreadDetailsAutoConfiguration.java",
+      "replies": [
+        {
+          "at": "2026-11-27T19:09:20Z",
+          "body": "Addressed in 540f8e7f. The focused `ThreadDetailsAutoConfigurationTest` passes.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21557#discussion_r4722913977"
+        }
+      ],
+      "reviewed": "88461a36e4357ed05929d6bdbd3bbdbc42dfc9fd",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21557#discussion_r4722869269"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this draft PR directly on its existing open-telemetry/opentelemetry-java-instrumentation head `copilot/rename-spring-boot-thread-attribute`. Keep the assigned branch and any platform-assigned follow-up branch if GitHub creates one; do not rename or replace it or open a replacement PR.\n\nRemove only the redundant `explicitlyDisabled()` test from `ThreadDetailsAutoConfigurationTest`. Keep `disabledByDefault()`, the SDK-disabled and missing-OpenTelemetry-bean checks, and both opt-in cases including `on`. Keep the typed Boolean property lookup and the Boot smoke tests unchanged. Run the focused `ThreadDetailsAutoConfigurationTest` if available. Preserve the draft state and leave production code unchanged.",
+      "created": "2026-11-27T19:29:43Z",
+      "hunk": "@@ -0,0 +1,62 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+\n+package io.opentelemetry.instrumentation.spring.autoconfigure.internal.instrumentation.thread;\n+\n+import static org.assertj.core.api.Assertions.assertThat;\n+\n+import io.opentelemetry.api.OpenTelemetry;\n+import org.junit.jupiter.api.Test;\n+import org.springframework.boot.autoconfigure.AutoConfigurations;\n+import org.springframework.boot.test.context.runner.ApplicationContextRunner;\n+\n+class ThreadDetailsAutoConfigurationTest {\n+  private final ApplicationContextRunner runner =\n+      new ApplicationContextRunner()\n+          .withBean(OpenTelemetry.class, OpenTelemetry::noop)\n+          .withConfiguration(AutoConfigurations.of(ThreadDetailsAutoConfiguration.class));\n+\n+  @Test\n+  void enabled() {\n+    runner\n+        .withPropertyValues(\"otel.spring-starter.capture-thread-attributes=true\")\n+        .run(context -> assertThat(context).hasBean(\"threadDetailOtelCustomizer\"));\n+  }\n+\n+  @Test\n+  void enabledWithNonliteralBoolean() {\n+    runner\n+        .withPropertyValues(\"otel.spring-starter.capture-thread-attributes=on\")\n+        .run(context -> assertThat(context).hasBean(\"threadDetailOtelCustomizer\"));\n+  }\n+\n+  @Test\n+  void disabledByDefault() {\n+    runner.run(context -> assertThat(context).doesNotHaveBean(\"threadDetailOtelCustomizer\"));\n+  }\n+\n+  @Test\n+  void explicitlyDisabled() {",
+      "id": "PRRT_kwDODJKVX8686bpe",
+      "opened": "2026-11-27T19:29:43Z",
+      "path": "instrumentation/spring/spring-boot-autoconfigure/src/test/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/thread/ThreadDetailsAutoConfigurationTest.java",
+      "replies": [
+        {
+          "at": "2026-11-27T19:36:09Z",
+          "body": "Removed in 28c25efe. The focused `ThreadDetailsAutoConfigurationTest` passes.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21557#discussion_r4723084536"
+        }
+      ],
+      "reviewed": "d96a0b586d3922882831750cac9b0ece1898f8f0",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21557#discussion_r4723044671"
+    }
+  ]
+}

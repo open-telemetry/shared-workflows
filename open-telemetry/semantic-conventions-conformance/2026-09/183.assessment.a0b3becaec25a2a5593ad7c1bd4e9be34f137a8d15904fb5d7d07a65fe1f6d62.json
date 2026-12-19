@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "cdf167a6fdaa251d3495e966e30f9f09b078057e98534704c1083b6fdde4ad19",
+  "input_digest": "a0b3becaec25a2a5593ad7c1bd4e9be34f137a8d15904fb5d7d07a65fe1f6d62",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/69a818d6ae7258723e2350501c1d6ca3942a8a5f/tools/python/src/otel_conformance_python/__init__.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/955258916bb937b87f45757ab80f18776cfe7a79/tools/python/src/otel_conformance_python/__init__.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/fd96b1da430ecd613fa98dd91113e41b9c4d3239"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    remaining_millis = _remaining_millis(deadline)\n    with ThreadPoolExecutor(max_workers=2) as executor:\n        traces = executor.submit(\n            tracer_provider.force_flush, timeout_millis=remaining_millis\n        )\n        logs = executor.submit(\n            logger_provider.force_flush, timeout_millis=remaining_millis\n        )\n\n    for signal, result in ((\"trace\", traces.result()), (\"log\", logs.result())):\n        if not result:\n            raise RuntimeError(\n                f\"{signal} flush did not complete within the shutdown budget\"\n            )\n\n    remaining_millis = _remaining_millis(deadline)\n    if not meter_provider.force_flush(timeout_millis=remaining_millis):",
+          "path": "tools/python/src/otel_conformance_python/__init__.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/955258916bb937b87f45757ab80f18776cfe7a79/tools/python/src/otel_conformance_python/__init__.py"
+        },
+        "reviewed": {
+          "excerpt": "    remaining_millis = max(0, int((deadline - time.monotonic()) * 1000))\n    with ThreadPoolExecutor(max_workers=2) as executor:\n        traces = executor.submit(\n            tracer_provider.force_flush, timeout_millis=remaining_millis\n        )\n        logs = executor.submit(\n            logger_provider.force_flush, timeout_millis=remaining_millis\n        )\n\n    for signal, result in ((\"trace\", traces.result()), (\"log\", logs.result())):\n        if not result:\n            raise RuntimeError(\n                f\"{signal} flush did not complete within the shutdown budget\"\n            )\n\n    remaining_millis = max(0, int((deadline - time.monotonic()) * 1000))\n    if not meter_provider.force_flush(timeout_millis=remaining_millis):",
+          "path": "tools/python/src/otel_conformance_python/__init__.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/69a818d6ae7258723e2350501c1d6ca3942a8a5f/tools/python/src/otel_conformance_python/__init__.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6h4SaE",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "045c9da115fd5aecd45ca26d3f498c0867e89c8d5a58c3d00cfc66b30f10d1b5",
+  "input_digest": "46dfe064a72b6ac109d8a1da94175fceedfe6aea4ee8294bb99902867c7078d2",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/af723701aa3bd34f17dd19544a6c83c25db40128/scenarios/rpc/java/thrift/opentelemetry-library/src/main/java/ThriftLibraryScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/af723701aa3bd34f17dd19544a6c83c25db40128/.github/instructions/conformance-scenarios.instructions.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/af723701aa3bd34f17dd19544a6c83c25db40128/scenarios/rpc/java/thrift/contracts/server.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/67510833917357131d1e5c34e181deb27dee449d/scenarios/rpc/java/thrift/opentelemetry-library/src/main/java/ThriftLibraryScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/67510833917357131d1e5c34e181deb27dee449d/scenarios/rpc/java/thrift/contracts/server.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/75deb6d7b0f226c32f961e7622d345f1203dede2"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        case \"server\" ->\n            ThriftWorkload.server(\n                processor -> telemetry.wrapServerProcessor(processor, \"\"),\n                Operation.valueOf(args[1]));",
+          "path": "scenarios/rpc/java/thrift/opentelemetry-library/src/main/java/ThriftLibraryScenario.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/67510833917357131d1e5c34e181deb27dee449d/scenarios/rpc/java/thrift/opentelemetry-library/src/main/java/ThriftLibraryScenario.java"
+        },
+        "reviewed": {
+          "excerpt": "        case \"server\" ->\n            ThriftWorkload.server(processor ->\n                telemetry.wrapServerProcessor(processor, ThriftEchoHandler.class.getName()));",
+          "path": "scenarios/rpc/java/thrift/opentelemetry-library/src/main/java/ThriftLibraryScenario.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/af723701aa3bd34f17dd19544a6c83c25db40128/scenarios/rpc/java/thrift/opentelemetry-library/src/main/java/ThriftLibraryScenario.java"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7Es6E5",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/af723701aa3bd34f17dd19544a6c83c25db40128/scenarios/rpc/java/thrift/contracts/server.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/67510833917357131d1e5c34e181deb27dee449d/scenarios/rpc/java/thrift/contracts/server.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/75deb6d7b0f226c32f961e7622d345f1203dede2"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "          semantic_conventions:\n            rpc.system.name: apache_thrift\n            rpc.method: io.opentelemetry.conformance.rpc.thrift.Echo/failure\n            rpc.status_code: \"6\"\n            error.type: \"6\"",
+          "path": "scenarios/rpc/java/thrift/contracts/server.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/67510833917357131d1e5c34e181deb27dee449d/scenarios/rpc/java/thrift/contracts/server.yaml"
+        },
+        "reviewed": {
+          "excerpt": "          semantic_conventions:\n            rpc.system.name: apache_thrift\n            rpc.method: io.opentelemetry.conformance.rpc.thrift.ThriftEchoHandler/failure\n            error.type: _OTHER",
+          "path": "scenarios/rpc/java/thrift/contracts/server.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/af723701aa3bd34f17dd19544a6c83c25db40128/scenarios/rpc/java/thrift/contracts/server.yaml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7Es6EZ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/af723701aa3bd34f17dd19544a6c83c25db40128/scenarios/rpc/java/thrift/scenarios/build.gradle.kts",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/67510833917357131d1e5c34e181deb27dee449d/scenarios/rpc/java/thrift/scenarios/build.gradle.kts",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/75deb6d7b0f226c32f961e7622d345f1203dede2"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        executable = \"docker\"\n        args(\"run\", \"--rm\", \"--platform=linux/amd64\")\n        if (!providers.systemProperty(\"os.name\").get().startsWith(\"Windows\", ignoreCase = true)) {\n            inputs.property(\"dockerUser\", dockerUser)\n            args(\"--user\", dockerUser.get())\n        }\n        args(\n            \"-v\",\n            \"${thriftFile.asFile.absolutePath}:/thrift/input/echo.thrift:ro\",\n            \"-v\",\n            \"${generatedThriftDir.get().asFile.absolutePath}:/thrift/output\",",
+          "path": "scenarios/rpc/java/thrift/scenarios/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/67510833917357131d1e5c34e181deb27dee449d/scenarios/rpc/java/thrift/scenarios/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "        executable = \"docker\"\n        args(\n            \"run\",\n            \"--rm\",\n            \"--platform=linux/amd64\",\n            \"-v\",\n            \"${thriftFile.asFile.absolutePath}:/thrift/input/echo.thrift:ro\",\n            \"-v\",\n            \"${generatedThriftDir.get().asFile.absolutePath}:/thrift/output\",",
+          "path": "scenarios/rpc/java/thrift/scenarios/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/af723701aa3bd34f17dd19544a6c83c25db40128/scenarios/rpc/java/thrift/scenarios/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7Es6Fm",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/75deb6d7b0f226c32f961e7622d345f1203dede2/scenarios/rpc/java/thrift/scenarios/build.gradle.kts",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/67510833917357131d1e5c34e181deb27dee449d/scenarios/rpc/java/thrift/scenarios/build.gradle.kts",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/125270885eab3e238e352a3f8e56725f91870e7c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        inputs.file(thriftFile)\n        inputs.property(\"thriftCompilerVersion\", thriftCompilerVersion)\n        inputs.property(\"thriftGenerator\", thriftGenerator)\n        outputs.dir(generatedThriftDir)\n\n        executable = \"docker\"\n        args(\"run\", \"--rm\", \"--platform=linux/amd64\")\n        if (!providers.systemProperty(\"os.name\").get().startsWith(\"Windows\", ignoreCase = true)) {\n            inputs.property(\"dockerUser\", dockerUser)\n            args(\"--user\", dockerUser.get())\n        }\n        args(\n            \"-v\",\n            \"${thriftFile.asFile.absolutePath}:/thrift/input/echo.thrift:ro\",",
+          "path": "scenarios/rpc/java/thrift/scenarios/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/67510833917357131d1e5c34e181deb27dee449d/scenarios/rpc/java/thrift/scenarios/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "        inputs.file(thriftFile)\n        inputs.property(\"thriftCompilerVersion\", thriftCompilerVersion)\n        inputs.property(\"thriftGenerator\", thriftGenerator)\n        inputs.property(\"dockerUser\", dockerUser)\n        outputs.dir(generatedThriftDir)\n\n        executable = \"docker\"\n        args(\n            \"run\",\n            \"--rm\",\n            \"--platform=linux/amd64\",\n            \"--user\",\n            dockerUser.get(),\n            \"-v\",\n            \"${thriftFile.asFile.absolutePath}:/thrift/input/echo.thrift:ro\",",
+          "path": "scenarios/rpc/java/thrift/scenarios/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/75deb6d7b0f226c32f961e7622d345f1203dede2/scenarios/rpc/java/thrift/scenarios/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7EtRZB",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

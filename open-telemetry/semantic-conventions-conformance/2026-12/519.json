@@ -1,0 +1,52 @@
+{
+  "head": "61464fefda4ae8b8b1f99d997fc747f41555ff3e",
+  "merge": "129b50f6dafcdd216c3a86784e64e82ef793e5c1",
+  "merged": "2026-12-05T19:30:42Z",
+  "missing_roots": 0,
+  "number": 519,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "The renovate rule in `.github/renovate.json5` that pins these to the 0.222 line (\"Delete this rule once it moves to 0.300\") is stale now and still lists `@opentelemetry/instrumentation`. Could you delete it here so these packages get updates again?",
+      "created": "2026-12-05T01:11:55Z",
+      "hunk": "@@ -5,11 +5,10 @@\n   \"description\": \"A page's own events measured through @opentelemetry/browser-instrumentation.\",\n   \"license\": \"Apache-2.0\",\n   \"dependencies\": {\n-    \"@opentelemetry/api\": \"1.9.1\",\n-    \"@opentelemetry/browser-instrumentation\": \"0.9.0\",\n-    \"@opentelemetry/exporter-logs-otlp-proto\": \"0.222.0\",\n-    \"@opentelemetry/instrumentation\": \"0.222.0\",\n-    \"@opentelemetry/sdk-logs\": \"0.222.0\",\n+    \"@opentelemetry/api\": \"1.10.0\",\n+    \"@opentelemetry/browser-instrumentation\": \"0.13.0\",\n+    \"@opentelemetry/exporter-logs-otlp-proto\": \"0.301.2\",\n+    \"@opentelemetry/sdk-logs\": \"3.1.1\",",
+      "id": "PRRT_kwDOTuzK5c6__HL5",
+      "opened": "2026-12-05T01:15:22Z",
+      "path": "scenarios/browser/js/chrome/opentelemetry-browser-instrumentation/package.json",
+      "replies": [
+        {
+          "at": "2026-12-05T02:18:41Z",
+          "body": "Removed the stale 0.222 rule from `.github/renovate.json5`.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/519#discussion_r4808452383"
+        }
+      ],
+      "reviewed": "d08fa6768e864a60f9ce980efeca8ca3155b7785",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/519#discussion_r4808047147"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "`enable()` takes the providers directly, so we could skip the global registration (and the `@opentelemetry/api` import) and keep the provider scoped like before:\n\n```suggestion\n  for (const instrumentation of instrumentations) {\n    instrumentation.enable({ loggerProvider: provider });\n  }\n```",
+      "created": "2026-12-05T01:11:55Z",
+      "hunk": "@@ -71,7 +71,10 @@ function exposeEvents({ instrumentations = [], events = {} } = {}, workload) {\n       counted.processor,\n     ],\n   });\n-  registerInstrumentations({ instrumentations, loggerProvider: provider });\n+  logs.setGlobalLoggerProvider(provider);\n+  for (const instrumentation of instrumentations) {\n+    instrumentation.enable();\n+  }",
+      "id": "PRRT_kwDOTuzK5c6__HLr",
+      "opened": "2026-12-05T01:15:22Z",
+      "path": "scenarios/browser/js/chrome/opentelemetry-browser-instrumentation/events.js",
+      "replies": [
+        {
+          "at": "2026-12-05T02:18:39Z",
+          "body": "Done, passed `{ loggerProvider: provider }` directly to `enable()` and removed the `@opentelemetry/api` import and global registration.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/519#discussion_r4808452254"
+        }
+      ],
+      "reviewed": "d08fa6768e864a60f9ce980efeca8ca3155b7785",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/519#discussion_r4808047129"
+    }
+  ]
+}

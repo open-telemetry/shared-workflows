@@ -1,0 +1,61 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "032578d75d1a07674e2bf7ebbe03f24354cfdc8bab6f1010d2d1264200ec2516",
+  "input_digest": "1ae95dd60c5a5410fe2cc6dbca9fe8a4857883d40eb664479cd0c81cc162ec96",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/3af735e92f8dae48976f1200cd3e79887c77e482/CHANGELOG.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/6407215060e6eac4f0f25e1484016086ed46a59d/CHANGELOG.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/c0ee217e8565739df5bb15b81f996f9c6c962577"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- Clarify that a GenAI span SHOULD cover the duration of the operation\n  as observed by the caller, including any retries.",
+          "path": "CHANGELOG.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/6407215060e6eac4f0f25e1484016086ed46a59d/CHANGELOG.md"
+        },
+        "reviewed": {
+          "excerpt": "- Clarify that a GenAI span SHOULD cover the duration of the corresponding call\n  as if it was observed by the caller, including any retries.",
+          "path": "CHANGELOG.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/3af735e92f8dae48976f1200cd3e79887c77e482/CHANGELOG.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6Flib2",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/3af735e92f8dae48976f1200cd3e79887c77e482/docs/gen-ai/gen-ai-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/6407215060e6eac4f0f25e1484016086ed46a59d/docs/gen-ai/gen-ai-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/6204aec0419be4d48c8941e4e29b4063d2b0739b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "If a transient issue happened and the request was retried automatically, the\ncorresponding span SHOULD cover the duration of the logical operation with all\nretries.",
+          "path": "docs/gen-ai/gen-ai-spans.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/6407215060e6eac4f0f25e1484016086ed46a59d/docs/gen-ai/gen-ai-spans.md"
+        },
+        "reviewed": {
+          "excerpt": "If a transient issue happened and was retried within the operation, the\ncorresponding span SHOULD cover the duration of the logical operation with\nall retries.",
+          "path": "docs/gen-ai/gen-ai-spans.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/3af735e92f8dae48976f1200cd3e79887c77e482/docs/gen-ai/gen-ai-spans.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6Flibs",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

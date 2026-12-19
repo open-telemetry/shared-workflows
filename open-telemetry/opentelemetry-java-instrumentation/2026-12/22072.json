@@ -1,0 +1,73 @@
+{
+  "head": "2387262fa07db9ec4b10636a60484f1882af7fe9",
+  "merge": "700fd50b5f9eeb7c7371b9e98a1d6f225e1e1363",
+  "merged": "2026-12-18T09:24:24Z",
+  "missing_roots": 0,
+  "number": 22072,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This span assertion silently accepts unexpected attributes, unlike the exact-attribute convention in `.github/instructions/java-tests.instructions.md:296-299`. Please use `hasAttributesSatisfyingExactly(...)` and include the expected database attributes so these new target cases also detect unintended telemetry.",
+      "created": "2026-12-17T03:11:39Z",
+      "hunk": "@@ -0,0 +1,149 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+\n+package io.opentelemetry.instrumentation.lettuce.v5_1;\n+\n+import static io.opentelemetry.sdk.testing.assertj.OpenTelemetryAssertions.assertThat;\n+import static io.opentelemetry.sdk.testing.assertj.OpenTelemetryAssertions.equalTo;\n+import static io.opentelemetry.semconv.DbAttributes.DB_OPERATION_NAME;\n+import static io.opentelemetry.semconv.NetworkAttributes.NETWORK_PEER_ADDRESS;\n+import static io.opentelemetry.semconv.NetworkAttributes.NETWORK_PEER_PORT;\n+import static io.opentelemetry.semconv.ServerAttributes.SERVER_ADDRESS;\n+import static io.opentelemetry.semconv.ServerAttributes.SERVER_PORT;\n+import static java.util.Arrays.asList;\n+import static org.junit.jupiter.params.provider.Arguments.argumentSet;\n+\n+import io.lettuce.core.RedisURI;\n+import io.lettuce.core.tracing.Tracer;\n+import io.lettuce.core.tracing.Tracing;\n+import io.opentelemetry.instrumentation.testing.junit.InstrumentationExtension;\n+import io.opentelemetry.instrumentation.testing.junit.LibraryInstrumentationExtension;\n+import java.lang.reflect.Method;\n+import java.net.InetAddress;\n+import java.net.InetSocketAddress;\n+import java.net.UnknownHostException;\n+import java.util.function.Function;\n+import java.util.stream.Stream;\n+import javax.annotation.Nullable;\n+import org.junit.jupiter.api.extension.RegisterExtension;\n+import org.junit.jupiter.params.ParameterizedTest;\n+import org.junit.jupiter.params.provider.Arguments;\n+import org.junit.jupiter.params.provider.MethodSource;\n+\n+class LettuceServerTargetTest {\n+\n+  @RegisterExtension\n+  static final InstrumentationExtension testing = LibraryInstrumentationExtension.create();\n+\n+  @ParameterizedTest\n+  @MethodSource(\"serverTargets\")\n+  void reportsConfiguredTargetSeparatelyFromPeer(\n+      Function<LettuceTelemetry, Tracing> createTracing,\n+      String spanName,\n+      @Nullable String serverAddress,\n+      @Nullable Long serverPort)\n+      throws UnknownHostException, ReflectiveOperationException {\n+    Tracing tracing = createTracing.apply(LettuceTelemetry.create(testing.getOpenTelemetry()));\n+    InetSocketAddress peer =\n+        new InetSocketAddress(InetAddress.getByAddress(new byte[] {127, 0, 0, 1}), 6379);\n+\n+    Tracer.Span commandSpan =\n+        tracing\n+            .getTracerProvider()\n+            .getTracer()\n+            .nextSpan()\n+            .name(\"GET\")\n+            .remoteEndpoint(tracing.createEndpoint(peer));\n+    // Both callback variants use this method, but newer Lettuce no longer exposes it on Span.\n+    Method start = commandSpan.getClass().getDeclaredMethod(\"start\");\n+    start.setAccessible(true);\n+    start.invoke(commandSpan);\n+    commandSpan.finish();\n+\n+    testing.waitAndAssertTraces(trace ->\n+        trace.hasSpansSatisfyingExactly(span ->\n+            span.hasName(spanName)\n+                .hasAttributesSatisfying(",
+      "id": "PRRT_kwDODJKVX87FXMW2",
+      "opened": "2026-12-17T03:11:40Z",
+      "path": "instrumentation/lettuce/lettuce-5.1/library/src/test/java/io/opentelemetry/instrumentation/lettuce/v5_1/LettuceServerTargetTest.java",
+      "replies": [
+        {
+          "at": "2026-12-17T18:25:25Z",
+          "body": "Fixed in 0697b074. The span and duration metric point now assert the exact attribute sets, including the expected Redis database attributes and the configured target and network peer attributes. The existing omission cases still verify that the absent target attributes aren't emitted. All seven cases and Spotless passed.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22072#discussion_r4967076033"
+        }
+      ],
+      "reviewed": "f1b49b6dd28508d9d621854fb300b787c33d930a",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22072#discussion_r4956688079"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Finding:** Existing library users who keep calling `createTracing()` will silently stop getting `server.address` and `server.port`, and their span names will change from `GET host:port` to `GET`. This breaking telemetry change has no entry in `CHANGELOG.md` `Unreleased`, so users won't know they must switch to `createTracing(RedisURI)` or `createTracing(Iterable<RedisURI>)` to keep these attributes.\n\n**Why:** Before this PR, `getServerAddress` and `getServerPort` came from the peer address that Lettuce reports through `remoteEndpoint`, regardless of which factory was used. Now they come only from `serverTarget`, which this method sets to `null`. The PR's own `no configured target` test case confirms that `SERVER_ADDRESS` and `SERVER_PORT` are now null and the span name is `GET`. Every existing library test was moved to the new overload to keep its assertions passing. Repository guidance requires an `Unreleased` changelog entry for breaking changes. A similar library telemetry removal is already listed under breaking changes to non-stable APIs: https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0697b0740414698d0b20c1d62f760db755ef20e6/CHANGELOG.md#L536-L538. The new entry should say that `LettuceTelemetry.createTracing()` no longer reports `server.address` or `server.port`, and should point users to the new overloads.",
+      "created": "2026-12-17T19:26:40Z",
+      "hunk": "@@ -37,10 +43,57 @@ public static LettuceTelemetryBuilder builder(OpenTelemetry openTelemetry) {\n   }\n \n   /**\n-   * Returns a new {@link Tracing} which can be used with methods like {@link\n-   * io.lettuce.core.resource.ClientResources.Builder#tracing(Tracing)}.\n+   * Returns a new {@link Tracing} without a configured server target, for use with {@link\n+   * ClientResources.Builder#tracing(Tracing)}. Use this method when the target is unknown or\n+   * clients share resources across different Redis deployments.\n    */\n   public Tracing createTracing() {\n-    return new OpenTelemetryTracing(instrumenter, sanitizer);\n+    return createTracingWithTarget(null);",
+      "id": "PRRT_kwDODJKVX87Fw_Z8",
+      "opened": "2026-12-17T19:26:40Z",
+      "path": "instrumentation/lettuce/lettuce-5.1/library/src/main/java/io/opentelemetry/instrumentation/lettuce/v5_1/LettuceTelemetry.java",
+      "replies": [
+        {
+          "at": "2026-12-17T21:20:11Z",
+          "body": "Added an Unreleased entry under breaking changes to non-stable APIs in 2387262fa07db9ec4b10636a60484f1882af7fe9. It explains that `createTracing()` no longer infers `server.address` or `server.port` from the peer and points callers to the configured URI and cluster seed list overloads.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22072#discussion_r4969340062"
+        }
+      ],
+      "reviewed": "0697b0740414698d0b20c1d62f760db755ef20e6",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22072#discussion_r4967867871"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Finding:** Returning a bare socket path causes supported relative Unix sockets to be misidentified: `RedisURI.Builder.socket(\"run/redis.sock\").build()` produces `server.address=\"run\"`, corrupting span names and duration-metric attribution. Preserve the socket type when constructing the target, or omit paths the helper cannot represent instead of parsing them as network endpoints.\n\n**Why:** [Lettuce 5.1's socket builder](https://github.com/redis/lettuce/blob/5.1.0.RELEASE/src/main/java/io/lettuce/core/RedisURI.java#L976-L982) stores the path unchanged, and its pinned [Netty implementation](https://github.com/netty/netty/blob/netty-4.1.29.Final/transport-native-unix-common/src/main/java/io/netty/channel/unix/Socket.java#L240-L248) passes that path directly to native connect. However, `RedisServerTarget` [recognizes an unprefixed socket only by a leading slash](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0697b0740414698d0b20c1d62f760db755ef20e6/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/internal/RedisServerTarget.java#L416-L421); otherwise it [discards everything after the first slash](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0697b0740414698d0b20c1d62f760db755ef20e6/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/internal/RedisServerTarget.java#L348-L357) as a database suffix.",
+      "created": "2026-12-17T19:26:40Z",
+      "hunk": "@@ -37,10 +43,57 @@ public static LettuceTelemetryBuilder builder(OpenTelemetry openTelemetry) {\n   }\n \n   /**\n-   * Returns a new {@link Tracing} which can be used with methods like {@link\n-   * io.lettuce.core.resource.ClientResources.Builder#tracing(Tracing)}.\n+   * Returns a new {@link Tracing} without a configured server target, for use with {@link\n+   * ClientResources.Builder#tracing(Tracing)}. Use this method when the target is unknown or\n+   * clients share resources across different Redis deployments.\n    */\n   public Tracing createTracing() {\n-    return new OpenTelemetryTracing(instrumenter, sanitizer);\n+    return createTracingWithTarget(null);\n+  }\n+\n+  /**\n+   * Returns a new {@link Tracing} using the original configured Redis URI as the server target.\n+   * Pass the URI used to configure the client, not the URI of a node selected at runtime. Only use\n+   * this method if all clients sharing the {@link ClientResources} target the same logical Redis\n+   * deployment. Otherwise, use {@link #createTracing()}.\n+   */\n+  public Tracing createTracing(RedisURI configuredUri) {\n+    List<RedisURI> sentinels = configuredUri.getSentinels();\n+    RedisServerTarget target;\n+    if (sentinels.isEmpty()) {\n+      target = RedisServerTarget.ofEndpoint(endpoint(configuredUri));\n+    } else {\n+      List<String> endpoints = new ArrayList<>(sentinels.size());\n+      for (RedisURI sentinel : sentinels) {\n+        endpoints.add(endpoint(sentinel));\n+      }\n+      target =\n+          RedisServerTarget.ofUnorderedEndpointsAndLogicalName(\n+              endpoints, configuredUri.getSentinelMasterId());\n+    }\n+    return createTracingWithTarget(target);\n+  }\n+\n+  /**\n+   * Returns a new {@link Tracing} using the complete list of configured Redis Cluster seed URIs as\n+   * the server target. Pass the original seeds, not discovered nodes. Only use this method if all\n+   * clients sharing the {@link ClientResources} target the same cluster. Otherwise, use {@link\n+   * #createTracing()}.\n+   */\n+  public Tracing createTracing(Iterable<RedisURI> configuredSeedUris) {\n+    List<String> endpoints = new ArrayList<>();\n+    for (RedisURI seed : configuredSeedUris) {\n+      endpoints.add(seed.getSentinels().isEmpty() ? endpoint(seed) : \"\");\n+    }\n+    return createTracingWithTarget(RedisServerTarget.ofEndpoints(endpoints));\n+  }\n+\n+  private static String endpoint(RedisURI uri) {\n+    String socket = uri.getSocket();\n+    return socket != null ? socket : RedisServerTarget.endpoint(uri.getHost(), uri.getPort());",
+      "id": "PRRT_kwDODJKVX87Fw_Zw",
+      "opened": "2026-12-17T19:26:40Z",
+      "path": "instrumentation/lettuce/lettuce-5.1/library/src/main/java/io/opentelemetry/instrumentation/lettuce/v5_1/LettuceTelemetry.java",
+      "replies": [
+        {
+          "at": "2026-12-17T21:20:11Z",
+          "body": "Fixed in 2387262fa07db9ec4b10636a60484f1882af7fe9. The shared socket helper requires an absolute path, so Lettuce now omits the target for `run/redis.sock` instead of reporting `run` as the host. Added a regression case that checks the span name and the attributes on both the span and the duration metric.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22072#discussion_r4969340083"
+        }
+      ],
+      "reviewed": "0697b0740414698d0b20c1d62f760db755ef20e6",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22072#discussion_r4967867857"
+    }
+  ]
+}

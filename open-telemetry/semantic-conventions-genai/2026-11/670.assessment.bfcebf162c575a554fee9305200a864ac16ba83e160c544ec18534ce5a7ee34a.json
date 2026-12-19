@@ -1,0 +1,52 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "594077689b6f3295438136b8d6e61ef58ac5705b18310b656378a709f5c5421f",
+  "input_digest": "bfcebf162c575a554fee9305200a864ac16ba83e160c544ec18534ce5a7ee34a",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/0a75b820f9db83cb4e2f27a2038a38f6be64208f/reference/scenarios/openai-agents/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4faed36e3d9fe78ac646cf35e3a208d0ba72d324/reference/scenarios/openai-agents/data.json"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    \"gen_ai.invoke_agent.internal\": [\n      \"error.type\",\n      \"gen_ai.agent.name\",\n      \"gen_ai.input.messages\",\n      \"gen_ai.operation.name\",\n      \"gen_ai.output.messages\",\n      \"gen_ai.request.model\",\n      \"gen_ai.response.finish_reasons\",\n      \"gen_ai.system_instructions\",\n      \"gen_ai.tool.definitions\",\n      \"gen_ai.usage.input_tokens\",\n      \"gen_ai.usage.output_tokens\"\n    ],\n    \"gen_ai.invoke_workflow.internal\": [\n      \"gen_ai.input.messages\",\n      \"gen_ai.operation.name\",\n      \"gen_ai.output.messages\",\n      \"gen_ai.workflow.name\"\n    ]\n  },\n  \"events\": {\n    \"gen_ai.execute_tool.exception\": [\n      \"exception.message\",\n      \"exception.stacktrace\",\n      \"exception.type\"\n    ],\n    \"gen_ai.invoke_agent.exception\": [\n      \"exception.message\",\n      \"exception.stacktrace\",\n      \"exception.type\"\n    ]\n  },",
+          "path": "reference/scenarios/openai-agents/data.json",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/4faed36e3d9fe78ac646cf35e3a208d0ba72d324/reference/scenarios/openai-agents/data.json"
+        },
+        "reviewed": {
+          "excerpt": "    \"gen_ai.invoke_agent.internal\": [\n      \"gen_ai.agent.name\",\n      \"gen_ai.input.messages\",\n      \"gen_ai.operation.name\",\n      \"gen_ai.output.messages\",\n      \"gen_ai.request.model\",\n      \"gen_ai.response.finish_reasons\",\n      \"gen_ai.system_instructions\",\n      \"gen_ai.tool.definitions\",\n      \"gen_ai.usage.input_tokens\",\n      \"gen_ai.usage.output_tokens\"\n    ],\n    \"gen_ai.invoke_workflow.internal\": [\n      \"gen_ai.input.messages\",\n      \"gen_ai.operation.name\",\n      \"gen_ai.output.messages\",\n      \"gen_ai.workflow.name\"\n    ]\n  },\n  \"events\": {\n    \"gen_ai.execute_tool.exception\": [\n      \"exception.message\",\n      \"exception.stacktrace\",\n      \"exception.type\"\n    ]\n  },",
+          "path": "reference/scenarios/openai-agents/data.json",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/0a75b820f9db83cb4e2f27a2038a38f6be64208f/reference/scenarios/openai-agents/data.json"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6yglfh",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/ccaa603d75cd3c0fce5777194235c25b8a7fa14a/reference/scenarios/google-adk/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4faed36e3d9fe78ac646cf35e3a208d0ba72d324/reference/scenarios/google-adk/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4faed36e3d9fe78ac646cf35e3a208d0ba72d324/reference/scenarios/google-adk/README.md"
+      ],
+      "id": "PRRT_kwDOSUeMrM6yh9im",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM6yiOQ1",
+      "kind": null,
+      "original": "PRRT_kwDOSUeMrM6yh9im",
+      "status": "duplicate"
+    }
+  ]
+}

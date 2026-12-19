@@ -1,0 +1,31 @@
+{
+  "head": "de4738b29245d9790550e093816c96da33aa9050",
+  "merge": "13e9d338188f83bea46d4ed4c82c2a37650a8bd0",
+  "merged": "2026-12-12T18:01:40Z",
+  "missing_roots": 0,
+  "number": 568,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "The description says internal spans and registries without A2A types keep the GenAI fallback, but nothing tests that for A2A. Maybe mirror the two MCP fallback tests:\n\n```python\ndef test_a2a_method_does_not_reclassify_an_internal_agent_span(\n    a2a_classify_span,\n) -> None:\n    assert a2a_classify_span(\n        \"invoke_agent echo-agent\",\n        \"internal\",\n        {\"a2a.method.name\": \"SendMessage\", \"gen_ai.agent.name\": \"echo-agent\"},\n    ) == {\"gen_ai.invoke_agent.internal\"}\n\n\ndef test_a2a_method_falls_back_when_registry_has_no_a2a_span_type() -> None:\n    classify_span = DOMAIN.classifier(\n        {\"spans\": {\"gen_ai.client.invoke_agent\": {\"kind\": \"client\"}}}\n    )\n\n    assert classify_span(\n        \"SendMessage\",\n        \"client\",\n        {\"a2a.method.name\": \"SendMessage\", \"gen_ai.agent.name\": \"echo-agent\"},\n    ) == {\"gen_ai.client.invoke_agent\"}\n```",
+      "created": "2026-12-12T00:05:26Z",
+      "hunk": "@@ -136,6 +151,29 @@ def test_mcp_method_falls_back_when_registry_has_no_mcp_span_type() -> None:\n     ) == {\"gen_ai.execute_tool.internal\"}\n \n \n+@pytest.mark.parametrize(\n+    (\"span_kind\", \"span_type\"),\n+    [(\"client\", \"a2a.client\"), (\"server\", \"a2a.server\")],\n+)\n+def test_a2a_method_takes_precedence_over_agent_attributes(\n+    a2a_classify_span, span_kind, span_type\n+) -> None:\n+    assert a2a_classify_span(\n+        \"SendMessage\",\n+        span_kind,\n+        {\n+            \"a2a.method.name\": \"SendMessage\",\n+            \"gen_ai.agent.name\": \"echo-agent\",\n+            \"gen_ai.conversation.id\": \"context-1\",\n+        },\n+    ) == {span_type}\n+\n+\n+def test_the_registry_declares_the_a2a_span_types(model) -> None:\n+    assert model[\"spans\"][\"a2a.client\"][\"kind\"] == \"client\"\n+    assert model[\"spans\"][\"a2a.server\"][\"kind\"] == \"server\"",
+      "id": "PRRT_kwDOTuzK5c7DJfXr",
+      "opened": "2026-12-12T00:08:27Z",
+      "path": "tools/gen-ai/runner/tests/test_genai_coverage.py",
+      "replies": [
+        {
+          "at": "2026-12-12T08:11:00Z",
+          "body": "Added both in de4738b2, thanks!",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/568#discussion_r4897670982"
+        }
+      ],
+      "reviewed": "143ac8e9ac4faedac70e5e2e2d9240136a2203bf",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/568#discussion_r4895534467"
+    }
+  ]
+}

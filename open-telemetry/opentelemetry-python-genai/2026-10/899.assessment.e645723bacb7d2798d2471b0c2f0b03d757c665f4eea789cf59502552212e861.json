@@ -1,0 +1,92 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "abe272b27aac07d87af04fcc47d56a4bc90863c5bdbd2318f3a9c8feebdeb278",
+  "input_digest": "e645723bacb7d2798d2471b0c2f0b03d757c665f4eea789cf59502552212e861",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "id": "PRRT_kwDOSbspP86s17DA",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9334abd52faf1f3f25d6fa8aa6874981931ca6d1/instrumentation/opentelemetry-instrumentation-google-genai/tests/test_stream_context.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/37f55b7f35bbcd705c0d08f496e2acd443365804/instrumentation/opentelemetry-instrumentation-google-genai/tests/test_stream_context.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/41bf6c5e8aa7ee3a125e53c06354373917884684"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    pytest.mark.parametrize(\n        \"ending\", [\"drain\", \"close\", \"caller_error\", \"stream_error\"]\n    ),",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/test_stream_context.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/37f55b7f35bbcd705c0d08f496e2acd443365804/instrumentation/opentelemetry-instrumentation-google-genai/tests/test_stream_context.py"
+        },
+        "reviewed": {
+          "excerpt": "@pytest.mark.parametrize(\"asynchronous\", [False, True])\n@pytest.mark.parametrize(\n    \"ending\",\n    [\n        \"drain\",\n        \"empty\",\n        \"close\",\n        \"caller_error\",\n        \"stream_error\",\n        \"close_error\",\n        \"cancel\",\n        \"abandon\",\n        \"abandon_unread\",\n    ],\n)",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/test_stream_context.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9334abd52faf1f3f25d6fa8aa6874981931ca6d1/instrumentation/opentelemetry-instrumentation-google-genai/tests/test_stream_context.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86s2PrN",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/41bf6c5e8aa7ee3a125e53c06354373917884684/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/generate_content.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/37f55b7f35bbcd705c0d08f496e2acd443365804/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/generate_content.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/37f55b7f35bbcd705c0d08f496e2acd443365804",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/5bbbffbbb67e062527fd12ce683aee5cc78e0f84"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    ) -> None:\n        super().__init__(stream, invocation=invocation)\n        self._self_invocation = invocation\n        self._self_telemetry_handler = telemetry_handler",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/generate_content.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/37f55b7f35bbcd705c0d08f496e2acd443365804/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/generate_content.py"
+        },
+        "reviewed": {
+          "excerpt": "    ) -> None:\n        super().__init__(stream, invocation=invocation)\n        invocation.suspend()\n        self._self_invocation = invocation\n        self._self_telemetry_handler = telemetry_handler",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/generate_content.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/41bf6c5e8aa7ee3a125e53c06354373917884684/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/generate_content.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86s7vH6",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f6857ace8631500c26b6ac7b56c517eb3847fdfc/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/37f55b7f35bbcd705c0d08f496e2acd443365804/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        self._self_invocation = invocation\n        if invocation is not None and hasattr(invocation, \"_request_stream\"):\n            setattr(invocation, \"_request_stream\", True)\n        self._bind_stream(stream)\n\n    # The SDK stream, held loosely typed: subclasses re-expose it through a",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/37f55b7f35bbcd705c0d08f496e2acd443365804/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py"
+        },
+        "reviewed": {
+          "excerpt": "        self._self_invocation = invocation\n        if invocation is not None and hasattr(invocation, \"_request_stream\"):\n            setattr(invocation, \"_request_stream\", True)\n        self._bind_stream(stream)\n        suspend = getattr(invocation, \"suspend\", None)\n        if suspend is not None:\n            suspend()\n\n    # The SDK stream, held loosely typed: subclasses re-expose it through a",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f6857ace8631500c26b6ac7b56c517eb3847fdfc/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86uDxCh",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

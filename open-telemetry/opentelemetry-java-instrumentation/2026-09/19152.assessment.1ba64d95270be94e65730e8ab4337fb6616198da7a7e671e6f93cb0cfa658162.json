@@ -1,0 +1,565 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "4d88ee7322e3624d915ae6dad09e743d704a0c73b16b46589118a23524815305",
+  "input_digest": "1ba64d95270be94e65730e8ab4337fb6616198da7a7e671e6f93cb0cfa658162",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6bd3c16f03c3f11e6808ba8157f6d6d689a2b5e5/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonConnectionPoolMetrics.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6bd3c16f03c3f11e6808ba8157f6d6d689a2b5e5/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/ClientConnectionsEntryInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ae813b4cadf0024d4df1d876ae14a9c81ad5daba/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/ClientConnectionsEntryInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ae813b4cadf0024d4df1d876ae14a9c81ad5daba/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ae813b4cadf0024d4df1d876ae14a9c81ad5daba/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonConnectionPoolMetricsTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/d4b6bad1ecc6580443f551e04d871533eee24907"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    return ConnectionPoolMetricsSource.create(\n        poolKind,\n        minIdleConnections,\n        maxConnections,\n        unused -> {\n          Integer available = availableConnections.get();\n          return available == null ? null : maxConnections - available;\n        },\n        idleConnections::size,\n        RedissonConnectionPoolAccessor.pendingRequestsSupplier(counter));",
+          "path": "instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonSingletons.java",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ae813b4cadf0024d4df1d876ae14a9c81ad5daba/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonSingletons.java"
+        },
+        "reviewed": {
+          "excerpt": "          int idleConnections = Math.max(0, availableConnections.getAsInt());\n          connections.record(Math.max(0, maxConnections - idleConnections), usedAttributes);\n          connections.record(idleConnections, idleAttributes);",
+          "path": "instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonConnectionPoolMetrics.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6bd3c16f03c3f11e6808ba8157f6d6d689a2b5e5/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonConnectionPoolMetrics.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86QjThS",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ab7cefecafe06d309d985a7b1572c9cb5fc558e2/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonConnectionPoolMetrics.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ae813b4cadf0024d4df1d876ae14a9c81ad5daba/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonConnectionPoolMetrics.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ae813b4cadf0024d4df1d876ae14a9c81ad5daba/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/ClientConnectionsEntryInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/3f022fccc00dd4dd0dcbd6e585cdd46aa551138f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonConnectionPoolMetrics.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ae813b4cadf0024d4df1d876ae14a9c81ad5daba/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonConnectionPoolMetrics.java"
+        },
+        "reviewed": {
+          "excerpt": "public final class RedissonConnectionPoolMetrics {",
+          "path": "instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonConnectionPoolMetrics.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ab7cefecafe06d309d985a7b1572c9cb5fc558e2/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonConnectionPoolMetrics.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86U3oc1",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ab7cefecafe06d309d985a7b1572c9cb5fc558e2/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/AsyncSemaphoreAccessor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ae813b4cadf0024d4df1d876ae14a9c81ad5daba/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonConnectionPoolAccessor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/3f022fccc00dd4dd0dcbd6e585cdd46aa551138f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Nullable\n  private static Integer readAvailableConnections(AsyncSemaphore semaphore) {\n    if (counterField == null) {\n      return null;\n    }\n    try {\n      synchronized (semaphore) {\n        Object counter = counterField.get(semaphore);\n        if (counter instanceof AtomicInteger) {\n          return ((AtomicInteger) counter).get();\n        }\n        if (counter instanceof Number) {\n          return ((Number) counter).intValue();\n        }\n      }\n    } catch (IllegalAccessException ignored) {\n      // ignored\n    }\n    return null;\n  }",
+          "path": "instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonConnectionPoolAccessor.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ae813b4cadf0024d4df1d876ae14a9c81ad5daba/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonConnectionPoolAccessor.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static int readAvailableConnections(AsyncSemaphore semaphore) {\n    if (counterField == null) {\n      return 0;\n    }\n    try {\n      Object counter = counterField.get(semaphore);\n      if (counter instanceof AtomicInteger) {\n        return ((AtomicInteger) counter).get();\n      }\n      if (counter instanceof Number) {\n        return ((Number) counter).intValue();\n      }\n    } catch (IllegalAccessException | RuntimeException ignored) {\n      // ignored\n    }\n    return 0;\n  }",
+          "path": "instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/AsyncSemaphoreAccessor.java",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ab7cefecafe06d309d985a7b1572c9cb5fc558e2/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/AsyncSemaphoreAccessor.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86U3ocp",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ab7cefecafe06d309d985a7b1572c9cb5fc558e2/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/AsyncSemaphoreAccessor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ab7cefecafe06d309d985a7b1572c9cb5fc558e2/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonConnectionPoolMetrics.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ae813b4cadf0024d4df1d876ae14a9c81ad5daba/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonConnectionPoolAccessor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/3f022fccc00dd4dd0dcbd6e585cdd46aa551138f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Nullable\n  private static Integer readAvailableConnections(AsyncSemaphore semaphore) {\n    if (counterField == null) {\n      return null;\n    }\n    try {\n      synchronized (semaphore) {\n        Object counter = counterField.get(semaphore);\n        if (counter instanceof AtomicInteger) {\n          return ((AtomicInteger) counter).get();\n        }\n        if (counter instanceof Number) {\n          return ((Number) counter).intValue();\n        }\n      }\n    } catch (IllegalAccessException ignored) {\n      // ignored\n    }\n    return null;\n  }",
+          "path": "instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonConnectionPoolAccessor.java",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ae813b4cadf0024d4df1d876ae14a9c81ad5daba/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonConnectionPoolAccessor.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static int readAvailableConnections(AsyncSemaphore semaphore) {\n    if (counterField == null) {\n      return 0;\n    }\n    try {\n      Object counter = counterField.get(semaphore);\n      if (counter instanceof AtomicInteger) {\n        return ((AtomicInteger) counter).get();\n      }\n      if (counter instanceof Number) {\n        return ((Number) counter).intValue();\n      }\n    } catch (IllegalAccessException | RuntimeException ignored) {\n      // ignored\n    }\n    return 0;\n  }",
+          "path": "instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/AsyncSemaphoreAccessor.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ab7cefecafe06d309d985a7b1572c9cb5fc558e2/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/AsyncSemaphoreAccessor.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86U3ocu",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ab7cefecafe06d309d985a7b1572c9cb5fc558e2/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonConnectionPoolMetrics.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ae813b4cadf0024d4df1d876ae14a9c81ad5daba/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonSingletons.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        idleConnections::size,",
+          "path": "instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonSingletons.java",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ae813b4cadf0024d4df1d876ae14a9c81ad5daba/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonSingletons.java"
+        },
+        "reviewed": {
+          "excerpt": "          int idleConnectionCount = Math.max(0, idleConnections.size());",
+          "path": "instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonConnectionPoolMetrics.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ab7cefecafe06d309d985a7b1572c9cb5fc558e2/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonConnectionPoolMetrics.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86U3odC",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ab7cefecafe06d309d985a7b1572c9cb5fc558e2/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonConnectionPoolMetrics.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ae813b4cadf0024d4df1d876ae14a9c81ad5daba/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ae813b4cadf0024d4df1d876ae14a9c81ad5daba/instrumentation/redisson/redisson-metrics-common-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/common/v2_3/RedissonConnectionPoolMetrics.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static final Map<RedisClient, Registration> clientMetrics = new ConcurrentHashMap<>();\n\n  public static void registerMetrics(\n      String instrumentationName,\n      RedisClient redisClient,\n      @Nullable ConnectionPoolMetricsSource regular,\n      @Nullable ConnectionPoolMetricsSource subscription) {\n    clientMetrics.computeIfAbsent(\n        redisClient,\n        unused -> createRegistration(instrumentationName, redisClient, regular, subscription));\n  }",
+          "path": "instrumentation/redisson/redisson-metrics-common-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/common/v2_3/RedissonConnectionPoolMetrics.java",
+          "source": "merged-lookup-1-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ae813b4cadf0024d4df1d876ae14a9c81ad5daba/instrumentation/redisson/redisson-metrics-common-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/common/v2_3/RedissonConnectionPoolMetrics.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static final Map<IdentityKey, BatchCallback> poolMetrics = new ConcurrentHashMap<>();\n\n  public static void registerMetrics(\n      RedisClient redisClient,\n      int minIdleConnections,\n      int maxConnections,\n      NodeType nodeType,\n      IntSupplier availableConnections,\n      Collection<?> idleConnections,\n      @Nullable IntSupplier pendingRequests) {\n    if (maxConnections <= 0) {\n      return;\n    }\n\n    poolMetrics.computeIfAbsent(\n        new IdentityKey(redisClient),\n        unused ->\n            createCallback(\n                poolName(redisClient, nodeType),\n                minIdleConnections,\n                maxConnections,\n                availableConnections,\n                idleConnections,\n                pendingRequests));\n  }",
+          "path": "instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonConnectionPoolMetrics.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ab7cefecafe06d309d985a7b1572c9cb5fc558e2/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonConnectionPoolMetrics.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86U3odL",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ab7cefecafe06d309d985a7b1572c9cb5fc558e2/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/ClientConnectionsEntryInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ab7cefecafe06d309d985a7b1572c9cb5fc558e2/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonConnectionPoolMetrics.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ae813b4cadf0024d4df1d876ae14a9c81ad5daba/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/ClientConnectionsEntryInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ae813b4cadf0024d4df1d876ae14a9c81ad5daba/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ae813b4cadf0024d4df1d876ae14a9c81ad5daba/instrumentation/redisson/redisson-metrics-common-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/common/v2_3/RedissonConnectionPoolMetrics.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/3f022fccc00dd4dd0dcbd6e585cdd46aa551138f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    ConnectionPoolMetricsSource regular =\n        createSource(\"regular\", regularMinIdle, regularMax, regularCounter, regularFreeConnections);\n    ConnectionPoolMetricsSource subscription =\n        createSource(\n            \"subscription\",\n            subscriptionMinIdle,\n            subscriptionMax,\n            subscriptionCounter,\n            subscriptionFreeConnections);\n    RedissonConnectionPoolMetrics.registerMetrics(\n        INSTRUMENTATION_NAME, redisClient, regular, subscription);",
+          "path": "instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonSingletons.java",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ae813b4cadf0024d4df1d876ae14a9c81ad5daba/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonSingletons.java"
+        },
+        "reviewed": {
+          "excerpt": "      RedissonConnectionPoolMetrics.registerMetrics(\n          redisClient,\n          poolMinSize,\n          poolMaxSize,\n          nodeType,\n          availableConnections,\n          freeConnections,\n          AsyncSemaphoreAccessor.pendingRequestsSupplier(freeConnectionsCounter));",
+          "path": "instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/ClientConnectionsEntryInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ab7cefecafe06d309d985a7b1572c9cb5fc558e2/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/ClientConnectionsEntryInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86U3odQ",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ab7cefecafe06d309d985a7b1572c9cb5fc558e2/instrumentation/redisson/redisson-metrics-2.3/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ae813b4cadf0024d4df1d876ae14a9c81ad5daba/instrumentation/redisson/redisson-metrics-2.3/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/3f022fccc00dd4dd0dcbd6e585cdd46aa551138f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "dependencies {\n  library(\"org.redisson:redisson:2.3.0\")\n\n  implementation(project(\":instrumentation:redisson:redisson-metrics-common-2.3:javaagent\"))\n  testInstrumentation(project(\":instrumentation:redisson:redisson-metrics-3.18:javaagent\"))\n  testInstrumentation(project(\":instrumentation:redisson:redisson-metrics-3.26:javaagent\"))\n  testImplementation(project(\":instrumentation:redisson:redisson-metrics-common-2.3:testing\"))",
+          "path": "instrumentation/redisson/redisson-metrics-2.3/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ae813b4cadf0024d4df1d876ae14a9c81ad5daba/instrumentation/redisson/redisson-metrics-2.3/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "dependencies {\n  library(\"org.redisson:redisson:2.3.0\")\n\n  testImplementation(project(\":instrumentation:redisson:redisson-common-3.0:testing\"))",
+          "path": "instrumentation/redisson/redisson-metrics-2.3/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ab7cefecafe06d309d985a7b1572c9cb5fc558e2/instrumentation/redisson/redisson-metrics-2.3/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86U3odU",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ab7cefecafe06d309d985a7b1572c9cb5fc558e2/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonConnectionPoolMetricsTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ae813b4cadf0024d4df1d876ae14a9c81ad5daba/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonConnectionPoolMetricsTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ae813b4cadf0024d4df1d876ae14a9c81ad5daba/instrumentation/redisson/redisson-metrics-common-2.3/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/AbstractRedissonConnectionPoolMetricsTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                                                .hasValue(regularIdle)\n                                                .hasAttributesSatisfyingExactly(\n                                                    equalTo(stringKey(poolNameKey()), regularPool),\n                                                    equalTo(stringKey(stateKey()), \"idle\")),",
+          "path": "instrumentation/redisson/redisson-metrics-common-2.3/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/AbstractRedissonConnectionPoolMetricsTest.java",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ae813b4cadf0024d4df1d876ae14a9c81ad5daba/instrumentation/redisson/redisson-metrics-common-2.3/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/AbstractRedissonConnectionPoolMetricsTest.java"
+        },
+        "reviewed": {
+          "excerpt": "                                            .hasValue(5)\n                                            .hasAttributesSatisfying(\n                                                equalTo(stringKey(poolNameKey), expectedPoolName()),\n                                                equalTo(stringKey(stateKey), \"idle\")),",
+          "path": "instrumentation/redisson/redisson-metrics-2.3/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonConnectionPoolMetricsTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ab7cefecafe06d309d985a7b1572c9cb5fc558e2/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonConnectionPoolMetricsTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86U3odb",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5a4ffb36377fa8039521507f6d2983a58a6a0cb5/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonConnectionPoolMetricsTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5a4ffb36377fa8039521507f6d2983a58a6a0cb5/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/ClientConnectionsEntryInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ae813b4cadf0024d4df1d876ae14a9c81ad5daba/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/ClientConnectionsEntryInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ae813b4cadf0024d4df1d876ae14a9c81ad5daba/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonConnectionPoolAccessor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ae813b4cadf0024d4df1d876ae14a9c81ad5daba/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonSingletons.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if (subscriptionMax > 0) {\n      subscriptionMinIdle =\n          RedissonConnectionPoolAccessor.getSubscriptionMinimumIdleSize(\n              connectionManager, subscriptionMinIdle);\n    }\n\n    ConnectionPoolMetricsSource regular =\n        createSource(\"regular\", regularMinIdle, regularMax, regularCounter, regularFreeConnections);\n    ConnectionPoolMetricsSource subscription =\n        createSource(\n            \"subscription\",\n            subscriptionMinIdle,\n            subscriptionMax,\n            subscriptionCounter,\n            subscriptionFreeConnections);\n    RedissonConnectionPoolMetrics.registerMetrics(\n        INSTRUMENTATION_NAME, redisClient, regular, subscription);",
+          "path": "instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonSingletons.java",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ae813b4cadf0024d4df1d876ae14a9c81ad5daba/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonSingletons.java"
+        },
+        "reviewed": {
+          "excerpt": "      if (availableSubscriptionConnections != null) {\n        RedissonConnectionPoolMetrics.registerSubscriptionMetrics(\n            redisClient,\n            subscriptionPoolMinSize,\n            subscriptionPoolMaxSize,\n            nodeType,\n            availableSubscriptionConnections,\n            freeSubscribeConnections,\n            AsyncSemaphoreAccessor.pendingRequestsSupplier(freeSubscribeConnectionsCounter));\n      }",
+          "path": "instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/ClientConnectionsEntryInstrumentation.java",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5a4ffb36377fa8039521507f6d2983a58a6a0cb5/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/ClientConnectionsEntryInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86VdpM-",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5a4ffb36377fa8039521507f6d2983a58a6a0cb5/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonConnectionPoolMetricsTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ae813b4cadf0024d4df1d876ae14a9c81ad5daba/instrumentation/redisson/redisson-metrics-common-2.3/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/AbstractRedissonConnectionPoolMetricsTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/5eec84db2db224e6381edbbdfecf0c7e0599c8df"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static void setPingConnectionInterval(SingleServerConfig config)\n      throws ReflectiveOperationException {\n    try {\n      Method method = config.getClass().getMethod(\"setPingConnectionInterval\", int.class);\n      method.setAccessible(true);\n      method.invoke(config, 0);\n    } catch (NoSuchMethodException ignored) {\n      // Not available in early Redisson versions.\n    }\n  }",
+          "path": "instrumentation/redisson/redisson-metrics-common-2.3/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/AbstractRedissonConnectionPoolMetricsTest.java",
+          "source": "merged-lookup-0-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ae813b4cadf0024d4df1d876ae14a9c81ad5daba/instrumentation/redisson/redisson-metrics-common-2.3/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/AbstractRedissonConnectionPoolMetricsTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    try {\n      singleServerConfig\n          .getClass()\n          .getMethod(\"setPingConnectionInterval\", int.class)\n          .invoke(singleServerConfig, 0);\n    } catch (ReflectiveOperationException | RuntimeException ignored) {\n      // ignored\n    }",
+          "path": "instrumentation/redisson/redisson-metrics-2.3/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonConnectionPoolMetricsTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5a4ffb36377fa8039521507f6d2983a58a6a0cb5/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonConnectionPoolMetricsTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86VdpM5",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5a4ffb36377fa8039521507f6d2983a58a6a0cb5/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonConnectionPoolMetrics.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5a4ffb36377fa8039521507f6d2983a58a6a0cb5/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/ClientConnectionsEntryInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ae813b4cadf0024d4df1d876ae14a9c81ad5daba/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonConnectionPoolMetrics.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ae813b4cadf0024d4df1d876ae14a9c81ad5daba/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/ClientConnectionsEntryInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/5eec84db2db224e6381edbbdfecf0c7e0599c8df"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonConnectionPoolMetrics.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ae813b4cadf0024d4df1d876ae14a9c81ad5daba/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonConnectionPoolMetrics.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static String poolName(\n      RedisClient redisClient, @Nullable NodeType nodeType, String poolKind) {\n    String prefix = nodeType == null ? \"unknown\" : nodeType.name().toLowerCase(Locale.ROOT);\n    InetSocketAddress address = redisClient.getAddr();\n    return prefix + \"-\" + poolKind + \"-\" + address.getHostString() + \":\" + address.getPort();\n  }",
+          "path": "instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonConnectionPoolMetrics.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5a4ffb36377fa8039521507f6d2983a58a6a0cb5/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonConnectionPoolMetrics.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86VdpMp",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5eec84db2db224e6381edbbdfecf0c7e0599c8df/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonConnectionPoolMetrics.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ae813b4cadf0024d4df1d876ae14a9c81ad5daba/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonConnectionPoolMetrics.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ae813b4cadf0024d4df1d876ae14a9c81ad5daba/instrumentation/redisson/redisson-metrics-2.3/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ae813b4cadf0024d4df1d876ae14a9c81ad5daba/instrumentation/redisson/redisson-metrics-common-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/RedissonConnectionPoolMetrics.java"
+      ],
+      "id": "PRRT_kwDODJKVX86VsFAF",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5eec84db2db224e6381edbbdfecf0c7e0599c8df/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonConnectionPoolAccessor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ae813b4cadf0024d4df1d876ae14a9c81ad5daba/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonConnectionPoolAccessor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/a431b6a4f7c5cec332a7d5c1c4bd67278ca61577"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Nullable\n  private static Integer readQueueSize(AsyncSemaphore semaphore) {\n    if (queueSizeMethod == null) {\n      return null;\n    }\n    try {\n      Object queueSize = queueSizeMethod.invoke(semaphore);\n      return queueSize instanceof Number ? ((Number) queueSize).intValue() : null;\n    } catch (ReflectiveOperationException | RuntimeException ignored) {\n      return null;\n    }\n  }",
+          "path": "instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonConnectionPoolAccessor.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ae813b4cadf0024d4df1d876ae14a9c81ad5daba/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonConnectionPoolAccessor.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Nullable\n  private static Integer readPendingRequests(AsyncSemaphore semaphore) {\n    if (listenersField == null) {\n      return null;\n    }\n    try {\n      synchronized (semaphore) {\n        Object listeners = listenersField.get(semaphore);\n        if (listeners instanceof Collection) {\n          return ((Collection<?>) listeners).size();\n        }\n      }\n    } catch (IllegalAccessException | RuntimeException ignored) {\n      // ignored\n    }\n    return null;\n  }",
+          "path": "instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonConnectionPoolAccessor.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5eec84db2db224e6381edbbdfecf0c7e0599c8df/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonConnectionPoolAccessor.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86VsFAG",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a431b6a4f7c5cec332a7d5c1c4bd67278ca61577/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonConnectionPoolMetrics.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ae813b4cadf0024d4df1d876ae14a9c81ad5daba/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonConnectionPoolMetrics.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ae813b4cadf0024d4df1d876ae14a9c81ad5daba/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ae813b4cadf0024d4df1d876ae14a9c81ad5daba/instrumentation/redisson/redisson-metrics-common-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/common/v2_3/RedissonConnectionPoolMetrics.java"
+      ],
+      "id": "PRRT_kwDODJKVX86Vzz3N",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/29c7da2197ab024de75ca83aea1992c114c7e0d3/instrumentation/redisson/redisson-metrics-2.3/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ae813b4cadf0024d4df1d876ae14a9c81ad5daba/instrumentation/redisson/redisson-metrics-2.3/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/29c7da2197ab024de75ca83aea1992c114c7e0d3/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonConnectionPoolAccessor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ae813b4cadf0024d4df1d876ae14a9c81ad5daba/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonConnectionPoolAccessor.java"
+      ],
+      "id": "PRRT_kwDODJKVX86WK4VZ",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/84fae0b49c4a38fc63e06393cbaa80733305a4fd/instrumentation/redisson/redisson-metrics-2.3/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ae813b4cadf0024d4df1d876ae14a9c81ad5daba/instrumentation/redisson/redisson-metrics-2.3/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/afab2261a29030b749efe0a7da259712765c08da"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  val stableSemconvSuites = testing.suites.withType(JvmTestSuite::class)\n    .map { suite ->\n      register<Test>(\"${suite.name}StableSemconv\") {\n        testClassesDirs = suite.sources.output.classesDirs\n        classpath = suite.sources.runtimeClasspath\n\n        jvmArgs(\"-Dotel.semconv-stability.opt-in=database\")\n        systemProperty(\"metadataConfig\", \"otel.semconv-stability.opt-in=database\")\n      }\n    }\n\n  check {\n    dependsOn(testing.suites, stableSemconvSuites)\n  }",
+          "path": "instrumentation/redisson/redisson-metrics-2.3/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ae813b4cadf0024d4df1d876ae14a9c81ad5daba/instrumentation/redisson/redisson-metrics-2.3/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "  val testStableSemconv = register<Test>(\"testStableSemconv\") {\n    testClassesDirs = sourceSets.test.get().output.classesDirs\n    classpath = sourceSets.test.get().runtimeClasspath\n    jvmArgs(\"-Dotel.semconv-stability.opt-in=database\")\n    systemProperty(\"metadataConfig\", \"otel.semconv-stability.opt-in=database\")\n  }\n\n  check {\n    dependsOn(testing.suites, testStableSemconv)\n  }",
+          "path": "instrumentation/redisson/redisson-metrics-2.3/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/84fae0b49c4a38fc63e06393cbaa80733305a4fd/instrumentation/redisson/redisson-metrics-2.3/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86dWIkJ",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/84fae0b49c4a38fc63e06393cbaa80733305a4fd/instrumentation/redisson/redisson-metrics-common-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/common/v2_3/RedissonConnectionPoolMetrics.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ae813b4cadf0024d4df1d876ae14a9c81ad5daba/instrumentation/redisson/redisson-metrics-common-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/common/v2_3/RedissonConnectionPoolMetrics.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/afab2261a29030b749efe0a7da259712765c08da"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "          if (pendingRequestsSupplier != null && pending != null) {\n            Integer pendingRequests = pendingRequestsSupplier.get();\n            if (pendingRequests != null) {\n              pending.record(Math.max(0, pendingRequests), attributes);\n            }\n          }",
+          "path": "instrumentation/redisson/redisson-metrics-common-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/common/v2_3/RedissonConnectionPoolMetrics.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ae813b4cadf0024d4df1d876ae14a9c81ad5daba/instrumentation/redisson/redisson-metrics-common-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/common/v2_3/RedissonConnectionPoolMetrics.java"
+        },
+        "reviewed": {
+          "excerpt": "          if (pendingRequestsSupplier != null && pending != null) {\n            Integer pendingRequests = pendingRequestsSupplier.get();\n            if (pendingRequests != null) {\n              pending.record(pendingRequests, attributes);\n            }\n          }",
+          "path": "instrumentation/redisson/redisson-metrics-common-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/common/v2_3/RedissonConnectionPoolMetrics.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/84fae0b49c4a38fc63e06393cbaa80733305a4fd/instrumentation/redisson/redisson-metrics-common-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/common/v2_3/RedissonConnectionPoolMetrics.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86dWIkM",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/afab2261a29030b749efe0a7da259712765c08da/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/ClientConnectionsEntryInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ae813b4cadf0024d4df1d876ae14a9c81ad5daba/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/ClientConnectionsEntryInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/518dea07ab12952bb2505b4615a4a4801f7de8d1"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "class ClientConnectionsEntryInstrumentation implements TypeInstrumentation {\n\n  @Override\n  public ElementMatcher<TypeDescription> typeMatcher() {\n    return named(\"org.redisson.connection.ClientConnectionsEntry\");\n  }",
+          "path": "instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/ClientConnectionsEntryInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ae813b4cadf0024d4df1d876ae14a9c81ad5daba/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/ClientConnectionsEntryInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "class ClientConnectionsEntryInstrumentation implements TypeInstrumentation {\n\n  @Override\n  public ElementMatcher<ClassLoader> classLoaderOptimization() {\n    return hasClassesNamed(\"org.redisson.connection.ClientConnectionsEntry\");\n  }\n\n  @Override\n  public ElementMatcher<TypeDescription> typeMatcher() {\n    return named(\"org.redisson.connection.ClientConnectionsEntry\");\n  }",
+          "path": "instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/ClientConnectionsEntryInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/afab2261a29030b749efe0a7da259712765c08da/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/ClientConnectionsEntryInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86dbKEc",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/afab2261a29030b749efe0a7da259712765c08da/instrumentation/redisson/redisson-metrics-2.3/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ae813b4cadf0024d4df1d876ae14a9c81ad5daba/instrumentation/redisson/redisson-metrics-2.3/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ae813b4cadf0024d4df1d876ae14a9c81ad5daba/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonConnectionPoolAccessor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ae813b4cadf0024d4df1d876ae14a9c81ad5daba/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonConnectionPoolMetricsTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/518dea07ab12952bb2505b4615a4a4801f7de8d1"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "testing {\n  suites {\n    register<JvmTestSuite>(\"redisson251Test\") {\n      sources {\n        java {\n          setSrcDirs(listOf(\"src/test/java\"))\n        }\n      }\n\n      dependencies {\n        compileOnly(project())\n        implementation(project(\":instrumentation:redisson:redisson-metrics-common-2.3:testing\"))\n        implementation(\"org.redisson:redisson:2.5.1\")\n      }\n    }\n\n    register<JvmTestSuite>(\"redisson311Test\") {\n      sources {\n        java {\n          setSrcDirs(listOf(\"src/test/java\"))\n        }\n      }",
+          "path": "instrumentation/redisson/redisson-metrics-2.3/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ae813b4cadf0024d4df1d876ae14a9c81ad5daba/instrumentation/redisson/redisson-metrics-2.3/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "testing {\n  suites {\n    register<JvmTestSuite>(\"redisson311Test\") {\n      sources {\n        java {\n          setSrcDirs(listOf(\"src/test/java\"))\n        }\n      }",
+          "path": "instrumentation/redisson/redisson-metrics-2.3/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/afab2261a29030b749efe0a7da259712765c08da/instrumentation/redisson/redisson-metrics-2.3/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86dbKEd",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/afab2261a29030b749efe0a7da259712765c08da/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonConnectionPoolAccessor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ae813b4cadf0024d4df1d876ae14a9c81ad5daba/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonConnectionPoolAccessor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/518dea07ab12952bb2505b4615a4a4801f7de8d1"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Nullable\n  static Supplier<Integer> availableConnectionsSupplier(Object freeConnectionsCounter) {\n    if (freeConnectionsCounter instanceof AtomicInteger) {\n      return ((AtomicInteger) freeConnectionsCounter)::get;\n    }\n    if (freeConnectionsCounter instanceof AsyncSemaphore && counterField != null) {\n      return () -> readAvailableConnections((AsyncSemaphore) freeConnectionsCounter);\n    }\n    return null;\n  }\n\n  @Nullable\n  static Supplier<Integer> pendingRequestsSupplier(Object freeConnectionsCounter) {",
+          "path": "instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonConnectionPoolAccessor.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ae813b4cadf0024d4df1d876ae14a9c81ad5daba/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonConnectionPoolAccessor.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Nullable\n  public static Supplier<Integer> availableConnectionsSupplier(Object freeConnectionsCounter) {\n    if (freeConnectionsCounter instanceof AtomicInteger) {\n      return ((AtomicInteger) freeConnectionsCounter)::get;\n    }\n    if (freeConnectionsCounter instanceof AsyncSemaphore && counterField != null) {\n      return () -> readAvailableConnections((AsyncSemaphore) freeConnectionsCounter);\n    }\n    return null;\n  }\n\n  @Nullable\n  public static Supplier<Integer> pendingRequestsSupplier(Object freeConnectionsCounter) {",
+          "path": "instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonConnectionPoolAccessor.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/afab2261a29030b749efe0a7da259712765c08da/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonConnectionPoolAccessor.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86dbKEf",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86e9Bfv",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86e9ClG",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c8559a14263e30dcc9afe09a8f95f2b3fade2263/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonConnectionPoolAccessor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ae813b4cadf0024d4df1d876ae14a9c81ad5daba/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonConnectionPoolAccessor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/1706bb487bf38edc345852f2808e088eaf61800f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        if (listeners instanceof Collection) {\n          return ((Collection<?>) listeners).size();\n        }\n      }\n    } catch (IllegalAccessException ignored) {\n      // ignored\n    }\n    return null;",
+          "path": "instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonConnectionPoolAccessor.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ae813b4cadf0024d4df1d876ae14a9c81ad5daba/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonConnectionPoolAccessor.java"
+        },
+        "reviewed": {
+          "excerpt": "        if (listeners instanceof Collection) {\n          return ((Collection<?>) listeners).size();\n        }\n      }\n    } catch (IllegalAccessException | RuntimeException ignored) {\n      // ignored\n    }\n    return null;",
+          "path": "instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonConnectionPoolAccessor.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c8559a14263e30dcc9afe09a8f95f2b3fade2263/instrumentation/redisson/redisson-metrics-2.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redissonmetrics/v2_3/RedissonConnectionPoolAccessor.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86fzrqP",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

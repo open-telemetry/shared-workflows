@@ -1,0 +1,66 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "138060c88bb8257389ca764a390a27f9e61c0328ec6bfe33e9c635d26aa176f8",
+  "input_digest": "5a231aa4d6ade9756b52df4528b884075c5125b59f5b615e90b1b12c6bf6ee84",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "id": "PRRT_kwDODJKVX85vOu1s",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b22abf397780e2b6e320b0fbbfda4f3ad2f4f4f8/instrumentation/jmx-metrics/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1fb89e696a1a9541cf7c44bebec4e27b6c47a17e/instrumentation/jmx-metrics/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/2ce85c4fdb98f75d4c68e87b79b38ff76a53a7f8"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- when a metric is exposed in JMX as \"current value\", only capture the \"current value\" and ignore any pre-aggregation (for example mean, min, max, ...) as it is better handled by a backend, for example\n  - `threadpool.thread.count`",
+          "path": "instrumentation/jmx-metrics/README.md",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1fb89e696a1a9541cf7c44bebec4e27b6c47a17e/instrumentation/jmx-metrics/README.md"
+        },
+        "reviewed": {
+          "excerpt": "- when a metric is exposed in JMX as \"current value\", only capture the \"current value\" and ignore any pre-aggregation (for example mean, min, max, ...) as it is better handled by the backend, for example\n  - `threadpool.thread.count`",
+          "path": "instrumentation/jmx-metrics/README.md",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b22abf397780e2b6e320b0fbbfda4f3ad2f4f4f8/instrumentation/jmx-metrics/README.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85vOwg6",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bc4227054206c3179652eb1577566e53b4aaeee5/instrumentation/jmx-metrics/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1fb89e696a1a9541cf7c44bebec4e27b6c47a17e/instrumentation/jmx-metrics/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/2ce85c4fdb98f75d4c68e87b79b38ff76a53a7f8"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- when a metric represents an upper limit of a resource, use the `.limit` suffix, for example:\n  - `threadpool.thread.limit` to represent the upper limit of `threadpool.thread.count`\n- when metrics represent an upper and lower bounds or a resource, use the `.limit.upper` and `.limit.lower`suffixes, for example:\n  - `pool.limit.upper` to represent the upper limit of the pool size (maximum capacity)\n  - `pool.limit.lower` to represent the minimum number of threads that should be kept in the pool, even if there is no load.",
+          "path": "instrumentation/jmx-metrics/README.md",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1fb89e696a1a9541cf7c44bebec4e27b6c47a17e/instrumentation/jmx-metrics/README.md"
+        },
+        "reviewed": {
+          "excerpt": "- when a metric represents an upper limit of a resource, use the `.limit` suffix, for example:\n  - `threadpool.thread.limit` to represent the upper limit of `threadpool.thread.count`",
+          "path": "instrumentation/jmx-metrics/README.md",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bc4227054206c3179652eb1577566e53b4aaeee5/instrumentation/jmx-metrics/README.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85vTSg0",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

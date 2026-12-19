@@ -1,0 +1,71 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "7433cb9701138c774de93a7988882dc2f2d8e96420c927efc93c461811cce391",
+  "input_digest": "d1cc77076f091b98f251bf9b413008cbcf213b8007c04319e176242b90c1831e",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/31be1bab64f71d471140692e7ded492dda4d27f4/reference/scenarios/claude-agent-sdk/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/af2f15afe0eda0bd79019fee383a5e35688efcfa/reference/scenarios/claude-agent-sdk/scenario.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            if isinstance(message, AssistantMessage):\n                response_model = response_model or getattr(message, \"model\", None)\n                response_id = response_id or getattr(message, \"message_id\", None)",
+          "path": "reference/scenarios/claude-agent-sdk/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/af2f15afe0eda0bd79019fee383a5e35688efcfa/reference/scenarios/claude-agent-sdk/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "            if isinstance(message, AssistantMessage):\n                # claude-agent-sdk >=0.2 exposes fields directly on AssistantMessage\n                # (message.model, message.message_id, message.usage) rather than\n                # nesting them under message.message as in 0.1.x.\n                response_model = response_model or getattr(message, \"model\", None)\n                response_id = response_id or getattr(message, \"message_id\", None)",
+          "path": "reference/scenarios/claude-agent-sdk/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/31be1bab64f71d471140692e7ded492dda4d27f4/reference/scenarios/claude-agent-sdk/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6EQAnF",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/aeca796ed1889e248f6055f6634eecb652333da6/reference/scenarios/claude-agent-sdk/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/af2f15afe0eda0bd79019fee383a5e35688efcfa/reference/scenarios/claude-agent-sdk/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/91662ae22f34e2bec502c8cc79a20baeb4529973"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                msg_usage = getattr(message, \"usage\", None)\n                if msg_usage is not None and input_tokens is None:\n                    input_tokens = msg_usage.get(\"input_tokens\")\n                    output_tokens = msg_usage.get(\"output_tokens\")",
+          "path": "reference/scenarios/claude-agent-sdk/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/af2f15afe0eda0bd79019fee383a5e35688efcfa/reference/scenarios/claude-agent-sdk/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "                msg_usage = getattr(message, \"usage\", None)\n                if msg_usage is not None and input_tokens is None:\n                    input_tokens = getattr(msg_usage, \"input_tokens\", None) or (\n                        msg_usage.get(\"input_tokens\") if isinstance(msg_usage, dict) else None\n                    )\n                    output_tokens = getattr(msg_usage, \"output_tokens\", None) or (\n                        msg_usage.get(\"output_tokens\") if isinstance(msg_usage, dict) else None\n                    )",
+          "path": "reference/scenarios/claude-agent-sdk/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/aeca796ed1889e248f6055f6634eecb652333da6/reference/scenarios/claude-agent-sdk/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6E5JK4",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/aeca796ed1889e248f6055f6634eecb652333da6/reference/scenarios/claude-agent-sdk/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/af2f15afe0eda0bd79019fee383a5e35688efcfa/reference/scenarios/claude-agent-sdk/scenario.py"
+      ],
+      "id": "PRRT_kwDOSUeMrM6E5JLf",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unclear"
+    }
+  ]
+}

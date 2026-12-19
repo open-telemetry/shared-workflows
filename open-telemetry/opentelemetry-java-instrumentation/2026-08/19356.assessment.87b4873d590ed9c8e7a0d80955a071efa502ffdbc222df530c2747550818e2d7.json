@@ -1,0 +1,85 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "16fe43c9172fe670b2e641e4fab30eb17babc939b0a1eac09fec7d4a6a8678be",
+  "input_digest": "87b4873d590ed9c8e7a0d80955a071efa502ffdbc222df530c2747550818e2d7",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/350da8a01fa23fcf0aef02179a9ee8fda2770e60/instrumentation/rocketmq/rocketmq-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rocketmqclient/v5_0/ReceiveSpanFinishingCallback.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1391544ede9a270fd168f3d0004f183a78b62a6b/instrumentation/rocketmq/rocketmq-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rocketmqclient/v5_0/ReceiveSpanFinishingCallback.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    Context parentContext = Context.current();\n    if (emitStableMessagingSemconv()) {\n      // the process span parents to the context that the messages were received in, and links to\n      // the producer context that the message headers point at; the receive span links to that\n      // same producer context, and its own context is deliberately not handed to the process span\n      for (MessageView messageView : messageViews) {\n        VirtualFieldStore.setContextByMessage(messageView, parentContext);\n      }\n    }",
+          "path": "instrumentation/rocketmq/rocketmq-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rocketmqclient/v5_0/ReceiveSpanFinishingCallback.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1391544ede9a270fd168f3d0004f183a78b62a6b/instrumentation/rocketmq/rocketmq-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rocketmqclient/v5_0/ReceiveSpanFinishingCallback.java"
+        },
+        "reviewed": {
+          "excerpt": "    Context parentContext = Context.current();\n    if (emitStableMessagingSemconv()) {\n      // the process span parents to the context that the messages were received in, and links to\n      // the producer that the message headers point at; the receive span, when there is one, is\n      // only linked from the process span\n      for (MessageView messageView : messageViews) {\n        VirtualFieldStore.setContextByMessage(messageView, parentContext);\n      }\n    }",
+          "path": "instrumentation/rocketmq/rocketmq-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rocketmqclient/v5_0/ReceiveSpanFinishingCallback.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/350da8a01fa23fcf0aef02179a9ee8fda2770e60/instrumentation/rocketmq/rocketmq-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rocketmqclient/v5_0/ReceiveSpanFinishingCallback.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Wz6w3",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/350da8a01fa23fcf0aef02179a9ee8fda2770e60/instrumentation/rocketmq/rocketmq-client-4.8/library/src/main/java/io/opentelemetry/instrumentation/rocketmqclient/v4_8/RocketMqConsumerAttributeGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1391544ede9a270fd168f3d0004f183a78b62a6b/instrumentation/rocketmq/rocketmq-client-4.8/library/src/main/java/io/opentelemetry/instrumentation/rocketmqclient/v4_8/RocketMqConsumerAttributeGetter.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    Map<String, String> props = response.getProps();\n    String consumeReturnType = props == null ? null : props.get(MixAll.CONSUME_CONTEXT_TYPE);\n    if (consumeReturnType != null) {\n      return ConsumeReturnType.SUCCESS.name().equals(consumeReturnType) ? null : consumeReturnType;\n    }\n    return response.isSuccess() ? null : response.getStatus();",
+          "path": "instrumentation/rocketmq/rocketmq-client-4.8/library/src/main/java/io/opentelemetry/instrumentation/rocketmqclient/v4_8/RocketMqConsumerAttributeGetter.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1391544ede9a270fd168f3d0004f183a78b62a6b/instrumentation/rocketmq/rocketmq-client-4.8/library/src/main/java/io/opentelemetry/instrumentation/rocketmqclient/v4_8/RocketMqConsumerAttributeGetter.java"
+        },
+        "reviewed": {
+          "excerpt": "    if (response == null || response.isSuccess()) {\n      return null;\n    }\n    // rocketmq coerces a null consume status to RECONSUME_LATER before invoking the hook, so the\n    // status alone cannot tell a listener that threw or returned null apart from one that asked\n    // for redelivery; the consume return type keeps that distinction\n    Map<String, String> props = response.getProps();\n    String consumeReturnType = props == null ? null : props.get(MixAll.CONSUME_CONTEXT_TYPE);\n    return consumeReturnType != null ? consumeReturnType : response.getStatus();",
+          "path": "instrumentation/rocketmq/rocketmq-client-4.8/library/src/main/java/io/opentelemetry/instrumentation/rocketmqclient/v4_8/RocketMqConsumerAttributeGetter.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/350da8a01fa23fcf0aef02179a9ee8fda2770e60/instrumentation/rocketmq/rocketmq-client-4.8/library/src/main/java/io/opentelemetry/instrumentation/rocketmqclient/v4_8/RocketMqConsumerAttributeGetter.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Wz6wc",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/350da8a01fa23fcf0aef02179a9ee8fda2770e60/instrumentation/rocketmq/rocketmq-client-4.8/library/src/main/java/io/opentelemetry/instrumentation/rocketmqclient/v4_8/RocketMqInstrumenterFactory.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1391544ede9a270fd168f3d0004f183a78b62a6b/instrumentation/rocketmq/rocketmq-client-4.8/library/src/main/java/io/opentelemetry/instrumentation/rocketmqclient/v4_8/RocketMqInstrumenterFactory.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1391544ede9a270fd168f3d0004f183a78b62a6b/instrumentation/rocketmq/rocketmq-client-4.8/library/src/test/java/io/opentelemetry/instrumentation/rocketmqclient/v4_8/RocketMqInstrumenterFactoryTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    return (spanStatusBuilder, request, response, error) -> {\n      // the consume return type, and not just the consume status, decides whether the operation\n      // failed, so that the span status stays consistent with the reported error.type\n      if (RocketMqConsumerAttributeGetter.getErrorType(response) != null) {\n        spanStatusBuilder.setStatus(StatusCode.ERROR);\n      } else {\n        SpanStatusExtractor.getDefault().extract(spanStatusBuilder, request, response, error);\n      }\n    };",
+          "path": "instrumentation/rocketmq/rocketmq-client-4.8/library/src/main/java/io/opentelemetry/instrumentation/rocketmqclient/v4_8/RocketMqInstrumenterFactory.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1391544ede9a270fd168f3d0004f183a78b62a6b/instrumentation/rocketmq/rocketmq-client-4.8/library/src/main/java/io/opentelemetry/instrumentation/rocketmqclient/v4_8/RocketMqInstrumenterFactory.java"
+        },
+        "reviewed": {
+          "excerpt": "    return (spanStatusBuilder, request, response, error) -> {\n      if (response != null && !response.isSuccess()) {\n        spanStatusBuilder.setStatus(StatusCode.ERROR);\n      } else {\n        SpanStatusExtractor.getDefault().extract(spanStatusBuilder, request, response, error);\n      }\n    };",
+          "path": "instrumentation/rocketmq/rocketmq-client-4.8/library/src/main/java/io/opentelemetry/instrumentation/rocketmqclient/v4_8/RocketMqInstrumenterFactory.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/350da8a01fa23fcf0aef02179a9ee8fda2770e60/instrumentation/rocketmq/rocketmq-client-4.8/library/src/main/java/io/opentelemetry/instrumentation/rocketmqclient/v4_8/RocketMqInstrumenterFactory.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Wz6wt",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

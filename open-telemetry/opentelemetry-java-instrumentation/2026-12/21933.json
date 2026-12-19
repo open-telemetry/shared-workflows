@@ -1,0 +1,175 @@
+{
+  "head": "c65e1bb480924fe00e5725548930bcc05ccca722",
+  "merge": "3234f8cb3da04afff0acc97c6e5235c2d1ccba25",
+  "merged": "2026-12-10T21:13:34Z",
+  "missing_roots": 0,
+  "number": 21933,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "opentelemetrybot"
+      },
+      "body": "Evidence for this change:\n\nThe end-to-end metric contract checklist did not mention bucket-boundary advice. Some histograms set the semconv-recommended boundaries: the JMX and generic JFR jvm.gc.duration producers, HTTP server, and DB client. Other builders of the same metric name exist, so the advice can be dropped silently.\n\n- https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/20599#discussion_r4649627573",
+      "created": "2026-12-10T04:38:56Z",
+      "hunk": "@@ -30,7 +30,8 @@ SDK support, agent support, and extension modules.\n   - emission boundary and recording point;\n   - span, metric, event, and operation names;\n   - span kind and status;\n-  - metric instrument kind, unit, aggregation meaning, and point attributes;\n+  - metric instrument kind, unit, aggregation meaning, point attributes, and each histogram's\n+    bucket boundary advice where the adopted convention recommends boundaries;",
+      "id": "PRRT_kwDODJKVX87CI7m4",
+      "opened": "2026-12-10T04:38:56Z",
+      "path": ".github/instructions/emitted-telemetry.instructions.md",
+      "replies": [],
+      "reviewed": "c219bbb95846d9680591a3366eb95a1d509d3f8f",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21933#discussion_r4867534623"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "opentelemetrybot"
+      },
+      "body": "Evidence for this change:\n\nThe old wording asked for every user-facing javaagent setting in the module README. That led to a common messaging setting being copied into the RocketMQ README, even though the central catalog already documents it. The new wording keeps local tables for module settings, and README text for shared settings only where the module behaves differently.\n\n- https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21276#discussion_r4644702860\n- https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21276#discussion_r4676718070",
+      "created": "2026-12-10T04:38:57Z",
+      "hunk": "@@ -14,10 +14,11 @@ to shared infrastructure and other projects using the same conventions.\n - When an instrumentation subproject defines test variants, wire them into the intended test\n   lifecycle.\n - Javaagent modules have Muzzle coverage for their supported ranges.\n-- Include supported-library documentation for each instrumentation subproject. Document user-facing\n-  javaagent settings in a settings table in the module's `javaagent/README.md` or a shared parent\n-  README. A standalone library instrumentation needs a library README with dependency and usage\n-  details.\n+- Include supported-library documentation for each instrumentation subproject. Document\n+  module-specific user-facing javaagent settings in a table in the module's `javaagent/README.md`\n+  or a shared parent README. For centrally documented settings, explain only module-specific\n+  behavior users need to know. A standalone library instrumentation needs a library README with\n+  dependency and usage details.",
+      "id": "PRRT_kwDODJKVX87CI7oZ",
+      "opened": "2026-12-10T04:38:57Z",
+      "path": ".github/instructions/instrumentation-gradle.instructions.md",
+      "replies": [],
+      "reviewed": "c219bbb95846d9680591a3366eb95a1d509d3f8f",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21933#discussion_r4867534775"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "opentelemetrybot"
+      },
+      "body": "Evidence for this change:\n\nThe ordered-trace rule did not say how to refer to a parent whose position the ordering already fixes. The reviewed test used a filteredOn lookup by name instead of the usual `trace.getSpan(i)`.\n\n- https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21520#discussion_r4706170483",
+      "created": "2026-12-10T04:38:58Z",
+      "hunk": "@@ -109,11 +109,12 @@ The remaining sections apply to test code and shared testing modules.\n   Focused unit tests of scope or wrapper helpers may assert the current context directly when\n   emitting spans would add telemetry setup the test otherwise doesn't need.\n - Within a trace, use `hasSpansSatisfyingExactly(...)`. The trace DSL orders spans parent-first\n-  and sorts siblings by start time, so this also asserts sibling start order. Use\n-  `hasSpansSatisfyingExactlyInAnyOrder(...)` only when correct executions can start sibling spans\n-  in different orders, such as in concurrent tasks or callbacks on other threads. With unordered\n-  matching, select spans by identity or relationship if reordering sibling subtrees can change\n-  their index. `testing.spans()` returns exporter order, not execution order.\n+  and sorts siblings by start time, so this also asserts sibling start order. Prefer\n+  `hasParent(trace.getSpan(i))` when that order fixes the parent's index.\n+  Use `hasSpansSatisfyingExactlyInAnyOrder(...)` only when correct executions can start sibling\n+  spans in different orders, such as in concurrent tasks or callbacks on other threads. With\n+  unordered matching, select spans by identity or relationship if reordering sibling subtrees can\n+  change their index. `testing.spans()` returns exporter order, not execution order.",
+      "id": "PRRT_kwDODJKVX87CI7qO",
+      "opened": "2026-12-10T04:38:58Z",
+      "path": ".github/instructions/java-tests.instructions.md",
+      "replies": [],
+      "reviewed": "c219bbb95846d9680591a3366eb95a1d509d3f8f",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21933#discussion_r4867534957"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "opentelemetrybot"
+      },
+      "body": "Evidence for this change:\n\nClarifies what starter smoke coverage of a capture setting should prove: the wiring controls whether the field is emitted. Exact value formatting and sanitization belong in instrumentation tests. The starter wires several such capture settings, for example in LogbackAppenderInstaller.\n\n- https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21454#discussion_r4709535716",
+      "created": "2026-12-10T04:38:59Z",
+      "hunk": "@@ -19,7 +19,9 @@ and `OpenTelemetryAutoConfiguration`.\n   `smoke-tests/src/test`. It does not exercise the starter or put\n   `OpenTelemetryAutoConfiguration` on its classpath.\n - Use the starter smoke tests when coverage must establish that wiring produces working telemetry,\n-  not merely that a bean exists.\n+  not merely that a bean exists. Smoke coverage of a default-off capture setting should check\n+  that the field is absent by default and present when enabled. Verify exact formatting and\n+  sanitization in instrumentation tests unless starter wiring can change those values.",
+      "id": "PRRT_kwDODJKVX87CI7sH",
+      "opened": "2026-12-10T04:38:59Z",
+      "path": ".github/instructions/spring-boot-starter.instructions.md",
+      "replies": [],
+      "reviewed": "c219bbb95846d9680591a3366eb95a1d509d3f8f",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21933#discussion_r4867535140"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "opentelemetrybot"
+      },
+      "body": "Evidence for this change:\n\nThe muzzle docs did not say that `@NoMuzzle` only skips reference collection for the method body, and does not change JVM linkage. Optional code therefore still needs a runtime check that covers the symbols it uses. ReferenceCollectingClassVisitor confirms the skip behavior.\n\n- https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21869#discussion_r4802879741",
+      "created": "2026-12-10T04:39:00Z",
+      "hunk": "@@ -45,6 +45,11 @@ If your `InstrumentationModule` subclass defines a method with exact same signat\n from `InstrumentationModuleMuzzle`, the muzzle compile plugin will not override your code:\n muzzle will only generate those methods that do not have a custom implementation.\n \n+If only an optional feature references a third-party type, a narrowly scoped `@NoMuzzle` helper\n+can keep that reference out of the module's required symbols. The annotation skips reference\n+collection for the method body, not JVM linkage. Check that the optional symbols are available\n+before executing that code, and extend the check when the helper gains new optional references.",
+      "id": "PRRT_kwDODJKVX87CI7tN",
+      "opened": "2026-12-10T04:39:00Z",
+      "path": "docs/contributing/muzzle.md",
+      "replies": [],
+      "reviewed": "c219bbb95846d9680591a3366eb95a1d509d3f8f",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21933#discussion_r4867535271"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "opentelemetrybot"
+      },
+      "body": "Evidence for this change:\n\nThe existing guidance only shows how to exclude whole regression tasks from metadata collection. Metadata is collected through LibraryTestRunner, so a plain-library regression can keep its spans out of the catalog by using the SDK OpenTelemetryExtension. The Mongo and JDBC tests already do this.\n\n- https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21454#discussion_r4709495387",
+      "created": "2026-12-10T04:39:02Z",
+      "hunk": "@@ -81,6 +81,12 @@ names. A full-suite `testReceiveSpansDisabled` may document default telemetry; a\n regression task does not. Keep regression tasks in `check`, but omit them from the collection script.\n Keep `metadataConfig` labels on the tasks that document non-default telemetry.\n \n+When a focused plain-library regression shares a test task with catalog-producing tests, it can\n+use the SDK's `io.opentelemetry.sdk.testing.junit5.OpenTelemetryExtension` if the library accepts\n+its own `OpenTelemetry` instance. Pass the extension's `getOpenTelemetry()` to the library and\n+assert on `getSpans()` once export is complete. This keeps the regression's spans out of the\n+metadata collector without a collection-only test filter.",
+      "id": "PRRT_kwDODJKVX87CI7uX",
+      "opened": "2026-12-10T04:39:01Z",
+      "path": "instrumentation-docs/readme.md",
+      "replies": [],
+      "reviewed": "c219bbb95846d9680591a3366eb95a1d509d3f8f",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21933#discussion_r4867535400"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "opentelemetrybot"
+      },
+      "body": "Evidence for this change:\n\nThe reviewer asked why a plain `handlers.isEmpty()` check isn't enough. The answer: ZGC and Shenandoah also produce no handlers, and a JFR jvm.gc.duration handler would replace their separate JMX pause and cycle durations. JFR metric names are excluded from JMX.\n\n- https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/20599#discussion_r4583414700\n- https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/20599#discussion_r4654740432",
+      "created": "2026-12-10T04:39:03Z",
+      "hunk": "@@ -144,6 +144,8 @@ static List<RecordedEventHandler> getHandlers(\n       }\n     }\n     // Native Image Serial GC can list collector-specific JFR events without emitting them.\n+    // A general fallback would displace the separate pause and cycle durations that JMX reports\n+    // for ZGC and Shenandoah.\n     // Register the generic handler once, even when both Serial GC MXBeans are present.",
+      "id": "PRRT_kwDODJKVX87CI7v6",
+      "opened": "2026-12-10T04:39:03Z",
+      "path": "instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/HandlerRegistry.java",
+      "replies": [],
+      "reviewed": "c219bbb95846d9680591a3366eb95a1d509d3f8f",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21933#discussion_r4867535566"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "opentelemetrybot"
+      },
+      "body": "Evidence for this change:\n\nExplains at the handler method why event-driven handlers such as GC return an empty period. JfrConfig passes a period to JFR only when a handler supplies one.\n\n- https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/20599#discussion_r4583318538",
+      "created": "2026-12-10T04:39:04Z",
+      "hunk": "@@ -56,10 +56,8 @@ default boolean test(RecordedEvent event) {\n   }\n \n   /**\n-   * Optionally returns a polling duration for JFR events, if present\n-   *\n-   * @return {@link Optional} of {@link Duration} representing polling duration; empty {@link\n-   *     Optional} if no polling\n+   * Returns a period only for events that JFR emits periodically. For events triggered by an\n+   * operation, such as garbage collection, return an empty {@link Optional}.\n    */",
+      "id": "PRRT_kwDODJKVX87CI7xx",
+      "opened": "2026-12-10T04:39:04Z",
+      "path": "instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/RecordedEventHandler.java",
+      "replies": [],
+      "reviewed": "c219bbb95846d9680591a3366eb95a1d509d3f8f",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21933#discussion_r4867535731"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The PR description does not identify a concrete motivating review or example for the new instruction requirements, including histogram bucket advice here. Please link the relevant human reviews and explain what following the revised guidance changes; this traceability is required by `.github/instructions/instruction-authoring.instructions.md:9-12`. Referring only to a “selected merge window” does not provide that basis.",
+      "created": "2026-12-10T04:43:06Z",
+      "hunk": "@@ -30,7 +30,8 @@ SDK support, agent support, and extension modules.\n   - emission boundary and recording point;\n   - span, metric, event, and operation names;\n   - span kind and status;\n-  - metric instrument kind, unit, aggregation meaning, and point attributes;\n+  - metric instrument kind, unit, aggregation meaning, point attributes, and each histogram's\n+    bucket boundary advice where the adopted convention recommends boundaries;",
+      "id": "PRRT_kwDODJKVX87CI_0V",
+      "opened": "2026-12-10T04:43:07Z",
+      "path": ".github/instructions/emitted-telemetry.instructions.md",
+      "replies": [],
+      "reviewed": "c219bbb95846d9680591a3366eb95a1d509d3f8f",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21933#discussion_r4867563158"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "```suggestion\n  not merely that a bean exists.\n```",
+      "created": "2026-12-10T20:38:44Z",
+      "hunk": "@@ -19,7 +19,9 @@ and `OpenTelemetryAutoConfiguration`.\n   `smoke-tests/src/test`. It does not exercise the starter or put\n   `OpenTelemetryAutoConfiguration` on its classpath.\n - Use the starter smoke tests when coverage must establish that wiring produces working telemetry,\n-  not merely that a bean exists.\n+  not merely that a bean exists. Smoke coverage of a default-off capture setting should check\n+  that the field is absent by default and present when enabled. Verify exact formatting and\n+  sanitization in instrumentation tests unless starter wiring can change those values.",
+      "id": "PRRT_kwDODJKVX87CjK5C",
+      "opened": "2026-12-10T20:38:44Z",
+      "path": ".github/instructions/spring-boot-starter.instructions.md",
+      "replies": [],
+      "reviewed": "c219bbb95846d9680591a3366eb95a1d509d3f8f",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21933#discussion_r4878881745"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "```suggestion\n```",
+      "created": "2026-12-10T20:44:52Z",
+      "hunk": "@@ -81,6 +81,12 @@ names. A full-suite `testReceiveSpansDisabled` may document default telemetry; a\n regression task does not. Keep regression tasks in `check`, but omit them from the collection script.\n Keep `metadataConfig` labels on the tasks that document non-default telemetry.\n \n+When a focused plain-library regression shares a test task with catalog-producing tests, it can\n+use the SDK's `io.opentelemetry.sdk.testing.junit5.OpenTelemetryExtension` if the library accepts\n+its own `OpenTelemetry` instance. Pass the extension's `getOpenTelemetry()` to the library and\n+assert on `getSpans()` once export is complete. This keeps the regression's spans out of the\n+metadata collector without a collection-only test filter.\n+",
+      "id": "PRRT_kwDODJKVX87CjV4d",
+      "opened": "2026-12-10T20:44:52Z",
+      "path": "instrumentation-docs/readme.md",
+      "replies": [],
+      "reviewed": "a19353e4a575c2fbdc329862e81e69110f3af699",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21933#discussion_r4878956144"
+    }
+  ]
+}

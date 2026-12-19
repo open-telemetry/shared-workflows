@@ -1,0 +1,40 @@
+{
+  "head": "e37235ff16a495e6c65eb39a5313fdaba7e5c778",
+  "merge": "a8ce9be15033f30a98a10022bca8a99ff7c3f307",
+  "merged": "2026-12-09T23:55:43Z",
+  "missing_roots": 0,
+  "number": 1188,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Both regression tests inspect the span only after the stream context exits, so they would also pass if caller errors were ignored while finalization remained deferred until exit. Assert that the successful chat span is already exported immediately after the consumer returns, before raising the caller error, following the [regression-test guidance](../../AGENTS.md#tests). Apply the same assertion to the async case at line 269.",
+      "created": "2026-12-06T09:07:13Z",
+      "hunk": "@@ -208,3 +208,66 @@ async def test_async_stream_read_error_keeps_partial_response(\n \n     chat = _assert_chat(span_exporter, caller, seen, caplog)\n     _assert_partial_failure(chat, instrument_content_capture)\n+\n+\n+def _messages_api(client: Any, api: str) -> Any:\n+    return client.beta.messages if api == \"beta\" else client.messages\n+\n+\n+def _assert_caller_error_after_drain(chat: Any) -> None:\n+    assert chat.status.status_code is trace.StatusCode.UNSET\n+    assert \"error.type\" not in chat.attributes\n+    assert chat.attributes[GenAIAttributes.GEN_AI_RESPONSE_FINISH_REASONS] == (\n+        \"stop\",\n+    )\n+\n+\n+@pytest.mark.parametrize(\"api\", [\"messages\", \"beta\"])\n+@pytest.mark.parametrize(\"consumer\", list(_CONSUMERS))\n+def test_sync_caller_error_after_drain_keeps_chat_span_status(\n+    consumer,\n+    api,\n+    tracer_provider,\n+    span_exporter,\n+    instrument_no_content,\n+    caplog,\n+):\n+    seen: list[trace.SpanContext] = []\n+    client = observed_client(seen)\n+    tracer = tracer_provider.get_tracer(__name__)\n+    with tracer.start_as_current_span(\"caller\") as caller:\n+        with pytest.raises(ValueError, match=\"caller failed\"):\n+            with _messages_api(client, api).stream(\n+                model=MODEL, max_tokens=10, messages=_MESSAGES\n+            ) as stream:\n+                _CONSUMERS[consumer](stream, caller)",
+      "id": "PRRT_kwDOSbspP87ASCGQ",
+      "opened": "2026-12-06T09:07:14Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_stream_read_context.py",
+      "replies": [],
+      "reviewed": "ad4bb09a109284b46947babf15d1cec0cbb258ef",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1188#discussion_r4816039787"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Both new helpers use `Any` for objects with known SDK types, contrary to the repository's typing guidance. Use the client/resource types for `_messages_api` and `ReadableSpan` for `_assert_caller_error_after_drain` at line 217, narrowing the span's optional `attributes` before indexing.",
+      "created": "2026-12-09T17:21:37Z",
+      "hunk": "@@ -208,3 +208,68 @@ async def test_async_stream_read_error_keeps_partial_response(\n \n     chat = _assert_chat(span_exporter, caller, seen, caplog)\n     _assert_partial_failure(chat, instrument_content_capture)\n+\n+\n+def _messages_api(client: Any, api: str) -> Any:",
+      "id": "PRRT_kwDOSbspP87B5WRa",
+      "opened": "2026-12-09T17:21:37Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_stream_read_context.py",
+      "replies": [],
+      "reviewed": "46d0306163620063d8045acda527425ce463312c",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1188#discussion_r4860689551"
+    }
+  ]
+}

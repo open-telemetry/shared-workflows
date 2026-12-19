@@ -1,0 +1,31 @@
+{
+  "head": "7c0996c3e80157027b446479da505560d1cade41",
+  "merge": "b0dc200c298a94d89e236dd89a6646d452f46f77",
+  "merged": "2026-12-04T04:11:54Z",
+  "missing_roots": 0,
+  "number": 661,
+  "repo": "open-telemetry/semantic-conventions-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new operation-only fallbacks for realtime inference, embeddings, retrieval-client, and agent creation have no reference demonstrations. Existing scenarios include the model or agent name, and none emits `gen_ai.retrieval.client`; the other affected entries are in `model/gen-ai/spans.yaml:413`, `:454`, and `:644`. Add real SDK flows that emit these fallback names when the corresponding value is unavailable, or defer the unsupported fallbacks.",
+      "created": "2026-12-02T01:34:06Z",
+      "hunk": "@@ -260,10 +261,11 @@ spans:\n     requirement_level: recommended\n     kind: client\n     name:\n+      templates:\n+        - \"{gen_ai.operation.name} {gen_ai.request.model}\"\n+        - \"{gen_ai.operation.name}\"",
+      "id": "PRRT_kwDOSUeMrM6-Yk73",
+      "opened": "2026-12-02T01:34:07Z",
+      "path": "model/gen-ai/spans.yaml",
+      "replies": [
+        {
+          "at": "2026-12-02T01:59:56Z",
+          "body": "Not new behavior: `gen_ai.operation.name` is required, while the model/agent name is conditionally required, so the fallback just covers when it's missing. Reverted retrieval client (deprecated).",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/661#discussion_r4763719466"
+        }
+      ],
+      "reviewed": "b19bba559e9ca9e5821f68cdcbd1019585ef9f64",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/661#discussion_r4763518685"
+    }
+  ]
+}

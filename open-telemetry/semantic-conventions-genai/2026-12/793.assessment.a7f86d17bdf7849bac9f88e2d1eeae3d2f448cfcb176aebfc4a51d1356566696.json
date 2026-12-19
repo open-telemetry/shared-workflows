@@ -1,0 +1,39 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "a9f3db82fd816a970631ad57944ff631d1a5babb8df796d78e4cc2055f574bb2",
+  "input_digest": "a7f86d17bdf7849bac9f88e2d1eeae3d2f448cfcb176aebfc4a51d1356566696",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f9e885de64121b5f844a7425365fd6ce7c222e5e/reference/scenarios/anthropic/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/b92f9c2be750ccc87a5ee7840fc1d7b0183a0650/reference/scenarios/anthropic/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f9e885de64121b5f844a7425365fd6ce7c222e5e/reference/scenarios/anthropic/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/b92f9c2be750ccc87a5ee7840fc1d7b0183a0650/reference/scenarios/anthropic/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f9e885de64121b5f844a7425365fd6ce7c222e5e/reference/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/b92f9c2be750ccc87a5ee7840fc1d7b0183a0650/reference/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/c572f3ca5bfb4cff6f6fe8350020507dd86b57f7"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    \"gen_ai.client.inference.usage.output_tokens\": [\n      \"gen_ai.operation.name\",\n      \"gen_ai.provider.name\",\n      \"gen_ai.request.model\",\n      \"gen_ai.response.model\",\n      \"gen_ai.token.modality\",\n      \"server.address\",\n      \"server.port\"\n    ],\n    \"gen_ai.client.inference.usage.reasoning.output_tokens\": [\n      \"gen_ai.operation.name\",\n      \"gen_ai.provider.name\",\n      \"gen_ai.request.model\",\n      \"gen_ai.response.model\",\n      \"server.address\",\n      \"server.port\"\n    ]\n  },",
+          "path": "reference/scenarios/anthropic/data.json",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/b92f9c2be750ccc87a5ee7840fc1d7b0183a0650/reference/scenarios/anthropic/data.json"
+        },
+        "reviewed": {
+          "excerpt": "    \"gen_ai.client.inference.usage.output_tokens\": [\n      \"gen_ai.operation.name\",\n      \"gen_ai.provider.name\",\n      \"gen_ai.request.model\",\n      \"gen_ai.response.model\",\n      \"gen_ai.token.modality\",\n      \"server.address\",\n      \"server.port\"\n    ]\n  },",
+          "path": "reference/scenarios/anthropic/data.json",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/f9e885de64121b5f844a7425365fd6ce7c222e5e/reference/scenarios/anthropic/data.json"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM7DOwl9",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,275 @@
+{
+  "head": "6e98c7f0e62255d868ae2c03e22485f2556c458d",
+  "merge": "10628625cf7d6d5e76d7223aa0480d6ed8208105",
+  "merged": "2026-12-15T15:50:36Z",
+  "missing_roots": 0,
+  "number": 21884,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "If `onCompleted(Response)` cancels its conversion future and starts another request with the same handler, this lookup clears and ends the new request's span while it is still pending. The SDK calls `future.getNow(null)` after the callback, so cancellation can reach this advice even after the original handler ran ([SDK source](https://github.com/AsyncHttpClient/async-http-client/blob/cd1675c876101c27a2094cc84be4e5974decd06c/client/src/main/java/org/asynchttpclient/netty/NettyResponseFuture.java#L301-L307)). Capture the original context on `loadContent` entry, clear the association only if it still matches, and add a regression for reentrant handler reuse.",
+      "created": "2026-12-05T06:05:28Z",
+      "hunk": "@@ -38,7 +45,25 @@ public static class WrapFutureAdvice {\n     @AssignReturned.ToReturned\n     @Advice.OnMethodExit(suppress = Throwable.class, inline = false)\n     public static CompletableFuture<?> onExit(@Advice.Return CompletableFuture<?> result) {\n-      return CompletableFutureWrapper.wrap(result, Context.current());\n+      return CompletableFutureBridge.wrap(result, Context.current());\n+    }\n+  }\n+\n+  @SuppressWarnings(\"unused\")\n+  public static class LoadContentAdvice {\n+\n+    @Advice.OnMethodExit(onThrowable = Throwable.class, suppress = Throwable.class, inline = false)\n+    public static void onExit(\n+        @Advice.This NettyResponseFuture<?> future, @Advice.Thrown @Nullable Throwable throwable) {\n+      // AHC's shared completion future can throw before invoking its terminal handler.\n+      if (!(throwable instanceof CancellationException)) {\n+        return;\n+      }\n+      RequestContext requestContext = ASYNC_HANDLER_REQUEST_CONTEXT.get(future.getAsyncHandler());\n+      if (requestContext != null) {\n+        ASYNC_HANDLER_REQUEST_CONTEXT.set(future.getAsyncHandler(), null);\n+        requestContext.end(null, throwable);\n+      }\n     }",
+      "id": "PRRT_kwDODJKVX87ACYlH",
+      "opened": "2026-12-05T06:05:29Z",
+      "path": "instrumentation/async-http-client/async-http-client-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/asynchttpclient/v2_0/NettyResponseFutureInstrumentation.java",
+      "replies": [
+        {
+          "at": "2026-12-05T17:51:50Z",
+          "body": "Fixed in `1fabe79f`: `loadContent` now captures its original `RequestContext` on entry and only clears/ends the matching association. Added a latest-AHC regression that reuses the handler from `onCompleted` and checks the second span remains pending through the first completion path.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21884#discussion_r4812424478"
+        },
+        {
+          "at": "2026-12-05T17:53:58Z",
+          "body": "Fixed in `1fabe79f`. `loadContent` captures the original request context on entry and only clears and ends it if the handler still owns that context. The regression cancels the conversion inside `onCompleted`, starts a second request with the same handler, and verifies that its span stays open until its own response.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21884#discussion_r4812437011"
+        }
+      ],
+      "reviewed": "a711c868bfcddec19983fb3a3a7abcd7a4073346",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21884#discussion_r4809449554"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This latest-dependency-only test accesses the newer structured-response API entirely through reflection, so the `text(Class)` and structured `create` signatures are not checked at compile time. Add the newer SDK as `testCompileOnly` and call these APIs directly inside the version gate, leaving the baseline runtime dependency unchanged.",
+      "created": "2026-12-05T06:05:28Z",
+      "hunk": "@@ -0,0 +1,254 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+\n+package io.opentelemetry.instrumentation.openai.v1_1;\n+\n+import static io.opentelemetry.instrumentation.testing.util.TestLatestDeps.testLatestDeps;\n+import static io.opentelemetry.sdk.testing.assertj.OpenTelemetryAssertions.assertThat;\n+import static org.assertj.core.api.Assertions.assertThatThrownBy;\n+import static org.junit.jupiter.api.Assumptions.assumeTrue;\n+import static org.mockito.ArgumentMatchers.any;\n+import static org.mockito.Mockito.CALLS_REAL_METHODS;\n+import static org.mockito.Mockito.RETURNS_DEEP_STUBS;\n+import static org.mockito.Mockito.mock;\n+import static org.mockito.Mockito.when;\n+\n+import com.openai.client.OpenAIClientAsync;\n+import com.openai.core.RequestOptions;\n+import com.openai.models.chat.completions.ChatCompletionCreateParams;\n+import com.openai.models.embeddings.EmbeddingCreateParams;\n+import com.openai.models.responses.Response;\n+import com.openai.models.responses.ResponseCreateParams;\n+import com.openai.services.async.ResponseServiceAsync;\n+import io.opentelemetry.api.trace.SpanKind;\n+import io.opentelemetry.api.trace.StatusCode;\n+import io.opentelemetry.context.Context;\n+import io.opentelemetry.context.ContextKey;\n+import io.opentelemetry.context.Scope;\n+import io.opentelemetry.instrumentation.openai.v3_0.OpenAi3TestHelper;\n+import io.opentelemetry.instrumentation.testing.junit.LibraryInstrumentationExtension;\n+import java.lang.reflect.Method;\n+import java.util.concurrent.CancellationException;\n+import java.util.concurrent.CompletableFuture;\n+import java.util.concurrent.CompletionException;\n+import java.util.stream.Stream;\n+import org.junit.jupiter.api.extension.RegisterExtension;\n+import org.junit.jupiter.params.ParameterizedTest;\n+import org.junit.jupiter.params.provider.Arguments;\n+import org.junit.jupiter.params.provider.EnumSource;\n+import org.junit.jupiter.params.provider.MethodSource;\n+import org.junit.jupiter.params.provider.ValueSource;\n+\n+class AsyncCancellationTest {\n+\n+  private static final ContextKey<String> KEY = ContextKey.named(\"test-value\");\n+\n+  @RegisterExtension\n+  private static final LibraryInstrumentationExtension testing =\n+      LibraryInstrumentationExtension.create();\n+\n+  private enum Operation {\n+    CHAT,\n+    EMBEDDINGS,\n+    RESPONSES\n+  }\n+\n+  private static Stream<Arguments> cancellations() {\n+    return Stream.of(Operation.values())\n+        .flatMap(operation ->\n+            Stream.of(false, true)\n+                .flatMap(explicitOptions ->\n+                    Stream.of(false, true)\n+                        .map(interrupt -> Arguments.of(operation, explicitOptions, interrupt))));\n+  }\n+\n+  @ParameterizedTest\n+  @MethodSource(\"cancellations\")\n+  @SuppressWarnings(\"Interruption\") // Verify that both cancellation flags reach the SDK future.\n+  void callerCancellation(\n+      Operation operation, boolean explicitOptions, boolean mayInterruptIfRunning) {\n+    TrackingFuture<Object> source = new TrackingFuture<>(false);\n+    CompletableFuture<?> result = start(operation, source, explicitOptions);\n+    CompletableFuture<?> callback = observe(result);\n+\n+    try (Scope ignored = Context.root().with(KEY, \"canceller\").makeCurrent()) {\n+      assertThat(result.cancel(mayInterruptIfRunning)).isTrue();\n+      assertThat(Context.current().get(KEY)).isEqualTo(\"canceller\");\n+    }\n+\n+    assertThat(source.interrupt).isEqualTo(mayInterruptIfRunning);\n+    assertThat(source.isCancelled()).isTrue();\n+    assertThat(result.isCancelled()).isTrue();\n+    assertThatThrownBy(result::join).isInstanceOf(CancellationException.class);\n+    assertThat(callback.isDone()).isTrue();\n+    assertTraces();\n+  }\n+\n+  @ParameterizedTest\n+  @MethodSource(\"cancellations\")\n+  @SuppressWarnings(\"Interruption\") // Verify that both cancellation flags reach the SDK future.\n+  void rejectedCancellation(\n+      Operation operation, boolean explicitOptions, boolean mayInterruptIfRunning) {\n+    TrackingFuture<Object> source = new TrackingFuture<>(true);\n+    CompletableFuture<?> result = start(operation, source, explicitOptions);\n+    CompletableFuture<?> callback = observe(result);\n+\n+    assertThat(result.cancel(mayInterruptIfRunning)).isFalse();\n+    assertThat(source.interrupt).isEqualTo(mayInterruptIfRunning);\n+    assertThat(source.isDone()).isFalse();\n+    assertThat(result.isDone()).isFalse();\n+    assertThat(testing.spans()).hasSize(1);\n+\n+    IllegalStateException failure = new IllegalStateException(\"request failed\");\n+    try (Scope ignored = Context.root().with(KEY, \"completion\").makeCurrent()) {\n+      source.completeExceptionally(failure);\n+      assertThat(Context.current().get(KEY)).isEqualTo(\"completion\");\n+    }\n+\n+    assertThatThrownBy(result::join).isInstanceOf(CompletionException.class).hasCause(failure);\n+    assertThat(result.isCancelled()).isFalse();\n+    assertThat(callback.isDone()).isTrue();\n+    assertTraces();\n+  }\n+\n+  @ParameterizedTest\n+  @EnumSource(Operation.class)\n+  void sourceCancellation(Operation operation) {\n+    TrackingFuture<Object> source = new TrackingFuture<>(false);\n+    CompletableFuture<?> result = start(operation, source, false);\n+    CompletableFuture<?> callback = observe(result);\n+\n+    source.cancel(false);\n+\n+    assertThat(result.isCancelled()).isTrue();\n+    assertThatThrownBy(result::join).isInstanceOf(CancellationException.class);\n+    assertThat(callback.isDone()).isTrue();\n+    assertTraces();\n+  }\n+\n+  private static CompletableFuture<?> start(\n+      Operation operation, CompletableFuture<Object> source, boolean explicitOptions) {\n+    OpenAIClientAsync delegate = mock(OpenAIClientAsync.class, RETURNS_DEEP_STUBS);\n+    when(delegate.chat().completions().create(any(ChatCompletionCreateParams.class), any()))\n+        .thenAnswer(invocation -> source);\n+    when(delegate.embeddings().create(any(EmbeddingCreateParams.class), any()))\n+        .thenAnswer(invocation -> source);\n+    when(delegate.responses().create(any(ResponseCreateParams.class), any()))\n+        .thenAnswer(invocation -> source);\n+    OpenAIClientAsync client =\n+        OpenAITelemetry.create(testing.getOpenTelemetry()).instrument(delegate);\n+    return testing.runWithSpan(\n+        \"parent\",\n+        () -> {\n+          try (Scope ignored = Context.current().with(KEY, \"caller\").makeCurrent()) {\n+            switch (operation) {\n+              case CHAT:\n+                ChatCompletionCreateParams chat =\n+                    ChatCompletionCreateParams.builder()\n+                        .model(\"test-model\")\n+                        .addUserMessage(\"hi\")\n+                        .build();\n+                return explicitOptions\n+                    ? client.chat().completions().create(chat, RequestOptions.none())\n+                    : client.chat().completions().create(chat);\n+              case EMBEDDINGS:\n+                EmbeddingCreateParams embeddings =\n+                    EmbeddingCreateParams.builder().model(\"test-model\").input(\"hi\").build();\n+                return explicitOptions\n+                    ? client.embeddings().create(embeddings, RequestOptions.none())\n+                    : client.embeddings().create(embeddings);\n+              case RESPONSES:\n+                ResponseCreateParams responses =\n+                    ResponseCreateParams.builder().model(\"test-model\").input(\"hi\").build();\n+                return explicitOptions\n+                    ? client.responses().create(responses, RequestOptions.none())\n+                    : client.responses().create(responses);\n+            }\n+            throw new AssertionError(operation);\n+          }\n+        });\n+  }\n+\n+  private static CompletableFuture<?> observe(CompletableFuture<?> result) {\n+    return result.whenComplete((value, error) ->\n+        testing.runWithSpan(\n+            \"callback\", () -> assertThat(Context.current().get(KEY)).isEqualTo(\"caller\")));\n+  }\n+\n+  private static void assertTraces() {\n+    testing.waitAndAssertTraces(trace ->\n+        trace.hasSpansSatisfyingExactly(\n+            span -> span.hasName(\"parent\").hasNoParent(),\n+            span ->\n+                span.hasKind(SpanKind.CLIENT)\n+                    .hasParent(trace.getSpan(0))\n+                    .hasStatusSatisfying(status -> status.hasCode(StatusCode.ERROR)),\n+            span ->\n+                span.hasName(\"callback\")\n+                    .hasParent(trace.getSpan(0))\n+                    .hasStatusSatisfying(status -> status.hasCode(StatusCode.UNSET))));\n+  }\n+\n+  @ParameterizedTest\n+  @ValueSource(booleans = {false, true})\n+  void structuredCancellationMatchesSdk(boolean explicitOptions)\n+      throws ReflectiveOperationException {\n+    assumeTrue(testLatestDeps());\n+    ResponseCreateParams params =\n+        ResponseCreateParams.builder().model(\"test-model\").input(\"hi\").build();\n+    Object structured =\n+        ResponseCreateParams.Builder.class\n+            .getMethod(\"text\", Class.class)\n+            .invoke(params.toBuilder(), OpenAi3TestHelper.Answer.class);\n+    structured = structured.getClass().getMethod(\"build\").invoke(structured);",
+      "id": "PRRT_kwDODJKVX87ACYlU",
+      "opened": "2026-12-05T06:05:29Z",
+      "path": "instrumentation/openai/openai-java-1.1/library/src/test/java/io/opentelemetry/instrumentation/openai/v1_1/AsyncCancellationTest.java",
+      "replies": [
+        {
+          "at": "2026-12-05T17:51:49Z",
+          "body": "Fixed in `1fabe79f`: the latest-dependency test now calls both structured `create` overloads through a typed method on the existing OpenAI 3.x compile-only helper, comparing the original SDK future with the instrumented future without the helper’s `thenApply` stage.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21884#discussion_r4812424451"
+        },
+        {
+          "at": "2026-12-05T17:53:58Z",
+          "body": "Fixed in `1fabe79f`. The regression now calls both structured overloads through the existing compile-only OpenAI 3 test fixture. The fixture returns the SDK future directly so the test cancels the right stage. The baseline runtime dependency is unchanged.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21884#discussion_r4812437037"
+        }
+      ],
+      "reviewed": "a711c868bfcddec19983fb3a3a7abcd7a4073346",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21884#discussion_r4809449578"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this existing draft PR directly on its verified head open-telemetry/opentelemetry-java-instrumentation:copilot/copilotopen-telemetry-completion-bridge, stacked on #21881. Keep the branch assigned by GitHub Copilot cloud agent. Do not rename it, create a replacement branch, or open another PR. Keep any platform-assigned follow-up branch if GitHub creates one. Leave the base, lower PR, and unrelated instrumentation unchanged.\n\nAsyncHttpClient: fix the reentrant reuse finding in review 6200973706 (comment 4809449554). On newer supported versions, NettyResponseFuture.loadContent can invoke onCompleted and then getNow on its shared conversion future; the application callback can cancel that conversion and start a second request with the same handler before getNow throws CancellationException. The exit advice must not clear or end the second request's state. Use the first request's ownership, for example by capturing the original RequestContext on entry and clearing only a matching association if that request's ordinary callback did not already consume it. Preserve exactly-once ending. Add a deterministic regression that cancels the conversion and starts the second request from inside onCompleted. Hold the second response until the first completion path finishes, verify the second client span has not ended at that checkpoint, then verify it ends with its own successful response. Keep the existing pre-completion cancellation case and baseline compatibility. Forward only to the SDK conversion future; do not abort the HTTP request or call NettyResponseFuture.cancel from the bridge.\n\nNATS: in the library OpenTelemetryConnection.requestAsync, the former SDK whenComplete stage did not install the initiating caller context. On a normal reply, inline dependent callbacks ran under the completion thread's context, and on caller cancellation they ran under the cancelling thread's context. Preserve that no-scope behavior while keeping original SDK cancellation and span end before ordinary publication (the existing wrapWithContext API can use null for both the cancellation and selected contexts). The javaagent wrapper did capture the caller and must still do so. Adjust the shared NATS regression so it verifies the different context contracts instead of requiring library callbacks to inherit the caller, and preserve request cleanup and telemetry checks for both implementations.\n\nOpenAI: address review comment 4809449578 with the existing OpenAi3TestHelper compile-only fixture, not a newer runtime dependency or reflective test calls. A small typed fixture method can return the actual structured create future as CompletableFuture<?>; keep it behind the existing latest-dependency gate. Do not use the existing createStructured helper result for cancellation assertions because that helper appends thenApply and would test a different future. Keep both overloads and compare the original SDK and instrumented behavior. Do not change production OpenAI cancellation policy.\n\nKeep the correction scoped to these cases. Run the narrow Spotless tasks directly and focused relevant test cases, covering baseline and latest dependencies where behavior differs. Report test limitations accurately.",
+      "created": "2026-12-05T17:27:06Z",
+      "hunk": "@@ -38,7 +45,25 @@ public static class WrapFutureAdvice {\n     @AssignReturned.ToReturned\n     @Advice.OnMethodExit(suppress = Throwable.class, inline = false)\n     public static CompletableFuture<?> onExit(@Advice.Return CompletableFuture<?> result) {\n-      return CompletableFutureWrapper.wrap(result, Context.current());\n+      return CompletableFutureBridge.wrap(result, Context.current());\n+    }\n+  }\n+\n+  @SuppressWarnings(\"unused\")\n+  public static class LoadContentAdvice {\n+\n+    @Advice.OnMethodExit(onThrowable = Throwable.class, suppress = Throwable.class, inline = false)\n+    public static void onExit(\n+        @Advice.This NettyResponseFuture<?> future, @Advice.Thrown @Nullable Throwable throwable) {\n+      // AHC's shared completion future can throw before invoking its terminal handler.\n+      if (!(throwable instanceof CancellationException)) {\n+        return;\n+      }\n+      RequestContext requestContext = ASYNC_HANDLER_REQUEST_CONTEXT.get(future.getAsyncHandler());",
+      "id": "PRRT_kwDODJKVX87AJDCB",
+      "opened": "2026-12-05T17:27:05Z",
+      "path": "instrumentation/async-http-client/async-http-client-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/asynchttpclient/v2_0/NettyResponseFutureInstrumentation.java",
+      "replies": [
+        {
+          "at": "2026-12-05T17:51:49Z",
+          "body": "Implemented in `1fabe79f`. NATS library completion now uses null cancellation/selected contexts while the javaagent retains caller-context capture; shared tests cover both contracts. AsyncHttpClient cleanup is guarded by the original request owner with a reentrant reuse regression. OpenAI structured overload coverage now uses the typed compile-only helper. Baseline/latest focused tests and Spotless checks passed.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21884#discussion_r4812424459"
+        }
+      ],
+      "reviewed": "a711c868bfcddec19983fb3a3a7abcd7a4073346",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21884#discussion_r4812268741"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this existing rebased draft PR directly on the verified same-repository head open-telemetry/opentelemetry-java-instrumentation:copilot/copilotopen-telemetry-completion-bridge. Fix only the stale identity expectation in instrumentation-annotations-support/src/test/java/io/opentelemetry/instrumentation/api/annotation/support/async/AsyncOperationEndSupportTest.java. The shouldReturnedDecoratedAsyncWrapper test at line 81 still asserts assertThat(result).isNotSameAs(future) at line 93, although this PR intentionally changes Jdk8AsyncOperationEndStrategy to observe the original CompletionStage and return it unchanged. This assertion caused :instrumentation-annotations-support:test to fail all seven Java matrix variants and the latest-dependencies job in the earlier CI run.\n\nChange the assertion to isSameAs(future) and rename the test to describe returning the original future, such as shouldReturnOriginalAsyncWrapper. Preserve its verifyNoInteractions check before completion, returned value assertion after completion, and verification that the instrumenter ends the operation with the original response. Do not restore wrapper creation or alter production behavior to satisfy the stale test. Keep changes confined to this test and directly necessary formatting. Leave PR #21881, the stack base, and unrelated instrumentation unchanged. The user has already rebased the stack and authorized this second correction.\n\nRun :instrumentation-annotations-support:spotlessApply directly before focused tests covering AsyncOperationEndSupportTest and Jdk8AsyncOperationEndStrategyTest. Do not run spotlessCheck first or use --rerun-tasks. Report any validation limitations accurately. Keep the branch assigned by GitHub Copilot cloud agent. Do not rename it or create a replacement branch. Keep any platform-assigned follow-up branch if GitHub creates one, but do not request a new PR as a workaround.",
+      "created": "2026-12-05T22:22:06Z",
+      "hunk": "@@ -32,10 +32,12 @@ public <REQUEST, RESPONSE> Object end(\n       if (tryToEndSynchronously(instrumenter, context, request, future, responseType)) {\n         return future;\n       }\n-      return endWhenComplete(instrumenter, context, request, future, responseType);\n+      endWhenComplete(instrumenter, context, request, future, responseType);\n+      return future;",
+      "id": "PRRT_kwDODJKVX87AMXVu",
+      "opened": "2026-12-05T22:22:06Z",
+      "path": "instrumentation-annotations-support/src/main/java/io/opentelemetry/instrumentation/api/annotation/support/async/Jdk8AsyncOperationEndStrategy.java",
+      "replies": [
+        {
+          "at": "2026-12-05T22:28:31Z",
+          "body": "Fixed in `3b57dbec`. Spotless and both focused test classes passed. The CI bundle download was unavailable because `gh pr checkout 21884` lacks authentication; Actions logs were checked separately.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21884#discussion_r4813722357"
+        }
+      ],
+      "reviewed": "e6d29d3aed63f0efc7f83291ae5e4bc7e0b2caf5",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21884#discussion_r4813678529"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this existing draft PR directly on its verified head open-telemetry/opentelemetry-java-instrumentation:copilot/copilotopen-telemetry-completion-bridge. Keep the branch assigned by GitHub Copilot cloud agent. Do not rename it, make a replacement branch, or request another PR; keep any platform-assigned follow-up branch if GitHub creates one.\n\nReintroduce the public two-argument convenience overload `CompletableFutureBridge.wrap(source, callerContext)` and one focused test for its no-hook use on this upper PR, where `NettyResponseFutureInstrumentation` already needs it. The lower PR #21881 removed that overload and converted its existing shared behavior tests to explicit no-op hooks in commit a650fae5fedec1dc5b54fcb33c2333a6503d5d03. Start on this upper PR's head; incorporate that lower head into the upper branch so the actual upper PR diff contains the overload and its focused test, preserving all existing upper changes and its current base. Do not push to or modify the lower branch, rewrite branch history, retarget the PR, or change cancellation, context cleanup, or other bridge behavior. Preserve shared bridge tests on the lower layer. Run narrow Spotless apply and focused bridge tests.",
+      "created": "2026-12-06T04:37:16Z",
+      "hunk": "@@ -38,7 +45,32 @@ public static class WrapFutureAdvice {\n     @AssignReturned.ToReturned\n     @Advice.OnMethodExit(suppress = Throwable.class, inline = false)\n     public static CompletableFuture<?> onExit(@Advice.Return CompletableFuture<?> result) {\n-      return CompletableFutureWrapper.wrap(result, Context.current());\n+      return CompletableFutureBridge.wrap(result, Context.current());",
+      "id": "PRRT_kwDODJKVX87AP2I-",
+      "opened": "2026-12-06T04:37:16Z",
+      "path": "instrumentation/async-http-client/async-http-client-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/asynchttpclient/v2_0/NettyResponseFutureInstrumentation.java",
+      "replies": [
+        {
+          "at": "2026-12-06T04:44:22Z",
+          "body": "Fixed in `8dbc4c65` after merging lower head `a650fae5`. Narrow Spotless and focused bridge tests passed. CodeQL skipped Java analysis because its database was too large.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21884#discussion_r4815154517"
+        }
+      ],
+      "reviewed": "3b57dbec60c9dbe01b452996addc4623b225d069",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21884#discussion_r4815133885"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this existing draft PR directly on its verified head open-telemetry/opentelemetry-java-instrumentation:copilot/copilotopen-telemetry-completion-bridge. Keep the branch assigned by GitHub Copilot cloud agent. Do not rename it, create a replacement branch, or open another PR. Keep any platform-assigned follow-up branch if GitHub creates one. Preserve the current base (#21881), draft status, and branch history. Do not update #21881.\n\nRemove test coverage newly introduced by #21884, using the full PR diff against its stacked base a650fae5fedec1dc5b54fcb33c2333a6503d5d03 as the baseline, not just the last commit. Keep all production changes at 8dbc4c65ba91a4be062577a86dd117cceffb1d8a unchanged, including the cancellation fixes, context handling and cleanup, and the two-argument `CompletableFutureBridge.wrap` overload. The user explicitly confirmed keeping those changes. The earlier request to add a dedicated overload test is superseded: remove `wrapWithoutHook` and the other bridge cases introduced here, but keep the shared tests inherited from #21881.\n\nAcross the PR, remove new test files, cases, parameter variants, and assertions or scenarios added to existing tests that expand coverage. Remove fixtures, helpers, imports, and test-only plumbing made unused by this cleanup, including shared testing source sets such as NATS `testing` and OpenAI `openai3-testing`. Preserve all pre-existing test coverage and keep only the minimal adaptations of existing tests required by the retained production behavior, such as changing the pre-existing `AsyncOperationEndSupportTest` identity expectation to the original future. Do not replace deleted coverage with other new coverage or change an existing test to hide a production failure. Do not change production code or published configuration. Run narrow Spotless apply and relevant pre-existing tests where dependencies are available. Verify that the incremental change is test-only and the final PR diff adds no test coverage relative to #21881.",
+      "created": "2026-12-06T04:58:08Z",
+      "hunk": "@@ -28,6 +28,30 @@\n \n class CompletableFutureBridgeTest {\n \n+  @Test\n+  void wrapWithoutHook() {",
+      "id": "PRRT_kwDODJKVX87AQA6c",
+      "opened": "2026-12-06T04:58:07Z",
+      "path": "instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/CompletableFutureBridgeTest.java",
+      "replies": [
+        {
+          "at": "2026-12-06T05:04:59Z",
+          "body": "Removed the PR-added test cases, regression files, and test-only fixture plumbing, restoring the stacked-base versions. The only test difference against `a650fae5` is the original-future identity expectation in `AsyncOperationEndSupportTest`. Commit: `4ab48da5`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21884#discussion_r4815237583"
+        }
+      ],
+      "reviewed": "8dbc4c65ba91a4be062577a86dd117cceffb1d8a",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21884#discussion_r4815203093"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The agent and Spring annotation tests complete the input future directly, so they do not verify cancellation through the value returned by an `@WithSpan` method. Add integration regressions for both `CompletableFuture` and `CompletionStage` declarations that cancel the returned value and verify the original future is cancelled. Assert the resulting trace contains one ended annotation span with the cancellation error.",
+      "created": "2026-12-06T05:14:31Z",
+      "hunk": "@@ -32,10 +32,12 @@ public <REQUEST, RESPONSE> Object end(\n       if (tryToEndSynchronously(instrumenter, context, request, future, responseType)) {\n         return future;\n       }\n-      return endWhenComplete(instrumenter, context, request, future, responseType);\n+      endWhenComplete(instrumenter, context, request, future, responseType);\n+      return future;",
+      "id": "PRRT_kwDODJKVX87AQKeB",
+      "opened": "2026-12-06T05:14:32Z",
+      "path": "instrumentation-annotations-support/src/main/java/io/opentelemetry/instrumentation/api/annotation/support/async/Jdk8AsyncOperationEndStrategy.java",
+      "replies": [],
+      "reviewed": "4ab48da5d36a1e04b3ad9278d8258e0d6142efeb",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21884#discussion_r4815266033"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The bridge tests use only `wrap()` with a fixed, non-null context, leaving the new context-selection behavior used by Pulsar and NATS untested. Add focused cases where the hook selects a context different from the cancellation fallback, returns null, and runs after cancellation has already published. Verify the callback sees the selected, completing-thread, or fallback context respectively, and that the thread's previous context is restored.",
+      "created": "2026-12-06T05:14:32Z",
+      "hunk": "@@ -38,17 +42,36 @@ public static <T> CompletableFuture<T> wrap(\n       CompletableFuture<T> source,\n       Context callerContext,\n       BiConsumer<? super T, ? super Throwable> completionHook) {\n-    CompletableFuture<T> result = new CancellationForwardingFuture<>(source, callerContext);\n+    return wrapWithContext(\n+        source,\n+        callerContext,\n+        (value, error) -> {\n+          completionHook.accept(value, error);\n+          return callerContext;\n+        });\n+  }\n+\n+  /**\n+   * Like {@link #wrap(CompletableFuture, Context, BiConsumer)}, but the hook selects the context\n+   * for this completion. A null context leaves the completing thread's context unchanged. The\n+   * cancellation context is used if caller cancellation publishes before source observation.\n+   */\n+  public static <T> CompletableFuture<T> wrapWithContext(\n+      CompletableFuture<T> source,\n+      @Nullable Context cancellationContext,\n+      CompletionContext<? super T> completionHook) {",
+      "id": "PRRT_kwDODJKVX87AQKej",
+      "opened": "2026-12-06T05:14:32Z",
+      "path": "instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CompletableFutureBridge.java",
+      "replies": [
+        {
+          "at": "2026-12-06T05:30:51Z",
+          "body": "Added shared `wrapWithContext` tests in `9caa73e62a`. They cover a hook-selected context, a null context, and the cancellation fallback when source observation is deferred. Each checks what the inline callback sees and that the thread's previous context is restored.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21884#discussion_r4815315747"
+        }
+      ],
+      "reviewed": "4ab48da5d36a1e04b3ad9278d8258e0d6142efeb",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21884#discussion_r4815266081"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this existing draft PR directly on its verified head open-telemetry/opentelemetry-java-instrumentation:copilot/copilotopen-telemetry-completion-bridge. Keep the branch assigned by GitHub Copilot cloud agent. Do not rename it, create a replacement branch, or request another PR; keep any platform-assigned follow-up branch if GitHub creates one. Preserve the current draft status, stacked base #21881, and branch history. Do not modify #21881.\n\nThe user approved a narrow exception to the no-new-tests decision: add only the shared bridge infrastructure coverage requested in review comment https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21884#discussion_r4815266081, in instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/CompletableFutureBridgeTest.java. Test `wrapWithContext`, not the two-argument `wrap` convenience overload. Cover a hook-selected context different from the cancellation fallback, a null result that leaves the completing thread's context unchanged, and the case where caller cancellation publishes before source observation finishes, using the fallback context rather than the later hook-selected context. Assert what an inline callback sees and that the completing or cancelling thread's previous context is restored. For the ordering case, reuse the existing deterministic deferred-observation or blocked-hook test approach; do not use sleeps or timing guesses. Reuse existing fixtures and coverage where they apply.\n\nKeep this a test-only update to that one shared file. Do not change production code, the overloads, or cancellation behavior. Do not add or restore SDK/module-specific tests, `@WithSpan` integration tests, or the dedicated two-argument overload test. Keep existing tests intact, run narrow Spotless apply and the focused bridge suite where dependencies are available, and report any limitation accurately.",
+      "created": "2026-12-06T05:19:51Z",
+      "hunk": "@@ -38,17 +42,36 @@ public static <T> CompletableFuture<T> wrap(\n       CompletableFuture<T> source,\n       Context callerContext,\n       BiConsumer<? super T, ? super Throwable> completionHook) {\n-    CompletableFuture<T> result = new CancellationForwardingFuture<>(source, callerContext);\n+    return wrapWithContext(\n+        source,\n+        callerContext,\n+        (value, error) -> {\n+          completionHook.accept(value, error);\n+          return callerContext;\n+        });\n+  }\n+\n+  /**\n+   * Like {@link #wrap(CompletableFuture, Context, BiConsumer)}, but the hook selects the context\n+   * for this completion. A null context leaves the completing thread's context unchanged. The\n+   * cancellation context is used if caller cancellation publishes before source observation.\n+   */\n+  public static <T> CompletableFuture<T> wrapWithContext(",
+      "id": "PRRT_kwDODJKVX87AQNNV",
+      "opened": "2026-12-06T05:19:51Z",
+      "path": "instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CompletableFutureBridge.java",
+      "replies": [
+        {
+          "at": "2026-12-06T05:26:02Z",
+          "body": "Added the three focused `wrapWithContext` context-selection and cancellation-ordering tests in `9caa73e6`. Spotless and `CompletableFutureBridgeTest` passed; the diff is limited to that test file.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21884#discussion_r4815302651"
+        }
+      ],
+      "reviewed": "4ab48da5d36a1e04b3ad9278d8258e0d6142efeb",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21884#discussion_r4815283204"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this existing draft #21884 on its verified live head open-telemetry/opentelemetry-java-instrumentation:copilot/copilotopen-telemetry-completion-bridge. Keep the branch assigned by GitHub Copilot cloud agent. Do not rename it, create a replacement branch, or open another PR. Keep any platform-assigned follow-up branch if GitHub creates one. Preserve the draft state, branch history, and stacked base #21881. Do not modify #21881.\n\nRemove `wrapWithContext` and `CompletionContext` from `CompletableFutureBridge`. Use the fixed caller-context implementation from #21881 and keep both `wrap` overloads, including the two-argument convenience overload used by AsyncHttpClient. Keep forwarding `cancel()` to the original SDK future and preserve the existing hook ordering, error precedence, and scope restoration. The bridge should make the supplied caller context current when publishing completion or cancellation to the wrapper, not when running the telemetry hook or calling the SDK's `cancel()`.\n\nConvert all three current production uses of `wrapWithContext` to fixed-context `wrap`. In `PulsarSingletons`, both `receiveAsync()` and `batchReceiveAsync()` must publish inline application callbacks under the captured `parent` even on empty, failed, cancelled, or suppressed receives. Preserve receive telemetry and the exact message context handoff to listeners/processing, including the branch that prepares listener context without starting a receive span. Do not let whether a receive span starts decide the callback context.\n\nIn NATS library `OpenTelemetryConnection.requestAsync`, use the existing captured `parentContext` for publication on every outcome, as the NATS javaagent already does. This intentionally supersedes the earlier decision to preserve the library's no-scope behavior. Keep the SDK request/cancellation target and existing response and error span ending unchanged. Do not change unrelated instrumentation or other cancellation fixes.\n\nRemove the tests specific to the deleted dynamic-context API. Preserve the fixed-context coverage inherited from #21881, including early cancellation and hook failure. Verify that inline callbacks see the full captured caller context rather than an unrelated completing or cancelling thread's context, and that that thread's previous context is restored. Reuse existing focused coverage where it applies. Run the narrow Spotless apply tasks and relevant focused tests where available. Keep validation scoped to this change.",
+      "created": "2026-12-07T03:29:19Z",
+      "hunk": "@@ -316,21 +307,11 @@ public static CompletableFuture<Messages<?>> wrapBatch(\n     }\n \n     Context parent = Context.current();\n-    CompletableFuture<Messages<?>> result = new CompletableFuture<>();\n-    future.whenComplete((messages, throwable) -> {\n-      Context context = startAndEndConsumerReceive(parent, messages, timer, consumer, throwable);\n-      runWithContext(\n-          context,\n-          () -> {\n-            if (throwable != null) {\n-              result.completeExceptionally(throwable);\n-            } else {\n-              result.complete(messages);\n-            }\n-          });\n-    });\n-\n-    return result;\n+    return CompletableFutureBridge.wrapWithContext(",
+      "id": "PRRT_kwDODJKVX87AcqJG",
+      "opened": "2026-12-07T03:29:19Z",
+      "path": "instrumentation/pulsar/pulsar-2.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pulsar/v2_8/telemetry/PulsarSingletons.java",
+      "replies": [
+        {
+          "at": "2026-12-07T03:39:11Z",
+          "body": "Fixed in `ad1be164`. Removed `wrapWithContext`/`CompletionContext`, switched the Pulsar and NATS call sites to fixed caller-context publication, and removed only the tests for the deleted API. Focused Spotless and bridge, NATS, and Pulsar tests passed.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21884#discussion_r4820620773"
+        }
+      ],
+      "reviewed": "9caa73e62a7c53c78ea62f72fdc1cdb5d1774826",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21884#discussion_r4820572104"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "```suggestion\n    // No need to use CompletableFutureBridge.wrap() on the conversion stage. create() handles\n    // cancellation forwarding for the raw response future. As in the SDK, cancelling the\n    // conversion does not cancel the raw request.\n    // https://github.com/openai/openai-java/blob/v4.39.1/openai-java-core/src/main/kotlin/com/openai/services/async/ResponseServiceAsync.kt#L93\n```",
+      "created": "2026-12-07T04:06:00Z",
+      "hunk": "@@ -103,6 +104,9 @@ private CompletableFuture<Object> createStructured(\n       Object structuredParams, RequestOptions requestOptions) throws Throwable {\n     CompletableFuture<Response> future =\n         create(ResponseServiceOverloads.rawParams(structuredParams), requestOptions);\n+    // Preserve the SDK's dependent-stage cancellation: cancelling structured output does not\n+    // cancel the raw response future.\n+    // https://github.com/openai/openai-java/blob/v4.39.1/openai-java-core/src/main/kotlin/com/openai/services/async/ResponseServiceAsync.kt",
+      "id": "PRRT_kwDODJKVX87AdHOh",
+      "opened": "2026-12-07T04:06:00Z",
+      "path": "instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/InstrumentedResponseServiceAsync.java",
+      "replies": [],
+      "reviewed": "ad1be164e1901814cf4246efed5053c6689bffc9",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21884#discussion_r4820765649"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "```suggestion\n    Context context = getContext();\n    if (context != null && ended.compareAndSet(false, true)) {\n      instrumenter().end(context, this, response, error);\n```",
+      "created": "2026-12-07T04:09:12Z",
+      "hunk": "@@ -46,4 +51,11 @@ public NettyRequest getNettyRequest() {\n   public void setNettyRequest(NettyRequest nettyRequest) {\n     this.nettyRequest = nettyRequest;\n   }\n+\n+  public void end(@Nullable Response response, @Nullable Throwable error) {\n+    Context spanContext = getContext();\n+    if (spanContext != null && ended.compareAndSet(false, true)) {\n+      instrumenter().end(spanContext, this, response, error);",
+      "id": "PRRT_kwDODJKVX87AdJ5Z",
+      "opened": "2026-12-07T04:09:12Z",
+      "path": "instrumentation/async-http-client/async-http-client-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/asynchttpclient/v2_0/RequestContext.java",
+      "replies": [],
+      "reviewed": "d6e35c50cea4d690d07d8667f8dff59926553aa2",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21884#discussion_r4820783182"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Remove only the AsyncHttpClient changes from this existing draft PR #21884. Update its verified same-repository head open-telemetry/opentelemetry-java-instrumentation:copilot/copilotopen-telemetry-completion-bridge directly, preserving its draft state, branch history, and stacked base #21881. Keep the branch assigned by GitHub Copilot cloud agent. Do not rename it, create a replacement branch, or open a separate PR. Keep any platform-assigned follow-up branch if GitHub creates one.\n\nRestore the `instrumentation/async-http-client/async-http-client-2.0/javaagent` changes to the stacked base `a650fae5fedec1dc5b54fcb33c2333a6503d5d03`: restore `AsyncCompletionHandlerInstrumentation.java`, `NettyResponseFutureInstrumentation.java`, and `RequestContext.java`, and bring back the module's `CompletableFutureWrapper.java`. Remove the two-argument `CompletableFutureBridge.wrap(source, callerContext)` overload in `instrumentation-api`, which only the AsyncHttpClient switch uses. Keep the shared three-argument bridge and its inherited tests exactly as they are.\n\nThe resulting PR diff against #21881 must have no AsyncHttpClient paths and no shared bridge diff. Preserve every other change in the pre-update head, including the annotation identity expectation, NATS and Pulsar caller-context behavior, and OpenAI wrappers and structured-response comment. Do not touch #21881 or add a test to this PR. Run focused validation for this removal where available.",
+      "created": "2026-12-07T04:20:07Z",
+      "hunk": "@@ -30,6 +35,8 @@ public void transform(TypeTransformer transformer) {\n     transformer.applyAdviceToMethod(\n         named(\"toCompletableFuture\").and(takesNoArguments()).and(returns(CompletableFuture.class)),\n         getClass().getName() + \"$WrapFutureAdvice\");\n+    transformer.applyAdviceToMethod(\n+        named(\"loadContent\").and(takesNoArguments()), getClass().getName() + \"$LoadContentAdvice\");",
+      "id": "PRRT_kwDODJKVX87AdSe9",
+      "opened": "2026-12-07T04:20:07Z",
+      "path": "instrumentation/async-http-client/async-http-client-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/asynchttpclient/v2_0/NettyResponseFutureInstrumentation.java",
+      "replies": [
+        {
+          "at": "2026-12-07T04:32:05Z",
+          "body": "Done in `63fe2143`. Focused Spotless, bridge, and AsyncHttpClient baseline/latest tests passed. CodeQL skipped Java analysis because the database was too large. The PR description’s AsyncHttpClient bullet is now stale and needs removal.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21884#discussion_r4820916205"
+        }
+      ],
+      "reviewed": "83fd7037464a07e131f3b9d70c2838f29e34e671",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21884#discussion_r4820840516"
+    }
+  ]
+}

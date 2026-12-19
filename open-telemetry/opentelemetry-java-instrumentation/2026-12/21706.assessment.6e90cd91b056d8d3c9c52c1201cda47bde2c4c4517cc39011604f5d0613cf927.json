@@ -1,0 +1,99 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "ca23040a982bae6dc9a1f40f6c1875e20b1d0647836bc662da5fe4ed5dc27947",
+  "input_digest": "6e90cd91b056d8d3c9c52c1201cda47bde2c4c4517cc39011604f5d0613cf927",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d892722dcf0de2a20bf602c4d68643df8082f99c/instrumentation/executors/bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/executors/PropagatedContext.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4b1f6b791f730556a6f75a6e4af44681ca6af736/instrumentation/executors/bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/executors/PropagatedContext.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d892722dcf0de2a20bf602c4d68643df8082f99c/instrumentation/executors/bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/executors/TaskAdviceHelper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4b1f6b791f730556a6f75a6e4af44681ca6af736/instrumentation/executors/bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/executors/TaskAdviceHelper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d892722dcf0de2a20bf602c4d68643df8082f99c/instrumentation/executors/javaagent-common/src/main/java/io/opentelemetry/javaagent/instrumentation/executors/common/ForkJoinTaskAdviceHelper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4b1f6b791f730556a6f75a6e4af44681ca6af736/instrumentation/executors/javaagent-common/src/main/java/io/opentelemetry/javaagent/instrumentation/executors/common/ForkJoinTaskAdviceHelper.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Nullable\n  Context getAndClear() {\n    return contextUpdater.getAndSet(this, null);\n  }",
+          "path": "instrumentation/executors/bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/executors/PropagatedContext.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4b1f6b791f730556a6f75a6e4af44681ca6af736/instrumentation/executors/bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/executors/PropagatedContext.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Nullable\n  public Context getAndClear() {\n    return contextUpdater.getAndSet(this, null);\n  }",
+          "path": "instrumentation/executors/bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/executors/PropagatedContext.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d892722dcf0de2a20bf602c4d68643df8082f99c/instrumentation/executors/bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/executors/PropagatedContext.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX8690V76",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7cc692fba61bd24d3a6085bd229fdbbfbd84c175/instrumentation/akka/akka-actor-2.3/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4b1f6b791f730556a6f75a6e4af44681ca6af736/instrumentation/akka/akka-actor-2.3/javaagent/build.gradle.kts"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "testing.suites {\n  register<JvmTestSuite>(\"version25Test\") {\n    dependencies {\n      val scalaVersion = if (otelProps.testLatestDeps) \"2.13\" else \"2.11\"\n      implementation(\n        \"com.typesafe.akka:akka-actor_$scalaVersion:${baseVersion(\"2.5.0\").orLatest(\"2.5.+\")}\",\n      )\n      implementation(project(\":instrumentation:executors:testing\"))\n    }\n  }\n}\n\ntasks {\n  check {\n    dependsOn(testing.suites)\n  }",
+          "path": "instrumentation/akka/akka-actor-2.3/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4b1f6b791f730556a6f75a6e4af44681ca6af736/instrumentation/akka/akka-actor-2.3/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "testing.suites {\n  register<JvmTestSuite>(\"version25Test\") {\n    dependencies {\n      val scalaVersion = if (otelProps.testLatestDeps) \"2.13\" else \"2.11\"\n      implementation(\n        \"com.typesafe.akka:akka-actor_$scalaVersion:${baseVersion(\"2.5.0\").orLatest(\"2.5.+\")}\",\n      )\n      implementation(project(\":instrumentation:executors:testing\"))\n    }\n  }\n\n  executions(\"version25Test\") {\n    register(\"ExecutorsDisabled\") {\n      systemProperty(\"otel.instrumentation.executors.enabled\", \"false\")\n      filter {\n        includeTestsMatching(\"*AkkaExecutorInstrumentationTest.invokeForkJoinTask\")\n        includeTestsMatching(\"*AkkaExecutorInstrumentationTest.submitForkJoinTask\")\n      }\n    }\n  }\n}\n\ntasks {\n  check {\n    dependsOn(testing.suites)\n  }",
+          "path": "instrumentation/akka/akka-actor-2.3/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7cc692fba61bd24d3a6085bd229fdbbfbd84c175/instrumentation/akka/akka-actor-2.3/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX8690yTS",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5e4039babb1d12d7329298e3e3f3b166f9539c27/instrumentation/scala-forkjoin-2.8/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4b1f6b791f730556a6f75a6e4af44681ca6af736/instrumentation/scala-forkjoin-2.8/javaagent/build.gradle.kts"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  testImplementation(project(\":instrumentation:executors:testing\"))\n}\n\nif (otelProps.denyUnsafe) {\n  tasks.withType<Test>().configureEach {\n    enabled = false\n  }\n}",
+          "path": "instrumentation/scala-forkjoin-2.8/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4b1f6b791f730556a6f75a6e4af44681ca6af736/instrumentation/scala-forkjoin-2.8/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "  testImplementation(project(\":instrumentation:executors:testing\"))\n}\n\ntesting.suites {\n  executions(\"test\") {\n    register(\"ExecutorsDisabled\") {\n      systemProperty(\"otel.instrumentation.executors.enabled\", \"false\")\n      filter {\n        includeTestsMatching(\"*ExecutorInstrumentationTest.invokeForkJoinTask\")\n        includeTestsMatching(\"*ExecutorInstrumentationTest.executeForkJoinTask\")\n      }\n    }\n  }\n}\n\ntasks.check {\n  dependsOn(testing.suites)\n}\n\nif (otelProps.denyUnsafe) {\n  tasks.withType<Test>().configureEach {\n    enabled = false\n  }\n}",
+          "path": "instrumentation/scala-forkjoin-2.8/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5e4039babb1d12d7329298e3e3f3b166f9539c27/instrumentation/scala-forkjoin-2.8/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX8691Ga7",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/85195c0bbb52893b20dc644a70168f9ded971d98/instrumentation/executors/javaagent-common/src/main/java/io/opentelemetry/javaagent/instrumentation/executors/common/ForkJoinTaskAdviceHelper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4b1f6b791f730556a6f75a6e4af44681ca6af736/instrumentation/executors/javaagent-common/src/main/java/io/opentelemetry/javaagent/instrumentation/executors/common/ForkJoinTaskAdviceHelper.java"
+      ],
+      "id": "PRRT_kwDODJKVX86-HK-S",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unclear"
+    }
+  ]
+}

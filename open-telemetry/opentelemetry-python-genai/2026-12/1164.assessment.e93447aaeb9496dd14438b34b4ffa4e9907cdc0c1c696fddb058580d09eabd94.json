@@ -1,0 +1,126 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "553df28b85a966ec8be897082649d9e17167debf680fe482d5dfbeaec791ea87",
+  "input_digest": "e93447aaeb9496dd14438b34b4ffa4e9907cdc0c1c696fddb058580d09eabd94",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2ddcadcb880e203983370de761edf018160c21cd/util/opentelemetry-util-genai/src/opentelemetry/util/genai/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/95b4352d262981656152ce4aeae1b452694d1277/util/opentelemetry-util-genai/src/opentelemetry/util/genai/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/95b4352d262981656152ce4aeae1b452694d1277/instrumentation/opentelemetry-instrumentation-genai-openai-agents/src/opentelemetry/instrumentation/genai/openai_agents/__init__.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if envvar == \"true\":\n        return True\n    if envvar and envvar != \"false\":\n        logger.warning(\n            \"%s is not a valid option for `%s` environment variable. Must be one of true, false. Defaulting to `false`.\",\n            envvar,\n            OTEL_PYTHON_OPENAI_AGENTS_DISABLE_TRACE_EXPORT,\n        )\n    return False",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai-agents/src/opentelemetry/instrumentation/genai/openai_agents/__init__.py",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/95b4352d262981656152ce4aeae1b452694d1277/instrumentation/opentelemetry-instrumentation-genai-openai-agents/src/opentelemetry/instrumentation/genai/openai_agents/__init__.py"
+        },
+        "reviewed": {
+          "excerpt": "    if not envvar:\n        return False\n    if envvar in (\"true\", \"1\"):\n        return True",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/utils.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2ddcadcb880e203983370de761edf018160c21cd/util/opentelemetry-util-genai/src/opentelemetry/util/genai/utils.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86-80UM",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2ddcadcb880e203983370de761edf018160c21cd/instrumentation/opentelemetry-instrumentation-genai-openai-agents/README.rst",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/95b4352d262981656152ce4aeae1b452694d1277/instrumentation/opentelemetry-instrumentation-genai-openai-agents/README.rst",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/b9f137771300fe530ccee1dd6bcf09db5625078b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Or set ``OTEL_PYTHON_OPENAI_AGENTS_DISABLE_TRACE_EXPORT=true``.",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai-agents/README.rst",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/95b4352d262981656152ce4aeae1b452694d1277/instrumentation/opentelemetry-instrumentation-genai-openai-agents/README.rst"
+        },
+        "reviewed": {
+          "excerpt": "For auto-instrumentation, set\n``OTEL_INSTRUMENTATION_GENAI_OPENAI_AGENTS_DISABLE_TRACE_EXPORT=true`` before\nstarting the process. ``1`` is also accepted; the default is ``false``. An\nexplicit ``disable_openai_trace_export`` argument takes precedence over the\nenvironment variable.",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai-agents/README.rst",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2ddcadcb880e203983370de761edf018160c21cd/instrumentation/opentelemetry-instrumentation-genai-openai-agents/README.rst"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86-89hO",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2ddcadcb880e203983370de761edf018160c21cd/instrumentation/opentelemetry-instrumentation-genai-openai-agents/README.rst",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/95b4352d262981656152ce4aeae1b452694d1277/instrumentation/opentelemetry-instrumentation-genai-openai-agents/README.rst",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/792c8958c1c2b5db42e6f02419d51adcdd4ca3c9"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    OpenAIAgentsInstrumentor().instrument(disable_openai_trace_export=True)\n\nOr set ``OTEL_PYTHON_OPENAI_AGENTS_DISABLE_TRACE_EXPORT=true``.\n\nThis replaces all trace processors registered with the Agents SDK, including\ncustom ones, until ``uninstrument()`` restores them.",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai-agents/README.rst",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/95b4352d262981656152ce4aeae1b452694d1277/instrumentation/opentelemetry-instrumentation-genai-openai-agents/README.rst"
+        },
+        "reviewed": {
+          "excerpt": "    OpenAIAgentsInstrumentor().instrument(disable_openai_trace_export=True)\n\nFor auto-instrumentation, set\n``OTEL_INSTRUMENTATION_GENAI_OPENAI_AGENTS_DISABLE_TRACE_EXPORT=true`` before\nstarting the process. ``1`` is also accepted; the default is ``false``. An\nexplicit ``disable_openai_trace_export`` argument takes precedence over the\nenvironment variable.",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai-agents/README.rst",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2ddcadcb880e203983370de761edf018160c21cd/instrumentation/opentelemetry-instrumentation-genai-openai-agents/README.rst"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86_CuHR",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ae6525b0b4dac60ae3bf7f2d22d2e1b71bd5d9a4/instrumentation/opentelemetry-instrumentation-genai-openai-agents/src/opentelemetry/instrumentation/genai/openai_agents/environment_variables.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/95b4352d262981656152ce4aeae1b452694d1277/instrumentation/opentelemetry-instrumentation-genai-openai-agents/src/opentelemetry/instrumentation/genai/openai_agents/environment_variables.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/95b4352d262981656152ce4aeae1b452694d1277/instrumentation/opentelemetry-instrumentation-genai-openai-agents/src/opentelemetry/instrumentation/genai/openai_agents/__init__.py"
+      ],
+      "id": "PRRT_kwDOSbspP86_cwiQ",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4b395cc398d99253ddb16034ca7c34c7f70df774/instrumentation/opentelemetry-instrumentation-genai-openai-agents/src/opentelemetry/instrumentation/genai/openai_agents/environment_variables.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/95b4352d262981656152ce4aeae1b452694d1277/instrumentation/opentelemetry-instrumentation-genai-openai-agents/src/opentelemetry/instrumentation/genai/openai_agents/environment_variables.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/95b4352d262981656152ce4aeae1b452694d1277/instrumentation/opentelemetry-instrumentation-genai-openai-agents/src/opentelemetry/instrumentation/genai/openai_agents/__init__.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/0e28ecfd7e57ca8456910d9d2a991f58b10fdf46"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def _get_openai_agents_disable_trace_export() -> bool:\n    \"\"\"Gets whether OpenAI Agents native trace export is disabled from the associated envvar. Defaulting to ``False``.\"\"\"",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai-agents/src/opentelemetry/instrumentation/genai/openai_agents/__init__.py",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/95b4352d262981656152ce4aeae1b452694d1277/instrumentation/opentelemetry-instrumentation-genai-openai-agents/src/opentelemetry/instrumentation/genai/openai_agents/__init__.py"
+        },
+        "reviewed": {
+          "excerpt": "def get_openai_agents_disable_trace_export() -> bool:\n    \"\"\"Gets whether OpenAI Agents native trace export is disabled from the associated envvar. Defaulting to ``False``.\"\"\"",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai-agents/src/opentelemetry/instrumentation/genai/openai_agents/environment_variables.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4b395cc398d99253ddb16034ca7c34c7f70df774/instrumentation/opentelemetry-instrumentation-genai-openai-agents/src/opentelemetry/instrumentation/genai/openai_agents/environment_variables.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87CF-4l",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

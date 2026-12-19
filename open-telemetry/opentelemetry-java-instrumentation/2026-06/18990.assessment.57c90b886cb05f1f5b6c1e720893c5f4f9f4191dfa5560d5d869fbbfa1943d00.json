@@ -1,0 +1,122 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "c385c5908ad92f3339dfba9f6d91879641e8908a49c75b15842ddf4dfcc85497",
+  "input_digest": "57c90b886cb05f1f5b6c1e720893c5f4f9f4191dfa5560d5d869fbbfa1943d00",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7fe4b08dc83192c9d6b57d2bb2a2f79c3a9179d8/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlClientAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7fe4b08dc83192c9d6b57d2bb2a2f79c3a9179d8/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlClientAttributesExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4989331da9c09718c4032c788d1469899d7bd0f2/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlClientAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4989331da9c09718c4032c788d1469899d7bd0f2/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlClientAttributesExtractor.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if (emitOldDatabaseSemconv()) {\n      attributes.put(DB_SYSTEM, getter.getDbSystem(request));\n      attributes.put(DB_USER, getter.getUser(request));\n      attributes.put(DB_NAME, getter.getDbName(request));\n      attributes.put(DB_CONNECTION_STRING, getter.getConnectionString(request));\n    }\n    if (captureQueryParameters && !isBatch) {\n      Map<String, String> queryParameters = getter.getDbQueryParameters(request);\n      if (queryParameters != null && !queryParameters.isEmpty()) {\n        for (Map.Entry<String, String> entry : queryParameters.entrySet()) {\n          attributes.put(DB_QUERY_PARAMETER.getAttributeKey(entry.getKey()), entry.getValue());\n        }\n      }\n    }\n    serverAttributesExtractor.onStart(attributes, parentContext, request);",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlClientAttributesExtractor.java",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4989331da9c09718c4032c788d1469899d7bd0f2/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlClientAttributesExtractor.java"
+        },
+        "reviewed": {
+          "excerpt": "    // calling this last so explicit getDbOperationName(), getDbCollectionName(),\n    // getDbQueryText(), and getDbQuerySummary() implementations can override\n    // the parsed values from above\n    DbClientAttributesExtractor.onStartCommon(attributes, getter, request, captureQueryParameters);\n    serverAttributesExtractor.onStart(attributes, parentContext, request);",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlClientAttributesExtractor.java",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7fe4b08dc83192c9d6b57d2bb2a2f79c3a9179d8/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlClientAttributesExtractor.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86JXo3P",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7fe4b08dc83192c9d6b57d2bb2a2f79c3a9179d8/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlClientAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7fe4b08dc83192c9d6b57d2bb2a2f79c3a9179d8/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlClientAttributesExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4989331da9c09718c4032c788d1469899d7bd0f2/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlClientAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4989331da9c09718c4032c788d1469899d7bd0f2/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlClientAttributesExtractor.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        MultiQuery multiQuery = builder.build();\n        attributes.put(DB_QUERY_TEXT, join(\"; \", multiQuery.getQueryTexts()));\n        attributes.put(DB_QUERY_SUMMARY, multiQuery.getQuerySummary());\n        attributes.put(DB_STORED_PROCEDURE_NAME, multiQuery.getStoredProcedureName());\n      }\n    }\n\n    if (emitStableDatabaseSemconv()) {\n      attributes.put(DB_SYSTEM_NAME, stableDbSystemName(getter.getDbSystemName(request)));\n      attributes.put(DB_NAMESPACE, getter.getDbNamespace(request));\n    }\n    if (emitOldDatabaseSemconv()) {\n      attributes.put(DB_SYSTEM, getter.getDbSystem(request));\n      attributes.put(DB_USER, getter.getUser(request));\n      attributes.put(DB_NAME, getter.getDbName(request));\n      attributes.put(DB_CONNECTION_STRING, getter.getConnectionString(request));\n    }",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlClientAttributesExtractor.java",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4989331da9c09718c4032c788d1469899d7bd0f2/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlClientAttributesExtractor.java"
+        },
+        "reviewed": {
+          "excerpt": "        MultiQuery multiQuery = builder.build();\n        attributes.put(DB_QUERY_TEXT, join(\"; \", multiQuery.getQueryTexts()));\n        attributes.put(DB_QUERY_SUMMARY, multiQuery.getQuerySummary());\n        attributes.put(DB_STORED_PROCEDURE_NAME, multiQuery.getStoredProcedureName());\n      }\n    }\n\n    // calling this last so explicit getDbOperationName(), getDbCollectionName(),\n    // getDbQueryText(), and getDbQuerySummary() implementations can override\n    // the parsed values from above\n    DbClientAttributesExtractor.onStartCommon(attributes, getter, request, captureQueryParameters);",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlClientAttributesExtractor.java",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7fe4b08dc83192c9d6b57d2bb2a2f79c3a9179d8/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlClientAttributesExtractor.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86JXo3W",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7fe4b08dc83192c9d6b57d2bb2a2f79c3a9179d8/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/DbClientSpanNameExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4989331da9c09718c4032c788d1469899d7bd0f2/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/DbClientSpanNameExtractor.java"
+      ],
+      "id": "PRRT_kwDODJKVX86JXo3g",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/15ca877805c09d561d24f6866a2563d350a1fe2e/instrumentation/hbase-client-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/v2_0/HbaseAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4989331da9c09718c4032c788d1469899d7bd0f2/instrumentation/hbase-client-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/v2_0/HbaseAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/3bef9101c877529fb45750ba19c3db12901243e4"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  // Old database semconv still uses db.name, so we must implement the deprecated hook.",
+          "path": "instrumentation/hbase-client-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/v2_0/HbaseAttributesGetter.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4989331da9c09718c4032c788d1469899d7bd0f2/instrumentation/hbase-client-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/v2_0/HbaseAttributesGetter.java"
+        },
+        "reviewed": {
+          "excerpt": "  // Old database semconv still use db.name, so we must implement the deprecated hook.",
+          "path": "instrumentation/hbase-client-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/v2_0/HbaseAttributesGetter.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/15ca877805c09d561d24f6866a2563d350a1fe2e/instrumentation/hbase-client-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/v2_0/HbaseAttributesGetter.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86JpKR9",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/15ca877805c09d561d24f6866a2563d350a1fe2e/instrumentation/hbase-client-2.0/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/testing/AbstractHbaseTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4989331da9c09718c4032c788d1469899d7bd0f2/instrumentation/hbase-client-2.0/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/testing/AbstractHbaseTest.java"
+      ],
+      "id": "PRRT_kwDODJKVX86JpKRc",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/15ca877805c09d561d24f6866a2563d350a1fe2e/instrumentation/hbase-client-2.0/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/testing/AbstractHbaseTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4989331da9c09718c4032c788d1469899d7bd0f2/instrumentation/hbase-client-2.0/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/testing/AbstractHbaseTest.java"
+      ],
+      "id": "PRRT_kwDODJKVX86JpKST",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

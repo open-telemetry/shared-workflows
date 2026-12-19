@@ -1,0 +1,214 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "8b42b16f3320fb59c89a48fbab5e24ecb232c751444ae8d89f021b79268f1042",
+  "input_digest": "bbb08a422259a3f54da7652f7b455ed272cc04b5c46d8a19f111c3303d2b64e4",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/283c228562bd09ec220dd1e16d81200368bec13e/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/TracingList.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b315e31e30cd326da04a2326d8644ff64d5d37fd/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/TracingList.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b315e31e30cd326da04a2326d8644ff64d5d37fd/instrumentation/aws-sdk/aws-sdk-1.11/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsTracingListTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b315e31e30cd326da04a2326d8644ff64d5d37fd/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsProcessTracing.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Override\n  public Iterator<Message> iterator() {\n    Iterator<Message> iterator = super.iterator();\n    if (firstIterator && !inAwsClient()) {\n      firstIterator = false;\n      return TracingIterator.wrap(iterator, this, processingOwnership);\n    }\n    return iterator;\n  }",
+          "path": "instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/TracingList.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b315e31e30cd326da04a2326d8644ff64d5d37fd/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/TracingList.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Override\n  public Iterator<Message> iterator() {\n    return listIterator();\n  }\n\n  @Override\n  public ListIterator<Message> listIterator() {\n    return listIterator(0);\n  }\n\n  @Override\n  public ListIterator<Message> listIterator(int index) {\n    ListIterator<Message> iterator = super.listIterator(index);\n    return inAwsClient() ? iterator : TracingIterator.wrap(iterator, this);\n  }\n\n  @Override\n  public List<Message> subList(int fromIndex, int toIndex) {\n    return new TracingListView(super.subList(fromIndex, toIndex), this);\n  }",
+          "path": "instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/TracingList.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/283c228562bd09ec220dd1e16d81200368bec13e/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/TracingList.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86kHhJ6",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/283c228562bd09ec220dd1e16d81200368bec13e/instrumentation/aws-sdk/aws-sdk-1.11/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsTracingListTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b315e31e30cd326da04a2326d8644ff64d5d37fd/instrumentation/aws-sdk/aws-sdk-1.11/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsTracingListTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        argumentSet(\n            \"split spliterator\",\n            (Consumer<List<Message>>)\n                messages -> {\n                  Spliterator<Message> first = messages.spliterator();\n                  Spliterator<Message> second = first.trySplit();\n                  assertThat(second).isNotNull();\n                  first.forEachRemaining(untraced);\n                  second.forEachRemaining(untraced);\n                }),",
+          "path": "instrumentation/aws-sdk/aws-sdk-1.11/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsTracingListTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b315e31e30cd326da04a2326d8644ff64d5d37fd/instrumentation/aws-sdk/aws-sdk-1.11/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsTracingListTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Test\n  void spliteratorsPreserveParallelTraversalAndCountEachDeliveryOnce()\n      throws ExecutionException, InterruptedException, TimeoutException {\n    SdkInternalList<Message> messages = tracingMessages(MESSAGE_COUNT);\n    Spliterator<Message> probe = messages.spliterator();\n    long originalSize = probe.estimateSize();\n    int originalCharacteristics = probe.characteristics();\n    Spliterator<Message> split = requireNonNull(probe.trySplit());",
+          "path": "instrumentation/aws-sdk/aws-sdk-1.11/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsTracingListTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/283c228562bd09ec220dd1e16d81200368bec13e/instrumentation/aws-sdk/aws-sdk-1.11/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsTracingListTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86kHhKL",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/283c228562bd09ec220dd1e16d81200368bec13e/instrumentation/aws-sdk/aws-sdk-1.11/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/AbstractSqsSuppressReceiveSpansTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b315e31e30cd326da04a2326d8644ff64d5d37fd/instrumentation/aws-sdk/aws-sdk-1.11/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/AbstractSqsSuppressReceiveSpansTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    SqsMetricsAssertions.assertProcessMetrics(testing(), sqsPort, 2);\n  }\n\n  @Test\n  void testSimpleSqsProducerConsumerServicesWithParentSpan() {\n    sqsClient.createQueue(\"testSdkSqs\");",
+          "path": "instrumentation/aws-sdk/aws-sdk-1.11/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/AbstractSqsSuppressReceiveSpansTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b315e31e30cd326da04a2326d8644ff64d5d37fd/instrumentation/aws-sdk/aws-sdk-1.11/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/AbstractSqsSuppressReceiveSpansTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    SqsMetricsAssertions.assertProcessMetrics(testing(), sqsPort, 2);\n  }\n\n  @Test\n  void testRepeatedTraversalCountsDeliveryOnce() {\n    assumeTrue(emitStableMessagingSemconv());\n    String queueUrl = \"http://localhost:\" + sqsPort + \"/000000000000/testSdkSqs\";\n    sqsClient.createQueue(\"testSdkSqs\");\n    sqsClient.sendMessage(new SendMessageRequest(queueUrl, \"message\"));\n    testing().clearData();\n\n    ReceiveMessageResult response = sqsClient.receiveMessage(queueUrl);\n    response.getMessages().forEach(message -> {});\n    response.getMessages().forEach(message -> {});\n\n    SqsMetricsAssertions.assertProcessMetrics(testing(), sqsPort, 2, 1);\n  }\n\n  @Test\n  void testConcurrentTraversalsCountDeliveryOnce()\n      throws ExecutionException, InterruptedException, TimeoutException {",
+          "path": "instrumentation/aws-sdk/aws-sdk-1.11/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/AbstractSqsSuppressReceiveSpansTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/283c228562bd09ec220dd1e16d81200368bec13e/instrumentation/aws-sdk/aws-sdk-1.11/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/AbstractSqsSuppressReceiveSpansTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86kHhKY",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/283c228562bd09ec220dd1e16d81200368bec13e/instrumentation/aws-sdk/aws-sdk-1.11/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/AbstractSqsTracingTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b315e31e30cd326da04a2326d8644ff64d5d37fd/instrumentation/aws-sdk/aws-sdk-1.11/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/AbstractSqsTracingTest.java"
+      ],
+      "id": "PRRT_kwDODJKVX86kHhKl",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21b2e83b4b6977495d704d420005180edaaeb343/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/instrumentation/indy/InstrumentationModuleClassLoader.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b315e31e30cd326da04a2326d8644ff64d5d37fd/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/instrumentation/indy/InstrumentationModuleClassLoader.java"
+      ],
+      "id": "PRRT_kwDODJKVX86kR0ez",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21b2e83b4b6977495d704d420005180edaaeb343/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/instrumentation/indy/InstrumentationModuleClassLoader.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b315e31e30cd326da04a2326d8644ff64d5d37fd/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/instrumentation/indy/InstrumentationModuleClassLoader.java"
+      ],
+      "id": "PRRT_kwDODJKVX86kR0fE",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b0ef9916c0db8ffba5f6a63b5db86614afcaa384/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/TracingList.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b315e31e30cd326da04a2326d8644ff64d5d37fd/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/TracingList.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b315e31e30cd326da04a2326d8644ff64d5d37fd/instrumentation/aws-sdk/aws-sdk-1.11/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsTracingListTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b315e31e30cd326da04a2326d8644ff64d5d37fd/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsProcessTracing.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  static void markProcessingOwnedOutsideSqsSdk(List<?> messages) {\n    if (messages instanceof TracingList) {\n      ((TracingList) messages).processingOwnership.ownedOutsideSqsSdk = true;\n    }\n  }",
+          "path": "instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/TracingList.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b315e31e30cd326da04a2326d8644ff64d5d37fd/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/TracingList.java"
+        },
+        "reviewed": {
+          "excerpt": "  static void markProcessingOwnedOutsideSqsSdk(List<?> messages) {\n    if (messages instanceof TracingList) {\n      ((TracingList) messages).processingOwnedOutsideSqsSdk = true;\n    } else if (messages instanceof TracingListView) {\n      ((TracingListView) messages).tracingList.processingOwnedOutsideSqsSdk = true;\n    }\n  }",
+          "path": "instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/TracingList.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b0ef9916c0db8ffba5f6a63b5db86614afcaa384/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/TracingList.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86leVOq",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b0ef9916c0db8ffba5f6a63b5db86614afcaa384/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/TracingList.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b315e31e30cd326da04a2326d8644ff64d5d37fd/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/TracingList.java"
+      ],
+      "id": "PRRT_kwDODJKVX86leVPH",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/88e06ce97ede3738ab17c35191bd6579f3e7db52/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsProcessTracing.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/88e06ce97ede3738ab17c35191bd6579f3e7db52/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/TracingList.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b315e31e30cd326da04a2326d8644ff64d5d37fd/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsProcessTracing.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b315e31e30cd326da04a2326d8644ff64d5d37fd/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/TracingList.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "   * Disables raw process spans for the exact traced response list passed to this method. The owner\n   * must mark that response before traversal, and only when it will instrument processing itself.\n   * Only the first eligible response iterator can produce raw process spans. Acquiring it consumes\n   * that opportunity even if it is not used. Sublist views are not traced.",
+          "path": "instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsProcessTracing.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b315e31e30cd326da04a2326d8644ff64d5d37fd/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsProcessTracing.java"
+        },
+        "reviewed": {
+          "excerpt": "   * Disables raw process spans for a traced response list and its views. The owner must mark the\n   * list before traversal, and only when it will instrument processing itself. Otherwise, leave raw\n   * tracing enabled.",
+          "path": "instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsProcessTracing.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/88e06ce97ede3738ab17c35191bd6579f3e7db52/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsProcessTracing.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86le1q3",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f5630354d2d30d6547d0054fcb198278e8cf81a3/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/TracingList.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b315e31e30cd326da04a2326d8644ff64d5d37fd/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/TracingList.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Override\n  public Iterator<Message> iterator() {\n    Iterator<Message> iterator = super.iterator();\n    if (firstIterator && !inAwsClient()) {\n      firstIterator = false;\n      return TracingIterator.wrap(iterator, this, processingOwnership);\n    }\n    return iterator;\n  }\n\n  Instrumenter<SqsProcessRequest, Response<?>> getInstrumenter() {\n    return instrumenter;\n  }",
+          "path": "instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/TracingList.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b315e31e30cd326da04a2326d8644ff64d5d37fd/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/TracingList.java"
+        },
+        "reviewed": {
+          "excerpt": "    @Override\n    public ListIterator<Message> listIterator(int index) {\n      ListIterator<Message> iterator = delegate.listIterator(index);\n      return inAwsClient()\n          ? iterator\n          : TracingIterator.wrap(iterator, tracingList, processingOwnership);\n    }\n\n    @Override\n    public List<Message> subList(int fromIndex, int toIndex) {\n      return new TracingListView(delegate.subList(fromIndex, toIndex), tracingList);\n    }\n\n    @Override\n    public void forEach(Consumer<? super Message> action) {\n      iterator().forEachRemaining(action);\n    }\n\n    @Override\n    public Spliterator<Message> spliterator() {\n      Spliterator<Message> spliterator = delegate.spliterator();\n      return inAwsClient()\n          ? spliterator\n          : new TracingSpliterator(spliterator, tracingList, processingOwnership);\n    }",
+          "path": "instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/TracingList.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f5630354d2d30d6547d0054fcb198278e8cf81a3/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/TracingList.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86l7wDp",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86l7xKc",
+      "kind": null,
+      "status": "other"
+    }
+  ]
+}

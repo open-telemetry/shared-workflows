@@ -1,0 +1,193 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "2ce5fc80d0287ce662a8cc600399c105528f7aa0efe95b7db98958dd2552b84d",
+  "input_digest": "d1d675fcc2b91f03c58497ffcafb05cb8198a4c6b3a5f7db7ee16ea02381ac0c",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "id": "PRRT_kwDODJKVX86h-R-V",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86h-SFY",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86h-SeQ",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86h-Su0",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8ada8464b0e2e2ebb3deb2da451de582ea973ed5/instrumentation/jedis/jedis-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/JedisInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8c3f3cb0b79b6725413b3efdff9e8c7c2850f897/instrumentation/jedis/jedis-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/JedisInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8ada8464b0e2e2ebb3deb2da451de582ea973ed5/instrumentation/jedis/jedis-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/JedisConfiguredTargets.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8c3f3cb0b79b6725413b3efdff9e8c7c2850f897/instrumentation/jedis/jedis-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/JedisConfiguredTargets.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/7ccf5c54238c4c7f56e93a793640c0796bcd15c4"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Override\n  public ElementMatcher.Junction<ClassLoader> classLoaderMatcher() {\n    // added in 4.0\n    return hasClassesNamed(\"redis.clients.jedis.CommandArguments\");\n  }\n\n  @Override\n  public List<TypeInstrumentation> typeInstrumentations() {",
+          "path": "instrumentation/jedis/jedis-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/JedisInstrumentationModule.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8c3f3cb0b79b6725413b3efdff9e8c7c2850f897/instrumentation/jedis/jedis-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/JedisInstrumentationModule.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Override\n  public ElementMatcher.Junction<ClassLoader> classLoaderMatcher() {\n    // added in 4.0\n    return hasClassesNamed(\"redis.clients.jedis.CommandArguments\");\n  }\n\n  @Override\n  public void registerVirtualFields(BiConsumer<String, String> virtualFieldRegistrar) {\n    String configuredTarget = JedisConfiguredTargets.ConfiguredTarget.class.getName();\n    virtualFieldRegistrar.accept(\n        \"redis.clients.jedis.providers.JedisConnectionProvider\", configuredTarget);\n    virtualFieldRegistrar.accept(\n        \"redis.clients.jedis.providers.ConnectionProvider\", configuredTarget);\n  }\n\n  @Override\n  public List<TypeInstrumentation> typeInstrumentations() {",
+          "path": "instrumentation/jedis/jedis-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/JedisInstrumentationModule.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8ada8464b0e2e2ebb3deb2da451de582ea973ed5/instrumentation/jedis/jedis-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/JedisInstrumentationModule.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86h-TDJ",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86h-TZA",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86h-T1L",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a230473d861de9ee22834e9d06acc1a1728d80e1/instrumentation/jedis/jedis-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/DefaultJedisSocketFactoryInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8c3f3cb0b79b6725413b3efdff9e8c7c2850f897/instrumentation/jedis/jedis-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/DefaultJedisSocketFactoryInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/0867c7faf11cc0d2bb22ff01bc79a260615c272b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Override\n  public void transform(TypeTransformer transformer) {\n    transformer.applyAdviceToMethod(\n        isConstructor().and(takesArguments(0)),\n        getClass().getName() + \"$InitializedHostAndPortAdvice\");\n    transformer.applyAdviceToMethod(\n        isConstructor().and(takesArgument(0, String.class)).and(takesArgument(1, int.class)),\n        getClass().getName() + \"$HostAndPortPartsAdvice\");",
+          "path": "instrumentation/jedis/jedis-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/DefaultJedisSocketFactoryInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8c3f3cb0b79b6725413b3efdff9e8c7c2850f897/instrumentation/jedis/jedis-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/DefaultJedisSocketFactoryInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Override\n  public void transform(TypeTransformer transformer) {\n    transformer.applyAdviceToMethod(\n        isConstructor().and(takesArgument(0, String.class)).and(takesArgument(1, int.class)),\n        getClass().getName() + \"$HostAndPortPartsAdvice\");",
+          "path": "instrumentation/jedis/jedis-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/DefaultJedisSocketFactoryInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a230473d861de9ee22834e9d06acc1a1728d80e1/instrumentation/jedis/jedis-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/DefaultJedisSocketFactoryInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86iTmci",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a230473d861de9ee22834e9d06acc1a1728d80e1/docs/instrumentation-list.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8c3f3cb0b79b6725413b3efdff9e8c7c2850f897/docs/instrumentation-list.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/f12c309a462d097d4d6f01dcf75a0b5535b77ec6"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  has_javaagent: true\n  javaagent_target_versions:\n  - redis.clients:jedis:[4.0.0-beta1,)",
+          "path": "docs/instrumentation-list.yaml",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8c3f3cb0b79b6725413b3efdff9e8c7c2850f897/docs/instrumentation-list.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  has_javaagent: true\n  javaagent_target_versions:\n  - redis.clients:jedis:[4.0.0,)",
+          "path": "docs/instrumentation-list.yaml",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a230473d861de9ee22834e9d06acc1a1728d80e1/docs/instrumentation-list.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86iTmdA",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e45476af8ec73a0a50450262858481d1948cba36/instrumentation/jedis/jedis-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/Jedis40ClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8c3f3cb0b79b6725413b3efdff9e8c7c2850f897/instrumentation/jedis/jedis-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/Jedis40ClientTest.java"
+      ],
+      "id": "PRRT_kwDODJKVX86iVPnm",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e45476af8ec73a0a50450262858481d1948cba36/instrumentation/jedis/jedis-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/Jedis40ClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8c3f3cb0b79b6725413b3efdff9e8c7c2850f897/instrumentation/jedis/jedis-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/Jedis40ClientTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                            equalTo(NETWORK_PEER_PORT, port),\n                            equalTo(NETWORK_PEER_ADDRESS, ip))));\n\n    if (emitStableDatabaseSemconv()) {\n      testing.waitAndAssertMetrics(\n          \"io.opentelemetry.jedis-4.0\",\n          metric ->\n              metric\n                  .hasName(\"db.client.operation.duration\")\n                  .hasHistogramSatisfying(\n                      histogram ->\n                          histogram.hasPointsSatisfying(\n                              point ->\n                                  point\n                                      .hasAttribute(DB_OPERATION_NAME, \"SET\")\n                                      .hasAttribute(SERVER_ADDRESS, configuredHost)\n                                      .hasAttribute(SERVER_PORT, (long) configuredPort))));\n    }\n  }",
+          "path": "instrumentation/jedis/jedis-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/Jedis40ClientTest.java",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8c3f3cb0b79b6725413b3efdff9e8c7c2850f897/instrumentation/jedis/jedis-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/Jedis40ClientTest.java"
+        },
+        "reviewed": {
+          "excerpt": "                            equalTo(NETWORK_PEER_PORT, port),\n                            equalTo(NETWORK_PEER_ADDRESS, ip))));\n  }",
+          "path": "instrumentation/jedis/jedis-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/Jedis40ClientTest.java",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e45476af8ec73a0a50450262858481d1948cba36/instrumentation/jedis/jedis-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/Jedis40ClientTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86iVPn5",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8826b999f4a270e2ad37975a84aba011e08e6b80/instrumentation/jedis/jedis-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/Jedis40ClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8c3f3cb0b79b6725413b3efdff9e8c7c2850f897/instrumentation/jedis/jedis-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/Jedis40ClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/a9b506789b229c5f71bcc93b2cf589351f3a2be6"
+      ],
+      "id": "PRRT_kwDODJKVX86koRbQ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8826b999f4a270e2ad37975a84aba011e08e6b80/instrumentation/jedis/jedis-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/JedisSentinel40ClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8c3f3cb0b79b6725413b3efdff9e8c7c2850f897/instrumentation/jedis/jedis-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/JedisSentinel40ClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/ababfe92384c13b90a9c475584862bf9b1b594f1"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @BeforeAll\n  static void setup() throws Exception {\n    int masterPort = PortUtils.findOpenPorts(3);\n    replicaPort = masterPort + 1;\n    sentinelPort = masterPort + 2;",
+          "path": "instrumentation/jedis/jedis-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/JedisSentinel40ClientTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8c3f3cb0b79b6725413b3efdff9e8c7c2850f897/instrumentation/jedis/jedis-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/JedisSentinel40ClientTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @BeforeAll\n  static void setup() throws Exception {\n    int masterPort = PortUtils.findOpenPort();\n    replicaPort = PortUtils.findOpenPort();\n    sentinelPort = PortUtils.findOpenPort();",
+          "path": "instrumentation/jedis/jedis-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/JedisSentinel40ClientTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8826b999f4a270e2ad37975a84aba011e08e6b80/instrumentation/jedis/jedis-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/JedisSentinel40ClientTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86koY3S",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,131 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "5b58d3a05e594f1ffb4294e272fe17e61e9959e3a581d3f4ee3c67f620db919e",
+  "input_digest": "d41338bae095954486593ebdbaa6f060a988349689934f580f45108f78436bcb",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fd0d701bfc5ef77c98c459cbc180d679b71163db/instrumentation/hikaricp-3.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/hikaricp/v3_0/HikariInstrumentationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bbf941491eaf9144c4611f619bf2bc73b52a0261/instrumentation/hikaricp-3.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/hikaricp/v3_0/HikariInstrumentationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bbf941491eaf9144c4611f619bf2bc73b52a0261/instrumentation/hikaricp-3.0/testing/src/main/java/io/opentelemetry/instrumentation/hikaricp/AbstractHikariInstrumentationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/0bfad2cc5dd0ca6b087a032b67fa90b5554987f3"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Override\n  protected void configure(HikariConfig poolConfig, MetricsTrackerFactory userTracker) {\n    if (userTracker != null) {\n      poolConfig.setMetricsTrackerFactory(userTracker);\n    }\n  }",
+          "path": "instrumentation/hikaricp-3.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/hikaricp/v3_0/HikariInstrumentationTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bbf941491eaf9144c4611f619bf2bc73b52a0261/instrumentation/hikaricp-3.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/hikaricp/v3_0/HikariInstrumentationTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Override\n  protected void configure(HikariConfig poolConfig, @Nullable MetricsTrackerFactory userTracker) {\n    if (userTracker != null) {\n      poolConfig.setMetricsTrackerFactory(userTracker);\n    }\n  }",
+          "path": "instrumentation/hikaricp-3.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/hikaricp/v3_0/HikariInstrumentationTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fd0d701bfc5ef77c98c459cbc180d679b71163db/instrumentation/hikaricp-3.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/hikaricp/v3_0/HikariInstrumentationTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Xwa8k",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fd0d701bfc5ef77c98c459cbc180d679b71163db/instrumentation/hikaricp-3.0/testing/src/main/java/io/opentelemetry/instrumentation/hikaricp/AbstractHikariInstrumentationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bbf941491eaf9144c4611f619bf2bc73b52a0261/instrumentation/hikaricp-3.0/testing/src/main/java/io/opentelemetry/instrumentation/hikaricp/AbstractHikariInstrumentationTest.java"
+      ],
+      "id": "PRRT_kwDODJKVX86Xwa9B",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0bfad2cc5dd0ca6b087a032b67fa90b5554987f3/instrumentation/hikaricp-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hikaricp/v3_0/HikariSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bbf941491eaf9144c4611f619bf2bc73b52a0261/instrumentation/hikaricp-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hikaricp/v3_0/HikariSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/443ae21d4714a468ee8ec39c140e6d4a5a956c1d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static final VirtualField<HikariConfig, Boolean> GENERATED_POOL_NAME_FIELD =\n      VirtualField.find(HikariConfig.class, Boolean.class);",
+          "path": "instrumentation/hikaricp-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hikaricp/v3_0/HikariSingletons.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bbf941491eaf9144c4611f619bf2bc73b52a0261/instrumentation/hikaricp-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hikaricp/v3_0/HikariSingletons.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static final VirtualField<HikariConfig, Boolean> generatedPoolNameField =\n      VirtualField.find(HikariConfig.class, Boolean.class);",
+          "path": "instrumentation/hikaricp-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hikaricp/v3_0/HikariSingletons.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0bfad2cc5dd0ca6b087a032b67fa90b5554987f3/instrumentation/hikaricp-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hikaricp/v3_0/HikariSingletons.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86X4g9d",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0bfad2cc5dd0ca6b087a032b67fa90b5554987f3/instrumentation/hikaricp-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hikaricp/v3_0/HikariSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bbf941491eaf9144c4611f619bf2bc73b52a0261/instrumentation/hikaricp-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hikaricp/v3_0/HikariSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bbf941491eaf9144c4611f619bf2bc73b52a0261/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcConnectionPoolNameUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bbf941491eaf9144c4611f619bf2bc73b52a0261/instrumentation/hikaricp-3.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/hikaricp/v3_0/HikariInstrumentationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/443ae21d4714a468ee8ec39c140e6d4a5a956c1d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static String getDataSourceName(HikariConfig config) {\n    if (config.getDataSource() == null && config.getDataSourceClassName() != null) {\n      return JdbcConnectionPoolNameUtil.poolName(\n          config.getDataSourceProperties(), DEFAULT_DATA_SOURCE_NAME);\n    }\n\n    DbInfo dbInfo =\n        JdbcConnectionUrlParser.parse(config.getJdbcUrl(), config.getDataSourceProperties());\n    return JdbcConnectionPoolNameUtil.poolName(dbInfo, DEFAULT_DATA_SOURCE_NAME);\n  }",
+          "path": "instrumentation/hikaricp-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hikaricp/v3_0/HikariSingletons.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bbf941491eaf9144c4611f619bf2bc73b52a0261/instrumentation/hikaricp-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hikaricp/v3_0/HikariSingletons.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static String getDataSourceName(HikariConfig config) {\n    DbInfo dbInfo =\n        JdbcConnectionUrlParser.parse(config.getJdbcUrl(), config.getDataSourceProperties());\n    return JdbcConnectionPoolNameUtil.poolName(dbInfo, DEFAULT_DATA_SOURCE_NAME);\n  }",
+          "path": "instrumentation/hikaricp-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hikaricp/v3_0/HikariSingletons.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0bfad2cc5dd0ca6b087a032b67fa90b5554987f3/instrumentation/hikaricp-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hikaricp/v3_0/HikariSingletons.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86X4g9g",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/443ae21d4714a468ee8ec39c140e6d4a5a956c1d/instrumentation/hikaricp-3.0/library/src/main/java/io/opentelemetry/instrumentation/hikaricp/v3_0/HikariTelemetry.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bbf941491eaf9144c4611f619bf2bc73b52a0261/instrumentation/hikaricp-3.0/library/src/main/java/io/opentelemetry/instrumentation/hikaricp/v3_0/HikariTelemetry.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/443ae21d4714a468ee8ec39c140e6d4a5a956c1d/instrumentation/hikaricp-3.0/library/src/main/java/io/opentelemetry/instrumentation/hikaricp/v3_0/OpenTelemetryMetricsTrackerFactory.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bbf941491eaf9144c4611f619bf2bc73b52a0261/instrumentation/hikaricp-3.0/library/src/main/java/io/opentelemetry/instrumentation/hikaricp/v3_0/OpenTelemetryMetricsTrackerFactory.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/443ae21d4714a468ee8ec39c140e6d4a5a956c1d/instrumentation/hikaricp-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hikaricp/v3_0/HikariSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bbf941491eaf9144c4611f619bf2bc73b52a0261/instrumentation/hikaricp-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hikaricp/v3_0/HikariSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/5cbecc91322f47a763de8a46f65bac068a7b1162"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public MetricsTrackerFactory createMetricsTrackerFactory(\n      @Nullable MetricsTrackerFactory delegate) {\n    return new OpenTelemetryMetricsTrackerFactory(openTelemetry, delegate);\n  }\n}",
+          "path": "instrumentation/hikaricp-3.0/library/src/main/java/io/opentelemetry/instrumentation/hikaricp/v3_0/HikariTelemetry.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bbf941491eaf9144c4611f619bf2bc73b52a0261/instrumentation/hikaricp-3.0/library/src/main/java/io/opentelemetry/instrumentation/hikaricp/v3_0/HikariTelemetry.java"
+        },
+        "reviewed": {
+          "excerpt": "  public MetricsTrackerFactory createMetricsTrackerFactory(\n      @Nullable MetricsTrackerFactory delegate) {\n    return new OpenTelemetryMetricsTrackerFactory(openTelemetry, delegate, null);\n  }\n\n  /**\n   * Returns a new {@link MetricsTrackerFactory} that uses {@code poolNameOverride} for\n   * OpenTelemetry metrics. Trackers created by the {@code delegate} metrics tracker factory will\n   * continue to use the pool name provided by HikariCP.\n   */\n  public MetricsTrackerFactory createMetricsTrackerFactory(\n      @Nullable MetricsTrackerFactory delegate, String poolNameOverride) {\n    return new OpenTelemetryMetricsTrackerFactory(openTelemetry, delegate, poolNameOverride);\n  }\n}",
+          "path": "instrumentation/hikaricp-3.0/library/src/main/java/io/opentelemetry/instrumentation/hikaricp/v3_0/HikariTelemetry.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/443ae21d4714a468ee8ec39c140e6d4a5a956c1d/instrumentation/hikaricp-3.0/library/src/main/java/io/opentelemetry/instrumentation/hikaricp/v3_0/HikariTelemetry.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86YQWfS",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

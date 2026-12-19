@@ -1,0 +1,124 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "c5bf5d19bb0c090b154ba792745c058164a526fad5a618fb7288d15fd87a082e",
+  "input_digest": "4cddadda5841b291ffd9c71b1625b9ee61a42700677abf47407e5aa700f55368",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/cb8faf0d46caed44265cc0c49c895f5dc229015b/.github/instructions/instrumentation.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/25d069f538494f1670882673f96c9104d6a59086/.github/instructions/instrumentation.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/b57a74b14a6a32e194e58b3a9de84c0365d1b16e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "**Tests.** For every new or changed instrumented method, list which of these are missing and flag\nthe PR. Only count variants the API actually has and paths that apply to it: sync | async |\nstreaming | provider error | stream closed early | content capture on | content capture off\n(content absent).",
+          "path": ".github/instructions/instrumentation.instructions.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/25d069f538494f1670882673f96c9104d6a59086/.github/instructions/instrumentation.instructions.md"
+        },
+        "reviewed": {
+          "excerpt": "**Tests.** For every new or changed instrumented method, list which of these are missing and flag\nthe PR: sync | async | streaming | provider error | stream closed early | content capture on |\ncontent capture off (content absent).",
+          "path": ".github/instructions/instrumentation.instructions.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/cb8faf0d46caed44265cc0c49c895f5dc229015b/.github/instructions/instrumentation.instructions.md"
+        }
+      },
+      "id": "PRRT_kwDOSbspP860VdFl",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/cb8faf0d46caed44265cc0c49c895f5dc229015b/.github/instructions/instrumentation.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/25d069f538494f1670882673f96c9104d6a59086/.github/instructions/instrumentation.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/b57a74b14a6a32e194e58b3a9de84c0365d1b16e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "**Performance.** Flag per-call work that can run once at instrument time (imports, signature\ninspection, feature checks - binding each call's arguments is per-call work), per-chunk stream\nprocessing that re-joins or re-parses everything accumulated so far, and blocking work on async\ncode paths.",
+          "path": ".github/instructions/instrumentation.instructions.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/25d069f538494f1670882673f96c9104d6a59086/.github/instructions/instrumentation.instructions.md"
+        },
+        "reviewed": {
+          "excerpt": "**Performance.** Flag per-call work that can run once at instrument time (imports, signature\nbinding, feature checks), per-chunk stream processing that re-joins or re-parses everything\naccumulated so far, and blocking work on async code paths.",
+          "path": ".github/instructions/instrumentation.instructions.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/cb8faf0d46caed44265cc0c49c895f5dc229015b/.github/instructions/instrumentation.instructions.md"
+        }
+      },
+      "id": "PRRT_kwDOSbspP860VdGD",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/cb8faf0d46caed44265cc0c49c895f5dc229015b/instrumentation/AGENTS.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/25d069f538494f1670882673f96c9104d6a59086/instrumentation/AGENTS.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/b57a74b14a6a32e194e58b3a9de84c0365d1b16e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- Don't invent `'unknown'`, `''`, or `0` for missing optional attributes - leave them unset,\n  unless semconv defines a fallback value (e.g. `unknown` for `gen_ai.provider.name`). Omit\n  optional list attributes when empty; follow the attribute's semconv requirement level otherwise.",
+          "path": "instrumentation/AGENTS.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/25d069f538494f1670882673f96c9104d6a59086/instrumentation/AGENTS.md"
+        },
+        "reviewed": {
+          "excerpt": "- Don't invent `'unknown'`, `''`, or `0` for missing optional attributes - leave them unset,\n  unless semconv defines a fallback value (e.g. `unknown` for `gen_ai.provider.name`). Omit\n  optional list attributes when empty; required ones (e.g. `gen_ai.response.finish_reasons`) are\n  still recorded.",
+          "path": "instrumentation/AGENTS.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/cb8faf0d46caed44265cc0c49c895f5dc229015b/instrumentation/AGENTS.md"
+        }
+      },
+      "id": "PRRT_kwDOSbspP860VdG7",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/cb8faf0d46caed44265cc0c49c895f5dc229015b/instrumentation/AGENTS.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/25d069f538494f1670882673f96c9104d6a59086/instrumentation/AGENTS.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/b57a74b14a6a32e194e58b3a9de84c0365d1b16e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "### One span per operation\n\n- When one wrapped entry point calls another wrapped one for the same logical operation (e.g.\n  `run` calls `run_async`), emit only the outer span. Distinct nested operations - tools run by\n  an agent, nested workflows, individual items of a batch - still get their own spans. Test nested\n  and threaded topologies for duplicate spans.",
+          "path": "instrumentation/AGENTS.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/25d069f538494f1670882673f96c9104d6a59086/instrumentation/AGENTS.md"
+        },
+        "reviewed": {
+          "excerpt": "### One span per operation\n\n- When one wrapped entry point calls another wrapped one in the same library (e.g. `run` calls\n  `run_async`, or a batch API calls the single-item API), emit only the outer span. Test nested\n  and threaded topologies for duplicate spans.",
+          "path": "instrumentation/AGENTS.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/cb8faf0d46caed44265cc0c49c895f5dc229015b/instrumentation/AGENTS.md"
+        }
+      },
+      "id": "PRRT_kwDOSbspP860VdGo",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/cb8faf0d46caed44265cc0c49c895f5dc229015b/instrumentation/AGENTS.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/25d069f538494f1670882673f96c9104d6a59086/instrumentation/AGENTS.md"
+      ],
+      "id": "PRRT_kwDOSbspP860VdHJ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

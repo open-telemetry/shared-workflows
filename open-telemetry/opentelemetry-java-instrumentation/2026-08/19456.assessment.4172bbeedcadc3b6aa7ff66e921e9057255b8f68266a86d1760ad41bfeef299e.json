@@ -1,0 +1,265 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "df4f1d62558ecd1477f44821a5e789abf79ae67f0454155ac11a17becc068cb1",
+  "input_digest": "4172bbeedcadc3b6aa7ff66e921e9057255b8f68266a86d1760ad41bfeef299e",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/28de05e1608cf2e7ccee6a35e071eea16935ee14/instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationBoundLongCounter165Incubator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7bcb704461f1d11a70df3da6320645b4c0fb2798/instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationBoundLongCounter165Incubator.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private final BoundLongCounter delegate;\n\n  static ApplicationBoundLongCounter165Incubator create(\n      LongCounter agentCounter, Attributes attributes) {\n    return new ApplicationBoundLongCounter165Incubator(\n        ((ExtendedLongCounter) agentCounter).bind(attributes));\n  }\n\n  private ApplicationBoundLongCounter165Incubator(BoundLongCounter delegate) {\n    this.delegate = delegate;\n  }\n\n  @Override\n  public void add(long value) {\n    delegate.add(value);\n  }\n\n  @Override\n  public void add(long value, application.io.opentelemetry.context.Context applicationContext) {\n    delegate.add(value, AgentContextStorage.getAgentContext(applicationContext));\n  }",
+          "path": "instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationBoundLongCounter165Incubator.java",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7bcb704461f1d11a70df3da6320645b4c0fb2798/instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationBoundLongCounter165Incubator.java"
+        },
+        "reviewed": {
+          "excerpt": "  private final LongCounter agentCounter;\n  private final Attributes attributes;\n\n  ApplicationBoundLongCounter165Incubator(LongCounter agentCounter, Attributes attributes) {\n    this.agentCounter = agentCounter;\n    this.attributes = attributes;\n  }\n\n  @Override\n  public void add(long value) {\n    agentCounter.add(value, attributes);\n  }\n\n  @Override\n  public void add(long value, application.io.opentelemetry.context.Context applicationContext) {\n    agentCounter.add(value, attributes, AgentContextStorage.getAgentContext(applicationContext));\n  }",
+          "path": "instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationBoundLongCounter165Incubator.java",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/28de05e1608cf2e7ccee6a35e071eea16935ee14/instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationBoundLongCounter165Incubator.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86XqX2B",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/28de05e1608cf2e7ccee6a35e071eea16935ee14/instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationDoubleCounter165Incubator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/28de05e1608cf2e7ccee6a35e071eea16935ee14/instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationBoundDoubleCounter165Incubator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7bcb704461f1d11a70df3da6320645b4c0fb2798/instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationDoubleCounter165Incubator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7bcb704461f1d11a70df3da6320645b4c0fb2798/instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationBoundDoubleCounter165Incubator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/daf6b7c5ecf7a13a6e1b2972e0b479c245ad2202"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private final BoundDoubleCounter delegate;\n\n  static ApplicationBoundDoubleCounter165Incubator create(\n      DoubleCounter agentCounter, Attributes attributes) {\n    return new ApplicationBoundDoubleCounter165Incubator(\n        ((ExtendedDoubleCounter) agentCounter).bind(attributes));\n  }\n\n  private ApplicationBoundDoubleCounter165Incubator(BoundDoubleCounter delegate) {\n    this.delegate = delegate;\n  }\n\n  @Override\n  public void add(double value) {\n    delegate.add(value);\n  }\n\n  @Override\n  public void add(double value, application.io.opentelemetry.context.Context applicationContext) {\n    delegate.add(value, AgentContextStorage.getAgentContext(applicationContext));\n  }",
+          "path": "instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationBoundDoubleCounter165Incubator.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7bcb704461f1d11a70df3da6320645b4c0fb2798/instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationBoundDoubleCounter165Incubator.java"
+        },
+        "reviewed": {
+          "excerpt": "  private final DoubleCounter agentCounter;\n  private final Attributes attributes;\n\n  ApplicationBoundDoubleCounter165Incubator(DoubleCounter agentCounter, Attributes attributes) {\n    this.agentCounter = agentCounter;\n    this.attributes = attributes;\n  }\n\n  @Override\n  public void add(double value) {\n    agentCounter.add(value, attributes);\n  }\n\n  @Override\n  public void add(double value, application.io.opentelemetry.context.Context applicationContext) {\n    agentCounter.add(value, attributes, AgentContextStorage.getAgentContext(applicationContext));\n  }",
+          "path": "instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationBoundDoubleCounter165Incubator.java",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/28de05e1608cf2e7ccee6a35e071eea16935ee14/instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationBoundDoubleCounter165Incubator.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86XqX2f",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/28de05e1608cf2e7ccee6a35e071eea16935ee14/instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationLongUpDownCounter165Incubator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/28de05e1608cf2e7ccee6a35e071eea16935ee14/instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationBoundLongUpDownCounter165Incubator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7bcb704461f1d11a70df3da6320645b4c0fb2798/instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationLongUpDownCounter165Incubator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7bcb704461f1d11a70df3da6320645b4c0fb2798/instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationBoundLongUpDownCounter165Incubator.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private final BoundLongUpDownCounter delegate;\n\n  static ApplicationBoundLongUpDownCounter165Incubator create(\n      LongUpDownCounter agentCounter, Attributes attributes) {\n    return new ApplicationBoundLongUpDownCounter165Incubator(\n        ((ExtendedLongUpDownCounter) agentCounter).bind(attributes));\n  }\n\n  private ApplicationBoundLongUpDownCounter165Incubator(BoundLongUpDownCounter delegate) {\n    this.delegate = delegate;\n  }\n\n  @Override\n  public void add(long value) {\n    delegate.add(value);\n  }\n\n  @Override\n  public void add(long value, application.io.opentelemetry.context.Context applicationContext) {\n    delegate.add(value, AgentContextStorage.getAgentContext(applicationContext));\n  }",
+          "path": "instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationBoundLongUpDownCounter165Incubator.java",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7bcb704461f1d11a70df3da6320645b4c0fb2798/instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationBoundLongUpDownCounter165Incubator.java"
+        },
+        "reviewed": {
+          "excerpt": "  private final LongUpDownCounter agentCounter;\n  private final Attributes attributes;\n\n  ApplicationBoundLongUpDownCounter165Incubator(\n      LongUpDownCounter agentCounter, Attributes attributes) {\n    this.agentCounter = agentCounter;\n    this.attributes = attributes;\n  }\n\n  @Override\n  public void add(long value) {\n    agentCounter.add(value, attributes);\n  }\n\n  @Override\n  public void add(long value, application.io.opentelemetry.context.Context applicationContext) {\n    agentCounter.add(value, attributes, AgentContextStorage.getAgentContext(applicationContext));\n  }",
+          "path": "instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationBoundLongUpDownCounter165Incubator.java",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/28de05e1608cf2e7ccee6a35e071eea16935ee14/instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationBoundLongUpDownCounter165Incubator.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86XqX20",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/28de05e1608cf2e7ccee6a35e071eea16935ee14/instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationBoundDoubleUpDownCounter165Incubator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7bcb704461f1d11a70df3da6320645b4c0fb2798/instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationBoundDoubleUpDownCounter165Incubator.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private final BoundDoubleUpDownCounter delegate;\n\n  static ApplicationBoundDoubleUpDownCounter165Incubator create(\n      DoubleUpDownCounter agentCounter, Attributes attributes) {\n    return new ApplicationBoundDoubleUpDownCounter165Incubator(\n        ((ExtendedDoubleUpDownCounter) agentCounter).bind(attributes));\n  }\n\n  private ApplicationBoundDoubleUpDownCounter165Incubator(BoundDoubleUpDownCounter delegate) {\n    this.delegate = delegate;\n  }\n\n  @Override\n  public void add(double value) {\n    delegate.add(value);\n  }\n\n  @Override\n  public void add(double value, application.io.opentelemetry.context.Context applicationContext) {\n    delegate.add(value, AgentContextStorage.getAgentContext(applicationContext));\n  }",
+          "path": "instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationBoundDoubleUpDownCounter165Incubator.java",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7bcb704461f1d11a70df3da6320645b4c0fb2798/instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationBoundDoubleUpDownCounter165Incubator.java"
+        },
+        "reviewed": {
+          "excerpt": "  private final DoubleUpDownCounter agentCounter;\n  private final Attributes attributes;\n\n  ApplicationBoundDoubleUpDownCounter165Incubator(\n      DoubleUpDownCounter agentCounter, Attributes attributes) {\n    this.agentCounter = agentCounter;\n    this.attributes = attributes;\n  }\n\n  @Override\n  public void add(double value) {\n    agentCounter.add(value, attributes);\n  }\n\n  @Override\n  public void add(double value, application.io.opentelemetry.context.Context applicationContext) {\n    agentCounter.add(value, attributes, AgentContextStorage.getAgentContext(applicationContext));\n  }",
+          "path": "instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationBoundDoubleUpDownCounter165Incubator.java",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/28de05e1608cf2e7ccee6a35e071eea16935ee14/instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationBoundDoubleUpDownCounter165Incubator.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86XqX3Q",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/28de05e1608cf2e7ccee6a35e071eea16935ee14/instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationBoundLongHistogram165Incubator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7bcb704461f1d11a70df3da6320645b4c0fb2798/instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationBoundLongHistogram165Incubator.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private final BoundLongHistogram delegate;\n\n  static ApplicationBoundLongHistogram165Incubator create(\n      LongHistogram agentHistogram, Attributes attributes) {\n    return new ApplicationBoundLongHistogram165Incubator(\n        ((ExtendedLongHistogram) agentHistogram).bind(attributes));\n  }\n\n  private ApplicationBoundLongHistogram165Incubator(BoundLongHistogram delegate) {\n    this.delegate = delegate;\n  }\n\n  @Override\n  public void record(long value) {\n    delegate.record(value);\n  }\n\n  @Override\n  public void record(long value, application.io.opentelemetry.context.Context applicationContext) {\n    delegate.record(value, AgentContextStorage.getAgentContext(applicationContext));\n  }",
+          "path": "instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationBoundLongHistogram165Incubator.java",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7bcb704461f1d11a70df3da6320645b4c0fb2798/instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationBoundLongHistogram165Incubator.java"
+        },
+        "reviewed": {
+          "excerpt": "  private final LongHistogram agentHistogram;\n  private final Attributes attributes;\n\n  ApplicationBoundLongHistogram165Incubator(LongHistogram agentHistogram, Attributes attributes) {\n    this.agentHistogram = agentHistogram;\n    this.attributes = attributes;\n  }\n\n  @Override\n  public void record(long value) {\n    agentHistogram.record(value, attributes);\n  }\n\n  @Override\n  public void record(long value, application.io.opentelemetry.context.Context applicationContext) {\n    agentHistogram.record(\n        value, attributes, AgentContextStorage.getAgentContext(applicationContext));\n  }",
+          "path": "instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationBoundLongHistogram165Incubator.java",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/28de05e1608cf2e7ccee6a35e071eea16935ee14/instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationBoundLongHistogram165Incubator.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86XqX3w",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/28de05e1608cf2e7ccee6a35e071eea16935ee14/instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationDoubleHistogram165Incubator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/28de05e1608cf2e7ccee6a35e071eea16935ee14/instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationBoundDoubleHistogram165Incubator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7bcb704461f1d11a70df3da6320645b4c0fb2798/instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationDoubleHistogram165Incubator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7bcb704461f1d11a70df3da6320645b4c0fb2798/instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationBoundDoubleHistogram165Incubator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/daf6b7c5ecf7a13a6e1b2972e0b479c245ad2202"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private final BoundDoubleHistogram delegate;\n\n  static ApplicationBoundDoubleHistogram165Incubator create(\n      DoubleHistogram agentHistogram, Attributes attributes) {\n    return new ApplicationBoundDoubleHistogram165Incubator(\n        ((ExtendedDoubleHistogram) agentHistogram).bind(attributes));\n  }\n\n  private ApplicationBoundDoubleHistogram165Incubator(BoundDoubleHistogram delegate) {\n    this.delegate = delegate;\n  }\n\n  @Override\n  public void record(double value) {\n    delegate.record(value);\n  }\n\n  @Override\n  public void record(\n      double value, application.io.opentelemetry.context.Context applicationContext) {\n    delegate.record(value, AgentContextStorage.getAgentContext(applicationContext));\n  }",
+          "path": "instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationBoundDoubleHistogram165Incubator.java",
+          "source": "merged-3",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7bcb704461f1d11a70df3da6320645b4c0fb2798/instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationBoundDoubleHistogram165Incubator.java"
+        },
+        "reviewed": {
+          "excerpt": "  private final DoubleHistogram agentHistogram;\n  private final Attributes attributes;\n\n  ApplicationBoundDoubleHistogram165Incubator(\n      DoubleHistogram agentHistogram, Attributes attributes) {\n    this.agentHistogram = agentHistogram;\n    this.attributes = attributes;\n  }\n\n  @Override\n  public void record(double value) {\n    agentHistogram.record(value, attributes);\n  }\n\n  @Override\n  public void record(\n      double value, application.io.opentelemetry.context.Context applicationContext) {\n    agentHistogram.record(\n        value, attributes, AgentContextStorage.getAgentContext(applicationContext));\n  }",
+          "path": "instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationBoundDoubleHistogram165Incubator.java",
+          "source": "reviewed-3",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/28de05e1608cf2e7ccee6a35e071eea16935ee14/instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationBoundDoubleHistogram165Incubator.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86XqX4R",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/28de05e1608cf2e7ccee6a35e071eea16935ee14/instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationBoundLongGauge165Incubator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7bcb704461f1d11a70df3da6320645b4c0fb2798/instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationBoundLongGauge165Incubator.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private final BoundLongGauge delegate;\n\n  static ApplicationBoundLongGauge165Incubator create(LongGauge agentGauge, Attributes attributes) {\n    return new ApplicationBoundLongGauge165Incubator(\n        ((ExtendedLongGauge) agentGauge).bind(attributes));\n  }\n\n  private ApplicationBoundLongGauge165Incubator(BoundLongGauge delegate) {\n    this.delegate = delegate;\n  }\n\n  @Override\n  public void set(long value) {\n    delegate.set(value);\n  }\n\n  @Override\n  public void set(long value, application.io.opentelemetry.context.Context applicationContext) {\n    delegate.set(value, AgentContextStorage.getAgentContext(applicationContext));\n  }",
+          "path": "instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationBoundLongGauge165Incubator.java",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7bcb704461f1d11a70df3da6320645b4c0fb2798/instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationBoundLongGauge165Incubator.java"
+        },
+        "reviewed": {
+          "excerpt": "  private final LongGauge agentGauge;\n  private final Attributes attributes;\n\n  ApplicationBoundLongGauge165Incubator(LongGauge agentGauge, Attributes attributes) {\n    this.agentGauge = agentGauge;\n    this.attributes = attributes;\n  }\n\n  @Override\n  public void set(long value) {\n    agentGauge.set(value, attributes);\n  }\n\n  @Override\n  public void set(long value, application.io.opentelemetry.context.Context applicationContext) {\n    agentGauge.set(value, attributes, AgentContextStorage.getAgentContext(applicationContext));\n  }",
+          "path": "instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationBoundLongGauge165Incubator.java",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/28de05e1608cf2e7ccee6a35e071eea16935ee14/instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationBoundLongGauge165Incubator.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86XqX4z",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/28de05e1608cf2e7ccee6a35e071eea16935ee14/instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationDoubleGauge165Incubator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/28de05e1608cf2e7ccee6a35e071eea16935ee14/instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationBoundDoubleGauge165Incubator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7bcb704461f1d11a70df3da6320645b4c0fb2798/instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationDoubleGauge165Incubator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7bcb704461f1d11a70df3da6320645b4c0fb2798/instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationBoundDoubleGauge165Incubator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/daf6b7c5ecf7a13a6e1b2972e0b479c245ad2202"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private final BoundDoubleGauge delegate;\n\n  static ApplicationBoundDoubleGauge165Incubator create(\n      DoubleGauge agentGauge, Attributes attributes) {\n    return new ApplicationBoundDoubleGauge165Incubator(\n        ((ExtendedDoubleGauge) agentGauge).bind(attributes));\n  }\n\n  private ApplicationBoundDoubleGauge165Incubator(BoundDoubleGauge delegate) {\n    this.delegate = delegate;\n  }\n\n  @Override\n  public void set(double value) {\n    delegate.set(value);\n  }\n\n  @Override\n  public void set(double value, application.io.opentelemetry.context.Context applicationContext) {\n    delegate.set(value, AgentContextStorage.getAgentContext(applicationContext));\n  }",
+          "path": "instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationBoundDoubleGauge165Incubator.java",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7bcb704461f1d11a70df3da6320645b4c0fb2798/instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationBoundDoubleGauge165Incubator.java"
+        },
+        "reviewed": {
+          "excerpt": "  private final DoubleGauge agentGauge;\n  private final Attributes attributes;\n\n  ApplicationBoundDoubleGauge165Incubator(DoubleGauge agentGauge, Attributes attributes) {\n    this.agentGauge = agentGauge;\n    this.attributes = attributes;\n  }\n\n  @Override\n  public void set(double value) {\n    agentGauge.set(value, attributes);\n  }\n\n  @Override\n  public void set(double value, application.io.opentelemetry.context.Context applicationContext) {\n    agentGauge.set(value, attributes, AgentContextStorage.getAgentContext(applicationContext));\n  }",
+          "path": "instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationBoundDoubleGauge165Incubator.java",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/28de05e1608cf2e7ccee6a35e071eea16935ee14/instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationBoundDoubleGauge165Incubator.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86XqX5Q",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/eb2b0d47a3c83ce768ba089a2df37ca783e395e4/instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationBoundDoubleCounter165Incubator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7bcb704461f1d11a70df3da6320645b4c0fb2798/instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationBoundDoubleCounter165Incubator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/eb2b0d47a3c83ce768ba089a2df37ca783e395e4/instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationBoundDoubleGauge165Incubator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7bcb704461f1d11a70df3da6320645b4c0fb2798/instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationBoundDoubleGauge165Incubator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/eb2b0d47a3c83ce768ba089a2df37ca783e395e4/instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationBoundDoubleHistogram165Incubator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7bcb704461f1d11a70df3da6320645b4c0fb2798/instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationBoundDoubleHistogram165Incubator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/eb2b0d47a3c83ce768ba089a2df37ca783e395e4/instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationBoundDoubleUpDownCounter165Incubator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7bcb704461f1d11a70df3da6320645b4c0fb2798/instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationBoundDoubleUpDownCounter165Incubator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/765d1b70e0cdb637ca798b706466461fc12f7515"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  static ApplicationBoundDoubleCounter165Incubator create(\n      DoubleCounter agentCounter, Attributes attributes) {\n    return new ApplicationBoundDoubleCounter165Incubator(\n        ((ExtendedDoubleCounter) agentCounter).bind(attributes));\n  }",
+          "path": "instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationBoundDoubleCounter165Incubator.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7bcb704461f1d11a70df3da6320645b4c0fb2798/instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationBoundDoubleCounter165Incubator.java"
+        },
+        "reviewed": {
+          "excerpt": "  static ApplicationBoundDoubleCounter165Incubator create(\n      DoubleCounter agentCounter, Attributes attributes) {\n    if (agentCounter instanceof ExtendedDoubleCounter) {\n      BoundDoubleCounter boundCounter = ((ExtendedDoubleCounter) agentCounter).bind(attributes);\n      return new ApplicationBoundDoubleCounter165Incubator(\n          boundCounter::add, (context, value) -> boundCounter.add(value, context));\n    }\n    return new ApplicationBoundDoubleCounter165Incubator(\n        value -> agentCounter.add(value, attributes),\n        (context, value) -> agentCounter.add(value, attributes, context));\n  }",
+          "path": "instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationBoundDoubleCounter165Incubator.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/eb2b0d47a3c83ce768ba089a2df37ca783e395e4/instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationBoundDoubleCounter165Incubator.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86YPkyF",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/eb2b0d47a3c83ce768ba089a2df37ca783e395e4/instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationDoubleCounter165Incubator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7bcb704461f1d11a70df3da6320645b4c0fb2798/instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationDoubleCounter165Incubator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/eb2b0d47a3c83ce768ba089a2df37ca783e395e4/instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationBoundDoubleCounter165Incubator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7bcb704461f1d11a70df3da6320645b4c0fb2798/instrumentation/opentelemetry-api/opentelemetry-api-1.65/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_65/incubator/metrics/ApplicationBoundDoubleCounter165Incubator.java"
+      ],
+      "id": "PRRT_kwDODJKVX86YPoYb",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

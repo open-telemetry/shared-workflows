@@ -1,0 +1,73 @@
+{
+  "head": "e6f19c72ddc0f2daff572c4e3615fc86891e6c9d",
+  "merge": "9f1a81d92cec9d77efe1f4387bf8004c62fa7377",
+  "merged": "2026-12-01T20:05:17Z",
+  "missing_roots": 0,
+  "number": 21770,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Apply both changes directly to this existing PR, `open-telemetry/opentelemetry-java-instrumentation#21770`, on its verified head branch `otelbot/instruction-audit-6d981e98a5c95f7030bf172cb0bd2bf7fec25add-937fc27265a742ad64196bac8ca25dc0e9ac85ac5f170fb1e8f303836661dda4`. Do not create a separate PR as a workaround. Keep the assigned branch and do not rename or replace it. If GitHub creates a platform-assigned follow-up branch, keep that branch as assigned.\n\n1. In `.github/instructions/testing-modes.instructions.md`, remove `Reuse a named local when assertions share the same expectation.` and restore the inline-first rule for short mode-dependent expected values: `When a short expected value varies by mode, keep the conditional at the assertion site.` Preserve the `null` explanation and existing examples. Do not add a different blanket reuse rule. The original justification in #21748 was two attributes in a single Spymemcached assertion block; existing locals like that can stay, and that test is out of scope.\n2. In this PR's existing test diff, undo any short expected-value extraction whose only reuse is the same assertion copied between mutually exclusive branches. In particular, restore the inline `testLatestDeps() ? 0L : null` expectations in `CouchbaseClient31Test.testEmitsSpans` and `asyncWriteEmitsLifecycleSpans`, and restore the inline status and error-type expectations in the analogous `CouchbaseClient32Test.testEmitsSpans` branches. Apply the same criterion to the other changes in this PR only. Preserve existing extractions used by distinct assertions that can run together, such as the Kafka span and metric checks, unless the extraction only crosses mutually exclusive branches. Preserve all expected values, absent attributes, and trace shapes. Leave unrelated tests alone.\n\nFollow the repository guidance. Run narrow formatting and relevant targeted tests where feasible. Compare the final diff with the PR base to confirm both changes without unrelated edits.",
+      "created": "2026-12-01T18:17:11Z",
+      "hunk": "@@ -122,11 +122,12 @@ void testEmitsSpans() throws UnknownHostException {\n     }\n \n     String hostAddress = InetAddress.getByName(couchbase.getHost()).getHostAddress();\n+    Long expectedRetries = testLatestDeps() ? 0L : null;",
+      "id": "PRRT_kwDODJKVX86-Nxy9",
+      "opened": "2026-12-01T18:17:10Z",
+      "path": "instrumentation/couchbase/couchbase-3.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_1/CouchbaseClient31Test.java",
+      "replies": [
+        {
+          "at": "2026-12-01T18:30:56Z",
+          "body": "Implemented and pushed as `5c491268`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21770#discussion_r4758977994"
+        }
+      ],
+      "reviewed": "07d488b1f3f842e047e8a65ba016abcd2acfbddb",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21770#discussion_r4758797852"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this same PR, open-telemetry/opentelemetry-java-instrumentation#21770, directly on its existing head `otelbot/instruction-audit-6d981e98a5c95f7030bf172cb0bd2bf7fec25add-937fc27265a742ad64196bac8ca25dc0e9ac85ac5f170fb1e8f303836661dda4`. Do not create a separate PR. Keep the assigned branch and do not rename or replace it. If GitHub creates a platform-assigned follow-up branch, keep that branch as assigned.\n\nThe user clarified the rule: for a short mode-dependent expected value, use a named local only when multiple attributes in one attribute assertion group intentionally share that value. This supersedes the earlier direction to keep extractions used by distinct assertions that run together. Separate spans, a span and a metric, span status versus attributes, and mutually exclusive branches do not make a single assertion group.\n\n1. In `.github/instructions/testing-modes.instructions.md`, keep the inline-first rule and make this narrow allowance explicit in the same bullet. Do not restore the blanket reuse sentence or make extraction mandatory. Preserve the existing examples, null/absence guidance, and nontrivial-helper guidance. The original motivating example from #21748 is `DB_RESPONSE_STATUS_CODE` and `ERROR_TYPE` sharing an expected code within one `hasAttributesSatisfyingExactly(...)` call in `SpymemcachedTest.storeRejectedAsTooLarge`; do not modify that test.\n2. Apply this criterion only to the extractions introduced by this PR. Keep the Couchbase 3.1 and 3.2 changes out of the PR. Undo the GraphQL local shared across two spans, the Kafka Streams locals shared across distinct spans or metrics, and the Lettuce locals introduced to share between a span and a metric or between span statuses. In `AbstractLettuceSyncClientTest` transaction cases, `transactionSpan(...)` passes `errorType` and `responseStatusCode` into the same attribute assertion group. A local may be kept for those two inputs when they intentionally share one value in that group, but do not reuse it in a separate metric assertion. Inline the short expected span status where it is shared across spans. Check the whole final diff for every remaining introduced local; only the one-attribute-group use is allowed.\n\nPreserve expected values, absent attributes, and assertion coverage. Leave pre-existing code outside this PR's changes alone. Run the narrow relevant formatting and tests where feasible. Compare the final diff with main before reporting completion.",
+      "created": "2026-12-01T18:34:53Z",
+      "hunk": "@@ -109,9 +109,8 @@ selects such behavior.\n \n ## Expected values\n \n-- Assert invariant keys and values directly. Prefer a simple inline conditional for a short\n-  mode-dependent expected value. Reuse a named local when assertions share the same expectation.\n-  `null` means the attribute must be absent:\n+- Assert invariant keys and values directly. When a short expected value varies by mode, keep the",
+      "id": "PRRT_kwDODJKVX86-OUMg",
+      "opened": "2026-12-01T18:34:53Z",
+      "path": ".github/instructions/testing-modes.instructions.md",
+      "replies": [
+        {
+          "at": "2026-12-01T18:47:34Z",
+          "body": "Updated the guidance and retained named locals only for shared attributes within the same `hasAttributesSatisfyingExactly(...)` call. Removed the cross-span and cross-metric extractions; commit `bdeac05a`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21770#discussion_r4759185045"
+        }
+      ],
+      "reviewed": "5c49126877509874307092139eb9059e18793a0b",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21770#discussion_r4759027534"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This removes the shared-expectation exception that the PR says it is auditing and instead requires short mode-dependent conditionals to stay at each assertion site. That directly contradicts the new shared locals, such as Lettuce's `expectedErrorType` and Kafka Streams' `expectedApplicationGroup`, so a subsequent audit following this guidance would undo these changes. Please retain the named-local exception so the instructions and refactoring express the same policy.",
+      "created": "2026-12-01T18:35:37Z",
+      "hunk": "@@ -109,9 +109,8 @@ selects such behavior.\n \n ## Expected values\n \n-- Assert invariant keys and values directly. Prefer a simple inline conditional for a short\n-  mode-dependent expected value. Reuse a named local when assertions share the same expectation.\n-  `null` means the attribute must be absent:\n+- Assert invariant keys and values directly. When a short expected value varies by mode, keep the\n+  conditional at the assertion site. `null` means the attribute must be absent:",
+      "id": "PRRT_kwDODJKVX86-OVmB",
+      "opened": "2026-12-01T18:35:38Z",
+      "path": ".github/instructions/testing-modes.instructions.md",
+      "replies": [
+        {
+          "at": "2026-12-01T18:52:29Z",
+          "body": "The mismatch is fixed in bdeac05ad2. The guidance now allows a shared local only within one attribute assertion group, and the diff no longer extracts values across spans or metrics. The remaining Lettuce locals each feed two attributes in a single group.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21770#discussion_r4759246348"
+        }
+      ],
+      "reviewed": "5c49126877509874307092139eb9059e18793a0b",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21770#discussion_r4759036798"
+    }
+  ]
+}

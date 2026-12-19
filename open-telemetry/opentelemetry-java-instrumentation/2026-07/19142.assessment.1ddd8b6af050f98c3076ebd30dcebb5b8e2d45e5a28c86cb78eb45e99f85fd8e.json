@@ -1,0 +1,192 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "8074f46c62b1249ec38e98ae7136b684cbc1262a60f2114a80392f7d655bc0f8",
+  "input_digest": "1ddd8b6af050f98c3076ebd30dcebb5b8e2d45e5a28c86cb78eb45e99f85fd8e",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "id": "PRRT_kwDODJKVX86PILd8",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/01875d013cc1d3f1e668c1da59e1a0d1468814df/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/instrumentation/InstrumentationModuleInstaller.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/90a4de99f59545516de86a3f2c34ae692995bca5/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/instrumentation/InstrumentationModuleInstaller.java"
+      ],
+      "id": "PRRT_kwDODJKVX86PIROE",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/afa2a783213b22a0b10fb09ee081f3bf24902c41/javaagent-extension-api/src/main/java/io/opentelemetry/javaagent/extension/instrumentation/InstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/90a4de99f59545516de86a3f2c34ae692995bca5/javaagent-extension-api/src/main/java/io/opentelemetry/javaagent/extension/instrumentation/InstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/ab4342309afe371bdbb1b4f06e0fba580accd596"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  /**\n   * Returns a list of helper class names that must be defined in the class loader of the\n   * instrumented library instead of an isolated instrumentation module class loader.\n   *\n   * <p>The agent automatically determines whether to inject all helper classes or load them in an\n   * isolated class loader, typically based on whether the module uses inlined or non-inlined\n   * advice. This method only has an effect when isolated loading is used; when all helper classes\n   * are injected, they are already defined in the class loader of the instrumented library.\n   *\n   * <p>Override this method when a helper class must access package-private members of an\n   * instrumented library class.\n   */\n  public List<String> injectedClassNames() {",
+          "path": "javaagent-extension-api/src/main/java/io/opentelemetry/javaagent/extension/instrumentation/InstrumentationModule.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/90a4de99f59545516de86a3f2c34ae692995bca5/javaagent-extension-api/src/main/java/io/opentelemetry/javaagent/extension/instrumentation/InstrumentationModule.java"
+        },
+        "reviewed": {
+          "excerpt": "  /**\n   * Returns a list of helper classes that will be defined in the class loader of the instrumented\n   * library.\n   *\n   * <p>This method only takes effect when using {@link HelperClassStrategy#ISOLATED} strategy, with\n   * {@link HelperClassStrategy#INJECTED} strategy all helper classes are already injected into the\n   * class loader of the instrumented library.\n   */\n  public List<String> injectedClassNames() {",
+          "path": "javaagent-extension-api/src/main/java/io/opentelemetry/javaagent/extension/instrumentation/InstrumentationModule.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/afa2a783213b22a0b10fb09ee081f3bf24902c41/javaagent-extension-api/src/main/java/io/opentelemetry/javaagent/extension/instrumentation/InstrumentationModule.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86RM0tC",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/afa2a783213b22a0b10fb09ee081f3bf24902c41/javaagent-extension-api/src/main/java/io/opentelemetry/javaagent/extension/instrumentation/InstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/afa2a783213b22a0b10fb09ee081f3bf24902c41/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/instrumentation/InstrumentationModuleInstaller.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/90a4de99f59545516de86a3f2c34ae692995bca5/javaagent-extension-api/src/main/java/io/opentelemetry/javaagent/extension/instrumentation/InstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/ab4342309afe371bdbb1b4f06e0fba580accd596"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  /**\n   * Returns a list of instrumentation helper class names that must be visible to the application\n   * class loader while remaining loaded by an isolated instrumentation module class loader.\n   *\n   * <p>The agent automatically determines whether to inject all helper classes or load them in an\n   * isolated class loader, typically based on whether the module uses inlined or non-inlined\n   * advice. This method only has an effect when isolated loading is used; isolated helper classes\n   * are not otherwise visible to the instrumented application.\n   *\n   * <p>Override this method when an isolated helper class must be loaded through the application\n   * class loader, for example when providing an SPI implementation loaded by {@link\n   * java.util.ServiceLoader}.\n   */\n  public List<String> exposedClassNames() {",
+          "path": "javaagent-extension-api/src/main/java/io/opentelemetry/javaagent/extension/instrumentation/InstrumentationModule.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/90a4de99f59545516de86a3f2c34ae692995bca5/javaagent-extension-api/src/main/java/io/opentelemetry/javaagent/extension/instrumentation/InstrumentationModule.java"
+        },
+        "reviewed": {
+          "excerpt": "  /**\n   * Returns a list of instrumentation helper classes that are exposed to the application class\n   * loader.\n   *\n   * <p>When using {@link HelperClassStrategy#ISOLATED} strategy helper classes are loaded into a\n   * separate class loader. Classes from that class loader aren't visible to the instrumented\n   * application. This method can be used to expose some of the helper classes to the application\n   * class loader, so that they can be loaded through the loadClass method of the application class\n   * loader. This can for example be used to add a SPI implementation that can be loaded via the\n   * ServiceLoader.\n   */\n  public List<String> exposedClassNames() {",
+          "path": "javaagent-extension-api/src/main/java/io/opentelemetry/javaagent/extension/instrumentation/InstrumentationModule.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/afa2a783213b22a0b10fb09ee081f3bf24902c41/javaagent-extension-api/src/main/java/io/opentelemetry/javaagent/extension/instrumentation/InstrumentationModule.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86RM0tk",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ab4342309afe371bdbb1b4f06e0fba580accd596/docs/contributing/writing-instrumentation-module.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ab4342309afe371bdbb1b4f06e0fba580accd596/javaagent-extension-api/src/main/java/io/opentelemetry/javaagent/extension/instrumentation/internal/ExperimentalInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/90a4de99f59545516de86a3f2c34ae692995bca5/docs/contributing/writing-instrumentation-module.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/90a4de99f59545516de86a3f2c34ae692995bca5/javaagent-extension-api/src/main/java/io/opentelemetry/javaagent/extension/instrumentation/InstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/e359e5e68ce49d5ef4a1b4e73947af02045532b9"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Injecting classes in the application classloader is possible by implementing the\n`InstrumentationModule#injectedClassNames` method. All the class names listed by the\nreturned value will be loaded in the application classloader instead of the agent or instrumentation\nmodule classloader.",
+          "path": "docs/contributing/writing-instrumentation-module.md",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/90a4de99f59545516de86a3f2c34ae692995bca5/docs/contributing/writing-instrumentation-module.md"
+        },
+        "reviewed": {
+          "excerpt": "Injecting classes in the application classloader is possible by implementing the\n`ExperimentalInstrumentationModule#injectedClassNames` method. All the class names listed by the\nreturned value will be loaded in the application classloader instead of the agent or instrumentation\nmodule classloader.",
+          "path": "docs/contributing/writing-instrumentation-module.md",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ab4342309afe371bdbb1b4f06e0fba580accd596/docs/contributing/writing-instrumentation-module.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86RNBxh",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e359e5e68ce49d5ef4a1b4e73947af02045532b9/javaagent-extension-api/src/main/java/io/opentelemetry/javaagent/extension/instrumentation/InstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e359e5e68ce49d5ef4a1b4e73947af02045532b9/javaagent-extension-api/src/main/java/io/opentelemetry/javaagent/extension/instrumentation/internal/ExperimentalInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/90a4de99f59545516de86a3f2c34ae692995bca5/javaagent-extension-api/src/main/java/io/opentelemetry/javaagent/extension/instrumentation/InstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/90a4de99f59545516de86a3f2c34ae692995bca5/javaagent-extension-api/src/main/java/io/opentelemetry/javaagent/extension/instrumentation/internal/ExperimentalInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/b923101b5a27a4827a3738e512764eaf3a5043cc"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  default HelperClassStrategy helperClassStrategy() {\n    return HelperClassStrategy.DEFAULT;\n  }\n\n  /**\n   * This class is internal and is hence not for public use. Its APIs are unstable and can change at\n   * any time.\n   */\n  enum HelperClassStrategy {",
+          "path": "javaagent-extension-api/src/main/java/io/opentelemetry/javaagent/extension/instrumentation/internal/ExperimentalInstrumentationModule.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/90a4de99f59545516de86a3f2c34ae692995bca5/javaagent-extension-api/src/main/java/io/opentelemetry/javaagent/extension/instrumentation/internal/ExperimentalInstrumentationModule.java"
+        },
+        "reviewed": {
+          "excerpt": "  public HelperClassStrategy helperClassStrategy() {\n    return HelperClassStrategy.DEFAULT;\n  }\n\n  /** Enum describing helper class handling strategies. */\n  public enum HelperClassStrategy {",
+          "path": "javaagent-extension-api/src/main/java/io/opentelemetry/javaagent/extension/instrumentation/InstrumentationModule.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e359e5e68ce49d5ef4a1b4e73947af02045532b9/javaagent-extension-api/src/main/java/io/opentelemetry/javaagent/extension/instrumentation/InstrumentationModule.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86RNadK",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e359e5e68ce49d5ef4a1b4e73947af02045532b9/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/instrumentation/InstrumentationModuleInstaller.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e359e5e68ce49d5ef4a1b4e73947af02045532b9/javaagent-extension-api/src/main/java/io/opentelemetry/javaagent/extension/instrumentation/InstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/90a4de99f59545516de86a3f2c34ae692995bca5/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/instrumentation/InstrumentationModuleInstaller.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/90a4de99f59545516de86a3f2c34ae692995bca5/javaagent-extension-api/src/main/java/io/opentelemetry/javaagent/extension/instrumentation/InstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/90a4de99f59545516de86a3f2c34ae692995bca5/javaagent-extension-api/src/main/java/io/opentelemetry/javaagent/extension/instrumentation/internal/ExperimentalInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/b923101b5a27a4827a3738e512764eaf3a5043cc"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private boolean useIndy(InstrumentationModule instrumentationModule) {\n    // first check whether user has specified how the helper classes should be handled\n    if (instrumentationModule instanceof ExperimentalInstrumentationModule) {\n      HelperClassStrategy helperClassStrategy =\n          ((ExperimentalInstrumentationModule) instrumentationModule).helperClassStrategy();\n      switch (helperClassStrategy) {\n        case INJECTED:\n          return false;\n        case ISOLATED:\n          return true;\n        case DEFAULT:\n          // fallthrough to the next check\n      }\n    }",
+          "path": "javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/instrumentation/InstrumentationModuleInstaller.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/90a4de99f59545516de86a3f2c34ae692995bca5/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/instrumentation/InstrumentationModuleInstaller.java"
+        },
+        "reviewed": {
+          "excerpt": "  private boolean useIndy(InstrumentationModule instrumentationModule) {\n    // first check whether user has specified how the helper classes should be handled\n    HelperClassStrategy helperClassStrategy = instrumentationModule.helperClassStrategy();\n    switch (helperClassStrategy) {\n      case INJECTED:\n        return false;\n      case ISOLATED:\n        return true;\n      case DEFAULT:\n        // fallthrough to the next check\n    }",
+          "path": "javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/instrumentation/InstrumentationModuleInstaller.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e359e5e68ce49d5ef4a1b4e73947af02045532b9/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/instrumentation/InstrumentationModuleInstaller.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86RNadt",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e359e5e68ce49d5ef4a1b4e73947af02045532b9/muzzle/src/test/java/io/opentelemetry/javaagent/tooling/muzzle/AdviceInspectorTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/90a4de99f59545516de86a3f2c34ae692995bca5/muzzle/src/test/java/io/opentelemetry/javaagent/tooling/muzzle/AdviceInspectorTest.java"
+      ],
+      "id": "PRRT_kwDODJKVX86RNaeA",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86ROIDq",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3049662f8327739678c478563a5d7d33562d830e/javaagent-extension-api/src/main/java/io/opentelemetry/javaagent/extension/instrumentation/internal/ExperimentalInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3049662f8327739678c478563a5d7d33562d830e/javaagent-extension-api/src/main/java/io/opentelemetry/javaagent/extension/instrumentation/InstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/90a4de99f59545516de86a3f2c34ae692995bca5/javaagent-extension-api/src/main/java/io/opentelemetry/javaagent/extension/instrumentation/internal/ExperimentalInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/90a4de99f59545516de86a3f2c34ae692995bca5/javaagent-extension-api/src/main/java/io/opentelemetry/javaagent/extension/instrumentation/InstrumentationModule.java"
+      ],
+      "id": "PRRT_kwDODJKVX86RnOjl",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "5134b365b87c08b1bf7fcaf35768a60f405dfeda6f1ec7b1e4bc7123e3edce0d",
+  "input_digest": "680323b2d926a34ff3199a01cf2bfe002e451da0e7eef9f6a73c3c2d55254c30",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0378982ce0061a3e02c85b4b96f09da88d744509/instrumentation/apache-dubbo-2.7/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/DubboRpcAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a1c6da27752085b170dd2594c6ca3a69121812ad/instrumentation/apache-dubbo-2.7/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/DubboRpcAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/3bcb83bc91bfed3f7ca61a74c0a7141c4bbef7db"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public String getRpcStatusCode(\n      DubboRequest request, @Nullable Result response, @Nullable Throwable error) {\n    URL url = request.url();\n    if (url == null || !\"tri\".equals(url.getProtocol())) {\n      return null;\n    }\n    return DubboRpcStatus.getStatusCode(response, error);\n  }",
+          "path": "instrumentation/apache-dubbo-2.7/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/DubboRpcAttributesGetter.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a1c6da27752085b170dd2594c6ca3a69121812ad/instrumentation/apache-dubbo-2.7/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/DubboRpcAttributesGetter.java"
+        },
+        "reviewed": {
+          "excerpt": "  public String getRpcStatusCode(\n      DubboRequest request, @Nullable Result response, @Nullable Throwable error) {\n    return DubboRpcStatus.getStatusCode(response, error);\n  }",
+          "path": "instrumentation/apache-dubbo-2.7/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/DubboRpcAttributesGetter.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0378982ce0061a3e02c85b4b96f09da88d744509/instrumentation/apache-dubbo-2.7/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/DubboRpcAttributesGetter.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87F4PmB",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

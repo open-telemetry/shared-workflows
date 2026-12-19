@@ -1,0 +1,34 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "b1072b37f7412d63b25e6a6d6116e19bd42fa66afcc148625dc5ee7a7c018417",
+  "input_digest": "b9e8c9e027884c8d307e953f63edf3d6b43ebe55bd6485555dd3f48175f1671f",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/33ed16b80881c20a0a43b6ddb02b49a4ea99d6c0/instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/test_instrumentor.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/dab38021234273ed5302f4ff97d95f08fcdd495a/instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/test_instrumentor.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "@pytest.mark.parametrize(\"disable_openai_trace_export\", [False, True])\ndef test_uninstrument_after_reinstantiation(\n    disable_openai_trace_export: bool,\n) -> None:\n    baseline = _registered_processors()\n    instrumentor = OpenAIAgentsInstrumentor()\n    instrumentor.instrument(\n        disable_openai_trace_export=disable_openai_trace_export,\n    )\n    try:\n        assert len(_our_processors()) == 1\n    finally:\n        OpenAIAgentsInstrumentor().uninstrument()\n    assert len(_our_processors()) == 0\n    assert _registered_processors() == baseline",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/test_instrumentor.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/dab38021234273ed5302f4ff97d95f08fcdd495a/instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/test_instrumentor.py"
+        },
+        "reviewed": {
+          "excerpt": "def test_uninstrument_after_reinstantiation() -> None:\n    instrumentor = OpenAIAgentsInstrumentor()\n    instrumentor.instrument()\n    try:\n        assert len(_our_processors()) == 1\n    finally:\n        # Re-instantiate the singleton: __init__ should not reset _processor\n        OpenAIAgentsInstrumentor().uninstrument()\n    assert len(_our_processors()) == 0",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/test_instrumentor.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/33ed16b80881c20a0a43b6ddb02b49a4ea99d6c0/instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/test_instrumentor.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86rKYpZ",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

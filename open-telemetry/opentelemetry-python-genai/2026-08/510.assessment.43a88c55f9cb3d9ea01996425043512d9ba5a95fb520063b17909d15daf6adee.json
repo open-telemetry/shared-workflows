@@ -1,0 +1,161 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "7df40822a68180f7f59e3750d49a0e6459521bbff769a80e209f1430f0bd1eb7",
+  "input_digest": "43a88c55f9cb3d9ea01996425043512d9ba5a95fb520063b17909d15daf6adee",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/fc6894a99ff8a5bfb88860f69ca956a537109cd3/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6353032e54087c47b97be6766e1d58fc2f3bd364/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        end_tool_call_id = getattr(output, \"tool_call_id\", None)\n        if end_tool_call_id and not tool_invocation.tool_call_id:\n            tool_invocation.tool_call_id = end_tool_call_id\n        tool_invocation.tool_result = getattr(output, \"content\", None)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6353032e54087c47b97be6766e1d58fc2f3bd364/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py"
+        },
+        "reviewed": {
+          "excerpt": "        end_tool_call_id = getattr(output, \"tool_call_id\", None)\n        if end_tool_call_id:\n            tool_invocation.tool_call_id = end_tool_call_id\n        tool_invocation.tool_result = getattr(output, \"content\", None)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/fc6894a99ff8a5bfb88860f69ca956a537109cd3/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86dpp_-",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/fc6894a99ff8a5bfb88860f69ca956a537109cd3/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_tools.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6353032e54087c47b97be6766e1d58fc2f3bd364/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_tools.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def test_on_tool_error_records_tool_call_id_from_start():\n    \"\"\"A failing tool still records ``gen_ai.tool.call.id`` when the id is\n    delivered by LangChain in the ``on_tool_start`` kwargs.\"\"\"",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_tools.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6353032e54087c47b97be6766e1d58fc2f3bd364/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_tools.py"
+        },
+        "reviewed": {
+          "excerpt": "def test_on_tool_error_records_tool_call_id_from_start(monkeypatch):\n    \"\"\"A failing tool still records ``gen_ai.tool.call.id`` when the id is\n    delivered by LangChain in the ``on_tool_start`` kwargs.\"\"\"",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_tools.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/fc6894a99ff8a5bfb88860f69ca956a537109cd3/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_tools.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86dpqAZ",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/fc6894a99ff8a5bfb88860f69ca956a537109cd3/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_tools.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6353032e54087c47b97be6766e1d58fc2f3bd364/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_tools.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def test_on_tool_error_records_tool_call_id_from_start():\n    \"\"\"A failing tool still records ``gen_ai.tool.call.id`` when the id is\n    delivered by LangChain in the ``on_tool_start`` kwargs.\"\"\"",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_tools.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6353032e54087c47b97be6766e1d58fc2f3bd364/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_tools.py"
+        },
+        "reviewed": {
+          "excerpt": "def test_on_tool_error_records_tool_call_id_from_start(monkeypatch):\n    \"\"\"A failing tool still records ``gen_ai.tool.call.id`` when the id is\n    delivered by LangChain in the ``on_tool_start`` kwargs.\"\"\"",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_tools.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/fc6894a99ff8a5bfb88860f69ca956a537109cd3/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_tools.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86dpqA9",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/fc6894a99ff8a5bfb88860f69ca956a537109cd3/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_tools.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6353032e54087c47b97be6766e1d58fc2f3bd364/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_tools.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def test_on_tool_error_records_tool_call_id_from_start():\n    \"\"\"A failing tool still records ``gen_ai.tool.call.id`` when the id is\n    delivered by LangChain in the ``on_tool_start`` kwargs.\"\"\"",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_tools.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6353032e54087c47b97be6766e1d58fc2f3bd364/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_tools.py"
+        },
+        "reviewed": {
+          "excerpt": "def test_on_tool_error_records_tool_call_id_from_start(monkeypatch):\n    \"\"\"A failing tool still records ``gen_ai.tool.call.id`` when the id is\n    delivered by LangChain in the ``on_tool_start`` kwargs.\"\"\"",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_tools.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/fc6894a99ff8a5bfb88860f69ca956a537109cd3/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_tools.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86dpqAt",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/fc6894a99ff8a5bfb88860f69ca956a537109cd3/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_tools.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6353032e54087c47b97be6766e1d58fc2f3bd364/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_tools.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/fc6894a99ff8a5bfb88860f69ca956a537109cd3/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_tools.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6353032e54087c47b97be6766e1d58fc2f3bd364/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_tools.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def test_tool_call_id_absent_when_neither_start_nor_end_provides_it():\n    \"\"\"No ``gen_ai.tool.call.id`` when neither start nor end delivers a value.\"\"\"\n    tracer_provider, span_exporter, logger_provider, meter_provider = (\n        _make_providers()\n    )\n    handler = _make_callback_handler(\n        tracer_provider, logger_provider, meter_provider\n    )\n\n    run_id = uuid4()\n    handler.on_tool_start(\n        serialized={\"name\": \"mytool\"},\n        input_str=\"\",\n        run_id=run_id,\n    )\n    output = MagicMock()\n    output.content = \"ok\"\n    output.tool_call_id = None\n    handler.on_tool_end(output=output, run_id=run_id)\n\n    spans = span_exporter.get_finished_spans()\n    assert len(spans) == 1\n    attrs = spans[0].attributes\n    assert gen_ai_attributes.GEN_AI_TOOL_CALL_ID not in attrs",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_tools.py",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6353032e54087c47b97be6766e1d58fc2f3bd364/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_tools.py"
+        },
+        "reviewed": {
+          "excerpt": "def test_tool_call_id_absent_when_neither_start_nor_end_provides_it(\n    monkeypatch,\n):\n    \"\"\"No ``gen_ai.tool.call.id`` when neither start nor end delivers a value.\"\"\"\n    tracer_provider, span_exporter, logger_provider, meter_provider = (\n        _make_providers()\n    )\n    handler = _make_callback_handler(\n        tracer_provider, logger_provider, meter_provider\n    )\n\n    run_id = uuid4()\n    handler.on_tool_start(\n        serialized={\"name\": \"mytool\"},\n        input_str=\"\",\n        run_id=run_id,\n    )\n    output = MagicMock()\n    output.content = \"ok\"\n    output.tool_call_id = None\n    handler.on_tool_end(output=output, run_id=run_id)\n\n    spans = span_exporter.get_finished_spans()\n    assert len(spans) == 1\n    attrs = spans[0].attributes\n    assert gen_ai_attributes.GEN_AI_TOOL_CALL_ID not in attrs",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_tools.py",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/fc6894a99ff8a5bfb88860f69ca956a537109cd3/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_tools.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86dpqBb",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/fc6894a99ff8a5bfb88860f69ca956a537109cd3/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_tools.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6353032e54087c47b97be6766e1d58fc2f3bd364/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_tools.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    assert attrs[error_attributes.ERROR_TYPE] == \"RuntimeError\"\n    assert span.status.status_code == StatusCode.ERROR",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_tools.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6353032e54087c47b97be6766e1d58fc2f3bd364/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_tools.py"
+        },
+        "reviewed": {
+          "excerpt": "    assert attrs[error_attributes.ERROR_TYPE] == \"RuntimeError\"\n    assert span.status.status_code.name == \"ERROR\"",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_tools.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/fc6894a99ff8a5bfb88860f69ca956a537109cd3/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_tools.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86dpqB0",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

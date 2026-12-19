@@ -1,0 +1,67 @@
+{
+  "head": "1aaac8247686f2dc75bc970e040c2a6ed4fdff09",
+  "merge": "e3945c8be4a02ff7eb0d9815b436ac837a337640",
+  "merged": "2026-12-17T07:26:11Z",
+  "missing_roots": 0,
+  "number": 22057,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The fallback still accepts `255`: for example, `new SQLException(\"test\", \"23000\", 255)` produces status/error type `255` instead of falling back to `23000`. This also happens if reading Xerial's extended code fails. Since the PR explicitly excludes the masked UNKNOWN_ERROR sentinel, filter `255` here as well and cover this fallback case.",
+      "created": "2026-12-16T21:27:54Z",
+      "hunk": "@@ -0,0 +1,68 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+\n+package io.opentelemetry.instrumentation.jdbc.internal;\n+\n+import static java.util.logging.Level.FINE;\n+\n+import java.lang.reflect.Field;\n+import java.lang.reflect.Method;\n+import java.sql.SQLException;\n+import java.util.logging.Logger;\n+import javax.annotation.Nullable;\n+\n+final class SqliteErrorCode {\n+\n+  private static final Logger logger = Logger.getLogger(SqliteErrorCode.class.getName());\n+\n+  private static final ClassValue<SqliteErrorCode> accessors =\n+      new ClassValue<SqliteErrorCode>() {\n+        @Override\n+        @Nullable\n+        protected SqliteErrorCode computeValue(Class<?> type) {\n+          for (Class<?> current = type; current != null; current = current.getSuperclass()) {\n+            if (\"org.sqlite.SQLiteException\".equals(current.getName())) {\n+              try {\n+                Method getResultCode = current.getMethod(\"getResultCode\");\n+                return new SqliteErrorCode(\n+                    getResultCode, getResultCode.getReturnType().getField(\"code\"));\n+              } catch (ReflectiveOperationException | SecurityException | LinkageError e) {\n+                logger.log(FINE, \"Unable to find the SQLite extended result code accessor\", e);\n+                return null;\n+              }\n+            }\n+          }\n+          return null;\n+        }\n+      };\n+\n+  private final Method getResultCode;\n+  private final Field code;\n+\n+  private SqliteErrorCode(Method getResultCode, Field code) {\n+    this.getResultCode = getResultCode;\n+    this.code = code;\n+  }\n+\n+  static int get(SQLException exception) {\n+    SqliteErrorCode accessor = accessors.get(exception.getClass());\n+    if (accessor != null) {\n+      try {\n+        int resultCode = accessor.code.getInt(accessor.getResultCode.invoke(exception));\n+        if (resultCode == -1) {\n+          // Xerial masks UNKNOWN_ERROR to 255 in SQLException.getErrorCode().\n+          return 0;\n+        }\n+        if (resultCode > 0) {\n+          return resultCode;\n+        }\n+      } catch (ReflectiveOperationException e) {\n+        logger.log(FINE, \"Unable to read the SQLite extended result code\", e);\n+      }\n+    }\n+\n+    return Math.max(0, exception.getErrorCode());",
+      "id": "PRRT_kwDODJKVX87FP_cE",
+      "opened": "2026-12-16T21:27:54Z",
+      "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/SqliteErrorCode.java",
+      "replies": [
+        {
+          "at": "2026-12-16T21:58:39Z",
+          "body": "Fixed in b735ec5f. The SQLite fallback now ignores `255`, and the new regression test checks that SQLSTATE `23000` is used for both `db.response.status_code` and `error.type` when the extended result code isn't available.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22057#discussion_r4953867228"
+        }
+      ],
+      "reviewed": "33b61e2619a9103daa6430f8e4dfb91438d1a07d",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22057#discussion_r4953504340"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Finding:** The new SQLite regression test silently accepts unexpected span attributes in both cases. Use `hasAttributesSatisfyingExactly(...)` with the complete expected attribute set, following the repository's span-assertion convention.\n\n**Why:** The target-branch `.github/instructions/java-tests.instructions.md` explicitly prefers exact span-attribute assertions. The [SQL extractor](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ce64a2c73a241d06cd617a6d4408713966c781c7/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlClientAttributesExtractor.java#L94-L135) also records query text, query summary, and namespace, so include their expected values rather than changing only the assertion method name.",
+      "created": "2026-12-16T23:01:26Z",
+      "hunk": "@@ -503,6 +503,44 @@ void testFailedStatement() throws SQLException {\n     }\n   }\n \n+  @ParameterizedTest\n+  @MethodSource(\"sqliteConstraintViolations\")\n+  void testSqliteExtendedResultCode(String query, String expectedCode) throws SQLException {\n+    Statement statement =\n+        testing()\n+            .runWithSpan(\n+                \"setup\",\n+                () -> {\n+                  Connection connection =\n+                      wrap(new JDBC().connect(\"jdbc:sqlite::memory:\", new Properties()));\n+                  cleanup.deferCleanup(connection);\n+                  Statement setupStatement = connection.createStatement();\n+                  cleanup.deferCleanup(setupStatement);\n+                  setupStatement.execute(\"CREATE TABLE example (value INTEGER NOT NULL UNIQUE)\");\n+                  return setupStatement;\n+                });\n+    testing().waitForTraces(1);\n+    testing().clearData();\n+\n+    assertThatThrownBy(() -> statement.executeUpdate(query)).isInstanceOf(SQLException.class);\n+\n+    testing()\n+        .waitAndAssertTraces(trace ->\n+            trace.hasSpansSatisfyingExactly(span ->\n+                span.hasKind(SpanKind.CLIENT)\n+                    .hasStatus(StatusData.error())\n+                    .hasAttributesSatisfying(",
+      "id": "PRRT_kwDODJKVX87FSYie",
+      "opened": "2026-12-16T23:01:26Z",
+      "path": "instrumentation/jdbc/testing/src/main/java/io/opentelemetry/instrumentation/jdbc/testing/AbstractJdbcInstrumentationTest.java",
+      "replies": [
+        {
+          "at": "2026-12-17T03:11:00Z",
+          "body": "Updated both SQLite cases in a396d51c9a to use `hasAttributesSatisfyingExactly` and check all six attributes, including the namespace, query summary, and sanitized query text.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22057#discussion_r4956682917"
+        }
+      ],
+      "reviewed": "ce64a2c73a241d06cd617a6d4408713966c781c7",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22057#discussion_r4954554537"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The inserted block consumes the `@ParameterizedTest` that previously belonged to `extractsDriverSpecificCodes`. That method now has only `@MethodSource`, so JUnit silently skips the existing Derby, ClickHouse, HyperSQL, and OceanBase regression cases. Please restore `@ParameterizedTest` above `@MethodSource(\"driverCodes\")`.",
+      "created": "2026-12-17T05:49:44Z",
+      "hunk": "@@ -124,6 +127,30 @@ void extractsOracleExceptionCodes(int errorCode) {\n   }\n \n   @ParameterizedTest\n+  @MethodSource(\"sqliteFallbackCodes\")\n+  void extractsSqliteFallbackCodes(\n+      SQLException error, String expectedErrorType, String expectedStatusCode) {\n+    DbRequest request =\n+        DbRequest.create(DbInfo.builder().dbSystemName(SQLITE).build(), \"SELECT 1\", false);\n+\n+    assertThat(attributesGetter.getErrorType(request, null, error)).isEqualTo(expectedErrorType);\n+    assertThat(attributesGetter.getDbResponseStatusCode(request, null, error))\n+        .isEqualTo(expectedStatusCode);\n+  }\n+\n+  private static Stream<Arguments> sqliteFallbackCodes() {\n+    return Stream.of(\n+        argumentSet(\"primary code\", new SQLException(\"test\", \"23000\", 19), \"19\", \"19\"),\n+        argumentSet(\"SQLSTATE only\", new SQLException(\"test\", \"23000\", 0), \"23000\", \"23000\"),\n+        argumentSet(\n+            \"masked unknown error\", new SQLException(\"test\", \"23000\", 255), \"23000\", \"23000\"),\n+        argumentSet(\n+            \"Xerial unknown error\",\n+            new SQLiteException(\"test\", SQLiteErrorCode.UNKNOWN_ERROR),\n+            SQLiteException.class.getName(),\n+            null));\n+  }\n+",
+      "id": "PRRT_kwDODJKVX87FZ6l4",
+      "opened": "2026-12-17T05:49:44Z",
+      "path": "instrumentation/jdbc/library/src/test/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcAttributesGetterTest.java",
+      "replies": [],
+      "reviewed": "5e58a3549f54c54c3481192930a624cd4091760c",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22057#discussion_r4957853793"
+    }
+  ]
+}

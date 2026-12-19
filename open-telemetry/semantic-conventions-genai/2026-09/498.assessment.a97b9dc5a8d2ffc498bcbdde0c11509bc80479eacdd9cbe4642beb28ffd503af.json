@@ -1,0 +1,736 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "2673862e57ac128d94f59c1ec1000102550c6626ecb802e6f695be196d5ff66d",
+  "input_digest": "a97b9dc5a8d2ffc498bcbdde0c11509bc80479eacdd9cbe4642beb28ffd503af",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/42cacd7f477ed2d2ea93d2fb996b4cfea2ec92a3/reference/scenarios/agent-framework/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/771e3210f7518694666834f7243573b8018c7a4f/reference/scenarios/agent-framework/scenario.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                    skill = self._find_skill(skills, skill_name) if isinstance(skill_name, str) else None\n                    if skill is not None:\n                        span.set_attribute(\"gen_ai.skill.description\", skill.frontmatter.description)\n                        span.set_attribute(\"gen_ai.skill.source.uri\", pathlib.Path(skill.path).as_uri())",
+          "path": "reference/scenarios/agent-framework/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/771e3210f7518694666834f7243573b8018c7a4f/reference/scenarios/agent-framework/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "                    skill = skills_by_name.get(skill_name)\n                    if skill is not None:\n                        span.set_attribute(\"gen_ai.skill.description\", skill.frontmatter.description)\n                        span.set_attribute(\"gen_ai.skill.source.uri\", pathlib.Path(skill.path).as_uri())",
+          "path": "reference/scenarios/agent-framework/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/42cacd7f477ed2d2ea93d2fb996b4cfea2ec92a3/reference/scenarios/agent-framework/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6fWUs_",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/42cacd7f477ed2d2ea93d2fb996b4cfea2ec92a3/reference/scenarios/google-adk/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/771e3210f7518694666834f7243573b8018c7a4f/reference/scenarios/google-adk/scenario.py"
+      ],
+      "id": "PRRT_kwDOSUeMrM6fWUtV",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/42cacd7f477ed2d2ea93d2fb996b4cfea2ec92a3/reference/scenarios/agent-framework/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/771e3210f7518694666834f7243573b8018c7a4f/reference/scenarios/agent-framework/scenario.py"
+      ],
+      "id": "PRRT_kwDOSUeMrM6fWUts",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/905a9c50edc116f22e641142f5e08e8c2e3ef61f/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/771e3210f7518694666834f7243573b8018c7a4f/model/gen-ai/registry.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  - key: gen_ai.skill.source.uri\n    type: string\n    brief: The source URI for loading the skill.\n    note: |\n      This SHOULD identify the skill source, not a temporary location where the\n      skill was materialized for execution.\n\n      > [!WARNING]\n      > This attribute may contain sensitive information.\n\n      Sensitive URI components, such as user information and access tokens in query\n      parameters, SHOULD be scrubbed when instrumentations can identify them.\n    examples:\n      [\"https://skills.example.com/code-review\", \"gs://example-skills/code-review\", \"file:///opt/skills/code-review\"]\n    stability: development",
+          "path": "model/gen-ai/registry.yaml",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/771e3210f7518694666834f7243573b8018c7a4f/model/gen-ai/registry.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  - key: gen_ai.skill.source.uri\n    type: string\n    brief: The [RFC 3986](https://www.rfc-editor.org/rfc/rfc3986) URI identifying the skill and where it was retrieved from.\n    examples:\n      [\"https://skills.example.com/code-review\", \"gs://example-skills/code-review\", \"file:///opt/skills/code-review\"]\n    stability: development",
+          "path": "model/gen-ai/registry.yaml",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/905a9c50edc116f22e641142f5e08e8c2e3ef61f/model/gen-ai/registry.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6fWrnj",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/fa11b28a36818894fad87b581e7f0c74119e1c63/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/771e3210f7518694666834f7243573b8018c7a4f/model/gen-ai/registry.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  - key: gen_ai.skill.description\n    type: string\n    brief: The [description of the Agent Skill](https://agentskills.io/specification#skill-md-format).\n    note: |\n      > [!WARNING]\n      > This attribute may contain sensitive information.",
+          "path": "model/gen-ai/registry.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/771e3210f7518694666834f7243573b8018c7a4f/model/gen-ai/registry.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  - key: gen_ai.skill.description\n    type: string\n    brief: The description of the skill, stating what it does and when to use it.\n    note: >\n      This is the `description` field of the skill's `SKILL.md` frontmatter — the\n      text the agent matches a task against when deciding to load the skill.",
+          "path": "model/gen-ai/registry.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/fa11b28a36818894fad87b581e7f0c74119e1c63/model/gen-ai/registry.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6fXV7s",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/fa11b28a36818894fad87b581e7f0c74119e1c63/reference/scenarios/google-adk/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/771e3210f7518694666834f7243573b8018c7a4f/reference/scenarios/google-adk/scenario.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                result = await super().run_async(args=args, tool_context=tool_context)\n                # `direct`: every skill tool reports a failure as an `error_code` on\n                # its result, which is the value ADK's own telemetry hook reads too.\n                error_type = result.get(\"error_code\") if isinstance(result, dict) else None\n                if error_type:\n                    span.set_attribute(\"error.type\", error_type)\n                    span.set_status(StatusCode.ERROR, result.get(\"error\", \"\"))\n                else:\n                    span.set_attribute(\"gen_ai.tool.call.result\", json.dumps(result, default=str))",
+          "path": "reference/scenarios/google-adk/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/771e3210f7518694666834f7243573b8018c7a4f/reference/scenarios/google-adk/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "                result = await super().run_async(args=args, tool_context=tool_context)\n                span.set_attribute(\"gen_ai.tool.call.result\", json.dumps(result, default=str))\n                # `direct`: every skill tool reports a failure as an `error_code` on\n                # its result, which is the value ADK's own telemetry hook reads too.\n                error_type = result.get(\"error_code\") if isinstance(result, dict) else None\n                if error_type:\n                    span.set_attribute(\"error.type\", error_type)\n                    span.set_status(StatusCode.ERROR, result.get(\"error\", \"\"))",
+          "path": "reference/scenarios/google-adk/scenario.py",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/fa11b28a36818894fad87b581e7f0c74119e1c63/reference/scenarios/google-adk/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6fXV8I",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/35b3002d1f46b2163d3270e412ccacb3b9d648bb/docs/gen-ai/gen-ai-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/771e3210f7518694666834f7243573b8018c7a4f/docs/gen-ai/gen-ai-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/771e3210f7518694666834f7243573b8018c7a4f/model/gen-ai/spans.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Some tools are specialized, such as [Agent Skills](https://agentskills.io)\nthat agentic frameworks expose as tools. Instrumentations SHOULD distinguish\ngeneric tools from specialized ones using framework-specific tool names or\nother heuristics and record the applicable\n[refinement](/docs/gen-ai/gen-ai-agent-spans.md#execute-tool-span).\nThey SHOULD NOT record two different spans for one call.",
+          "path": "docs/gen-ai/gen-ai-spans.md",
+          "source": "merged-3",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/771e3210f7518694666834f7243573b8018c7a4f/docs/gen-ai/gen-ai-spans.md"
+        },
+        "reviewed": {
+          "excerpt": "Frameworks expose [Agent Skills](https://agentskills.io) to the model as tools —\ntypically one to load a skill's instructions, one to read a bundled resource, and\none to run a bundled script. Those executions are `execute_tool` spans like any\nother, qualified by the `gen_ai.skill.*` attributes. Instrumentations SHOULD set\n`gen_ai.skill.*` on the tool execution rather than emit a separate skill span.",
+          "path": "docs/gen-ai/gen-ai-spans.md",
+          "source": "reviewed-3",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/35b3002d1f46b2163d3270e412ccacb3b9d648bb/docs/gen-ai/gen-ai-spans.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6fyIhO",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/35b3002d1f46b2163d3270e412ccacb3b9d648bb/docs/gen-ai/gen-ai-agent-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/771e3210f7518694666834f7243573b8018c7a4f/docs/gen-ai/gen-ai-agent-spans.md"
+      ],
+      "id": "PRRT_kwDOSUeMrM6fyIhP",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/35b3002d1f46b2163d3270e412ccacb3b9d648bb/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/771e3210f7518694666834f7243573b8018c7a4f/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/771e3210f7518694666834f7243573b8018c7a4f/model/gen-ai/spans.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - ref: process.exit.code\n        requirement_level:\n          conditionally_required: If the tool reports a single command or process exit code.",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/771e3210f7518694666834f7243573b8018c7a4f/model/gen-ai/spans.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      - ref: gen_ai.skill.script.exit_code\n        requirement_level:\n          recommended: If the tool ran a skill script and reports the code it exited with.",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/35b3002d1f46b2163d3270e412ccacb3b9d648bb/model/gen-ai/spans.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6fyIhU",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/35b3002d1f46b2163d3270e412ccacb3b9d648bb/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/771e3210f7518694666834f7243573b8018c7a4f/model/gen-ai/registry.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  - key: gen_ai.skill.source.uri\n    type: string\n    brief: The source URI for loading the skill.\n    note: |\n      This SHOULD identify the skill source, not a temporary location where the\n      skill was materialized for execution.\n\n      > [!WARNING]\n      > This attribute may contain sensitive information.\n\n      Sensitive URI components, such as user information and access tokens in query\n      parameters, SHOULD be scrubbed when instrumentations can identify them.",
+          "path": "model/gen-ai/registry.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/771e3210f7518694666834f7243573b8018c7a4f/model/gen-ai/registry.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  - key: gen_ai.skill.source.uri\n    type: string\n    brief: The [RFC 3986](https://www.rfc-editor.org/rfc/rfc3986) URI identifying the skill and where it was retrieved from.\n    note: |\n      Sensitive URI components, such as userinfo and access tokens in query parameters, SHOULD be scrubbed when instrumentations can identify them.\n\n      > [!Warning]\n      > This attribute may contain sensitive information.",
+          "path": "model/gen-ai/registry.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/35b3002d1f46b2163d3270e412ccacb3b9d648bb/model/gen-ai/registry.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6fyZ3y",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/35b3002d1f46b2163d3270e412ccacb3b9d648bb/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/771e3210f7518694666834f7243573b8018c7a4f/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/771e3210f7518694666834f7243573b8018c7a4f/model/gen-ai/spans.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  - key: gen_ai.skill.resource.name\n    type: string\n    brief: The skill-relative name of the resource (script, reference, or asset) being accessed or executed.\n    examples: [\"references/review_policy.md\", \"assets/report_template.html\"]\n    stability: development",
+          "path": "model/gen-ai/registry.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/771e3210f7518694666834f7243573b8018c7a4f/model/gen-ai/registry.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  - key: gen_ai.skill.resource.path\n    type: string\n    brief: The path of the skill resource the call names, relative to the root of the skill folder.\n    note: >\n      The path the call asked for, recorded whether or not the resource\n      resolves. The [Agent Skills](https://agentskills.io) format bundles\n      resources under `references/`, `assets/`, and `scripts/`, so the path is\n      recorded with that prefix intact.\n    examples: [\"references/review_policy.md\", \"assets/report_template.html\"]\n    stability: development\n  - key: gen_ai.skill.script.path\n    type: string\n    brief: The path of the skill script the call names, relative to the root of the skill folder.",
+          "path": "model/gen-ai/registry.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/35b3002d1f46b2163d3270e412ccacb3b9d648bb/model/gen-ai/registry.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6fyeRW",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/35b3002d1f46b2163d3270e412ccacb3b9d648bb/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/771e3210f7518694666834f7243573b8018c7a4f/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/771e3210f7518694666834f7243573b8018c7a4f/model/gen-ai/spans.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  - key: gen_ai.skill.resource.name\n    type: string\n    brief: The skill-relative name of the resource (script, reference, or asset) being accessed or executed.\n    examples: [\"references/review_policy.md\", \"assets/report_template.html\"]\n    stability: development",
+          "path": "model/gen-ai/registry.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/771e3210f7518694666834f7243573b8018c7a4f/model/gen-ai/registry.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  - key: gen_ai.skill.resource.path\n    type: string\n    brief: The path of the skill resource the call names, relative to the root of the skill folder.\n    note: >\n      The path the call asked for, recorded whether or not the resource\n      resolves. The [Agent Skills](https://agentskills.io) format bundles\n      resources under `references/`, `assets/`, and `scripts/`, so the path is\n      recorded with that prefix intact.\n    examples: [\"references/review_policy.md\", \"assets/report_template.html\"]\n    stability: development\n  - key: gen_ai.skill.script.path\n    type: string\n    brief: The path of the skill script the call names, relative to the root of the skill folder.",
+          "path": "model/gen-ai/registry.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/35b3002d1f46b2163d3270e412ccacb3b9d648bb/model/gen-ai/registry.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6fyhJq",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/584cf045b3a8fe20bb63cab137050d37ac5ccf70/reference/scenarios/agent-framework/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/771e3210f7518694666834f7243573b8018c7a4f/reference/scenarios/agent-framework/data.json"
+      ],
+      "id": "PRRT_kwDOSUeMrM6g3H53",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM6g3I3a",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/584cf045b3a8fe20bb63cab137050d37ac5ccf70/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/771e3210f7518694666834f7243573b8018c7a4f/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/5439e3dfe2e759039d05e779c598e46d0ce50cf4"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  - key: gen_ai.skill.name\n    type: string\n    brief: The name of the [Agent Skill](https://agentskills.io/specification#skill-md-format).",
+          "path": "model/gen-ai/registry.yaml",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/771e3210f7518694666834f7243573b8018c7a4f/model/gen-ai/registry.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  - key: gen_ai.skill.name\n    type: string\n    brief: The name of the [Agent Skill](https://agentskills.io) the operation names.",
+          "path": "model/gen-ai/registry.yaml",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/584cf045b3a8fe20bb63cab137050d37ac5ccf70/model/gen-ai/registry.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6g3KBv",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/584cf045b3a8fe20bb63cab137050d37ac5ccf70/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/771e3210f7518694666834f7243573b8018c7a4f/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/25d03b8309c065aae40d4444597eca9e8e16e77a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  - key: gen_ai.skill.name\n    type: string\n    brief: The name of the [Agent Skill](https://agentskills.io/specification#skill-md-format).\n    examples: [\"code-review\", \"pdf-processing\"]",
+          "path": "model/gen-ai/registry.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/771e3210f7518694666834f7243573b8018c7a4f/model/gen-ai/registry.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  - key: gen_ai.skill.name\n    type: string\n    brief: The name of the [Agent Skill](https://agentskills.io) the operation names.\n    note: >\n      The name the call asked for, recorded whether or not it resolves to a\n      skill. Where it resolves, this is the `name` field of that skill's\n      `SKILL.md` frontmatter, which the specification requires to be unique\n      within the set of skills available to the agent.\n    examples: [\"code-review\", \"pdf-processing\"]",
+          "path": "model/gen-ai/registry.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/584cf045b3a8fe20bb63cab137050d37ac5ccf70/model/gen-ai/registry.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6g3SgS",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/584cf045b3a8fe20bb63cab137050d37ac5ccf70/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/771e3210f7518694666834f7243573b8018c7a4f/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/a86cce0d01e36ed67236cced605c2c0eaa8f6dfe"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  - key: gen_ai.skill.description\n    type: string\n    brief: The [description of the Agent Skill](https://agentskills.io/specification#skill-md-format).\n    note: |\n      > [!WARNING]\n      > This attribute may contain sensitive information.",
+          "path": "model/gen-ai/registry.yaml",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/771e3210f7518694666834f7243573b8018c7a4f/model/gen-ai/registry.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  - key: gen_ai.skill.description\n    type: string\n    brief: The description of the skill, stating what it does and when to use it.\n    note: |\n      This is the `description` field of the skill's `SKILL.md` frontmatter — the\n      text the agent matches a task against when deciding to load the skill.\n\n      > [!Warning]\n      > This attribute may contain sensitive information.",
+          "path": "model/gen-ai/registry.yaml",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/584cf045b3a8fe20bb63cab137050d37ac5ccf70/model/gen-ai/registry.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6g3UVL",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/584cf045b3a8fe20bb63cab137050d37ac5ccf70/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/771e3210f7518694666834f7243573b8018c7a4f/model/gen-ai/registry.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  - key: gen_ai.skill.source.uri\n    type: string\n    brief: The source URI for loading the skill.",
+          "path": "model/gen-ai/registry.yaml",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/771e3210f7518694666834f7243573b8018c7a4f/model/gen-ai/registry.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  - key: gen_ai.skill.source.uri\n    type: string\n    brief: The [RFC 3986](https://www.rfc-editor.org/rfc/rfc3986) URI of the source from which the skill was loaded.",
+          "path": "model/gen-ai/registry.yaml",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/584cf045b3a8fe20bb63cab137050d37ac5ccf70/model/gen-ai/registry.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6g3XGt",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/584cf045b3a8fe20bb63cab137050d37ac5ccf70/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/771e3210f7518694666834f7243573b8018c7a4f/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/581869e507f1818b20f1d1369e0673f114561ea3"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    note: |\n      This SHOULD identify the skill source, not a temporary location where the\n      skill was materialized for execution.\n\n      > [!WARNING]\n      > This attribute may contain sensitive information.\n\n      Sensitive URI components, such as user information and access tokens in query\n      parameters, SHOULD be scrubbed when instrumentations can identify them.\n    examples:\n      [\"https://skills.example.com/code-review\", \"gs://example-skills/code-review\", \"file:///opt/skills/code-review\"]",
+          "path": "model/gen-ai/registry.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/771e3210f7518694666834f7243573b8018c7a4f/model/gen-ai/registry.yaml"
+        },
+        "reviewed": {
+          "excerpt": "    note: |\n      This SHOULD identify the skill source, not a temporary location where the\n      skill was materialized for execution.\n\n      For file-based skills, this is the URI of the skill directory. A local\n      source path MAY be converted to a `file` URI.\n\n      > [!WARNING]\n      > This attribute may contain sensitive information.\n\n      Sensitive URI components, such as user information and access tokens in query\n      parameters, SHOULD be scrubbed when instrumentations can identify them.\n    examples:\n      [\"https://skills.example.com/code-review\", \"gs://example-skills/code-review\", \"file:///opt/skills/code-review\"]",
+          "path": "model/gen-ai/registry.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/584cf045b3a8fe20bb63cab137050d37ac5ccf70/model/gen-ai/registry.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6g3pu3",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/584cf045b3a8fe20bb63cab137050d37ac5ccf70/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/771e3210f7518694666834f7243573b8018c7a4f/model/gen-ai/registry.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  - key: gen_ai.skill.resource.name\n    type: string\n    brief: The skill-relative name of the resource (script, reference, or asset) being accessed or executed.",
+          "path": "model/gen-ai/registry.yaml",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/771e3210f7518694666834f7243573b8018c7a4f/model/gen-ai/registry.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  - key: gen_ai.skill.resource.name\n    type: string\n    brief: The skill-relative name of the resource accessed or executed by the tool.",
+          "path": "model/gen-ai/registry.yaml",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/584cf045b3a8fe20bb63cab137050d37ac5ccf70/model/gen-ai/registry.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6g3-UP",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/584cf045b3a8fe20bb63cab137050d37ac5ccf70/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/771e3210f7518694666834f7243573b8018c7a4f/model/gen-ai/registry.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  - key: gen_ai.skill.resource.name\n    type: string\n    brief: The skill-relative name of the resource (script, reference, or asset) being accessed or executed.\n    examples: [\"references/review_policy.md\", \"assets/report_template.html\"]\n    stability: development",
+          "path": "model/gen-ai/registry.yaml",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/771e3210f7518694666834f7243573b8018c7a4f/model/gen-ai/registry.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  - key: gen_ai.skill.resource.name\n    type: string\n    brief: The skill-relative name of the resource accessed or executed by the tool.\n    note: |\n      This attribute records the logical resource name available from the tool\n      call or instrumented library state. It may be a skill-relative path when\n      the framework uses paths.\n    examples: [\"references/review_policy.md\", \"assets/report_template.html\"]\n    stability: development",
+          "path": "model/gen-ai/registry.yaml",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/584cf045b3a8fe20bb63cab137050d37ac5ccf70/model/gen-ai/registry.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6g3-fx",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM6g4A9m",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/584cf045b3a8fe20bb63cab137050d37ac5ccf70/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/771e3210f7518694666834f7243573b8018c7a4f/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/e7aabb6d47d15b921eae2c891575143df1c1af59"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      Instrumentations MAY also emit additional spans following the\n      [CLI client span conventions](https://opentelemetry.io/docs/specs/semconv/cli/cli-spans/)\n      for each observed command, script, or process execution.",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/771e3210f7518694666834f7243573b8018c7a4f/model/gen-ai/spans.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      Instrumentations MAY also emit additional spans following the\n      [CLI client span conventions](https://github.com/open-telemetry/semantic-conventions/blob/v1.44.0/docs/cli/cli-spans.md#client-caller-spans)\n      for each observed command, script, or process execution.",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/584cf045b3a8fe20bb63cab137050d37ac5ccf70/model/gen-ai/spans.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6g4CMW",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/584cf045b3a8fe20bb63cab137050d37ac5ccf70/reference/scenarios/agent-framework/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/771e3210f7518694666834f7243573b8018c7a4f/reference/scenarios/agent-framework/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/584cf045b3a8fe20bb63cab137050d37ac5ccf70/reference/scenarios/agent-framework/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/771e3210f7518694666834f7243573b8018c7a4f/reference/scenarios/agent-framework/data.json"
+      ],
+      "id": "PRRT_kwDOSUeMrM6g4D46",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/584cf045b3a8fe20bb63cab137050d37ac5ccf70/docs/gen-ai/gen-ai-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/771e3210f7518694666834f7243573b8018c7a4f/docs/gen-ai/gen-ai-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/e16d1cbbc9bde7605e00a03a0fac3c246c056601"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Tools are often executed directly by application code. Application developers\nare encouraged to follow this semantic convention for tools invoked by their\nown code and to manually instrument any tool calls that automatic\ninstrumentations do not cover.\n\nSome tools are specialized, such as [Agent Skills](https://agentskills.io)\nthat agentic frameworks expose as tools. Instrumentations SHOULD distinguish\ngeneric tools from specialized ones using framework-specific tool names or\nother heuristics and record the applicable\n[refinement](/docs/gen-ai/gen-ai-agent-spans.md#execute-tool-span).\nThey SHOULD NOT record two different spans for one call.\n\n**Span name** SHOULD be `execute_tool {gen_ai.tool.name}`.",
+          "path": "docs/gen-ai/gen-ai-spans.md",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/771e3210f7518694666834f7243573b8018c7a4f/docs/gen-ai/gen-ai-spans.md"
+        },
+        "reviewed": {
+          "excerpt": "Tools are often executed directly by application code. Application developers\nare encouraged to follow this semantic convention for tools invoked by their\nown code and to manually instrument any tool calls that automatic\ninstrumentations do not cover.\n\n**Span name** SHOULD be `execute_tool {gen_ai.tool.name}`.",
+          "path": "docs/gen-ai/gen-ai-spans.md",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/584cf045b3a8fe20bb63cab137050d37ac5ccf70/docs/gen-ai/gen-ai-spans.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6g4HR4",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/584cf045b3a8fe20bb63cab137050d37ac5ccf70/docs/gen-ai/gen-ai-agent-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/771e3210f7518694666834f7243573b8018c7a4f/docs/gen-ai/gen-ai-agent-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/e16d1cbbc9bde7605e00a03a0fac3c246c056601"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    - [Load skill span](#load-skill-span)\n    - [Read skill resource span](#read-skill-resource-span)\n    - [Command execution span](#command-execution-span)",
+          "path": "docs/gen-ai/gen-ai-agent-spans.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/771e3210f7518694666834f7243573b8018c7a4f/docs/gen-ai/gen-ai-agent-spans.md"
+        },
+        "reviewed": {
+          "excerpt": "    - [Load skill span refinement](#load-skill-span-refinement)\n    - [Read skill resource span refinement](#read-skill-resource-span-refinement)\n    - [Command execution refinement](#command-execution-refinement)",
+          "path": "docs/gen-ai/gen-ai-agent-spans.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/584cf045b3a8fe20bb63cab137050d37ac5ccf70/docs/gen-ai/gen-ai-agent-spans.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6g4IDk",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/584cf045b3a8fe20bb63cab137050d37ac5ccf70/docs/gen-ai/gen-ai-agent-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/771e3210f7518694666834f7243573b8018c7a4f/docs/gen-ai/gen-ai-agent-spans.md"
+      ],
+      "id": "PRRT_kwDOSUeMrM6g4JH4",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/c5eb9f9c8d0c5527cc994b8a83e3185e786ad159/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/771e3210f7518694666834f7243573b8018c7a4f/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/c5eb9f9c8d0c5527cc994b8a83e3185e786ad159/reference/scenarios/agent-framework/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/771e3210f7518694666834f7243573b8018c7a4f/reference/scenarios/agent-framework/data.json"
+      ],
+      "id": "PRRT_kwDOSUeMrM6hR5g5",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/c5eb9f9c8d0c5527cc994b8a83e3185e786ad159/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/c5eb9f9c8d0c5527cc994b8a83e3185e786ad159/reference/scenarios/openai-agents/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/771e3210f7518694666834f7243573b8018c7a4f/reference/scenarios/openai-agents/scenario.py"
+      ],
+      "example": null,
+      "id": "PRRT_kwDOSUeMrM6hR5hX",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/c5eb9f9c8d0c5527cc994b8a83e3185e786ad159/reference/scenarios/google-adk/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/771e3210f7518694666834f7243573b8018c7a4f/reference/scenarios/google-adk/data.json"
+      ],
+      "id": "PRRT_kwDOSUeMrM6hR5h3",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/c5eb9f9c8d0c5527cc994b8a83e3185e786ad159/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/771e3210f7518694666834f7243573b8018c7a4f/model/gen-ai/spans.yaml"
+      ],
+      "id": "PRRT_kwDOSUeMrM6hR5hk",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/c5eb9f9c8d0c5527cc994b8a83e3185e786ad159/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/771e3210f7518694666834f7243573b8018c7a4f/model/gen-ai/spans.yaml"
+      ],
+      "id": "PRRT_kwDOSUeMrM6hR5iG",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/c5eb9f9c8d0c5527cc994b8a83e3185e786ad159/reference/scenarios/agent-framework/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/771e3210f7518694666834f7243573b8018c7a4f/reference/scenarios/agent-framework/README.md"
+      ],
+      "id": "PRRT_kwDOSUeMrM6hR5iZ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/c5eb9f9c8d0c5527cc994b8a83e3185e786ad159/reference/scenarios/google-adk/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/771e3210f7518694666834f7243573b8018c7a4f/reference/scenarios/google-adk/README.md"
+      ],
+      "id": "PRRT_kwDOSUeMrM6hR5iw",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/80bec6e2206e8cc289c8d707cb8324a2899742aa/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/771e3210f7518694666834f7243573b8018c7a4f/model/gen-ai/registry.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      > [!WARNING]\n      > This attribute may contain sensitive information.\n    examples: [\"Review a changelist against the team's review policy.\"]\n    stability: development\n  - key: gen_ai.skill.source.uri\n    type: string\n    brief: The source URI for loading the skill.\n    note: |\n      This SHOULD identify the skill source, not a temporary location where the\n      skill was materialized for execution.\n\n      > [!WARNING]\n      > This attribute may contain sensitive information.",
+          "path": "model/gen-ai/registry.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/771e3210f7518694666834f7243573b8018c7a4f/model/gen-ai/registry.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      > [!Warning]\n      > This attribute may contain sensitive information.\n    examples: [\"Review a changelist against the team's review policy.\"]\n    stability: development\n  - key: gen_ai.skill.source.uri\n    type: string\n    brief: The source URI for loading the skill.\n    note: |\n      This SHOULD identify the skill source, not a temporary location where the\n      skill was materialized for execution.\n\n\n      > [!WARNING]\n      > This attribute may contain sensitive information.",
+          "path": "model/gen-ai/registry.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/80bec6e2206e8cc289c8d707cb8324a2899742aa/model/gen-ai/registry.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6hSTj_",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM6hSdaS",
+      "kind": null,
+      "original": "PRRT_kwDOSUeMrM6g4HR4",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/80bec6e2206e8cc289c8d707cb8324a2899742aa/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/771e3210f7518694666834f7243573b8018c7a4f/model/gen-ai/spans.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - [Agno](https://docs.agno.com/skills/overview)\n        `get_skill_instructions`.\n    stability: development\n    attributes:",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/771e3210f7518694666834f7243573b8018c7a4f/model/gen-ai/spans.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      - [Agno](https://docs.agno.com/skills/overview)\n        `get_skill_instructions`.\n\n      Otherwise, the generic `execute_tool` span applies.\n    stability: development\n    attributes:",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/80bec6e2206e8cc289c8d707cb8324a2899742aa/model/gen-ai/spans.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6hSedq",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/80bec6e2206e8cc289c8d707cb8324a2899742aa/reference/scenarios/openai-agents/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/771e3210f7518694666834f7243573b8018c7a4f/reference/scenarios/openai-agents/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/771e3210f7518694666834f7243573b8018c7a4f/reference/scenarios/openai-agents/scenario.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Exercises: agent run with tool calling, sandboxed command execution, and a\nmulti-agent run with handoffs wrapped in a workflow span, against a mock OpenAI\nserver, with manual OTel spans.",
+          "path": "reference/scenarios/openai-agents/scenario.py",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/771e3210f7518694666834f7243573b8018c7a4f/reference/scenarios/openai-agents/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "Exercises: agent run with tool calling and a multi-agent run with handoffs\nwrapped in a workflow span, against a mock OpenAI server, with manual OTel spans.",
+          "path": "reference/scenarios/openai-agents/scenario.py",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/80bec6e2206e8cc289c8d707cb8324a2899742aa/reference/scenarios/openai-agents/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6hShLe",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

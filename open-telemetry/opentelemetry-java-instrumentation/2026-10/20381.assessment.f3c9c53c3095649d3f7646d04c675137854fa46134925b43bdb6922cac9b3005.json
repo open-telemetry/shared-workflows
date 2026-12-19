@@ -1,0 +1,136 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "e16bc5f310c8df682eeb3044ff9e936fc9adc3b200f7ff02d8b1f144a0fdf3ba",
+  "input_digest": "f3c9c53c3095649d3f7646d04c675137854fa46134925b43bdb6922cac9b3005",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/260a13636e709a7db00b9ea8e79c3c2a48d39d24/instrumentation/kafka/kafka-connect-2.6/testing/src/test/java/io/opentelemetry/instrumentation/kafkaconnect/v2_6/KafkaConnectSinkTaskBaseTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/36a1acc27dd71f98de625a207d4436581f7f9a6d/instrumentation/kafka/kafka-connect-2.6/testing/src/test/java/io/opentelemetry/instrumentation/kafkaconnect/v2_6/KafkaConnectSinkTaskBaseTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/260a13636e709a7db00b9ea8e79c3c2a48d39d24/instrumentation/kafka/kafka-connect-2.6/testing/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/36a1acc27dd71f98de625a207d4436581f7f9a6d/instrumentation/kafka/kafka-connect-2.6/testing/build.gradle.kts"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            .withEnv(\n                \"OTEL_SEMCONV_STABILITY_OPT_IN\",\n                emitStableMessagingSemconv()\n                    ? \"messaging\"\n                    : System.getProperty(\"otel.semconv-stability.opt-in\"))",
+          "path": "instrumentation/kafka/kafka-connect-2.6/testing/src/test/java/io/opentelemetry/instrumentation/kafkaconnect/v2_6/KafkaConnectSinkTaskBaseTest.java",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/36a1acc27dd71f98de625a207d4436581f7f9a6d/instrumentation/kafka/kafka-connect-2.6/testing/src/test/java/io/opentelemetry/instrumentation/kafkaconnect/v2_6/KafkaConnectSinkTaskBaseTest.java"
+        },
+        "reviewed": {
+          "excerpt": "            .withEnv(\n                \"OTEL_SEMCONV_STABILITY_OPT_IN\",\n                System.getProperty(\"otel.semconv-stability.opt-in\"))",
+          "path": "instrumentation/kafka/kafka-connect-2.6/testing/src/test/java/io/opentelemetry/instrumentation/kafkaconnect/v2_6/KafkaConnectSinkTaskBaseTest.java",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/260a13636e709a7db00b9ea8e79c3c2a48d39d24/instrumentation/kafka/kafka-connect-2.6/testing/src/test/java/io/opentelemetry/instrumentation/kafkaconnect/v2_6/KafkaConnectSinkTaskBaseTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86ouqif",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/440fa4fe78316974982e982e549facbcb00f1314/instrumentation/couchbase/couchbase-3.2/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/36a1acc27dd71f98de625a207d4436581f7f9a6d/instrumentation/couchbase/couchbase-3.2/javaagent/build.gradle.kts"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    jvmArgs(\n      \"-Dotel.instrumentation.couchbase.emit-experimental-telemetry=true\",\n    )",
+          "path": "instrumentation/couchbase/couchbase-3.2/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/36a1acc27dd71f98de625a207d4436581f7f9a6d/instrumentation/couchbase/couchbase-3.2/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "    jvmArgs(\n\n      \"-Dotel.instrumentation.couchbase.emit-experimental-telemetry=true\",\n    )",
+          "path": "instrumentation/couchbase/couchbase-3.2/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/440fa4fe78316974982e982e549facbcb00f1314/instrumentation/couchbase/couchbase-3.2/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86peM0D",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/440fa4fe78316974982e982e549facbcb00f1314/instrumentation/hibernate/hibernate-3.3/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/36a1acc27dd71f98de625a207d4436581f7f9a6d/instrumentation/hibernate/hibernate-3.3/javaagent/build.gradle.kts"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  check {\n    dependsOn(\n      testing.suites,\n      testDisabled,\n      testExperimental,\n    )\n  }",
+          "path": "instrumentation/hibernate/hibernate-3.3/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/36a1acc27dd71f98de625a207d4436581f7f9a6d/instrumentation/hibernate/hibernate-3.3/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "  check {\n    dependsOn(\n      testing.suites,\n      testDisabled,\n      testExperimental,\n\n    )\n  }",
+          "path": "instrumentation/hibernate/hibernate-3.3/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/440fa4fe78316974982e982e549facbcb00f1314/instrumentation/hibernate/hibernate-3.3/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86peNuZ",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/440fa4fe78316974982e982e549facbcb00f1314/instrumentation/jdbc/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/36a1acc27dd71f98de625a207d4436581f7f9a6d/instrumentation/jdbc/javaagent/build.gradle.kts"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    dependsOn(testStableSemconv)\n    dependsOn(testCaptureParameters)",
+          "path": "instrumentation/jdbc/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/36a1acc27dd71f98de625a207d4436581f7f9a6d/instrumentation/jdbc/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "    dependsOn(testStableSemconv)\n\n    dependsOn(testCaptureParameters)",
+          "path": "instrumentation/jdbc/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/440fa4fe78316974982e982e549facbcb00f1314/instrumentation/jdbc/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86peOS6",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/440fa4fe78316974982e982e549facbcb00f1314/instrumentation/opensearch/opensearch-java-3.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/36a1acc27dd71f98de625a207d4436581f7f9a6d/instrumentation/opensearch/opensearch-java-3.0/javaagent/build.gradle.kts"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      jvmArgs(\"-Dotel.instrumentation.common.db.query-sanitization.enabled=false\")\n      systemProperty(\n        \"metadataConfig\",\n        \"otel.instrumentation.common.db.query-sanitization.enabled=false\",\n      )",
+          "path": "instrumentation/opensearch/opensearch-java-3.0/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/36a1acc27dd71f98de625a207d4436581f7f9a6d/instrumentation/opensearch/opensearch-java-3.0/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "      jvmArgs(\"-Dotel.instrumentation.common.db.query-sanitization.enabled=false\")\n\n      systemProperty(\n        \"metadataConfig\",\n        \"otel.instrumentation.common.db.query-sanitization.enabled=false\",\n      )",
+          "path": "instrumentation/opensearch/opensearch-java-3.0/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/440fa4fe78316974982e982e549facbcb00f1314/instrumentation/opensearch/opensearch-java-3.0/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86pePyc",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

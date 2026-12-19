@@ -1,0 +1,46 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "1894ca08557f1a3667fa5f096e4ee9d01ea551f65435647f7331d1ca8d5167e0",
+  "input_digest": "e008244e23e7c9cb8cd0ec760e2e942534259263f2efe4d7be007888e4305073",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/bbaf0536d61550950fd1795e3a518dab39139a42/instrumentation/opentelemetry-instrumentation-genai-openai/.changelog/812.fixed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6f5d991a4919e68e121c8d82f49d29a085744de0/instrumentation/opentelemetry-instrumentation-genai-openai/.changelog/812.fixed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6f5d991a4919e68e121c8d82f49d29a085744de0/instrumentation/opentelemetry-instrumentation-genai-openai/.changelog/812.added"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Capture reasoning tokens - `gen_ai.usage.reasoning.output_tokens` on Responses API calls",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/.changelog/812.added",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6f5d991a4919e68e121c8d82f49d29a085744de0/instrumentation/opentelemetry-instrumentation-genai-openai/.changelog/812.added"
+        },
+        "reviewed": {
+          "excerpt": "Record `gen_ai.usage.reasoning.output_tokens` for Responses API calls",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/.changelog/812.fixed",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/bbaf0536d61550950fd1795e3a518dab39139a42/instrumentation/opentelemetry-instrumentation-genai-openai/.changelog/812.fixed"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86m5enm",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ab71d7fbcc3c274b3cfdd96cd00d478c338b5a2c/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6f5d991a4919e68e121c8d82f49d29a085744de0/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py"
+      ],
+      "id": "PRRT_kwDOSbspP86nMeyv",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "d5c13b0ecc687266b4a75cfb49639f41a76a6384cbaa4960e6c218f4ea9c3110",
+  "input_digest": "af77e703a197369997bced68d3262f74083678ff9c127f5e8e74bbb1c8100d65",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fd93775c1ff425ae97726eedfd89ecb4623b92d9/tools/runner/src/opentelemetry/conformance/_spec.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/59a7688d9dcf06104aa255a54c59ef7ad63a8832/tools/runner/src/opentelemetry/conformance/_spec.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/4ffe6241e75fe466ebb042739978e327901b776b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if any(\n        not isinstance(name, str)\n        for name in cast(\"Mapping[object, object]\", overrides)\n    ):\n        raise SpecError(\n            f\"{directory / SPEC_FILE}.scenarios: indexed keys must be quoted strings\"\n        )",
+          "path": "tools/runner/src/opentelemetry/conformance/_spec.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/59a7688d9dcf06104aa255a54c59ef7ad63a8832/tools/runner/src/opentelemetry/conformance/_spec.py"
+        },
+        "reviewed": {
+          "excerpt": "    if any(not isinstance(name, str) for name in overrides):\n        raise SpecError(\n            f\"{directory / SPEC_FILE}.scenarios: indexed keys must be quoted strings\"\n        )",
+          "path": "tools/runner/src/opentelemetry/conformance/_spec.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fd93775c1ff425ae97726eedfd89ecb4623b92d9/tools/runner/src/opentelemetry/conformance/_spec.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7BjMd1",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4ffe6241e75fe466ebb042739978e327901b776b/scenarios/database/java/mysql/jdbc/native/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/59a7688d9dcf06104aa255a54c59ef7ad63a8832/scenarios/database/java/mysql/jdbc/native/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/06170609d8339545e60ea0c0808103399555141c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  \"0001\":\n    spans:\n      - match:\n          attributes: {db.system: mysql}\n          kind: CLIENT\n          type: db.mysql.client\n      - match:\n          attributes: {db.system: mysql, db.operation: SELECT}\n        expect:\n          count: 3\n          instrumentation_scope: {name: MySQL Connector/J}\n          semantic_conventions:\n            db.system.name: mysql\n            db.namespace: conformance\n            db.query.summary: {present: true}\n            db.query.text: {present: true}\n            server.address: 127.0.0.1\n            server.port: {present: true}\n    metrics: null",
+          "path": "scenarios/database/java/mysql/jdbc/native/conformance.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/59a7688d9dcf06104aa255a54c59ef7ad63a8832/scenarios/database/java/mysql/jdbc/native/conformance.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  \"0001\":\n    spans:\n      - match: *mysql_spans\n      - match:\n          attributes: {db.system: mysql, db.operation: SELECT}\n        expect:\n          count: 3\n          instrumentation_scope: {name: MySQL Connector/J}\n          semantic_conventions: *select_conventions\n    metrics: null",
+          "path": "scenarios/database/java/mysql/jdbc/native/conformance.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4ffe6241e75fe466ebb042739978e327901b776b/scenarios/database/java/mysql/jdbc/native/conformance.yaml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7Bj9at",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/06170609d8339545e60ea0c0808103399555141c/scenarios/database/java/mysql/jdbc/native/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/06170609d8339545e60ea0c0808103399555141c/tools/database/sql-test-client/contracts/mysql.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/59a7688d9dcf06104aa255a54c59ef7ad63a8832/scenarios/database/java/mysql/jdbc/native/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/59a7688d9dcf06104aa255a54c59ef7ad63a8832/scenarios/database/java/mysql/jdbc/native/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/59a7688d9dcf06104aa255a54c59ef7ad63a8832/tools/database/runner/tests/test_sql_contract.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/85da7c612d2b67f0611803f67f68a34ed5585246"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  \"0003\":\n    spans:\n      - match:\n          attributes: {db.system: mysql}\n          kind: CLIENT\n          type: db.mysql.client\n      - match:\n          attributes: {db.system: mysql, db.operation: CALL}\n        expect:\n          count: 3\n          instrumentation_scope: {name: MySQL Connector/J}\n          semantic_conventions:\n            db.system.name: mysql\n            db.namespace: conformance\n            db.stored_procedure.name: conformance.noop\n            db.query.summary: {present: true}\n            db.query.text: {present: true}\n            server.address: 127.0.0.1\n            server.port: {present: true}\n    metrics: null",
+          "path": "scenarios/database/java/mysql/jdbc/native/conformance.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/59a7688d9dcf06104aa255a54c59ef7ad63a8832/scenarios/database/java/mysql/jdbc/native/conformance.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  \"0003\":\n    spans:\n      - match:\n          attributes: {db.system: mysql}\n          kind: CLIENT\n          type: db.mysql.client\n      - match:\n          attributes: {db.system: mysql, db.operation: CALL}\n        expect:\n          count: 3\n          instrumentation_scope: {name: MySQL Connector/J}\n          semantic_conventions:\n            db.system.name: mysql\n            db.namespace: conformance\n            db.query.summary: {present: true}\n            db.query.text: {present: true}\n            server.address: 127.0.0.1\n            server.port: {present: true}\n    metrics: null",
+          "path": "scenarios/database/java/mysql/jdbc/native/conformance.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/06170609d8339545e60ea0c0808103399555141c/scenarios/database/java/mysql/jdbc/native/conformance.yaml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7BkLax",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/85da7c612d2b67f0611803f67f68a34ed5585246/scenarios/database/java/mysql/jdbc/native/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/59a7688d9dcf06104aa255a54c59ef7ad63a8832/scenarios/database/java/mysql/jdbc/native/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/a429a118f15ccfe87a4ccd605f9347c3405e4d9a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - match:\n          # TODO(#627): Select the workload span independently of its name and\n          # check that its name is SELECT conformance.items.\n          name: Execute statement\n          attributes: {db.system: mysql, db.operation: SELECT}\n        expect:\n          count: 1\n          instrumentation_scope: {name: MySQL Connector/J}\n          semantic_conventions:\n            db.system.name: mysql\n            db.namespace: conformance\n            db.query.summary: SELECT conformance.items\n            db.query.text: SELECT count(*) >= ? FROM conformance.items",
+          "path": "scenarios/database/java/mysql/jdbc/native/conformance.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/59a7688d9dcf06104aa255a54c59ef7ad63a8832/scenarios/database/java/mysql/jdbc/native/conformance.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      - match:\n          attributes: {db.system: mysql, db.operation: SELECT}\n        expect:\n          count: 2\n          instrumentation_scope: {name: MySQL Connector/J}\n          semantic_conventions:\n            db.system.name: mysql\n            db.namespace: conformance\n            db.query.summary: {present: true}\n            db.query.text: {present: true}",
+          "path": "scenarios/database/java/mysql/jdbc/native/conformance.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/85da7c612d2b67f0611803f67f68a34ed5585246/scenarios/database/java/mysql/jdbc/native/conformance.yaml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7DI5NF",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "dc853fdc5946e06df7bede2c8408c7bab0ef2e191c27a15dd3f29d62bdad6e50",
+  "input_digest": "69b717330c3cc3bdc2ed5a5b22e4bf116816695a97b3ac41d182cdbdeb7db7cd",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7140704fc3f806f226e762025f29d24dff73e75c/instrumentation/geode-1.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/geode/v1_4/GeodeDbAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/df68905a4e0fbde18a0d995412e7a0e6b2a2b78f/instrumentation/geode-1.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/geode/v1_4/GeodeDbAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/df68905a4e0fbde18a0d995412e7a0e6b2a2b78f/instrumentation/geode-1.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/geode/v1_4/GeodeServerAddress.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public String getServerAddress(GeodeRequest request) {\n    if (!emitStableDatabaseSemconv()) {\n      return GeodeServerAddress.get(request.getRegion()).address();\n    }\n    DbServerTarget target = request.getServerTarget();\n    return target == null ? null : target.getAddress();\n  }\n\n  @Override\n  @Nullable\n  public Integer getServerPort(GeodeRequest request) {\n    if (!emitStableDatabaseSemconv()) {\n      return GeodeServerAddress.get(request.getRegion()).port();\n    }\n    DbServerTarget target = request.getServerTarget();\n    return target == null ? null : target.getPort();\n  }",
+          "path": "instrumentation/geode-1.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/geode/v1_4/GeodeDbAttributesGetter.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/df68905a4e0fbde18a0d995412e7a0e6b2a2b78f/instrumentation/geode-1.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/geode/v1_4/GeodeDbAttributesGetter.java"
+        },
+        "reviewed": {
+          "excerpt": "  public String getServerAddress(GeodeRequest request) {\n    // the old conventions never described a server for Geode, and they are frozen\n    if (!emitStableDatabaseSemconv()) {\n      return null;\n    }\n    GeodeServerTarget target = request.getServerTarget();\n    return target == null ? null : target.getAddress();\n  }\n\n  @Override\n  @Nullable\n  public Integer getServerPort(GeodeRequest request) {\n    if (!emitStableDatabaseSemconv()) {\n      return null;\n    }\n    GeodeServerTarget target = request.getServerTarget();\n    // a target naming a server group or several servers carries no port of its own\n    return target == null ? null : target.getPort();\n  }",
+          "path": "instrumentation/geode-1.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/geode/v1_4/GeodeDbAttributesGetter.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7140704fc3f806f226e762025f29d24dff73e75c/instrumentation/geode-1.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/geode/v1_4/GeodeDbAttributesGetter.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86b7-tb",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7140704fc3f806f226e762025f29d24dff73e75c/instrumentation/geode-1.4/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/geode/v1_4/DefaultPoolTargetTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/df68905a4e0fbde18a0d995412e7a0e6b2a2b78f/instrumentation/geode-1.4/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/geode/v1_4/DefaultPoolTargetTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "class DefaultPoolTargetTest {\n\n  @RegisterExtension\n  private static final InstrumentationExtension testing = AgentInstrumentationExtension.create();\n\n  private static final ClientCache cache =\n      new ClientCacheFactory()\n          .setPoolMinConnections(0)\n          .setPoolSubscriptionEnabled(false)\n          .addPoolServer(\"localhost\", 40404)\n          .create();\n\n  @AfterAll\n  static void closeCache() {\n    cache.close();\n  }\n\n  @Test\n  @SuppressWarnings(\"deprecation\") // using deprecated semconv\n  void theServerTheCacheConfiguredItsPoolWithIsReported() {",
+          "path": "instrumentation/geode-1.4/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/geode/v1_4/DefaultPoolTargetTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/df68905a4e0fbde18a0d995412e7a0e6b2a2b78f/instrumentation/geode-1.4/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/geode/v1_4/DefaultPoolTargetTest.java"
+        },
+        "reviewed": {
+          "excerpt": "@SuppressWarnings(\"deprecation\") // using deprecated semconv\nclass DefaultPoolTargetTest {\n\n  @RegisterExtension\n  private static final InstrumentationExtension testing = AgentInstrumentationExtension.create();\n\n  private static final ClientCache cache =\n      new ClientCacheFactory()\n          .setPoolMinConnections(0)\n          .setPoolSubscriptionEnabled(false)\n          .addPoolServer(\"localhost\", 40404)\n          .create();\n\n  @AfterAll\n  static void closeCache() {\n    cache.close();\n  }\n\n  @Test\n  void theServerTheCacheConfiguredItsPoolWithIsReported() {",
+          "path": "instrumentation/geode-1.4/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/geode/v1_4/DefaultPoolTargetTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7140704fc3f806f226e762025f29d24dff73e75c/instrumentation/geode-1.4/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/geode/v1_4/DefaultPoolTargetTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86b7-to",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/203184203a50b9e7710a64c94557a499a2e085cc/instrumentation/geode-1.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/geode/v1_4/GeodeServerTarget.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/df68905a4e0fbde18a0d995412e7a0e6b2a2b78f/instrumentation/geode-1.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/geode/v1_4/GeodeServerTarget.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/df68905a4e0fbde18a0d995412e7a0e6b2a2b78f/instrumentation/geode-1.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/geode/v1_4/GeodeServerTargetBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/df68905a4e0fbde18a0d995412e7a0e6b2a2b78f/instrumentation/geode-1.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/geode/v1_4/GeodeServerTargets.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "instrumentation/geode-1.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/geode/v1_4/GeodeServerTarget.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/df68905a4e0fbde18a0d995412e7a0e6b2a2b78f/instrumentation/geode-1.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/geode/v1_4/GeodeServerTarget.java"
+        },
+        "reviewed": {
+          "excerpt": "public class GeodeServerTarget {",
+          "path": "instrumentation/geode-1.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/geode/v1_4/GeodeServerTarget.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/203184203a50b9e7710a64c94557a499a2e085cc/instrumentation/geode-1.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/geode/v1_4/GeodeServerTarget.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86cMSFN",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/203184203a50b9e7710a64c94557a499a2e085cc/instrumentation/geode-1.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/geode/v1_4/GeodeServerTargets.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/203184203a50b9e7710a64c94557a499a2e085cc/instrumentation/geode-1.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/geode/v1_4/GeodePoolInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/df68905a4e0fbde18a0d995412e7a0e6b2a2b78f/instrumentation/geode-1.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/geode/v1_4/GeodeServerTargets.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/df68905a4e0fbde18a0d995412e7a0e6b2a2b78f/instrumentation/geode-1.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/geode/v1_4/GeodePoolInstrumentation.java"
+      ],
+      "id": "PRRT_kwDODJKVX86cMSFv",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

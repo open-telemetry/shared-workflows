@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "b78e2e65c619dbb0de13cd2b9ce09be4959c287537055bfe1c471dce977140a4",
+  "input_digest": "617ebdc143793406cc804a6b77ab28587ebb4d17eb0edefcdd50a5fb5e930c0f",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/ed960d1230897d51b812436a3062805cbc31e161/reference/src/semconv_genai/conformance.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/161d6ee4c6143479c44f3d96da5eba653089dbf5/reference/src/semconv_genai/conformance.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/25fa50a4ea7eecc6ae72ddaba9ba1e8c4dbf9db9"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def _is_retryable_fetch_error(exc: OSError | http.client.HTTPException) -> bool:\n    if isinstance(exc, urllib.error.HTTPError):\n        return 500 <= exc.code < 600\n    cause = exc.reason if isinstance(exc, urllib.error.URLError) else exc\n    if isinstance(cause, socket.gaierror):\n        return cause.errno == socket.EAI_AGAIN\n    return isinstance(cause, (TimeoutError, ConnectionError, ssl.SSLEOFError, http.client.HTTPException))\n\n\ndef _download_runner(url: str, archive: Path) -> None:\n    \"\"\"Restart the transfer on transient network failures and HTTP 5xx responses.\"\"\"\n    for attempt in range(1, FETCH_ATTEMPTS + 1):\n        try:\n            with urllib.request.urlopen(url, timeout=FETCH_TIMEOUT_SECONDS) as response, archive.open(\"wb\") as out:\n                shutil.copyfileobj(response, out)\n                # HTTPResponse.read(size) can hit EOF with bytes still outstanding from Content-Length.\n                if isinstance(response, http.client.HTTPResponse) and response.length:\n                    raise http.client.HTTPException(f\"Incomplete response ({response.length} bytes missing)\")\n            return\n        except (OSError, http.client.HTTPException) as exc:\n            if isinstance(exc, urllib.error.HTTPError):\n                exc.close()\n            if attempt == FETCH_ATTEMPTS or not _is_retryable_fetch_error(exc):\n                raise RuntimeError(f\"Failed to fetch the conformance runner from {url}: {exc}\") from exc\n            logger.warning(\n                \"Conformance runner download failed (attempt %d/%d), retrying: %s\", attempt, FETCH_ATTEMPTS, exc\n            )\n            time.sleep(attempt)",
+          "path": "reference/src/semconv_genai/conformance.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/161d6ee4c6143479c44f3d96da5eba653089dbf5/reference/src/semconv_genai/conformance.py"
+        },
+        "reviewed": {
+          "excerpt": "def _download_runner(url: str, archive: Path) -> None:\n    \"\"\"Restart the transfer on a connection or read timeout.\"\"\"\n    for attempt in range(1, FETCH_ATTEMPTS + 1):\n        try:\n            with urllib.request.urlopen(url, timeout=FETCH_TIMEOUT_SECONDS) as response, archive.open(\"wb\") as out:\n                shutil.copyfileobj(response, out)\n            return\n        except (TimeoutError, urllib.error.URLError) as exc:\n            cause = exc.reason if isinstance(exc, urllib.error.URLError) else exc\n            if not isinstance(cause, TimeoutError) or attempt == FETCH_ATTEMPTS:\n                raise RuntimeError(f\"Failed to fetch the conformance runner from {url}: {exc}\") from exc\n            logger.warning(\"Conformance runner download timed out (attempt %d/%d), retrying\", attempt, FETCH_ATTEMPTS)\n            time.sleep(attempt)",
+          "path": "reference/src/semconv_genai/conformance.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/ed960d1230897d51b812436a3062805cbc31e161/reference/src/semconv_genai/conformance.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM7GZNT0",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

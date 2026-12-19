@@ -1,0 +1,46 @@
+{
+  "head": "d47e52d280157702abae5fba0bd84f0e3f1ce1c2",
+  "merge": "b5410abfd396361e64c52c8fa2dfaa31e9f956b3",
+  "merged": "2026-12-11T21:24:51Z",
+  "missing_roots": 0,
+  "number": 573,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this existing pull request directly on the verified live head of open-telemetry/semantic-conventions-conformance, `copilot/add-java-agent-conformance-package`. Keep the branch assigned by GitHub Copilot cloud agent. Do not rename it or create a replacement branch or another PR. Preserve this PR as a draft against `main`.\n\nRemove the YAML anchors and aliases introduced by this PR in `scenarios/database/contracts/redis-vertx.yaml`. Expand `*hello`, `*client`, and `*select` into explicit copies of their current span blocks, and remove `&hello`, `&client`, and `&select` from the definitions. Preserve span order and the case-specific expectations. Write the values explicitly instead of using another YAML shortcut. Do not edit any other file or touch pre-existing YAML anchors elsewhere in the repository.\n\nThe YAML must parse to the same data before and after the edit. Compare the original and new parsed documents with the repository's YAML loader or PyYAML and report the result. Run the narrowest relevant contract check if available. Leave the workload, telemetry expectations, and generated snapshot unchanged.",
+      "created": "2026-12-09T04:02:05Z",
+      "hunk": "@@ -0,0 +1,163 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+scenarios:\n+  set_get:\n+    spans:\n+      - &hello",
+      "id": "PRRT_kwDOTuzK5c7Bj9Zw",
+      "opened": "2026-12-09T04:02:05Z",
+      "path": "scenarios/database/contracts/redis-vertx.yaml",
+      "replies": [
+        {
+          "at": "2026-12-09T04:03:49Z",
+          "body": "Expanded the three span blocks explicitly in both scenarios. PyYAML confirms the parsed document is unchanged, and the repository conformance loader accepts all three package scenarios. Committed as `e630f26`.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/573#discussion_r4851444939"
+        }
+      ],
+      "reviewed": "83014983199dd3917aceb300ca38087ce5d9d700",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/573#discussion_r4851433060"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The scenario commands always supply one operation argument, and the Redis fixture supplies a non-negative database index. These input guards duplicate runner guarantees rather than verify the workload, contrary to the scenario guidance. Remove both guards while retaining the Redis response assertions.",
+      "created": "2026-12-11T19:58:04Z",
+      "hunk": "@@ -0,0 +1,123 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+import io.opentelemetry.conformance.scenario.ScenarioEnvironment;\n+import io.vertx.core.Future;\n+import io.vertx.core.Vertx;\n+import io.vertx.redis.client.Command;\n+import io.vertx.redis.client.Redis;\n+import io.vertx.redis.client.RedisConnection;\n+import io.vertx.redis.client.RedisOptions;\n+import io.vertx.redis.client.Request;\n+import io.vertx.redis.client.Response;\n+import java.net.URI;\n+import java.util.List;\n+import java.util.concurrent.ExecutionException;\n+import java.util.concurrent.TimeUnit;\n+\n+public final class VertxRedisJavaagentScenario {\n+  private VertxRedisJavaagentScenario() {}\n+\n+  public static void main(String[] args) throws Exception {\n+    if (args.length != 1) {\n+      throw new IllegalArgumentException(\"expected one Vert.x Redis operation argument\");\n+    }\n+    int database = Integer.parseInt(ScenarioEnvironment.require(\"DATABASE_NAME\"));\n+    if (database < 0) {\n+      throw new IllegalArgumentException(\n+          \"DATABASE_NAME must be a non-negative Redis database index\");\n+    }",
+      "id": "PRRT_kwDOTuzK5c7DEDmw",
+      "opened": "2026-12-11T19:58:04Z",
+      "path": "scenarios/database/java/shared/redis/vertx/opentelemetry-javaagent/src/main/java/VertxRedisJavaagentScenario.java",
+      "replies": [],
+      "reviewed": "c335dc01ddd9c8ab303362f3cb098ca9d9e2fc75",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/573#discussion_r4893141241"
+    }
+  ]
+}

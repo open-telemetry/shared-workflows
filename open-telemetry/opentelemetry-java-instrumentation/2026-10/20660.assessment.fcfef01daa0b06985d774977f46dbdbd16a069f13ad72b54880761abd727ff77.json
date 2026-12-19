@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "d9c3b9d35952ba8fdbf6845863954d126db338c80d88227120b21a70874b21db",
+  "input_digest": "fcfef01daa0b06985d774977f46dbdbd16a069f13ad72b54880761abd727ff77",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1871d1eccff149371d55a8f0ed915aa164961421/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlUrlParser.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c0a9e91262a82c764775d45ba97d4617a8026d98/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlUrlParser.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/ec19494858493ad4d79fdaf309b18afd52bf4bbe"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if (subtype != null) {\n      // Has subprotocol (e.g., mysql:aurora://...)\n      parseMariaSubProtocol(jdbcUrl.substring(protoLoc + 3), ctx);\n    } else if (protoLoc > 0) {\n      // Standard URL format - delegate to GenericUrlParser\n      GenericUrlParser.INSTANCE.parse(jdbcUrl, ctx, DEFAULT_PORT);\n      if (jdbcUrl.startsWith(\"address=\", protoLoc + 3)) {\n        // java.net.URI finds no host in the address=(host=...)(port=...) form\n        parseMariaAddress(jdbcUrl.substring(protoLoc + 3), ctx);\n      }\n    } else {",
+          "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlUrlParser.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c0a9e91262a82c764775d45ba97d4617a8026d98/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlUrlParser.java"
+        },
+        "reviewed": {
+          "excerpt": "    if (subtype != null || (protoLoc > 0 && jdbcUrl.startsWith(\"address=\", protoLoc + 3))) {\n      // Has subprotocol (e.g., mysql:aurora://...), or uses the address=(host=...)(port=...) form,\n      // which java.net.URI can't parse\n      parseMariaSubProtocol(jdbcUrl.substring(protoLoc + 3), ctx);\n    } else if (protoLoc > 0) {\n      // Standard URL format - delegate to GenericUrlParser\n      GenericUrlParser.INSTANCE.parse(jdbcUrl, ctx, DEFAULT_PORT);\n    } else {",
+          "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlUrlParser.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1871d1eccff149371d55a8f0ed915aa164961421/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/MysqlUrlParser.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86teKKr",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

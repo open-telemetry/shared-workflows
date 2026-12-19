@@ -1,0 +1,52 @@
+{
+  "head": "0359705ca0422c89ab937e4073a41c4bd9d2fb6b",
+  "merge": "5fb98229858e4a99c5b51c13bb8925f4689bb564",
+  "merged": "2026-12-17T22:27:43Z",
+  "missing_roots": 0,
+  "number": 22083,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Simplification:** Drop the new preview-feature sentence. The same bullet already says to \"Use the feature's actual supported configuration\", and the DEFAULT/PREVIEW bullet above already says \"Do not assume a combined selector or a particular property exists.\"\n\n**Why:** The repository's instruction-authoring guidance says to state each requirement once. This sentence repeats two existing rules without adding a new condition.\n\n```suggestion\n  is `otel.semconv-stability.opt-in=<domain>`. `<domain>` is a placeholder for a supported selector,\n  not a literal value. Domains can be comma-separated.\n```",
+      "created": "2026-12-17T17:49:27Z",
+      "hunk": "@@ -27,23 +27,13 @@ selects such behavior.\n   formal semconv stability or extend guarantees to alpha artifacts.\n \n - Use the feature's actual supported configuration. For selectable stable conventions, the property\n-  is `otel.semconv-stability.opt-in=<domain>`; preview conventions use\n-  `otel.semconv-stability.preview=<domain>`. `<domain>` is a placeholder for a supported selector,\n-  not a literal value. Unknown selectors do not change the mode. Domains can be comma-separated.\n-  A domain with one fixed convention needs no selection variant.\n+  is `otel.semconv-stability.opt-in=<domain>`. `<domain>` is a placeholder for a supported selector,\n+  not a literal value. Domains can be comma-separated. For preview features, use the feature's\n+  documented setting rather than assuming a shared preview property.",
+      "id": "PRRT_kwDODJKVX87FuCqi",
+      "opened": "2026-12-17T17:49:27Z",
+      "path": ".github/instructions/testing-modes.instructions.md",
+      "replies": [
+        {
+          "at": "2026-12-17T17:58:11Z",
+          "body": "Removed the redundant preview sentence in 0359705. The existing guidance already covers which settings to use.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22083#discussion_r4966698149"
+        }
+      ],
+      "reviewed": "cabee8519516e23de8e086a1a3e9a0dbc3aeef22",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22083#discussion_r4966578901"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Simplification:** Remove the new gRPC example and keep the prose. Asserting an invariant value directly is clear without a code block, and the example is misleading: `hasAttributesSatisfyingExactly` with only `RPC_STATUS_CODE` implies a gRPC span has just that one attribute.\n\n**Why:** Real gRPC span assertions list `RPC_STATUS_CODE` alongside the other attributes, as in https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cabee8519516e23de8e086a1a3e9a0dbc3aeef22/instrumentation/grpc-1.6/testing/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/AbstractGrpcTest.java#L233. The authoring guidance says to add examples only when they are needed to make the rule clear.",
+      "created": "2026-12-17T17:49:28Z",
+      "hunk": "@@ -111,15 +93,13 @@ selects such behavior.\n ## Expected values\n \n - Assert invariant keys and values directly. Keep short mode-dependent expected values inline.\n-  `null` means the attribute must be absent:\n+  For example, assert the gRPC status directly:\n \n   ```java\n-  span.hasAttributesSatisfyingExactly(\n-      equalTo(RPC_GRPC_STATUS_CODE, emitOldRpcSemconv() ? (long) Status.Code.OK.value() : null),\n-      equalTo(RPC_RESPONSE_STATUS_CODE, emitPreviewRpcSemconv() ? Status.Code.OK.name() : null));\n+  span.hasAttributesSatisfyingExactly(equalTo(RPC_STATUS_CODE, \"OK\"));\n   ```\n \n-  Both accessors are true in supported duplicate mode. For mutually exclusive values, use a single\n+  Use `null` when the attribute must be absent. For mutually exclusive values, use a single",
+      "id": "PRRT_kwDODJKVX87FuCqw",
+      "opened": "2026-12-17T17:49:27Z",
+      "path": ".github/instructions/testing-modes.instructions.md",
+      "replies": [
+        {
+          "at": "2026-12-17T17:58:11Z",
+          "body": "Removed the gRPC example in 0359705 and kept the prose. The single-attribute assertion would reject the other attributes on a real gRPC span.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22083#discussion_r4966698147"
+        }
+      ],
+      "reviewed": "cabee8519516e23de8e086a1a3e9a0dbc3aeef22",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22083#discussion_r4966578932"
+    }
+  ]
+}

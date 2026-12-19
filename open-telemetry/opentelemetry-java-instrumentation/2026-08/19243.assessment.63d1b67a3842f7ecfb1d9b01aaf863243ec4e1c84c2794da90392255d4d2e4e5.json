@@ -1,0 +1,413 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "eb5bc63b1c1a484c5d3c52801fc1f9d16fff7e2f517f42f9dbba5c421f719330",
+  "input_digest": "63d1b67a3842f7ecfb1d9b01aaf863243ec4e1c84c2794da90392255d4d2e4e5",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "id": "PRRT_kwDODJKVX86RjaUl",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/88ca9609bf5f67ff3856bc36eb624cae5ebbb3f4/instrumentation/hbase/hbase-client-1.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f019e7ba382b68ec2579ce377a496a998b25052a/instrumentation/hbase/hbase-client-1.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/766592283be3621ca158997adfc37368d6f9ac3f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  latestDepTestLibrary(\"org.apache.hbase:hbase-client:1.3.+\") // see hbase-client-1.4 module\n}\n\nconfigurations\n  .matching { it.name == \"testRuntimeClasspath\" || it.name == \"shadedClientTestRuntimeClasspath\" }\n  .configureEach {\n    resolutionStrategy.force(\"com.google.guava:guava:12.0.1\")\n  }\n\ntesting {\n  suites {\n    register<JvmTestSuite>(\"shadedClientTest\") {\n      dependencies {\n        implementation(\"org.apache.hbase:hbase-shaded-client:${baseVersion(\"1.2.6\").orLatest(\"1.3.+\")}\")",
+          "path": "instrumentation/hbase/hbase-client-1.0/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f019e7ba382b68ec2579ce377a496a998b25052a/instrumentation/hbase/hbase-client-1.0/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "  latestDepTestLibrary(\"org.apache.hbase:hbase-client:1.+\") // see hbase-client-1.4 module\n}\n\nconfigurations\n  .matching { it.name == \"testRuntimeClasspath\" || it.name == \"shadedClientTestRuntimeClasspath\" }\n  .configureEach {\n    resolutionStrategy.force(\"com.google.guava:guava:12.0.1\")\n  }\n\ntesting {\n  suites {\n    register<JvmTestSuite>(\"shadedClientTest\") {\n      dependencies {\n        implementation(\"org.apache.hbase:hbase-shaded-client:${baseVersion(\"1.2.6\").orLatest(\"1.+\")}\")",
+          "path": "instrumentation/hbase/hbase-client-1.0/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/88ca9609bf5f67ff3856bc36eb624cae5ebbb3f4/instrumentation/hbase/hbase-client-1.0/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86RnlzC",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/10e38bd4d67c27f633392830326ebbda59a66b67/instrumentation/hbase/hbase-client-1.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f019e7ba382b68ec2579ce377a496a998b25052a/instrumentation/hbase/hbase-client-1.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/03438d541daa4e6e8990923a05bd328924193762"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "dependencies {\n  library(\"org.apache.hbase:hbase-client:1.0.0\")\n\n  implementation(project(\":instrumentation:hbase:hbase-client-common-1.0:javaagent\"))",
+          "path": "instrumentation/hbase/hbase-client-1.0/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f019e7ba382b68ec2579ce377a496a998b25052a/instrumentation/hbase/hbase-client-1.0/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "dependencies {\n  implementation(project(\":instrumentation:hbase:hbase-client-common-1.0:javaagent\"))\n\n  library(\"org.apache.hbase:hbase-client:1.0.0\")",
+          "path": "instrumentation/hbase/hbase-client-1.0/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/10e38bd4d67c27f633392830326ebbda59a66b67/instrumentation/hbase/hbase-client-1.0/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86U3fVK",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/10e38bd4d67c27f633392830326ebbda59a66b67/instrumentation/hbase/hbase-client-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/v1_0/HbaseInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f019e7ba382b68ec2579ce377a496a998b25052a/instrumentation/hbase/hbase-client-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/v1_0/HbaseInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/03438d541daa4e6e8990923a05bd328924193762"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "import io.opentelemetry.javaagent.extension.instrumentation.TypeInstrumentation;\nimport io.opentelemetry.javaagent.instrumentation.hbase.client.common.RetryingCallableInstrumentation;\nimport java.util.List;\nimport net.bytebuddy.matcher.ElementMatcher;\n\n@AutoService(InstrumentationModule.class)\npublic class HbaseInstrumentationModule extends InstrumentationModule {",
+          "path": "instrumentation/hbase/hbase-client-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/v1_0/HbaseInstrumentationModule.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f019e7ba382b68ec2579ce377a496a998b25052a/instrumentation/hbase/hbase-client-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/v1_0/HbaseInstrumentationModule.java"
+        },
+        "reviewed": {
+          "excerpt": "import io.opentelemetry.javaagent.extension.instrumentation.TypeInstrumentation;\nimport io.opentelemetry.javaagent.extension.instrumentation.internal.ExperimentalInstrumentationModule;\nimport java.util.List;\nimport net.bytebuddy.matcher.ElementMatcher;\n\n@AutoService(InstrumentationModule.class)\npublic class HbaseInstrumentationModule extends InstrumentationModule\n    implements ExperimentalInstrumentationModule {",
+          "path": "instrumentation/hbase/hbase-client-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/v1_0/HbaseInstrumentationModule.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/10e38bd4d67c27f633392830326ebbda59a66b67/instrumentation/hbase/hbase-client-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/v1_0/HbaseInstrumentationModule.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86U3fVY",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/10e38bd4d67c27f633392830326ebbda59a66b67/instrumentation/hbase/hbase-client-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/v1_0/HbaseInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f019e7ba382b68ec2579ce377a496a998b25052a/instrumentation/hbase/hbase-client-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/v1_0/HbaseInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/03438d541daa4e6e8990923a05bd328924193762"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public ElementMatcher.Junction<ClassLoader> classLoaderMatcher() {\n    // added in 1.0.0\n    return hasClassesNamed(\"org.apache.hadoop.hbase.ipc.AbstractRpcClient\")\n        // added in 1.4.0\n        .and(not(hasClassesNamed(\"org.apache.hadoop.hbase.ipc.RpcConnection\")));\n  }",
+          "path": "instrumentation/hbase/hbase-client-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/v1_0/HbaseInstrumentationModule.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f019e7ba382b68ec2579ce377a496a998b25052a/instrumentation/hbase/hbase-client-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/v1_0/HbaseInstrumentationModule.java"
+        },
+        "reviewed": {
+          "excerpt": "  public ElementMatcher.Junction<ClassLoader> classLoaderMatcher() {\n    return hasClassesNamed(\"org.apache.hadoop.hbase.ipc.AbstractRpcClient\")\n        .and(not(hasClassesNamed(\"org.apache.hadoop.hbase.ipc.RpcConnection\")));\n  }",
+          "path": "instrumentation/hbase/hbase-client-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/v1_0/HbaseInstrumentationModule.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/10e38bd4d67c27f633392830326ebbda59a66b67/instrumentation/hbase/hbase-client-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/v1_0/HbaseInstrumentationModule.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86U3fVi",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/10e38bd4d67c27f633392830326ebbda59a66b67/instrumentation/hbase/hbase-client-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/v1_0/AbstractRpcClientInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f019e7ba382b68ec2579ce377a496a998b25052a/instrumentation/hbase/hbase-client-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/v1_0/AbstractRpcClientInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/03438d541daa4e6e8990923a05bd328924193762"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @SuppressWarnings(\"unused\")\n  public static class CallBlockingMethodAdvice {\n    @Nullable\n    @Advice.OnMethodEnter(suppress = Throwable.class)\n    public static AdviceScope onEnter(\n        @Advice.Argument(0) Object md,\n        @Advice.Argument(2) Object param,\n        @Advice.Argument(4) User ticket,\n        @Advice.Argument(5) InetSocketAddress addr) {\n      return AdviceScope.start(md, param, ticket, addr);\n    }\n\n    @Advice.OnMethodExit(onThrowable = Throwable.class, suppress = Throwable.class)\n    public static void onExit(\n        @Advice.Thrown @Nullable Throwable throwable,\n        @Advice.Enter @Nullable AdviceScope adviceScope) {\n      if (adviceScope != null) {\n        adviceScope.end(throwable);\n      }\n    }\n  }",
+          "path": "instrumentation/hbase/hbase-client-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/v1_0/AbstractRpcClientInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f019e7ba382b68ec2579ce377a496a998b25052a/instrumentation/hbase/hbase-client-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/v1_0/AbstractRpcClientInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "  @SuppressWarnings(\"unused\")\n  public static class RpcCallLaterAdvice {\n    @Advice.OnMethodEnter(suppress = Throwable.class)\n    public static RequestAndContext onEnter(\n        @Advice.Argument(1) Object md,\n        @Advice.Argument(2) Object param,\n        @Advice.Argument(4) User ticket,\n        @Advice.Argument(5) InetSocketAddress addr) {\n      String operation = methodDescriptorName(md);\n      Long batchSize = null;\n      if (emitStableDatabaseSemconv() && param instanceof ClientProtos.MultiRequest) {\n        HbaseBatchMetadata batchMetadata =\n            HbaseBatchMetadata.create((ClientProtos.MultiRequest) param);\n        operation = batchMetadata.getOperation();\n        batchSize = batchMetadata.getOperationBatchSize();\n      }",
+          "path": "instrumentation/hbase/hbase-client-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/v1_0/AbstractRpcClientInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/10e38bd4d67c27f633392830326ebbda59a66b67/instrumentation/hbase/hbase-client-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/v1_0/AbstractRpcClientInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86U3fV8",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/10e38bd4d67c27f633392830326ebbda59a66b67/instrumentation/hbase/hbase-client-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/v1_0/AbstractRpcClientInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f019e7ba382b68ec2579ce377a496a998b25052a/instrumentation/hbase/hbase-client-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/v1_0/AbstractRpcClientInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/03438d541daa4e6e8990923a05bd328924193762"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public void transform(TypeTransformer transformer) {\n    // 1.0.0-1.3.x: callBlockingMethod(md, pcrc, param, returnType, ticket, addr)\n    transformer.applyAdviceToMethod(\n        named(\"callBlockingMethod\")\n            .and(takesArguments(6))\n            .and(\n                takesArgument(\n                    0,\n                    namedOneOf(\n                        \"com.google.protobuf.Descriptors$MethodDescriptor\",\n                        \"org.apache.hadoop.hbase.shaded.com.google.protobuf.Descriptors$MethodDescriptor\")))\n            .and(takesArgument(4, named(\"org.apache.hadoop.hbase.security.User\")))\n            .and(takesArgument(5, named(\"java.net.InetSocketAddress\"))),\n        getClass().getName() + \"$CallBlockingMethodAdvice\");\n  }",
+          "path": "instrumentation/hbase/hbase-client-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/v1_0/AbstractRpcClientInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f019e7ba382b68ec2579ce377a496a998b25052a/instrumentation/hbase/hbase-client-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/v1_0/AbstractRpcClientInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "  public void transform(TypeTransformer transformer) {\n    transformer.applyAdviceToMethod(\n        named(\"call\")\n            .and(takesArgument(1, named(\"com.google.protobuf.Descriptors$MethodDescriptor\")))\n            .and(takesArgument(5, named(\"org.apache.hadoop.hbase.security.User\")))\n            .and(takesArgument(6, named(\"java.net.InetSocketAddress\"))),\n        getClass().getName() + \"$RpcCall10Advice\");\n\n    transformer.applyAdviceToMethod(\n        named(\"call\")",
+          "path": "instrumentation/hbase/hbase-client-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/v1_0/AbstractRpcClientInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/10e38bd4d67c27f633392830326ebbda59a66b67/instrumentation/hbase/hbase-client-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/v1_0/AbstractRpcClientInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86U3fVm",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/10e38bd4d67c27f633392830326ebbda59a66b67/instrumentation/hbase/hbase-client-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/v1_0/AbstractRpcClientInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f019e7ba382b68ec2579ce377a496a998b25052a/instrumentation/hbase/hbase-client-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/v1_0/AbstractRpcClientInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/03438d541daa4e6e8990923a05bd328924193762"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Override\n  public void transform(TypeTransformer transformer) {\n    // 1.0.0-1.3.x: callBlockingMethod(md, pcrc, param, returnType, ticket, addr)\n    transformer.applyAdviceToMethod(\n        named(\"callBlockingMethod\")\n            .and(takesArguments(6))\n            .and(\n                takesArgument(\n                    0,\n                    namedOneOf(\n                        \"com.google.protobuf.Descriptors$MethodDescriptor\",\n                        \"org.apache.hadoop.hbase.shaded.com.google.protobuf.Descriptors$MethodDescriptor\")))\n            .and(takesArgument(4, named(\"org.apache.hadoop.hbase.security.User\")))\n            .and(takesArgument(5, named(\"java.net.InetSocketAddress\"))),\n        getClass().getName() + \"$CallBlockingMethodAdvice\");",
+          "path": "instrumentation/hbase/hbase-client-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/v1_0/AbstractRpcClientInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f019e7ba382b68ec2579ce377a496a998b25052a/instrumentation/hbase/hbase-client-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/v1_0/AbstractRpcClientInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Override\n  public void transform(TypeTransformer transformer) {\n    transformer.applyAdviceToMethod(\n        named(\"call\")\n            .and(takesArgument(1, named(\"com.google.protobuf.Descriptors$MethodDescriptor\")))\n            .and(takesArgument(5, named(\"org.apache.hadoop.hbase.security.User\")))\n            .and(takesArgument(6, named(\"java.net.InetSocketAddress\"))),\n        getClass().getName() + \"$RpcCall10Advice\");",
+          "path": "instrumentation/hbase/hbase-client-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/v1_0/AbstractRpcClientInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/10e38bd4d67c27f633392830326ebbda59a66b67/instrumentation/hbase/hbase-client-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/v1_0/AbstractRpcClientInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86U3fVr",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/10e38bd4d67c27f633392830326ebbda59a66b67/instrumentation/hbase/hbase-client-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/v1_0/AbstractRpcClientInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f019e7ba382b68ec2579ce377a496a998b25052a/instrumentation/hbase/hbase-client-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/v1_0/AbstractRpcClientInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/03438d541daa4e6e8990923a05bd328924193762"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    // 1.0.0-1.3.x: callBlockingMethod(md, pcrc, param, returnType, ticket, addr)\n    transformer.applyAdviceToMethod(\n        named(\"callBlockingMethod\")\n            .and(takesArguments(6))\n            .and(\n                takesArgument(\n                    0,\n                    namedOneOf(\n                        \"com.google.protobuf.Descriptors$MethodDescriptor\",\n                        \"org.apache.hadoop.hbase.shaded.com.google.protobuf.Descriptors$MethodDescriptor\")))\n            .and(takesArgument(4, named(\"org.apache.hadoop.hbase.security.User\")))\n            .and(takesArgument(5, named(\"java.net.InetSocketAddress\"))),\n        getClass().getName() + \"$CallBlockingMethodAdvice\");",
+          "path": "instrumentation/hbase/hbase-client-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/v1_0/AbstractRpcClientInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f019e7ba382b68ec2579ce377a496a998b25052a/instrumentation/hbase/hbase-client-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/v1_0/AbstractRpcClientInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "    transformer.applyAdviceToMethod(\n        named(\"call\")\n            .and(\n                takesArgument(\n                    1,\n                    namedOneOf(\n                        \"com.google.protobuf.Descriptors$MethodDescriptor\",\n                        \"org.apache.hadoop.hbase.shaded.com.google.protobuf.Descriptors$MethodDescriptor\")))\n            .and(takesArgument(4, named(\"org.apache.hadoop.hbase.security.User\")))\n            .and(takesArgument(5, named(\"java.net.InetSocketAddress\"))),\n        getClass().getName() + \"$RpcCallLaterAdvice\");",
+          "path": "instrumentation/hbase/hbase-client-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/v1_0/AbstractRpcClientInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/10e38bd4d67c27f633392830326ebbda59a66b67/instrumentation/hbase/hbase-client-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/v1_0/AbstractRpcClientInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86U3fVy",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/10e38bd4d67c27f633392830326ebbda59a66b67/instrumentation/hbase/hbase-client-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/v1_0/HbaseBatchMetadata.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f019e7ba382b68ec2579ce377a496a998b25052a/instrumentation/hbase/hbase-client-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/v1_0/HbaseBatchMetadata.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/10e38bd4d67c27f633392830326ebbda59a66b67/instrumentation/hbase/hbase-client-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/v1_0/HbaseSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f019e7ba382b68ec2579ce377a496a998b25052a/instrumentation/hbase/hbase-client-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/v1_0/HbaseSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/10e38bd4d67c27f633392830326ebbda59a66b67/instrumentation/hbase/hbase-client-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/v1_0/AbstractRpcClientInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f019e7ba382b68ec2579ce377a496a998b25052a/instrumentation/hbase/hbase-client-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/v1_0/AbstractRpcClientInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/03438d541daa4e6e8990923a05bd328924193762"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      HbaseRequest request = createRequest(md, param, ticket, addr);\n      Context parentContext = Java8BytecodeBridge.currentContext();",
+          "path": "instrumentation/hbase/hbase-client-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/v1_0/AbstractRpcClientInstrumentation.java",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f019e7ba382b68ec2579ce377a496a998b25052a/instrumentation/hbase/hbase-client-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/v1_0/AbstractRpcClientInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "      String operation = methodDescriptorName(md);\n      Long batchSize = null;\n      if (emitStableDatabaseSemconv() && param instanceof ClientProtos.MultiRequest) {\n        HbaseBatchMetadata batchMetadata =\n            HbaseBatchMetadata.create((ClientProtos.MultiRequest) param);\n        operation = batchMetadata.getOperation();\n        batchSize = batchMetadata.getOperationBatchSize();\n      }\n\n      HbaseRequest request =\n          HbaseRequest.create(\n              operation,\n              getTableName(),\n              ticket.getName(),\n              addr.getHostString(),\n              addr.getPort(),\n              batchSize);\n      Context parentContext = Java8BytecodeBridge.currentContext();",
+          "path": "instrumentation/hbase/hbase-client-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/v1_0/AbstractRpcClientInstrumentation.java",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/10e38bd4d67c27f633392830326ebbda59a66b67/instrumentation/hbase/hbase-client-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/v1_0/AbstractRpcClientInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86U3fWC",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/10e38bd4d67c27f633392830326ebbda59a66b67/instrumentation/hbase/hbase-client-common-1.0/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/testing/AbstractHbaseTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f019e7ba382b68ec2579ce377a496a998b25052a/instrumentation/hbase/hbase-client-common-1.0/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/testing/AbstractHbaseTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/03438d541daa4e6e8990923a05bd328924193762"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  protected int getTimeoutClientRetriesNumber() {\n    return 0;\n  }\n\n  // HBase 1.0-1.3 overrides this with IOException because IPCUtil.wrapException() wraps the\n  // timeout in a plain IOException.\n  protected Class<? extends IOException> getTimeoutSpanExceptionType() {\n    return CallTimeoutException.class;\n  }",
+          "path": "instrumentation/hbase/hbase-client-common-1.0/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/testing/AbstractHbaseTest.java",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f019e7ba382b68ec2579ce377a496a998b25052a/instrumentation/hbase/hbase-client-common-1.0/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/testing/AbstractHbaseTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  protected int getTimeoutClientRetriesNumber() {\n    return 0;\n  }\n\n  protected Class<? extends IOException> getTimeoutSpanExceptionType() {\n    return CallTimeoutException.class;\n  }",
+          "path": "instrumentation/hbase/hbase-client-common-1.0/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/testing/AbstractHbaseTest.java",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/10e38bd4d67c27f633392830326ebbda59a66b67/instrumentation/hbase/hbase-client-common-1.0/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/testing/AbstractHbaseTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86U3fWL",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/10e38bd4d67c27f633392830326ebbda59a66b67/instrumentation/hbase/hbase-client-common-1.0/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/testing/AbstractHbaseTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f019e7ba382b68ec2579ce377a496a998b25052a/instrumentation/hbase/hbase-client-common-1.0/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/testing/AbstractHbaseTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/03438d541daa4e6e8990923a05bd328924193762"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  // HBase 1.0-1.3 overrides this to 3 because a one-row scan deterministically sends open, next,\n  // and close RPCs; newer clients complete it with a single RPC.\n  protected int getScanTraceCount() {\n    return 1;\n  }",
+          "path": "instrumentation/hbase/hbase-client-common-1.0/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/testing/AbstractHbaseTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f019e7ba382b68ec2579ce377a496a998b25052a/instrumentation/hbase/hbase-client-common-1.0/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/testing/AbstractHbaseTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  protected int getScanTraceCount() {\n    return 1;\n  }",
+          "path": "instrumentation/hbase/hbase-client-common-1.0/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/testing/AbstractHbaseTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/10e38bd4d67c27f633392830326ebbda59a66b67/instrumentation/hbase/hbase-client-common-1.0/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/testing/AbstractHbaseTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86U3fWR",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/10e38bd4d67c27f633392830326ebbda59a66b67/instrumentation/hbase/hbase-client-common-1.0/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/testing/AbstractHbaseTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f019e7ba382b68ec2579ce377a496a998b25052a/instrumentation/hbase/hbase-client-common-1.0/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/testing/AbstractHbaseTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/03438d541daa4e6e8990923a05bd328924193762"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    timeoutConfig.setInt(HConstants.HBASE_RPC_TIMEOUT_KEY, GET_TIMEOUT_RPC_TIMEOUT_MILLIS);\n    // HBASE_RPC_READ_TIMEOUT_KEY and HBASE_RPC_WRITE_TIMEOUT_KEY were added in HConstants 1.4.0.\n    timeoutConfig.setInt(\"hbase.rpc.read.timeout\", GET_TIMEOUT_RPC_TIMEOUT_MILLIS);\n    timeoutConfig.setInt(\"hbase.rpc.write.timeout\", GET_TIMEOUT_RPC_TIMEOUT_MILLIS);",
+          "path": "instrumentation/hbase/hbase-client-common-1.0/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/testing/AbstractHbaseTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f019e7ba382b68ec2579ce377a496a998b25052a/instrumentation/hbase/hbase-client-common-1.0/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/testing/AbstractHbaseTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    timeoutConfig.setInt(HConstants.HBASE_RPC_TIMEOUT_KEY, GET_TIMEOUT_RPC_TIMEOUT_MILLIS);\n    timeoutConfig.setInt(\"hbase.rpc.read.timeout\", GET_TIMEOUT_RPC_TIMEOUT_MILLIS);\n    timeoutConfig.setInt(\"hbase.rpc.write.timeout\", GET_TIMEOUT_RPC_TIMEOUT_MILLIS);",
+          "path": "instrumentation/hbase/hbase-client-common-1.0/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/testing/AbstractHbaseTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/10e38bd4d67c27f633392830326ebbda59a66b67/instrumentation/hbase/hbase-client-common-1.0/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/testing/AbstractHbaseTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86U3fWT",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/03438d541daa4e6e8990923a05bd328924193762/instrumentation/hbase/hbase-client-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/v1_0/RetryingCallableInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/03438d541daa4e6e8990923a05bd328924193762/instrumentation/hbase/hbase-client-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/v1_0/HbaseInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f019e7ba382b68ec2579ce377a496a998b25052a/instrumentation/hbase/hbase-client-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/v1_0/RetryingCallableInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f019e7ba382b68ec2579ce377a496a998b25052a/instrumentation/hbase/hbase-client-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/v1_0/HbaseInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/5fa3b88d7aa466d72d47c4d37a8fd67dc228e450"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "import io.opentelemetry.javaagent.extension.instrumentation.TypeInstrumentation;\nimport io.opentelemetry.javaagent.instrumentation.hbase.client.common.RetryingCallableInstrumentation;\nimport java.util.List;",
+          "path": "instrumentation/hbase/hbase-client-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/v1_0/HbaseInstrumentationModule.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f019e7ba382b68ec2579ce377a496a998b25052a/instrumentation/hbase/hbase-client-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/v1_0/HbaseInstrumentationModule.java"
+        },
+        "reviewed": {
+          "excerpt": "import io.opentelemetry.javaagent.extension.instrumentation.TypeInstrumentation;\nimport java.util.List;",
+          "path": "instrumentation/hbase/hbase-client-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/v1_0/HbaseInstrumentationModule.java",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/03438d541daa4e6e8990923a05bd328924193762/instrumentation/hbase/hbase-client-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/v1_0/HbaseInstrumentationModule.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86VG6lq",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/03438d541daa4e6e8990923a05bd328924193762/instrumentation/hbase/hbase-client-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/v1_0/AbstractRpcClientInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/03438d541daa4e6e8990923a05bd328924193762/instrumentation/hbase/hbase-client-common-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/common/HbaseClientUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f019e7ba382b68ec2579ce377a496a998b25052a/instrumentation/hbase/hbase-client-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/v1_0/AbstractRpcClientInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f019e7ba382b68ec2579ce377a496a998b25052a/instrumentation/hbase/hbase-client-common-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/common/HbaseClientUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/5fa3b88d7aa466d72d47c4d37a8fd67dc228e450"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    public static AdviceScope start(Object md, Object param, User ticket, InetSocketAddress addr) {\n      HbaseRequest request = createRequest(md, param, ticket, addr);\n      Context parentContext = Java8BytecodeBridge.currentContext();",
+          "path": "instrumentation/hbase/hbase-client-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/v1_0/AbstractRpcClientInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f019e7ba382b68ec2579ce377a496a998b25052a/instrumentation/hbase/hbase-client-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/v1_0/AbstractRpcClientInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "    public static AdviceScope start(Object md, Object param, User ticket, InetSocketAddress addr) {\n      String operation = methodDescriptorName(md);\n      Long batchSize = null;\n      if (emitStableDatabaseSemconv() && param instanceof ClientProtos.MultiRequest) {\n        HbaseBatchMetadata batchMetadata =\n            HbaseBatchMetadata.create((ClientProtos.MultiRequest) param);\n        operation = batchMetadata.getOperation();\n        batchSize = batchMetadata.getOperationBatchSize();\n      }\n\n      HbaseRequest request =\n          HbaseRequest.create(\n              operation,\n              getTableName(),\n              ticket.getName(),\n              addr.getHostString(),\n              addr.getPort(),\n              batchSize);\n      Context parentContext = Java8BytecodeBridge.currentContext();",
+          "path": "instrumentation/hbase/hbase-client-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/v1_0/AbstractRpcClientInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/03438d541daa4e6e8990923a05bd328924193762/instrumentation/hbase/hbase-client-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/v1_0/AbstractRpcClientInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86VG6lv",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5fa3b88d7aa466d72d47c4d37a8fd67dc228e450/docs/supported-libraries.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5fa3b88d7aa466d72d47c4d37a8fd67dc228e450/instrumentation/hbase/hbase-client-1.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f019e7ba382b68ec2579ce377a496a998b25052a/docs/supported-libraries.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/38c06525795727eed46067e5e81e4fd34dec4c8c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "| [Apache HBase](https://hbase.apache.org/)                                                                                                   | 1.0 - 2.4.x                        | N/A                                                                                                                                                                                                                                                                                                                                                                                     | [Database Client Spans], [Database Client Metrics]&nbsp;[6]                                                                                       |",
+          "path": "docs/supported-libraries.md",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f019e7ba382b68ec2579ce377a496a998b25052a/docs/supported-libraries.md"
+        },
+        "reviewed": {
+          "excerpt": "| [Apache HBase](https://hbase.apache.org/)                                                                                                   | 2.0 - 2.4.x                        | N/A                                                                                                                                                                                                                                                                                                                                                                                     | [Database Client Spans], [Database Client Metrics]&nbsp;[6]                                                                                       |",
+          "path": "docs/supported-libraries.md",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5fa3b88d7aa466d72d47c4d37a8fd67dc228e450/docs/supported-libraries.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86VzwMK",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

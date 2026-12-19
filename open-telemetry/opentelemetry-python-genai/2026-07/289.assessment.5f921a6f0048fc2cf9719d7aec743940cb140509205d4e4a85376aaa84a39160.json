@@ -1,0 +1,87 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "27ee3c1d2a8ba2549bf3908f1949687bdf4ce0010d7379b7c511068ea14cb93b",
+  "input_digest": "5f921a6f0048fc2cf9719d7aec743940cb140509205d4e4a85376aaa84a39160",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4fbc8e484304bd3bbc959ae2df3834255cc5ec3c/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/493a6e4c60fddd4901e9ce6060580287a579ee6f/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    \"\"\"Deprecated. Use InferenceInvocation instead.\n\n    Data container for an LLM invocation. Pass to handler.llm() to start\n    the span, then update fields and call handler.stop_llm() or handler.fail_llm().\n    \"\"\"",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/493a6e4c60fddd4901e9ce6060580287a579ee6f/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py"
+        },
+        "reviewed": {
+          "excerpt": "    \"\"\"Deprecated. Use InferenceInvocation instead.\n\n    Data container for an LLM invocation. Pass to handler.inference() to start\n    the span, then update fields and call invocation.stop() or invocation.fail().\n    \"\"\"",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4fbc8e484304bd3bbc959ae2df3834255cc5ec3c/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86SKXAd",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4fbc8e484304bd3bbc959ae2df3834255cc5ec3c/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/493a6e4c60fddd4901e9ce6060580287a579ee6f/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        \"\"\"Create and start an InferenceInvocation from this data container. Called by handler.start_llm().\"\"\"\n        inv = InferenceInvocation(",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/493a6e4c60fddd4901e9ce6060580287a579ee6f/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py"
+        },
+        "reviewed": {
+          "excerpt": "        \"\"\"Create and start an InferenceInvocation from this data container. Called by handler.inference().\"\"\"\n        inv = InferenceInvocation(",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4fbc8e484304bd3bbc959ae2df3834255cc5ec3c/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86SKXAt",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4fbc8e484304bd3bbc959ae2df3834255cc5ec3c/util/opentelemetry-util-genai/.changelog/%2Bremove-deprecated-methods.removed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/493a6e4c60fddd4901e9ce6060580287a579ee6f/util/opentelemetry-util-genai/.changelog/%2Bremove-deprecated-methods.removed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/493a6e4c60fddd4901e9ce6060580287a579ee6f/util/opentelemetry-util-genai/.changelog/289.added",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/493a6e4c60fddd4901e9ce6060580287a579ee6f/util/opentelemetry-util-genai/src/opentelemetry/util/genai/handler.py"
+      ],
+      "id": "PRRT_kwDOSbspP86SKXAy",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/fa90f25f7a2ca82f5bf85b642eaae0fcc4e8d368/util/opentelemetry-util-genai/tests/test_toolcall.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/493a6e4c60fddd4901e9ce6060580287a579ee6f/util/opentelemetry-util-genai/tests/test_toolcall.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/fa90f25f7a2ca82f5bf85b642eaae0fcc4e8d368/util/opentelemetry-util-genai/src/opentelemetry/util/genai/types.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/493a6e4c60fddd4901e9ce6060580287a579ee6f/util/opentelemetry-util-genai/src/opentelemetry/util/genai/types.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/fa90f25f7a2ca82f5bf85b642eaae0fcc4e8d368/util/opentelemetry-util-genai/src/opentelemetry/util/genai/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/493a6e4c60fddd4901e9ce6060580287a579ee6f/util/opentelemetry-util-genai/src/opentelemetry/util/genai/utils.py"
+      ],
+      "id": "PRRT_kwDOSbspP86SV4cW",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

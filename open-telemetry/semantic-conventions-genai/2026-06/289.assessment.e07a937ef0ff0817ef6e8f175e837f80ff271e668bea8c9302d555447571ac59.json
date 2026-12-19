@@ -1,0 +1,40 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "01e15f0f260676932a794ca7ffec5ac8a658c30972dcbcbebe1ea2b1a3d9f68f",
+  "input_digest": "e07a937ef0ff0817ef6e8f175e837f80ff271e668bea8c9302d555447571ac59",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/a458dd41797d426c098f823a6f3f736a78ff750d/reference/scenarios/pydantic-ai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/126e72f670b2c4e7aef0af4bcbc735f791154665/reference/scenarios/pydantic-ai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/4c32c8ea7d3ef43d230a7530b1ce757f912ce560"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    agent_span_attributes = {\n        \"gen_ai.operation.name\": \"invoke_agent\",\n        \"gen_ai.request.model\": request_model,\n        \"gen_ai.agent.name\": agent_name,\n    }\n    with _reference_tracer.start_as_current_span(\n        \"invoke_agent weather_agent\", attributes=agent_span_attributes\n    ) as agent_span:",
+          "path": "reference/scenarios/pydantic-ai/scenario.py",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/126e72f670b2c4e7aef0af4bcbc735f791154665/reference/scenarios/pydantic-ai/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "    agent_span_attributes = {\n        \"gen_ai.operation.name\": \"invoke_agent\",\n        \"gen_ai.provider.name\": \"openai\",\n        \"gen_ai.request.model\": request_model,\n        \"gen_ai.agent.name\": agent_name,\n    }\n    with _reference_tracer.start_as_current_span(\n        \"invoke_agent weather_agent\", attributes=agent_span_attributes\n    ) as agent_span:",
+          "path": "reference/scenarios/pydantic-ai/scenario.py",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/a458dd41797d426c098f823a6f3f736a78ff750d/reference/scenarios/pydantic-ai/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6JXu8q",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM6J8jta",
+      "kind": null,
+      "status": "other"
+    }
+  ]
+}

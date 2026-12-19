@@ -1,0 +1,204 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "a22e978a4e11f6ed17a68e66b537d5926db2f34e3477c94e8d8f5b45b85c59f1",
+  "input_digest": "5c5c69173ad88894d5d87a485c6a0d5b8a13917a138db81074e304bd8aaed300",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ac11079e040094d5a2ada3cf9eff1272854d6a6e/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/kafka/KafkaContainer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3bcccbe96016975304c6777a52a24022a7707f48/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/kafka/KafkaContainer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/ce5b6d4f04f42d600faca3c94b2bc3f8736a2b30"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "              \"echo 'my message' | JAVA_TOOL_OPTIONS='' \"\n                  + basePath\n                  + \"/bin/kafka-console-producer.sh\"\n                  + \" --bootstrap-server localhost:\"\n                  + KAFKA_PORT\n                  + \" --topic my-topic\");\n    } catch (InterruptedException e) {\n      Thread.currentThread().interrupt();\n      throw new IllegalStateException(\"Failed to send sample message to Kafka\", e);\n    } catch (Exception e) {\n      throw new IllegalStateException(\"Failed to send sample message to Kafka\", e);\n    }\n    if (execResult.getExitCode() != 0) {\n      throw new IllegalStateException(\n          \"unable to send sample message to kafka: \" + execResult.getStderr());\n    }\n  }",
+          "path": "instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/kafka/KafkaContainer.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3bcccbe96016975304c6777a52a24022a7707f48/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/kafka/KafkaContainer.java"
+        },
+        "reviewed": {
+          "excerpt": "  private void sendSampleMessage() {\n    try {\n      execInContainer(\n          \"/bin/sh\",\n          \"-c\",\n          // we have to force empty JAVA_TOOL_OPTIONS to prevent agent being loaded on producer\n          \"echo 'my message' | JAVA_TOOL_OPTIONS='' \"\n              + basePath\n              + \"/bin/kafka-console-producer.sh\"\n              + \" --bootstrap-server localhost:\"\n              + KAFKA_PORT\n              + \" --topic my-topic\");\n    } catch (InterruptedException e) {\n      Thread.currentThread().interrupt();\n      throw new IllegalStateException(\"Failed to send sample message to Kafka\", e);\n    } catch (Exception e) {\n      throw new IllegalStateException(\"Failed to send sample message to Kafka\", e);\n    }\n  }",
+          "path": "instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/kafka/KafkaContainer.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ac11079e040094d5a2ada3cf9eff1272854d6a6e/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/kafka/KafkaContainer.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86avxgI",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ac11079e040094d5a2ada3cf9eff1272854d6a6e/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/kafka/KafkaContainer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3bcccbe96016975304c6777a52a24022a7707f48/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/kafka/KafkaContainer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/8e5db8d5847c9ff76d221f13af40e7e41f5ff642"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    super.doStart();\n    if (mode != Mode.CONNECT) {\n      // send sample message to ensure we get log flush metrics\n      sendSampleMessage();\n    }\n  }",
+          "path": "instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/kafka/KafkaContainer.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3bcccbe96016975304c6777a52a24022a7707f48/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/kafka/KafkaContainer.java"
+        },
+        "reviewed": {
+          "excerpt": "    super.doStart();\n    // send sample message to ensure we get log flush metrics\n    sendSampleMessage();\n  }",
+          "path": "instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/kafka/KafkaContainer.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ac11079e040094d5a2ada3cf9eff1272854d6a6e/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/kafka/KafkaContainer.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86avxgu",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86az5fC",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86az9P5",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86az-76",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86az_3Z",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86a0BrK",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5b602d4102c5e8e2ad0c2b5c866ced7a11ecde03/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/kafka/KafkaBrokerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3bcccbe96016975304c6777a52a24022a7707f48/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/kafka/KafkaBrokerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/f66557621debd6f58822531c15f64d023a309079"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      GenericContainer<?> zookeeper =\n          new GenericContainer<>(zookeeperImage)\n              .withNetworkAliases(\"zookeeper\")\n              .withExposedPorts(2181)\n              .waitingFor(Wait.forListeningPort().withStartupTimeout(Duration.ofMinutes(1)));",
+          "path": "instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/kafka/KafkaBrokerTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3bcccbe96016975304c6777a52a24022a7707f48/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/kafka/KafkaBrokerTest.java"
+        },
+        "reviewed": {
+          "excerpt": "      GenericContainer<?> zookeeper =\n          new GenericContainer<>(zookeeperImage)\n              .withNetworkAliases(\"zookeeper\")\n              .withStartupTimeout(Duration.ofMinutes(1))\n              .waitingFor(Wait.forListeningPort());",
+          "path": "instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/kafka/KafkaBrokerTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5b602d4102c5e8e2ad0c2b5c866ced7a11ecde03/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/kafka/KafkaBrokerTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86a2Ldu",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5855212b3842060e4d8fc64452a4e2b94b729831/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/kafka/KafkaContainer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3bcccbe96016975304c6777a52a24022a7707f48/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/kafka/KafkaContainer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5855212b3842060e4d8fc64452a4e2b94b729831/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/kafka/KafkaBrokerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3bcccbe96016975304c6777a52a24022a7707f48/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/kafka/KafkaBrokerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/f2ed18c08f519d7590ed1fe399dff246b2fcedac"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        .withCommand(\"-c\", kafkaCommand)\n        .waitingFor(Wait.forListeningPort().withStartupTimeout(Duration.ofMinutes(1)));",
+          "path": "instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/kafka/KafkaContainer.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3bcccbe96016975304c6777a52a24022a7707f48/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/kafka/KafkaContainer.java"
+        },
+        "reviewed": {
+          "excerpt": "        .withCommand(\"-c\", kafkaCommand)\n        .waitingFor(Wait.forListeningPort());",
+          "path": "instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/kafka/KafkaContainer.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5855212b3842060e4d8fc64452a4e2b94b729831/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/kafka/KafkaContainer.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86a5zkd",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86bOLFP",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX86a5zkd",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2a9f8bff058e890ee9d9af743a6b32e36a0dfb5d/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/kafka/KafkaContainer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3bcccbe96016975304c6777a52a24022a7707f48/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/kafka/KafkaContainer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/a9cbc0bc9f52c71e099a0988b2bdbfabf48072f3"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  static KafkaContainer create(String image) {\n    return new KafkaContainer(image);\n  }\n\n  private KafkaContainer(String image) {\n    super(image);\n    this.mode = Mode.KRAFT;\n    this.bitnamiImage = image.startsWith(\"bitnami\");\n    this.basePath = bitnamiImage ? \"/opt/bitnami/kafka\" : \"/opt/kafka\";\n  }\n\n  KafkaContainer withZookeeper(String host, int port) {\n    this.mode = Mode.ZOOKEEPER;\n    this.zookeeperAddress = host + \":\" + port;\n    return this;\n  }\n\n  KafkaContainer withKafkaConnect() {\n    this.mode = Mode.CONNECT;\n    return this;\n  }",
+          "path": "instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/kafka/KafkaContainer.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3bcccbe96016975304c6777a52a24022a7707f48/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/kafka/KafkaContainer.java"
+        },
+        "reviewed": {
+          "excerpt": "  public static KafkaContainer create(String image) {\n    return new KafkaContainer(image);\n  }\n\n  private KafkaContainer(String image) {\n    super(image);\n    this.mode = Mode.KRAFT;\n    this.bitnamiImage = image.startsWith(\"bitnami\");\n    this.basePath = bitnamiImage ? \"/opt/bitnami/kafka\" : \"/opt/kafka\";\n  }\n\n  public KafkaContainer withZookeeper(String host, int port) {\n    this.mode = Mode.ZOOKEEPER;\n    this.zookeeperAddress = host + \":\" + port;\n    return this;\n  }\n\n  public KafkaContainer withKafkaConnect() {\n    this.mode = Mode.CONNECT;\n    return this;\n  }",
+          "path": "instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/kafka/KafkaContainer.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2a9f8bff058e890ee9d9af743a6b32e36a0dfb5d/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/kafka/KafkaContainer.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86bOLFi",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/532a57f4c9f09f690d657d4f8460dbf0e2c474f7/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/kafka/KafkaContainer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3bcccbe96016975304c6777a52a24022a7707f48/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/kafka/KafkaContainer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/a9cbc0bc9f52c71e099a0988b2bdbfabf48072f3"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        .waitingFor(\n            Wait.forHttp(\"/connectors\")\n                .forPort(CONNECT_PORT)\n                .withStartupTimeout(Duration.ofMinutes(5)));",
+          "path": "instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/kafka/KafkaContainer.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3bcccbe96016975304c6777a52a24022a7707f48/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/kafka/KafkaContainer.java"
+        },
+        "reviewed": {
+          "excerpt": "        .waitingFor(\n            Wait.forHttp(\"/connectors\")\n                .forPort(CONNECT_PORT)\n                .withStartupTimeout(Duration.ofMinutes(1)));",
+          "path": "instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/kafka/KafkaContainer.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/532a57f4c9f09f690d657d4f8460dbf0e2c474f7/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/kafka/KafkaContainer.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86byeeg",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86byeev",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX86bOLFi",
+      "status": "duplicate"
+    }
+  ]
+}

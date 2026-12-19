@@ -1,0 +1,240 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "44de56244f907677784fa72ff6faf6ee7a0cc1e00320b51dcea3d95d0fdc5bd5",
+  "input_digest": "bb8af5e3fbdf040e5262ffb92ed0fa37d70ffb873dc7aa9f4bc3b91c3bfbfa69",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/62164de2c8875d58ab3496d94307d8eeaa331c9d/scenarios/gen-ai/python/semantic-kernel/scenarios/invoke_agent.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/62164de2c8875d58ab3496d94307d8eeaa331c9d/scenarios/gen-ai/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/62164de2c8875d58ab3496d94307d8eeaa331c9d/scenarios/gen-ai/python/semantic-kernel/scenarios/automatic_tool_calling.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/62164de2c8875d58ab3496d94307d8eeaa331c9d/scenarios/gen-ai/python/semantic-kernel/scenarios/streaming.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/46aec0aa6dd3087d769d07404e9e79c01d176554/scenarios/gen-ai/python/semantic-kernel/scenarios/invoke_agent.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/46aec0aa6dd3087d769d07404e9e79c01d176554/scenarios/gen-ai/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/46aec0aa6dd3087d769d07404e9e79c01d176554/scenarios/gen-ai/python/semantic-kernel/scenarios/automatic_tool_calling.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/46aec0aa6dd3087d769d07404e9e79c01d176554/scenarios/gen-ai/python/semantic-kernel/scenarios/streaming.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        settings=OpenAIChatPromptExecutionSettings(\n            max_tokens=100, temperature=0.5\n        ),",
+          "path": "scenarios/gen-ai/python/semantic-kernel/scenarios/invoke_agent.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/46aec0aa6dd3087d769d07404e9e79c01d176554/scenarios/gen-ai/python/semantic-kernel/scenarios/invoke_agent.py"
+        },
+        "reviewed": {
+          "excerpt": "        settings=OpenAIChatPromptExecutionSettings(\n            max_tokens=100,\n            temperature=0.5,\n            top_p=0.9,\n            frequency_penalty=0.1,\n            presence_penalty=0.2,\n            stop=[\"\\n\\n\"],\n            seed=42,\n        ),",
+          "path": "scenarios/gen-ai/python/semantic-kernel/scenarios/invoke_agent.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/62164de2c8875d58ab3496d94307d8eeaa331c9d/scenarios/gen-ai/python/semantic-kernel/scenarios/invoke_agent.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c66B0Ji",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/62164de2c8875d58ab3496d94307d8eeaa331c9d/scenarios/gen-ai/python/semantic-kernel/scenarios/streaming.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/46aec0aa6dd3087d769d07404e9e79c01d176554/scenarios/gen-ai/python/semantic-kernel/scenarios/streaming.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/46aec0aa6dd3087d769d07404e9e79c01d176554/scenarios/gen-ai/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/46aec0aa6dd3087d769d07404e9e79c01d176554/scenarios/gen-ai/python/semantic-kernel/scenarios/automatic_tool_calling.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/46aec0aa6dd3087d769d07404e9e79c01d176554/scenarios/gen-ai/python/semantic-kernel/scenarios/invoke_agent.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "scenarios/gen-ai/python/semantic-kernel/scenarios/streaming.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/46aec0aa6dd3087d769d07404e9e79c01d176554/scenarios/gen-ai/python/semantic-kernel/scenarios/streaming.py"
+        },
+        "reviewed": {
+          "excerpt": "async def _run() -> None:\n    async for _ in agent.invoke_stream(messages=\"Say this is a test\"):\n        pass\n\n\nasyncio.run(_run())",
+          "path": "scenarios/gen-ai/python/semantic-kernel/scenarios/streaming.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/62164de2c8875d58ab3496d94307d8eeaa331c9d/scenarios/gen-ai/python/semantic-kernel/scenarios/streaming.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c66B0Kd",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e6a4e0e64c937e36249e16bd4463765322783a68/scenarios/gen-ai/python/semantic-kernel/native/pyproject.toml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/46aec0aa6dd3087d769d07404e9e79c01d176554/scenarios/gen-ai/python/semantic-kernel/native/pyproject.toml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "[project]\nname = \"semantic-kernel-native-conformance\"\nversion = \"0.0.0\"\n# semantic-kernel 1.47.0 caps pydantic below 2.14, and that pydantic's\n# pydantic-core (2.46.5) has no 3.15 wheel.\nrequires-python = \">=3.12,<3.15\"",
+          "path": "scenarios/gen-ai/python/semantic-kernel/native/pyproject.toml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/46aec0aa6dd3087d769d07404e9e79c01d176554/scenarios/gen-ai/python/semantic-kernel/native/pyproject.toml"
+        },
+        "reviewed": {
+          "excerpt": "[project]\nname = \"semantic-kernel-native-conformance\"\nversion = \"0.0.0\"\nrequires-python = \">=3.12\"",
+          "path": "scenarios/gen-ai/python/semantic-kernel/native/pyproject.toml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e6a4e0e64c937e36249e16bd4463765322783a68/scenarios/gen-ai/python/semantic-kernel/native/pyproject.toml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c67kmsk",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e6a4e0e64c937e36249e16bd4463765322783a68/scenarios/gen-ai/python/semantic-kernel/native/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e6a4e0e64c937e36249e16bd4463765322783a68/scenarios/gen-ai/python/semantic-kernel/native/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e6a4e0e64c937e36249e16bd4463765322783a68/scenarios/gen-ai/python/semantic-kernel/native/invoke_agent.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/46aec0aa6dd3087d769d07404e9e79c01d176554/scenarios/gen-ai/python/semantic-kernel/native/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/46aec0aa6dd3087d769d07404e9e79c01d176554/scenarios/gen-ai/python/semantic-kernel/native/automatic_tool_calling.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/46aec0aa6dd3087d769d07404e9e79c01d176554/scenarios/gen-ai/python/semantic-kernel/native/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/46aec0aa6dd3087d769d07404e9e79c01d176554/scenarios/gen-ai/python/semantic-kernel/native/invoke_agent.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "diagnostics = logging.getLogger(\n    \"semantic_kernel.utils.telemetry.model_diagnostics\"\n)\ndiagnostics.setLevel(logging.INFO)\ndiagnostics.addHandler(LoggingHandler())\n\ninvoke_agent.run()",
+          "path": "scenarios/gen-ai/python/semantic-kernel/native/invoke_agent.py",
+          "source": "merged-3",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/46aec0aa6dd3087d769d07404e9e79c01d176554/scenarios/gen-ai/python/semantic-kernel/native/invoke_agent.py"
+        },
+        "reviewed": {
+          "excerpt": null,
+          "path": "scenarios/gen-ai/python/semantic-kernel/native/invoke_agent.py",
+          "source": "reviewed-3",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e6a4e0e64c937e36249e16bd4463765322783a68/scenarios/gen-ai/python/semantic-kernel/native/invoke_agent.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c67kmtD",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e6a4e0e64c937e36249e16bd4463765322783a68/scenarios/gen-ai/python/semantic-kernel/scenarios/invoke_agent.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/46aec0aa6dd3087d769d07404e9e79c01d176554/scenarios/gen-ai/python/semantic-kernel/scenarios/invoke_agent.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def run() -> None:\n    # By position: the agent's tracing reads the input messages only from the\n    # positional arguments, and records an empty list for a keyword.\n    asyncio.run(agent.get_response(\"Say this is a test\"))",
+          "path": "scenarios/gen-ai/python/semantic-kernel/scenarios/invoke_agent.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/46aec0aa6dd3087d769d07404e9e79c01d176554/scenarios/gen-ai/python/semantic-kernel/scenarios/invoke_agent.py"
+        },
+        "reviewed": {
+          "excerpt": "asyncio.run(agent.get_response(messages=\"Say this is a test\"))",
+          "path": "scenarios/gen-ai/python/semantic-kernel/scenarios/invoke_agent.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e6a4e0e64c937e36249e16bd4463765322783a68/scenarios/gen-ai/python/semantic-kernel/scenarios/invoke_agent.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c67kmtL",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e6a4e0e64c937e36249e16bd4463765322783a68/scenarios/gen-ai/python/semantic-kernel/scenarios/automatic_tool_calling.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/46aec0aa6dd3087d769d07404e9e79c01d176554/scenarios/gen-ai/python/semantic-kernel/scenarios/automatic_tool_calling.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def run() -> None:\n    # By position: the agent's tracing reads the input messages only from the\n    # positional arguments, and records an empty list for a keyword.\n    asyncio.run(agent.get_response(\"What's the weather in Seattle today?\"))",
+          "path": "scenarios/gen-ai/python/semantic-kernel/scenarios/automatic_tool_calling.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/46aec0aa6dd3087d769d07404e9e79c01d176554/scenarios/gen-ai/python/semantic-kernel/scenarios/automatic_tool_calling.py"
+        },
+        "reviewed": {
+          "excerpt": "asyncio.run(\n    agent.get_response(messages=\"What's the weather in Seattle today?\")\n)",
+          "path": "scenarios/gen-ai/python/semantic-kernel/scenarios/automatic_tool_calling.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e6a4e0e64c937e36249e16bd4463765322783a68/scenarios/gen-ai/python/semantic-kernel/scenarios/automatic_tool_calling.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c67kmtT",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e6a4e0e64c937e36249e16bd4463765322783a68/scenarios/gen-ai/python/semantic-kernel/scenarios/invoke_agent.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/46aec0aa6dd3087d769d07404e9e79c01d176554/scenarios/gen-ai/python/semantic-kernel/scenarios/invoke_agent.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e6a4e0e64c937e36249e16bd4463765322783a68/scenarios/gen-ai/python/semantic-kernel/scenarios/automatic_tool_calling.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/46aec0aa6dd3087d769d07404e9e79c01d176554/scenarios/gen-ai/python/semantic-kernel/scenarios/automatic_tool_calling.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "agent = ChatCompletionAgent(\n    name=\"weather_assistant\",\n    service=OpenAIChatCompletion(ai_model_id=\"gpt-4o-mini\"),\n    instructions=\"You are a helpful assistant.\",",
+          "path": "scenarios/gen-ai/python/semantic-kernel/scenarios/invoke_agent.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/46aec0aa6dd3087d769d07404e9e79c01d176554/scenarios/gen-ai/python/semantic-kernel/scenarios/invoke_agent.py"
+        },
+        "reviewed": {
+          "excerpt": "agent = ChatCompletionAgent(\n    name=\"weather_assistant\",\n    service=OpenAIChatCompletion(\n        ai_model_id=\"gpt-4o-mini\", async_client=AsyncOpenAI()\n    ),\n    instructions=\"You are a helpful assistant.\",",
+          "path": "scenarios/gen-ai/python/semantic-kernel/scenarios/invoke_agent.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e6a4e0e64c937e36249e16bd4463765322783a68/scenarios/gen-ai/python/semantic-kernel/scenarios/invoke_agent.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c67kmte",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e6a4e0e64c937e36249e16bd4463765322783a68/scenarios/gen-ai/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/46aec0aa6dd3087d769d07404e9e79c01d176554/scenarios/gen-ai/README.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "| `semantic-kernel` | invoke_agent, automatic_tool_calling | `native` (behind the library's experimental `SEMANTICKERNEL_EXPERIMENTAL_GENAI_*` switches)<br>no `openinference` or `openllmetry` for this library |",
+          "path": "scenarios/gen-ai/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/46aec0aa6dd3087d769d07404e9e79c01d176554/scenarios/gen-ai/README.md"
+        },
+        "reviewed": {
+          "excerpt": "| `semantic-kernel` | invoke_agent, automatic_tool_calling | `native`, behind the library's experimental `SEMANTICKERNEL_EXPERIMENTAL_GENAI_*` switches |",
+          "path": "scenarios/gen-ai/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e6a4e0e64c937e36249e16bd4463765322783a68/scenarios/gen-ai/README.md"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c67kmtk",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/961ba00f4861af7b71093d8adb47950b1a016944/scenarios/gen-ai/python/semantic-kernel/native/invoke_agent.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/961ba00f4861af7b71093d8adb47950b1a016944/scenarios/gen-ai/python/semantic-kernel/native/automatic_tool_calling.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/961ba00f4861af7b71093d8adb47950b1a016944/scenarios/gen-ai/python/semantic-kernel/native/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/46aec0aa6dd3087d769d07404e9e79c01d176554/scenarios/gen-ai/python/semantic-kernel/native/invoke_agent.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/46aec0aa6dd3087d769d07404e9e79c01d176554/scenarios/gen-ai/python/semantic-kernel/native/automatic_tool_calling.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/46aec0aa6dd3087d769d07404e9e79c01d176554/scenarios/gen-ai/python/semantic-kernel/native/data.json"
+      ],
+      "id": "PRRT_kwDOTuzK5c7AP03O",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "head": "3be3c1593416aed8650b453dc405b90ac871ba3a",
+  "merge": "6983e17f129382975230b811aae8f2dfb15fa836",
+  "merged": "2026-12-18T04:37:14Z",
+  "missing_roots": 0,
+  "number": 698,
+  "repo": "open-telemetry/semantic-conventions-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Both `google-adk/uv.lock` and `adk_a2a/uv.lock` still resolve `google-genai` to 2.30.0 and record the old exact requirement. Their conformance commands use `uv run --frozen`, so both scenarios continue testing 2.30.0 rather than 3.0.0. Regenerate and commit both lockfiles alongside these pins; the same issue applies to `reference/scenarios/adk_a2a/pyproject.toml:7`.",
+      "created": "2026-11-07T23:52:29Z",
+      "hunk": "@@ -4,7 +4,7 @@ version = \"0.0.0\"\n requires-python = \">=3.12\"\n dependencies = [\n     \"google-adk==2.11.0\",\n-    \"google-genai==2.30.0\",\n+    \"google-genai==3.0.0\",",
+      "id": "PRRT_kwDOSUeMrM6075CO",
+      "opened": "2026-11-07T23:52:29Z",
+      "path": "reference/scenarios/google-adk/pyproject.toml",
+      "replies": [],
+      "reviewed": "ecbdc3b5e26f0c7b93cf128c7263d1c04b6b3709",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/698#discussion_r4504216813"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The adjacent `uv.lock` still resolves `google-genai` to `2.30.0`, and `conformance.yaml:13` uses `uv run --frozen`, so this scenario continues exercising v2 rather than validating the v3 upgrade. The same issue affects `reference/scenarios/adk_a2a/pyproject.toml:7`, whose conformance command also uses `--frozen`. Regenerate and commit both scenarios' lockfiles with the new pins.",
+      "created": "2026-11-18T05:49:08Z",
+      "hunk": "@@ -4,7 +4,7 @@ version = \"0.0.0\"\n requires-python = \">=3.12\"\n dependencies = [\n     \"google-adk==2.11.0\",\n-    \"google-genai==2.30.0\",\n+    \"google-genai==3.5.0\",",
+      "id": "PRRT_kwDOSUeMrM64y_fJ",
+      "opened": "2026-11-18T05:49:09Z",
+      "path": "reference/scenarios/google-adk/pyproject.toml",
+      "replies": [],
+      "reviewed": "7e1d489de38ece0aa0db9e624c5ed37a44c1e9f6",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/698#discussion_r4609702600"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The adjacent `uv.lock` still resolves `google-genai` to `2.30.0` and records the old requirement. This scenario runs with `uv run --frozen`, so it continues using v2 rather than the v3 dependency declared here. Regenerate and commit `reference/scenarios/adk_a2a/uv.lock` along with this pin.",
+      "created": "2026-11-18T23:08:27Z",
+      "hunk": "@@ -4,7 +4,7 @@ version = \"0.0.0\"\n requires-python = \">=3.12\"\n dependencies = [\n     \"google-adk[a2a]==2.11.0\",\n-    \"google-genai==2.30.0\",\n+    \"google-genai==3.6.1\",",
+      "id": "PRRT_kwDOSUeMrM65PucF",
+      "opened": "2026-11-18T23:08:27Z",
+      "path": "reference/scenarios/adk_a2a/pyproject.toml",
+      "replies": [],
+      "reviewed": "5ecacf755db9fbcb314a209dfd935f1bc2069033",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/698#discussion_r4622105084"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The Google ADK scenario's `uv.lock` still resolves `google-genai` to `2.34.0` and records the old requirement. Since `conformance.yaml:13` runs with `uv run --frozen`, this manifest change does not upgrade the SDK used by the scenario. Regenerate and commit this scenario's lockfile with `uv lock` so the reference run exercises `3.6.1`.",
+      "created": "2026-11-20T19:51:03Z",
+      "hunk": "@@ -4,7 +4,7 @@ version = \"0.0.0\"\n requires-python = \">=3.12\"\n dependencies = [\n     \"google-adk==2.11.0\",\n-    \"google-genai==2.34.0\",\n+    \"google-genai==3.6.1\",",
+      "id": "PRRT_kwDOSUeMrM66JbY6",
+      "opened": "2026-11-20T19:51:04Z",
+      "path": "reference/scenarios/google-adk/pyproject.toml",
+      "replies": [],
+      "reviewed": "63849e54d13d983384eb7bf21965c0c58675630a",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/698#discussion_r4646977300"
+    }
+  ]
+}

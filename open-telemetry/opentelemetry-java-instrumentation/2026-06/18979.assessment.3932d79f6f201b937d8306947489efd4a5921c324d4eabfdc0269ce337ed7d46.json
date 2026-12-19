@@ -1,0 +1,93 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "673f11081f5fab963f1ff41134ec5eee6c8634030f57adf52d34586ee00f7f05",
+  "input_digest": "3932d79f6f201b937d8306947489efd4a5921c324d4eabfdc0269ce337ed7d46",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2593bf1aa949a7bf74fd4c08926e58a480a3e4fd/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/DynamoDbAttributesExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/172a70528b1c9f1e6f4edb36b0f4164e25bb5d60/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/DynamoDbAttributesExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/e7aada3fdadac522e4cdb7604662a5590b94d74e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Nullable\n  private static String getStableOperationName(\n      @Nullable String operation, @Nullable Long batchSize) {\n    if (\"BatchGetItem\".equals(operation)) {\n      return getStableBatchOperationName(batchSize, \"GetItem\", operation);\n    }\n    if (\"BatchWriteItem\".equals(operation)) {\n      return getStableBatchOperationName(batchSize, \"WriteItem\", operation);\n    }\n    return operation;\n  }\n\n  private static String getStableBatchOperationName(\n      @Nullable Long batchSize, String itemOperation, String batchOperation) {\n    if (batchSize == null || batchSize == 0) {\n      return batchOperation;\n    }\n    if (batchSize == 1) {\n      return itemOperation;\n    }\n    return \"BATCH \" + itemOperation;\n  }",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/DynamoDbAttributesExtractor.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/172a70528b1c9f1e6f4edb36b0f4164e25bb5d60/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/DynamoDbAttributesExtractor.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Nullable\n  private static String getStableOperationName(@Nullable String operation, long batchSize) {\n    if (\"BatchGetItem\".equals(operation)) {\n      return isBatch(batchSize) ? \"BATCH GetItem\" : \"GetItem\";\n    }\n    if (\"BatchWriteItem\".equals(operation)) {\n      return isBatch(batchSize) ? \"BATCH WriteItem\" : \"WriteItem\";\n    }\n    return operation;\n  }",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/DynamoDbAttributesExtractor.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2593bf1aa949a7bf74fd4c08926e58a480a3e4fd/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/DynamoDbAttributesExtractor.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86JQIjC",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2593bf1aa949a7bf74fd4c08926e58a480a3e4fd/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/DynamoDbAttributesExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/172a70528b1c9f1e6f4edb36b0f4164e25bb5d60/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/DynamoDbAttributesExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/e7aada3fdadac522e4cdb7604662a5590b94d74e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Nullable\n  private static String getStableOperationName(\n      @Nullable String operation, @Nullable Long batchSize) {\n    if (\"BatchGetItem\".equals(operation)) {\n      return getStableBatchOperationName(batchSize, \"GetItem\", operation);\n    }\n    if (\"BatchWriteItem\".equals(operation)) {\n      return getStableBatchOperationName(batchSize, \"WriteItem\", operation);\n    }\n    return operation;\n  }\n\n  private static String getStableBatchOperationName(\n      @Nullable Long batchSize, String itemOperation, String batchOperation) {\n    if (batchSize == null || batchSize == 0) {\n      return batchOperation;\n    }\n    if (batchSize == 1) {\n      return itemOperation;\n    }\n    return \"BATCH \" + itemOperation;\n  }",
+          "path": "instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/DynamoDbAttributesExtractor.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/172a70528b1c9f1e6f4edb36b0f4164e25bb5d60/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/DynamoDbAttributesExtractor.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Nullable\n  private static String getStableOperationName(\n      @Nullable String operation, @Nullable Long batchSize) {\n    if (\"BatchGetItem\".equals(operation)) {\n      return isBatch(batchSize) ? \"BATCH GetItem\" : \"GetItem\";\n    }\n    if (\"BatchWriteItem\".equals(operation)) {\n      return isBatch(batchSize) ? \"BATCH WriteItem\" : \"WriteItem\";\n    }\n    return operation;\n  }",
+          "path": "instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/DynamoDbAttributesExtractor.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2593bf1aa949a7bf74fd4c08926e58a480a3e4fd/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/DynamoDbAttributesExtractor.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86JQIje",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2593bf1aa949a7bf74fd4c08926e58a480a3e4fd/instrumentation/aws-sdk/aws-sdk-1.11/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/AbstractDynamoDbClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/172a70528b1c9f1e6f4edb36b0f4164e25bb5d60/instrumentation/aws-sdk/aws-sdk-1.11/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/AbstractDynamoDbClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/f5fd8b919e1903af6f55a189378c97026d54e707"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        SERVER_PORT);\n  }\n\n  @SuppressWarnings(\"deprecation\") // using deprecated semconv\n  @Test\n  void batchWriteItemWithMultipleItemsUsesStableBatchAttributes()\n      throws ReflectiveOperationException {\n    AmazonDynamoDB client = createClient();\n\n    server.enqueue(HttpResponse.of(HttpStatus.OK, MediaType.PLAIN_TEXT_UTF_8, \"{}\"));\n\n    List<AttributeAssertion> additionalAttributes =\n        new ArrayList<>(\n            asList(\n                equalTo(\n                    maybeStable(DB_SYSTEM), emitStableDatabaseSemconv() ? AWS_DYNAMODB : DYNAMODB),\n                equalTo(\n                    maybeStable(DB_OPERATION),\n                    emitStableDatabaseSemconv() ? \"BATCH WriteItem\" : \"BatchWriteItem\"),\n                equalTo(\n                    DB_OPERATION_BATCH_SIZE, emitStableDatabaseSemconv() ? Long.valueOf(2) : null),",
+          "path": "instrumentation/aws-sdk/aws-sdk-1.11/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/AbstractDynamoDbClientTest.java",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/172a70528b1c9f1e6f4edb36b0f4164e25bb5d60/instrumentation/aws-sdk/aws-sdk-1.11/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/AbstractDynamoDbClientTest.java"
+        },
+        "reviewed": {
+          "excerpt": "        SERVER_PORT);\n  }\n\n  private AmazonDynamoDB createClient() {\n    AmazonDynamoDBClientBuilder clientBuilder = AmazonDynamoDBClientBuilder.standard();",
+          "path": "instrumentation/aws-sdk/aws-sdk-1.11/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/AbstractDynamoDbClientTest.java",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2593bf1aa949a7bf74fd4c08926e58a480a3e4fd/instrumentation/aws-sdk/aws-sdk-1.11/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/AbstractDynamoDbClientTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86JQIjl",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86JRa3E",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX86JQIjC",
+      "status": "duplicate"
+    }
+  ]
+}

@@ -1,0 +1,147 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "6f57450d333cb48dfc7511321821f683a59d85587940a18dd88de83d6e3a3acb",
+  "input_digest": "6a0bef35ed06b1ebd1859526adefec636e60d8b5ec75d6b76105f3db844d0dd7",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9a8d898aca46fd5de209945a8c05022a470541b1/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/JettyTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/182eafad0153b25cf4f35e69b351e7b6e5363a33/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/JettyTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/1eb13c3e84211187af1a1a33815e96a451c5fbdf"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if (jettyMajorVersion >= 12) {\n      reportedMetrics.add(\"jetty.session.count\");\n      notReportedMetrics.add(\"jetty.session.created.count\");\n      notReportedMetrics.add(\"jetty.session.duration.sum\");\n    } else {\n      notReportedMetrics.add(\"jetty.session.count\");\n      reportedMetrics.add(\"jetty.session.created.count\");\n      reportedMetrics.add(\"jetty.session.duration.sum\");\n    }\n\n    startWeaverValidation(\n        \"jetty.yaml\",\n        result ->\n            result\n                .checkNothingUnregisteredWithPrefix(\"jetty.\")\n                .checkRegisteredMetrics(\"jetty.\", reportedMetrics, notReportedMetrics)\n                .checkRegisteredAttributes(\"jetty.\", singletonList(\"jetty.context\"), emptyList()));\n\n    startTarget(container);\n\n    verifyMetrics(createMetricsVerifier(jettyMajorVersion));",
+          "path": "instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/JettyTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/182eafad0153b25cf4f35e69b351e7b6e5363a33/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/JettyTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    startTarget(container);\n\n    List<String> reportedMetrics =\n        new ArrayList<>(\n            asList(\n                \"jetty.thread.limit\",\n                \"jetty.thread.count\",\n                \"jetty.thread.queue.size\",\n                \"jetty.thread.busy.count\",\n                \"jetty.select.count\",\n                \"jetty.thread.idle.count\"));\n\n    List<String> notReportedMetrics = new ArrayList<>();\n\n    if (jettyMajorVersion >= 12) {\n      reportedMetrics.add(\"jetty.session.count\");\n      notReportedMetrics.add(\"jetty.session.created.count\");\n      notReportedMetrics.add(\"jetty.session.duration.sum\");\n    } else {\n      notReportedMetrics.add(\"jetty.session.count\");\n      reportedMetrics.add(\"jetty.session.created.count\");\n      reportedMetrics.add(\"jetty.session.duration.sum\");\n    }\n\n    startWeaverValidation(\n        \"jetty.yaml\",",
+          "path": "instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/JettyTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9a8d898aca46fd5de209945a8c05022a470541b1/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/JettyTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86U0vj-",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/83e424d83fecfb1854492266b3ed8ab128db1d3d/instrumentation/jmx-metrics/library/jetty.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/182eafad0153b25cf4f35e69b351e7b6e5363a33/instrumentation/jmx-metrics/library/jetty.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/9186b6eee814331907b590cbd559a57ff7b75c5b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "| jetty.select.count          | Counter       | {operation} |               | The number of select calls.                           |\n| jetty.session.created.count | Counter       | {session}   | jetty.context | The total number of created sessions.                 |\n| jetty.session.duration.sum  | Counter       | s           | jetty.context | The cumulated session duration.                       |",
+          "path": "instrumentation/jmx-metrics/library/jetty.md",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/182eafad0153b25cf4f35e69b351e7b6e5363a33/instrumentation/jmx-metrics/library/jetty.md"
+        },
+        "reviewed": {
+          "excerpt": "| jetty.io.select.count       | Counter       | {operation} |               | The number of select calls                |\n| jetty.session.created.count | Counter       | {session}   | jetty.context | The total number of created sessions      |\n| jetty.session.duration.sum  | Counter       | {session}   | jetty.context | The cumulated session duration            |",
+          "path": "instrumentation/jmx-metrics/library/jetty.md",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/83e424d83fecfb1854492266b3ed8ab128db1d3d/instrumentation/jmx-metrics/library/jetty.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86WyLG6",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e13148746ea439aaf877048d9e3992e3221394e1/instrumentation/jmx-metrics/model/jetty.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/182eafad0153b25cf4f35e69b351e7b6e5363a33/instrumentation/jmx-metrics/model/jetty.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/269556888c7903e4d79bc48c68ceaf01e0ef3532"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "groups:\n  - id: attributes.jetty\n    type: attribute_group",
+          "path": "instrumentation/jmx-metrics/model/jetty.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/182eafad0153b25cf4f35e69b351e7b6e5363a33/instrumentation/jmx-metrics/model/jetty.yaml"
+        },
+        "reviewed": {
+          "excerpt": "# yaml-language-server: $schema=https://raw.githubusercontent.com/open-telemetry/weaver/v0.24.2/schemas/semconv.schema.json\n\ngroups:\n  - id: attributes.jetty\n    type: attribute_group",
+          "path": "instrumentation/jmx-metrics/model/jetty.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e13148746ea439aaf877048d9e3992e3221394e1/instrumentation/jmx-metrics/model/jetty.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86YP-oN",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e13148746ea439aaf877048d9e3992e3221394e1/instrumentation/jmx-metrics/model/jetty.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/182eafad0153b25cf4f35e69b351e7b6e5363a33/instrumentation/jmx-metrics/model/jetty.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e13148746ea439aaf877048d9e3992e3221394e1/instrumentation/jmx-metrics/library/jetty.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/182eafad0153b25cf4f35e69b351e7b6e5363a33/instrumentation/jmx-metrics/library/jetty.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e13148746ea439aaf877048d9e3992e3221394e1/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/JettyTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/182eafad0153b25cf4f35e69b351e7b6e5363a33/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/JettyTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e13148746ea439aaf877048d9e3992e3221394e1/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/jetty.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/182eafad0153b25cf4f35e69b351e7b6e5363a33/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/jetty.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/d159a93788f85e55e90273eda257abefcf22637a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  - id: metric.jetty.thread.queue.size\n    metric_name: jetty.thread.queue.size\n    stability: development\n    type: metric\n    brief: The current job queue size.\n    unit: \"{job}\"\n    instrument: updowncounter",
+          "path": "instrumentation/jmx-metrics/model/jetty.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/182eafad0153b25cf4f35e69b351e7b6e5363a33/instrumentation/jmx-metrics/model/jetty.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  - id: metric.jetty.thread.queue.size\n    metric_name: jetty.thread.queue.size\n    stability: development\n    type: metric\n    brief: The current job queue size.\n    unit: \"{thread}\"\n    instrument: updowncounter",
+          "path": "instrumentation/jmx-metrics/model/jetty.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e13148746ea439aaf877048d9e3992e3221394e1/instrumentation/jmx-metrics/model/jetty.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86YP-oR",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e13148746ea439aaf877048d9e3992e3221394e1/instrumentation/jmx-metrics/library/jetty.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/182eafad0153b25cf4f35e69b351e7b6e5363a33/instrumentation/jmx-metrics/library/jetty.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e13148746ea439aaf877048d9e3992e3221394e1/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/jetty.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/182eafad0153b25cf4f35e69b351e7b6e5363a33/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/jetty.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/d159a93788f85e55e90273eda257abefcf22637a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "| jetty.thread.limit      | UpDownCounter | {thread}    |               | The configured maximum number of threads in the pool. |",
+          "path": "instrumentation/jmx-metrics/library/jetty.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/182eafad0153b25cf4f35e69b351e7b6e5363a33/instrumentation/jmx-metrics/library/jetty.md"
+        },
+        "reviewed": {
+          "excerpt": "| jetty.thread.limit      | UpDownCounter | {thread}    |               | The maximum number of threads in the pool. |",
+          "path": "instrumentation/jmx-metrics/library/jetty.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e13148746ea439aaf877048d9e3992e3221394e1/instrumentation/jmx-metrics/library/jetty.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86YP-oV",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

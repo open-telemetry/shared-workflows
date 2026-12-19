@@ -1,0 +1,34 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "55362957c6cf967df9a353e10233624347688e470c7d3f1703ad3705d67b7779",
+  "input_digest": "7f61eb5e41c5dcfb6d6f9d981edfe9d1bd46865c0216180c0d074b266c75c14b",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a3f4924d9abc437bb0288fdefc82e0e8327d4d4f/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_callback_handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4e1caca0d91c5c3fd8a7f8a10064e0563d9a4367/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_callback_handler.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if asynchronous:\n        await agent.ainvoke(inputs)\n    else:\n        agent.invoke(inputs)\n    span = finished_span(span_exporter, \"invoke_agent\")\n    attrs = span.attributes\n    assert attrs is not None\n    assert GenAI.GEN_AI_AGENT_NAME not in attrs\n    if content_capture == ContentCapturingMode.SPAN_ONLY:\n        (message,) = json.loads(attrs[GenAI.GEN_AI_INPUT_MESSAGES])\n        assert message[\"parts\"] == [{\"type\": \"text\", \"content\": \"hello\"}]\n    else:\n        assert GenAI.GEN_AI_INPUT_MESSAGES not in attrs\n        assert GenAI.GEN_AI_OUTPUT_MESSAGES not in attrs",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_callback_handler.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4e1caca0d91c5c3fd8a7f8a10064e0563d9a4367/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_callback_handler.py"
+        },
+        "reviewed": {
+          "excerpt": "    stream = agent.astream(inputs) if asynchronous else agent.stream(inputs)\n    try:\n        if asynchronous:\n            assert await anext(stream)\n        else:\n            assert next(stream)\n        # NO_CONTENT also filters exported attributes; inspect the live input.\n        handler = LangChainInstrumentor()._callback_handler\n        assert handler is not None\n        (invocation,) = [\n            state.invocation\n            for state in handler._invocation_manager._invocations.values()\n            if isinstance(state.invocation, LocalAgentInvocation)\n        ]",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_callback_handler.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a3f4924d9abc437bb0288fdefc82e0e8327d4d4f/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_callback_handler.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86vCEjk",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

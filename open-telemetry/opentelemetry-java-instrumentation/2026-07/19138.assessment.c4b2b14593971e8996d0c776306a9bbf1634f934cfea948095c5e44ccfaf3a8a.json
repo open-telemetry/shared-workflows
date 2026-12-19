@@ -1,0 +1,65 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "33132b83c5453dc6eecf4a184f697e36ebb762f3414085776e6e50d84dd7af5b",
+  "input_digest": "c4b2b14593971e8996d0c776306a9bbf1634f934cfea948095c5e44ccfaf3a8a",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cbd71e659cc7fb368f7c8f8f22554a6b666940d6/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/instrumentation/indy/VirtualFieldChecker.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1e1db0981c198aba9e4da0fa57ffbb949a6a4cfc/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/instrumentation/indy/VirtualFieldChecker.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cbd71e659cc7fb368f7c8f8f22554a6b666940d6/conventions/src/main/kotlin/io.opentelemetry.instrumentation.javaagent-testing.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1e1db0981c198aba9e4da0fa57ffbb949a6a4cfc/conventions/src/main/kotlin/io.opentelemetry.instrumentation.javaagent-testing.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/d24efd756dda035818255df1a5f478edd6b8094b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static final boolean ENABLE_VIRTUAL_FIELD_USAGE_CHECKER =\n      Boolean.getBoolean(\"otel.javaagent.testing.check-virtual-field-usage.enabled\");",
+          "path": "javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/instrumentation/indy/VirtualFieldChecker.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1e1db0981c198aba9e4da0fa57ffbb949a6a4cfc/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/instrumentation/indy/VirtualFieldChecker.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static final boolean ENABLE_VIRTUAL_FILED_USAGE_CHECKER =\n      Boolean.getBoolean(\"otel.javaagent.testing.check-virtual-filed-usage.enabled\");",
+          "path": "javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/instrumentation/indy/VirtualFieldChecker.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cbd71e659cc7fb368f7c8f8f22554a6b666940d6/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/instrumentation/indy/VirtualFieldChecker.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86O7AYl",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cbd71e659cc7fb368f7c8f8f22554a6b666940d6/conventions/src/main/kotlin/io.opentelemetry.instrumentation.javaagent-testing.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cbd71e659cc7fb368f7c8f8f22554a6b666940d6/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/instrumentation/indy/VirtualFieldChecker.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1e1db0981c198aba9e4da0fa57ffbb949a6a4cfc/conventions/src/main/kotlin/io.opentelemetry.instrumentation.javaagent-testing.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1e1db0981c198aba9e4da0fa57ffbb949a6a4cfc/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/instrumentation/indy/VirtualFieldChecker.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/d24efd756dda035818255df1a5f478edd6b8094b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      \"-Dotel.javaagent.testing.check-virtual-field-usage.enabled=true\",",
+          "path": "conventions/src/main/kotlin/io.opentelemetry.instrumentation.javaagent-testing.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1e1db0981c198aba9e4da0fa57ffbb949a6a4cfc/conventions/src/main/kotlin/io.opentelemetry.instrumentation.javaagent-testing.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "      \"-Dotel.javaagent.testing.check-virtual-filed-usage.enabled=true\",",
+          "path": "conventions/src/main/kotlin/io.opentelemetry.instrumentation.javaagent-testing.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cbd71e659cc7fb368f7c8f8f22554a6b666940d6/conventions/src/main/kotlin/io.opentelemetry.instrumentation.javaagent-testing.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86O7AZl",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "39493bd0ad37b24c87bd88567e446acd861047ea5449e3ea2416f3e341bcd731",
+  "input_digest": "d896daee822842f8903bffc82451e59ca36192b5682a77775e1b33ec26513dbb",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b7e8b373a800ab3f3e14e1102acd4c2a962924b7/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/facb6a01332ed872d87ff38918843c99aeb0febd/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        if request_model is None and metadata:\n            if model := metadata.get(\"ls_model_name\"):\n                request_model = str(model)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/facb6a01332ed872d87ff38918843c99aeb0febd/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py"
+        },
+        "reviewed": {
+          "excerpt": "        if (\n            request_model is None\n            and (model := (metadata or {}).get(\"ls_model_name\")) is not None\n        ):\n            request_model = str(model)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b7e8b373a800ab3f3e14e1102acd4c2a962924b7/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86hpl9l",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b7e8b373a800ab3f3e14e1102acd4c2a962924b7/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_callback_handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/facb6a01332ed872d87ff38918843c99aeb0febd/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_llm_call.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def test_chat_model_uses_ls_model_name_from_metadata(\n    span_exporter,\n    tracer_provider,\n    meter_provider,\n    logger_provider,\n):\n    with instrument(\n        LangChainInstrumentor(),\n        tracer_provider=tracer_provider,\n        meter_provider=meter_provider,\n        logger_provider=logger_provider,\n    ):\n        model = FakeMessagesListChatModel(\n            responses=[AIMessage(content=\"Hello\")]\n        )\n        model.invoke(\n            [HumanMessage(content=\"Hi\")],\n            config={\"metadata\": {\"ls_model_name\": \"custom-chat-model\"}},\n        )\n\n    (span,) = span_exporter.get_finished_spans()\n    assert (\n        span.attributes[gen_ai_attributes.GEN_AI_REQUEST_MODEL]\n        == \"custom-chat-model\"\n    )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_llm_call.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/facb6a01332ed872d87ff38918843c99aeb0febd/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_llm_call.py"
+        },
+        "reviewed": {
+          "excerpt": "def test_on_chat_model_start_uses_ls_model_name_from_metadata():\n    run_id = _run_id()\n    handler, telemetry, _ = _make_handler_with_llm_invocation(run_id)\n\n    handler.on_chat_model_start(\n        serialized={},\n        messages=[[HumanMessage(content=\"Hello\")]],\n        run_id=run_id,\n        metadata={\"ls_model_name\": \"canonical-model\"},\n    )\n\n    telemetry.inference.assert_called_once_with(\n        \"unknown\", request_model=\"canonical-model\"\n    )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_callback_handler.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b7e8b373a800ab3f3e14e1102acd4c2a962924b7/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_callback_handler.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86hpl9v",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

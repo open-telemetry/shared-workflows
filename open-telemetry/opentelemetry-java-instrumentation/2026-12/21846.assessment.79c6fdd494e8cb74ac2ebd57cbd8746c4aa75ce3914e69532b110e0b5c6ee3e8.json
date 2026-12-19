@@ -1,0 +1,41 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "32634d32cbc934caee62b16db8c8a7c2280f935887134f4eb6e596aed88c7f42",
+  "input_digest": "79c6fdd494e8cb74ac2ebd57cbd8746c4aa75ce3914e69532b110e0b5c6ee3e8",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e880e6e345e863c76fad776da56c5783e9681d71/instrumentation/jaxrs/jaxrs-common/testing/src/main/java/io/opentelemetry/instrumentation/jaxrs/AbstractJaxRsHttpServerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/93dc5ab02dcdbc7f7b5839eaf815dae70055845c/instrumentation/jaxrs/jaxrs-common/testing/src/main/java/io/opentelemetry/instrumentation/jaxrs/AbstractJaxRsHttpServerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/f7bb6e87b3cf501cafb7615dac59ec8d69ffdf1f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static boolean hasJaxrs3Api() {\n    try {\n      Class.forName(\"jakarta.ws.rs.Path\");\n      return true;\n    } catch (ClassNotFoundException ignored) {\n      return false;\n    }\n  }",
+          "path": "instrumentation/jaxrs/jaxrs-common/testing/src/main/java/io/opentelemetry/instrumentation/jaxrs/AbstractJaxRsHttpServerTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/93dc5ab02dcdbc7f7b5839eaf815dae70055845c/instrumentation/jaxrs/jaxrs-common/testing/src/main/java/io/opentelemetry/instrumentation/jaxrs/AbstractJaxRsHttpServerTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static boolean hasJaxrs3Api() {\n    try {\n      Class.forName(\"jakarta.ws.rs.Path\");\n      return true;\n    } catch (ClassNotFoundException e) {\n      return false;\n    }\n  }",
+          "path": "instrumentation/jaxrs/jaxrs-common/testing/src/main/java/io/opentelemetry/instrumentation/jaxrs/AbstractJaxRsHttpServerTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e880e6e345e863c76fad776da56c5783e9681d71/instrumentation/jaxrs/jaxrs-common/testing/src/main/java/io/opentelemetry/instrumentation/jaxrs/AbstractJaxRsHttpServerTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86_NT7t",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86_NWgP",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX86_NT7t",
+      "status": "duplicate"
+    }
+  ]
+}

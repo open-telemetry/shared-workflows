@@ -1,0 +1,146 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "ececa96c2ae3fe9aecc26c2eca6d55517dac18f8a87dd85a8ddb35dae0f81021",
+  "input_digest": "b872efdc3db0e95fc612d88f45c62e0f91afc60a2a57f7f253b7452534116e5c",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/57631cf44f127d2c48912377b51fff7cd8b9b4bd/instrumentation/spring/spring-webflux/spring-webflux-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/webflux/v5_0/client/ReactorClientHttpResponseInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4599478eac489c3a152b818d419ac8ed33bf8c99/instrumentation/spring/spring-webflux/spring-webflux-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/webflux/v5_0/client/ReactorClientHttpResponseInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4599478eac489c3a152b818d419ac8ed33bf8c99/instrumentation/spring/spring-webflux/spring-webflux-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/webflux/v5_0/client/HttpProtocolVersion.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/c53b03cb7d4ec780b2146c094aa412f8e4fd5ece"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static final ClassValue<VersionAccessor> versionAccessor =\n      new ClassValue<VersionAccessor>() {\n        @Nullable\n        @Override\n        protected VersionAccessor computeValue(Class<?> responseClass) {\n          String responseTypeName =\n              responseClass.getName().startsWith(\"reactor.ipc.\")\n                  ? \"reactor.ipc.netty.http.client.HttpClientResponse\"\n                  : \"reactor.netty.http.client.HttpClientResponse\";\n          try {\n            Class<?> responseType =\n                Class.forName(responseTypeName, false, responseClass.getClassLoader());\n            Method versionMethod = responseType.getMethod(\"version\");",
+          "path": "instrumentation/spring/spring-webflux/spring-webflux-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/webflux/v5_0/client/HttpProtocolVersion.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4599478eac489c3a152b818d419ac8ed33bf8c99/instrumentation/spring/spring-webflux/spring-webflux-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/webflux/v5_0/client/HttpProtocolVersion.java"
+        },
+        "reviewed": {
+          "excerpt": "      String responseTypeName =\n          reactorClientHttpResponse.getClass().getName().startsWith(\"reactor.ipc.\")\n              ? \"reactor.ipc.netty.http.client.HttpClientResponse\"\n              : \"reactor.netty.http.client.HttpClientResponse\";\n      Class<?> responseType =\n          Class.forName(\n              responseTypeName, false, reactorClientHttpResponse.getClass().getClassLoader());\n      HttpVersion version =\n          (HttpVersion) responseType.getMethod(\"version\").invoke(reactorClientHttpResponse);",
+          "path": "instrumentation/spring/spring-webflux/spring-webflux-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/webflux/v5_0/client/ReactorClientHttpResponseInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/57631cf44f127d2c48912377b51fff7cd8b9b4bd/instrumentation/spring/spring-webflux/spring-webflux-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/webflux/v5_0/client/ReactorClientHttpResponseInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86cozDi",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/57631cf44f127d2c48912377b51fff7cd8b9b4bd/instrumentation/spring/spring-webflux/spring-webflux-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/webflux/v5_0/client/HttpProtocolVersion.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/57631cf44f127d2c48912377b51fff7cd8b9b4bd/instrumentation/spring/spring-webflux/spring-webflux-5.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/webflux/v5_0/client/SpringWebfluxClientInstrumentationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/57631cf44f127d2c48912377b51fff7cd8b9b4bd/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/HttpProtocolUtilTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4599478eac489c3a152b818d419ac8ed33bf8c99/instrumentation/spring/spring-webflux/spring-webflux-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/webflux/v5_0/client/HttpProtocolVersion.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4599478eac489c3a152b818d419ac8ed33bf8c99/instrumentation/spring/spring-webflux/spring-webflux-5.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/webflux/v5_0/client/SpringWebfluxClientInstrumentationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4599478eac489c3a152b818d419ac8ed33bf8c99/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/HttpProtocolUtilTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/65fcb2fe9b282ee752f608d65fa373f5852cd51f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @ParameterizedTest\n  @MethodSource(\"formatVersionArguments\")\n  void formatVersion(int majorVersion, int minorVersion, String expected) {\n    assertThat(HttpProtocolUtil.formatVersion(majorVersion, minorVersion)).isEqualTo(expected);\n  }\n\n  private static Stream<Arguments> formatVersionArguments() {\n    return Stream.of(\n        argumentSet(\"HTTP 1.0\", 1, 0, \"1.0\"),\n        argumentSet(\"HTTP 1.1\", 1, 1, \"1.1\"),\n        argumentSet(\"HTTP 2\", 2, 0, \"2\"),\n        argumentSet(\"HTTP 3\", 3, 0, \"3\"));\n  }",
+          "path": "instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/HttpProtocolUtilTest.java",
+          "source": "merged-3",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4599478eac489c3a152b818d419ac8ed33bf8c99/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/HttpProtocolUtilTest.java"
+        },
+        "reviewed": {
+          "excerpt": null,
+          "path": "instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/HttpProtocolUtilTest.java",
+          "source": "reviewed-3",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/57631cf44f127d2c48912377b51fff7cd8b9b4bd/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/HttpProtocolUtilTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86cozD6",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a3225495d681ec71de7294cb0a11903321a4e836/instrumentation/spring/spring-webflux/spring-webflux-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/webflux/v5_0/client/HttpProtocolVersion.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4599478eac489c3a152b818d419ac8ed33bf8c99/instrumentation/spring/spring-webflux/spring-webflux-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/webflux/v5_0/client/HttpProtocolVersion.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4599478eac489c3a152b818d419ac8ed33bf8c99/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/HttpProtocolUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4599478eac489c3a152b818d419ac8ed33bf8c99/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/HttpProtocolUtilTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/9401380df7fcc5471e6b7011e6beafe635052c3e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public static String formatVersion(int majorVersion, int minorVersion) {\n    return majorVersion > 1 && minorVersion == 0\n        ? Integer.toString(majorVersion)\n        : majorVersion + \".\" + minorVersion;\n  }",
+          "path": "instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/HttpProtocolUtil.java",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4599478eac489c3a152b818d419ac8ed33bf8c99/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/HttpProtocolUtil.java"
+        },
+        "reviewed": {
+          "excerpt": "  static String format(int majorVersion, int minorVersion) {\n    return minorVersion == 0 ? Integer.toString(majorVersion) : majorVersion + \".\" + minorVersion;\n  }",
+          "path": "instrumentation/spring/spring-webflux/spring-webflux-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/webflux/v5_0/client/HttpProtocolVersion.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a3225495d681ec71de7294cb0a11903321a4e836/instrumentation/spring/spring-webflux/spring-webflux-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/webflux/v5_0/client/HttpProtocolVersion.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86crWej",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/da60959d4adb2be7a7308f1189afe4dc29fe0392/instrumentation/spring/spring-webflux/spring-webflux-5.0/testing-webflux7/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/webflux/v7_0/client/SpringWebfluxClientInstrumentationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4599478eac489c3a152b818d419ac8ed33bf8c99/instrumentation/spring/spring-webflux/spring-webflux-5.0/testing-webflux7/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/webflux/v7_0/client/SpringWebfluxClientInstrumentationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/5995e72cabe344fe47a671c04cdcb78de3cbe396"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Override\n  protected void configure(HttpClientTestOptions.Builder optionsBuilder) {\n    super.configure(optionsBuilder);\n\n    // Disable remote connection tests on Windows due to reactor-netty creating extra spans\n    if (OS.WINDOWS.isCurrentOs()) {\n      optionsBuilder.setTestRemoteConnection(false);\n    }\n  }",
+          "path": "instrumentation/spring/spring-webflux/spring-webflux-5.0/testing-webflux7/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/webflux/v7_0/client/SpringWebfluxClientInstrumentationTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4599478eac489c3a152b818d419ac8ed33bf8c99/instrumentation/spring/spring-webflux/spring-webflux-5.0/testing-webflux7/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/webflux/v7_0/client/SpringWebfluxClientInstrumentationTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Override\n  protected void configure(HttpClientTestOptions.Builder optionsBuilder) {\n    super.configure(optionsBuilder);\n\n    optionsBuilder.setHttpAttributes(\n        uri -> {\n          Set<AttributeKey<?>> attributes =\n              new HashSet<>(HttpClientTestOptions.DEFAULT_HTTP_ATTRIBUTES);\n          if (uri.getPort() == PortUtils.UNUSABLE_PORT || uri.getHost().equals(\"192.0.2.1\")) {\n            attributes.remove(NETWORK_PROTOCOL_VERSION);\n          }\n          return attributes;\n        });\n\n    // Disable remote connection tests on Windows due to reactor-netty creating extra spans\n    if (OS.WINDOWS.isCurrentOs()) {\n      optionsBuilder.setTestRemoteConnection(false);\n    }\n  }",
+          "path": "instrumentation/spring/spring-webflux/spring-webflux-5.0/testing-webflux7/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/webflux/v7_0/client/SpringWebfluxClientInstrumentationTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/da60959d4adb2be7a7308f1189afe4dc29fe0392/instrumentation/spring/spring-webflux/spring-webflux-5.0/testing-webflux7/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/webflux/v7_0/client/SpringWebfluxClientInstrumentationTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86c3CaW",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5995e72cabe344fe47a671c04cdcb78de3cbe396/instrumentation/spring/spring-webflux/spring-webflux-5.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/webflux/v5_0/client/SpringWebfluxClientInstrumentationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4599478eac489c3a152b818d419ac8ed33bf8c99/instrumentation/spring/spring-webflux/spring-webflux-5.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/webflux/v5_0/client/SpringWebfluxClientInstrumentationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/fc82d6efaa72083e453450bf9944e0a3f5d5a9ac"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                                point.hasAttributesSatisfyingExactly(\n                                    equalTo(HTTP_REQUEST_METHOD, \"GET\"),\n                                    equalTo(HTTP_RESPONSE_STATUS_CODE, 200),\n                                    equalTo(NETWORK_PROTOCOL_VERSION, \"1.1\"),\n                                    equalTo(SERVER_ADDRESS, uri.getHost()),\n                                    equalTo(SERVER_PORT, uri.getPort())))));",
+          "path": "instrumentation/spring/spring-webflux/spring-webflux-5.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/webflux/v5_0/client/SpringWebfluxClientInstrumentationTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4599478eac489c3a152b818d419ac8ed33bf8c99/instrumentation/spring/spring-webflux/spring-webflux-5.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/webflux/v5_0/client/SpringWebfluxClientInstrumentationTest.java"
+        },
+        "reviewed": {
+          "excerpt": "                                point.hasAttributesSatisfying(\n                                    attributes ->\n                                        assertThat(attributes.asMap())\n                                            .containsEntry(NETWORK_PROTOCOL_VERSION, \"1.1\")))));",
+          "path": "instrumentation/spring/spring-webflux/spring-webflux-5.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/webflux/v5_0/client/SpringWebfluxClientInstrumentationTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5995e72cabe344fe47a671c04cdcb78de3cbe396/instrumentation/spring/spring-webflux/spring-webflux-5.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/webflux/v5_0/client/SpringWebfluxClientInstrumentationTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86dxfW6",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

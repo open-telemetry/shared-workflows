@@ -1,0 +1,97 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "98d8887a0288755118ca05cf7de09586ae436e9478411736fe3be4ffa1550336",
+  "input_digest": "346d2b1947608b93f234c5a9f0ef461d064ec6d15486c77af1b575506f61a836",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f82f29d8ba07c573a94550230ae0ca69b49d1429/instrumentation/spring/spring-kafka-2.7/library/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b6968e5901ca41b1de4bc387b479fb67e0e27e09/instrumentation/spring/spring-kafka-2.7/library/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/698d4237366e538dd41be2481001065f672b5506"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "For Spring Boot 2.x and 3.x, instrument producers with:\n\n```java\nimport io.opentelemetry.api.OpenTelemetry;\nimport io.opentelemetry.instrumentation.kafkaclients.v2_6.KafkaTelemetry;\nimport org.springframework.boot.autoconfigure.kafka.DefaultKafkaProducerFactoryCustomizer;",
+          "path": "instrumentation/spring/spring-kafka-2.7/library/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b6968e5901ca41b1de4bc387b479fb67e0e27e09/instrumentation/spring/spring-kafka-2.7/library/README.md"
+        },
+        "reviewed": {
+          "excerpt": "For Spring Boot 3.x, instrument producers with:\n\n```java\nimport io.opentelemetry.api.OpenTelemetry;\nimport io.opentelemetry.instrumentation.kafkaclients.v2_6.KafkaTelemetry;\nimport org.springframework.boot.autoconfigure.kafka.DefaultKafkaProducerFactoryCustomizer;",
+          "path": "instrumentation/spring/spring-kafka-2.7/library/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f82f29d8ba07c573a94550230ae0ca69b49d1429/instrumentation/spring/spring-kafka-2.7/library/README.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86I8wAJ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/998d72ba81d64e0f71430ae73c7b88931b3c0710/.github/scripts/check-latest-dep-test-overrides.sh",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b6968e5901ca41b1de4bc387b479fb67e0e27e09/.github/scripts/check-latest-dep-test-overrides.sh",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/b691e4d37fe013f3a46567ddf670f8a7fb382125"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "# all missing version coverage should be documented in supported-libraries.md\n# (otherwise add one of the required annotations below)",
+          "path": ".github/scripts/check-latest-dep-test-overrides.sh",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b6968e5901ca41b1de4bc387b479fb67e0e27e09/.github/scripts/check-latest-dep-test-overrides.sh"
+        },
+        "reviewed": {
+          "excerpt": "# all missing version coverage should be documented in supported-libraries.md or annotated\n# with an approved exception",
+          "path": ".github/scripts/check-latest-dep-test-overrides.sh",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/998d72ba81d64e0f71430ae73c7b88931b3c0710/.github/scripts/check-latest-dep-test-overrides.sh"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86JAgvD",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86JGJpn",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86JGYgs",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/50ab217969bee4db882e00ff32f2f73471c958ab/instrumentation/spring/spring-kafka-2.7/library/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b6968e5901ca41b1de4bc387b479fb67e0e27e09/instrumentation/spring/spring-kafka-2.7/library/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/8a1dc207bd706398ddb2945cd7d45466d1e34ff8"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  if (otelProps.testLatestDeps) {\n    testImplementation(\"org.springframework.boot:spring-boot-starter-kafka:latest.release\")\n  } else {\n    testLibrary(\"org.springframework.boot:spring-boot-starter:2.5.3\")\n  }",
+          "path": "instrumentation/spring/spring-kafka-2.7/library/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b6968e5901ca41b1de4bc387b479fb67e0e27e09/instrumentation/spring/spring-kafka-2.7/library/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "  if (otelProps.testLatestDeps) {\n    testLibrary(\"org.springframework.boot:spring-boot-starter-kafka:latest.release\")\n  } else {\n    testLibrary(\"org.springframework.boot:spring-boot-starter:2.5.3\")\n  }",
+          "path": "instrumentation/spring/spring-kafka-2.7/library/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/50ab217969bee4db882e00ff32f2f73471c958ab/instrumentation/spring/spring-kafka-2.7/library/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86JGiFw",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

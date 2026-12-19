@@ -1,0 +1,37 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "5008b6d6f59b7c28e50ef9875b6b440c08a75a463539ad4149cb3b4e9daa74e8",
+  "input_digest": "1adc874452df7a4d0d1e6da119535e91ac135924678d9c92fab4c1a4407b19f9",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b692e45becefd85557d7ae6b6b63f75388b24540/scenarios/rpc/java/grpc/contracts/server.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/5d7a929f7190308914be5a4b4a3e1d252ac55f5e/scenarios/rpc/java/grpc/contracts/server.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b692e45becefd85557d7ae6b6b63f75388b24540/scenarios/rpc/java/armeria-grpc/opentelemetry-javaagent/server/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/5d7a929f7190308914be5a4b4a3e1d252ac55f5e/scenarios/rpc/java/armeria-grpc/opentelemetry-javaagent/server/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/209969b64b740b5152327f8fcd20399b23c9901d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - match: {kind: server, name: \"conformance.Echo/Success\"}\n        expect:\n          count: 1\n          semantic_conventions:\n            rpc.system.name: grpc\n            rpc.method: conformance.Echo/Success\n            rpc.status_code: OK\n      - match: {kind: server, name: \"conformance.Echo/Failure\"}\n        expect:\n          count: 1\n          semantic_conventions:\n            rpc.system.name: grpc\n            rpc.method: conformance.Echo/Failure\n            rpc.status_code: INVALID_ARGUMENT",
+          "path": "scenarios/rpc/java/grpc/contracts/server.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/5d7a929f7190308914be5a4b4a3e1d252ac55f5e/scenarios/rpc/java/grpc/contracts/server.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      - match: {kind: server, name: \"conformance.Echo/Success\"}\n        expect:\n          semantic_conventions:\n            rpc.system.name: grpc\n            rpc.method: conformance.Echo/Success\n            rpc.status_code: OK\n      - match: {kind: server, name: \"conformance.Echo/Failure\"}\n        expect:\n          semantic_conventions:\n            rpc.system.name: grpc\n            rpc.method: conformance.Echo/Failure\n            rpc.status_code: INVALID_ARGUMENT",
+          "path": "scenarios/rpc/java/grpc/contracts/server.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b692e45becefd85557d7ae6b6b63f75388b24540/scenarios/rpc/java/grpc/contracts/server.yaml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7FL-1B",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

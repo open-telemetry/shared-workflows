@@ -1,0 +1,115 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "9df401d2533db64647a9ffd9b6321ed05eb950c58a5939a9d7737efe34685f50",
+  "input_digest": "205c53af972b0a00ca135573659441b7d003df4a3914069f0023ff9299a18458",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/098310a90ae449fd690e1e0024e38be385b4d678/instrumentation/opentelemetry-instrumentation-genai-langchain/.changelog/505.fixed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/79c2d34efec812c3112994170ffa49eef59e8c18/instrumentation/opentelemetry-instrumentation-genai-langchain/.changelog/505.fixed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/79c2d34efec812c3112994170ffa49eef59e8c18/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/conformance/inference_streaming.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/1a53614bdb67cb72f5af2b11680dcab548f33467"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Record gen_ai.response.model on streamed spans",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/.changelog/505.fixed",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/79c2d34efec812c3112994170ffa49eef59e8c18/instrumentation/opentelemetry-instrumentation-genai-langchain/.changelog/505.fixed"
+        },
+        "reviewed": {
+          "excerpt": "Record gen_ai.response.model and gen_ai.response.id on streamed spans",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/.changelog/505.fixed",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/098310a90ae449fd690e1e0024e38be385b4d678/instrumentation/opentelemetry-instrumentation-genai-langchain/.changelog/505.fixed"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86dmIa3",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/098310a90ae449fd690e1e0024e38be385b4d678/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_callback_handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/098310a90ae449fd690e1e0024e38be385b4d678/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_llm_call.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/79c2d34efec812c3112994170ffa49eef59e8c18/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_callback_handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/79c2d34efec812c3112994170ffa49eef59e8c18/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_llm_call.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/0eb4e878b0f532cddb2ca5c9b72be6eeabadc1dc"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        covered end to end by\n        ``test_chat_openai_streamed_response_model``, which drives a\n        real ``.stream()`` so LangChain performs the copy.",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_callback_handler.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/79c2d34efec812c3112994170ffa49eef59e8c18/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_callback_handler.py"
+        },
+        "reviewed": {
+          "excerpt": "        covered end to end by\n        ``test_chat_openai_streamed_response_model_and_role``, which drives a\n        real ``.stream()`` so LangChain performs the copy.",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_callback_handler.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/098310a90ae449fd690e1e0024e38be385b4d678/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_callback_handler.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86dmIat",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b2277f09083a2ed50b457788a499b310351c706d/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/79c2d34efec812c3112994170ffa49eef59e8c18/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/4037b899695c0af5172d57afd6cbd73bba9c092b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    response_model = _first_string(\n        response_metadata.get(\"model_name\"),\n        response_metadata.get(\"model\"),\n        generation_info.get(\"model_name\"),\n        generation_info.get(\"model\"),\n    )\n    response_id = _first_string(\n        response_metadata.get(\"id\"),\n        generation_info.get(\"id\"),\n    )\n    return response_model, response_id",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/79c2d34efec812c3112994170ffa49eef59e8c18/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py"
+        },
+        "reviewed": {
+          "excerpt": "    response_model = _first_string(\n        response_metadata.get(\"model_name\"),\n        response_metadata.get(\"model\"),\n    )\n    response_id = _first_string(response_metadata.get(\"id\"))\n    return response_model, response_id",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b2277f09083a2ed50b457788a499b310351c706d/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86d6dlh",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b2277f09083a2ed50b457788a499b310351c706d/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_llm_call.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/79c2d34efec812c3112994170ffa49eef59e8c18/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_llm_call.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    monkeypatch.setattr(ChatOpenAI, \"_astream\", fake_astream)\n\n    async def drain():\n        return [\n            chunk\n            async for chunk in chat_openai_gpt_3_5_turbo_model.astream(\n                [HumanMessage(content=\"What is the capital of France?\")]\n            )\n        ]\n\n    chunks = asyncio.run(drain())\n    assert \"\".join(chunk.content for chunk in chunks) == \"Paris\"\n\n    (span,) = span_exporter.get_finished_spans()\n    assert (\n        span.attributes.get(gen_ai_attributes.GEN_AI_RESPONSE_MODEL)\n        == \"gpt-3.5-turbo-0125\"\n    )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_llm_call.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/79c2d34efec812c3112994170ffa49eef59e8c18/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_llm_call.py"
+        },
+        "reviewed": {
+          "excerpt": "    monkeypatch.setattr(ChatOpenAI, \"_stream\", fake_stream)\n\n    chunks = list(\n        chat_openai_gpt_3_5_turbo_model.stream(\n            [HumanMessage(content=\"What is the capital of France?\")]\n        )\n    )\n    assert \"\".join(chunk.content for chunk in chunks) == \"Paris\"\n\n    (span,) = span_exporter.get_finished_spans()\n    assert (\n        span.attributes.get(gen_ai_attributes.GEN_AI_RESPONSE_MODEL)\n        == \"gpt-3.5-turbo-0125\"\n    )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_llm_call.py",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b2277f09083a2ed50b457788a499b310351c706d/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_llm_call.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86eP5ku",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

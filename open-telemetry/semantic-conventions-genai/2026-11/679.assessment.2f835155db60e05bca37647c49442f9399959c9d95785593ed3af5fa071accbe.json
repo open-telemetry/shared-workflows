@@ -1,0 +1,163 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "626f2450f79dc762552bb4e08b5107b43554b0df7e9dd67e85616a0addec6a7f",
+  "input_digest": "2f835155db60e05bca37647c49442f9399959c9d95785593ed3af5fa071accbe",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e5ef282cf111ebc2822cd61a587abc93d1c27378/docs/gen-ai/gen-ai-token-metrics.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/371eb36a5258cfef7d80328755d5ef65251c2145/docs/gen-ai/gen-ai-token-metrics.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  and serve as a proxy for cost approximation. Each token category is a separate\n  monotonic counter broken down by [`gen_ai.token.modality`](/docs/registry/attributes/gen-ai.md),\n  except `gen_ai.client.inference.usage.reasoning.output_tokens`.",
+          "path": "docs/gen-ai/gen-ai-token-metrics.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/371eb36a5258cfef7d80328755d5ef65251c2145/docs/gen-ai/gen-ai-token-metrics.md"
+        },
+        "reviewed": {
+          "excerpt": "  and serve as a proxy for cost approximation. Each token category is a separate\n  monotonic counter. [`gen_ai.token.modality`](/docs/registry/attributes/gen-ai.md)\n  applies to the usage counters, with reasoning as the exception.\n  `gen_ai.client.inference.usage.reasoning.output_tokens` records the reasoning\n  total without a modality breakdown.",
+          "path": "docs/gen-ai/gen-ai-token-metrics.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/e5ef282cf111ebc2822cd61a587abc93d1c27378/docs/gen-ai/gen-ai-token-metrics.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6zxuC2",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e5ef282cf111ebc2822cd61a587abc93d1c27378/docs/gen-ai/non-normative/token-metrics-design.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/371eb36a5258cfef7d80328755d5ef65251c2145/docs/gen-ai/non-normative/token-metrics-design.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "The counters aggregate cleanly because each token lands in one modality bucket,\nand `gen_ai.token.modality` is required on all of them except\n`gen_ai.client.inference.usage.reasoning.output_tokens`. Providers report\nreasoning tokens without a modality breakdown and bill them as text or general\noutput tokens, so that counter has nothing to split. When a provider reports no\nbreakdown for the other counters, instrumentation still has to put tokens\nsomewhere. Without `unknown`, both options fail: omitting the attribute breaks\nsums across different providers, and guessing `text` invents data.",
+          "path": "docs/gen-ai/non-normative/token-metrics-design.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/371eb36a5258cfef7d80328755d5ef65251c2145/docs/gen-ai/non-normative/token-metrics-design.md"
+        },
+        "reviewed": {
+          "excerpt": "`gen_ai.token.modality` applies to the usage counters, with reasoning as the\nexception. On every usage counter except\n`gen_ai.client.inference.usage.reasoning.output_tokens`, each token lands in\none modality bucket and the attribute is required. That reasoning counter\nrecords its total without the attribute. Reasoning usage has no useful modality\nsplit, so the total stays comparable across providers. When a provider reports\nno breakdown on a counter that carries modality, instrumentation still has to\nput tokens somewhere. Without `unknown`, both options fail: omitting the\nattribute breaks sums across different providers, and guessing `text` invents\ndata.",
+          "path": "docs/gen-ai/non-normative/token-metrics-design.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/e5ef282cf111ebc2822cd61a587abc93d1c27378/docs/gen-ai/non-normative/token-metrics-design.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6zxuDE",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e5ef282cf111ebc2822cd61a587abc93d1c27378/changelog.d/679.breaking.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e5ef282cf111ebc2822cd61a587abc93d1c27378/changelog.d/%2Breasoning-modality.breaking.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/371eb36a5258cfef7d80328755d5ef65251c2145/changelog.d/679.breaking.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/371eb36a5258cfef7d80328755d5ef65251c2145/changelog.d/%2Breasoning-modality.breaking.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Remove `gen_ai.token.modality` from `gen_ai.client.inference.usage.reasoning.output_tokens`. Record the reasoning token count without a modality breakdown.",
+          "path": "changelog.d/679.breaking.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/371eb36a5258cfef7d80328755d5ef65251c2145/changelog.d/679.breaking.md"
+        },
+        "reviewed": {
+          "excerpt": null,
+          "path": "changelog.d/679.breaking.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/e5ef282cf111ebc2822cd61a587abc93d1c27378/changelog.d/679.breaking.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6zxuDK",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e5ef282cf111ebc2822cd61a587abc93d1c27378/reference/scenarios/openai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/371eb36a5258cfef7d80328755d5ef65251c2145/reference/scenarios/openai/scenario.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    OpenAI only breaks usage down by audio tokens, so the rest of the input and output\n    goes to the `unknown` modality: the API gives no evidence that it is text. Cached\n    and cache-written tokens carry no modality breakdown.",
+          "path": "reference/scenarios/openai/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/371eb36a5258cfef7d80328755d5ef65251c2145/reference/scenarios/openai/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "    OpenAI only breaks usage down by audio tokens, so the rest of the input and output\n    goes to the `unknown` modality: the API gives no evidence that it is text. Cached\n    and cache-written tokens carry no modality breakdown. The reasoning counter\n    records its total without a modality attribute.",
+          "path": "reference/scenarios/openai/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/e5ef282cf111ebc2822cd61a587abc93d1c27378/reference/scenarios/openai/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6zxuDS",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/9e9a8bff6e665f19c4933417a691a29d69b5e6bd/docs/gen-ai/non-normative/token-metrics-design.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/371eb36a5258cfef7d80328755d5ef65251c2145/docs/gen-ai/non-normative/token-metrics-design.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/14376e310e8ac88b7ab06524199afb2e4e2cd07e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- **Counters** (`gen_ai.client.inference.usage.*`) measure cumulative token consumption over time for cost and spend tracking. Except for the reasoning counter, they safely carry breakdowns like modality where each token bucket increments independently.",
+          "path": "docs/gen-ai/non-normative/token-metrics-design.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/371eb36a5258cfef7d80328755d5ef65251c2145/docs/gen-ai/non-normative/token-metrics-design.md"
+        },
+        "reviewed": {
+          "excerpt": "- **Counters** (`gen_ai.client.inference.usage.*`) measure cumulative token consumption over time for cost and spend tracking. They safely carry breakdowns like modality where each token bucket increments independently. Modality applies to the usage counters, with reasoning as the exception.",
+          "path": "docs/gen-ai/non-normative/token-metrics-design.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/9e9a8bff6e665f19c4933417a691a29d69b5e6bd/docs/gen-ai/non-normative/token-metrics-design.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM60LJ38",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/9e9a8bff6e665f19c4933417a691a29d69b5e6bd/docs/gen-ai/non-normative/token-metrics-design.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/371eb36a5258cfef7d80328755d5ef65251c2145/docs/gen-ai/non-normative/token-metrics-design.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/14376e310e8ac88b7ab06524199afb2e4e2cd07e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "The counters aggregate cleanly because each token lands in one modality bucket,\nand `gen_ai.token.modality` is required on all of them except\n`gen_ai.client.inference.usage.reasoning.output_tokens`. Providers report\nreasoning tokens without a modality breakdown and bill them as text or general\noutput tokens, so that counter has nothing to split. When a provider reports no\nbreakdown for the other counters, instrumentation still has to put tokens\nsomewhere. Without `unknown`, both options fail: omitting the attribute breaks\nsums across different providers, and guessing `text` invents data.",
+          "path": "docs/gen-ai/non-normative/token-metrics-design.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/371eb36a5258cfef7d80328755d5ef65251c2145/docs/gen-ai/non-normative/token-metrics-design.md"
+        },
+        "reviewed": {
+          "excerpt": "The counters aggregate cleanly because each token lands in one modality bucket,\nand `gen_ai.token.modality` is required on all of them except\n`gen_ai.client.inference.usage.reasoning.output_tokens`, where modality has no\nuseful split. When a provider reports no breakdown, instrumentation still has to\nput tokens somewhere. Without `unknown`, both options fail: omitting the\nattribute breaks sums across different providers, and guessing `text` invents\ndata.",
+          "path": "docs/gen-ai/non-normative/token-metrics-design.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/9e9a8bff6e665f19c4933417a691a29d69b5e6bd/docs/gen-ai/non-normative/token-metrics-design.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM60LJ4P",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

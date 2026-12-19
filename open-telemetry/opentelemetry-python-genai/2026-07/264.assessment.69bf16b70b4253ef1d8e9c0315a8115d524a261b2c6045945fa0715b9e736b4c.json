@@ -1,0 +1,61 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "ded4c9184c359dc9a73ad7e3a053faa338f255540a86a85c6d024e44650aded1",
+  "input_digest": "69bf16b70b4253ef1d8e9c0315a8115d524a261b2c6045945fa0715b9e736b4c",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2cd08231d40431d53ea32976e8cb61adb9445cb0/RELEASING.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d83930ec63a3bf35f34cfc7ce4ff93142cb39f19/RELEASING.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/eafa8baa4949f72956d68ea7a75f03f46758a0e6"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Normal releases are **tag-from-`main`**: each publish creates a tag\n(`<pkg>==<version>`) pointing at the release commit on `main`. Patches are the\nexception — they are cut from `package-release/<pkg>/v*` branches created lazily\nfrom a release tag, and their tags point at the backport branch, not `main`.",
+          "path": "RELEASING.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d83930ec63a3bf35f34cfc7ce4ff93142cb39f19/RELEASING.md"
+        },
+        "reviewed": {
+          "excerpt": "Releases are **tag-from-`main`**: each publish creates a tag\n(`<pkg>==<version>`) pointing at the release commit on `main`. Patch\nbranches (`package-release/<pkg>/v*`) are created lazily from a release tag\nonly when patching an already-released version, not for every release.",
+          "path": "RELEASING.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2cd08231d40431d53ea32976e8cb61adb9445cb0/RELEASING.md"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86QiEPE",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2cd08231d40431d53ea32976e8cb61adb9445cb0/RELEASING.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d83930ec63a3bf35f34cfc7ce4ff93142cb39f19/RELEASING.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/eafa8baa4949f72956d68ea7a75f03f46758a0e6"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Patching *any* already-released version — the latest or an older one —\ncomes from a branch cut from that version's tag.",
+          "path": "RELEASING.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d83930ec63a3bf35f34cfc7ce4ff93142cb39f19/RELEASING.md"
+        },
+        "reviewed": {
+          "excerpt": "Patching *any* already-released version — the latest or an older one — \ncomes from a branch cut from that version's tag.",
+          "path": "RELEASING.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2cd08231d40431d53ea32976e8cb61adb9445cb0/RELEASING.md"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86QiEPm",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

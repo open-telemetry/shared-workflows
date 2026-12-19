@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "f40cb670a4615f6a53dfd7af72060df8d366ad926b6445fddc525e7b0729180d",
+  "input_digest": "3428670fe8463d3d632a80d2a26b97bcddd2e5f9a5e04716643f7549cec4c92d",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c1fc58783c1016e3fca3cfeba22fc408da36f2c1/instrumentation/influxdb-2.4/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b0b18576a981389dd690f30e8eca0a940cb1c083/instrumentation/influxdb-2.4/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/1e4184a93367bccea2bde4de848615b7a438a570"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    systemProperty(\"metadataConfig\", \"otel.instrumentation.common.db.query-sanitization.enabled=false,otel.semconv-stability.opt-in=database\")\n    jvmArgs(\"-Dotel.instrumentation.common.db.query-sanitization.enabled=false\")\n    jvmArgs(\"-Dotel.semconv-stability.opt-in=database\")",
+          "path": "instrumentation/influxdb-2.4/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b0b18576a981389dd690f30e8eca0a940cb1c083/instrumentation/influxdb-2.4/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "    systemProperty(\"metadataConfig\", \"otel.instrumentation.common.db.query-sanitization.enabled=false\")\n    jvmArgs(\"-Dotel.instrumentation.common.db.query-sanitization.enabled=false\")\n    jvmArgs(\"-Dotel.semconv-stability.opt-in=database\")",
+          "path": "instrumentation/influxdb-2.4/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c1fc58783c1016e3fca3cfeba22fc408da36f2c1/instrumentation/influxdb-2.4/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86aWMIW",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

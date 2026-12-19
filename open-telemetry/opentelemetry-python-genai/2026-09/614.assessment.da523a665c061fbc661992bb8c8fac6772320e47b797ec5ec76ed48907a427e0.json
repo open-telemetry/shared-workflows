@@ -1,0 +1,113 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "23957c6e0b41146a7da1f654d91455a913efdd38b64accc0598cca0f86b8f1f2",
+  "input_digest": "da523a665c061fbc661992bb8c8fac6772320e47b797ec5ec76ed48907a427e0",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a65b127238732cc7f3d8acfc656d64796b59a816/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5ac03c86517d12f52f1abc798277c37347efbb4f/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py"
+      ],
+      "id": "PRRT_kwDOSbspP86fK8wY",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a65b127238732cc7f3d8acfc656d64796b59a816/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_retrieval_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5ac03c86517d12f52f1abc798277c37347efbb4f/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_retrieval_invocation.py"
+      ],
+      "id": "PRRT_kwDOSbspP86fK8wg",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/39f59a316d071255058bae51c6fa33bb456463ae/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5ac03c86517d12f52f1abc798277c37347efbb4f/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5ac03c86517d12f52f1abc798277c37347efbb4f/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_invocation.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    allowed_modes = (\n        (\n            ContentCapturingMode.SPAN_ONLY,\n            ContentCapturingMode.SPAN_AND_EVENT,\n        )\n        if for_span\n        else (\n            ContentCapturingMode.EVENT_ONLY,\n            ContentCapturingMode.SPAN_AND_EVENT,\n        )\n    )\n\n    def serialize(items: Sequence[Any]) -> Any:\n        dicts = [asdict(item) for item in items]\n        return gen_ai_json_dumps(dicts) if for_span else dicts\n\n    # Tool definitions are always captured, the sem conv recommends adding params / description only\n    # when the content capture mode is set..\n    if mode not in allowed_modes:\n        return (\n            {GenAI.GEN_AI_TOOL_DEFINITIONS: serialize(tool_definitions)}\n            if tool_definitions\n            else {}\n        )",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_invocation.py",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5ac03c86517d12f52f1abc798277c37347efbb4f/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_invocation.py"
+        },
+        "reviewed": {
+          "excerpt": "        should_capture = (\n            should_capture_content_on_spans()\n            if for_span\n            else should_capture_content_on_events()\n        )\n        if not should_capture:\n            return {}",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/39f59a316d071255058bae51c6fa33bb456463ae/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86faxQR",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/39f59a316d071255058bae51c6fa33bb456463ae/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5ac03c86517d12f52f1abc798277c37347efbb4f/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5ac03c86517d12f52f1abc798277c37347efbb4f/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_invocation.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if prompt_variables:\n        for k, v in prompt_variables.items():\n            result[f\"{_GEN_AI_PROMPT_VARIABLE_PREFIX}{k}\"] = (\n                v if isinstance(v, str) else gen_ai_json_dumps(v)\n            )\n    return result",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_invocation.py",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5ac03c86517d12f52f1abc798277c37347efbb4f/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_invocation.py"
+        },
+        "reviewed": {
+          "excerpt": "        return {\n            f\"{_GEN_AI_PROMPT_VARIABLE_PREFIX}{k}\": str(v)\n            for k, v in self.prompt_variables.items()\n        }",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/39f59a316d071255058bae51c6fa33bb456463ae/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86fa4-k",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/39f59a316d071255058bae51c6fa33bb456463ae/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_retrieval_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5ac03c86517d12f52f1abc798277c37347efbb4f/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_retrieval_invocation.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    - server.port: Server port (Conditionally Required, if server.address is set)\n    - gen_ai.retrieval.top_k: Maximum number of documents to return (Recommended)\n    - server.address: Server address (Recommended)",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_retrieval_invocation.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5ac03c86517d12f52f1abc798277c37347efbb4f/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_retrieval_invocation.py"
+        },
+        "reviewed": {
+          "excerpt": "    - server.port: Server port (Conditionally Required, if server.address is set)\n    - gen_ai.retrieval.top_k: Top-k sampling setting (Recommended)\n    - server.address: Server address (Recommended)",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_retrieval_invocation.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/39f59a316d071255058bae51c6fa33bb456463ae/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_retrieval_invocation.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86fa8Ax",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSbspP86fdbaW",
+      "kind": null,
+      "status": "other"
+    }
+  ]
+}

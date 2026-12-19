@@ -1,0 +1,72 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "aebf1769d5ffe2f9ea8fc74e32baa27a0fc0169c92a230a27afb652e7338be97",
+  "input_digest": "68794c08b9676a2f72766b8e90317f0d46c012e5a7dce9ec88cefc6428fcfbb6",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1f1be80b0037c29182b9d824b27771f188803c7a/instrumentation/opentelemetry-instrumentation-google-genai/README.rst",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9a629b07a4b5a8850dc081f9b243137048c996c0/instrumentation/opentelemetry-instrumentation-google-genai/README.rst",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/b1344da71c1afd0cd311e80ad8f72245f109e010"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "The ``interactions`` and ``embed_content`` methods are newly instrumented and may contain issues.\nPlease treat the telemetry produced by these methods as experimental.",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/README.rst",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9a629b07a4b5a8850dc081f9b243137048c996c0/instrumentation/opentelemetry-instrumentation-google-genai/README.rst"
+        },
+        "reviewed": {
+          "excerpt": "The ``interactions`` and ``embed_content`` methods are newly instrumented, and may contain issues, \nplease treat the instrumentation those produce as experimental still.",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/README.rst",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1f1be80b0037c29182b9d824b27771f188803c7a/instrumentation/opentelemetry-instrumentation-google-genai/README.rst"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86RLd_1",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1f1be80b0037c29182b9d824b27771f188803c7a/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9a629b07a4b5a8850dc081f9b243137048c996c0/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+      ],
+      "id": "PRRT_kwDOSbspP86RLd_U",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b1344da71c1afd0cd311e80ad8f72245f109e010/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9a629b07a4b5a8850dc081f9b243137048c996c0/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/a8df39fd66f7566008aab0e692c37698a6e25aa5"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def _start_interactions_invocation(\n    telemetry_handler: TelemetryHandler,\n    instance: InteractionsResource | AsyncInteractionsResource,\n    kwargs: dict[str, Any],\n) -> InferenceInvocation | AgentInvocation:\n    # Vertex AI does not support the interactions API yet, but eventually will.\n    # SDK will raise an exception if model or agent is not passed or if input data is not passed.\n    is_vertex, server_address = _get_client_info(instance)\n    provider = (\n        GenAIAttributes.GenAiSystemValues.VERTEX_AI.value\n        if is_vertex\n        else GenAIAttributes.GenAiSystemValues.GEMINI.value\n    )\n    if agent := kwargs.get(\"agent\"):",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9a629b07a4b5a8850dc081f9b243137048c996c0/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+        },
+        "reviewed": {
+          "excerpt": "    def instrumented_interactions_create(\n        wrapped: Callable[..., Interaction | Stream[InteractionSSEEvent]],\n        instance: InteractionsResource,\n        args: tuple[Any, ...],\n        kwargs: dict[str, Any],\n    ) -> Interaction | InteractionsStreamWrapper:\n        # Vertex AI does not support the interactions API yet, but eventually will.\n        # SDK will raise an exception if model or agent is not passed or if input data is not passed.\n        is_vertex, server_address = _get_client_info(instance)\n        provider = (\n            GenAIAttributes.GenAiSystemValues.VERTEX_AI.value\n            if is_vertex\n            else GenAIAttributes.GenAiSystemValues.GEMINI.value\n        )\n        if agent := kwargs.get(\"agent\"):",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b1344da71c1afd0cd311e80ad8f72245f109e010/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86RSeWq",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

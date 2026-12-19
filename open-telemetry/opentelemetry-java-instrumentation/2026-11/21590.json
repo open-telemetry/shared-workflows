@@ -1,0 +1,52 @@
+{
+  "head": "7cb6bf63be18e227eae16dbddc85aceb042a544e",
+  "merge": "4fbb1840d5411ae4205f663131304423bd3ffa33",
+  "merged": "2026-11-28T22:13:25Z",
+  "missing_roots": 0,
+  "number": 21590,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this existing PR on its verified head `open-telemetry/opentelemetry-java-instrumentation:otelbot/instruction-audit-46179210451`. Drop only the `parseMetrics(Map<String, StringBuilder>)` visibility/comment hunk in `instrumentation-docs/src/main/java/io/opentelemetry/instrumentation/docs/parsers/EmittedMetricsParser.java`. Restore the declaration and its comment to the PR merge base so this file no longer appears in this PR's diff. Do not delete the method or change its tests here; that cleanup belongs in an independent PR. Keep all other changes and the existing base and ready-for-review status. Check the resulting diff and run the focused `EmittedMetricsParserTest` if feasible.\n\nUpdate this PR directly rather than opening a separate PR as a workaround. Keep the existing head branch, or keep any follow-up branch GitHub assigns. Do not rename a branch or create a replacement branch.",
+      "created": "2026-11-28T20:43:53Z",
+      "hunk": "@@ -166,8 +166,8 @@ private static List<TelemetryAttribute> mergeAttributes(\n    *     EmittedMetrics\n    * @throws JsonProcessingException if parsing fails\n    */\n-  // visible for testing\n-  public static Map<String, EmittedMetrics> parseMetrics(Map<String, StringBuilder> input)\n+  // only used by tests\n+  static Map<String, EmittedMetrics> parseMetrics(Map<String, StringBuilder> input)",
+      "id": "PRRT_kwDODJKVX869H3ll",
+      "opened": "2026-11-28T20:43:53Z",
+      "path": "instrumentation-docs/src/main/java/io/opentelemetry/instrumentation/docs/parsers/EmittedMetricsParser.java",
+      "replies": [
+        {
+          "at": "2026-11-28T20:47:56Z",
+          "body": "Restored the declaration and comment to the PR base version, leaving this file out of the PR diff. Focused `EmittedMetricsParserTest` passed. Commit: `969b2b1e`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21590#discussion_r4728745190"
+        }
+      ],
+      "reviewed": "0a3d2a6f1e84a7705cf72c150b744083f33cb0de",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21590#discussion_r4728732869"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this existing PR on its live head `open-telemetry/opentelemetry-java-instrumentation:otelbot/instruction-audit-46179210451`. The maintainer chose to defer the AWS SDK HTTP extractor visibility changes to a future audit. Revert only this PR's changes in `instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/AwsSdkInstrumenterFactory.java` and `instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/TracingExecutionInterceptor.java` to their PR merge-base versions so neither file appears in the resulting GitHub diff. This removes `getHttpAttributesExtractor()` rather than moving it, and restores the original fields and interceptor accesses. Do not introduce local extractors, injection, or an `INSTANCE` pattern in this attempt. Preserve all remaining hunks, including the earlier removal of the parser hunk. Leave the standalone parser PR and this PR's base and ready-for-review state unchanged. Verify the resulting diff and run relevant focused AWS SDK library checks if feasible.\n\nUpdate this PR directly. Keep the existing head branch, or keep any follow-up branch GitHub assigns. Do not rename a branch, create a replacement branch, or open a separate PR as a workaround.",
+      "created": "2026-11-28T21:04:50Z",
+      "hunk": "@@ -191,6 +192,10 @@ public void onEnd(\n   private final boolean messagingReceiveInstrumentationEnabled;\n   private final boolean useXrayPropagator;\n \n+  static AttributesExtractor<ExecutionAttributes, Response> getHttpAttributesExtractor() {",
+      "id": "PRRT_kwDODJKVX869ICSY",
+      "opened": "2026-11-28T21:04:50Z",
+      "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/AwsSdkInstrumenterFactory.java",
+      "replies": [
+        {
+          "at": "2026-11-28T21:10:26Z",
+          "body": "Restored both files to the PR base; neither AWS file nor the parser appears in the PR diff. Focused `Aws2ClientTest` and Spotless passed. Commit: `ca9ebc0f`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21590#discussion_r4728819625"
+        }
+      ],
+      "reviewed": "969b2b1eda06c184ae746c1b64ec9df3b823d3da",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21590#discussion_r4728802769"
+    }
+  ]
+}
