@@ -696,12 +696,13 @@ class GithubCliTest(unittest.TestCase):
         rollup = gh_pr_check_rollup(
             "open-telemetry/example",
             "PR_id",
-            ["optional-*"],
+            [],
         )
 
         assert rollup is not None
         self.assertEqual([], rollup["required"])
         self.assertEqual([], rollup["non_blocking_failures"])
+        self.assertEqual(["optional-deploy"], [check["name"] for check in rollup["optional"]])
 
     @patch("github_cli.sleep_for_retry")
     @patch("github_cli._run_gh_process")
@@ -717,7 +718,10 @@ class GithubCliTest(unittest.TestCase):
         run.side_effect = [
             subprocess.CompletedProcess(["gh"], 0, json.dumps({"data": {
                 "rateLimit": {"cost": cost},
-                "repository": {"pullRequest": {**pr, "mergeable": mergeable}},
+                "repository": {
+                    "defaultBranchRef": {"name": "main"},
+                    "pullRequest": {**pr, "mergeable": mergeable},
+                },
             }}), "")
             for cost, mergeable in ((1, "UNKNOWN"), (2, "MERGEABLE"))
         ]
@@ -725,6 +729,7 @@ class GithubCliTest(unittest.TestCase):
         with redirect_stderr(io.StringIO()) as stderr:
             self.assertEqual({
                 **pr, "author": {"is_bot": True, "login": "app/renovate"},
+                "defaultBranchName": "main",
                 "assignees": [{**assignee, "name": ""}],
                 "labels": [{**label, "description": ""}], "reviewDecision": "",
             }, gh_pr_view("open-telemetry/example", 7))

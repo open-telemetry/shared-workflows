@@ -61,6 +61,9 @@ FULL_PUBLISH_DELIVERED_FILE = "full-publish-delivered.json"
 # Draft review intents are tracked separately from routed PRs.
 DASHBOARD_STATE_VERSION = 34
 DASHBOARD_STATE_COMPATIBLE_VERSIONS = (20, 21, 23)
+# Bump for routing logic changes that leave the persisted format and meaning
+# unchanged.
+DASHBOARD_ROUTING_REVISION = 1
 # Rendering of the repository-wide dashboard issue.
 DASHBOARD_RENDER_REVISION = 5
 # display-cache.json: disposable dashboard display facts.

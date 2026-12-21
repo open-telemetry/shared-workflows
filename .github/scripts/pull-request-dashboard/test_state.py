@@ -18,6 +18,7 @@ from dashboard_contracts import (
     DashboardCommandReply,
     DashboardRoute,
     DashboardState,
+    DraftReviewIntent,
 )
 from dashboard_test_support import (
     actor,
@@ -1804,6 +1805,29 @@ class StateTest(unittest.TestCase):
 
             self.assertFalse(claim_delivery_versions())
             self.assertEqual(newer, load_delivery_versions())
+
+    def test_routing_revision_fences_old_workers_without_resetting_routing(self) -> None:
+        revision_key = "DASHBOARD_ROUTING_REVISION"
+        snapshot = dashboard_state(stored_dashboard_result(7)).with_draft(
+            8, DraftReviewIntent("head", "fingerprint", ("14",)),
+        )
+        with (
+            tempfile.TemporaryDirectory() as temp_dir,
+            patch("state._state_dir", Path(temp_dir)),
+            patch("state._using_delivery_state", False),
+        ):
+            save_state_file(dashboard_state_path(), encode_dashboard_state(snapshot), 34)
+            current = current_delivery_versions()
+            old_worker = {key: value for key, value in current.items() if key != revision_key}
+            with patch("state.current_delivery_versions", return_value=old_worker):
+                self.assertTrue(claim_delivery_versions())
+
+            self.assertTrue(claim_delivery_versions())
+            with patch("state.current_delivery_versions", return_value=old_worker):
+                self.assertFalse(claim_delivery_versions())
+
+            self.assertEqual(current, load_delivery_versions())
+            self.assertEqual(snapshot, load_dashboard_state_cache())
 
     def test_display_cache_version_fences_old_workers_without_resetting_routing(self) -> None:
         from display_cache import DisplayCache

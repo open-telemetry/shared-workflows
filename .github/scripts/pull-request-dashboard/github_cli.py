@@ -467,6 +467,7 @@ PR_METADATA_QUERY = """
 query($owner: String!, $name: String!, $number: Int!) {
     rateLimit { cost }
     repository(owner: $owner, name: $name) {
+        defaultBranchRef { name }
         pullRequest(number: $number) {
             id
             number
@@ -502,9 +503,11 @@ def gh_pr_view(repo: str, number: int) -> dict[str, Any]:
             PR_METADATA_QUERY, {"owner": owner, "name": name, "number": number},
             operation="pr_metadata",
         )
-        last = ((response.get("data") or {}).get("repository") or {}).get("pullRequest")
+        repository = (response.get("data") or {}).get("repository") or {}
+        last = repository.get("pullRequest")
         if not isinstance(last, dict):
             raise TransientGhError("GitHub did not return pull request metadata")
+        last["defaultBranchName"] = (repository.get("defaultBranchRef") or {}).get("name") or ""
         if last.get("mergeable") not in (None, "", "UNKNOWN"):
             break
         if attempt < GH_RETRY_ATTEMPTS - 1:
@@ -854,7 +857,6 @@ def gh_pr_check_rollup(
             contexts = rollup.get("contexts") or {}
             for node in contexts.get("nodes") or []:
                 is_required = bool(node.get("isRequired"))
-                name = (node.get("context") or node.get("name") or "")
                 app = ((node.get("checkSuite") or {}).get("app") or {})
                 check = normalize_check(node)
                 identity = check_identity(check)
@@ -866,11 +868,6 @@ def gh_pr_check_rollup(
                     latest_by_execution[execution] = check
                 if app.get("databaseId") == CODE_SCANNING_APP_ID:
                     code_scanning_executions.add(execution)
-                if not is_required and not any(
-                    fnmatchcase(name, pattern)
-                    for pattern in non_blocking_check_patterns
-                ):
-                    continue
                 required_identity = (*identity, is_required)
                 previous = checks_by_identity.get(required_identity)
                 if previous is None or check_attempt_order(check) >= check_attempt_order(previous[0]):
@@ -889,11 +886,16 @@ def gh_pr_check_rollup(
     return {
         "head_oid": head_oid,
         "required": [check for check, is_required in checks if is_required],
+        "optional": [check for check, is_required in checks if not is_required],
         "non_blocking_failures": [
             check
             for check, is_required in checks
             if not is_required
             and check.get("bucket") in ("fail", "cancel")
+            and any(
+                fnmatchcase(check["name"], pattern)
+                for pattern in non_blocking_check_patterns
+            )
         ],
         "code_scanning": [
             check
@@ -928,6 +930,22 @@ def gh_branch_rules(repo: str, base_branch: str) -> list[dict[str, Any]] | None:
             raise
         return None
     return list(rules or [])
+
+
+def has_open_pull_request_for_head(repo: str, branch: str, exclude_number: int) -> bool:
+    repo = normalize_repo(repo)
+    owner = repo.split("/", 1)[0]
+    head = quote(f"{owner}:{branch}", safe="")
+    pulls = gh_api(
+        f"/repos/{repo}/pulls?state=open&head={head}&per_page=100",
+        paginate=True,
+    )
+    return any(
+        pull["number"] != exclude_number
+        and pull["head"]["ref"] == branch
+        and (pull["head"]["repo"] or {}).get("full_name", "").lower() == repo.lower()
+        for pull in pulls
+    )
 
 
 def required_check_contexts(
@@ -1030,34 +1048,37 @@ def settled_check_suite_app_ids(repo: str, head_sha: str) -> set[int]:
     return {app_id for app_id, completed in settled.items() if completed}
 
 
+def check_matches_required_context(
+    check: dict[str, Any],
+    requirement: dict[str, Any],
+    required_contexts: list[dict[str, Any]],
+) -> bool:
+    context = requirement["context"]
+    name = check.get("name")
+    workflow = check.get("workflow")
+    if name != context and not (workflow and f"{workflow} / {name}" == context):
+        return False
+    integration_id = requirement.get("integration_id")
+    if integration_id is None or check.get("integration_id") == integration_id:
+        return True
+    # Legacy statuses have no integration ID, so use them only when the
+    # requirement name is unambiguous.
+    return bool(check.get("status_context")) and sum(
+        candidate["context"] == context for candidate in required_contexts
+    ) == 1
+
+
 def unreported_required_contexts(
     checks: list[dict[str, Any]],
     required_contexts: list[dict[str, Any]],
 ) -> list[dict[str, Any]]:
-    unreported: list[dict[str, Any]] = []
-    for requirement in required_contexts:
-        context = requirement["context"]
-        integration_id = requirement.get("integration_id")
-        matching_checks = [check for check in checks if check.get("name") == context]
-        reported = any(
-            (
-                integration_id is None
-                or check.get("integration_id") == integration_id
-            )
-            for check in matching_checks
+    return [
+        requirement for requirement in required_contexts
+        if not any(
+            check_matches_required_context(check, requirement, required_contexts)
+            for check in checks
         )
-        # Legacy statuses have no integration ID, so use them only when the
-        # requirement name is unambiguous.
-        if not reported and any(
-            check.get("status_context") for check in matching_checks
-        ):
-            reported = sum(
-                candidate.get("context") == context
-                for candidate in required_contexts
-            ) == 1
-        if not reported:
-            unreported.append(requirement)
-    return unreported
+    ]
 
 
 def include_missing_required_checks(
