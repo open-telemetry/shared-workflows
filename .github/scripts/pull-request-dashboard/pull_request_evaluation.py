@@ -96,26 +96,12 @@ from routing_decision import (
 from routing_snapshot import build_routing_snapshot
 from utils import (
     format_ts,
+    is_maintenance_bot_author,
     is_unattended_author_login,
     normalize_author_identity,
     parse_ts,
     utc_now,
 )
-
-
-_MAINTENANCE_APP_IDENTITIES = {"dependabot", "otelbot", "renovate"}
-
-
-def _is_maintenance_bot_author(login: str) -> bool:
-    normalized_login = (login or "").strip().casefold()
-    identity = normalize_author_identity(normalized_login)
-    return identity == "opentelemetrybot" or (
-        identity in _MAINTENANCE_APP_IDENTITIES
-        and (
-            normalized_login.startswith("app/")
-            or normalized_login.endswith("[bot]")
-        )
-    )
 
 
 def _author_can_act(api_author: Actor, effective_author: str) -> bool:
@@ -270,7 +256,7 @@ def _compute_facts(
         copilot_review_exists=copilot_review_exists,
         copilot_review_stale=copilot_review_stale,
         copilot_review_needed=copilot_review_stale,
-        is_maintenance_bot=_is_maintenance_bot_author(api_author),
+        is_maintenance_bot=is_maintenance_bot_author(api_author),
         author_can_act=author_can_act,
         is_draft=pr.is_draft,
         approval_count=prepared_reviewers.approval_count,

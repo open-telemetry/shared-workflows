@@ -23,6 +23,7 @@ from utils import (
     actor_login,
     activity_age,
     is_copilot_reviewer_login,
+    is_maintenance_bot_author,
     is_unattended_author_login,
     markdown_escape,
     normalize_author_identity,
@@ -368,10 +369,13 @@ def reviewers_cell_text(facts: DashboardFacts) -> str:
     return "<br>".join(parts)
 
 
-def _display_cells(facts: DashboardFacts | None) -> str:
+def _display_cells(facts: DashboardFacts | None, *, missing: str = "?") -> str:
     if facts is None:
-        return "? | ? | ?"
-    return f"{reviewers_cell_text(facts)} | {ci_cell(facts)} | {conflicts_cell(facts)}"
+        return f"{missing} | {missing} | {missing}"
+    return " | ".join(
+        missing if cell == "?" else cell
+        for cell in (reviewers_cell_text(facts), ci_cell(facts), conflicts_cell(facts))
+    )
 
 
 def _stack_badges(stack: NativeStack) -> dict[int, str]:
@@ -477,11 +481,12 @@ def render_pr_tables(
             drafts.append(pr)
             continue
         res = results_by_number.get(pr["number"])
-        route = (
-            res.route.value
-            if res is not None
-            else DashboardRoute.UNKNOWN.value
-        )
+        if res is not None:
+            route = res.route.value
+        elif is_maintenance_bot_author(actor_login(pr.get("author"))):
+            route = DashboardRoute.APPROVER.value
+        else:
+            route = DashboardRoute.UNKNOWN.value
         if route not in ROUTE_ORDER:
             route = "unknown"
         by_route.setdefault(route, []).append(pr)
@@ -510,19 +515,26 @@ def render_pr_tables(
             number = pr["number"]
             res = results_by_number.get(number)
             facts = res.facts if res is not None else display_facts.get(number)
+            awaiting_evaluation = res is None and route == DashboardRoute.APPROVER.value
+            missing = "⏳" if awaiting_evaluation else "?"
             author = author_cell_text(
                 pr,
                 (facts.author if facts is not None else "") or actor_login(pr.get("author") or {}),
                 approver_logins,
             )
-            activity_cell = age_cell(res.facts) if res is not None else "?"
+            activity_cell = (
+                age_cell(facts) if facts is not None and (res is not None or awaiting_evaluation)
+                else "?"
+            )
+            if activity_cell == "?":
+                activity_cell = missing
             # GitHub autolinks same-repo PR numbers; avoid full URLs so large
             # dashboards can show more PRs before hitting the issue body limit.
             pr_cell = _pr_cell_text(
                 pr, labels_to_display, repo, stack_badges.get(number, ""),
             )
             section.rows.append(
-                f"| {pr_cell} | {author} | {_display_cells(facts)} | {activity_cell} |"
+                f"| {pr_cell} | {author} | {_display_cells(facts, missing=missing)} | {activity_cell} |"
             )
         sections.append(section)
 
@@ -553,6 +565,9 @@ def render_pr_tables(
             f"> {reviewers_note}",
             ">",
             f"> {ci_note}",
+            ">",
+            "> For maintenance bot PRs awaiting their first evaluation, ⏳ in an unavailable cell "
+            "means evaluation is pending, not that checks are running.",
             "",
         ]
         if truncated:
