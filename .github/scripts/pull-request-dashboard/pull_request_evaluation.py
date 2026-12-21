@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import sys
 import traceback
 import uuid
@@ -65,7 +66,7 @@ from discussion_lifecycle import (
     prepare_reviewer_handoff_feedback,
     resolve_discussions,
 )
-from github_cli import TransientGhError
+from github_cli import GhQuotaError, TransientGhError
 from pre_handoff_review import automatic_review_reported, authorized_review_commands
 from pull_request_author import effective_author
 from pull_request_source import (
@@ -722,6 +723,10 @@ async def evaluate_pull_request(
             top_level_history=lifecycle.top_level_history,
             route=route,
         )
+    except GhQuotaError as error:
+        if os.environ.get("PR_DASHBOARD_QUOTA_RECOVERY") == "true":
+            raise
+        return _failure_result(number, DashboardRoute.UNKNOWN, error)
     except TransientGhError as error:
         return _failure_result(
             number,

@@ -1305,6 +1305,37 @@ test("delayed requeue keeps refreshes pending without dispatching or claiming th
   assert.equal((await queue.itemStatus(request)).status, "completed");
 });
 
+test("delayed maintenance requeue is recovered automatically after eligibility", async () => {
+  const { queue, advance } = fixture("maintenance");
+  await queue.enqueue({ repository: "example", kind: "backfill" });
+  const dispatcher = await queue.requestDispatcher("request");
+  await queue.activateDispatcher({ generation: dispatcher.generation, workerId: "worker" });
+  let [claimed] = await queue.claimWave({ generation: dispatcher.generation, workerId: "worker" });
+  for (let attempt = 0; attempt < 2; attempt++) {
+    await queue.acknowledge({
+      ...claimed, generation: dispatcher.generation, workerId: "worker",
+      outcome: "retry", retryAfterMs: 1,
+    });
+    advance(1);
+    [claimed] = await queue.claimWave({ generation: dispatcher.generation, workerId: "worker" });
+  }
+  assert.equal(claimed.attempts, 2);
+  await queue.acknowledge({
+    ...claimed, generation: dispatcher.generation, workerId: "worker",
+    outcome: "requeue", retryAfterMs: 500,
+  });
+  await queue.finishDispatcher({ generation: dispatcher.generation, workerId: "worker" });
+  advance(499);
+  assert.equal((await queue.recoverExpiredLeases()).requested, false);
+  advance(1);
+  const recovery = await queue.recoverExpiredLeases();
+  assert.equal(recovery.requested, true);
+  await queue.activateDispatcher({ generation: recovery.generation, workerId: "replacement" });
+  const [resumed] = await queue.claimWave({ generation: recovery.generation, workerId: "replacement" });
+  assert.equal(resumed.itemKey, claimed.itemKey);
+  assert.equal(resumed.attempts, claimed.attempts);
+});
+
 test("delayed requeue honors its delay when a webhook arrives during processing", async () => {
   const { queue, advance } = fixture();
   const request = await queue.enqueue({

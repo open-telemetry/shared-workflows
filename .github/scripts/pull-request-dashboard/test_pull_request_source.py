@@ -4,7 +4,7 @@ from dataclasses import FrozenInstanceError
 import unittest
 from unittest.mock import patch
 
-from github_cli import TransientGhError
+from github_cli import GhQuotaError, TransientGhError
 from pull_request_source import (
     Actor,
     IssueComment,
@@ -449,6 +449,23 @@ class PullRequestSourceFetchTest(unittest.TestCase):
     ) -> None:
         with self.assertRaises(TransientGhError):
             fetch_pull_request_source("owner/repo", "owner", "repo", 7)
+
+    def test_quota_in_concurrent_fetch_takes_priority_over_other_failure(self) -> None:
+        quota = GhQuotaError(retry_after_seconds=90)
+        with (
+            patch.dict("os.environ", {"PR_DASHBOARD_QUOTA_RECOVERY": "true"}),
+            patch("pull_request_source.gh_pr_view", return_value={"id": "PR_7", "state": "OPEN"}),
+            patch("pull_request_source.gh_pr_check_rollup", side_effect=RuntimeError("ordinary")),
+            patch("pull_request_source.fetch_pr_issue_comments", side_effect=quota),
+            patch("pull_request_source.gh_api", return_value=[]),
+            patch("pull_request_source.fetch_pr_reviews", return_value=[]),
+            patch("pull_request_source.fetch_review_requests", return_value=[]),
+            patch("pull_request_source.fetch_review_threads", return_value=[]),
+            patch("pull_request_source.gh_branch_rules", return_value=[]),
+        ):
+            with self.assertRaises(GhQuotaError) as raised:
+                fetch_pull_request_source("owner/repo", "owner", "repo", 7)
+        self.assertIs(quota, raised.exception)
 
 
 if __name__ == "__main__":

@@ -20,7 +20,7 @@ from copilot_model import AssessmentError, Copilot
 from github_data import BudgetExhausted, DataError, DeadlineExhausted, GitHub, GitHubError, run_command
 from draft_hosted import main as draft_main
 from model_trace import ModelTrace
-from publish_instructions import BOT, BRANCH, apply_draft, publish
+from publish_instructions import BOT, BRANCH, apply_draft, pr_body, publish
 from review_instructions import DRAFT_VERSION, SOL_PATCH_NAME, git
 from scorecard import REPOS
 from shared_data import COLLECTION_RETRIES, SharedData
@@ -568,7 +568,7 @@ class InstructionPublishingTests(unittest.TestCase):
         (path / "copilot-instructions.evidence.json").write_text(json.dumps({
             "version": DRAFT_VERSION, "repo": repo, "revision": revision, "patch_sha256": hashlib.sha256(artifact).hexdigest(),
             "mode": "incremental" if incremental else "generate", "generation_complete": complete,
-            "resolution": "agreement", "edits": edits,
+            "resolution": "agreement", "edits": edits, "skipped": [],
             **({"collection_complete": True, "window": ["2026-10-01", "2026-10-02"]} if incremental else {}),
         }), encoding="utf-8")
 
@@ -655,7 +655,10 @@ class InstructionPublishingTests(unittest.TestCase):
                   patch("publish_instructions.request_review")):
                 path = Path(work)
                 self.artifact(path, repo, revision, incremental=incremental,
-                              edits=[{"file": "runner.go", "kind": "comment"}] if incremental else ())
+                              edits=[{"file": "runner.go", "kind": "comment", "problem": "Callers missed the contract.",
+                                      "change": "Read the contract beside the implementation.",
+                                      "sources": [{"urls": [f"https://github.com/{repo}/pull/1#discussion_r1"]}]}]
+                              if incremental else ())
                 github = github_type.return_value
                 github.public.return_value = {"archived": False, "disabled": False, "default_branch": "main"}
                 github.get.return_value = {"object": {"sha": "b" * 40}}
@@ -664,8 +667,10 @@ class InstructionPublishingTests(unittest.TestCase):
                 first = github.write.call_args.args[2]
                 if incremental:
                     self.artifact(path, repo, revision, incremental=True, edits=[
-                        {"file": ".github/copilot-instructions.md", "kind": "instruction"},
-                        {"file": "README.md", "kind": "docs"},
+                        {"file": name, "kind": kind, "problem": "Callers missed the contract.",
+                         "change": "Read the contract before changing the caller.",
+                         "sources": [{"urls": [f"https://github.com/{repo}/pull/1#discussion_r1"]}]}
+                        for name, kind in [(".github/copilot-instructions.md", "instruction"), ("README.md", "docs")]
                     ])
                     push.return_value = ".github/copilot-instructions.md\0README.md\0"
                 publish(repo.split("/")[1], path, dry_run=False, incremental=incremental)
@@ -707,7 +712,11 @@ class InstructionPublishingTests(unittest.TestCase):
               patch("publish_instructions.evidence_comments") as comments,
               patch("publish_instructions.request_review") as review, patch("builtins.print") as prints):
             path = Path(work)
-            self.artifact(path, repo, revision, incremental=True)
+            self.artifact(path, repo, revision, incremental=True, edits=[{
+                "file": ".github/copilot-instructions.md", "kind": "instruction",
+                "problem": "Callers missed the contract.", "change": "Check the contract when reviewing callers.",
+                "sources": [{"urls": [f"https://github.com/{repo}/pull/1#discussion_r1"]}],
+            }])
             github = github_type.return_value
             github.public.return_value = {"archived": False, "disabled": False, "default_branch": "main"}
             github.write.return_value = {"number": 1, "html_url": f"https://github.com/{repo}/pull/1"}
@@ -735,6 +744,58 @@ class InstructionPublishingTests(unittest.TestCase):
                 publish("example", path, dry_run=False, incremental=True)
             fork.assert_not_called()
             github.return_value.write.assert_not_called()
+
+    def test_update_body_lists_each_retained_edit_and_all_its_motivating_reviews(self):
+        repo = "open-telemetry/example"
+        review = f"https://github.com/{repo}/pull/1#discussion_r1"
+        pull = f"https://github.com/{repo}/pull/2"
+        body = pr_body({
+            "repo": repo, "window": ["2026-10-01", "2026-10-02"],
+            "edits": [
+                {"file": "README.md", "problem": "Readers counted closed reviews.\n",
+                 "change": "Count verified fixes.", "sources": [{"urls": [review]}, {"urls": [pull]}]},
+                {"file": ".github/copilot-instructions.md", "problem": "Checks missed [unverified](claims).",
+                 "change": "Require evidence.", "sources": [{"urls": [review]}]},
+            ], "skipped": [],
+        }, incremental=True)
+        self.assertIn(f"- README.md: Readers counted closed reviews. Count verified fixes. "
+                      f"[review]({review}), [review]({pull}).", body)
+        self.assertIn(r"Checks missed \[unverified\](claims).", body)
+        self.assertEqual(sum(line.startswith("- ") for line in body.splitlines()), 2)
+        self.assertNotIn("May be simpler", body)
+
+    def test_missing_or_invalid_update_body_evidence_never_pushes_even_in_preview(self):
+        repo = "open-telemetry/example"
+        valid = {"file": "README.md", "kind": "docs", "problem": "Readers counted closed reviews.",
+                 "change": "Count verified fixes.",
+                 "sources": [{"urls": [f"https://github.com/{repo}/pull/1#discussion_r1"]}]}
+        invalid = [
+            {"edits": []}, {"edits": [dict(valid, problem=None)]}, {"edits": [dict(valid, change=" ")]},
+            {"edits": [dict(valid, sources=[])]}, {"edits": [dict(valid, sources=[{"urls": []}])]},
+            {"edits": [dict(valid, sources=[{"urls": ["https://example.test/unverified"]}])]},
+            {"skipped": [{"simpler_change": "true"}]},
+            {"skipped": [{"simpler_change": True, "reason": "Remove a workaround.", "review_url": None}]},
+        ]
+        for preview in (False, True):
+            for bad in invalid:
+                with (self.subTest(preview=preview, bad=bad), TemporaryDirectory() as work,
+                      patch("publish_instructions.GitHub") as github,
+                      patch("publish_instructions.push_fork") as fork,
+                      patch("publish_instructions.apply_draft") as apply):
+                    github.return_value.public.return_value = {
+                        "archived": False, "disabled": False, "default_branch": "main",
+                    }
+                    path = Path(work)
+                    self.artifact(path, repo, "a" * 40, incremental=True, edits=[valid])
+                    evidence_path = path / "copilot-instructions.evidence.json"
+                    data = json.loads(evidence_path.read_text(encoding="utf-8"))
+                    data.update(bad)
+                    evidence_path.write_text(json.dumps(data), encoding="utf-8")
+                    with self.assertRaises(DataError):
+                        publish("example", path, dry_run=preview, incremental=True)
+                    apply.assert_not_called()
+                    fork.assert_not_called()
+                    github.return_value.write.assert_not_called()
 
     def test_incomplete_or_mismatched_generation_cannot_publish(self):
         with TemporaryDirectory() as work, patch("publish_instructions.GitHub") as github:

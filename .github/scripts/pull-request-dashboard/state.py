@@ -37,7 +37,9 @@ from telemetry import session as telemetry_session
 
 DASHBOARD_MARKDOWN_FILE = "pull-request-dashboard.md"
 BACKFILL_STATE_FILE = "backfill-state.json"
+BACKFILL_PENDING_STATE_FILE = "backfill-quota-pending.json"
 AUTHOR_NUDGE_STATE_FILE = "author-nudge-state.json"
+STALE_POLICY_STATE_FILE = "stale-policy-state.json"
 # Legacy request receipts used to seed the dispatch journal.
 COPILOT_REVIEW_REQUEST_STATE_FILE = "copilot-review-request-state.json"
 COPILOT_REVIEW_FALLBACK_STATE_FILE = "copilot-review-fallback-state.json"
@@ -60,13 +62,17 @@ FULL_PUBLISH_DELIVERED_FILE = "full-publish-delivered.json"
 DASHBOARD_STATE_VERSION = 34
 DASHBOARD_STATE_COMPATIBLE_VERSIONS = (20, 21, 23)
 # Rendering of the repository-wide dashboard issue.
-DASHBOARD_RENDER_REVISION = 2
+DASHBOARD_RENDER_REVISION = 5
+# display-cache.json: disposable dashboard display facts.
+DISPLAY_CACHE_STATE_VERSION = 1
 # backfill-state.json: round-robin cursor used by full dashboard refreshes.
-BACKFILL_STATE_VERSION = 3
+BACKFILL_STATE_VERSION = 4
 # notification-state.json: pending and delivered Slack notification records.
 NOTIFICATION_STATE_VERSION = 3
 # author-nudge-state.json: waiting episodes and delivered author reminders.
-AUTHOR_NUDGE_STATE_VERSION = 6
+AUTHOR_NUDGE_STATE_VERSION = 9
+# stale-policy-state.json: author/reviewer/draft warnings and close receipts.
+STALE_POLICY_STATE_VERSION = 11
 # Delivery version for Copilot request intents in the accepted routing snapshot.
 COPILOT_REVIEW_REQUEST_STATE_VERSION = 16
 # copilot-review-dispatch-state.json: dispatch journal, with a shared delivery
@@ -276,7 +282,20 @@ def save_state_file(path: Path, state: dict[str, Any], version: int) -> None:
 
 
 def load_backfill_state() -> dict[str, Any]:
-    state = load_state_file(backfill_state_path(), BACKFILL_STATE_VERSION)
+    pending_path = state_dir() / BACKFILL_PENDING_STATE_FILE
+    # Older calculation writers can replace backfill-state.json before delivery
+    # fencing, but do not touch this checkpoint.
+    if pending_path.exists():
+        state = load_state_file(pending_path, BACKFILL_STATE_VERSION)
+        pending = state.get("quota_pending_pr_numbers") if state is not None else None
+        if not isinstance(pending, list) or not pending or any(
+            type(number) is not int or number <= 0 for number in pending
+        ):
+            raise RuntimeError(f"unreadable pending backfill state {pending_path}")
+    else:
+        state = load_state_file(
+            backfill_state_path(), BACKFILL_STATE_VERSION, compatible_versions=(3,),
+        )
     if state is None:
         return empty_backfill_state()
     cursor = state.get("cursor")
@@ -290,6 +309,11 @@ def save_backfill_state(state: dict[str, Any]) -> None:
     stored = {k: v for k, v in state.items() if k != "prs"}
     stored.setdefault("cursor", {})
     save_state_file(backfill_state_path(), stored, BACKFILL_STATE_VERSION)
+    pending_path = state_dir() / BACKFILL_PENDING_STATE_FILE
+    if isinstance(stored.get("quota_pending_pr_numbers"), list) and stored["quota_pending_pr_numbers"]:
+        save_state_file(pending_path, stored, BACKFILL_STATE_VERSION)
+    else:
+        pending_path.unlink(missing_ok=True)
 
 
 def load_status_comment_rollout_state_file(path: Path) -> dict[str, Any]:
@@ -1257,7 +1281,7 @@ def load_author_nudge_state_file(path: Path) -> dict[str, Any]:
     state = load_state_file(
         path,
         AUTHOR_NUDGE_STATE_VERSION,
-        compatible_versions=(2, 3, 4, 5),
+        compatible_versions=(2, 3, 4, 5, 6, 7, 8),
     )
     if state is None or not isinstance(state.get("prs"), dict):
         return {}
