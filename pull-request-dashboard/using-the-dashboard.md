@@ -67,6 +67,8 @@ The status comment shows **Waiting on** and **Next step**. When the author needs
 
 Failing required checks put a PR with its human author even when review feedback is still open. A code scanning tool required by the base branch ruleset counts as a required check, including a neutral result that cannot determine the alerts the PR introduced. Optional check failures only appear when they match `non_blocking_check_patterns`. On the author route, they are shown alongside a required failure, never as the only check failure. On other routes, they can be shown separately.
 
+When a PR targets the head branch of another open PR in the same repository, the dashboard also counts status checks required by the default branch. This keeps the handoff pending while a required job has yet to report. GitHub's merge protections and the dashboard's branch-specific review settings still use the actual base branch.
+
 A conflict is a merge blocker, not an assignment to the author. It appears in the dashboard's Conflicts column, not in the live PR status comment. GitHub may not start automation on a conflicted head, so the dashboard does not time out missing checks or reviews during a conflict.
 
 The dashboard does not ask unattended automation to act on a PR. It can ask the human it identifies on a Copilot-authored PR to act. Known maintenance bots route to maintainers after one approval.

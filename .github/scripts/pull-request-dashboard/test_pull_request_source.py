@@ -394,6 +394,87 @@ class PullRequestSourceFetchTest(unittest.TestCase):
         self.assertEqual("Draft", source.pull_request.title)
         thread_pool.assert_not_called()
 
+    def test_stack_inherits_required_status_checks_only_from_default_branch(self) -> None:
+        def status_rule(context, integration_id):
+            return {
+                "type": "required_status_checks",
+                "parameters": {"required_status_checks": [{
+                    "context": context, "integration_id": integration_id,
+                }]},
+            }
+
+        base_check = {"name": "base-check", "bucket": "pass"}
+        build = {
+            "name": "required-status-check", "workflow": "build",
+            "bucket": "fail", "integration_id": 15368,
+        }
+        unrelated = {**build, "workflow": "other"}
+        wrong_app = {**build, "integration_id": 123}
+        rules = {
+            "feature/parent": [status_rule("base-check", None)],
+            "main": [
+                status_rule("build / required-status-check", 15368),
+                status_rule("base-check", None),
+                {"type": "code_scanning", "parameters": {
+                    "code_scanning_tools": [{"tool": "CodeQL"}],
+                }},
+            ],
+        }
+        parent = {
+            "number": 6,
+            "head": {"ref": "feature/parent", "repo": {"full_name": "owner/repo"}},
+        }
+        fork = {**parent, "head": {**parent["head"], "repo": {"full_name": "fork/repo"}}}
+        for candidate, completed, inherited in (
+            (parent, False, [("build / required-status-check", "pending")]),
+            (parent, True, [("required-status-check", "fail")]),
+            (fork, False, []),
+            ({**parent, "number": 7}, False, []),
+            (None, False, []),
+        ):
+            optional = [unrelated, wrong_app] + ([build] if completed else [])
+            with (
+                self.subTest(candidate=candidate, completed=completed),
+                patch("pull_request_source.gh_pr_view", return_value={
+                    "id": "PR_7", "number": 7, "state": "OPEN",
+                    "baseRefName": "feature/parent", "defaultBranchName": "main",
+                    "headRefOid": "head-sha",
+                }),
+                patch("pull_request_source.fetch_pr_issue_comments", return_value=[]),
+                patch("pull_request_source.fetch_pr_reviews", return_value=[]),
+                patch("pull_request_source.fetch_review_requests", return_value=[]),
+                patch("pull_request_source.fetch_review_threads", return_value=[]),
+                patch("pull_request_source.gh_api", return_value=[]),
+                patch("github_cli.gh_api", return_value=[candidate] if candidate else []) as api,
+                patch(
+                    "pull_request_source.gh_branch_rules",
+                    side_effect=lambda _repo, branch: rules[branch],
+                ) as branch_rules,
+                patch("pull_request_source.settled_check_suite_app_ids", return_value=set()),
+                patch("pull_request_source.gh_pr_check_rollup", return_value={
+                    "head_oid": "head-sha", "required": [base_check], "optional": optional,
+                    "non_blocking_failures": optional, "pending": [],
+                    "code_scanning": [{"name": "CodeQL", "bucket": "fail"}],
+                }),
+            ):
+                source = fetch_pull_request_source(
+                    "owner/repo", "owner", "repo", 7, include_commits=False,
+                )
+                self.assertEqual("feature/parent", source.pull_request.base_branch)
+                self.assertEqual(
+                    [("base-check", "pass"), *inherited],
+                    [(check.name, check.bucket) for check in source.checks],
+                )
+                self.assertEqual(2, len(source.non_blocking_failures))
+                self.assertEqual(
+                    {"feature/parent", "main"} if inherited else {"feature/parent"},
+                    {call.args[1] for call in branch_rules.call_args_list},
+                )
+                api.assert_called_once_with(
+                    "/repos/owner/repo/pulls?state=open&head=owner%3Afeature%2Fparent&per_page=100",
+                    paginate=True,
+                )
+
     def test_display_details_fetch_draft_and_closed_reviews_and_required_checks(self) -> None:
         for state, draft in (("OPEN", True), ("MERGED", False), ("CLOSED", False)):
             with (

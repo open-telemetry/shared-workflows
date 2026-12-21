@@ -15,7 +15,9 @@ import github_cli as _github_cli
 from dashboard_status import DASHBOARD_APP_SLUG
 from github_cli import (
     GhQuotaError,
+    check_matches_required_context,
     code_scanning_tools,
+    has_open_pull_request_for_head,
     include_missing_required_checks,
     merge_code_scanning_checks,
     required_check_contexts,
@@ -809,6 +811,20 @@ def normalize_pull_request_source(
     )
 
 
+def _stacked_default_branch_rules(
+    repo: str, metadata: PullRequestMetadata, default_branch: str,
+) -> list[dict[str, Any]] | None:
+    if (
+        metadata.state == "OPEN"
+        and metadata.base_branch
+        and default_branch
+        and metadata.base_branch != default_branch
+        and has_open_pull_request_for_head(repo, metadata.base_branch, metadata.number)
+    ):
+        return gh_branch_rules(repo, default_branch)
+    return []
+
+
 def fetch_pull_request_source(
     repo: str,
     owner: str,
@@ -877,19 +893,42 @@ def fetch_pull_request_source(
             repo,
             pr.get("baseRefName") or "",
         )
+        stacked_rules_future = submit(
+            _stacked_default_branch_rules,
+            repo,
+            metadata,
+            pr.get("defaultBranchName") or "",
+        )
         check_rollup = check_rollup_future.result()
         branch_rules = branch_rules_future.result()
+        stacked_rules = stacked_rules_future.result()
 
         if check_rollup is not None and check_rollup["head_oid"] != (
             pr.get("headRefOid") or ""
         ):
             check_rollup = None
-        required_contexts = required_check_contexts(branch_rules)
+        required_contexts = (
+            required_check_contexts(branch_rules + stacked_rules)
+            if branch_rules is not None and stacked_rules is not None
+            else None
+        )
+        inherited_checks: list[dict[str, Any]] = []
+        observed_required = None if check_rollup is None else check_rollup["required"]
+        if check_rollup is not None and required_contexts is not None and stacked_rules:
+            inherited_contexts = required_check_contexts(stacked_rules) or []
+            inherited_checks = [
+                check for check in check_rollup["optional"]
+                if any(
+                    check_matches_required_context(check, requirement, required_contexts)
+                    for requirement in inherited_contexts
+                )
+            ]
+            observed_required = check_rollup["required"] + inherited_checks
         settled_app_ids: set[int] = set()
-        if check_rollup is not None and required_contexts is not None and any(
+        if observed_required is not None and required_contexts is not None and any(
             requirement.get("integration_id") is not None
             for requirement in unreported_required_contexts(
-                check_rollup["required"],
+                observed_required,
                 required_contexts,
             )
         ):
@@ -898,7 +937,7 @@ def fetch_pull_request_source(
                 pr.get("headRefOid") or "",
             )
         checks = include_missing_required_checks(
-            None if check_rollup is None else check_rollup["required"],
+            observed_required,
             required_contexts,
             settled_app_ids,
         )
@@ -923,7 +962,10 @@ def fetch_pull_request_source(
             "non_blocking_check_failures": (
                 []
                 if check_rollup is None
-                else check_rollup["non_blocking_failures"]
+                else [
+                    check for check in check_rollup["non_blocking_failures"]
+                    if check not in inherited_checks
+                ]
             ),
         }
         return normalize_pull_request_source(aggregate, number=number)
