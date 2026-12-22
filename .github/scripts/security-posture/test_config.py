@@ -60,10 +60,13 @@ class TestConfigParsing(unittest.TestCase):
 schema_version: 2
 commitment_level: super_high
 extra_field: true
+123: numeric_key
 """
         cfg = parse_otel_security_yaml(raw)
         self.assertFalse(cfg.valid)
         self.assertEqual(len(cfg.errors), 3)
+        self.assertIn("123", cfg.errors[2])
+        self.assertIn("extra_field", cfg.errors[2])
 
     def test_surgical_level_update_preserves_comments(self) -> None:
         """Updating commitment_level preserves surrounding comments and formatting."""
@@ -77,6 +80,27 @@ extra_field: true
         self.assertIn("# Header comment\n", updated)
         self.assertIn("commitment_level: baseline  # inline note\n", updated)
         self.assertIn("# Trailing note\n", updated)
+
+    def test_surgical_level_update_handles_quoted_keys_and_flow_style(self) -> None:
+        """Updater handles quoted keys, quoted scalar values, and flow-style YAML."""
+        quoted = 'schema_version: 1\n"commitment_level": "standard"  # keep\n'
+        updated_quoted = update_commitment_level_yaml(quoted, "baseline")
+        self.assertEqual(
+            updated_quoted,
+            'schema_version: 1\n"commitment_level": "baseline"  # keep\n',
+        )
+        self.assertEqual(
+            parse_otel_security_yaml(updated_quoted).commitment_level, "baseline"
+        )
+
+        flow = "{schema_version: 1, commitment_level: elevated}\n"
+        updated_flow = update_commitment_level_yaml(flow, "standard")
+        self.assertEqual(
+            updated_flow, "{schema_version: 1, commitment_level: standard}\n"
+        )
+        self.assertEqual(
+            parse_otel_security_yaml(updated_flow).commitment_level, "standard"
+        )
 
     def test_security_insights_v2_extracts_all_posture_fields(self) -> None:
         """OpenSSF Security Insights v2 extracts release attestations, assessments, and docs."""

@@ -203,19 +203,92 @@ class TestEvaluateReportAndPr(unittest.TestCase):
         self.assertEqual(len(actions), 1)
         self.assertEqual(actions[0].action, "close_if_open")
 
-    def test_elevated_requires_governance_or_review_policy_in_security_insights(
+    def test_elevated_requires_explicit_release_approval_attestation(
         self,
     ) -> None:
-        """Elevated passes when security-insights.yml documents governance or review-policy."""
+        """Generic governance/review-policy URLs alone do not pass Elevated; approval attestation is required."""
         rec = _base_record()
         rec["otel_security"] = dict(rec["otel_security"], commitment_level="elevated")
         rec["security_insights"] = dict(
             rec["security_insights"],
             governance_url="https://github.com/open-telemetry/demo-repo/blob/main/RELEASING.md",
+            review_policy_url="https://github.com/open-telemetry/demo-repo/blob/main/CONTRIBUTING.md",
+        )
+        eval_links_only, _ = evaluate_repository(rec, snapshot_date="2026-12-11")
+        self.assertEqual(eval_links_only["dashboard_status"], "failing")
+        self.assertIn("two_person_release_approval", eval_links_only["failing_check_ids"])
+        self.assertEqual(
+            eval_links_only["informational"]["security_insights_governance_url"],
+            "https://github.com/open-telemetry/demo-repo/blob/main/RELEASING.md",
+        )
+
+        # Adding an explicit release approval attestation passes Elevated.
+        rec["security_insights"] = dict(
+            rec["security_insights"],
+            release_attestations=[
+                *rec["security_insights"]["release_attestations"],
+                {
+                    "name": "Two-Person Release Approval",
+                    "predicate_uri": "https://opentelemetry.io/attestations/two-person-release-approval/v1",
+                    "location": "https://github.com/open-telemetry/demo-repo/attestations",
+                    "comment": "Release requires independent maintainer approval",
+                },
+            ],
+            release_attestations_count=2,
         )
         evaluated, _ = evaluate_repository(rec, snapshot_date="2026-12-11")
         self.assertEqual(evaluated["observed_level"], "elevated")
         self.assertEqual(evaluated["dashboard_status"], "passing")
+
+    def test_people_yml_unavailable_marks_slack_check_unavailable(self) -> None:
+        """When community/people.yml failed to load, maintainers_slack_id is unavailable, not fail."""
+        rec = _base_record(
+            maintainers={
+                "teams_available": True,
+                "people_yml_loaded": False,
+                "count": 2,
+                "logins": ["alice", "bob"],
+                "missing_slack_member_id": [],
+            }
+        )
+        evaluated, _ = evaluate_repository(rec, snapshot_date="2026-12-11")
+        checks = {c["id"]: c for c in evaluated["checks"]}
+        self.assertEqual(checks["maintainers_slack_id"]["status"], "unavailable")
+        self.assertEqual(evaluated["dashboard_status"], "passing")
+
+    def test_scorecard_window_expires_stale_scores_by_calendar_date(self) -> None:
+        """Scores older than 30 calendar days expire when Scorecard is unavailable/404."""
+        prior = {
+            "consecutive_failing_days": 0,
+            "last_evaluated_date": "2026-10-01",
+            "scorecard_history": [
+                {"date": "2026-10-01", "score": 9.2},
+            ],
+        }
+        rec = _base_record(
+            scorecard={"status": "not_onboarded", "score": None, "checks": {}}
+        )
+        evaluated, streak = evaluate_repository(
+            rec, snapshot_date="2026-12-11", prior_streak=prior
+        )
+        self.assertEqual(streak["scorecard_history"], [])
+        self.assertIn("scorecard_score", evaluated["failing_check_ids"])
+
+    def test_failing_streak_resets_across_collection_gap(self) -> None:
+        """A multi-day gap restarts the consecutive failing streak at 1."""
+        rec = _base_record(scorecard={"status": "ok", "score": 6.8, "checks": {}})
+        prior = {
+            "consecutive_failing_days": 13,
+            "first_failing_date": "2026-11-01",
+            "last_evaluated_date": "2026-11-13",
+            "scorecard_history": [{"date": "2026-11-13", "score": 6.8}],
+        }
+        evaluated, streak = evaluate_repository(
+            rec, snapshot_date="2026-12-11", prior_streak=prior
+        )
+        self.assertEqual(evaluated["consecutive_failing_days"], 1)
+        self.assertEqual(evaluated["first_failing_date"], "2026-12-11")
+        self.assertEqual(streak["consecutive_failing_days"], 1)
 
     def test_scorecard_rolling_median_smooths_transient_dip(self) -> None:
         """A single low Scorecard reading does not fail Standard if the median stays >= 8.0."""
@@ -302,6 +375,17 @@ class TestEvaluateReportAndPr(unittest.TestCase):
                 return 200, []
             if method == "GET" and "/pulls?state=closed" in path:
                 return 200, []
+            if (
+                method == "GET"
+                and path
+                == "/repos/open-telemetry/demo-repo/contents/.github/otel-security.yaml?ref=main"
+            ):
+                return 200, {
+                    "sha": "upstreamsha999",
+                    "content": base64.b64encode(existing_yaml.encode("utf-8")).decode(
+                        "ascii"
+                    ),
+                }
             if method == "GET" and path == "/repos/opentelemetrybot/demo-repo":
                 return 404, None
             if method == "POST" and path == "/repos/open-telemetry/demo-repo/forks":
@@ -469,6 +553,155 @@ class TestEvaluateReportAndPr(unittest.TestCase):
             )
             self.assertEqual(pruned, [])
             self.assertTrue((snaps / "date=2020-01-01.json").exists())
+
+    def test_publisher_skips_stale_downgrade_and_onboarding(self) -> None:
+        """Publisher skips when live upstream declaration diverged from the snapshot."""
+        rec = _base_record(scorecard={"status": "ok", "score": 6.8, "checks": {}})
+        rec["otel_security"] = dict(rec["otel_security"], commitment_level="elevated")
+        prior = {
+            "consecutive_failing_days": 13,
+            "first_failing_date": "2026-11-28",
+            "last_evaluated_date": "2026-12-10",
+            "scorecard_history": [{"date": "2026-12-10", "score": 6.8}],
+        }
+        evaluated, _ = evaluate_repository(
+            rec, snapshot_date="2026-12-11", prior_streak=prior
+        )
+        downgrade_action = plan_actions({"repositories": [evaluated]}, grace_days=14)[0]
+
+        # Live upstream was already lowered by maintainers to baseline.
+        live_baseline = "schema_version: 1\ncommitment_level: baseline\n"
+
+        def stale_downgrade_request(
+            method: str,
+            path: str,
+            payload: dict[str, Any] | None,
+            allow_statuses: tuple[int, ...],
+        ) -> tuple[int, Any]:
+            if method == "GET" and "/pulls?state=" in path:
+                return 200, []
+            if (
+                method == "GET"
+                and path
+                == "/repos/open-telemetry/demo-repo/contents/.github/otel-security.yaml?ref=main"
+            ):
+                return 200, {
+                    "sha": "sha1",
+                    "content": base64.b64encode(live_baseline.encode("utf-8")).decode(
+                        "ascii"
+                    ),
+                }
+            raise AssertionError(f"Unexpected write/request on stale downgrade: {method} {path}")
+
+        publisher = GitHubPrPublisher(
+            "tok", org="open-telemetry", bot_login="opentelemetrybot", request_fn=stale_downgrade_request
+        )
+        res = publisher.apply(
+            downgrade_action,
+            default_branch="main",
+            now=datetime(2026, 12, 11, 12, 0, tzinfo=UTC),
+        )
+        self.assertEqual(res["result"], "skipped_stale_declaration")
+
+        # Onboarding should also skip if the file now exists upstream.
+        rec_onboard = _base_record(otel_security={"present": False, "valid": True})
+        eval_onboard, _ = evaluate_repository(rec_onboard, snapshot_date="2026-12-11")
+        onboard_action = plan_actions(
+            {"repositories": [eval_onboard]}, include_onboarding=True
+        )[0]
+        res_onboard = publisher.apply(
+            onboard_action,
+            default_branch="main",
+            now=datetime(2026, 12, 11, 12, 0, tzinfo=UTC),
+        )
+        self.assertEqual(res_onboard["result"], "skipped_stale_declaration")
+
+    def test_publisher_preserves_maintainer_edited_and_existing_onboarding_pr_branches(
+        self,
+    ) -> None:
+        """Open onboarding PRs never force-reset maintainer commits or existing branches."""
+        rec_onboard = _base_record(otel_security={"present": False, "valid": True})
+        eval_onboard, _ = evaluate_repository(rec_onboard, snapshot_date="2026-12-11")
+        onboard_action = plan_actions(
+            {"repositories": [eval_onboard]}, include_onboarding=True
+        )[0]
+
+        # Case 1: Maintainer added a commit / security-insights.yml -> skip entirely.
+        def maintainer_edited_request(
+            method: str,
+            path: str,
+            payload: dict[str, Any] | None,
+            allow_statuses: tuple[int, ...],
+        ) -> tuple[int, Any]:
+            if method == "GET" and "/pulls?state=open" in path:
+                return 200, [{"number": 99, "html_url": "https://github.com/open-telemetry/demo-repo/pull/99"}]
+            if (
+                method == "GET"
+                and path
+                == "/repos/open-telemetry/demo-repo/contents/.github/otel-security.yaml?ref=main"
+            ):
+                return 404, None
+            if method == "GET" and path.endswith("/pulls/99/commits?per_page=100"):
+                return 200, [
+                    {"author": {"login": "opentelemetrybot"}},
+                    {"author": {"login": "jsuereth"}},
+                ]
+            raise AssertionError(f"Unexpected call when maintainer edited PR: {method} {path}")
+
+        pub1 = GitHubPrPublisher(
+            "tok",
+            org="open-telemetry",
+            bot_login="opentelemetrybot",
+            request_fn=maintainer_edited_request,
+        )
+        res1 = pub1.apply(
+            onboard_action,
+            default_branch="main",
+            now=datetime(2026, 12, 11, 12, 0, tzinfo=UTC),
+        )
+        self.assertEqual(res1["result"], "skipped_maintainer_edits")
+        self.assertEqual(res1["pr_number"], 99)
+
+        # Case 2: Untouched bot-only onboarding PR -> refresh PR body only, no force-reset.
+        patched_prs: list[dict[str, Any]] = []
+
+        def bot_only_open_request(
+            method: str,
+            path: str,
+            payload: dict[str, Any] | None,
+            allow_statuses: tuple[int, ...],
+        ) -> tuple[int, Any]:
+            if method == "GET" and "/pulls?state=open" in path:
+                return 200, [{"number": 100, "html_url": "https://github.com/open-telemetry/demo-repo/pull/100"}]
+            if (
+                method == "GET"
+                and path
+                == "/repos/open-telemetry/demo-repo/contents/.github/otel-security.yaml?ref=main"
+            ):
+                return 404, None
+            if method == "GET" and path.endswith("/pulls/100/commits?per_page=100"):
+                return 200, [{"author": {"login": "opentelemetrybot"}}]
+            if method == "GET" and path.endswith("/pulls/100/files?per_page=100"):
+                return 200, [{"filename": ".github/otel-security.yaml"}]
+            if method == "PATCH" and path == "/repos/open-telemetry/demo-repo/pulls/100":
+                assert payload is not None
+                patched_prs.append(payload)
+                return 200, {"number": 100}
+            raise AssertionError(f"Unexpected branch reset on open onboarding PR: {method} {path}")
+
+        pub2 = GitHubPrPublisher(
+            "tok",
+            org="open-telemetry",
+            bot_login="opentelemetrybot",
+            request_fn=bot_only_open_request,
+        )
+        res2 = pub2.apply(
+            onboard_action,
+            default_branch="main",
+            now=datetime(2026, 12, 11, 12, 0, tzinfo=UTC),
+        )
+        self.assertEqual(res2["result"], "updated")
+        self.assertEqual(len(patched_prs), 1)
 
 
 if __name__ == "__main__":

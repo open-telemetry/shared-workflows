@@ -10,6 +10,7 @@ from collect import (
     HttpResponse,
     PublicHttpClient,
     SecurityPostureCollector,
+    TransientTransportError,
     inspect_readme,
     inspect_workflows,
     load_repositories_file,
@@ -40,30 +41,133 @@ class TestCollectHelpers(unittest.TestCase):
     """Verify workflow/README/people parsers and offline end-to-end collection."""
 
     def test_inspect_workflows_pinning_and_scanners(self) -> None:
-        """Detect SHA-pinned vs unpinned actions, release attestations, and scanners."""
+        """Detect SHA-pinned vs unpinned actions (including flow style) and ignore run blocks."""
         workflows = {
             ".github/workflows/ci.yml": (
                 "permissions:\n"
                 "  attestations: write\n"
                 "  id-token: write\n"
-                "steps:\n"
-                "  - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n"
-                "  - uses: ./local-action\n"
-                "  - uses: actions/attest@f7c74d28b9d84cb8768d0b8ca14a4bac6ef463e6 # v4.2.0\n"
-                "  - uses: open-telemetry/shared-workflows/.github/workflows/zizmor.yml@3d3c42e5aac5ba805825da76410c181273ba90b1\n"
+                "jobs:\n"
+                "  build:\n"
+                "    steps:\n"
+                "      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n"
+                "      - uses: ./local-action\n"
+                "      - uses: actions/attest@f7c74d28b9d84cb8768d0b8ca14a4bac6ef463e6 # v4.2.0\n"
+                "      - run: |\n"
+                "          echo 'uses: fake/unpinned@v1'\n"
+                "  zizmor:\n"
+                "    uses: open-telemetry/shared-workflows/.github/workflows/zizmor.yml@3d3c42e5aac5ba805825da76410c181273ba90b1\n"
             ),
             ".github/workflows/scorecard.yml": (
-                "uses: open-telemetry/shared-workflows/.github/workflows/scorecard.yml@v0.27.0\n"
+                "jobs:\n"
+                "  scorecard:\n"
+                "    uses: open-telemetry/shared-workflows/.github/workflows/scorecard.yml@v0.27.0\n"
+            ),
+            ".github/workflows/flow.yml": (
+                "jobs:\n"
+                "  flow:\n"
+                "    steps: [{uses: actions/checkout@v7}]\n"
             ),
         }
         result = inspect_workflows(workflows)
-        self.assertEqual(result["workflow_count"], 2)
+        self.assertEqual(result["workflow_count"], 3)
         self.assertFalse(result["all_actions_pinned"])
-        self.assertEqual(len(result["unpinned_actions"]), 1)
+        unpinned_refs = [item["uses"] for item in result["unpinned_actions"]]
+        self.assertEqual(
+            unpinned_refs,
+            [
+                "actions/checkout@v7",
+                "open-telemetry/shared-workflows/.github/workflows/scorecard.yml@v0.27.0",
+            ],
+        )
         self.assertTrue(result["has_zizmor"])
         self.assertTrue(result["has_scorecard_workflow"])
         self.assertTrue(result["has_release_attestation_workflow"])
         self.assertFalse(result["has_codeql"])
+
+    def test_http_client_retries_transient_transport_and_timeout_errors(self) -> None:
+        """TransientTransportError and TimeoutError are retried before failing."""
+        attempts = 0
+        sleeps: list[float] = []
+
+        def flaky_transport(url: str, headers: dict[str, str]) -> HttpResponse:
+            nonlocal attempts
+            attempts += 1
+            if attempts == 1:
+                raise TransientTransportError("DNS lookup failed")
+            if attempts == 2:
+                raise TimeoutError("socket timed out")
+            return HttpResponse(status=200, headers={}, body=b'{"ok": true}')
+
+        client = PublicHttpClient(
+            token="test",
+            transport=flaky_transport,
+            sleep=sleeps.append,
+            max_retries=3,
+        )
+        status, body = client.get_github_json("/rate_limit")
+        self.assertEqual(status, 200)
+        self.assertEqual(body, {"ok": True})
+        self.assertEqual(attempts, 3)
+        self.assertEqual(sleeps, [1, 2])
+
+    def test_load_maintainer_teams_marks_unavailable_on_partial_failure(self) -> None:
+        """A denied team repos/members lookup marks maintainer teams unavailable."""
+        routes = {
+            "https://api.github.com/orgs/open-telemetry/teams?per_page=100&page=1": (
+                200,
+                [{"slug": "demo-maintainers"}],
+            ),
+            "https://api.github.com/orgs/open-telemetry/teams/demo-maintainers/repos?per_page=100&page=1": (
+                200,
+                [{"name": "demo-repo"}],
+            ),
+            "https://api.github.com/orgs/open-telemetry/teams/demo-maintainers/members?per_page=100&page=1": (
+                403,
+                {"message": "Forbidden"},
+            ),
+        }
+        client = PublicHttpClient(token="test", transport=FakeTransport(routes))
+        collector = SecurityPostureCollector(client)
+        available, mapping = collector.load_maintainer_teams({"demo-repo"})
+        self.assertFalse(available)
+        self.assertEqual(mapping, {})
+
+    def test_collect_propagates_people_yml_unavailable(self) -> None:
+        """Missing community/people.yml records people_yml_loaded=False and avoids false missing Slack IDs."""
+        routes = {
+            "https://api.github.com/repos/open-telemetry/demo-repo": (
+                200,
+                {
+                    "name": "demo-repo",
+                    "private": False,
+                    "archived": False,
+                    "disabled": False,
+                    "has_issues": True,
+                    "default_branch": "main",
+                    "html_url": "https://github.com/open-telemetry/demo-repo",
+                },
+            ),
+            "https://api.github.com/repos/open-telemetry/demo-repo/private-vulnerability-reporting": (
+                200,
+                {"enabled": True},
+            ),
+            "https://api.github.com/repos/open-telemetry/demo-repo/git/trees/main?recursive=1": (
+                200,
+                {"truncated": False, "tree": []},
+            ),
+        }
+        client = PublicHttpClient(token="test", transport=FakeTransport(routes))
+        collector = SecurityPostureCollector(client, skip_scorecard=True)
+        snapshot = collector.collect_all(
+            selected_repositories=["demo-repo"],
+            max_workers=1,
+            teams_override={"demo-repo": ["alice"]},
+        )
+        self.assertFalse(snapshot["people_yml_loaded"])
+        repo = snapshot["repositories"][0]
+        self.assertFalse(repo["maintainers"]["people_yml_loaded"])
+        self.assertEqual(repo["maintainers"]["missing_slack_member_id"], [])
 
     def test_inspect_readme(self) -> None:
         """Recognize Security heading and policy links in README.md."""
@@ -177,7 +281,7 @@ class TestCollectHelpers(unittest.TestCase):
             ),
             "https://raw.githubusercontent.com/open-telemetry/demo-repo/main/.github/workflows/ci.yml": (
                 200,
-                "uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1\n",
+                "jobs:\n  ci:\n    steps:\n      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1\n",
             ),
             "https://api.scorecard.dev/projects/github.com/open-telemetry/demo-repo": (
                 200,
@@ -277,7 +381,7 @@ class TestCollectHelpers(unittest.TestCase):
             ),
             "https://raw.githubusercontent.com/open-telemetry/big-monorepo/main/.github/workflows/release.yml": (
                 200,
-                "uses: actions/attest@f7c74d28b9d84cb8768d0b8ca14a4bac6ef463e6\n",
+                "jobs:\n  release:\n    steps:\n      - uses: actions/attest@f7c74d28b9d84cb8768d0b8ca14a4bac6ef463e6\n",
             ),
             "https://api.scorecard.dev/projects/github.com/open-telemetry/big-monorepo": (
                 200,

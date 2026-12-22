@@ -95,9 +95,10 @@ def _rolling_scorecard(
 ) -> tuple[float | None, list[dict[str, Any]]]:
     """Compute a rolling median OpenSSF Scorecard score and updated history.
 
-    Deduplicates any existing entry for ``date_str`` so re-running evaluation
-    on the same day is idempotent, appends ``current_score`` when numeric,
-    keeps the most recent ``window_days`` entries, and returns their median.
+    Filters historical entries to the inclusive ``window_days`` calendar window
+    ending on ``date_str`` so stale scores expire when Scorecard stops returning
+    data. Deduplicates any existing entry for ``date_str`` so re-running
+    evaluation on the same day is idempotent.
 
     Args:
         current_score: Latest Scorecard score from ``api.scorecard.dev``, or
@@ -105,24 +106,35 @@ def _rolling_scorecard(
         previous_scores: Historical ``[{"date": "YYYY-MM-DD", "score": float}]``
             entries loaded from ``streaks.json``.
         date_str: Snapshot date in ``YYYY-MM-DD`` format.
-        window_days: Maximum number of entries retained in the rolling window.
+        window_days: Inclusive calendar-day window length (default 30).
 
     Returns:
         Tuple of ``(rolling_median, updated_entries)``. ``rolling_median`` is
-        ``None`` when no numeric scores are available.
+        ``None`` when no numeric scores fall inside the calendar window.
     """
-    entries = [
-        item
-        for item in previous_scores
-        if isinstance(item, dict)
-        and isinstance(item.get("date"), str)
-        and isinstance(item.get("score"), (int, float))
-        and item["date"] != date_str
-    ]
-    if isinstance(current_score, (int, float)):
+    ref_date = date.fromisoformat(date_str)
+    cutoff = ref_date - timedelta(days=max(1, window_days) - 1)
+    entries: list[dict[str, Any]] = []
+    for item in previous_scores:
+        if (
+            not isinstance(item, dict)
+            or not isinstance(item.get("date"), str)
+            or isinstance(item.get("score"), bool)
+            or not isinstance(item.get("score"), (int, float))
+            or item["date"] == date_str
+        ):
+            continue
+        try:
+            entry_date = date.fromisoformat(item["date"])
+        except ValueError:
+            continue
+        if cutoff <= entry_date <= ref_date:
+            entries.append(item)
+
+    if not isinstance(current_score, bool) and isinstance(current_score, (int, float)):
         entries.append({"date": date_str, "score": round(float(current_score), 2)})
     entries.sort(key=lambda item: item["date"])
-    entries = entries[-window_days:]
+    entries = entries[-max(1, window_days) :]
     if not entries:
         return None, []
     return round(float(median(item["score"] for item in entries)), 2), entries
@@ -186,6 +198,15 @@ def _check_maintainers_slack_id(maintainers: dict[str, Any]) -> dict[str, Any]:
             "unavailable",
             "Org *-maintainers teams could not be read with the current token.",
             "Run with a GitHub App or token with read:org membership scope.",
+        )
+    if maintainers.get("people_yml_loaded") is False:
+        return _check(
+            "maintainers_slack_id",
+            "baseline",
+            title,
+            "unavailable",
+            "Could not load open-telemetry/community/people.yml.",
+            "Retry collection once raw.githubusercontent.com/open-telemetry/community/main/people.yml is reachable.",
         )
     if maintainers.get("count", 0) == 0:
         return _check(
@@ -480,17 +501,16 @@ def _check_two_person_release_approval(
     insights: dict[str, Any],
     main_branch_reviews: dict[str, Any],
 ) -> dict[str, Any]:
-    """Verify release governance / approval policy is documented in Security Insights v2.
+    """Verify explicit independent release-approval evidence for Elevated.
 
-    Satisfied when ``.github/security-insights.yml`` supplies
-    ``repository.documentation.governance`` or
-    ``repository.documentation.review-policy`` (or an approval-related entry in
-    ``repository.release.attestations``). Also notes the live main-branch
-    ``required_approving_review_count`` when available.
+    Requires an approval-specific release attestation in
+    ``.github/security-insights.yml`` (``repository.release.attestations`` with
+    ``approval``, ``two-person``, or ``two_person`` in ``name`` or
+    ``predicate-uri``). Generic ``governance`` or ``review-policy`` links (such
+    as ``CONTRIBUTING.md``) are tracked as informational links rather than
+    passing this control on their own.
     """
-    title = "Two-person release approval / governance policy"
-    governance_url = insights.get("governance_url")
-    review_policy_url = insights.get("review_policy_url")
+    title = "Two-person release approval required"
     approval_attestation = next(
         (
             item
@@ -511,26 +531,22 @@ def _check_two_person_release_approval(
         else "."
     )
 
-    if governance_url or review_policy_url or approval_attestation:
-        source = (
-            governance_url
-            or review_policy_url
-            or approval_attestation.get("location")
-        )
+    if approval_attestation:
+        source = approval_attestation.get("location") or approval_attestation.get("name")
         return _check(
             "two_person_release_approval",
             "elevated",
             title,
             "pass",
-            f"Release governance/approval documented in .github/security-insights.yml ({source}){review_suffix}",
+            f"Independent release approval attestation declared in .github/security-insights.yml ({source}){review_suffix}",
         )
     return _check(
         "two_person_release_approval",
         "elevated",
         title,
         "fail",
-        f"No governance or review-policy link in .github/security-insights.yml{review_suffix}",
-        "Document release approval controls in repository.documentation.governance or repository.documentation.review-policy in .github/security-insights.yml (v2).",
+        f"No independent release approval attestation in .github/security-insights.yml{review_suffix}",
+        "Declare an independent release approval attestation in repository.release.attestations in .github/security-insights.yml (v2).",
     )
 
 
@@ -585,7 +601,9 @@ def _update_failing_streak(
     """Advance or reset a repository's consecutive non-compliant day counter.
 
     Re-evaluating on the same ``snapshot_date`` is idempotent (the streak count
-    is not incremented twice for the same day).
+    is not incremented twice for the same day). The streak only advances when
+    ``snapshot_date`` is the immediately following calendar day after
+    ``prior["last_evaluated_date"]``; any gap restarts the streak at 1.
     """
     if dashboard_status != "failing":
         return 0, None
@@ -594,10 +612,21 @@ def _update_failing_streak(
     prior_last_date = prior.get("last_evaluated_date")
     if prior_last_date == snapshot_date:
         consecutive_days = max(1, prior_days)
-    else:
-        consecutive_days = prior_days + 1
-    first_failing_date = prior.get("first_failing_date") or snapshot_date
-    return consecutive_days, first_failing_date
+        first_failing_date = prior.get("first_failing_date") or snapshot_date
+        return consecutive_days, first_failing_date
+
+    is_next_calendar_day = False
+    if isinstance(prior_last_date, str) and prior_days > 0:
+        try:
+            is_next_calendar_day = date.fromisoformat(
+                snapshot_date
+            ) == date.fromisoformat(prior_last_date) + timedelta(days=1)
+        except ValueError:
+            is_next_calendar_day = False
+
+    if is_next_calendar_day:
+        return prior_days + 1, prior.get("first_failing_date") or snapshot_date
+    return 1, snapshot_date
 
 
 def _classify_required_reviews_tier(review_count: int | None) -> str:
@@ -650,6 +679,8 @@ def _build_informational_summary(
             "release_attestations_count", 0
         ),
         "security_insights_self_assessment_evidence": self_evidence,
+        "security_insights_governance_url": insights.get("governance_url"),
+        "security_insights_review_policy_url": insights.get("review_policy_url"),
         "has_zizmor": bool(workflows.get("has_zizmor")),
         "has_codeql": bool(workflows.get("has_codeql")),
         "has_scorecard_workflow": bool(workflows.get("has_scorecard_workflow")),

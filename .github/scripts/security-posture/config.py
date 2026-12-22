@@ -209,7 +209,9 @@ def parse_otel_security_yaml(content: str | None) -> OtelSecurityConfig:
     parsed_version = _parse_schema_version(raw, errors)
     parsed_level = _parse_commitment_level(raw, errors)
 
-    unknown = sorted(set(raw.keys()) - ALLOWED_TOP_LEVEL_KEYS)
+    unknown = sorted(
+        str(key) for key in raw.keys() if key not in ALLOWED_TOP_LEVEL_KEYS
+    )
     if unknown:
         errors.append(f"unknown top-level keys: {', '.join(unknown)}")
 
@@ -441,10 +443,11 @@ def render_minimal_otel_security_yaml(commitment_level: str = "undeclared") -> s
         "#         `gh attestation verify`), SBOMs, or Cosign signatures (Standard).\n"
         "#   3. Threat model / self-assessment (`repository.security.assessments.self.evidence`)\n"
         "#      -> Links to `THREAT_MODEL.md` or another threat model document (Informational).\n"
-        "#   4. Release governance & approval policy (`repository.documentation.governance`\n"
-        "#      or `repository.documentation.review-policy`, or an approval attestation in\n"
-        "#      `repository.release.attestations`)\n"
-        "#      -> Links to two-person release approval controls (Elevated).\n"
+        "#   4. Release approval attestation in `repository.release.attestations`\n"
+        "#      (with `approval`, `two-person`, or `two_person` in `name` or `predicate-uri`)\n"
+        "#      -> Declares verifiable independent release approval controls (Elevated).\n"
+        "#      (`repository.documentation.governance` and `review-policy` are tracked as\n"
+        "#      informational links.)\n"
         "#\n"
         "# Required when using `header.project-si-source`:\n"
         "#   Omit the top-level `project:` block (it is inherited from\n"
@@ -502,43 +505,48 @@ def render_minimal_otel_security_yaml(commitment_level: str = "undeclared") -> s
 def update_commitment_level_yaml(content: str, new_level: str) -> str:
     """Surgically update ``commitment_level`` while preserving comments and layout.
 
-    Operates line-by-line rather than round-tripping through ``yaml.safe_dump``
-    so maintainer comments, key ordering, and quoting in the rest of the file
-    remain untouched.
+    Uses ``yaml.compose`` source character offsets so quoted keys (e.g.
+    ``"commitment_level": standard``), quoted scalar values, and flow-style
+    mappings (e.g. ``{schema_version: 1, commitment_level: standard}``) are
+    all handled without losing surrounding comments or formatting.
 
     Args:
         content: Existing contents of ``.github/otel-security.yaml``.
         new_level: Target commitment level (must be in ``LEVELS``).
 
     Returns:
-        Updated YAML text with the first ``commitment_level:`` entry replaced.
+        Updated YAML text with the ``commitment_level`` value replaced.
 
     Raises:
-        ValueError: If ``new_level`` is invalid or no ``commitment_level:`` key
-            is found in ``content``.
+        ValueError: If ``new_level`` is invalid, ``content`` is not a valid
+            YAML mapping, or no scalar ``commitment_level`` key is found.
     """
     if new_level not in LEVELS:
         raise ValueError(f"unsupported commitment_level: {new_level}")
 
-    lines = content.splitlines(keepends=True)
-    updated: list[str] = []
-    replaced = False
+    try:
+        root = yaml.compose(content)
+    except yaml.YAMLError as error:
+        raise ValueError(
+            f"invalid YAML in .github/otel-security.yaml: {error}"
+        ) from error
 
-    for line in lines:
-        stripped = line.lstrip()
-        if not replaced and stripped.startswith("commitment_level:"):
-            indent = line[: len(line) - len(stripped)]
-            newline = "\n" if line.endswith("\n") else ""
-            # Preserve any trailing inline comment on the commitment_level line.
-            after_colon = stripped[len("commitment_level:") :]
-            comment = ""
-            if "#" in after_colon:
-                comment = "  #" + after_colon.split("#", 1)[1].rstrip("\r\n")
-            updated.append(f"{indent}commitment_level: {new_level}{comment}{newline}")
-            replaced = True
-        else:
-            updated.append(line)
+    if not isinstance(root, yaml.MappingNode):
+        raise ValueError("root document must be a YAML mapping")
 
-    if not replaced:
-        raise ValueError("commitment_level key not found in .github/otel-security.yaml")
-    return "".join(updated)
+    for key_node, value_node in root.value:
+        if (
+            isinstance(key_node, yaml.ScalarNode)
+            and key_node.value == "commitment_level"
+            and isinstance(value_node, yaml.ScalarNode)
+        ):
+            start = value_node.start_mark.index
+            end = value_node.end_mark.index
+            quote = value_node.style if value_node.style in ('"', "'") else ""
+            replacement = f"{quote}{new_level}{quote}"
+            if start == end:
+                # Empty scalar (e.g. `commitment_level:\n`); insert with leading space.
+                replacement = f" {replacement}"
+            return content[:start] + replacement + content[end:]
+
+    raise ValueError("commitment_level key not found in .github/otel-security.yaml")

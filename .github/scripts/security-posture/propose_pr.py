@@ -42,6 +42,7 @@ from urllib.request import Request, urlopen
 from config import (
     LEVEL_RANK,
     OTEL_SECURITY_PATH,
+    parse_otel_security_yaml,
     render_minimal_otel_security_yaml,
     update_commitment_level_yaml,
 )
@@ -550,20 +551,22 @@ class GitHubPrPublisher:
             closed_prs, now=now, cooldown_days=cooldown_days
         )
 
-    def _read_fork_file(
+    def _read_repo_file(
         self,
+        owner: str,
         repo: str,
         file_path: str,
+        ref: str,
     ) -> tuple[str | None, str | None]:
-        """Read ``file_path`` from ``PR_BRANCH`` in the bot's fork.
+        """Read ``file_path`` at ``ref`` in ``owner/repo``.
 
         Returns:
             Tuple of ``(blob_sha, decoded_utf8_content)``, or ``(None, None)``
-            if the file does not exist on ``PR_BRANCH``.
+            if the file does not exist at ``ref``.
         """
         status, existing_file = self._request(
             "GET",
-            f"/repos/{quote(self._bot_login)}/{quote(repo)}/contents/{file_path}?ref={quote(PR_BRANCH)}",
+            f"/repos/{quote(owner)}/{quote(repo)}/contents/{file_path}?ref={quote(ref)}",
             allow_statuses=(404,),
         )
         if status != 200 or not isinstance(existing_file, dict):
@@ -576,6 +579,44 @@ class GitHubPrPublisher:
             else None
         )
         return sha, decoded
+
+    def _read_fork_file(
+        self,
+        repo: str,
+        file_path: str,
+    ) -> tuple[str | None, str | None]:
+        """Read ``file_path`` from ``PR_BRANCH`` in the bot's fork."""
+        return self._read_repo_file(self._bot_login, repo, file_path, PR_BRANCH)
+
+    def _pr_has_maintainer_edits(
+        self,
+        repo: str,
+        pr_number: int,
+        file_path: str,
+    ) -> bool:
+        """Return True if maintainers have edited commits or extra files on an open PR."""
+        _, commits = self._request(
+            "GET",
+            f"/repos/{quote(self._org)}/{quote(repo)}/pulls/{pr_number}/commits?per_page=100",
+        )
+        if isinstance(commits, list):
+            for commit in commits:
+                author = commit.get("author") if isinstance(commit, dict) else None
+                login = author.get("login") if isinstance(author, dict) else None
+                if not isinstance(login, str) or login.casefold() != self._bot_login.casefold():
+                    return True
+
+        _, files = self._request(
+            "GET",
+            f"/repos/{quote(self._org)}/{quote(repo)}/pulls/{pr_number}/files?per_page=100",
+        )
+        if isinstance(files, list):
+            for entry in files:
+                filename = entry.get("filename") if isinstance(entry, dict) else None
+                if isinstance(filename, str) and filename != file_path:
+                    return True
+
+        return False
 
     def _commit_file_to_fork_branch(
         self,
@@ -677,6 +718,60 @@ class GitHubPrPublisher:
         ):
             return {"repository": repo, "result": "skipped_cooldown"}
 
+        # Revalidate the live upstream declaration before touching any PR branch
+        # so stale snapshots cannot overwrite a newly added file or turn a
+        # planned downgrade into an upgrade.
+        _, upstream_content = self._read_repo_file(
+            self._org, repo, action.file_path, default_branch
+        )
+        if action.action == "onboard":
+            if upstream_content is not None:
+                return {
+                    "repository": repo,
+                    "result": "skipped_stale_declaration",
+                    "reason": f"{action.file_path} already exists on {default_branch}",
+                }
+        elif action.action == "downgrade":
+            if upstream_content is None:
+                return {
+                    "repository": repo,
+                    "result": "skipped_stale_declaration",
+                    "reason": f"{action.file_path} no longer exists on {default_branch}",
+                }
+            live_cfg = parse_otel_security_yaml(upstream_content)
+            if not live_cfg.valid or live_cfg.commitment_level != action.current_level:
+                return {
+                    "repository": repo,
+                    "result": "skipped_stale_declaration",
+                    "reason": (
+                        f"live commitment_level on {default_branch} is "
+                        f"{live_cfg.commitment_level!r} (valid={live_cfg.valid}), "
+                        f"expected {action.current_level!r}"
+                    ),
+                }
+
+        # Never force-reset an open PR branch that maintainers have edited
+        # (e.g., updating commitment_level or adding .github/security-insights.yml).
+        if open_pr is not None:
+            if self._pr_has_maintainer_edits(repo, open_pr["number"], action.file_path):
+                return {
+                    "repository": repo,
+                    "result": "skipped_maintainer_edits",
+                    "pr_number": open_pr["number"],
+                    "html_url": open_pr.get("html_url"),
+                }
+            if action.action == "onboard":
+                # Keep the existing onboarding branch intact and only refresh
+                # the PR body checklist.
+                return self._create_or_update_pr(
+                    repo,
+                    open_pr=open_pr,
+                    head_filter=head_filter,
+                    default_branch=default_branch,
+                    title=action.title,
+                    body=action.body,
+                )
+
         # Ensure the fork exists, sync its default branch with upstream so all
         # upstream commits exist in the fork's object DB, and reset PR_BRANCH.
         self._ensure_fork(repo, default_branch)
@@ -686,7 +781,7 @@ class GitHubPrPublisher:
         existing_sha, existing_content = self._read_fork_file(repo, action.file_path)
         if action.action == "downgrade":
             # Always apply a surgical commitment_level update to the live
-            # upstream file so scope, attestations, and comments are never lost.
+            # upstream file so comments and formatting are preserved.
             if existing_content is None:
                 raise RuntimeError(
                     f"Cannot downgrade {repo}: {action.file_path} was not found on {default_branch}"

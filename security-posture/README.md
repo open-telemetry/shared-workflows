@@ -56,10 +56,11 @@ repository metadata using the open standard instead of duplicating it:
    verify`), SBOMs, or Cosign signatures (`standard`).
 3. **Threat model link (`repository.security.assessments.self.evidence`)** —
    tracked alongside a top-level `THREAT_MODEL.md` file (informational).
-4. **Release governance & approval policy (`repository.documentation.governance`
-   or `repository.documentation.review-policy`, or an approval attestation in
-   `repository.release.attestations`)** — documents two-person release approval
-   controls (`elevated`).
+4. **Independent release approval attestation (`repository.release.attestations`)** —
+   declares verifiable two-person / independent release approval controls
+   (`elevated`, with `approval`, `two-person`, or `two_person` in `name` or
+   `predicate-uri`). `repository.documentation.governance` and `review-policy`
+   links are also tracked as informational links.
 
 > **Important v2.2.0 caveat on `header.project-si-source`:** Because child
 > repositories inherit `project:` from

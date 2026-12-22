@@ -57,26 +57,36 @@ jobs:
           REPOSITORIES_INPUT: ${{ inputs.repositories }}
         run: |
           set -euo pipefail
-          {
-            echo 'names<<EOF'
-            if [[ -n "$REPOSITORIES_INPUT" ]]; then
-              IFS=',' read -ra selected <<< "$REPOSITORIES_INPUT"
-              for repo in "${selected[@]}"; do
-                repo="${repo// /}"
-                if [[ -n "$repo" ]]; then
-                  echo "$repo"
-                fi
-              done
-            else
-              python3 -c '
+          resolved=()
+          if [[ -n "$REPOSITORIES_INPUT" ]]; then
+            IFS=',' read -ra selected <<< "$REPOSITORIES_INPUT"
+            for repo in "${selected[@]}"; do
+              repo="${repo//[[:space:]]/}"
+              if [[ -n "$repo" ]]; then
+                resolved+=("$repo")
+              fi
+            done
+            if (( ${#resolved[@]} == 0 )); then
+              echo "::error::inputs.repositories normalized to zero repository names; provide at least one valid repository name or leave blank to use $REPOSITORIES_FILE"
+              exit 1
+            fi
+          else
+            while IFS= read -r name; do
+              if [[ -n "$name" ]]; then
+                resolved+=("$name")
+              fi
+            done < <(python3 -c '
           from pathlib import Path
           import sys
           sys.path.insert(0, ".github/scripts/security-posture")
           from collect import load_repositories_file
           for name in load_repositories_file(Path(sys.argv[1])):
               print(name)
-          ' "$REPOSITORIES_FILE"
-            fi
+          ' "$REPOSITORIES_FILE")
+          fi
+          {
+            echo 'names<<EOF'
+            printf '%s\n' "${resolved[@]}"
             echo EOF
           } >> "$GITHUB_OUTPUT"
 
@@ -122,20 +132,20 @@ jobs:
         id: collect
         env:
           GH_TOKEN: ${{ steps.collector-token.outputs.token }}
-          REPOSITORIES: ${{ inputs.repositories }}
+          RESOLVED_REPOSITORIES: ${{ steps.repositories.outputs.names }}
         run: |
           set -euo pipefail
           args=(--org open-telemetry --output "$RUNNER_TEMP/raw-snapshot.json" --max-workers 4)
-          if [[ -n "$REPOSITORIES" ]]; then
-            IFS=',' read -ra selected <<< "$REPOSITORIES"
-            for repo in "${selected[@]}"; do
-              repo="${repo// /}"
-              if [[ -n "$repo" ]]; then
-                args+=(--repo "$repo")
-              fi
-            done
-          else
-            args+=(--repositories-file "$REPOSITORIES_FILE")
+          repo_count=0
+          while IFS= read -r repo; do
+            if [[ -n "$repo" ]]; then
+              args+=(--repo "$repo")
+              repo_count=$((repo_count + 1))
+            fi
+          done <<< "$RESOLVED_REPOSITORIES"
+          if (( repo_count == 0 )); then
+            echo "::error::No target repositories resolved; refusing to run org-wide scan"
+            exit 1
           fi
           summary=$(python3 .github/scripts/security-posture/collect.py "${args[@]}")
           echo "$summary" | jq .

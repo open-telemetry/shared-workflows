@@ -116,6 +116,10 @@ class ApiError(RuntimeError):
     """Raised when an upstream HTTP request fails permanently."""
 
 
+class TransientTransportError(ApiError):
+    """Raised on retryable network, DNS, connection, or timeout failures."""
+
+
 @dataclass(frozen=True)
 class HttpResponse:
     """Minimal immutable HTTP response returned by a transport callable."""
@@ -133,7 +137,8 @@ def _urlopen_transport(url: str, headers: dict[str, str]) -> HttpResponse:
 
     Converts HTTP error responses (4xx/5xx) into ``HttpResponse`` objects so
     ``PublicHttpClient`` can inspect status codes and ``Retry-After`` headers.
-    Raises ``ApiError`` on connection/DNS failures (``URLError``).
+    Raises ``TransientTransportError`` on connection, DNS, or timeout failures
+    so ``PublicHttpClient.get()`` retries them.
     """
     request = Request(url, headers=headers, method="GET")
     try:
@@ -149,8 +154,10 @@ def _urlopen_transport(url: str, headers: dict[str, str]) -> HttpResponse:
             headers={k.lower(): v for k, v in error.headers.items()},
             body=error.read(),
         )
-    except URLError as error:
-        raise ApiError(f"HTTP request failed for {url}: {error}") from error
+    except (URLError, TimeoutError, IncompleteRead, ConnectionError) as error:
+        raise TransientTransportError(
+            f"HTTP request failed for {url}: {error}"
+        ) from error
 
 
 class PublicHttpClient:
@@ -229,7 +236,12 @@ class PublicHttpClient:
                 self.request_count += 1
             try:
                 response = self._transport(url, headers)
-            except (IncompleteRead, ConnectionError) as error:
+            except (
+                TransientTransportError,
+                IncompleteRead,
+                ConnectionError,
+                TimeoutError,
+            ) as error:
                 if attempt < self._max_retries:
                     self._sleep(2**attempt)
                     continue
@@ -346,6 +358,44 @@ def _is_pinned_action_ref(ref: str) -> bool | None:
     return bool(SHA_PIN_RE.match(action_ref))
 
 
+def _extract_workflow_uses(content: str) -> list[str]:
+    """Extract all ``uses`` targets from a GitHub Actions workflow YAML document.
+
+    Parses the workflow with ``yaml.safe_load`` so flow-style steps (e.g.
+    ``steps: [{uses: actions/checkout@v7}]``) are caught and ``uses:`` strings
+    inside ``run:`` shell blocks or comments are ignored. Falls back to
+    ``USES_LINE_RE`` only if the YAML file fails to parse.
+    """
+    try:
+        parsed = yaml.safe_load(content)
+    except yaml.YAMLError:
+        return [match.group(1) for match in USES_LINE_RE.finditer(content)]
+
+    if not isinstance(parsed, dict):
+        return []
+
+    refs: list[str] = []
+    jobs = parsed.get("jobs")
+    if not isinstance(jobs, dict):
+        return refs
+
+    for job in jobs.values():
+        if not isinstance(job, dict):
+            continue
+        job_uses = job.get("uses")
+        if isinstance(job_uses, str) and job_uses.strip():
+            refs.append(job_uses.strip())
+        steps = job.get("steps")
+        if isinstance(steps, list):
+            for step in steps:
+                if not isinstance(step, dict):
+                    continue
+                step_uses = step.get("uses")
+                if isinstance(step_uses, str) and step_uses.strip():
+                    refs.append(step_uses.strip())
+    return refs
+
+
 def inspect_workflows(workflows: dict[str, str]) -> dict[str, Any]:
     """Analyze workflow YAML files for SHA pinning, attestations, and scanners.
 
@@ -376,8 +426,7 @@ def inspect_workflows(workflows: dict[str, str]) -> dict[str, Any]:
         if ATTESTATION_WORKFLOW_RE.search(content):
             has_release_attestation = True
 
-        for match in USES_LINE_RE.finditer(content):
-            ref = match.group(1)
+        for ref in _extract_workflow_uses(content):
             pinned = _is_pinned_action_ref(ref)
             if pinned is None:
                 continue
@@ -556,9 +605,7 @@ class SecurityPostureCollector:
                 allow_statuses=allow,
             )
             if status != 200 or not isinstance(batch, list):
-                if page == 1:
-                    return False, {}
-                break
+                return False, {}
             teams.extend(batch)
             if len(batch) < PAGE_SIZE:
                 break
@@ -573,9 +620,11 @@ class SecurityPostureCollector:
 
         repo_maintainers: dict[str, set[str]] = {}
         for slug in maintainer_teams:
-            team_repos = self._list_paginated_github(
+            repos_ok, team_repos = self._list_paginated_github(
                 f"/orgs/{quote(self._org)}/teams/{quote(slug)}/repos"
             )
+            if not repos_ok:
+                return False, {}
             matched_repos = [
                 item["name"]
                 for item in team_repos
@@ -584,9 +633,11 @@ class SecurityPostureCollector:
             ]
             if not matched_repos:
                 continue
-            members = self._list_paginated_github(
+            members_ok, members = self._list_paginated_github(
                 f"/orgs/{quote(self._org)}/teams/{quote(slug)}/members"
             )
+            if not members_ok:
+                return False, {}
             logins = {
                 member["login"]
                 for member in members
@@ -600,23 +651,27 @@ class SecurityPostureCollector:
             for repo_name, logins in repo_maintainers.items()
         }
 
-    def _list_paginated_github(self, path: str) -> list[dict[str, Any]]:
-        """Collect all pages of a paginated GitHub REST list endpoint."""
+    def _list_paginated_github(self, path: str) -> tuple[bool, list[dict[str, Any]]]:
+        """Collect all pages of a paginated GitHub REST list endpoint.
+
+        Returns ``(False, [])`` if any page is denied or returns a non-list
+        payload so callers never treat partial results as complete.
+        """
         results: list[dict[str, Any]] = []
         page = 1
         while True:
             status, batch = self._client.get_github_json(
                 path,
                 {"per_page": str(PAGE_SIZE), "page": str(page)},
-                allow_statuses=(403, 404),
+                allow_statuses=(401, 403, 404),
             )
             if status != 200 or not isinstance(batch, list):
-                break
+                return False, []
             results.extend(batch)
             if len(batch) < PAGE_SIZE:
                 break
             page += 1
-        return results
+        return True, results
 
     def fetch_scorecard(self, repo_name: str) -> dict[str, Any]:
         """Fetch latest OpenSSF Scorecard summary from ``api.scorecard.dev``.
@@ -924,9 +979,10 @@ class SecurityPostureCollector:
         people: dict[str, dict[str, Any]],
         *,
         teams_available: bool,
+        people_loaded: bool = True,
     ) -> list[str]:
         """Return maintainer logins lacking a non-empty ``slackMemberId`` in ``people.yml``."""
-        if not teams_available:
+        if not teams_available or not people_loaded:
             return []
         missing: list[str] = []
         for login in maintainers:
@@ -941,6 +997,7 @@ class SecurityPostureCollector:
         repo_meta: dict[str, Any],
         *,
         people: dict[str, dict[str, Any]],
+        people_loaded: bool = True,
         teams_available: bool,
         maintainers: list[str],
     ) -> dict[str, Any]:
@@ -997,7 +1054,10 @@ class SecurityPostureCollector:
         has_dependabot = bool(blob_paths & DEPENDABOT_FILES)
         scorecard = self.fetch_scorecard(name)
         missing_slack = self._find_missing_slack_ids(
-            maintainers, people, teams_available=teams_available
+            maintainers,
+            people,
+            teams_available=teams_available,
+            people_loaded=people_loaded,
         )
 
         return {
@@ -1024,6 +1084,7 @@ class SecurityPostureCollector:
             "scorecard": scorecard,
             "maintainers": {
                 "teams_available": teams_available,
+                "people_yml_loaded": people_loaded,
                 "count": len(maintainers),
                 "logins": list(maintainers),
                 "missing_slack_member_id": missing_slack,
@@ -1072,6 +1133,7 @@ class SecurityPostureCollector:
                     self.collect_repository,
                     repo,
                     people=people,
+                    people_loaded=people_loaded,
                     teams_available=teams_available,
                     maintainers=maintainer_map.get(repo["name"], []),
                 ): repo["name"]
