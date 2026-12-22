@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/open-telemetry/shared-workflows/main/security-posture/schema/otel-security.schema.json",
+  "title": "OpenTelemetry Repository Security Posture",
+  "description": "Lightweight OpenTelemetry commitment-level declaration (.github/otel-security.yaml). Repository scope, release attestations/SBOMs, threat model links, and governance/review policies live in OpenSSF .github/security-insights.yml (v2).",
+  "type": "object",
+  "required": ["schema_version", "commitment_level"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1,
+      "description": "Schema version for .github/otel-security.yaml."
+    },
+    "commitment_level": {
+      "type": "string",
+      "enum": ["undeclared", "baseline", "standard", "elevated"],
+      "description": "Declared security commitment level per open-telemetry/sig-security/docs/security-commitments-level.md."
+    }
+  }
+}
