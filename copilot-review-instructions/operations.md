@@ -20,13 +20,13 @@ Check staged coverage before deploying evidence changes. Deploy the collector an
 
 Before merging a generated PR, check the changed rules against their citations. Use the evidence JSON artifact if citations did not appear in inline comments. The workflow keeps the patch, evidence JSON, and trace artifacts for up to 14 days. For an incremental update, also verify that unrelated rules and scopes remain intact.
 
-Sol and Opus start in separate checkouts of the same pinned revision. They use Copilot's built-in file tools, without shell, network, or Git tools. The workflow builds the patches and passes each peer patch and its evidence as read-only files. If neither accepts a peer patch unchanged after three rounds, Opus must explicitly select or discard the final draft.
+Astra and Opus start in separate checkouts of the same pinned revision. They use Copilot's built-in file tools, without shell, network, or Git tools. The workflow builds the patches and passes each peer patch and its evidence as read-only files. If neither accepts a peer patch unchanged after three rounds, Opus must explicitly select or discard the final draft.
 
 Malformed JSON, malformed citations, edits that do not match the captured patch, and unaccounted review findings share one repair attempt per turn. The model must keep the checkout unchanged and preserve its action when the original response parsed. The workflow rechecks the repaired response, including its evidence; another failure stops publication. SDK errors, timeouts, and public-data failures do not receive this repair attempt. The Actions summary reports model usage, and the run's trace artifact can help diagnose failed drafting.
 
 Drafts, peer reviews, and evidence repairs share the generation job's 180-minute limit. There is no separate per-turn timeout.
 
-The publisher applies each patch to the pinned commit, even if the default branch advances. When the models disagree and the selection is nonempty, the first commit records Sol's last proposal and the second replaces its tree with Opus's selection. The second patch is not applied on top of the first. Both patches must pass the publisher's checks because both are visible in Git history.
+The publisher applies each patch to the pinned commit, even if the default branch advances. When the models disagree and the selection is nonempty, the first commit records Astra's last proposal and the second replaces its tree with Opus's selection. The second patch is not applied on top of the first. Both patches must pass the publisher's checks because both are visible in Git history.
 
 The agents inspect actual test assertions and PR check applicability as needed. Uninspected coverage remains unknown. Maintainers review docs and comment changes in Update, including any unintended executable changes. The publisher checks for public data but does not classify the patch as prose or comments.
 

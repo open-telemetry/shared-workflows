@@ -6,7 +6,7 @@ import audit
 from rules import INSTRUCTIONS
 
 
-SOL = "gpt-6.2-sol"
+ASTRA = "gpt-6.3-astra"
 OPUS = "claude-opus-5.5"
 TASKS = Path("review-tasks")
 SESSION_ID = re.compile(r"[a-zA-Z0-9_-]+")
@@ -25,7 +25,7 @@ def prepare(result, diff):
 
 
 def validate_review(response):
-    optional = ("sol",) if isinstance(response, dict) and "sol" in response else ()
+    optional = ("astra",) if isinstance(response, dict) and "astra" in response else ()
     audit.fields(response, "patch", "tree", "originalTree", "decision", "reason",
                  "turns", "session", "messaging", *optional)
     for key in ("tree", "originalTree"):
@@ -53,7 +53,7 @@ def validate_review(response):
         accepted = last_line == AGREEMENT
         if (agreed or last_line.startswith("Review blocked:")
                 or type(turn["round"]) is not int or turn["round"] != i // 2 + 1
-                or turn["model"] != (OPUS if side else SOL)
+                or turn["model"] != (OPUS if side else ASTRA)
                 or turn["session"] != sessions[side] or turn["inputTree"] != expected_input
                 or turn["accepted"] is not accepted):
             raise ValueError("Invalid review turn sequence")
@@ -74,16 +74,16 @@ def validate_review(response):
         reason = audit.text(response["reason"], 512)
         if len(turns) != 6 or not reason.isprintable() or reason != reason.strip() or last_line != TIE_BREAK + reason:
             raise ValueError("Opus did not explicitly select the final staged diff after three rounds")
-    if ("sol" in response) != (not agreed and response["patch"] != ""):
-        raise ValueError("A publishable Opus decision requires Sol's last proposal")
-    if "sol" in response:
-        sol = response["sol"]
-        audit.fields(sol, "patch", "tree")
-        if sol["tree"] != turns[-1]["inputTree"]:
-            raise ValueError("The saved Sol proposal does not match the final Opus input")
-        audit.text(sol["tree"], 40, audit.SHA)
-        if sol["patch"] != "":
-            audit.text(sol["patch"], audit.PROPOSAL_LIMIT)
+    if ("astra" in response) != (not agreed and response["patch"] != ""):
+        raise ValueError("A publishable Opus decision requires Astra's last proposal")
+    if "astra" in response:
+        astra = response["astra"]
+        audit.fields(astra, "patch", "tree")
+        if astra["tree"] != turns[-1]["inputTree"]:
+            raise ValueError("The saved Astra proposal does not match the final Opus input")
+        audit.text(astra["tree"], 40, audit.SHA)
+        if astra["patch"] != "":
+            audit.text(astra["patch"], audit.PROPOSAL_LIMIT)
 
 
 def patch_between(checkout, start, end):
@@ -130,12 +130,12 @@ def finalize(result, response, checkout):
     followup = dict(original_tree=original, final=dict(changes=changes, tree=end), reason=response["reason"])
     if rationale is not None:
         followup["rationale"] = rationale
-    if "sol" in response:
-        sol = response["sol"]
-        sol_changes = audit.patch_changes(checkout, sha, sol["patch"]) if sol["patch"] else []
-        if audit.tree_with_changes(checkout, base, sol_changes) != sol["tree"]:
-            raise ValueError("The patch does not reproduce Sol's last proposal")
-        followup["sol"] = dict(changes=sol_changes, tree=sol["tree"])
+    if "astra" in response:
+        astra = response["astra"]
+        astra_changes = audit.patch_changes(checkout, sha, astra["patch"]) if astra["patch"] else []
+        if audit.tree_with_changes(checkout, base, astra_changes) != astra["tree"]:
+            raise ValueError("The patch does not reproduce Astra's last proposal")
+        followup["astra"] = dict(changes=astra_changes, tree=astra["tree"])
     result = audit.validate_result(result | {"followup": followup})
     audit.pull_request_body(result)
     return result

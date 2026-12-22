@@ -21,7 +21,7 @@ from github_data import BudgetExhausted, DataError, DeadlineExhausted, GitHub, G
 from draft_hosted import main as draft_main
 from model_trace import ModelTrace
 from publish_instructions import BOT, BRANCH, apply_draft, pr_body, publish
-from review_instructions import DRAFT_VERSION, SOL_PATCH_NAME, git
+from review_instructions import ASTRA_PATCH_NAME, DRAFT_VERSION, git
 from scorecard import REPOS
 from shared_data import COLLECTION_RETRIES, SharedData
 from test_scorecard import git_at, shared_remote
@@ -638,7 +638,7 @@ class InstructionPublishingTests(unittest.TestCase):
                 with self.assertRaisesRegex(DataError, r"non-instruction path: 'schema\.json'"):
                     apply_draft(repo, artifact, revision, root)
                 with self.assertRaisesRegex(DataError, r"non-instruction path: 'schema\.json'"):
-                    apply_draft(repo, valid, revision, root, sol_patch=artifact)
+                    apply_draft(repo, valid, revision, root, astra_patch=artifact)
 
     def test_both_modes_publish_ready_prs_on_fresh_branches_without_inspecting_other_prs(self):
         repo = "open-telemetry/not-in-backfill"
@@ -819,7 +819,7 @@ class InstructionPublishingTests(unittest.TestCase):
                 publish("example", path, dry_run=False)
             fork.assert_not_called()
 
-    def test_disagreement_requires_the_matching_sol_proposal(self):
+    def test_disagreement_requires_the_matching_astra_proposal(self):
         with TemporaryDirectory() as work, patch("publish_instructions.GitHub") as github:
             github.return_value.public.return_value = {"archived": False, "disabled": False, "default_branch": "main"}
             path = Path(work)
@@ -827,19 +827,19 @@ class InstructionPublishingTests(unittest.TestCase):
             self.artifact(path, repo, "a" * 40, incremental=False)
             evidence_path = path / "copilot-instructions.evidence.json"
             data = json.loads(evidence_path.read_text(encoding="utf-8"))
-            proposal = b"Sol proposal"
-            data.update(resolution="opus", sol_patch_sha256=hashlib.sha256(proposal).hexdigest())
+            proposal = b"Astra proposal"
+            data.update(resolution="opus", astra_patch_sha256=hashlib.sha256(proposal).hexdigest())
             evidence_path.write_text(json.dumps(data), encoding="utf-8")
-            with self.assertRaisesRegex(DataError, "missing Sol's last proposal"):
+            with self.assertRaisesRegex(DataError, "missing Astra's last proposal"):
                 publish("example", path, dry_run=True)
-            (path / SOL_PATCH_NAME).write_bytes(b"Different proposal")
-            with self.assertRaisesRegex(DataError, "does not match Sol's last proposal"):
+            (path / ASTRA_PATCH_NAME).write_bytes(b"Different proposal")
+            with self.assertRaisesRegex(DataError, "does not match Astra's last proposal"):
                 publish("example", path, dry_run=True)
-            (path / SOL_PATCH_NAME).write_bytes(proposal)
+            (path / ASTRA_PATCH_NAME).write_bytes(proposal)
             with patch("publish_instructions.apply_draft", side_effect=DataError("Stop before publishing")) as apply:
                 with self.assertRaisesRegex(DataError, "Stop before publishing"):
                     publish("example", path, dry_run=False)
-                self.assertEqual(apply.call_args.kwargs["sol_patch"], proposal)
+                self.assertEqual(apply.call_args.kwargs["astra_patch"], proposal)
             github.return_value.write.assert_not_called()
 
     def test_dispatch_accepts_plain_repository_names_without_enrollment(self):

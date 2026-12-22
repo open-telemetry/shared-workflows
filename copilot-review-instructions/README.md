@@ -53,7 +53,7 @@ Both workflows name and link to the Actions run in the PR description. Update PR
 
 When a proposed doc or comment only explains a subtle mechanism or workaround, Update drops the edit and lists the spot under **May be simpler to change than to document**, with the evidence link. These notes do not create issues, other PRs, or implementation changes. If no edits remain, the notes stay in the evidence artifact and no PR opens.
 
-If the models disagree, the PR history records Sol's last proposal followed by Opus's final selection. The PR diff and inline citations reflect only the final selection.
+If the models disagree, the PR history records Astra's last proposal followed by Opus's final selection. The PR diff and inline citations reflect only the final selection.
 
 Check the proposed edits against the inline citations before merging. Citations cover the whole rule or edit when GitHub supports commenting on the full range. Otherwise they point to a changed line. Update citations also explain why the edit belongs there. Use the run's evidence artifact for details and any citations that were not posted. If publication was not confirmed, check the run and bot fork before dispatching again.
 

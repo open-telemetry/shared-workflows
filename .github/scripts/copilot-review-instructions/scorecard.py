@@ -25,7 +25,7 @@ from model_trace import ModelTrace
 from outcome_evidence import OutcomeEvidence
 from prepared import Evidence, SUPPORTED_PREPARED_VERSIONS, digest, prepare
 from public_data import copilot_credentials, safe_payload
-from review_instructions import DRAFT_VERSION, SOL_PATCH_NAME, Snapshot, archived_examples
+from review_instructions import ASTRA_PATCH_NAME, DRAFT_VERSION, Snapshot, archived_examples
 from shared_data import SNAPSHOT_REF, SharedData, check_record, judgment_key, public_assessment
 
 
@@ -621,13 +621,13 @@ def build_instruction_draft(args, trace):
     repo = args.repo.lower()
     models = ((args.model, args.reasoning_effort), (args.editor_model, args.editor_reasoning_effort))
     patch_path = args.output_dir / "copilot-instructions.patch"
-    sol_path = args.output_dir / SOL_PATCH_NAME
+    astra_path = args.output_dir / ASTRA_PATCH_NAME
     evidence_path = args.output_dir / "copilot-instructions.evidence.json"
     complete = False
     try:
         evidence_path.unlink(missing_ok=True)
         patch_path.unlink(missing_ok=True)
-        sol_path.unlink(missing_ok=True)
+        astra_path.unlink(missing_ok=True)
         examples = []
         history = {}
         if args.incremental:
@@ -647,14 +647,14 @@ def build_instruction_draft(args, trace):
         with TemporaryDirectory() as work:
             root = Path(work)
             snapshot = Snapshot.fetch(repo, root / "repository.git")
-            draft, resolution, turns, sol = asyncio.run(generate(snapshot, root, repo, examples, models, trace,
-                                                                  incremental=args.incremental))
-            if sol is not None and not draft.patch:
-                sol = None
+            draft, resolution, turns, astra = asyncio.run(generate(snapshot, root, repo, examples, models, trace,
+                                                                    incremental=args.incremental))
+            if astra is not None and not draft.patch:
+                astra = None
             if draft.patch:
                 snapshot.check_patch(draft.patch, root / "final.index")
-            if sol is not None and sol.patch:
-                snapshot.check_patch(sol.patch, root / "sol.index")
+            if astra is not None and astra.patch:
+                snapshot.check_patch(astra.patch, root / "astra.index")
         args.output_dir.mkdir(parents=True, exist_ok=True)
         metadata = {
             "version": DRAFT_VERSION, "repo": repo, "revision": snapshot.revision,
@@ -663,13 +663,13 @@ def build_instruction_draft(args, trace):
             "models": [{"model": name, "reasoning_effort": effort} for name, effort in models],
             "edits": draft.edits, "skipped": draft.skipped, **history,
         }
-        if sol is not None:
-            metadata["sol_patch_sha256"] = sol.digest
-        if not safe_payload([metadata, draft.patch.decode("utf-8"), sol.patch.decode("utf-8") if sol else ""],
+        if astra is not None:
+            metadata["astra_patch_sha256"] = astra.digest
+        if not safe_payload([metadata, draft.patch.decode("utf-8"), astra.patch.decode("utf-8") if astra else ""],
                             credentials=copilot_credentials()):
             raise DataError("The draft artifacts failed the public-data check")
-        if sol is not None:
-            sol_path.write_bytes(sol.patch)
+        if astra is not None:
+            astra_path.write_bytes(astra.patch)
         patch_path.write_bytes(draft.patch)
         write_atomic(evidence_path, json.dumps(metadata, ensure_ascii=False, indent=2) + "\n")
         complete = True
@@ -737,8 +737,8 @@ def main(argv=None):
     draft.add_argument("--repo", required=True, metavar="OWNER/NAME", help="public github.com repository")
     draft.add_argument("--window", nargs=2, type=date.fromisoformat, metavar=("START", "END"),
                        help="inclusive UTC merge dates (Update only)")
-    draft.add_argument("--model", default="gpt-6.2-sol", help="GitHub Copilot CLI model ID (default: %(default)s)")
-    draft.add_argument("--reasoning-effort", choices=(*REASONING_EFFORTS, "max"), default="max")
+    draft.add_argument("--model", default="gpt-6.3-astra", help="GitHub Copilot CLI model ID (default: %(default)s)")
+    draft.add_argument("--reasoning-effort", choices=(*REASONING_EFFORTS, "max"), default=DEFAULT_REASONING_EFFORT)
     draft.add_argument("--editor-model", default="claude-opus-5.5", help="second author (default: %(default)s)")
     draft.add_argument("--editor-reasoning-effort", choices=(*REASONING_EFFORTS, "max"),
                        default=DEFAULT_REASONING_EFFORT, help="reasoning effort for the second author (default: high)")

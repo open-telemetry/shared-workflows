@@ -17,7 +17,7 @@ from github_data import DataError, GitHubError, blob_url
 from model_trace import ModelTrace
 from publish_instructions import apply_draft, evidence_comments, pr_body, publish
 from review_instructions import (
-    AUTHORING_GUIDE, AUTHORING_INSTRUCTIONS, ROOT_INSTRUCTIONS, SOL_PATCH_NAME, Snapshot, archived_examples, git,
+    ASTRA_PATCH_NAME, AUTHORING_GUIDE, AUTHORING_INSTRUCTIONS, ROOT_INSTRUCTIONS, Snapshot, archived_examples, git,
 )
 from scorecard import main as scorecard_main
 from test_scorecard import git_at
@@ -27,7 +27,7 @@ REPO = "open-telemetry/example"
 REVIEW = f"https://github.com/{REPO}/pull/1#discussion_r1"
 WORKFLOW = ".github/workflows/test.yml"
 TEST = "tests/test_runner.py"
-SOL = "gpt-6.2-sol"
+ASTRA = "gpt-6.3-astra"
 OPUS = "claude-opus-5.5"
 DOC = "Findings include only verified fixes."
 AUDIT = "A reader could count closed reviews without verified fixes and overstate the report; require verified fixes."
@@ -71,14 +71,14 @@ class FakeSession:
 
 
 @contextmanager
-def sdk_drafts(sol, opus):
+def sdk_drafts(astra, opus):
     sessions = {}
 
     async def create_session(**config):
         model = config["model"]
         if model in sessions:
             raise AssertionError("Negotiation opened a new session")
-        sessions[model] = FakeSession(config, sol if model == SOL else opus)
+        sessions[model] = FakeSession(config, astra if model == ASTRA else opus)
         return sessions[model]
 
     async def stop():
@@ -167,14 +167,14 @@ class AgenticInstructionTests(unittest.TestCase):
         evidence = json.loads((self.output / "copilot-instructions.evidence.json").read_text(encoding="utf-8"))
         return patch_bytes, evidence
 
-    def apply(self, snapshot, patch_bytes, *, incremental, revision=None, sol_patch=None):
+    def apply(self, snapshot, patch_bytes, *, incremental, revision=None, astra_patch=None):
         def local_git(*args, **kwargs):
             remote = f"https://github.com/{REPO}.git"
             return git(*(snapshot.path.parent.as_uri() if arg == remote else arg for arg in args), **kwargs)
 
         with patch("publish_instructions.git", side_effect=local_git):
             return apply_draft(REPO, patch_bytes, revision or snapshot.revision,
-                               self.root / "publish", incremental=incremental, sol_patch=sol_patch)
+                               self.root / "publish", incremental=incremental, astra_patch=astra_patch)
 
     def checkout(self, snapshot, *, incremental):
         base = self.root / "original"
@@ -183,19 +183,19 @@ class AgenticInstructionTests(unittest.TestCase):
 
     def test_independent_drafts_exchange_patch_and_skipped_findings_then_publish_docs_only(self):
         baseline = "# Report\n\nFindings include closed reviews.\n"
-        sol_doc = "Findings include confirmed resolutions."
+        astra_doc = "Findings include confirmed resolutions."
         snapshot = pinned_repo(self.root, {"README.md": baseline,
                                            WORKFLOW: "on: pull_request\n", TEST: "assert runner('bad') == 'bad'\n"})
-        sol_started, opus_started = asyncio.Event(), asyncio.Event()
+        astra_started, opus_started = asyncio.Event(), asyncio.Event()
 
-        async def sol(session, prompt):
+        async def astra(session, prompt):
             self.assertIn(snapshot.revision, prompt)
             self.assertFalse((session.checkout / ".git").exists())
-            session.write("README.md", "# Report\n\n" + sol_doc + "\n")
-            sol_started.set()
+            session.write("README.md", "# Report\n\n" + astra_doc + "\n")
+            astra_started.set()
             await asyncio.wait_for(opus_started.wait(), 2)
             self.assertEqual([row["id"] for row in session.read_evidence("findings.json")], ["F1", "F2"])
-            self.assertEqual((session.checkout / "README.md").read_text(encoding="utf-8"), "# Report\n\n" + sol_doc + "\n")
+            self.assertEqual((session.checkout / "README.md").read_text(encoding="utf-8"), "# Report\n\n" + astra_doc + "\n")
             return proposal(edit("README.md", "Describe the resolved findings.", line=3, kind="docs",
                                  findings=["F1"], audit_example=AUDIT, context=[]),
                             skipped=[skip("F2", "Already enforced.")])
@@ -203,7 +203,7 @@ class AgenticInstructionTests(unittest.TestCase):
         async def opus(session, prompt):
             self.assertIn(snapshot.revision, prompt)
             opus_started.set()
-            await asyncio.wait_for(sol_started.wait(), 2)
+            await asyncio.wait_for(astra_started.wait(), 2)
             self.assertEqual([row["id"] for row in session.read_evidence("findings.json")], ["F1", "F2"])
             self.assertEqual((session.checkout / "README.md").read_text(encoding="utf-8"), baseline)
             self.assertIn("assert runner", (session.checkout / TEST).read_text(encoding="utf-8"))
@@ -225,7 +225,7 @@ class AgenticInstructionTests(unittest.TestCase):
             self.assertEqual((session.checkout / "README.md").read_text(encoding="utf-8"), "# Report\n\n" + DOC + "\n")
             return opus_proposal({"path": WORKFLOW, "line": 1}, {"path": TEST, "line": 1})
 
-        async def sol_peer(session, _prompt):
+        async def astra_peer(session, _prompt):
             self.assertEqual((session.checkout / "README.md").read_text(encoding="utf-8"), "# Report\n\n" + DOC + "\n")
             self.assertIn("+" + DOC, (session.evidence / "peer.patch").read_text(encoding="utf-8"))
             peer = session.read_evidence("peer.json")
@@ -236,28 +236,29 @@ class AgenticInstructionTests(unittest.TestCase):
                 "requirement": "Preserve the rejected input.",
                 "workflow": {"path": WORKFLOW, "line": 1}, "check": {"path": TEST, "line": 1},
             }])])
-            self.assertIn("+" + sol_doc, (session.evidence / "previous.patch").read_text(encoding="utf-8"))
+            self.assertIn("+" + astra_doc, (session.evidence / "previous.patch").read_text(encoding="utf-8"))
             return {"action": "accept", "reason": "The current Findings paragraph is the right home.",
                     "confidence": "high"}
 
         with (patch.dict(os.environ, {"COPILOT_GITHUB_TOKEN": "synthetic-test-canary"}),
-              sdk_drafts([sol, sol_peer], [opus, opus_repair]) as sessions):
+              sdk_drafts([astra, astra_peer], [opus, opus_repair]) as sessions):
             self.assertEqual(self.draft(snapshot, [finding(1), finding(2)]), 0)
-            self.assertEqual([len(sessions[model].turns) for model in (SOL, OPUS)], [2, 2])
+            self.assertEqual([len(sessions[model].turns) for model in (ASTRA, OPUS)], [2, 2])
             for session in sessions.values():
+                self.assertEqual(session.config["reasoning_effort"], "high")
                 self.assertEqual(session.timeouts, [float("inf"), float("inf")])
                 self.assertNotIn("tools", session.config)
                 self.assertNotIn("bash", session.config["available_tools"])
                 self.assertFalse(session.config["enable_config_discovery"])
                 self.assertIs(session.config["on_permission_request"], APPROVE_ALL)
                 self.assertTrue(session.closed)
-            session = sessions[SOL]
+            session = sessions[ASTRA]
             check_result = session.config["hooks"]["on_post_tool_use"]
             self.assertEqual(asyncio.run(check_result({"toolResult": {"textResultForLlm": "synthetic-test-canary"}},
                                                       {}))["modifiedResult"]["resultType"], "failure")
         patch_bytes, data = self.artifact()
         self.assertEqual(data["resolution"], "agreement")
-        self.assertFalse((self.output / SOL_PATCH_NAME).exists())
+        self.assertFalse((self.output / ASTRA_PATCH_NAME).exists())
         self.assertEqual(data["skipped"][0]["ci"][0]["check"], f"{blob_url(REPO, snapshot.revision, TEST)}#L1")
         self.assertIn(f"| draft repair | {OPUS} |", (self.root / "summary").read_text(encoding="utf-8"))
         directory, commit = self.apply(snapshot, patch_bytes, incremental=True)
@@ -346,7 +347,7 @@ class AgenticInstructionTests(unittest.TestCase):
                 with self.subTest(kind=kind, repaired=repaired_audit is not None), \
                         sdk_drafts([invalid, repair, retain], [unchanged, accept]) as sessions:
                     self.assertEqual(self.draft(snapshot, [finding(1)]), status)
-                    self.assertEqual(len(sessions[SOL].turns), 3 if status == 0 else 2)
+                    self.assertEqual(len(sessions[ASTRA].turns), 3 if status == 0 else 2)
                     self.assertEqual((self.output / "copilot-instructions.patch").exists(), status == 0)
 
     def test_update_requires_problem_change_and_audit_for_every_edit_kind(self):
@@ -466,7 +467,7 @@ class AgenticInstructionTests(unittest.TestCase):
             with (self.subTest(repair=repair.__name__), redirect_stderr(StringIO()) as logs,
                   sdk_drafts([invalid, repair], [valid]) as sessions):
                 self.assertEqual(self.draft(snapshot, [finding(1)]), 1)
-                self.assertEqual(len(sessions[SOL].turns), 2)
+                self.assertEqual(len(sessions[ASTRA].turns), 2)
                 self.assertIn(f"Instruction draft stopped: {diagnostic}", logs.getvalue())
                 self.assertFalse(self.output.exists())
 
@@ -538,7 +539,7 @@ class AgenticInstructionTests(unittest.TestCase):
                   patch.dict(os.environ, {"COPILOT_GITHUB_TOKEN": "synthetic-test-canary"}),
                   sdk_drafts([malformed, repair], [valid]) as sessions):
                 self.assertEqual(self.draft(snapshot, [finding(1)]), 1)
-                self.assertEqual(len(sessions[SOL].turns), 2)
+                self.assertEqual(len(sessions[ASTRA].turns), 2)
                 self.assertIn(diagnostic, logs.getvalue())
                 self.assertNotIn("unparsed-response-canary", logs.getvalue())
                 self.assertNotIn("synthetic-test-canary", logs.getvalue())
@@ -557,7 +558,7 @@ class AgenticInstructionTests(unittest.TestCase):
               patch.dict(os.environ, {"COPILOT_GITHUB_TOKEN": "synthetic-test-canary"}),
               sdk_drafts([unsafe], [valid]) as sessions):
             self.assertEqual(self.draft(snapshot, [finding(1)]), 1)
-            self.assertEqual(len(sessions[SOL].turns), 1)
+            self.assertEqual(len(sessions[ASTRA].turns), 1)
             self.assertIn("The draft reply failed the public-data check", logs.getvalue())
             self.assertNotIn("synthetic-test-canary", logs.getvalue())
             self.assertFalse(self.output.exists())
@@ -587,16 +588,16 @@ class AgenticInstructionTests(unittest.TestCase):
 
         async def discard(session, prompt):
             self.assertIn('action "discard"', prompt)
-            self.assertEqual((session.checkout / "README.md").read_text(encoding="utf-8"), "Sol text.\n")
+            self.assertEqual((session.checkout / "README.md").read_text(encoding="utf-8"), "Astra text.\n")
             return proposal(skipped=[skip("F1", "The README already explains this.")],
                             reason="Neither candidate adds useful guidance.", action="discard")
 
-        with sdk_drafts([propose("Sol text.")] * 3, [propose("Opus text.")] * 2 + [discard]) as sessions:
+        with sdk_drafts([propose("Astra text.")] * 3, [propose("Opus text.")] * 2 + [discard]) as sessions:
             self.assertEqual(self.draft(snapshot, [finding(1)]), 0)
-            self.assertEqual([len(sessions[model].turns) for model in (SOL, OPUS)], [3, 3])
+            self.assertEqual([len(sessions[model].turns) for model in (ASTRA, OPUS)], [3, 3])
         patch_bytes, data = self.artifact()
         self.assertEqual(patch_bytes, b"")
-        self.assertFalse((self.output / SOL_PATCH_NAME).exists())
+        self.assertFalse((self.output / ASTRA_PATCH_NAME).exists())
         self.assertTrue(data["generation_complete"])
         self.assertEqual((data["resolution"], data["reason"]), ("opus", "Neither candidate adds useful guidance."))
         self.assertEqual(data["turns"][-1]["action"], "select")
@@ -618,7 +619,7 @@ class AgenticInstructionTests(unittest.TestCase):
             return step
 
         with sdk_drafts(
-            [propose("notes.md", f"Sol proposal {index}.\n") for index in range(1, 4)],
+            [propose("notes.md", f"Astra proposal {index}.\n") for index in range(1, 4)],
             [propose("README.md", "Opus draft.\n")] * 2
             + [propose("README.md", "Opus selection.\n", action="select")],
         ):
@@ -626,12 +627,12 @@ class AgenticInstructionTests(unittest.TestCase):
 
         patch_bytes, data = self.artifact()
         self.assertEqual(data["resolution"], "opus")
-        sol_patch = (self.output / SOL_PATCH_NAME).read_bytes()
-        self.assertEqual(data["sol_patch_sha256"], data["turns"][-2]["patch"])
-        directory, commit = self.apply(snapshot, patch_bytes, incremental=True, sol_patch=sol_patch)
+        astra_patch = (self.output / ASTRA_PATCH_NAME).read_bytes()
+        self.assertEqual(data["astra_patch_sha256"], data["turns"][-2]["patch"])
+        directory, commit = self.apply(snapshot, patch_bytes, incremental=True, astra_patch=astra_patch)
         parent = git("rev-parse", f"{commit}^", git_dir=directory).strip()
         self.assertEqual(git("rev-parse", f"{parent}^", git_dir=directory).strip(), snapshot.revision)
-        self.assertEqual(git("show", f"{parent}:notes.md", git_dir=directory), "Sol proposal 3.\n")
+        self.assertEqual(git("show", f"{parent}:notes.md", git_dir=directory), "Astra proposal 3.\n")
         self.assertEqual(git("show", f"{commit}:notes.md", git_dir=directory), "Existing notes.\n")
         self.assertEqual(git("show", f"{commit}:README.md", git_dir=directory), "Opus selection.\n")
         self.assertEqual(git("diff", "--name-only", snapshot.revision, commit, git_dir=directory), "README.md\n")

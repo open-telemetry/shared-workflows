@@ -290,18 +290,18 @@ def validate_result(result):
         raise ValueError("Only a fix can supply a PR title or explanation")
     if optional:
         followup = result["followup"]
-        keys = tuple(key for key in ("rationale", "sol") if isinstance(followup, dict) and key in followup)
+        keys = tuple(key for key in ("rationale", "astra") if isinstance(followup, dict) and key in followup)
         fields(followup, "original_tree", "final", "reason", *keys)
         if not fix:
             raise ValueError("A review requires a validated fix")
         text(followup["original_tree"], 40, SHA)
         if "rationale" in followup:
             validate_review_pr_text(followup["rationale"], "rule change rationale")
-        if "sol" in followup:
+        if "astra" in followup:
             validate_review_pr_text(followup["reason"], "Opus tie-break reason")
         elif followup["reason"] is not None:
             raise ValueError("An agreement must not report a tie-break reason")
-        for key in ("final", "sol"):
+        for key in ("final", "astra"):
             if key not in followup:
                 continue
             proposal = followup[key]
@@ -546,11 +546,11 @@ def pull_request_body(result, *, followup_commit=None):
     if review and "rationale" in review:
         body += "\n\n### Why the rule changed\n\n" + explanation_markdown(review["rationale"])
     audit_link = f"[audit run]({run_url})"
-    if review and "sol" in review:
+    if review and "astra" in review:
         label = "Opus's final decision"
         link = f"[{label}](https://github.com/{repo}/commit/{followup_commit})" if followup_commit else label
         body += ("\n\n### Independent evaluation\n\nAfter three rounds without agreement, the commit history "
-                 f"shows Sol's last proposal followed by {link}. See the {audit_link}.\n\n"
+                 f"shows Astra's last proposal followed by {link}. See the {audit_link}.\n\n"
                  + explanation_markdown(review["reason"]))
     elif review:
         links = audit_link
