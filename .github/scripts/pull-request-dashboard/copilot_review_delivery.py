@@ -175,6 +175,7 @@ def deliver_copilot_review_requests(
                 started_at=(cycle.started_at if cycle is not None else "") or format_ts(prepared_at),
                 reserved_at=format_ts(prepared_at),
                 sent_at="",
+                confirmed_at="",
                 baseline_review_ids=baseline_ids,
                 limit_reason="",
             )

@@ -917,12 +917,15 @@ class PullRequestEvaluationTest(unittest.IsolatedAsyncioTestCase):
         result = await evaluate_pull_request(
             replace(
                 evaluation_config(require_clean_copilot_review_branches=["main"]),
-                copilot_review_cycle=copilot_review_cycle("new-head", phase="unknown"),
+                copilot_review_cycle=copilot_review_cycle(
+                    "new-head", phase="unknown", started_at="2026-08-16T11:45:00Z",
+                    sent_at="2026-08-16T11:45:00Z",
+                ),
             ),
             PullRequestEvaluationInput(
                 pr_number=7,
                 previous_result=stored_dashboard_result(7, facts=dashboard_facts(
-                    head_sha="new-head", route_held_since="2026-08-16T08:00:00Z",
+                    head_sha="new-head", route_held_since="2026-08-16T11:45:00Z",
                     route_held_for_gates=True,
                 )),
             ),

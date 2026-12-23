@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import replace
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from dashboard_contracts import CopilotReviewCycle, DashboardFacts
 from routing_snapshot import RoutingSnapshot
@@ -15,7 +15,6 @@ from pull_request_source import (
     ReviewRequest,
 )
 from utils import (
-    GATE_HOLD_LIMIT,
     format_ts,
     is_unattended_author_login,
     normalize_author_identity,
@@ -35,6 +34,8 @@ COPILOT_ERROR_BODY = (
 )
 COPILOT_REVIEW_ERROR_LIMIT = 2
 COPILOT_REVIEW_REQUEST_LIMIT = COPILOT_REVIEW_ERROR_LIMIT + 1
+COPILOT_REVIEW_WAIT = timedelta(hours=2)
+COPILOT_CONFIRMATION_WAIT = timedelta(minutes=15)
 
 
 def is_copilot_reviewer(
@@ -143,11 +144,13 @@ def _new_copilot_notices(
     return quota, error
 
 
-def copilot_review_window_expired(started_at: str, now: datetime) -> bool:
+def copilot_review_window_expired(
+    started_at: str, now: datetime, *, limit: timedelta = COPILOT_REVIEW_WAIT,
+) -> bool:
     start = parse_ts(started_at)
     if start is None or start.tzinfo is None:
         raise RuntimeError("Copilot review has an invalid window start timestamp")
-    return now - start >= GATE_HOLD_LIMIT
+    return now - start >= limit
 
 
 def refresh_copilot_review_cycle(
@@ -157,6 +160,7 @@ def refresh_copilot_review_cycle(
     now: datetime,
     *,
     fallback_available: bool,
+    pending_request: bool = False,
 ) -> CopilotReviewCycle | None:
     if now.tzinfo is None:
         raise ValueError("Copilot review cycle requires a timezone-aware clock")
@@ -190,38 +194,45 @@ def refresh_copilot_review_cycle(
             started_at=format_ts(now),
         )
     if cycle.request_count and cycle.phase in ("sending", "accepted", "unknown", "ready"):
+        quota = error = errors_exhausted = False
         window_start = cycle.started_at
+        limit = COPILOT_REVIEW_WAIT
         if copilot_review_in_flight(cycle):
-            window_start = cycle.sent_at or cycle.reserved_at or window_start
-        if copilot_review_window_expired(window_start, now):
-            cycle = replace(cycle, phase="limited", limit_reason="timeout")
-        elif cycle.phase == "accepted":
-            exists, stale = copilot_review_status(reviews, cycle.head_sha)
-            if exists and not stale:
-                cycle = replace(cycle, phase="complete", limit_reason="")
-            elif copilot_review_error_count(reviews, cycle.head_sha) >= COPILOT_REVIEW_ERROR_LIMIT:
-                cycle = replace(cycle, phase="limited", limit_reason="errors")
+            # A requestReviews response alone does not confirm that GitHub queued the review.
+            if pending_request and cycle.sent_at and not cycle.confirmed_at:
+                cycle = replace(cycle, phase="accepted", confirmed_at=format_ts(now))
+            if cycle.confirmed_at:
+                window_start = cycle.confirmed_at
             else:
-                quota, error = _new_copilot_notices(cycle, reviews)
-                switch_to_fallback = quota and cycle.requester == "app"
-                if (
-                    (switch_to_fallback or error)
-                    and copilot_review_window_expired(cycle.started_at, now)
-                ):
-                    cycle = replace(cycle, phase="limited", limit_reason="timeout")
-                elif switch_to_fallback:
-                    cycle = (
-                        replace(cycle, requester="fallback", phase="ready")
-                        if fallback_available
-                        else replace(cycle, phase="limited", limit_reason="quota")
-                    )
-                elif error:
-                    cycle = replace(
-                        cycle, phase="limited" if quota_pause_needed else "ready",
-                        limit_reason="quota" if quota_pause_needed else "",
-                    )
-                # A quota notice cannot identify whose quota failed. Once the
-                # fallback is selected, it is not a reason for another request.
+                window_start = cycle.sent_at or cycle.reserved_at or window_start
+                limit = COPILOT_CONFIRMATION_WAIT
+        if cycle.phase == "accepted":
+            old_exists, old_stale = copilot_review_status(reviews, cycle.head_sha)
+            if old_exists and not old_stale:
+                return CopilotReviewCycle(head_sha, requester=cycle.requester)
+            errors_exhausted = (
+                copilot_review_error_count(reviews, cycle.head_sha) >= COPILOT_REVIEW_ERROR_LIMIT
+            )
+            quota, error = _new_copilot_notices(cycle, reviews)
+        if errors_exhausted:
+            cycle = replace(cycle, phase="limited", limit_reason="errors")
+        elif error or (quota and cycle.requester == "app"):
+            if copilot_review_window_expired(cycle.started_at, now):
+                cycle = replace(cycle, phase="limited", limit_reason="timeout")
+            elif quota and cycle.requester == "app":
+                cycle = (
+                    replace(cycle, requester="fallback", phase="ready")
+                    if fallback_available
+                    else replace(cycle, phase="limited", limit_reason="quota")
+                )
+            else:
+                cycle = replace(
+                    cycle,
+                    phase="limited" if quota_pause_needed else "ready",
+                    limit_reason="quota" if quota_pause_needed else "",
+                )
+        elif copilot_review_window_expired(window_start, now, limit=limit):
+            cycle = replace(cycle, phase="limited", limit_reason="timeout")
     if not copilot_review_in_flight(cycle) and cycle.head_sha != head_sha:
         cycle = CopilotReviewCycle(head_sha, requester=cycle.requester)
     if cycle.phase == "ready" and cycle.request_count >= COPILOT_REVIEW_REQUEST_LIMIT:

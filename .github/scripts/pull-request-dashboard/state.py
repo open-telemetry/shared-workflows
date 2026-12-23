@@ -59,7 +59,7 @@ FULL_PUBLISH_DELIVERED_FILE = "full-publish-delivered.json"
 # Routing facts carry conditional before/after Copilot cycle updates.
 # Routing facts record the base branch of a confirmed merge conflict.
 # Draft review intents are tracked separately from routed PRs.
-DASHBOARD_STATE_VERSION = 34
+DASHBOARD_STATE_VERSION = 35
 DASHBOARD_STATE_COMPATIBLE_VERSIONS = (20, 21, 23)
 # Rendering of the repository-wide dashboard issue.
 DASHBOARD_RENDER_REVISION = 5
@@ -74,15 +74,15 @@ AUTHOR_NUDGE_STATE_VERSION = 9
 # stale-policy-state.json: author/reviewer/draft warnings and close receipts.
 STALE_POLICY_STATE_VERSION = 11
 # Delivery version for Copilot request intents in the accepted routing snapshot.
-COPILOT_REVIEW_REQUEST_STATE_VERSION = 16
+COPILOT_REVIEW_REQUEST_STATE_VERSION = 17
 # copilot-review-dispatch-state.json: dispatch journal, with a shared delivery
 # version key for both the journal and the legacy fallback state.
-COPILOT_REVIEW_FALLBACK_STATE_VERSION = 11
+COPILOT_REVIEW_FALLBACK_STATE_VERSION = 12
 # status-comment-rollout-state.json: target/completed renderer revisions and queue.
 STATUS_COMMENT_ROLLOUT_STATE_VERSION = 3
 # Status-comment rendering and delivery behavior. Hourly runs check all open
 # PRs when the revision changes.
-STATUS_COMMENT_REVISION = 27
+STATUS_COMMENT_REVISION = 28
 PRE_HANDOFF_REVIEW_STATE_VERSION = 1
 FULL_PUBLISH_STATE_VERSION = 1
 INITIAL_BACKFILL_COMPLETE_KEY = "initial_backfill_complete"
@@ -903,6 +903,10 @@ def decode_dashboard_facts(value: Any) -> DashboardFacts:
             value.get("route_held_since"),
             "facts.route_held_since",
         ),
+        ci_gate_expired=_boolean(value.get("ci_gate_expired", _MISSING), "facts.ci_gate_expired"),
+        copilot_gate_expired=_boolean(
+            value.get("copilot_gate_expired", _MISSING), "facts.copilot_gate_expired",
+        ),
         route_hold_expired=_boolean(
             value.get("route_hold_expired", _MISSING),
             "facts.route_hold_expired",
@@ -975,6 +979,8 @@ def encode_dashboard_facts(facts: DashboardFacts) -> dict[str, Any]:
         "copilot_review_unreported": facts.copilot_review_unreported,
         "copilot_review_request_needed": facts.copilot_review_request_needed,
         "required_checks_settled": facts.required_checks_settled,
+        "ci_gate_expired": facts.ci_gate_expired,
+        "copilot_gate_expired": facts.copilot_gate_expired,
         "route_hold_expired": facts.route_hold_expired,
         "route_held_for_gates": facts.route_held_for_gates,
         "pre_handoff_review_since": facts.pre_handoff_review_since,
@@ -1219,7 +1225,7 @@ def load_dashboard_state_cache() -> DashboardState | None:
     path = dashboard_state_path()
     if path.exists():
         state = load_state_file(
-            path, DASHBOARD_STATE_VERSION, compatible_versions=(27, 28, 29, 30, 31, 32, 33),
+            path, DASHBOARD_STATE_VERSION, compatible_versions=(27, 28, 29, 30, 31, 32, 33, 34),
             preserve_version=True,
         )
     else:
@@ -1454,6 +1460,7 @@ def _decode_copilot_review_cycle(entry: Any) -> CopilotReviewCycle:
     started_at = entry.get("started_at")
     reserved_at = entry.get("reserved_at", "")
     sent_at = entry.get("sent_at")
+    confirmed_at = entry.get("confirmed_at", "")
     ids = entry.get("baseline_review_ids")
     reason = entry.get("limit_reason")
     if (
@@ -1464,6 +1471,8 @@ def _decode_copilot_review_cycle(entry: Any) -> CopilotReviewCycle:
         or not isinstance(dispatch_id, str)
         or not isinstance(started_at, str) or not isinstance(reserved_at, str)
         or not isinstance(sent_at, str)
+        or not isinstance(confirmed_at, str)
+        or (bool(confirmed_at) and not sent_at)
         or not isinstance(ids, list)
         or any(type(value) is not int or value <= 0 for value in ids)
         or reason not in ("", "quota", "errors", "requests", "timeout")
@@ -1474,7 +1483,7 @@ def _decode_copilot_review_cycle(entry: Any) -> CopilotReviewCycle:
         or (phase == "sending" and bool(sent_at))
     ):
         raise ValueError("invalid Copilot review cycle")
-    for value in (started_at, reserved_at, sent_at):
+    for value in (started_at, reserved_at, sent_at, confirmed_at):
         if value:
             timestamp = parse_ts(value)
             if timestamp is None or timestamp.tzinfo is None:
@@ -1488,6 +1497,7 @@ def _decode_copilot_review_cycle(entry: Any) -> CopilotReviewCycle:
         started_at=started_at,
         reserved_at=reserved_at,
         sent_at=sent_at,
+        confirmed_at=confirmed_at,
         baseline_review_ids=tuple(ids),
         limit_reason=cast(CopilotReviewLimit, reason),
     )
@@ -1503,6 +1513,7 @@ def _encode_copilot_review_cycle(cycle: CopilotReviewCycle) -> dict[str, Any]:
         "started_at": cycle.started_at,
         "reserved_at": cycle.reserved_at,
         "sent_at": cycle.sent_at,
+        "confirmed_at": cycle.confirmed_at,
         "baseline_review_ids": list(cycle.baseline_review_ids),
         "limit_reason": cycle.limit_reason,
     }
@@ -1573,7 +1584,7 @@ def _read_copilot_review_records(
 def load_copilot_review_cycles_from(repo_dir: Path) -> dict[str, CopilotReviewCycle]:
     journal = _read_copilot_review_records(
         repo_dir / COPILOT_REVIEW_DISPATCH_STATE_FILE,
-        (COPILOT_REVIEW_FALLBACK_STATE_VERSION,),
+        (11, COPILOT_REVIEW_FALLBACK_STATE_VERSION),
     )
     if journal is not None:
         _, entries = journal

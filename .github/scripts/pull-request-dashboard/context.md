@@ -282,10 +282,11 @@ An unsettled required check or Copilot review can stop a pull request from
 advancing, but cannot stop it from moving back toward its author. The hold
 starts its clock when an unreported gate blocks progress to a reviewer route.
 A missing report does not start the clock while the pull request remains on an
-existing reviewer route. Conflicts clear the clock and restart it when they
-resolve. The hold expires after four hours. Releasing a hold that kept the pull
-request with its author starts a fresh reviewer wait. A release between
-reviewer routes keeps the existing wait.
+existing reviewer route. Conflicts clear the handoff clock. Required checks
+may hold a handoff for four hours. For Copilot, the dispatch journal allows
+15 minutes for a request to appear and two hours for a confirmed review to
+finish. Releasing a hold that kept the pull request with its author starts a
+fresh reviewer wait. A release between reviewer routes keeps the existing wait.
 
 ### Reviewer handoff
 

@@ -202,6 +202,7 @@ class RoutingDecisionTest(RoutingTestMixin, unittest.TestCase):
                     "copilot_review_unreported": False,
                     "required_checks_settled": False,
                     "route_held_since": "2026-08-16T08:00:00+00:00",
+                    "ci_gate_expired": True,
                     "route_hold_expired": True,
                     "route_held_for_gates": False,
                     "waiting_since": "2026-08-16T12:00:00+00:00",
@@ -835,6 +836,37 @@ class RoutingDecisionTest(RoutingTestMixin, unittest.TestCase):
         self.assertEqual("approver", outcome.route)
         self.assertTrue(outcome.facts.copilot_review_unreported)
         self.assertTrue(outcome.facts.route_hold_expired)
+
+    def test_copilot_timeout_releases_only_the_copilot_gate(self) -> None:
+        facts = dashboard_facts(
+            approval_count=0, head_sha="abc", ci_failing_count=0, ci_pending_count=1,
+            copilot_review_request_limit_reason="timeout",
+        )
+        previous = {"head_sha": "abc", "route_held_since": (NOW - timedelta(minutes=15)).isoformat()}
+        for pending, expected_route in ((1, DashboardRoute.AUTHOR), (0, DashboardRoute.APPROVER)):
+            with self.subTest(pending=pending):
+                result = self.resolve(
+                    replace(facts, ci_pending_count=pending), previous_route="author",
+                    previous_facts=previous, require_clean_copilot_review=True,
+                )
+                self.assertEqual(expected_route, result.route)
+                self.assertTrue(result.facts.copilot_gate_expired)
+                self.assertFalse(result.facts.ci_gate_expired)
+                self.assertFalse(result.facts.copilot_review_request_needed)
+
+    def test_expired_ci_does_not_release_a_confirmed_review_still_in_flight(self) -> None:
+        result = self.resolve(
+            dashboard_facts(
+                head_sha="abc", ci_failing_count=0, ci_pending_count=1,
+                copilot_review_requested=True, copilot_review_request_in_flight=True,
+            ),
+            previous_route="author",
+            previous_facts={"head_sha": "abc", "route_held_since": (NOW - timedelta(hours=4)).isoformat()},
+            require_clean_copilot_review=True,
+        )
+        self.assertEqual(DashboardRoute.AUTHOR, result.route)
+        self.assertTrue(result.facts.ci_gate_expired)
+        self.assertFalse(result.facts.copilot_gate_expired)
 
 
 class RoutingWaitAgeTest(RoutingTestMixin, unittest.TestCase):

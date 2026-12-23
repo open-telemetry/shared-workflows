@@ -395,9 +395,9 @@ class CopilotFirstReviewRequestTest(unittest.TestCase):
 class CopilotReviewCycleTest(unittest.TestCase):
     NOW = datetime(2026, 8, 16, 8, tzinfo=timezone.utc)
 
-    def refresh(self, cycle, reviews=(), *, head="current-head", now=None, fallback=True):
+    def refresh(self, cycle, reviews=(), *, head="current-head", now=None, fallback=True, pending=False):
         return refresh_copilot_review_cycle(
-            cycle, reviews, head, now or self.NOW, fallback_available=fallback,
+            cycle, reviews, head, now or self.NOW, fallback_available=fallback, pending_request=pending,
         )
 
     def notice(self, review_id=11, *, body=ERROR_BODY, **changes):
@@ -440,7 +440,7 @@ class CopilotReviewCycleTest(unittest.TestCase):
                             self.notice(12),
                             replace(self.notice(13), commit_id="other-head", body="No issues."),
                         ),
-                        now=self.NOW + timedelta(hours=1),
+                        now=self.NOW + timedelta(minutes=14),
                     )
                     self.assertEqual(cycle, result)
                     self.assertTrue(copilot_review_in_flight(result))
@@ -528,23 +528,41 @@ class CopilotReviewCycleTest(unittest.TestCase):
         ).copilot_review_request_needed)
         self.assertTrue(copilot_review_unreported(facts, enabled=True))
 
-    def test_exact_four_hour_deadline_limits_ready_and_in_flight_cycles(self) -> None:
-        for phase in ("ready", "sending", "accepted", "unknown"):
+    def test_unconfirmed_dispatch_expires_at_fifteen_minutes(self) -> None:
+        for phase in ("sending", "accepted", "unknown"):
             with self.subTest(phase=phase):
                 cycle = copilot_review_cycle(
                     "current-head", phase=phase,
                     sent_at="" if phase == "sending" else "2026-08-16T08:00:00Z",
                 )
-                before = self.NOW + timedelta(hours=4, microseconds=-1)
+                before = self.NOW + timedelta(minutes=15, microseconds=-1)
                 self.assertEqual(cycle, self.refresh(cycle, now=before))
-                limited = self.refresh(cycle, now=self.NOW + timedelta(hours=4))
+                limited = self.refresh(cycle, now=self.NOW + timedelta(minutes=15))
                 self.assertEqual("limited", limited.phase)
                 self.assertEqual("timeout", limited.limit_reason)
                 fresh = self.refresh(
-                    cycle, head="next-head", now=self.NOW + timedelta(hours=4),
+                    cycle, head="next-head", now=self.NOW + timedelta(minutes=15),
                 )
                 self.assertEqual("ready", fresh.phase)
                 self.assertEqual(0, fresh.request_count)
+
+    def test_visible_request_gets_two_hours_from_first_confirmation(self) -> None:
+        for phase in ("accepted", "unknown"):
+            with self.subTest(phase=phase):
+                cycle = copilot_review_cycle("current-head", phase=phase)
+                observed = self.NOW + timedelta(minutes=10)
+                confirmed = self.refresh(cycle, now=observed, pending=True)
+                self.assertEqual(format_ts(observed), confirmed.confirmed_at)
+                deadline = observed + timedelta(hours=2)
+                self.assertEqual(confirmed, self.refresh(
+                    confirmed, now=deadline - timedelta(seconds=1), pending=True,
+                ))
+                self.assertEqual(confirmed, self.refresh(
+                    confirmed, now=deadline - timedelta(seconds=1),
+                ))
+                limited = self.refresh(confirmed, now=deadline, pending=True)
+                self.assertEqual("timeout", limited.limit_reason)
+                self.assertEqual(limited, self.refresh(limited, now=deadline, pending=True))
 
     def test_old_head_coverage_closes_accepted_but_not_unknown_requests(self) -> None:
         completed = replace(self.notice(10), body="No issues.", submitted_at="2026-08-16T07:00:00Z")
@@ -557,28 +575,28 @@ class CopilotReviewCycleTest(unittest.TestCase):
         self.assertEqual(unknown, self.refresh(unknown, (completed,), head="next-head"))
 
     def test_late_reservation_survives_original_cycle_deadline(self) -> None:
-        reserved = self.NOW + timedelta(hours=3, minutes=59)
+        reserved = self.NOW + timedelta(hours=1, minutes=59)
         cycle = copilot_review_cycle(
             "current-head", phase="sending", sent_at="", reserved_at=format_ts(reserved),
             request_count=2,
         )
         self.assertEqual(cycle, self.refresh(
-            cycle, head="next-head", now=self.NOW + timedelta(hours=4),
+            cycle, head="next-head", now=self.NOW + timedelta(hours=2),
         ))
-        fresh = self.refresh(cycle, head="next-head", now=reserved + timedelta(hours=4))
+        fresh = self.refresh(cycle, head="next-head", now=reserved + timedelta(minutes=15))
         self.assertEqual("next-head", fresh.head_sha)
         self.assertEqual("ready", fresh.phase)
 
     def test_notice_after_cycle_deadline_settles_without_allowing_same_head_retry(self) -> None:
         cycle = copilot_review_cycle(
-            "current-head", sent_at="2026-08-16T11:59:00Z", request_count=2,
+            "current-head", sent_at="2026-08-16T09:59:00Z", request_count=2,
         )
         for body in (ERROR_BODY, QUOTA_FAILURE_BODY):
             with self.subTest(body=body):
                 notice = replace(
-                    self.notice(body=body), submitted_at="2026-08-16T12:01:00Z",
+                    self.notice(body=body), submitted_at="2026-08-16T10:01:00Z",
                 )
-                now = self.NOW + timedelta(hours=4, minutes=1)
+                now = self.NOW + timedelta(hours=2, minutes=1)
                 self.assertEqual(cycle, self.refresh(cycle, now=now))
                 settled = self.refresh(cycle, (notice,), now=now)
                 self.assertEqual("limited", settled.phase)
@@ -706,10 +724,10 @@ class CopilotReviewCycleTest(unittest.TestCase):
                     sent_at="" if phase == "sending" else "2026-08-16T08:00:00Z",
                 )
                 self.assertEqual(cycle, self.refresh(
-                    cycle, (quota,), now=self.NOW + timedelta(hours=1), fallback=False,
+                    cycle, (quota,), now=self.NOW + timedelta(minutes=14), fallback=False,
                 ))
                 expired = self.refresh(
-                    cycle, (quota,), now=self.NOW + timedelta(hours=4), fallback=False,
+                    cycle, (quota,), now=self.NOW + timedelta(minutes=15), fallback=False,
                 )
                 self.assertEqual("timeout", expired.limit_reason)
                 self.assertTrue(copilot_review_unreported(dashboard_facts(
@@ -1422,7 +1440,7 @@ class CopilotReviewDeliveryTest(unittest.TestCase):
         prior = copilot_review_cycle("current-head", phase="ready", request_count=2)
         save_copilot_review_cycles({"7": prior})
         self.commit(lambda: 0)
-        self.now = datetime(2026, 8, 16, 11, 59, 59, tzinfo=timezone.utc)
+        self.now = datetime(2026, 8, 16, 9, 59, 59, tzinfo=timezone.utc)
         self.requested_head = "next-head"
         self.assertEqual([], self.deliver())
         self.restore()
@@ -1466,7 +1484,7 @@ class CopilotReviewDeliveryTest(unittest.TestCase):
 
         self.requested_head = None
         self.snapshot = replace(self.snapshot, head_sha="next-head")
-        self.now += timedelta(hours=4, seconds=-1)
+        self.now += timedelta(minutes=15, seconds=-1)
         self.enqueue()
         self.assertEqual([], self.deliver())
         self.request.assert_called_once()
@@ -1495,7 +1513,7 @@ class CopilotReviewDeliveryTest(unittest.TestCase):
 
     def test_expiry_during_reservation_prevents_rpc(self) -> None:
         self.assertEqual([], self.deliver())
-        self.now += timedelta(hours=3, minutes=59)
+        self.now += timedelta(hours=1, minutes=59)
         self.reviews = [self.notice(body=ERROR_BODY)]
         self.enqueue()
 
@@ -1507,9 +1525,9 @@ class CopilotReviewDeliveryTest(unittest.TestCase):
         self.request.assert_called_once()
         self.assertEqual("timeout", load_copilot_review_cycles()["7"].limit_reason)
 
-    def test_ambiguous_retry_blocks_new_head_until_four_hours_after_send(self) -> None:
+    def test_ambiguous_retry_blocks_new_head_for_fifteen_minutes_after_send(self) -> None:
         self.assertEqual([], self.deliver())
-        self.now += timedelta(hours=3, minutes=59)
+        self.now += timedelta(hours=1, minutes=59)
         self.reviews = [self.notice(body=ERROR_BODY)]
         self.request_error = TransientGhError("lost response")
         self.enqueue()
@@ -1525,7 +1543,7 @@ class CopilotReviewDeliveryTest(unittest.TestCase):
         self.assertEqual(2, self.request.call_count)
         self.assertEqual(unknown, load_copilot_review_cycles()["7"])
 
-        self.now += timedelta(hours=3, minutes=59)
+        self.now += timedelta(minutes=14)
         self.assertEqual([], self.deliver())
         self.assertEqual(3, self.request.call_count)
         self.assertEqual("next-head", load_copilot_review_cycles()["7"].head_sha)

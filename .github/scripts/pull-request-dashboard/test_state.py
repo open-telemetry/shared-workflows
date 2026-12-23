@@ -264,6 +264,22 @@ class StateTest(unittest.TestCase):
                     with self.assertRaises(ValueError):
                         load_copilot_review_cycles()
 
+    def test_dispatch_journal_preserves_confirmation_across_reads(self) -> None:
+        cycle = copilot_review_cycle("current-head")
+        legacy = asdict(cycle)
+        del legacy["confirmed_at"]
+        with (
+            tempfile.TemporaryDirectory() as directory,
+            patch("state._state_dir", Path(directory)),
+        ):
+            copilot_review_dispatch_state_path().write_text(
+                json.dumps({"version": 11, "prs": {"7": legacy}}), encoding="utf-8",
+            )
+            self.assertEqual(cycle, load_copilot_review_cycles()["7"])
+            confirmed = replace(cycle, confirmed_at="2026-08-16T08:05:00Z")
+            save_copilot_review_cycles({"7": confirmed})
+            self.assertEqual(confirmed, load_copilot_review_cycles()["7"])
+
     def test_cycle_facts_round_trip_with_explicit_limits(self) -> None:
         cycle = copilot_review_cycle(
             "current-head", dispatch_id="observed-cycle", baseline_review_ids=(11,),
@@ -1414,6 +1430,8 @@ class StateTest(unittest.TestCase):
         del expected["prs"]["123"]["facts"]["copilot_first_review_missing_since"]
         facts = expected["prs"]["123"]["facts"]
         facts.update(
+            ci_gate_expired=False,
+            copilot_gate_expired=False,
             pre_handoff_review_since="",
             pre_handoff_review_pending=False,
             manual_review_commands=[],
@@ -1431,12 +1449,12 @@ class StateTest(unittest.TestCase):
     def test_notification_state_version_is_independent(self) -> None:
         self.assertEqual(BACKFILL_STATE_VERSION, 4)
         self.assertEqual(NOTIFICATION_STATE_VERSION, 3)
-        self.assertEqual(DASHBOARD_STATE_VERSION, 34)
+        self.assertEqual(DASHBOARD_STATE_VERSION, 35)
         self.assertEqual(DASHBOARD_STATE_COMPATIBLE_VERSIONS, (20, 21, 23))
         self.assertEqual(STATUS_COMMENT_ROLLOUT_STATE_VERSION, 3)
-        self.assertEqual(STATUS_COMMENT_REVISION, 27)
+        self.assertEqual(STATUS_COMMENT_REVISION, 28)
         self.assertEqual(AUTHOR_NUDGE_STATE_VERSION, 9)
-        self.assertEqual(COPILOT_REVIEW_REQUEST_STATE_VERSION, 16)
+        self.assertEqual(COPILOT_REVIEW_REQUEST_STATE_VERSION, 17)
 
     def test_version_fifteen_dashboard_state_is_regenerated(self) -> None:
         with (

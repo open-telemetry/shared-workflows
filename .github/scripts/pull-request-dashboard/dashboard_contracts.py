@@ -101,6 +101,7 @@ class CopilotReviewCycle:
     started_at: str = ""
     reserved_at: str = ""
     sent_at: str = ""
+    confirmed_at: str = ""
     baseline_review_ids: tuple[int, ...] = ()
     limit_reason: CopilotReviewLimit = ""
 
@@ -182,6 +183,8 @@ class DashboardFacts:
     copilot_review_request_needed: bool = False
     required_checks_settled: bool = False
     route_held_since: str | None = None
+    ci_gate_expired: bool = False
+    copilot_gate_expired: bool = False
     route_hold_expired: bool = False
     route_held_for_gates: bool = False
     pre_handoff_review_since: str = ""

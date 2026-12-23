@@ -195,10 +195,14 @@ def _compute_facts(
         source.reviews,
         head_sha,
     )
+    copilot_review_requested = any(
+        is_copilot_reviewer(request) for request in snapshot.review_requests
+    )
     observed_cycle = cycle
     cycle = refresh_copilot_review_cycle(
         cycle, source.reviews, head_sha, utc_now(),
         fallback_available=fallback_available,
+        pending_request=copilot_review_requested,
     )
     author_can_act = _author_can_act(pr.author, author)
     override = dashboard_override_facts(
@@ -238,10 +242,7 @@ def _compute_facts(
         handoff=override.handoff,
         dashboard_top_level_feedback_cutoff=override.top_level_feedback_cutoff,
         dashboard_command_replies=override.command_replies,
-        copilot_review_requested=any(
-            is_copilot_reviewer(request)
-            for request in snapshot.review_requests
-        ),
+        copilot_review_requested=copilot_review_requested,
         copilot_review_quota_exhausted=copilot_quota_issue(source.reviews, head_sha),
         copilot_review_fallback_available=fallback_available,
         copilot_review_request_in_flight=copilot_review_in_flight(cycle),
