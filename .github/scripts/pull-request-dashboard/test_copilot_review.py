@@ -1435,6 +1435,17 @@ class CopilotReviewDeliveryTest(unittest.TestCase):
         self.assertIn("permission denied", self.deliver()[0])
         self.assertEqual({}, load_copilot_review_cycles())
 
+    def test_definite_rejection_releases_a_concurrently_confirmed_reservation(self) -> None:
+        def reject(*_args, **_kwargs):
+            reservation = load_copilot_review_cycles()["7"]
+            save_copilot_review_cycles({"7": replace(reservation, confirmed_at=format_ts(self.now))})
+            raise CopilotReviewRequestRejected("permission denied")
+
+        self.request.side_effect = reject
+        self.assertEqual(["PR #7: permission denied"], self.deliver())
+        self.restore()
+        self.assertEqual({}, load_copilot_review_cycles())
+
     def test_definite_rejection_restores_a_previous_retry_budget(self) -> None:
         prior = copilot_review_cycle("current-head", phase="ready", requester="fallback")
         save_copilot_review_cycles({"7": prior})

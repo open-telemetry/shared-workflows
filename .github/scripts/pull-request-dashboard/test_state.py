@@ -41,6 +41,7 @@ from state import (
     FULL_PUBLISH_STATE_VERSION,
     STATUS_COMMENT_ROLLOUT_STATE_VERSION,
     STATUS_COMMENT_REVISION,
+    apply_copilot_review_cycle_update,
     author_nudge_state_path,
     backfill_state_path,
     copilot_review_dispatch_state_path,
@@ -337,6 +338,54 @@ class StateTest(unittest.TestCase):
             self.assertEqual("complete", completed.phase)
             self.assertEqual("covered-head", completed.head_sha)
             self.assertEqual(0, completed.request_count)
+
+    def test_confirmation_and_sender_outcome_merge_in_either_order(self) -> None:
+        reservation = copilot_review_cycle(
+            phase="sending", sent_at="", reserved_at="2026-08-16T08:00:00Z",
+        )
+        observed = replace(reservation, confirmed_at="2026-08-16T08:05:00+00:00")
+        for phase in ("accepted", "unknown"):
+            outcome = replace(
+                reservation, phase=phase, sent_at="2026-08-16T08:00:01Z", baseline_review_ids=(42,),
+            )
+            for first, second in ((observed, outcome), (outcome, observed)):
+                with self.subTest(phase=phase, first=first.phase):
+                    cycles = {"7": first}
+                    update = CopilotReviewCycleUpdate(reservation, second)
+                    self.assertTrue(apply_copilot_review_cycle_update(cycles, "7", update))
+                    self.assertEqual(cycles["7"], replace(outcome, confirmed_at=observed.confirmed_at))
+                    self.assertTrue(apply_copilot_review_cycle_update(cycles, "7", update))
+
+    def test_stale_confirmation_cannot_change_the_saved_outcome(self) -> None:
+        reservation = copilot_review_cycle(
+            phase="sending", sent_at="", reserved_at="2026-08-16T08:00:00Z",
+        )
+        observed = replace(reservation, confirmed_at="2026-08-16T08:05:00Z")
+        outcome = replace(reservation, phase="accepted", sent_at="2026-08-16T08:01:00Z")
+        for current, observation in (
+            (replace(outcome, dispatch_id="another-dispatch"), observed),
+            (replace(outcome, head_sha="another-head"), observed),
+            (replace(outcome, phase="complete"), observed),
+            (replace(outcome, confirmed_at="2026-08-16T08:02:00Z"), observed),
+            (outcome, replace(observed, confirmed_at="2026-08-16T08:00:59Z")),
+            (outcome, replace(observed, confirmed_at="2026-08-16T08:16:00Z")),
+            (outcome, replace(observed, request_count=2)),
+        ):
+            with self.subTest(current=current, observation=observation):
+                cycles = {"7": current}
+                update = CopilotReviewCycleUpdate(reservation, observation)
+                self.assertFalse(apply_copilot_review_cycle_update(cycles, "7", update))
+                self.assertEqual(cycles["7"], current)
+
+    def test_confirmation_before_the_actual_send_does_not_block_the_sender(self) -> None:
+        reservation = copilot_review_cycle(
+            phase="sending", sent_at="", reserved_at="2026-08-16T08:00:00Z",
+        )
+        cycles = {"7": replace(reservation, confirmed_at="2026-08-16T08:00:01Z")}
+        outcome = replace(reservation, phase="unknown", sent_at="2026-08-16T08:00:02Z")
+        update = CopilotReviewCycleUpdate(reservation, outcome)
+        self.assertTrue(apply_copilot_review_cycle_update(cycles, "7", update))
+        self.assertEqual(cycles["7"], outcome)
 
     def test_coverage_checkpoint_does_not_complete_a_newer_dispatch(self) -> None:
         with (

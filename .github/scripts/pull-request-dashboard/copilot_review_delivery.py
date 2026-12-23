@@ -88,20 +88,9 @@ def deliver_copilot_review_requests(
             def record() -> int:
                 nonlocal applied
                 cycles = load_copilot_review_cycles()
-                current = cycles.get(key)
-                before, after = update.before, update.after
-                # A refresh can observe the queued request while the RPC is returning.
-                # Merge only that observation, never a different reservation or outcome.
-                if (
-                    reservation is not None and before == reservation
-                    and current is not None and current.confirmed_at
-                    and current.dispatch_id == reservation.dispatch_id
-                ):
-                    before = replace(reservation, confirmed_at=current.confirmed_at)
-                    if after is not None and after.dispatch_id == reservation.dispatch_id:
-                        after = replace(after, confirmed_at=current.confirmed_at)
                 applied = apply_copilot_review_cycle_update(
-                    cycles, key, CopilotReviewCycleUpdate(before, after),
+                    cycles, key, update,
+                    owns_reservation=reservation is not None and update.before == reservation,
                 )
                 if applied:
                     save_copilot_review_cycles(cycles)
@@ -144,7 +133,9 @@ def deliver_copilot_review_requests(
             if decision == "blocked":
                 pending = pending_copilot_request(snapshot.review_requests)
                 if observed_cycle is not None and pending is not None:
-                    confirmed = confirm_copilot_request(observed_cycle, pending, utc_now())
+                    confirmed = confirm_copilot_request(
+                        observed_cycle, pending.requested_at or format_ts(utc_now()),
+                    )
                     if confirmed != observed_cycle:
                         commit_cycle_update(CopilotReviewCycleUpdate(observed_cycle, confirmed))
                 print(

@@ -10,6 +10,7 @@ from datetime import timezone
 from pathlib import Path
 from typing import Any, cast
 
+from copilot_review import confirm_copilot_request
 from dashboard_contracts import (
     CopilotReviewCycle,
     CopilotReviewCycleUpdate,
@@ -1658,17 +1659,55 @@ def apply_copilot_review_cycle_update(
     cycles: dict[str, CopilotReviewCycle],
     key: str,
     update: CopilotReviewCycleUpdate,
+    *,
+    owns_reservation: bool = False,
 ) -> bool:
     current = cycles.get(key)
+    before, after = update.before, update.after
     # CAS replay can observe the already-applied after-state.
-    if current == update.after:
+    if current == after:
         return True
-    if current != update.before:
-        return False
-    if update.after is None:
+    # The sender can still release an unsent or rejected reservation if only
+    # the pending timestamp changed. The observation does not belong to the rollback.
+    if (
+        owns_reservation and before is not None and before.phase == "sending"
+        and current is not None and current.confirmed_at
+        and (after is None or after.dispatch_id != before.dispatch_id or after.phase not in ("accepted", "unknown"))
+    ):
+        before = replace(before, confirmed_at=current.confirmed_at)
+    if current != before:
+        # A sender and a pending observation can race from the same reservation.
+        # Only the sender knows the actual send time and the outcome.
+        if (
+            before is None or before.phase != "sending" or before.confirmed_at
+            or current is None or after is None
+        ):
+            return False
+        observation, outcome = (current, after) if current.phase == "sending" else (after, current)
+        if (
+            outcome.phase not in ("accepted", "unknown") or not outcome.sent_at
+            or outcome.dispatch_id != before.dispatch_id or outcome.head_sha != before.head_sha
+        ):
+            return False
+        if outcome.confirmed_at:
+            # Either writer can replay its original update after the merge.
+            return current == outcome and after in (
+                replace(outcome, confirmed_at=""),
+                replace(before, confirmed_at=outcome.confirmed_at),
+            )
+        if (
+            not observation.confirmed_at
+            or observation != replace(before, confirmed_at=observation.confirmed_at)
+        ):
+            return False
+        after = confirm_copilot_request(outcome, observation.confirmed_at)
+        # A pre-send observation is stale, but must not prevent saving the sender's result.
+        if not after.confirmed_at and current == outcome:
+            return False
+    if after is None:
         cycles.pop(key, None)
     else:
-        cycles[key] = update.after
+        cycles[key] = after
     return True
 
 
