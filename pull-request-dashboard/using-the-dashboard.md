@@ -79,7 +79,7 @@ For PRs opened by Renovate or Dependabot, one completed Copilot review satisfies
 
 The dashboard may retry once after a generic Copilot error on the same head. A second error releases the gate for that head. A quota notice is not a completed review. Without fallback credentials, the dashboard releases an idle gate after a quota notice. With a fallback requester, it can retry and keep waiting under the normal rules.
 
-After the dashboard requests a review, it gives GitHub 15 minutes to show Copilot as a requested reviewer. The review does not have to finish in that time. Once the dashboard sees the pending request, it gives Copilot two hours to finish.
+After the dashboard requests a review, GitHub has 15 minutes to list Copilot as a requested reviewer. Copilot then has two hours to finish, starting at GitHub's request timestamp, even if the dashboard refreshes later. If GitHub supplies no timestamp, the dashboard must see the pending request within 15 minutes and starts the two-hour wait when it sees it.
 
 On the next refresh after either deadline, the dashboard stops waiting for that review without sending a duplicate request for the same commit. Pending required checks keep their four-hour handoff limit. Neither timeout overrides GitHub's merge requirements or feedback that still needs author action.
 

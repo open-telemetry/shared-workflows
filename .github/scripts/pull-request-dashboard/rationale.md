@@ -511,8 +511,10 @@ the implementation understandable and operationally cheap.
 - The dispatch journal records a reservation before delivery calls GitHub. A
   returned success is not a review and does not guarantee GitHub will show
   Copilot as pending. An unconfirmed send has 15 minutes to become visible in
-  GitHub. Once the dashboard sees Copilot as a pending reviewer, the journal
-  records that observation and gives the review two hours to finish. At the
+  GitHub. A pending request gives Copilot two hours from GitHub's request
+  event, not from the next refresh. Without an event timestamp, only an
+  observation within the first 15 minutes starts that wait. Pending status
+  confirms a request on the PR but cannot identify the head it targeted. At the
   next refresh after either deadline, the dashboard releases the Copilot
   gate and does not retry the same head on the basis of silence alone.
 - The reviewers column marks Copilot pending when its gate is outstanding and

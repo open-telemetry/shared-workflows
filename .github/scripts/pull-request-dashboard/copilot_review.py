@@ -110,6 +110,28 @@ def copilot_review_in_flight(cycle: CopilotReviewCycle | None) -> bool:
     return cycle is not None and cycle.phase in ("sending", "accepted", "unknown")
 
 
+def pending_copilot_request(requests: Sequence[ReviewRequest]) -> ReviewRequest | None:
+    return next((request for request in requests if is_copilot_reviewer(request)), None)
+
+
+def confirm_copilot_request(
+    cycle: CopilotReviewCycle, request: ReviewRequest, now: datetime,
+) -> CopilotReviewCycle:
+    # Pending reviewers belong to the PR, not a head. Keep the send's original phase.
+    if cycle.confirmed_at or not copilot_review_in_flight(cycle):
+        return cycle
+    start = parse_ts(cycle.sent_at or cycle.reserved_at)
+    if start is None:
+        return cycle
+    requested = parse_ts(request.requested_at) if request.requested_at else now
+    if requested is None or requested.tzinfo is None:
+        raise RuntimeError("GitHub returned a Copilot request with an invalid timestamp")
+    # GitHub timestamps have second precision, while local dispatch times include microseconds.
+    if start.replace(microsecond=0) <= requested < start + COPILOT_CONFIRMATION_WAIT:
+        return replace(cycle, confirmed_at=format_ts(requested))
+    return cycle
+
+
 def _new_copilot_notices(
     cycle: CopilotReviewCycle,
     reviews: Sequence[Review],
@@ -160,7 +182,7 @@ def refresh_copilot_review_cycle(
     now: datetime,
     *,
     fallback_available: bool,
-    pending_request: bool = False,
+    pending_request: ReviewRequest | None = None,
 ) -> CopilotReviewCycle | None:
     if now.tzinfo is None:
         raise ValueError("Copilot review cycle requires a timezone-aware clock")
@@ -199,8 +221,8 @@ def refresh_copilot_review_cycle(
         limit = COPILOT_REVIEW_WAIT
         if copilot_review_in_flight(cycle):
             # A requestReviews response alone does not confirm that GitHub queued the review.
-            if pending_request and cycle.sent_at and not cycle.confirmed_at:
-                cycle = replace(cycle, phase="accepted", confirmed_at=format_ts(now))
+            if pending_request is not None:
+                cycle = confirm_copilot_request(cycle, pending_request, now)
             if cycle.confirmed_at:
                 window_start = cycle.confirmed_at
             else:

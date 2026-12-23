@@ -11,6 +11,7 @@ from typing import Literal
 
 from copilot_review import (
     COPILOT_REVIEW_ERROR_LIMIT,
+    confirm_copilot_request,
     copilot_quota_issue,
     copilot_review_error_count,
     copilot_review_ids,
@@ -19,7 +20,7 @@ from copilot_review import (
     copilot_review_window_expired,
     dependency_bot_has_completed_review,
     is_copilot_quota_failure,
-    is_copilot_reviewer,
+    pending_copilot_request,
     refresh_copilot_review_cycle,
     stale_request_reason,
 )
@@ -52,7 +53,7 @@ def _preflight_decision(
     error_count = copilot_review_error_count(reviews, snapshot.head_sha)
     if error_count >= COPILOT_REVIEW_ERROR_LIMIT:
         return "blocked", f"Copilot reported {error_count} errors on head {snapshot.head_sha}"
-    if any(is_copilot_reviewer(request) for request in snapshot.review_requests):
+    if pending_copilot_request(snapshot.review_requests) is not None:
         return "blocked", "Copilot is already a pending reviewer"
     return "eligible", ""
 
@@ -87,7 +88,21 @@ def deliver_copilot_review_requests(
             def record() -> int:
                 nonlocal applied
                 cycles = load_copilot_review_cycles()
-                applied = apply_copilot_review_cycle_update(cycles, key, update)
+                current = cycles.get(key)
+                before, after = update.before, update.after
+                # A refresh can observe the queued request while the RPC is returning.
+                # Merge only that observation, never a different reservation or outcome.
+                if (
+                    reservation is not None and before == reservation
+                    and current is not None and current.confirmed_at
+                    and current.dispatch_id == reservation.dispatch_id
+                ):
+                    before = replace(reservation, confirmed_at=current.confirmed_at)
+                    if after is not None and after.dispatch_id == reservation.dispatch_id:
+                        after = replace(after, confirmed_at=current.confirmed_at)
+                applied = apply_copilot_review_cycle_update(
+                    cycles, key, CopilotReviewCycleUpdate(before, after),
+                )
                 if applied:
                     save_copilot_review_cycles(cycles)
                 return 0
@@ -127,6 +142,11 @@ def deliver_copilot_review_requests(
                     commit_cycle_update(CopilotReviewCycleUpdate(observed_cycle, complete))
                 continue
             if decision == "blocked":
+                pending = pending_copilot_request(snapshot.review_requests)
+                if observed_cycle is not None and pending is not None:
+                    confirmed = confirm_copilot_request(observed_cycle, pending, utc_now())
+                    if confirmed != observed_cycle:
+                        commit_cycle_update(CopilotReviewCycleUpdate(observed_cycle, confirmed))
                 print(
                     f"skipping Copilot review request for PR #{pr_number}: {reason}",
                     file=sys.stderr,

@@ -418,7 +418,7 @@ def resolve_routing(routing_input: RoutingInput) -> RoutingOutcome:
             and facts.conflicts != "yes"
             and facts.required_checks_settled
             and not facts.ci_failing_count
-            and not facts.copilot_review_outstanding
+            and (not facts.copilot_review_outstanding or facts.copilot_gate_expired)
         )
         started_at = parse_ts(started)
         if (eligible or started_at is not None) and (

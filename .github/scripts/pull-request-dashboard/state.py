@@ -60,6 +60,7 @@ FULL_PUBLISH_DELIVERED_FILE = "full-publish-delivered.json"
 # Routing facts record the base branch of a confirmed merge conflict.
 # Draft review intents are tracked separately from routed PRs.
 DASHBOARD_STATE_VERSION = 35
+FIRST_APPROVER_AUTHORIZED_COMMAND_VERSION = 34
 DASHBOARD_STATE_COMPATIBLE_VERSIONS = (20, 21, 23)
 # Rendering of the repository-wide dashboard issue.
 DASHBOARD_RENDER_REVISION = 5
@@ -1099,6 +1100,10 @@ def encode_stored_result(result: StoredDashboardResult) -> dict[str, Any]:
 
 
 def decode_dashboard_state(value: Mapping[str, Any]) -> DashboardState:
+    version = value.get("version")
+    commands_authorized = (
+        type(version) is int and FIRST_APPROVER_AUTHORIZED_COMMAND_VERSION <= version <= DASHBOARD_STATE_VERSION
+    )
     raw_prs = value.get("prs")
     if not isinstance(raw_prs, dict):
         raw_prs = {}
@@ -1117,8 +1122,7 @@ def decode_dashboard_state(value: Mapping[str, Any]) -> DashboardState:
                 raw_result,
                 pr_number_hint=pr_number,
             )
-            # Only current-version manual intents are known to require approver membership.
-            if value.get("version") != DASHBOARD_STATE_VERSION and result.facts.manual_review_commands:
+            if not commands_authorized and result.facts.manual_review_commands:
                 result = replace(result, facts=result.facts.with_changes(manual_review_commands=()))
             results.append(result)
             decoded_pr_numbers.add(pr_number)
@@ -1472,7 +1476,7 @@ def _decode_copilot_review_cycle(entry: Any) -> CopilotReviewCycle:
         or not isinstance(started_at, str) or not isinstance(reserved_at, str)
         or not isinstance(sent_at, str)
         or not isinstance(confirmed_at, str)
-        or (bool(confirmed_at) and not sent_at)
+        or (bool(confirmed_at) and not (sent_at or reserved_at))
         or not isinstance(ids, list)
         or any(type(value) is not int or value <= 0 for value in ids)
         or reason not in ("", "quota", "errors", "requests", "timeout")
@@ -1678,15 +1682,18 @@ def record_copilot_review_cycle_observations() -> None:
         if update is None or update.after is None or not facts.head_sha:
             continue
         before, after = update.before, update.after
-        # The dispatcher owns sending reservations and unreviewed head or window resets.
-        if (
-            before is not None and (
-                before.phase == "sending"
-                or (before.head_sha != after.head_sha and after.phase != "complete")
-                or (after.phase == "ready" and before.started_at != after.started_at)
-            )
-        ):
-            continue
+        # Only the dispatcher can settle a reservation. A pending observation
+        # can add its timestamp without taking ownership of the send.
+        if before is not None:
+            if before.phase == "sending" and (
+                before.confirmed_at or not after.confirmed_at
+                or after != replace(before, confirmed_at=after.confirmed_at)
+            ):
+                continue
+            if before.head_sha != after.head_sha and after.phase != "complete":
+                continue
+            if after.phase == "ready" and before.started_at != after.started_at:
+                continue
         apply_copilot_review_cycle_update(cycles, key, update)
     save_copilot_review_cycles(cycles)
 

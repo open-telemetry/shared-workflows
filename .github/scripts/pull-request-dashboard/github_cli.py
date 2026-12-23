@@ -11,6 +11,8 @@ from fnmatch import fnmatchcase
 from typing import Any, Callable, TypeVar
 from urllib.parse import quote, urlparse
 
+from utils import is_copilot_reviewer_login
+
 
 GH_RETRY_ATTEMPTS = 4
 GH_RETRY_DELAY_SECONDS = 1.5
@@ -1386,6 +1388,9 @@ query($owner: String!, $name: String!, $number: Int!, $after: String) {
                     ... on ReviewRequestedEvent {
                         createdAt
                         requestedReviewer {
+                            ... on Bot {
+                                login
+                            }
                             ... on User {
                                 login
                             }
@@ -1442,13 +1447,15 @@ def fetch_review_requests(owner: str, repo_name: str, number: int) -> list[dict[
         if not page_info.get("hasNextPage"):
             break
         after = page_info.get("endCursor") or ""
-    human_reviewers = [
+    timed_reviewers = [
         reviewer for reviewer in reviewers
-        if reviewer.get("__typename") == "User" and reviewer.get("login")
+        if reviewer.get("login") and (
+            reviewer.get("__typename") == "User" or is_copilot_reviewer_login(reviewer["login"])
+        )
     ]
-    if human_reviewers:
+    if timed_reviewers:
         requested_at = _review_request_times(owner, repo_name, number)
-        for reviewer in human_reviewers:
+        for reviewer in timed_reviewers:
             timestamp = requested_at.get(reviewer["login"].casefold())
             if timestamp:
                 reviewer["requested_at"] = timestamp

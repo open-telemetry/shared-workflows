@@ -24,9 +24,11 @@ from dashboard_state_update import accept_dashboard_update, prepare_dashboard_up
 from dashboard_test_support import (
     actor,
     check_source,
+    copilot_review_cycle,
     issue_comment,
     pull_request_metadata,
     pull_request_source,
+    review_request,
     review_source,
     review_thread,
     review_thread_comment,
@@ -41,7 +43,7 @@ from pull_request_evaluation import (
 )
 from pull_request_source import normalize_reviews
 from routing_snapshot import RoutingSnapshot, fetch_routing_snapshot
-from state import DASHBOARD_STATE_VERSION, decode_dashboard_state, encode_dashboard_state, load_dashboard_state_cache
+from state import decode_dashboard_state, encode_dashboard_state, load_dashboard_state_cache
 
 
 NOW = datetime(2026, 8, 16, 12, tzinfo=timezone.utc)
@@ -83,6 +85,25 @@ class PreHandoffEvaluationTest(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual(opted_out.route, DashboardRoute.APPROVER)
         self.assertFalse(opted_out.facts.pre_handoff_review_pending)
+
+    @patch("pull_request_evaluation.utc_now", return_value=NOW)
+    async def test_copilot_timeout_still_schedules_the_first_dashboard_review(self, _clock):
+        config = replace(
+            self.config, require_clean_copilot_review_branches=frozenset({"main"}),
+            copilot_review_cycle=copilot_review_cycle(sent_at="2026-08-16T11:20:00Z"),
+        )
+        for requested, checks, waits in (
+            ("2026-08-16T11:25:00Z", (), False),
+            ("2026-08-16T11:55:00Z", (check_source(bucket="pending"),), False),
+            ("2026-08-16T11:55:00Z", (), True),
+        ):
+            with self.subTest(requested=requested, checks=checks):
+                result = await self.evaluate(pull_request_source(
+                    checks=checks, review_requests=(review_request("copilot", requested_at=requested),),
+                ), config=config)
+                self.assertEqual(result.route, DashboardRoute.AUTHOR)
+                self.assertEqual(result.facts.pre_handoff_review_pending, waits)
+                self.assertFalse(result.facts.copilot_review_request_needed)
 
     async def test_result_needs_bot_identity_and_all_review_threads_before_handoff(self):
         bot = actor("otelbot[bot]")
@@ -282,12 +303,20 @@ class DispatchReviewTest(unittest.TestCase):
     def test_legacy_accepted_state_discards_old_manual_review_authorization(self):
         data = encode_dashboard_state(self.accepted.return_value)
         path = self.directory / "dashboard-routing-state.json"
-        path.write_text(json.dumps({**data, "version": DASHBOARD_STATE_VERSION - 1}), encoding="utf-8")
+        path.write_text(json.dumps({**data, "version": 33}), encoding="utf-8")
         with patch("state.dashboard_state_path", return_value=path):
             self.accepted.return_value = load_dashboard_state_cache()
         self.assertEqual(self.dispatch(), [])
         self.post.assert_called_once()
         self.assertEqual(json.loads(self.post.call_args.kwargs["input_text"])["client_payload"]["request"], "auto")
+
+    def test_authorized_manual_command_survives_an_unrelated_pr_refresh(self):
+        data = encode_dashboard_state(self.accepted.return_value)
+        state = decode_dashboard_state({**data, "version": 34})
+        updated = state.with_result(8, stored_dashboard_result(8))
+        self.accepted.return_value = decode_dashboard_state(encode_dashboard_state(updated))
+        self.assertEqual(self.dispatch(), [])
+        self.assertEqual(set(load_review_dispatches(self.directory)), {"7:auto", "7:14"})
 
     def test_missing_base_does_not_consume_dispatch_attempts(self):
         self.snapshot.return_value = replace(self.snapshot.return_value, base_sha="")
