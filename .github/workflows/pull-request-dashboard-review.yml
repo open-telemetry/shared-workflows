@@ -60,7 +60,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+      - uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         id: read-token
         with:
           client-id: ${{ vars.OTELBOT_CLIENT_ID }}
@@ -79,7 +79,7 @@ jobs:
         run: |
           npm ci --prefix .github/scripts/pull-request-dashboard/review
           echo "$GITHUB_WORKSPACE/.github/scripts/pull-request-dashboard/review/node_modules/.bin" >> "$GITHUB_PATH"
-      - uses: github/gh-aw-firewall@ed492b3ba69a504411928cc4544f84019ca2bf07 # v0.29.30
+      - uses: github/gh-aw-firewall@0b4068d2fa449668aaa535dd18ad37edfa368b7e # v0.30.3
         id: firewall
         with:
           version: v0.29.30
@@ -126,7 +126,7 @@ jobs:
         if: needs.review.result == 'success'
         with:
           name: review-result
-      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+      - uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         id: write-token
         if: always()
         with:
