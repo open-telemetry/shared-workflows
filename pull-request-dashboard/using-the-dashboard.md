@@ -67,7 +67,7 @@ The status comment shows **Waiting on** and **Next step**. When the author needs
 
 Failing required checks put a PR with its human author even when review feedback is still open. A code scanning tool required by the base branch ruleset counts as a required check, including a neutral result that cannot determine the alerts the PR introduced. Optional check failures only appear when they match `non_blocking_check_patterns`. On the author route, they are shown alongside a required failure, never as the only check failure. On other routes, they can be shown separately.
 
-A conflict is a merge blocker, not an assignment to the author. It appears in the dashboard's Conflicts column, not in the live PR status comment. GitHub may not start automation on a conflicted head, so the dashboard does not time out missing checks or reviews during a conflict.
+A conflict is a merge blocker, not an assignment to the author. It appears in the dashboard's Conflicts column, not in the live PR status comment. Conflicts block new automatic Copilot requests and clear the handoff clock without resetting an existing Copilot dispatch deadline.
 
 The dashboard does not ask unattended automation to act on a PR. It can ask the human it identifies on a Copilot-authored PR to act. Known maintenance bots route to maintainers after one approval.
 
@@ -79,9 +79,9 @@ For PRs opened by Renovate or Dependabot, one completed Copilot review satisfies
 
 The dashboard may retry once after a generic Copilot error on the same head. A second error releases the gate for that head. A quota notice is not a completed review. Without fallback credentials, the dashboard releases an idle gate after a quota notice. With a fallback requester, it can retry and keep waiting under the normal rules.
 
-After the dashboard requests a review, GitHub has 15 minutes to list Copilot as a requested reviewer. Copilot then has two hours to finish, starting at GitHub's request timestamp, even if the dashboard refreshes later. If GitHub supplies no timestamp, the dashboard must see the pending request within 15 minutes and starts the two-hour wait when it sees it.
+If GitHub accepts the request for the expected head, Copilot has two hours from when the dashboard sends it. If the send has an ambiguous outcome, such as a GraphQL error or a response for a different head, the dashboard waits 15 minutes from the send. If delivery stops before recording an outcome, it waits 15 minutes from the reservation made before sending. A pending Copilot request blocks duplicate sends but does not change any deadline.
 
-On the next refresh after either deadline, the dashboard stops waiting for that review without sending a duplicate request for the same commit. Pending required checks keep their four-hour handoff limit. Neither timeout overrides GitHub's merge requirements or feedback that still needs author action.
+At the first refresh at or after the deadline, the dashboard stops waiting without retrying the same commit on silence alone. Pending required checks keep their separate four-hour handoff limit. Neither timeout overrides GitHub's merge requirements or feedback that still needs author action.
 
 ## One-time dashboard review
 
