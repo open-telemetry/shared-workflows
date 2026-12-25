@@ -18,7 +18,15 @@ from classification_policy import (
     DiscussionKind,
 )
 from classification_test_support import FakeClassificationOperation
-from dashboard_contracts import DashboardFacts, DashboardRoute, DashboardState, DraftReviewIntent
+from copilot_review import COPILOT_ERROR_BODY
+from dashboard_contracts import (
+    CopilotReviewCycle,
+    DashboardFacts,
+    DashboardRoute,
+    DashboardState,
+    DraftReviewIntent,
+    StoredDashboardResult,
+)
 from dashboard_override import render_command_reply
 from dashboard_state_update import accept_dashboard_update, prepare_dashboard_update
 from dashboard_test_support import (
@@ -56,10 +64,11 @@ class PreHandoffEvaluationTest(unittest.IsolatedAsyncioTestCase):
         required_approvals=1, pre_handoff_review_branches=frozenset({"main"}),
     )
 
-    async def evaluate(self, source, input=None, config=None, classifications=None):
+    async def evaluate(self, source, input=None, config=None, classifications=None, *, now=NOW):
         with (
             patch("pull_request_evaluation.fetch_pull_request_source", return_value=source),
-            patch("routing_decision.utc_now", return_value=NOW),
+            patch("pull_request_evaluation.utc_now", return_value=now),
+            patch("routing_decision.utc_now", return_value=now),
         ):
             return await evaluate_pull_request(
                 config or self.config,
@@ -86,8 +95,7 @@ class PreHandoffEvaluationTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(opted_out.route, DashboardRoute.APPROVER)
         self.assertFalse(opted_out.facts.pre_handoff_review_pending)
 
-    @patch("pull_request_evaluation.utc_now", return_value=NOW)
-    async def test_copilot_timeout_still_schedules_the_first_dashboard_review(self, _clock):
+    async def test_copilot_timeout_still_schedules_the_first_dashboard_review(self):
         config = replace(
             self.config, require_clean_copilot_review_branches=frozenset({"main"}),
             copilot_review_cycle=copilot_review_cycle(sent_at="2026-08-16T11:20:00Z"),
@@ -104,6 +112,89 @@ class PreHandoffEvaluationTest(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(result.route, DashboardRoute.AUTHOR)
                 self.assertEqual(result.facts.pre_handoff_review_pending, waits)
                 self.assertFalse(result.facts.copilot_review_request_needed)
+
+    async def test_copilot_retry_keeps_handoff_on_hold_until_dispatch_deadline(self):
+        config = replace(self.config, require_clean_copilot_review_branches=frozenset({"main"}))
+        initial = await self.evaluate(
+            pull_request_source(), config=config, now=NOW - timedelta(hours=2),
+        )
+        self.assertEqual(DashboardRoute.AUTHOR, initial.route)
+        self.assertTrue(initial.facts.copilot_review_request_needed)
+        self.assertEqual("2026-08-16T10:00:00+00:00", initial.facts.route_held_since)
+        dispatched = copilot_review_cycle(
+            started_at="2026-08-16T10:05:00Z", sent_at="2026-08-16T10:05:00Z",
+        )
+        confirmed = await self.evaluate(
+            pull_request_source(review_requests=(
+                review_request("copilot", requested_at="2026-08-16T10:06:00Z"),
+            )),
+            PullRequestEvaluationInput(7, StoredDashboardResult.from_evaluation(initial)),
+            config=replace(config, copilot_review_cycle=dispatched),
+            now=NOW - timedelta(hours=1, minutes=54),
+        )
+        confirmation = confirmed.facts.copilot_review_cycle_update
+        self.assertIsNotNone(confirmation)
+        cycle = confirmation.after
+        self.assertIsNotNone(cycle)
+        self.assertEqual("2026-08-16T10:06:00+00:00", cycle.confirmed_at)
+
+        source = pull_request_source(reviews=(review_source(
+            actor=actor("copilot-pull-request-reviewer[bot]"), body=COPILOT_ERROR_BODY,
+            submitted_at="2026-08-16T12:00:30Z",
+        ),))
+        for dashboard_review_enabled in (False, True):
+            with self.subTest(dashboard_review_enabled=dashboard_review_enabled):
+                settings = replace(
+                    config, copilot_review_cycle=cycle,
+                    pre_handoff_review_branches=(
+                        config.pre_handoff_review_branches if dashboard_review_enabled else frozenset()
+                    ),
+                )
+                retry = await self.evaluate(
+                    source, PullRequestEvaluationInput(7, StoredDashboardResult.from_evaluation(confirmed)),
+                    config=settings, now=NOW + timedelta(minutes=1),
+                )
+                self.assertFalse(retry.facts.pre_handoff_review_pending)
+                self.assertEqual(DashboardRoute.AUTHOR, retry.route)
+                self.assertTrue(retry.facts.copilot_review_request_needed)
+                self.assertFalse(retry.facts.copilot_gate_expired)
+                self.assertFalse(retry.facts.pre_handoff_review_since)
+
+                retry_update = retry.facts.copilot_review_cycle_update
+                self.assertIsNotNone(retry_update)
+                expired = await self.evaluate(
+                    source, PullRequestEvaluationInput(7, StoredDashboardResult.from_evaluation(retry)),
+                    config=replace(settings, copilot_review_cycle=retry_update.after),
+                    now=NOW + timedelta(minutes=5),
+                )
+                self.assertTrue(expired.facts.copilot_gate_expired)
+                self.assertFalse(expired.facts.copilot_review_request_needed)
+                self.assertEqual(dashboard_review_enabled, expired.facts.pre_handoff_review_pending)
+                self.assertEqual(
+                    DashboardRoute.AUTHOR if dashboard_review_enabled else DashboardRoute.APPROVER,
+                    expired.route,
+                )
+
+    async def test_inactive_copilot_cycle_uses_the_routing_clock(self):
+        source = pull_request_source()
+        head = source.pull_request.head_sha
+        previous = stored_dashboard_result(7, facts=DashboardFacts(
+            head_sha=head, route_held_since="2026-08-16T10:00:00Z",
+        ))
+        for cycle in (
+            CopilotReviewCycle(head),
+            copilot_review_cycle(head, phase="limited", request_count=3, limit_reason="requests"),
+        ):
+            with self.subTest(cycle=cycle):
+                result = await self.evaluate(
+                    source, PullRequestEvaluationInput(7, previous_result=previous),
+                    config=replace(
+                        self.config, require_clean_copilot_review_branches=frozenset({"main"}),
+                        copilot_review_cycle=cycle,
+                    ),
+                )
+                self.assertTrue(result.facts.copilot_gate_expired)
+                self.assertTrue(result.facts.pre_handoff_review_pending)
 
     async def test_result_needs_bot_identity_and_all_review_threads_before_handoff(self):
         bot = actor("otelbot[bot]")

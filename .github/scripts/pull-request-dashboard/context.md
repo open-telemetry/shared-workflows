@@ -285,8 +285,10 @@ A missing report does not start the clock while the pull request remains on an
 existing reviewer route. Conflicts clear the handoff clock. Required checks
 may hold a handoff for four hours. For Copilot, the dispatch journal allows
 15 minutes for a request to appear and two hours for a confirmed review to
-finish. Releasing a hold that kept the pull request with its author starts a
-fresh reviewer wait. A release between reviewer routes keeps the existing wait.
+finish. An eligible retry waits on the journal's deadline as well. Without an
+active dispatch cycle, the two-hour routing clock caps the Copilot hold.
+Releasing a hold that kept the pull request with its author starts a fresh
+reviewer wait. A release between reviewer routes keeps the existing wait.
 
 ### Reviewer handoff
 

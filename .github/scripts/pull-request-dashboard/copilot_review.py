@@ -262,6 +262,19 @@ def refresh_copilot_review_cycle(
     return cycle
 
 
+def copilot_review_cycle_active(facts: DashboardFacts) -> bool:
+    if facts.copilot_review_request_in_flight:
+        return True
+    update = facts.copilot_review_cycle_update
+    cycle = update.after if update is not None else None
+    return (
+        cycle is not None
+        and cycle.head_sha == facts.head_sha
+        and cycle.phase == "ready"
+        and cycle.request_count > 0
+    )
+
+
 def copilot_review_gate_disabled(facts: DashboardFacts) -> bool:
     if facts.copilot_review_exists and not facts.copilot_review_stale:
         return False

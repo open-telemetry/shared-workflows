@@ -11,6 +11,7 @@ from typing import Any
 from classification_policy import normalize_discussion_action
 from copilot_review import (
     COPILOT_REVIEW_WAIT,
+    copilot_review_cycle_active,
     copilot_review_outstanding,
     copilot_review_unreported,
     set_copilot_review_request_needed,
@@ -184,7 +185,7 @@ def _hold_route_until_gates_settle(
     ci_expired = checks_unreported and held_for is not None and held_for >= GATE_HOLD_LIMIT
     copilot_expired = facts.copilot_review_unreported and held_for is not None and (
         facts.copilot_review_request_limit_reason == "timeout"
-        or (not facts.copilot_review_request_in_flight and held_for >= COPILOT_REVIEW_WAIT)
+        or (not copilot_review_cycle_active(facts) and held_for >= COPILOT_REVIEW_WAIT)
     )
     gates_outstanding = gates_enabled and (
         (checks_unreported and not ci_expired)
