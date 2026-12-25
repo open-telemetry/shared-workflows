@@ -512,11 +512,12 @@ the implementation understandable and operationally cheap.
   returned success is not a review and does not guarantee GitHub will show
   Copilot as pending. An unconfirmed send has 15 minutes to become visible in
   GitHub. A pending request gives Copilot two hours from GitHub's request
-  event, not from the next refresh. Without an event timestamp, only an
-  observation within the first 15 minutes starts that wait. Pending status
-  confirms a request on the PR but cannot identify the head it targeted. At the
-  next refresh after either deadline, the dashboard releases the Copilot
-  gate and does not retry the same head on the basis of silence alone.
+  event, not from the next refresh. If the event timestamp is missing or
+  predates the dispatch, the two-hour wait starts when Copilot is observed
+  pending, but only if that observation falls within the first 15 minutes.
+  Pending status confirms a request on the PR but cannot identify the head
+  it targeted. At the next refresh after either deadline, the dashboard
+  releases the Copilot gate and does not retry the same head on silence alone.
 - The reviewers column marks Copilot pending when its gate is outstanding and
   GitHub lists it as requested. A held handoff can show the badge sooner, as
   soon as the dashboard plans to request a missing or stale review or has a

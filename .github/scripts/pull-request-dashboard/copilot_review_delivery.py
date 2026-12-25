@@ -134,7 +134,7 @@ def deliver_copilot_review_requests(
                 pending = pending_copilot_request(snapshot.review_requests)
                 if observed_cycle is not None and pending is not None:
                     confirmed = confirm_copilot_request(
-                        observed_cycle, pending.requested_at or format_ts(utc_now()),
+                        observed_cycle, pending.requested_at, observed_at=utc_now(),
                     )
                     if confirmed != observed_cycle:
                         commit_cycle_update(CopilotReviewCycleUpdate(observed_cycle, confirmed))

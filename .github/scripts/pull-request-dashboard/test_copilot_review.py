@@ -549,23 +549,24 @@ class CopilotReviewCycleTest(unittest.TestCase):
 
     def test_visible_request_gets_two_hours_from_first_confirmation(self) -> None:
         for phase in ("accepted", "unknown"):
-            with self.subTest(phase=phase):
-                cycle = copilot_review_cycle("current-head", phase=phase)
-                observed = self.NOW + timedelta(minutes=10)
-                pending = review_request("copilot")
-                confirmed = self.refresh(cycle, now=observed, pending=pending)
-                self.assertEqual(format_ts(observed), confirmed.confirmed_at)
-                self.assertEqual(phase, confirmed.phase)
-                deadline = observed + timedelta(hours=2)
-                self.assertEqual(confirmed, self.refresh(
-                    confirmed, now=deadline - timedelta(seconds=1), pending=pending,
-                ))
-                self.assertEqual(confirmed, self.refresh(
-                    confirmed, now=deadline - timedelta(seconds=1),
-                ))
-                limited = self.refresh(confirmed, now=deadline, pending=pending)
-                self.assertEqual("timeout", limited.limit_reason)
-                self.assertEqual(limited, self.refresh(limited, now=deadline, pending=pending))
+            for requested_at in ("", "2026-08-16T07:45:00Z"):
+                with self.subTest(phase=phase, requested_at=requested_at):
+                    cycle = copilot_review_cycle("current-head", phase=phase)
+                    observed = self.NOW + timedelta(minutes=5)
+                    pending = review_request("copilot", requested_at=requested_at)
+                    confirmed = self.refresh(cycle, now=observed, pending=pending)
+                    self.assertEqual(format_ts(observed), confirmed.confirmed_at)
+                    self.assertEqual(phase, confirmed.phase)
+                    self.assertEqual(confirmed, self.refresh(
+                        confirmed, now=self.NOW + timedelta(minutes=16), pending=pending,
+                    ))
+                    deadline = observed + timedelta(hours=2)
+                    self.assertEqual(confirmed, self.refresh(
+                        confirmed, now=deadline - timedelta(seconds=1),
+                    ))
+                    limited = self.refresh(confirmed, now=deadline, pending=pending)
+                    self.assertEqual("timeout", limited.limit_reason)
+                    self.assertEqual(limited, self.refresh(limited, now=deadline, pending=pending))
 
     def test_late_refresh_uses_the_event_time_for_both_deadlines(self) -> None:
         cycle = copilot_review_cycle("current-head")
@@ -581,6 +582,7 @@ class CopilotReviewCycleTest(unittest.TestCase):
                 late = self.refresh(cycle, now=observed, pending=replace(pending, requested_at=timestamp))
                 self.assertEqual("timeout", late.limit_reason)
                 self.assertFalse(late.confirmed_at)
+                self.assertEqual(late, self.refresh(late, now=observed, pending=pending))
 
     def test_request_event_in_the_same_second_as_dispatch_counts(self) -> None:
         cycle = copilot_review_cycle("current-head", sent_at="2026-08-16T08:00:00.500Z")
@@ -1254,6 +1256,23 @@ class CopilotReviewDeliveryTest(unittest.TestCase):
         self.snapshot = replace(self.snapshot, review_requests=())
         self.assertEqual([], self.deliver())
         self.assertEqual(confirmed, load_copilot_review_cycles()["7"])
+        self.request.assert_not_called()
+
+    def test_pending_observation_with_an_old_event_confirms_only_within_the_window(self) -> None:
+        cycle = copilot_review_cycle(self.snapshot.head_sha)
+        self.snapshot = replace(self.snapshot, review_requests=(
+            review_request("copilot", requested_at="2026-08-16T07:45:00Z"),
+        ))
+        for minutes in (5, 15):
+            with self.subTest(minutes=minutes):
+                self.commit(lambda: save_copilot_review_cycles({"7": cycle}))
+                self.now = datetime(2026, 8, 16, 8, minutes, tzinfo=timezone.utc)
+                self.assertEqual([], self.deliver())
+                self.restore()
+                confirmed_at = format_ts(self.now) if minutes == 5 else ""
+                self.assertEqual(
+                    replace(cycle, confirmed_at=confirmed_at), load_copilot_review_cycles()["7"],
+                )
         self.request.assert_not_called()
 
     def test_pending_observation_during_send_preserves_the_senders_outcome(self) -> None:
