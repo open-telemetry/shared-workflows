@@ -387,6 +387,43 @@ class StateTest(unittest.TestCase):
         self.assertTrue(apply_copilot_review_cycle_update(cycles, "7", update))
         self.assertEqual(cycles["7"], outcome)
 
+    def test_interrupted_timeout_cannot_overwrite_a_concurrent_sender(self) -> None:
+        reservation = copilot_review_cycle(
+            "current-head", phase="sending", sent_at="", reserved_at="2026-08-16T08:00:00Z",
+        )
+        timeout = replace(reservation, phase="limited", limit_reason="timeout")
+        for phase in ("accepted", "unknown"):
+            outcome = replace(reservation, phase=phase, sent_at="2026-08-16T08:00:10Z")
+            cycles = {"7": timeout}
+            self.assertFalse(apply_copilot_review_cycle_update(
+                cycles, "7", CopilotReviewCycleUpdate(reservation, outcome), owns_reservation=True,
+            ))
+            self.assertEqual(timeout, cycles["7"])
+
+        with (
+            tempfile.TemporaryDirectory() as directory,
+            patch("state._state_dir", Path(directory)),
+            patch("state._using_delivery_state", False),
+        ):
+            save_dashboard_state_cache(dashboard_state(stored_dashboard_result(
+                7, facts=dashboard_facts(
+                    head_sha=reservation.head_sha, copilot_review_request_limit_reason="timeout",
+                    copilot_review_cycle_update=CopilotReviewCycleUpdate(reservation, timeout),
+                ),
+            )))
+            for current in (
+                replace(reservation, phase="accepted", sent_at="2026-08-16T08:00:10Z"),
+                replace(reservation, phase="unknown", sent_at="2026-08-16T08:00:10Z"),
+                replace(reservation, confirmed_at="2026-08-16T08:05:00Z"),
+                replace(reservation, dispatch_id="newer", request_count=2),
+                None,
+            ):
+                with self.subTest(current=current):
+                    cycles = {"7": current} if current is not None else {}
+                    save_copilot_review_cycles(cycles)
+                    record_copilot_review_cycle_observations()
+                    self.assertEqual(cycles, load_copilot_review_cycles())
+
     def test_coverage_checkpoint_does_not_complete_a_newer_dispatch(self) -> None:
         with (
             tempfile.TemporaryDirectory() as directory,
@@ -552,9 +589,9 @@ class StateTest(unittest.TestCase):
                             head_sha="current-head",
                             copilot_review_quota_exhausted=True,
                             copilot_review_request_in_flight=in_flight,
-                            copilot_review_request_limit_reason="timeout" if phase == "sending" else "",
+                            copilot_review_request_limit_reason="quota" if phase == "sending" else "",
                             copilot_review_cycle_update=CopilotReviewCycleUpdate(
-                                cycle, replace(cycle, phase="limited", limit_reason="timeout")
+                                cycle, replace(cycle, phase="limited", limit_reason="quota")
                                 if phase == "sending" else cycle,
                             ),
                         ),
@@ -590,7 +627,7 @@ class StateTest(unittest.TestCase):
                     record_copilot_review_cycle_observations()
                     self.assertEqual(cycle, load_copilot_review_cycles()["7"])
 
-    def test_checkpointing_does_not_clear_or_renew_a_paused_budget(self) -> None:
+    def test_fallback_checkpoint_does_not_rewind_or_change_the_request_budget(self) -> None:
         cycle = copilot_review_cycle(
             "current-head", requester="fallback", phase="limited",
             request_count=2, limit_reason="quota",
@@ -599,14 +636,20 @@ class StateTest(unittest.TestCase):
             cycle, (), "current-head", datetime(2026, 8, 16, 13, tzinfo=timezone.utc),
             fallback_available=True,
         )
+        self.assertIsNotNone(resumed)
         with (
             tempfile.TemporaryDirectory() as directory,
             patch("state._state_dir", Path(directory)),
             patch("state._using_delivery_state", False),
         ):
-            for after in (None, resumed):
-                with self.subTest(after=after):
-                    save_copilot_review_cycles({"7": cycle})
+            for current, after in (
+                (cycle, None),
+                (cycle, replace(resumed, request_count=1)),
+                (replace(resumed, started_at="2026-08-16T12:55:00Z"), resumed),
+                (replace(cycle, dispatch_id="newer"), resumed),
+            ):
+                with self.subTest(current=current, after=after):
+                    save_copilot_review_cycles({"7": current})
                     save_dashboard_state_cache(dashboard_state(stored_dashboard_result(
                         7, facts=dashboard_facts(
                             head_sha="current-head", copilot_review_fallback_available=True,
@@ -614,7 +657,7 @@ class StateTest(unittest.TestCase):
                         ),
                     )))
                     record_copilot_review_cycle_observations()
-                    self.assertEqual({"7": cycle}, load_copilot_review_cycles())
+                    self.assertEqual({"7": current}, load_copilot_review_cycles())
 
     def test_terminal_policy_decisions_are_checkpointed_without_a_request_intent(self) -> None:
         errors = tuple(review_source(

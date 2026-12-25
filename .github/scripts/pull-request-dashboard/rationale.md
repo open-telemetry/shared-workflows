@@ -493,9 +493,10 @@ the implementation understandable and operationally cheap.
   review, so a quota notice does not permanently disable requests.
 - The optional `COPILOT_REVIEW_FALLBACK_TOKEN` changes the requester after quota
   exhaustion. An idle quota-blocked cycle releases the Copilot gate while
-  fallback credentials are absent. Restoring credentials can start a new retry
-  window without resetting the request count. Required checks and actionable
-  feedback still apply.
+  fallback credentials are absent. Restoring credentials starts a retry window
+  if attempts remain, without resetting the request count. The window starts
+  even if a pending request prevents another send. Required checks and
+  actionable feedback still apply.
 - A first-review request is reachable only where a re-request already is — the
   pull request would otherwise route to reviewers or maintainers, and Copilot is
   not already a pending requested reviewer.
@@ -518,6 +519,8 @@ the implementation understandable and operationally cheap.
   Pending status confirms a request on the PR but cannot identify the head
   it targeted. At the next refresh after either deadline, the dashboard
   releases the Copilot gate and does not retry the same head on silence alone.
+  Once the journal records a timeout, a later request event cannot reopen the
+  gate for that dispatch.
 - The reviewers column marks Copilot pending when its gate is outstanding and
   GitHub lists it as requested. A held handoff can show the badge sooner, as
   soon as the dashboard plans to request a missing or stale review or has a

@@ -1721,18 +1721,24 @@ def record_copilot_review_cycle_observations() -> None:
         if update is None or update.after is None or not facts.head_sha:
             continue
         before, after = update.before, update.after
-        # Only the dispatcher can settle a reservation. A pending observation
-        # can add its timestamp without taking ownership of the send.
         if before is not None:
-            if before.phase == "sending" and (
-                before.confirmed_at or not after.confirmed_at
-                or after != replace(before, confirmed_at=after.confirmed_at)
-            ):
-                continue
+            if before.phase == "sending":
+                # Only the sender records the RPC outcome. Observations can
+                # confirm a reservation or expire its wait.
+                confirmed = replace(before, confirmed_at=before.confirmed_at or after.confirmed_at)
+                if after not in (confirmed, replace(confirmed, phase="limited", limit_reason="timeout")):
+                    continue
             if before.head_sha != after.head_sha and after.phase != "complete":
                 continue
             if after.phase == "ready" and before.started_at != after.started_at:
-                continue
+                if (
+                    before.phase != "limited" or before.limit_reason != "quota"
+                    or after != replace(
+                        before, requester="fallback", phase="ready", limit_reason="",
+                        started_at=after.started_at,
+                    )
+                ):
+                    continue
         apply_copilot_review_cycle_update(cycles, key, update)
     save_copilot_review_cycles(cycles)
 
