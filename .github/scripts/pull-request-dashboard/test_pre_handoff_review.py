@@ -103,23 +103,75 @@ class PreHandoffEvaluationTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(opted_out.route, DashboardRoute.APPROVER)
         self.assertFalse(opted_out.facts.pre_handoff_review_pending)
 
-    async def test_copilot_timeout_still_schedules_the_first_dashboard_review(self):
+    async def test_dispatch_timeout_schedules_first_dashboard_review_regardless_of_pending_status(self):
+        requests = (review_request("copilot", requested_at="2026-08-16T11:55:00Z"),)
+        for phase, sent_at, before_deadline in (
+            ("accepted", "2026-08-16T10:00:00Z", "2026-08-16T10:00:01Z"),
+            ("unknown", "2026-08-16T11:45:00Z", "2026-08-16T11:45:01Z"),
+        ):
+            for pending in ((), requests):
+                with self.subTest(phase=phase, pending=bool(pending)):
+                    config = replace(
+                        self.config, require_clean_copilot_review_branches=frozenset({"main"}),
+                        copilot_review_cycle=copilot_review_cycle(phase=phase, sent_at=before_deadline),
+                    )
+                    source = pull_request_source(review_requests=pending)
+                    before = await self.evaluate(source, config=config)
+                    self.assertFalse(before.facts.pre_handoff_review_pending)
+                    self.assertTrue(before.facts.copilot_review_request_in_flight)
+                    self.assertFalse(before.facts.copilot_review_request_needed)
+
+                    deadline_config = replace(
+                        config, copilot_review_cycle=copilot_review_cycle(phase=phase, sent_at=sent_at),
+                    )
+                    after = await self.evaluate(source, config=deadline_config)
+                    self.assertTrue(after.facts.pre_handoff_review_pending)
+                    self.assertTrue(after.facts.copilot_gate_expired)
+                    self.assertFalse(after.facts.copilot_review_request_needed)
+
+                    pending_ci = await self.evaluate(pull_request_source(
+                        checks=(check_source(bucket="pending"),), review_requests=pending,
+                    ), config=deadline_config)
+                    self.assertEqual(DashboardRoute.AUTHOR, pending_ci.route)
+                    self.assertFalse(pending_ci.facts.pre_handoff_review_pending)
+                    self.assertTrue(pending_ci.facts.copilot_gate_expired)
+                    self.assertFalse(pending_ci.facts.ci_gate_expired)
+
+    async def test_conflicts_reset_handoff_clock_without_resetting_dispatch_deadline(self):
+        self.isolate_journal()
         config = replace(
             self.config, require_clean_copilot_review_branches=frozenset({"main"}),
-            copilot_review_cycle=copilot_review_cycle(sent_at="2026-08-16T11:20:00Z"),
+            pre_handoff_review_branches=frozenset(),
         )
-        for requested, checks, waits in (
-            ("2026-08-16T11:25:00Z", (), False),
-            ("2026-08-16T11:55:00Z", (check_source(bucket="pending"),), False),
-            ("2026-08-16T11:55:00Z", (), True),
-        ):
-            with self.subTest(requested=requested, checks=checks):
-                result = await self.evaluate(pull_request_source(
-                    checks=checks, review_requests=(review_request("copilot", requested_at=requested),),
-                ), config=config)
-                self.assertEqual(result.route, DashboardRoute.AUTHOR)
-                self.assertEqual(result.facts.pre_handoff_review_pending, waits)
-                self.assertFalse(result.facts.copilot_review_request_needed)
+        cycle = copilot_review_cycle(sent_at="2026-08-16T10:00:00Z")
+        save_copilot_review_cycles({"7": cycle})
+        held = await self.evaluate_and_checkpoint(
+            pull_request_source(), config, NOW - timedelta(minutes=45),
+        )
+        self.assertTrue(held.facts.route_held_for_gates)
+        self.assertIsNotNone(held.facts.route_held_since)
+        conflicted = pull_request_source(pull_request=pull_request_metadata(mergeable="CONFLICTING"))
+        conflict = await self.evaluate_and_checkpoint(
+            conflicted, config, NOW - timedelta(minutes=15), held,
+        )
+        self.assertIsNone(conflict.facts.route_held_since)
+        self.assertEqual(cycle, load_copilot_review_cycles()["7"])
+
+        result = await self.evaluate_and_checkpoint(conflicted, config, NOW, conflict)
+        self.assertEqual("timeout", load_copilot_review_cycles()["7"].limit_reason)
+        self.assertIsNone(result.facts.route_held_since)
+        self.assertFalse(result.facts.copilot_review_request_needed)
+
+        released = await self.evaluate_and_checkpoint(
+            pull_request_source(), config, NOW + timedelta(minutes=1), result,
+        )
+        self.assertEqual(DashboardRoute.APPROVER, released.route)
+        self.assertTrue(released.facts.copilot_gate_expired)
+        self.assertFalse(released.facts.copilot_review_request_needed)
+
+        no_dispatch = replace(config, copilot_review_cycle=None)
+        result = await self.evaluate(conflicted, config=no_dispatch)
+        self.assertFalse(result.facts.copilot_review_request_needed)
 
     async def test_copilot_retry_keeps_handoff_on_hold_until_dispatch_deadline(self):
         config = replace(self.config, require_clean_copilot_review_branches=frozenset({"main"}))
@@ -129,22 +181,9 @@ class PreHandoffEvaluationTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(DashboardRoute.AUTHOR, initial.route)
         self.assertTrue(initial.facts.copilot_review_request_needed)
         self.assertEqual("2026-08-16T10:00:00+00:00", initial.facts.route_held_since)
-        dispatched = copilot_review_cycle(
+        cycle = copilot_review_cycle(
             started_at="2026-08-16T10:05:00Z", sent_at="2026-08-16T10:05:00Z",
         )
-        confirmed = await self.evaluate(
-            pull_request_source(review_requests=(
-                review_request("copilot", requested_at="2026-08-16T10:06:00Z"),
-            )),
-            PullRequestEvaluationInput(7, StoredDashboardResult.from_evaluation(initial)),
-            config=replace(config, copilot_review_cycle=dispatched),
-            now=NOW - timedelta(hours=1, minutes=54),
-        )
-        confirmation = confirmed.facts.copilot_review_cycle_update
-        self.assertIsNotNone(confirmation)
-        cycle = confirmation.after
-        self.assertIsNotNone(cycle)
-        self.assertEqual("2026-08-16T10:06:00+00:00", cycle.confirmed_at)
 
         source = pull_request_source(reviews=(review_source(
             actor=actor("copilot-pull-request-reviewer[bot]"), body=COPILOT_ERROR_BODY,
@@ -159,7 +198,7 @@ class PreHandoffEvaluationTest(unittest.IsolatedAsyncioTestCase):
                     ),
                 )
                 retry = await self.evaluate(
-                    source, PullRequestEvaluationInput(7, StoredDashboardResult.from_evaluation(confirmed)),
+                    source, PullRequestEvaluationInput(7, StoredDashboardResult.from_evaluation(initial)),
                     config=settings, now=NOW + timedelta(minutes=1),
                 )
                 self.assertFalse(retry.facts.pre_handoff_review_pending)
@@ -318,14 +357,6 @@ class PreHandoffEvaluationTest(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(released.facts.copilot_gate_expired)
         self.assertFalse(released.facts.copilot_review_request_needed)
         self.assertEqual(timeout, load_copilot_review_cycles()["7"])
-
-        save_copilot_review_cycles({"7": reservation})
-        first = await self.evaluate_and_checkpoint(pending, config, now)
-        self.assertEqual(DashboardRoute.AUTHOR, first.route)
-        self.assertFalse(first.facts.copilot_gate_expired)
-        self.assertEqual(
-            "2026-08-16T08:05:00+00:00", load_copilot_review_cycles()["7"].confirmed_at,
-        )
 
     async def test_timeout_and_failed_dispatch_release_handoff_without_another_attempt(self):
         for started in ("failed", (NOW - timedelta(hours=4)).isoformat()):

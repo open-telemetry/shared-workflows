@@ -614,28 +614,18 @@ class FetchReviewRequestsTest(unittest.TestCase):
         ], reviewers)
         self.assertEqual("timeline-next", query.call_args_list[2].args[1]["after"])
 
-    def test_fetches_request_time_when_only_copilot_is_pending(self) -> None:
-        bot = {"__typename": "Bot", "login": "copilot-pull-request-reviewer"}
-        pages = [
-            _review_requests_page([{"requestedReviewer": dict(bot)}]),
-            _review_requests_page([
-                {"createdAt": "2026-08-16T08:05:00Z", "requestedReviewer": bot},
-            ], connection="timelineItems"),
-        ]
-        with patch("github_cli.gh_graphql", side_effect=pages) as query:
-            reviewers = fetch_review_requests("owner", "repo", 7)
-        self.assertIn("... on Bot", query.call_args_list[1].args[0])
-        self.assertEqual(reviewers, [{**bot, "requested_at": "2026-08-16T08:05:00Z"}])
+    def test_does_not_fetch_timeline_without_human_reviewers(self) -> None:
+        for copilot_type in ("Bot", "User"):
+            with self.subTest(copilot_type=copilot_type):
+                page = _review_requests_page([
+                    {"requestedReviewer": {"__typename": copilot_type, "login": "copilot-pull-request-reviewer"}},
+                    {"requestedReviewer": {"__typename": "Bot", "login": "another-bot"}},
+                    {"requestedReviewer": {"__typename": "Team", "slug": "approvers"}},
+                ])
+                with patch("github_cli.gh_graphql", return_value=page) as query:
+                    fetch_review_requests("owner", "repo", 7)
 
-    def test_does_not_fetch_timeline_for_other_bot_and_team_requests(self) -> None:
-        page = _review_requests_page([
-            {"requestedReviewer": {"__typename": "Bot", "login": "another-bot"}},
-            {"requestedReviewer": {"__typename": "Team", "slug": "approvers"}},
-        ])
-        with patch("github_cli.gh_graphql", return_value=page) as query:
-            fetch_review_requests("owner", "repo", 7)
-
-        query.assert_called_once()
+                query.assert_called_once()
 
     def test_timeline_failure_is_not_treated_as_missing_timestamps(self) -> None:
         page = _review_requests_page([

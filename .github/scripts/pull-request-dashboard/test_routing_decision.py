@@ -854,7 +854,7 @@ class RoutingDecisionTest(RoutingTestMixin, unittest.TestCase):
                 self.assertFalse(result.facts.ci_gate_expired)
                 self.assertFalse(result.facts.copilot_review_request_needed)
 
-    def test_expired_ci_does_not_release_a_confirmed_review_still_in_flight(self) -> None:
+    def test_expired_ci_does_not_release_a_review_still_in_flight(self) -> None:
         result = self.resolve(
             dashboard_facts(
                 head_sha="abc", ci_failing_count=0, ci_pending_count=1,

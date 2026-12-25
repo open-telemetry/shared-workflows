@@ -396,9 +396,9 @@ class CopilotFirstReviewRequestTest(unittest.TestCase):
 class CopilotReviewCycleTest(unittest.TestCase):
     NOW = datetime(2026, 8, 16, 8, tzinfo=timezone.utc)
 
-    def refresh(self, cycle, reviews=(), *, head="current-head", now=None, fallback=True, pending=None):
+    def refresh(self, cycle, reviews=(), *, head="current-head", now=None, fallback=True):
         return refresh_copilot_review_cycle(
-            cycle, reviews, head, now or self.NOW, fallback_available=fallback, pending_request=pending,
+            cycle, reviews, head, now or self.NOW, fallback_available=fallback,
         )
 
     def notice(self, review_id=11, *, body=ERROR_BODY, **changes):
@@ -529,68 +529,28 @@ class CopilotReviewCycleTest(unittest.TestCase):
         ).copilot_review_request_needed)
         self.assertTrue(copilot_review_unreported(facts, enabled=True))
 
-    def test_unconfirmed_dispatch_expires_at_fifteen_minutes(self) -> None:
-        for phase in ("sending", "accepted", "unknown"):
+    def test_dispatch_deadline_is_based_on_the_outcome(self) -> None:
+        for phase, elapsed in (
+            ("sending", timedelta(minutes=15)),
+            ("unknown", timedelta(minutes=15)),
+            ("accepted", timedelta(hours=2)),
+        ):
             with self.subTest(phase=phase):
+                reserved_at = self.NOW + timedelta(minutes=1)
+                sent_at = reserved_at + timedelta(minutes=1, microseconds=500000)
                 cycle = copilot_review_cycle(
                     "current-head", phase=phase,
-                    sent_at="" if phase == "sending" else "2026-08-16T08:00:00Z",
+                    reserved_at=format_ts(reserved_at),
+                    sent_at="" if phase == "sending" else format_ts(sent_at),
                 )
-                before = self.NOW + timedelta(minutes=15, microseconds=-1)
-                self.assertEqual(cycle, self.refresh(cycle, now=before))
-                limited = self.refresh(cycle, now=self.NOW + timedelta(minutes=15))
+                deadline = (reserved_at if phase == "sending" else sent_at) + elapsed
+                self.assertEqual(cycle, self.refresh(cycle, now=deadline - timedelta(microseconds=1)))
+                limited = self.refresh(cycle, now=deadline)
                 self.assertEqual("limited", limited.phase)
                 self.assertEqual("timeout", limited.limit_reason)
-                fresh = self.refresh(
-                    cycle, head="next-head", now=self.NOW + timedelta(minutes=15),
-                )
+                fresh = self.refresh(cycle, head="next-head", now=deadline)
                 self.assertEqual("ready", fresh.phase)
                 self.assertEqual(0, fresh.request_count)
-
-    def test_visible_request_gets_two_hours_from_first_confirmation(self) -> None:
-        for phase in ("accepted", "unknown"):
-            for requested_at in ("", "2026-08-16T07:45:00Z"):
-                with self.subTest(phase=phase, requested_at=requested_at):
-                    cycle = copilot_review_cycle("current-head", phase=phase)
-                    observed = self.NOW + timedelta(minutes=5)
-                    pending = review_request("copilot", requested_at=requested_at)
-                    confirmed = self.refresh(cycle, now=observed, pending=pending)
-                    self.assertEqual(format_ts(observed), confirmed.confirmed_at)
-                    self.assertEqual(phase, confirmed.phase)
-                    self.assertEqual(confirmed, self.refresh(
-                        confirmed, now=self.NOW + timedelta(minutes=16), pending=pending,
-                    ))
-                    deadline = observed + timedelta(hours=2)
-                    self.assertEqual(confirmed, self.refresh(
-                        confirmed, now=deadline - timedelta(seconds=1),
-                    ))
-                    limited = self.refresh(confirmed, now=deadline, pending=pending)
-                    self.assertEqual("timeout", limited.limit_reason)
-                    self.assertEqual(limited, self.refresh(limited, now=deadline, pending=pending))
-
-    def test_late_refresh_uses_the_event_time_for_both_deadlines(self) -> None:
-        cycle = copilot_review_cycle("current-head")
-        observed = self.NOW + timedelta(minutes=40)
-        pending = review_request("copilot", requested_at="2026-08-16T08:05:00Z")
-        confirmed = self.refresh(cycle, now=observed, pending=pending)
-        self.assertEqual("2026-08-16T08:05:00+00:00", confirmed.confirmed_at)
-        self.assertEqual("accepted", confirmed.phase)
-        deadline = self.NOW + timedelta(hours=2, minutes=5)
-        self.assertEqual("timeout", self.refresh(cycle, now=deadline, pending=pending).limit_reason)
-        for timestamp in ("", "2026-08-16T07:59:59Z", "2026-08-16T08:15:00Z", "2026-08-16T08:40:00Z"):
-            with self.subTest(timestamp=timestamp):
-                late = self.refresh(cycle, now=observed, pending=replace(pending, requested_at=timestamp))
-                self.assertEqual("timeout", late.limit_reason)
-                self.assertFalse(late.confirmed_at)
-                self.assertEqual(late, self.refresh(late, now=observed, pending=pending))
-
-    def test_request_event_in_the_same_second_as_dispatch_counts(self) -> None:
-        cycle = copilot_review_cycle("current-head", sent_at="2026-08-16T08:00:00.500Z")
-        confirmed = self.refresh(
-            cycle, now=self.NOW + timedelta(minutes=40),
-            pending=review_request("copilot", requested_at="2026-08-16T08:00:00Z"),
-        )
-        self.assertEqual(format_ts(self.NOW), confirmed.confirmed_at)
 
     def test_old_head_coverage_closes_accepted_but_not_unknown_requests(self) -> None:
         completed = replace(self.notice(10), body="No issues.", submitted_at="2026-08-16T07:00:00Z")
@@ -601,10 +561,6 @@ class CopilotReviewCycleTest(unittest.TestCase):
         self.assertEqual(0, ready.request_count)
         unknown = replace(accepted, phase="unknown")
         self.assertEqual(unknown, self.refresh(unknown, (completed,), head="next-head"))
-        confirmed = self.refresh(
-            unknown, (completed,), head="next-head", pending=review_request("copilot"),
-        )
-        self.assertEqual(replace(unknown, confirmed_at=format_ts(self.NOW)), confirmed)
 
     def test_late_reservation_survives_original_cycle_deadline(self) -> None:
         reserved = self.NOW + timedelta(hours=1, minutes=59)
@@ -758,9 +714,8 @@ class CopilotReviewCycleTest(unittest.TestCase):
                 self.assertEqual(cycle, self.refresh(
                     cycle, (quota,), now=self.NOW + timedelta(minutes=14), fallback=False,
                 ))
-                expired = self.refresh(
-                    cycle, (quota,), now=self.NOW + timedelta(minutes=15), fallback=False,
-                )
+                deadline = timedelta(hours=2) if phase == "accepted" else timedelta(minutes=15)
+                expired = self.refresh(cycle, (quota,), now=self.NOW + deadline, fallback=False)
                 self.assertEqual("timeout", expired.limit_reason)
                 self.assertTrue(copilot_review_unreported(dashboard_facts(
                     copilot_review_quota_exhausted=True,
@@ -894,7 +849,7 @@ class CopilotReviewDeliveryTest(unittest.TestCase):
 
         return persist
 
-    def test_first_request_is_durable_and_not_repeated_without_confirmation(self) -> None:
+    def test_accepted_request_is_durable_even_when_not_pending(self) -> None:
         accepted = dashboard_state_path().read_bytes()
         self.assertEqual([], self.deliver())
         self.request.assert_called_once_with("PR_node")
@@ -1240,68 +1195,26 @@ class CopilotReviewDeliveryTest(unittest.TestCase):
         self.assertEqual([], self.deliver())
         self.request.assert_called_once()
 
-    def test_pending_observation_recovers_an_interrupted_send_without_resending(self) -> None:
+    def test_pending_request_blocks_resend_without_changing_the_journal(self) -> None:
         reservation = copilot_review_cycle(
             "current-head", phase="sending", sent_at="", reserved_at=format_ts(self.now),
         )
-        save_copilot_review_cycles({"7": reservation})
+        self.commit(lambda: save_copilot_review_cycles({"7": reservation}))
         self.now += timedelta(minutes=40)
         self.snapshot = replace(self.snapshot, review_requests=(
             review_request("copilot", requested_at="2026-08-16T08:05:00Z"),
         ))
         self.assertEqual([], self.deliver())
         self.restore()
-        confirmed = load_copilot_review_cycles()["7"]
-        self.assertEqual(replace(reservation, confirmed_at="2026-08-16T08:05:00+00:00"), confirmed)
+        self.assertEqual(reservation, load_copilot_review_cycles()["7"])
+        self.request.assert_not_called()
         self.snapshot = replace(self.snapshot, review_requests=())
         self.assertEqual([], self.deliver())
-        self.assertEqual(confirmed, load_copilot_review_cycles()["7"])
+        self.assertEqual(
+            replace(reservation, phase="limited", limit_reason="timeout"),
+            load_copilot_review_cycles()["7"],
+        )
         self.request.assert_not_called()
-
-    def test_pending_observation_with_an_old_event_confirms_only_within_the_window(self) -> None:
-        cycle = copilot_review_cycle(self.snapshot.head_sha)
-        self.snapshot = replace(self.snapshot, review_requests=(
-            review_request("copilot", requested_at="2026-08-16T07:45:00Z"),
-        ))
-        for minutes in (5, 15):
-            with self.subTest(minutes=minutes):
-                self.commit(lambda: save_copilot_review_cycles({"7": cycle}))
-                self.now = datetime(2026, 8, 16, 8, minutes, tzinfo=timezone.utc)
-                self.assertEqual([], self.deliver())
-                self.restore()
-                confirmed_at = format_ts(self.now) if minutes == 5 else ""
-                self.assertEqual(
-                    replace(cycle, confirmed_at=confirmed_at), load_copilot_review_cycles()["7"],
-                )
-        self.request.assert_not_called()
-
-    def test_pending_observation_during_send_preserves_the_senders_outcome(self) -> None:
-        def observe(pull_request_id, **kwargs):
-            head = self.request_review(pull_request_id, **kwargs)
-            reservation = load_copilot_review_cycles()["7"]
-            confirmed = refresh_copilot_review_cycle(
-                reservation, (), head, self.now, fallback_available=True,
-                pending_request=review_request("copilot"),
-            )
-            save_dashboard_state_cache(dashboard_state(stored_dashboard_result(
-                7, facts=dashboard_facts(
-                    head_sha=head, copilot_review_requested=True,
-                    copilot_review_cycle_update=CopilotReviewCycleUpdate(reservation, confirmed),
-                ),
-            )))
-            self.commit(record_copilot_review_cycle_observations)
-            self.assertEqual(
-                replace(reservation, confirmed_at=format_ts(self.now)), load_copilot_review_cycles()["7"],
-            )
-            return head
-
-        self.request.side_effect = observe
-        self.assertEqual([], self.deliver())
-        self.restore()
-        outcome = load_copilot_review_cycles()["7"]
-        self.assertEqual("accepted", outcome.phase)
-        self.assertEqual(format_ts(self.now), outcome.confirmed_at)
-        self.request.assert_called_once()
 
     def test_rpc_and_outcome_write_failures_both_report_and_keep_the_durable_barrier(self) -> None:
         calls = 0
@@ -1452,17 +1365,6 @@ class CopilotReviewDeliveryTest(unittest.TestCase):
     def test_definite_rejection_removes_first_reservation(self) -> None:
         self.request_error = CopilotReviewRequestRejected("permission denied")
         self.assertIn("permission denied", self.deliver()[0])
-        self.assertEqual({}, load_copilot_review_cycles())
-
-    def test_definite_rejection_releases_a_concurrently_confirmed_reservation(self) -> None:
-        def reject(*_args, **_kwargs):
-            reservation = load_copilot_review_cycles()["7"]
-            save_copilot_review_cycles({"7": replace(reservation, confirmed_at=format_ts(self.now))})
-            raise CopilotReviewRequestRejected("permission denied")
-
-        self.request.side_effect = reject
-        self.assertEqual(["PR #7: permission denied"], self.deliver())
-        self.restore()
         self.assertEqual({}, load_copilot_review_cycles())
 
     def test_definite_rejection_restores_a_previous_retry_budget(self) -> None:

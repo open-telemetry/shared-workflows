@@ -35,7 +35,7 @@ COPILOT_ERROR_BODY = (
 COPILOT_REVIEW_ERROR_LIMIT = 2
 COPILOT_REVIEW_REQUEST_LIMIT = COPILOT_REVIEW_ERROR_LIMIT + 1
 COPILOT_REVIEW_WAIT = timedelta(hours=2)
-COPILOT_CONFIRMATION_WAIT = timedelta(minutes=15)
+COPILOT_UNCERTAIN_WAIT = timedelta(minutes=15)
 
 
 def is_copilot_reviewer(
@@ -110,31 +110,8 @@ def copilot_review_in_flight(cycle: CopilotReviewCycle | None) -> bool:
     return cycle is not None and cycle.phase in ("sending", "accepted", "unknown")
 
 
-def pending_copilot_request(requests: Sequence[ReviewRequest]) -> ReviewRequest | None:
-    return next((request for request in requests if is_copilot_reviewer(request)), None)
-
-
-def confirm_copilot_request(
-    cycle: CopilotReviewCycle, requested_at: str, *, observed_at: datetime | None = None,
-) -> CopilotReviewCycle:
-    # Pending reviewers belong to the PR, not a head. Keep the send's original phase.
-    if cycle.confirmed_at or not copilot_review_in_flight(cycle):
-        return cycle
-    start = parse_ts(cycle.sent_at or cycle.reserved_at)
-    if start is None:
-        return cycle
-    deadline = start + COPILOT_CONFIRMATION_WAIT
-    if requested_at or observed_at is None:
-        requested = parse_ts(requested_at)
-        if requested is None or requested.tzinfo is None:
-            raise RuntimeError("GitHub returned a Copilot request with an invalid timestamp")
-        # GitHub timestamps have second precision, while local dispatch times include microseconds.
-        if requested >= start.replace(microsecond=0):
-            return replace(cycle, confirmed_at=format_ts(requested)) if requested < deadline else cycle
-    # Only a live pending observation can stand in for a missing or stale event.
-    if observed_at is not None and start <= observed_at < deadline:
-        return replace(cycle, confirmed_at=format_ts(observed_at))
-    return cycle
+def copilot_review_requested(requests: Sequence[ReviewRequest]) -> bool:
+    return any(is_copilot_reviewer(request) for request in requests)
 
 
 def _new_copilot_notices(
@@ -187,7 +164,6 @@ def refresh_copilot_review_cycle(
     now: datetime,
     *,
     fallback_available: bool,
-    pending_request: ReviewRequest | None = None,
 ) -> CopilotReviewCycle | None:
     if now.tzinfo is None:
         raise ValueError("Copilot review cycle requires a timezone-aware clock")
@@ -224,16 +200,14 @@ def refresh_copilot_review_cycle(
         quota = error = errors_exhausted = False
         window_start = cycle.started_at
         limit = COPILOT_REVIEW_WAIT
-        if copilot_review_in_flight(cycle):
-            # A requestReviews response alone does not confirm that GitHub queued the review.
-            if pending_request is not None:
-                cycle = confirm_copilot_request(cycle, pending_request.requested_at, observed_at=now)
-            if cycle.confirmed_at:
-                window_start = cycle.confirmed_at
-            else:
-                window_start = cycle.sent_at or cycle.reserved_at or window_start
-                limit = COPILOT_CONFIRMATION_WAIT
+        if cycle.phase == "sending":
+            window_start = cycle.reserved_at or window_start
+            limit = COPILOT_UNCERTAIN_WAIT
+        elif cycle.phase == "unknown":
+            window_start = cycle.sent_at or cycle.reserved_at or window_start
+            limit = COPILOT_UNCERTAIN_WAIT
         if cycle.phase == "accepted":
+            window_start = cycle.sent_at
             old_exists, old_stale = copilot_review_status(reviews, cycle.head_sha)
             if old_exists and not old_stale:
                 return CopilotReviewCycle(head_sha, requester=cycle.requester)

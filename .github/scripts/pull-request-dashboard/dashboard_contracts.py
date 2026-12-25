@@ -101,7 +101,6 @@ class CopilotReviewCycle:
     started_at: str = ""
     reserved_at: str = ""
     sent_at: str = ""
-    confirmed_at: str = ""
     baseline_review_ids: tuple[int, ...] = ()
     limit_reason: CopilotReviewLimit = ""
 

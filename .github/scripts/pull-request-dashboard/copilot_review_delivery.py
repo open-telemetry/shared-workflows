@@ -11,16 +11,15 @@ from typing import Literal
 
 from copilot_review import (
     COPILOT_REVIEW_ERROR_LIMIT,
-    confirm_copilot_request,
     copilot_quota_issue,
     copilot_review_error_count,
     copilot_review_ids,
     copilot_review_in_flight,
+    copilot_review_requested,
     copilot_review_status,
     copilot_review_window_expired,
     dependency_bot_has_completed_review,
     is_copilot_quota_failure,
-    pending_copilot_request,
     refresh_copilot_review_cycle,
     stale_request_reason,
 )
@@ -53,7 +52,7 @@ def _preflight_decision(
     error_count = copilot_review_error_count(reviews, snapshot.head_sha)
     if error_count >= COPILOT_REVIEW_ERROR_LIMIT:
         return "blocked", f"Copilot reported {error_count} errors on head {snapshot.head_sha}"
-    if pending_copilot_request(snapshot.review_requests) is not None:
+    if copilot_review_requested(snapshot.review_requests):
         return "blocked", "Copilot is already a pending reviewer"
     return "eligible", ""
 
@@ -88,10 +87,7 @@ def deliver_copilot_review_requests(
             def record() -> int:
                 nonlocal applied
                 cycles = load_copilot_review_cycles()
-                applied = apply_copilot_review_cycle_update(
-                    cycles, key, update,
-                    owns_reservation=reservation is not None and update.before == reservation,
-                )
+                applied = apply_copilot_review_cycle_update(cycles, key, update)
                 if applied:
                     save_copilot_review_cycles(cycles)
                 return 0
@@ -131,13 +127,6 @@ def deliver_copilot_review_requests(
                     commit_cycle_update(CopilotReviewCycleUpdate(observed_cycle, complete))
                 continue
             if decision == "blocked":
-                pending = pending_copilot_request(snapshot.review_requests)
-                if observed_cycle is not None and pending is not None:
-                    confirmed = confirm_copilot_request(
-                        observed_cycle, pending.requested_at, observed_at=utc_now(),
-                    )
-                    if confirmed != observed_cycle:
-                        commit_cycle_update(CopilotReviewCycleUpdate(observed_cycle, confirmed))
                 print(
                     f"skipping Copilot review request for PR #{pr_number}: {reason}",
                     file=sys.stderr,
@@ -186,7 +175,6 @@ def deliver_copilot_review_requests(
                 started_at=(cycle.started_at if cycle is not None else "") or format_ts(prepared_at),
                 reserved_at=format_ts(prepared_at),
                 sent_at="",
-                confirmed_at="",
                 baseline_review_ids=baseline_ids,
                 limit_reason="",
             )

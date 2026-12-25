@@ -10,7 +10,6 @@ from datetime import timezone
 from pathlib import Path
 from typing import Any, cast
 
-from copilot_review import confirm_copilot_request
 from dashboard_contracts import (
     CopilotReviewCycle,
     CopilotReviewCycleUpdate,
@@ -79,7 +78,7 @@ STALE_POLICY_STATE_VERSION = 11
 COPILOT_REVIEW_REQUEST_STATE_VERSION = 17
 # copilot-review-dispatch-state.json: dispatch journal, with a shared delivery
 # version key for both the journal and the legacy fallback state.
-COPILOT_REVIEW_FALLBACK_STATE_VERSION = 12
+COPILOT_REVIEW_FALLBACK_STATE_VERSION = 13
 # status-comment-rollout-state.json: target/completed renderer revisions and queue.
 STATUS_COMMENT_ROLLOUT_STATE_VERSION = 3
 # Status-comment rendering and delivery behavior. Hourly runs check all open
@@ -1465,7 +1464,6 @@ def _decode_copilot_review_cycle(entry: Any) -> CopilotReviewCycle:
     started_at = entry.get("started_at")
     reserved_at = entry.get("reserved_at", "")
     sent_at = entry.get("sent_at")
-    confirmed_at = entry.get("confirmed_at", "")
     ids = entry.get("baseline_review_ids")
     reason = entry.get("limit_reason")
     if (
@@ -1476,8 +1474,6 @@ def _decode_copilot_review_cycle(entry: Any) -> CopilotReviewCycle:
         or not isinstance(dispatch_id, str)
         or not isinstance(started_at, str) or not isinstance(reserved_at, str)
         or not isinstance(sent_at, str)
-        or not isinstance(confirmed_at, str)
-        or (bool(confirmed_at) and not (sent_at or reserved_at))
         or not isinstance(ids, list)
         or any(type(value) is not int or value <= 0 for value in ids)
         or reason not in ("", "quota", "errors", "requests", "timeout")
@@ -1488,7 +1484,7 @@ def _decode_copilot_review_cycle(entry: Any) -> CopilotReviewCycle:
         or (phase == "sending" and bool(sent_at))
     ):
         raise ValueError("invalid Copilot review cycle")
-    for value in (started_at, reserved_at, sent_at, confirmed_at):
+    for value in (started_at, reserved_at, sent_at):
         if value:
             timestamp = parse_ts(value)
             if timestamp is None or timestamp.tzinfo is None:
@@ -1502,7 +1498,6 @@ def _decode_copilot_review_cycle(entry: Any) -> CopilotReviewCycle:
         started_at=started_at,
         reserved_at=reserved_at,
         sent_at=sent_at,
-        confirmed_at=confirmed_at,
         baseline_review_ids=tuple(ids),
         limit_reason=cast(CopilotReviewLimit, reason),
     )
@@ -1518,7 +1513,6 @@ def _encode_copilot_review_cycle(cycle: CopilotReviewCycle) -> dict[str, Any]:
         "started_at": cycle.started_at,
         "reserved_at": cycle.reserved_at,
         "sent_at": cycle.sent_at,
-        "confirmed_at": cycle.confirmed_at,
         "baseline_review_ids": list(cycle.baseline_review_ids),
         "limit_reason": cycle.limit_reason,
     }
@@ -1589,7 +1583,7 @@ def _read_copilot_review_records(
 def load_copilot_review_cycles_from(repo_dir: Path) -> dict[str, CopilotReviewCycle]:
     journal = _read_copilot_review_records(
         repo_dir / COPILOT_REVIEW_DISPATCH_STATE_FILE,
-        (11, COPILOT_REVIEW_FALLBACK_STATE_VERSION),
+        (11, 12, COPILOT_REVIEW_FALLBACK_STATE_VERSION),
     )
     if journal is not None:
         _, entries = journal
@@ -1659,51 +1653,14 @@ def apply_copilot_review_cycle_update(
     cycles: dict[str, CopilotReviewCycle],
     key: str,
     update: CopilotReviewCycleUpdate,
-    *,
-    owns_reservation: bool = False,
 ) -> bool:
     current = cycles.get(key)
     before, after = update.before, update.after
     # CAS replay can observe the already-applied after-state.
     if current == after:
         return True
-    # The sender can still release an unsent or rejected reservation if only
-    # the pending timestamp changed. The observation does not belong to the rollback.
-    if (
-        owns_reservation and before is not None and before.phase == "sending"
-        and current is not None and current.confirmed_at
-        and (after is None or after.dispatch_id != before.dispatch_id or after.phase not in ("accepted", "unknown"))
-    ):
-        before = replace(before, confirmed_at=current.confirmed_at)
     if current != before:
-        # A sender and a pending observation can race from the same reservation.
-        # Only the sender knows the actual send time and the outcome.
-        if (
-            before is None or before.phase != "sending" or before.confirmed_at
-            or current is None or after is None
-        ):
-            return False
-        observation, outcome = (current, after) if current.phase == "sending" else (after, current)
-        if (
-            outcome.phase not in ("accepted", "unknown") or not outcome.sent_at
-            or outcome.dispatch_id != before.dispatch_id or outcome.head_sha != before.head_sha
-        ):
-            return False
-        if outcome.confirmed_at:
-            # Either writer can replay its original update after the merge.
-            return current == outcome and after in (
-                replace(outcome, confirmed_at=""),
-                replace(before, confirmed_at=outcome.confirmed_at),
-            )
-        if (
-            not observation.confirmed_at
-            or observation != replace(before, confirmed_at=observation.confirmed_at)
-        ):
-            return False
-        after = confirm_copilot_request(outcome, observation.confirmed_at)
-        # A pre-send observation is stale, but must not prevent saving the sender's result.
-        if not after.confirmed_at and current == outcome:
-            return False
+        return False
     if after is None:
         cycles.pop(key, None)
     else:
@@ -1722,12 +1679,11 @@ def record_copilot_review_cycle_observations() -> None:
             continue
         before, after = update.before, update.after
         if before is not None:
-            if before.phase == "sending":
-                # Only the sender records the RPC outcome. Observations can
-                # confirm a reservation or expire its wait.
-                confirmed = replace(before, confirmed_at=before.confirmed_at or after.confirmed_at)
-                if after not in (confirmed, replace(confirmed, phase="limited", limit_reason="timeout")):
-                    continue
+            # Only the sender records the RPC outcome.
+            if before.phase == "sending" and after != replace(
+                before, phase="limited", limit_reason="timeout",
+            ):
+                continue
             if before.head_sha != after.head_sha and after.phase != "complete":
                 continue
             if after.phase == "ready" and before.started_at != after.started_at:

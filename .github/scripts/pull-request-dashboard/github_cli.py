@@ -1388,9 +1388,6 @@ query($owner: String!, $name: String!, $number: Int!, $after: String) {
                     ... on ReviewRequestedEvent {
                         createdAt
                         requestedReviewer {
-                            ... on Bot {
-                                login
-                            }
                             ... on User {
                                 login
                             }
@@ -1447,15 +1444,15 @@ def fetch_review_requests(owner: str, repo_name: str, number: int) -> list[dict[
         if not page_info.get("hasNextPage"):
             break
         after = page_info.get("endCursor") or ""
-    timed_reviewers = [
+    human_reviewers = [
         reviewer for reviewer in reviewers
-        if reviewer.get("login") and (
-            reviewer.get("__typename") == "User" or is_copilot_reviewer_login(reviewer["login"])
-        )
+        if reviewer.get("login")
+        and reviewer.get("__typename") == "User"
+        and not is_copilot_reviewer_login(reviewer["login"])
     ]
-    if timed_reviewers:
+    if human_reviewers:
         requested_at = _review_request_times(owner, repo_name, number)
-        for reviewer in timed_reviewers:
+        for reviewer in human_reviewers:
             timestamp = requested_at.get(reviewer["login"].casefold())
             if timestamp:
                 reviewer["requested_at"] = timestamp

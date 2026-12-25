@@ -265,21 +265,25 @@ class StateTest(unittest.TestCase):
                     with self.assertRaises(ValueError):
                         load_copilot_review_cycles()
 
-    def test_dispatch_journal_preserves_confirmation_across_reads(self) -> None:
+    def test_prior_journal_versions_keep_outcomes_and_drop_confirmation(self) -> None:
         cycle = copilot_review_cycle("current-head")
-        legacy = asdict(cycle)
-        del legacy["confirmed_at"]
         with (
             tempfile.TemporaryDirectory() as directory,
             patch("state._state_dir", Path(directory)),
         ):
-            copilot_review_dispatch_state_path().write_text(
-                json.dumps({"version": 11, "prs": {"7": legacy}}), encoding="utf-8",
-            )
-            self.assertEqual(cycle, load_copilot_review_cycles()["7"])
-            confirmed = replace(cycle, confirmed_at="2026-08-16T08:05:00Z")
-            save_copilot_review_cycles({"7": confirmed})
-            self.assertEqual(confirmed, load_copilot_review_cycles()["7"])
+            path = copilot_review_dispatch_state_path()
+            for version, entry in (
+                (11, asdict(cycle)),
+                (12, {**asdict(cycle), "confirmed_at": "2026-08-16T08:05:00Z"}),
+            ):
+                with self.subTest(version=version):
+                    path.write_text(
+                        json.dumps({"version": version, "prs": {"7": entry}}), encoding="utf-8",
+                    )
+                    cycles = load_copilot_review_cycles()
+                    self.assertEqual({"7": cycle}, cycles)
+                    save_copilot_review_cycles(cycles)
+                    self.assertNotIn("confirmed_at", json.loads(path.read_text(encoding="utf-8"))["prs"]["7"])
 
     def test_cycle_facts_round_trip_with_explicit_limits(self) -> None:
         cycle = copilot_review_cycle(
@@ -339,54 +343,6 @@ class StateTest(unittest.TestCase):
             self.assertEqual("covered-head", completed.head_sha)
             self.assertEqual(0, completed.request_count)
 
-    def test_confirmation_and_sender_outcome_merge_in_either_order(self) -> None:
-        reservation = copilot_review_cycle(
-            phase="sending", sent_at="", reserved_at="2026-08-16T08:00:00Z",
-        )
-        observed = replace(reservation, confirmed_at="2026-08-16T08:05:00+00:00")
-        for phase in ("accepted", "unknown"):
-            outcome = replace(
-                reservation, phase=phase, sent_at="2026-08-16T08:00:01Z", baseline_review_ids=(42,),
-            )
-            for first, second in ((observed, outcome), (outcome, observed)):
-                with self.subTest(phase=phase, first=first.phase):
-                    cycles = {"7": first}
-                    update = CopilotReviewCycleUpdate(reservation, second)
-                    self.assertTrue(apply_copilot_review_cycle_update(cycles, "7", update))
-                    self.assertEqual(cycles["7"], replace(outcome, confirmed_at=observed.confirmed_at))
-                    self.assertTrue(apply_copilot_review_cycle_update(cycles, "7", update))
-
-    def test_stale_confirmation_cannot_change_the_saved_outcome(self) -> None:
-        reservation = copilot_review_cycle(
-            phase="sending", sent_at="", reserved_at="2026-08-16T08:00:00Z",
-        )
-        observed = replace(reservation, confirmed_at="2026-08-16T08:05:00Z")
-        outcome = replace(reservation, phase="accepted", sent_at="2026-08-16T08:01:00Z")
-        for current, observation in (
-            (replace(outcome, dispatch_id="another-dispatch"), observed),
-            (replace(outcome, head_sha="another-head"), observed),
-            (replace(outcome, phase="complete"), observed),
-            (replace(outcome, confirmed_at="2026-08-16T08:02:00Z"), observed),
-            (outcome, replace(observed, confirmed_at="2026-08-16T08:00:59Z")),
-            (outcome, replace(observed, confirmed_at="2026-08-16T08:16:00Z")),
-            (outcome, replace(observed, request_count=2)),
-        ):
-            with self.subTest(current=current, observation=observation):
-                cycles = {"7": current}
-                update = CopilotReviewCycleUpdate(reservation, observation)
-                self.assertFalse(apply_copilot_review_cycle_update(cycles, "7", update))
-                self.assertEqual(cycles["7"], current)
-
-    def test_confirmation_before_the_actual_send_does_not_block_the_sender(self) -> None:
-        reservation = copilot_review_cycle(
-            phase="sending", sent_at="", reserved_at="2026-08-16T08:00:00Z",
-        )
-        cycles = {"7": replace(reservation, confirmed_at="2026-08-16T08:00:01Z")}
-        outcome = replace(reservation, phase="unknown", sent_at="2026-08-16T08:00:02Z")
-        update = CopilotReviewCycleUpdate(reservation, outcome)
-        self.assertTrue(apply_copilot_review_cycle_update(cycles, "7", update))
-        self.assertEqual(cycles["7"], outcome)
-
     def test_interrupted_timeout_cannot_overwrite_a_concurrent_sender(self) -> None:
         reservation = copilot_review_cycle(
             "current-head", phase="sending", sent_at="", reserved_at="2026-08-16T08:00:00Z",
@@ -396,7 +352,7 @@ class StateTest(unittest.TestCase):
             outcome = replace(reservation, phase=phase, sent_at="2026-08-16T08:00:10Z")
             cycles = {"7": timeout}
             self.assertFalse(apply_copilot_review_cycle_update(
-                cycles, "7", CopilotReviewCycleUpdate(reservation, outcome), owns_reservation=True,
+                cycles, "7", CopilotReviewCycleUpdate(reservation, outcome),
             ))
             self.assertEqual(timeout, cycles["7"])
 
@@ -414,7 +370,6 @@ class StateTest(unittest.TestCase):
             for current in (
                 replace(reservation, phase="accepted", sent_at="2026-08-16T08:00:10Z"),
                 replace(reservation, phase="unknown", sent_at="2026-08-16T08:00:10Z"),
-                replace(reservation, confirmed_at="2026-08-16T08:05:00Z"),
                 replace(reservation, dispatch_id="newer", request_count=2),
                 None,
             ):
