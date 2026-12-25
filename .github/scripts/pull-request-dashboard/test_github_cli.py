@@ -614,15 +614,18 @@ class FetchReviewRequestsTest(unittest.TestCase):
         ], reviewers)
         self.assertEqual("timeline-next", query.call_args_list[2].args[1]["after"])
 
-    def test_does_not_fetch_timeline_for_bot_and_team_requests(self) -> None:
-        page = _review_requests_page([
-            {"requestedReviewer": {"__typename": "Bot", "login": "Copilot"}},
-            {"requestedReviewer": {"__typename": "Team", "slug": "approvers"}},
-        ])
-        with patch("github_cli.gh_graphql", return_value=page) as query:
-            fetch_review_requests("owner", "repo", 7)
+    def test_does_not_fetch_timeline_without_human_reviewers(self) -> None:
+        for copilot_type in ("Bot", "User"):
+            with self.subTest(copilot_type=copilot_type):
+                page = _review_requests_page([
+                    {"requestedReviewer": {"__typename": copilot_type, "login": "copilot-pull-request-reviewer"}},
+                    {"requestedReviewer": {"__typename": "Bot", "login": "another-bot"}},
+                    {"requestedReviewer": {"__typename": "Team", "slug": "approvers"}},
+                ])
+                with patch("github_cli.gh_graphql", return_value=page) as query:
+                    fetch_review_requests("owner", "repo", 7)
 
-        query.assert_called_once()
+                query.assert_called_once()
 
     def test_timeline_failure_is_not_treated_as_missing_timestamps(self) -> None:
         page = _review_requests_page([

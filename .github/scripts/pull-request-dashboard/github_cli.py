@@ -11,6 +11,8 @@ from fnmatch import fnmatchcase
 from typing import Any, Callable, TypeVar
 from urllib.parse import quote, urlparse
 
+from utils import is_copilot_reviewer_login
+
 
 GH_RETRY_ATTEMPTS = 4
 GH_RETRY_DELAY_SECONDS = 1.5
@@ -1444,7 +1446,9 @@ def fetch_review_requests(owner: str, repo_name: str, number: int) -> list[dict[
         after = page_info.get("endCursor") or ""
     human_reviewers = [
         reviewer for reviewer in reviewers
-        if reviewer.get("__typename") == "User" and reviewer.get("login")
+        if reviewer.get("login")
+        and reviewer.get("__typename") == "User"
+        and not is_copilot_reviewer_login(reviewer["login"])
     ]
     if human_reviewers:
         requested_at = _review_request_times(owner, repo_name, number)

@@ -15,11 +15,11 @@ from copilot_review import (
     copilot_review_error_count,
     copilot_review_ids,
     copilot_review_in_flight,
+    copilot_review_requested,
     copilot_review_status,
     copilot_review_window_expired,
     dependency_bot_has_completed_review,
     is_copilot_quota_failure,
-    is_copilot_reviewer,
     refresh_copilot_review_cycle,
     stale_request_reason,
 )
@@ -52,7 +52,7 @@ def _preflight_decision(
     error_count = copilot_review_error_count(reviews, snapshot.head_sha)
     if error_count >= COPILOT_REVIEW_ERROR_LIMIT:
         return "blocked", f"Copilot reported {error_count} errors on head {snapshot.head_sha}"
-    if any(is_copilot_reviewer(request) for request in snapshot.review_requests):
+    if copilot_review_requested(snapshot.review_requests):
         return "blocked", "Copilot is already a pending reviewer"
     return "eligible", ""
 

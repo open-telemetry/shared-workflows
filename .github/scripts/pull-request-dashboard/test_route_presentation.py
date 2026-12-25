@@ -67,6 +67,14 @@ class RoutePresentationTest(unittest.TestCase):
             )),
         )
 
+    def test_expired_copilot_gate_is_not_named_while_ci_still_holds(self) -> None:
+        facts = dashboard_facts(
+            ci_pending_count=1, copilot_review_unreported=True,
+            copilot_review_outstanding=True, copilot_gate_expired=True,
+        )
+        self.assertEqual("the required status checks", held_gate_phrase(facts))
+        self.assertEqual("the required status checks", unreported_gate_phrase(facts, waiting_only=True))
+
 
 if __name__ == "__main__":
     unittest.main()

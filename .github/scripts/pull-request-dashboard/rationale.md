@@ -328,8 +328,8 @@ the implementation understandable and operationally cheap.
   exists, but their missing-result clock is paused. GitHub may not start either
   automation on an unmergeable head, so a missing result is expected rather than
   a stalled handoff. Entering the conflicted state clears any
-  same-head hold clock. A fresh four-hour clock starts if a gate is still missing
-  after the conflict is resolved.
+  same-head handoff clock. A fresh handoff clock starts if a gate is still
+  missing after the conflict is resolved.
 - A PR does not advance toward merge while the required checks are unsettled:
   an author waiting on CI keeps the PR, and a PR already with approvers is not
   handed to maintainers to merge. Clearing the checks is the author's job, so
@@ -417,9 +417,9 @@ the implementation understandable and operationally cheap.
   ends protects nobody. It only keeps the PR away from the people who could look
   at the missing gate, and it hides the failure, because a held PR looks exactly
   like a PR that is waiting normally.
-- The limit is four hours: longer than a slow check suite or a queued Copilot
-  review, short enough that a gate which is never going to report costs the PR
-  part of a day rather than the rest of its life.
+- Required checks may hold a handoff for four hours, long enough for a slow
+  suite. The Copilot request journal has separate deadlines. Releasing either
+  gate does not release the other.
 - The clock starts when a gate first holds the PR back, and then runs on its own
   for as long as the same head still has an outstanding gate. Carrying it that
   way is what lets the hold give up without the stall looking resolved a moment
@@ -475,9 +475,9 @@ the implementation understandable and operationally cheap.
   review alone does not close an existing thread or change its pending action.
 - The dashboard requests a missing first review on the first eligible refresh
   using its GitHub App installation token. Initial reviews and re-reviews share
-  the same delivery checks and confirmation path.
-- Copilot's generic error notice is a failed attempt, not a completed review or
-  delivery confirmation. It leaves the review missing or stale so the next
+  the same delivery checks and dispatch journal.
+- Copilot's generic error notice is a failed attempt, not a completed review.
+  It leaves the review missing or stale so the next
   eligible refresh can retry on the same head without changing the requester.
   Only one retry is allowed: two error notices for the current head stop
   automatic requests and immediately release the Copilot gate. The count comes
@@ -486,16 +486,17 @@ the implementation understandable and operationally cheap.
   cause another request. Pending requests still prevent duplicates. Required
   checks and Copilot findings needing author action still apply; the status
   comment explains when routing stops waiting after repeated errors. The
-  four-hour timeout remains a backstop for reviews that never report.
+  review timeout remains a backstop for reviews that never report.
 - GitHub's quota-exhausted notice is a failed attempt even though GitHub records
-  it as a review of the current head. It does not count as a completed review
-  or confirm delivery. GitHub does not identify which requester paid for the
+  it as a review of the current head. It does not count as a completed review.
+  GitHub does not identify which requester paid for the
   review, so a quota notice does not permanently disable requests.
 - The optional `COPILOT_REVIEW_FALLBACK_TOKEN` changes the requester after quota
   exhaustion. An idle quota-blocked cycle releases the Copilot gate while
-  fallback credentials are absent. Restoring credentials can start a new retry
-  window without resetting the request count. Required checks and actionable
-  feedback still apply.
+  fallback credentials are absent. Restoring credentials starts a retry window
+  if attempts remain, without resetting the request count. The window starts
+  even if a pending request prevents another send. Required checks and
+  actionable feedback still apply.
 - A first-review request is reachable only where a re-request already is — the
   pull request would otherwise route to reviewers or maintainers, and Copilot is
   not already a pending requested reviewer.
@@ -509,10 +510,14 @@ the implementation understandable and operationally cheap.
   invalidate the intent. Delivery still checks for live failures and skips the
   send if Copilot is pending or already reviewed the current head.
 - The dispatch journal records a reservation before delivery calls GitHub. A
-  returned success is not a review and does not guarantee GitHub will show
-  Copilot as pending. The journal blocks immediate duplicates while the worker
-  waits for GitHub to show what happened. If the review never arrives, the
-  routing hold expires and reports the stall.
+  successful response for the expected head gives Copilot two hours from the
+  send. An ambiguous response, including a GraphQL error or a different head,
+  gives it 15 minutes from the send. If delivery stops before recording an
+  outcome, the wait is 15 minutes from the reservation. Pending status prevents
+  duplicate requests without changing those deadlines. Merge conflicts block
+  new requests and clear the handoff clock without resetting a dispatch
+  deadline. At the next refresh at or after the deadline, the dashboard
+  releases the Copilot gate and does not retry the same head on silence alone.
 - The reviewers column marks Copilot pending when its gate is outstanding and
   GitHub lists it as requested. A held handoff can show the badge sooner, as
   soon as the dashboard plans to request a missing or stale review or has a

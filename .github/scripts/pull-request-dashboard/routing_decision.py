@@ -10,6 +10,8 @@ from typing import Any
 
 from classification_policy import normalize_discussion_action
 from copilot_review import (
+    COPILOT_REVIEW_WAIT,
+    copilot_review_cycle_active,
     copilot_review_outstanding,
     copilot_review_unreported,
     set_copilot_review_request_needed,
@@ -109,13 +111,6 @@ def _route_progress(route: DashboardRoute) -> int:
     )
 
 
-def _gate_hold_expired(facts: DashboardFacts, now: datetime) -> bool:
-    held_since = parse_ts(facts.route_held_since)
-    if held_since is None:
-        return False
-    return now - held_since >= GATE_HOLD_LIMIT
-
-
 def _set_gate_hold_clock(
     facts: DashboardFacts,
     previous_facts: DashboardFacts,
@@ -173,9 +168,6 @@ def _hold_route_until_gates_settle(
         required_checks_settled=required_checks_settled(facts),
     )
     checks_unreported = required_checks_unreported(facts)
-    gates_outstanding = gates_enabled and (
-        checks_unreported or facts.copilot_review_outstanding
-    )
     unreported_gates = gates_enabled and (
         checks_unreported or facts.copilot_review_unreported
     )
@@ -188,10 +180,22 @@ def _hold_route_until_gates_settle(
         would_hold=would_hold,
         now=now,
     )
-    expired = _gate_hold_expired(facts, now)
-    held = would_hold and gates_outstanding and not expired
+    held_since = parse_ts(facts.route_held_since)
+    held_for = now - held_since if held_since is not None else None
+    ci_expired = checks_unreported and held_for is not None and held_for >= GATE_HOLD_LIMIT
+    copilot_expired = facts.copilot_review_unreported and held_for is not None and (
+        facts.copilot_review_request_limit_reason == "timeout"
+        or (not copilot_review_cycle_active(facts) and held_for >= COPILOT_REVIEW_WAIT)
+    )
+    gates_outstanding = gates_enabled and (
+        (checks_unreported and not ci_expired)
+        or (facts.copilot_review_outstanding and not copilot_expired)
+    )
+    held = would_hold and gates_outstanding
     facts = facts.with_changes(
-        route_hold_expired=expired,
+        ci_gate_expired=ci_expired,
+        copilot_gate_expired=copilot_expired,
+        route_hold_expired=(ci_expired or copilot_expired) and not gates_outstanding,
         route_held_for_gates=held,
     )
     return (effective_previous_route if held else route), facts
@@ -415,7 +419,7 @@ def resolve_routing(routing_input: RoutingInput) -> RoutingOutcome:
             and facts.conflicts != "yes"
             and facts.required_checks_settled
             and not facts.ci_failing_count
-            and not facts.copilot_review_outstanding
+            and (not facts.copilot_review_outstanding or facts.copilot_gate_expired)
         )
         started_at = parse_ts(started)
         if (eligible or started_at is not None) and (

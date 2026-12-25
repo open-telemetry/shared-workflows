@@ -331,7 +331,7 @@ def render_status_comment(
                     review_thread_urls=review_thread_urls,
                     top_level_feedback_urls=top_level_feedback_urls,
                     held_gates=(
-                        unreported_gate_phrase(facts)
+                        unreported_gate_phrase(facts, waiting_only=True)
                         if facts.route_held_for_gates
                         else ""
                     ),

@@ -74,7 +74,7 @@ def status_headline(route: DashboardRoute | str) -> str:
     )["status_headline"]
 
 
-def unreported_gate_phrase(facts: DashboardFacts) -> str:
+def unreported_gate_phrase(facts: DashboardFacts, *, waiting_only: bool = False) -> str:
     # Which gate has said nothing at all about the current head. This is not
     # the same as the gate that is holding the PR: a Copilot review that left
     # findings holds it but has reported, so naming it would send the reader
@@ -82,9 +82,9 @@ def unreported_gate_phrase(facts: DashboardFacts) -> str:
     gates = []
     if facts.pre_handoff_review_pending:
         gates.append("the dashboard review")
-    if required_checks_unreported(facts):
+    if required_checks_unreported(facts) and not (waiting_only and facts.ci_gate_expired):
         gates.append("the required status checks")
-    if facts.copilot_review_unreported:
+    if facts.copilot_review_unreported and not (waiting_only and facts.copilot_gate_expired):
         gates.append("the Copilot review")
     return " and ".join(gates)
 
@@ -98,12 +98,13 @@ def held_gate_phrase(facts: DashboardFacts) -> str:
     gates = []
     if facts.pre_handoff_review_pending:
         gates.append("the dashboard review")
-    if required_checks_unreported(facts):
+    if required_checks_unreported(facts) and not facts.ci_gate_expired:
         gates.append("the required status checks")
-    if facts.copilot_review_unreported:
-        gates.append("the Copilot review")
-    elif facts.copilot_review_outstanding:
-        gates.append("the open Copilot review findings")
+    if not facts.copilot_gate_expired:
+        if facts.copilot_review_unreported:
+            gates.append("the Copilot review")
+        elif facts.copilot_review_outstanding:
+            gates.append("the open Copilot review findings")
     return " and ".join(gates)
 
 

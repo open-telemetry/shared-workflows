@@ -193,10 +193,9 @@ Only ``pr_number``, ``pr_url``, ``failed``, ``route``, ``facts``, and
                                                   head. Cleared once every gate
                                                   has reported or the author
                                                   pushes.
-    route_hold_expired              bool          A gate has reported nothing on
-                                                  this head for longer than the
-                                                  four-hour hold limit, so the PR
-                                                  routes anyway and its status
+    route_hold_expired              bool          The remaining unreported gates
+                                                  reached their deadlines, so the
+                                                  PR routes anyway and its status
                                                   comment names the gate that
                                                   never reported.
     waiting_since                   str (iso)     Oldest pending discussion, or

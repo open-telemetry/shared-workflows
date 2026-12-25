@@ -182,6 +182,8 @@ class DashboardFacts:
     copilot_review_request_needed: bool = False
     required_checks_settled: bool = False
     route_held_since: str | None = None
+    ci_gate_expired: bool = False
+    copilot_gate_expired: bool = False
     route_hold_expired: bool = False
     route_held_for_gates: bool = False
     pre_handoff_review_since: str = ""

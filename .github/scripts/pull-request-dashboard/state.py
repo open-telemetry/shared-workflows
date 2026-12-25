@@ -59,7 +59,8 @@ FULL_PUBLISH_DELIVERED_FILE = "full-publish-delivered.json"
 # Routing facts carry conditional before/after Copilot cycle updates.
 # Routing facts record the base branch of a confirmed merge conflict.
 # Draft review intents are tracked separately from routed PRs.
-DASHBOARD_STATE_VERSION = 34
+DASHBOARD_STATE_VERSION = 35
+FIRST_APPROVER_AUTHORIZED_COMMAND_VERSION = 34
 DASHBOARD_STATE_COMPATIBLE_VERSIONS = (20, 21, 23)
 # Rendering of the repository-wide dashboard issue.
 DASHBOARD_RENDER_REVISION = 5
@@ -74,15 +75,15 @@ AUTHOR_NUDGE_STATE_VERSION = 9
 # stale-policy-state.json: author/reviewer/draft warnings and close receipts.
 STALE_POLICY_STATE_VERSION = 11
 # Delivery version for Copilot request intents in the accepted routing snapshot.
-COPILOT_REVIEW_REQUEST_STATE_VERSION = 16
+COPILOT_REVIEW_REQUEST_STATE_VERSION = 17
 # copilot-review-dispatch-state.json: dispatch journal, with a shared delivery
 # version key for both the journal and the legacy fallback state.
-COPILOT_REVIEW_FALLBACK_STATE_VERSION = 11
+COPILOT_REVIEW_FALLBACK_STATE_VERSION = 13
 # status-comment-rollout-state.json: target/completed renderer revisions and queue.
 STATUS_COMMENT_ROLLOUT_STATE_VERSION = 3
 # Status-comment rendering and delivery behavior. Hourly runs check all open
 # PRs when the revision changes.
-STATUS_COMMENT_REVISION = 27
+STATUS_COMMENT_REVISION = 28
 PRE_HANDOFF_REVIEW_STATE_VERSION = 1
 FULL_PUBLISH_STATE_VERSION = 1
 INITIAL_BACKFILL_COMPLETE_KEY = "initial_backfill_complete"
@@ -903,6 +904,10 @@ def decode_dashboard_facts(value: Any) -> DashboardFacts:
             value.get("route_held_since"),
             "facts.route_held_since",
         ),
+        ci_gate_expired=_boolean(value.get("ci_gate_expired", _MISSING), "facts.ci_gate_expired"),
+        copilot_gate_expired=_boolean(
+            value.get("copilot_gate_expired", _MISSING), "facts.copilot_gate_expired",
+        ),
         route_hold_expired=_boolean(
             value.get("route_hold_expired", _MISSING),
             "facts.route_hold_expired",
@@ -975,6 +980,8 @@ def encode_dashboard_facts(facts: DashboardFacts) -> dict[str, Any]:
         "copilot_review_unreported": facts.copilot_review_unreported,
         "copilot_review_request_needed": facts.copilot_review_request_needed,
         "required_checks_settled": facts.required_checks_settled,
+        "ci_gate_expired": facts.ci_gate_expired,
+        "copilot_gate_expired": facts.copilot_gate_expired,
         "route_hold_expired": facts.route_hold_expired,
         "route_held_for_gates": facts.route_held_for_gates,
         "pre_handoff_review_since": facts.pre_handoff_review_since,
@@ -1093,6 +1100,10 @@ def encode_stored_result(result: StoredDashboardResult) -> dict[str, Any]:
 
 
 def decode_dashboard_state(value: Mapping[str, Any]) -> DashboardState:
+    version = value.get("version")
+    commands_authorized = (
+        type(version) is int and FIRST_APPROVER_AUTHORIZED_COMMAND_VERSION <= version <= DASHBOARD_STATE_VERSION
+    )
     raw_prs = value.get("prs")
     if not isinstance(raw_prs, dict):
         raw_prs = {}
@@ -1111,8 +1122,7 @@ def decode_dashboard_state(value: Mapping[str, Any]) -> DashboardState:
                 raw_result,
                 pr_number_hint=pr_number,
             )
-            # Only current-version manual intents are known to require approver membership.
-            if value.get("version") != DASHBOARD_STATE_VERSION and result.facts.manual_review_commands:
+            if not commands_authorized and result.facts.manual_review_commands:
                 result = replace(result, facts=result.facts.with_changes(manual_review_commands=()))
             results.append(result)
             decoded_pr_numbers.add(pr_number)
@@ -1219,7 +1229,7 @@ def load_dashboard_state_cache() -> DashboardState | None:
     path = dashboard_state_path()
     if path.exists():
         state = load_state_file(
-            path, DASHBOARD_STATE_VERSION, compatible_versions=(27, 28, 29, 30, 31, 32, 33),
+            path, DASHBOARD_STATE_VERSION, compatible_versions=(27, 28, 29, 30, 31, 32, 33, 34),
             preserve_version=True,
         )
     else:
@@ -1573,7 +1583,7 @@ def _read_copilot_review_records(
 def load_copilot_review_cycles_from(repo_dir: Path) -> dict[str, CopilotReviewCycle]:
     journal = _read_copilot_review_records(
         repo_dir / COPILOT_REVIEW_DISPATCH_STATE_FILE,
-        (COPILOT_REVIEW_FALLBACK_STATE_VERSION,),
+        (11, 12, COPILOT_REVIEW_FALLBACK_STATE_VERSION),
     )
     if journal is not None:
         _, entries = journal
@@ -1645,15 +1655,16 @@ def apply_copilot_review_cycle_update(
     update: CopilotReviewCycleUpdate,
 ) -> bool:
     current = cycles.get(key)
+    before, after = update.before, update.after
     # CAS replay can observe the already-applied after-state.
-    if current == update.after:
+    if current == after:
         return True
-    if current != update.before:
+    if current != before:
         return False
-    if update.after is None:
+    if after is None:
         cycles.pop(key, None)
     else:
-        cycles[key] = update.after
+        cycles[key] = after
     return True
 
 
@@ -1667,15 +1678,23 @@ def record_copilot_review_cycle_observations() -> None:
         if update is None or update.after is None or not facts.head_sha:
             continue
         before, after = update.before, update.after
-        # The dispatcher owns sending reservations and unreviewed head or window resets.
-        if (
-            before is not None and (
-                before.phase == "sending"
-                or (before.head_sha != after.head_sha and after.phase != "complete")
-                or (after.phase == "ready" and before.started_at != after.started_at)
-            )
-        ):
-            continue
+        if before is not None:
+            # Only the sender records the RPC outcome.
+            if before.phase == "sending" and after != replace(
+                before, phase="limited", limit_reason="timeout",
+            ):
+                continue
+            if before.head_sha != after.head_sha and after.phase != "complete":
+                continue
+            if after.phase == "ready" and before.started_at != after.started_at:
+                if (
+                    before.phase != "limited" or before.limit_reason != "quota"
+                    or after != replace(
+                        before, requester="fallback", phase="ready", limit_reason="",
+                        started_at=after.started_at,
+                    )
+                ):
+                    continue
         apply_copilot_review_cycle_update(cycles, key, update)
     save_copilot_review_cycles(cycles)
 
